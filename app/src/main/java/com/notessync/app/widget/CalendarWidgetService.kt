@@ -50,6 +50,7 @@ class CalendarFactory(
             val date = gridStart.plusDays(offset.toLong())
             Cell(date, YearMonth.from(date) == month)
         }
+        val previousEntries = dayEntries
         dayEntries = try {
             // Лаунчер ждёт данные ограниченное время: при занятой Room базе отдаём
             // прошлый снимок вместо пустой сетки и не подвешиваем виджет.
@@ -63,6 +64,7 @@ class CalendarFactory(
         }
         // Настройки читаем при каждом обновлении данных виджета.
         val settings = SettingsRepository.get(context).state.value
+        if (dayEntries != previousEntries || language != settings.uiLanguage) cachedCellLayout = null
         language = settings.uiLanguage
         coloredTasks = settings.widgetColoredTasks
         completedStyle = settings.widgetCompletedStyle
@@ -74,13 +76,24 @@ class CalendarFactory(
     private var coloredTasks: Boolean = false
     private var completedStyle: WidgetCompletedStyle = WidgetCompletedStyle.BOTH
 
+    private var cachedCellLayout: Pair<Pair<com.notessync.app.settings.CalendarWidgetTypography, String>, CalendarWidgetText.CellLayout>? = null
+    private fun cellLayout(): CalendarWidgetText.CellLayout {
+        val key = typography to context.resources.configuration.toString()
+        cachedCellLayout?.takeIf { it.first == key }?.let { return it.second }
+        return CalendarWidgetText.cellLayout(context, typography, dayEntries.values.map(::styledPreview)).also {
+            cachedCellLayout = key to it
+        }
+    }
+
     override fun getCount(): Int = cells.size
 
     override fun getViewAt(position: Int): RemoteViews {
         val cell = cells[position]
         val today = LocalDate.now()
         val views = RemoteViews(context.packageName, R.layout.widget_day_cell)
-        views.setInt(R.id.day_cell_root, "setMinimumHeight", CalendarWidgetText.cellHeight(context, typography))
+        val layout = cellLayout()
+        views.setInt(R.id.day_number, "setHeight", layout.numberHeight)
+        views.setInt(R.id.day_entries, "setHeight", layout.previewHeight)
         views.setInt(R.id.day_entries, "setMaxLines", CalendarWidgetText.PREVIEW_LINES)
         CalendarWidgetText.set(views, R.id.day_number, cell.date.dayOfMonth.toString(), 13f, typography)
 

@@ -39,8 +39,8 @@ class CalendarTypographyLayoutTest {
         SettingsRepository::class.java.getDeclaredField("instance").apply { isAccessible=true;set(null,null) }
     }
     @After fun after() { AppDatabase.closeInstance();WeeklyWidgetUpdates.stop() }
-    private fun context(scale: Float): Context = app.createConfigurationContext(
-        Configuration(app.resources.configuration).apply { fontScale=scale })
+    private fun context(scale: Float, density: Int): Context = app.createConfigurationContext(
+        Configuration(app.resources.configuration).apply { fontScale=scale;densityDpi=density })
     private fun apply(views: RemoteViews, context: Context, parent: ViewGroup): View {
         val parcel=Parcel.obtain()
         return try { views.writeToParcel(parcel,0);parcel.setDataPosition(0)
@@ -67,8 +67,8 @@ class CalendarTypographyLayoutTest {
         repeat(42) { index -> if(index%7==5) db.noteDao().upsert(NoteEntity(
             title="Typography visible Кириллица 😀 длинный заголовок",dayKey=start.plusDays(index.toLong()).toEpochDay(),
             isTask=true,isCompleted=true)) }
-        for(scale in listOf(1f,1.6f)) for(font in CalendarWidgetFont.entries) {
-            val context=context(scale)
+        for(density in listOf(app.resources.configuration.densityDpi,440).distinct()) for(scale in listOf(1f,1.6f)) for(font in CalendarWidgetFont.entries) {
+            val context=context(scale,density)
             SettingsRepository.get(app).setCalendarWidgetTypography(CalendarWidgetTypography(font,CalendarTextSize.LARGE))
             val factory=CalendarFactory(context,Intent());factory.onDataSetChanged()
             val grid=GridView(context).apply {
@@ -84,7 +84,7 @@ class CalendarTypographyLayoutTest {
             layout(grid,296,420,context)
             assertTrue(grid.childCount>=14)
             val cells=(0 until grid.childCount).map { grid.getChildAt(it) }
-            assertEquals("Uniform rows for $font / $scale",1,cells.map { it.height }.distinct().size)
+            assertEquals("Uniform rows for $font / $scale / $density: ${cells.map { it.height }}",1,cells.map { it.height }.distinct().size)
             cells.forEach { cell ->
                 contained(cell.findViewById(R.id.day_number));contained(cell.findViewById(R.id.day_entries))
             }
@@ -96,8 +96,8 @@ class CalendarTypographyLayoutTest {
     }
     @Test fun `weekly native caption fits accessible header at minimum width and scaled rows fit a taller widget`() {
         val first=YearMonth.now().atDay(1);val selection=WeekSelection(first,first.toEpochDay())
-        for(scale in listOf(1f,1.6f)) for(font in CalendarWidgetFont.entries) for(width in listOf(272,320)) {
-            val context=context(scale);val typography=CalendarWidgetTypography(font,CalendarTextSize.LARGE)
+        for(density in listOf(app.resources.configuration.densityDpi,440).distinct()) for(scale in listOf(1f,1.6f)) for(font in CalendarWidgetFont.entries) for(width in listOf(272,320)) {
+            val context=context(scale,density);val typography=CalendarWidgetTypography(font,CalendarTextSize.LARGE)
             val root=apply(WeeklyWidgetViews.build(context,101,selection,emptyMap(),
                 CompactWidgetPreferences.from(SettingsState()),typography=typography),context,FrameLayout(context))
             layout(root,width,if(scale>1f)520 else 400,context)
