@@ -3,6 +3,7 @@ package com.notessync.app.ui.notes
 import com.notessync.app.notes.text.*
 import com.notessync.app.notes.tables.*
 import com.notessync.app.notes.history.*
+import com.notessync.app.notes.drawing.*
 import androidx.compose.runtime.snapshots.Snapshot
 import com.notessync.app.ui.notes.md.ParagraphEdit
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import java.util.UUID
 internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdit: () -> Boolean,
     private val report: (EditorMessage) -> Unit) {
     var subtasks by mutableStateOf<List<com.notessync.app.notes.subtasks.Subtask>>(emptyList())
+    var drawing by mutableStateOf(DrawingState())
     var formatting by mutableStateOf(TextFormatting())
     var tables by mutableStateOf<NoteTables?>(NoteTables())
     var unsupportedTables = ""
@@ -38,7 +40,7 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
 
     private fun snapshot() = EditorSnapshot(title, contentField.text, formatting, EditorCursor(
         EditorSelection(titleField.selection.start, titleField.selection.end),
-        EditorSelection(contentField.selection.start, contentField.selection.end), editorField, pendingFormatting, tableCell, tableSelection), tables ?: NoteTables(), subtasks)
+        EditorSelection(contentField.selection.start, contentField.selection.end), editorField, pendingFormatting, tableCell, tableSelection), tables ?: NoteTables(), subtasks, drawing)
 
     private fun publishHistory() { canUndo = history.canUndo; canRedo = history.canRedo }
 
@@ -104,6 +106,7 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
         atomicInput = false
         val state = try { if (backwards) history.undo(snapshot()) else history.redo(snapshot()) }
         catch (_: SubtaskHistoryLimitReached) { report(EditorMessage.SUBTASK_LIMIT); return }
+        catch (error: DrawingException) { report(if (error.problem == DrawingProblem.LIMIT) EditorMessage.DRAWING_LIMIT else EditorMessage.DRAWING_CHANGED); return }
         state?.let {
             Snapshot.withMutableSnapshot {
                 titleField = TextFieldValue(it.title, TextRange(it.cursor.title.start, it.cursor.title.end))
@@ -111,6 +114,7 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
                 formatting = it.formatting; pendingFormatting = it.cursor.pending; editorField = it.cursor.field
                 if (tables != null) tables = it.tables
                 subtasks = it.subtasks
+                drawing = it.drawing
                 tableCell = it.cursor.cell; tableSelection = it.cursor.cellSelection
                 historyRestoreVersion++
             }
@@ -194,6 +198,31 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
         edit { subtasks = subtasks + com.notessync.app.notes.subtasks.Subtask(id) }
         return id
     }
+    private fun changeDrawing(change: () -> DrawingState) {
+        if (!canEdit()) return
+        try {
+            val next = change()
+            Drawings.encode(next)
+            edit { drawing = next }
+        } catch (error: DrawingException) {
+            report(if (error.problem == DrawingProblem.LIMIT) EditorMessage.DRAWING_LIMIT else EditorMessage.DRAWING_CHANGED)
+        }
+    }
+    fun addDrawing() = changeDrawing { if (drawing.present) drawing else DrawingState(InkDocument()) }
+    fun appendStroke(stroke: InkStroke) = changeDrawing {
+        val current = drawing.document ?: throw DrawingException(DrawingProblem.CONFLICT)
+        DrawingState(current.copy(strokes = current.strokes + stroke))
+    }
+    fun resizeDrawing(height: Int) = changeDrawing {
+        val current = drawing.document ?: throw DrawingException(DrawingProblem.CONFLICT)
+        if (height < current.minimumHeight) throw DrawingException(DrawingProblem.INVALID)
+        DrawingState(current.copy(height = height))
+    }
+    fun clearDrawing() = changeDrawing {
+        val current = drawing.document ?: throw DrawingException(DrawingProblem.CONFLICT)
+        DrawingState(current.copy(strokes = emptyList()))
+    }
+    fun removeDrawing() = changeDrawing { DrawingState() }
     fun editSubtask(id: String, text: String) {
         val next = subtasks.map { if (it.id == id) it.copy(text = text) else it }
         try { com.notessync.app.notes.subtasks.Subtasks.checked(next) }

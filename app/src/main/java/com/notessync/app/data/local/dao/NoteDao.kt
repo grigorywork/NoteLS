@@ -95,12 +95,15 @@ interface NoteDao {
     @androidx.room.Transaction
     suspend fun update(note: NoteEntity) {
         updateRow(note)
-        if (note.isPurged) clearSubtasks(note.id)
+        if (note.isPurged) { clearSubtasks(note.id); clearDrawing(note.id) }
         else if (note.isDeleted || (note.isTask && note.isCompleted)) pauseSubtasks(note.id, System.currentTimeMillis())
     }
 
     @Query("DELETE FROM note_subtasks WHERE noteId = :id")
     suspend fun clearSubtasks(id: Long)
+
+    @Query("DELETE FROM note_drawings WHERE noteId = :id")
+    suspend fun clearDrawing(id: Long)
 
     @Query("UPDATE note_subtasks SET elapsedMillis = CASE WHEN startedAt > 0 AND startedAt < :now THEN CASE WHEN elapsedMillis > 9223372036854775807 - (:now - startedAt) THEN 9223372036854775807 ELSE elapsedMillis + (:now - startedAt) END ELSE elapsedMillis END, startedAt = NULL, countdownMillis = CASE WHEN countdownEndAt IS NULL THEN countdownMillis WHEN countdownEndAt > :now THEN countdownEndAt - :now ELSE 0 END, countdownEndAt = NULL WHERE noteId = :id AND (startedAt IS NOT NULL OR countdownEndAt IS NOT NULL)")
     suspend fun pauseSubtasks(id: Long, now: Long)

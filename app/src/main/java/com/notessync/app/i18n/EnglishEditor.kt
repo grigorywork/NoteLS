@@ -1,6 +1,23 @@
 package com.notessync.app.i18n
 
 internal fun MutableMap<String, String>.addEditorEnglish() {
+    put("Рисунок", "Drawing")
+    put("Добавить рисунок", "Add drawing")
+    put("Полотно рисунка", "Drawing canvas")
+    put("Рисунок создан в новой версии. Данные сохранены без изменений.", "This drawing uses a newer version. Its data is preserved unchanged.")
+    put("Рисование включено", "Drawing enabled")
+    put("Рисовать", "Draw")
+    put("Для прокрутки выключите рисование.", "Turn drawing off to scroll.")
+    put("Меньше полотна", "Shorter canvas")
+    put("Больше полотна", "Taller canvas")
+    put("Очистить рисунок", "Clear drawing")
+    put("Убрать полотно", "Remove canvas")
+    put("Чёрные чернила", "Black ink")
+    put("Синие чернила", "Blue ink")
+    put("Красные чернила", "Red ink")
+    put("Толстая линия", "Thick line")
+    put("Достигнут предел рисунка. Удалите часть штрихов или начните другой рисунок.", "Drawing limit reached. Remove some strokes or start another drawing.")
+    put("Рисунок изменён на другом устройстве. Сохраните изменения и откройте заметку снова.", "The drawing changed on another device. Save your changes and reopen the note.")
     put("Создано", "Created")
     put("Изменено", "Modified")
     put("Полное оформление", "All formatting")

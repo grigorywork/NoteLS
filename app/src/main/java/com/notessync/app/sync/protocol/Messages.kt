@@ -73,7 +73,9 @@ data class NoteDto(
     val purged: Boolean? = null,
     val noteColor: String? = null,
     val taskDeadline: TaskDeadlineDto? = null,
-    val diary: Boolean? = null
+    val diary: Boolean? = null,
+    // Null: older peer has no canvas support. Empty: explicit canvas removal.
+    val drawingData: String? = null
 )
 
 // Пакет изменений: блокноты + заметки (теги едут внутри заметок по именам).

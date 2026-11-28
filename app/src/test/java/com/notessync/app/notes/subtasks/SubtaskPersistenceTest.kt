@@ -58,7 +58,8 @@ class SubtaskPersistenceTest {
             old.insertOrThrow("notes",null,values);old.version=19
         }
         val note=db.noteDao().getById(7)!!
-        assertEquals(20,db.openHelper.readableDatabase.version);assertEquals("Unchanged 😀",note.content)
+        assertEquals(AppDatabase.VERSION,db.openHelper.readableDatabase.version);assertEquals("Unchanged 😀",note.content)
+        assertEquals(0L,db.drawingDao().count())
         assertEquals("styles",note.textFormat);assertEquals("future tables",note.tablesData);assertEquals(123L,note.createdAt);assertEquals(456L,note.taskElapsedMillis)
         assertTrue(rows(7).isEmpty())
     }

@@ -1,0 +1,75 @@
+package com.notessync.app.ui.editor
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
+import com.notessync.app.i18n.UiLanguage
+import com.notessync.app.notes.drawing.*
+import com.notessync.app.settings.SettingsRepository
+import com.notessync.app.ui.theme.NoteSyncTheme
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=Application::class,qualifiers="ru-w360dp-h800dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class DrawingUiTest {
+    @get:Rule val compose=createComposeRule()
+    private var state by mutableStateOf(DrawingState(InkDocument()))
+    private var enabled by mutableStateOf(true)
+    private var commits=0
+    private lateinit var view:View
+    @After fun after(){SettingsRepository.get(RuntimeEnvironment.getApplication()).setUiLanguage(UiLanguage.RUSSIAN)}
+    private fun content(english:Boolean=false){
+        SettingsRepository.get(RuntimeEnvironment.getApplication()).setUiLanguage(if(english)UiLanguage.ENGLISH else UiLanguage.RUSSIAN)
+        compose.setContent{view=LocalView.current;NoteSyncTheme(darkTheme=true,dynamicColor=false,fontScale=if(english)1.6f else 1f){
+            Column(Modifier.requiredSize(320.dp,640.dp).testTag("drawing-viewport").verticalScroll(rememberScrollState())){
+                EditorDrawing(state,"identity",enabled,{commits++;state=DrawingState(state.document!!.copy(strokes=state.document!!.strokes+it))},
+                    {state=DrawingState(state.document!!.copy(height=it))},{state=DrawingState(state.document!!.copy(strokes=emptyList()))},{state=DrawingState()})
+            }
+        }};compose.waitForIdle()
+    }
+    private fun screenshot(name:String){val bounds=compose.onNodeWithTag("drawing-viewport").fetchSemanticsNode().boundsInRoot
+        compose.runOnIdle{val bitmap=Bitmap.createBitmap(bounds.width.toInt(),bounds.height.toInt(),Bitmap.Config.ARGB_8888)
+            val canvas=Canvas(bitmap);canvas.translate(-bounds.left,-bounds.top);view.draw(canvas)
+            File("build/reports/drawing-preview/$name.png").apply{parentFile.mkdirs()}.outputStream().use{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)};bitmap.recycle()}}
+    @Test fun `finger gesture commits once on up cancellation never persists and resize preserves ink in RU320`() {
+        content();compose.onNodeWithText("Рисовать").performClick()
+        compose.onNodeWithTag("drawing-paper").performTouchInput{down(Offset(20f,20f));moveTo(Offset(80f,90f))}
+        compose.runOnIdle{assertEquals(0,commits)}
+        compose.onNodeWithTag("drawing-paper").performTouchInput{up()}
+        compose.runOnIdle{assertEquals(1,commits);assertEquals(1,state.document!!.strokes.size)}
+        val points=state.document!!.strokes.single().points
+        compose.onNodeWithTag("drawing-paper").performTouchInput{down(Offset(30f,30f));moveTo(Offset(90f,100f));cancel()}
+        compose.runOnIdle{assertEquals(1,commits)}
+        compose.onNodeWithText("Больше полотна").performScrollTo().performClick()
+        compose.runOnIdle{assertEquals(10_000,state.document!!.height);assertEquals(points,state.document!!.strokes.single().points)}
+        screenshot("drawing-ru-320")
+    }
+    @Test fun `large English controls scroll at320 and revoked access cancels pending gesture`() {
+        content(true);compose.onNodeWithText("Draw").performClick()
+        compose.onNodeWithTag("drawing-paper").performScrollTo().performTouchInput{down(Offset(20f,20f));moveTo(Offset(40f,60f))}
+        compose.runOnIdle{enabled=false};compose.waitForIdle()
+        compose.onNodeWithTag("drawing-paper").performTouchInput{up()}
+        compose.runOnIdle{assertEquals(0,commits);assertTrue(state.document!!.strokes.isEmpty())}
+        screenshot("drawing-en-large-320")
+    }
+}

@@ -18,6 +18,7 @@ internal object SyncLimits {
         }
         for (note in set.notes) if (note.diary == true) require(!note.notebookSyncId.isNullOrBlank()) { "Missing diary parent" }
         for (note in set.notes) note.subtasks?.let { com.notessync.app.notes.subtasks.Subtasks.checked(it) }
+        for (note in set.notes) note.drawingData?.let { com.notessync.app.notes.drawing.Drawings.decode(it) }
         val seen = HashSet<String>()
         for (note in set.notes) for (meta in note.attachments) {
             attachment(meta)

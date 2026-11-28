@@ -70,6 +70,9 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
             }
         }
         DropdownMenu(expanded = ui.showPhotoMenu, onDismissRequest = { ui.showPhotoMenu = false }) {
+            if (!viewModel.hasDrawing) DropdownMenuItem(text = { Text(uiText("Добавить рисунок")) },
+                enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
+                onClick = { ui.dismissMenus(); viewModel.addDrawing() })
             if (!viewModel.isDiaryEntry) DropdownMenuItem(text = { Text(uiText("Блокнот")) }, leadingIcon = { Icon(Icons.Default.Folder, null) },
                 onClick = { ui.showNotebookMenu = true })
             DropdownMenuItem(text = { Text(uiText("Теги")) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Label, null) },

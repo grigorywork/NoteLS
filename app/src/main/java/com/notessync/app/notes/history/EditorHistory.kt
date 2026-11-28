@@ -6,6 +6,7 @@ import com.notessync.app.notes.tables.NoteTables
 import com.notessync.app.notes.tables.TableCellRef
 import com.notessync.app.notes.text.FormatKind
 import com.notessync.app.notes.text.TextFormatting
+import com.notessync.app.notes.drawing.*
 
 /** Session-only history. No platform, persistence, clock polling, or retained full-text snapshots. */
 enum class EditorField { TITLE, CONTENT, TABLE }
@@ -22,7 +23,8 @@ data class EditorCursor(
 )
 data class EditorSnapshot(
     val title: String, val content: String, val formatting: TextFormatting, val cursor: EditorCursor,
-    val tables: NoteTables = NoteTables(), val subtasks: List<Subtask> = emptyList()
+    val tables: NoteTables = NoteTables(), val subtasks: List<Subtask> = emptyList(),
+    val drawing: DrawingState = DrawingState()
 )
 enum class EditKind { INPUT, COMPOSITION, TABLE_INPUT, ATOMIC }
 enum class HistoryResult { UNCHANGED, RECORDED, TOO_LARGE }
@@ -50,11 +52,12 @@ class EditorHistory(
         val title = Patch.between(before.title, after.title, before.cursor.title, after.cursor.title)
         val content = Patch.between(before.content, after.content, before.cursor.content, after.cursor.content)
         if (title == null && content == null && before.formatting == after.formatting &&
-            before.cursor.pending == after.cursor.pending && before.tables == after.tables && before.subtasks == after.subtasks) return HistoryResult.UNCHANGED
+            before.cursor.pending == after.cursor.pending && before.tables == after.tables && before.subtasks == after.subtasks && before.drawing == after.drawing) return HistoryResult.UNCHANGED
         val entry = Entry(title, content, before.formatting, after.formatting,
             before.cursor, after.cursor, kind, clockMillis(),
             if (before.tables == after.tables) null else TableChange(before.tables, after.tables),
-            subtasks = if (before.subtasks == after.subtasks) null else SubtaskChange(before.subtasks, after.subtasks))
+            subtasks = if (before.subtasks == after.subtasks) null else SubtaskChange(before.subtasks, after.subtasks),
+            drawing = if (before.drawing == after.drawing) null else DrawingChange(before.drawing, after.drawing))
         redo.forEach { estimatedBytes -= it.bytes }; redo.clear()
         if (entry.bytes > maxBytes) { clear(); return HistoryResult.TOO_LARGE }
         val previous = undo.lastOrNull()
@@ -134,13 +137,15 @@ class EditorHistory(
 
     private data class SubtaskChange(val before: List<Subtask>, val after: List<Subtask>)
     private data class TableChange(val before: NoteTables, val after: NoteTables)
+    private data class DrawingChange(val before: DrawingState, val after: DrawingState)
 
     private data class Entry(
         val title: Patch?, val content: Patch?,
         val beforeFormat: TextFormatting, val afterFormat: TextFormatting,
         val beforeCursor: EditorCursor, val afterCursor: EditorCursor,
         val kind: EditKind, val time: Long,
-        val tables: TableChange? = null, val tableEvents: Int = 1, val subtasks: SubtaskChange? = null
+        val tables: TableChange? = null, val tableEvents: Int = 1, val subtasks: SubtaskChange? = null,
+        val drawing: DrawingChange? = null
     ) {
         // Conservative accounting budget, not a measurement of ART/PSS. Shared marks are charged twice.
         val bytes: Long = 256L + listOfNotNull(title, content).sumOf {
@@ -150,10 +155,11 @@ class EditorHistory(
         } } + listOf(beforeCursor, afterCursor).sumOf { cursor -> cursor.pending.entries.sumOf {
             96L + 2L * (it.value?.length ?: 0)
         } } + (tables?.let { it.before.estimatedBytes + it.after.estimatedBytes } ?: 0L) +
-            (subtasks?.let { (it.before + it.after).sumOf { row -> 160L + 2L * (row.id.length + row.text.length) } } ?: 0L)
+            (subtasks?.let { (it.before + it.after).sumOf { row -> 160L + 2L * (row.id.length + row.text.length) } } ?: 0L) +
+            (drawing?.let { it.before.estimatedBytes + it.after.estimatedBytes } ?: 0L)
 
         val isNoOp: Boolean get() = listOfNotNull(title, content).all { it.removed == it.inserted } &&
-            beforeFormat == afterFormat && beforeCursor.pending == afterCursor.pending && (tables == null || tables.before == tables.after) && (subtasks == null || subtasks.before == subtasks.after)
+            beforeFormat == afterFormat && beforeCursor.pending == afterCursor.pending && (tables == null || tables.before == tables.after) && (subtasks == null || subtasks.before == subtasks.after) && (drawing == null || drawing.before == drawing.after)
 
         fun apply(current: EditorSnapshot, backwards: Boolean): EditorSnapshot {
             val newTitle = title?.apply(current.title, backwards) ?: current.title
@@ -167,10 +173,12 @@ class EditorHistory(
                         Subtasks.history(current.subtasks, if (backwards) it.after else it.before,
                             if (backwards) it.before else it.after, System.currentTimeMillis())
                     } catch (limit: IllegalArgumentException) { throw SubtaskHistoryLimitReached(limit) }
-                } ?: current.subtasks)
+                } ?: current.subtasks,
+                drawing?.let { Drawings.merge(if (backwards) it.before else it.after,
+                    if (backwards) it.after else it.before, current.drawing) } ?: current.drawing)
         }
         fun merge(next: Entry): Entry? {
-            if (subtasks != null || next.subtasks != null) return null
+            if (subtasks != null || next.subtasks != null || drawing != null || next.drawing != null) return null
             if (kind == EditKind.ATOMIC || kind != next.kind || next.time - time !in 0..1_000 ||
                 afterCursor != next.beforeCursor || beforeCursor.pending != next.afterCursor.pending) return null
             if (kind == EditKind.TABLE_INPUT && tables != null && next.tables != null &&

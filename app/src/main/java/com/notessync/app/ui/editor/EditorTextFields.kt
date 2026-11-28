@@ -73,6 +73,8 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
     selectionToolbar: androidx.compose.ui.platform.TextToolbar? = null) {
     val defaultToolbar = androidx.compose.ui.platform.LocalTextToolbar.current
     if (viewModel.previewMode) {
+        EditorDrawing(viewModel.drawing, viewModel.drawingIdentity, false, viewModel::appendStroke,
+            viewModel::resizeDrawing, viewModel::clearDrawing, viewModel::removeDrawing)
         PreviewBlock(
             text = viewModel.contentField.text,
             formatting = viewModel.formatting,
@@ -101,6 +103,9 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
             )
         }
 
+        EditorDrawing(viewModel.drawing, viewModel.drawingIdentity,
+            viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied && !ui.modalOpen,
+            viewModel::appendStroke, viewModel::resizeDrawing, viewModel::clearDrawing, viewModel::removeDrawing)
         val visualTransformation = remember(viewModel.formatting) {
             com.notessync.app.ui.notes.text.FormattedTextTransformation(viewModel.formatting)
         }

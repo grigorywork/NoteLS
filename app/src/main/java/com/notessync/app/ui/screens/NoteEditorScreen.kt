@@ -267,6 +267,8 @@ fun NoteEditorScreen(
         val current = viewModel.message ?: return@LaunchedEffect
         val text = when (current) {
             EditorMessage.SUBTASK_LIMIT -> uiText("Достигнут предел подзадач или их текста.")
+            EditorMessage.DRAWING_LIMIT -> uiText("Достигнут предел рисунка. Удалите часть штрихов или начните другой рисунок.")
+            EditorMessage.DRAWING_CHANGED -> uiText("Рисунок изменён на другом устройстве. Сохраните изменения и откройте заметку снова.")
             EditorMessage.TABLE_LIMIT -> uiText("Достигнут предел таблиц или текста ячейки.")
             EditorMessage.SAVE_FAILED -> uiText("Не удалось сохранить заметку. Повторите попытку.")
             EditorMessage.HISTORY_LIMIT -> uiText("Изменение слишком велико для истории. Текст сохранён в редакторе.")

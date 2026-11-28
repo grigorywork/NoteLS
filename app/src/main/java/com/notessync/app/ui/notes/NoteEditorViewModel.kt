@@ -1,5 +1,7 @@
 package com.notessync.app.ui.notes
 
+import com.notessync.app.notes.drawing.*
+
 import com.notessync.app.data.local.model.nextChangeTimestamp
 
 import com.notessync.app.i18n.uiText
@@ -93,6 +95,11 @@ class NoteEditorViewModel @JvmOverloads constructor(
         isReady && !accessDenied && !deleted && it.allowed(currentNoteId, syncId, ProtectionSession.state.value)
     }
     private var lastSavedSubtasks: List<com.notessync.app.notes.subtasks.Subtask> = emptyList()
+    private var lastSavedDrawing = DrawingState()
+    private var lastSavedDrawingRaw = ""
+    val drawing get() = document.drawing
+    val hasDrawing get() = drawing.present
+    val drawingIdentity get() = syncId
     val subtasks get() = document.subtasks
     val hasSubtasks get() = subtasks.isNotEmpty()
 
@@ -222,6 +229,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                             titleField = TextFieldValue(""); contentField = TextFieldValue("")
                             formatting = TextFormatting(); tables = null; unsupportedTables = ""
                             document.subtasks = emptyList(); lastSavedSubtasks = emptyList()
+                            document.drawing = DrawingState(); lastSavedDrawing = DrawingState(); lastSavedDrawingRaw = ""
                             noteTags = emptyList(); notebookName = null; document.clearHistory()
                         }
                     }
@@ -266,6 +274,9 @@ class NoteEditorViewModel @JvmOverloads constructor(
                     unsupportedTables = if (tables == null) note.tablesData else ""
                     document.subtasks = com.notessync.app.notes.subtasks.Subtasks.checked(db.subtaskDao().get(note.id).map { it.item() })
                     lastSavedSubtasks = document.subtasks
+                    lastSavedDrawingRaw = db.drawingDao().get(note.id)?.data.orEmpty()
+                    document.drawing = withContext(Dispatchers.Default) { Drawings.decode(lastSavedDrawingRaw) }
+                    lastSavedDrawing = document.drawing
                     taskPriority = note.taskPriority
                     isFavorite = note.isFavorite
                     isTask = note.isTask
@@ -309,6 +320,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             startAutosave()
             startTaskMetadataObserver()
             startSubtaskObserver()
+            startDrawingObserver()
             startDatesObserver()
             }
         }
@@ -415,11 +427,37 @@ class NoteEditorViewModel @JvmOverloads constructor(
         catch (_: Exception) { committedDates = null }
     } }
 
+    private fun startDrawingObserver() { viewModelScope.launch {
+        try {
+            val rows = _noteIdFlow.flatMapLatest { id -> if (id > 0) db.drawingDao().observe(id) else flowOf(null) }
+            combine(rows, ProtectionSession.state) { row, _ -> row }.collectLatest {
+                protection.awaitIdle()
+                saveMutex.withLock {
+                    if (!isReady || isClosing || deleted || accessDenied || currentNoteId <= 0) return@withLock
+                    val raw = db.withTransaction {
+                        val access = noteDao.getAccess(currentNoteId) ?: return@withTransaction null
+                        if (!access.allowed(currentNoteId, syncId, ProtectionSession.state.value)) return@withTransaction null
+                        val book = access.notebookId?.let { db.notebookDao().getById(it) }
+                        if ((access.notebookId != null && book == null) || book?.isDeleted == true ||
+                            (book?.isDiary == true && !com.notessync.app.notes.diary.DiaryPrivacy.valid(book))) return@withTransaction null
+                        db.drawingDao().get(currentNoteId)?.data.orEmpty()
+                    } ?: return@withLock
+                    val committed = withContext(Dispatchers.Default) { Drawings.decode(raw) }
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    if (isClosing || accessDenied || deleted) return@withLock
+                    document.drawing = Drawings.merge(drawing, lastSavedDrawing, committed)
+                    lastSavedDrawing = committed; lastSavedDrawingRaw = raw
+                }
+            }
+        } catch (cancel: CancellationException) { throw cancel }
+        catch (_: Exception) { /* Preserve the draft; save rechecks identity/access and the fresh child. */ }
+    } }
+
     private fun startAutosave() {
         viewModelScope.launch {
             snapshotFlow {
                 AutosaveKey(
-                    title, contentField.text, formatting, tables, subtasks, taskPriority, isFavorite, reminderAt, taskDueAt,
+                    title, contentField.text, formatting, tables, subtasks, drawing, taskPriority, isFavorite, reminderAt, taskDueAt,
                     isTask, isCompleted, taskColor, noteColor, taskElapsedMillis, taskTimerStartedAt,
                     taskCountdownMillis, taskCountdownEndAt, taskCompletedAt, isProtected
                 )
@@ -442,6 +480,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
         val formatting: TextFormatting,
         val tables: NoteTables?,
         val subtasks: List<com.notessync.app.notes.subtasks.Subtask>,
+        val drawing: DrawingState,
         val taskPriority: Int,
         val favorite: Boolean,
         val reminderAt: Long?,
@@ -470,10 +509,13 @@ class NoteEditorViewModel @JvmOverloads constructor(
 
     private suspend fun persistNow(force: Boolean): Boolean {
         if (deleted) return false
-        if (!force && !exists && title.isBlank() && contentField.text.isBlank() && !hasTables && !hasSubtasks) return true
+        if (!force && !exists && title.isBlank() && contentField.text.isBlank() && !hasTables && !hasSubtasks && !hasDrawing) return true
 
         val now = System.currentTimeMillis()
         val submittedSubtasks = subtasks
+        val submittedDrawing = drawing
+        var committedDrawing = lastSavedDrawing
+        var committedDrawingRaw = lastSavedDrawingRaw
         var committedSubtasks = lastSavedSubtasks
         var subtaskAlarmChanged = false
         val tablesSnapshot = tables
@@ -543,11 +585,18 @@ class NoteEditorViewModel @JvmOverloads constructor(
             val mergedSubtasks = com.notessync.app.notes.subtasks.Subtasks.merge(submittedSubtasks, lastSavedSubtasks, freshSubtasks)
                 .let { rows -> if (note.isTask && note.isCompleted) rows.map { it.paused(now) } else rows }
             val subtaskChanges = mergedSubtasks != freshSubtasks
+            val freshDrawingRaw = if (exists) db.drawingDao().get(currentNoteId)?.data.orEmpty() else ""
+            val freshDrawing = if (freshDrawingRaw == lastSavedDrawingRaw) lastSavedDrawing else
+                withContext(Dispatchers.Default) { Drawings.decode(freshDrawingRaw) }
+            committedDrawing = Drawings.merge(submittedDrawing, lastSavedDrawing, freshDrawing)
+            committedDrawingRaw = if (committedDrawing == freshDrawing) freshDrawingRaw else
+                withContext(Dispatchers.Default) { Drawings.encode(committedDrawing) }
+            val drawingChanges = committedDrawingRaw != freshDrawingRaw
             subtaskAlarmChanged = freshSubtasks.map { it.copy(text = "", elapsedMillis = 0, startedAt = null) } !=
                 mergedSubtasks.map { it.copy(text = "", elapsedMillis = 0, startedAt = null) } ||
                 (freshSubtasks.isNotEmpty() && note.isTask && note.isCompleted && fresh?.isCompleted != true)
             committedSubtasks = mergedSubtasks
-            if (!subtaskChanges && previous != null && fresh?.notebookId == local.notebookId && local.copy(isPinned = previous.isPinned, isProtected = previous.isProtected,
+            if (!subtaskChanges && !drawingChanges && previous != null && fresh?.notebookId == local.notebookId && local.copy(isPinned = previous.isPinned, isProtected = previous.isProtected,
                     passwordHash = previous.passwordHash, passwordSalt = previous.passwordSalt,
                     updatedAt = previous.updatedAt, dirty = previous.dirty) == previous) {
                 committedNote = com.notessync.app.ui.tasks.mergeExternalTaskTiming(previous, previous, fresh).copy(
@@ -565,6 +614,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 currentNoteId
             } else noteDao.upsert(note).also { insertedParent = true }
             com.notessync.app.data.subtasks.replaceSubtasks(db, writtenId, committedSubtasks)
+            com.notessync.app.data.drawing.replaceDrawing(db, writtenId, committedDrawingRaw)
             committedNote = note.copy(id = writtenId)
             true
         }
@@ -583,6 +633,9 @@ class NoteEditorViewModel @JvmOverloads constructor(
         if (accepted) {
             document.subtasks = com.notessync.app.notes.subtasks.Subtasks.merge(subtasks, submittedSubtasks, committedSubtasks)
             lastSavedSubtasks = committedSubtasks
+            // A newer completed stroke can arrive while Room is suspended. Keep it for the next save.
+            document.drawing = Drawings.merge(drawing, submittedDrawing, committedDrawing)
+            lastSavedDrawing = committedDrawing; lastSavedDrawingRaw = committedDrawingRaw
         }
         if (accepted) lastSavedNote?.let { isProtected = it.isProtected; passwordHash = it.passwordHash; passwordSalt = it.passwordSalt }
         // A notification command may have changed timing while this editor was open.
@@ -613,7 +666,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
         return try {
             protection.awaitIdle()
             // Freeze edits while the final write is pending, so exit cannot drop a late edit.
-            if (exists || title.isNotBlank() || contentField.text.isNotBlank() || hasTables || hasSubtasks) saveNow(force = true)
+            if (exists || title.isNotBlank() || contentField.text.isNotBlank() || hasTables || hasSubtasks || hasDrawing) saveNow(force = true)
             timing.awaitIdle()
             tags.awaitIdle()
             discardIfEmptyOnExit()
@@ -628,6 +681,11 @@ class NoteEditorViewModel @JvmOverloads constructor(
     }
 
     fun addSubtask() = document.addSubtask()
+    fun addDrawing() = document.addDrawing()
+    fun appendStroke(stroke: InkStroke) = document.appendStroke(stroke)
+    fun resizeDrawing(height: Int) = document.resizeDrawing(height)
+    fun clearDrawing() = document.clearDrawing()
+    fun removeDrawing() = document.removeDrawing()
     fun editSubtask(id: String, text: String) = document.editSubtask(id, text)
     fun removeSubtask(id: String) = document.removeSubtask(id)
     fun toggleSubtask(id: String) = document.toggleSubtask(id, System.currentTimeMillis())
@@ -909,13 +967,13 @@ class NoteEditorViewModel @JvmOverloads constructor(
     // ---------- Удаление / выход ----------
 
     suspend fun discardIfEmptyOnExit() = saveMutex.withLock {
-        if (loaded && createdHere && !deleted && !accessDenied && title.isBlank() && contentField.text.isBlank() && !hasTables && !hasSubtasks && reminderAt == null && taskDueAt == null && exists) {
+        if (loaded && createdHere && !deleted && !accessDenied && title.isBlank() && contentField.text.isBlank() && !hasTables && !hasSubtasks && !hasDrawing && reminderAt == null && taskDueAt == null && exists) {
             withContext(NonCancellable) {
                 db.withTransaction {
                     val fresh = accessibleParent() ?: return@withTransaction
                     if (fresh.title.isBlank() && fresh.content.isBlank() && fresh.tablesData.isBlank() && fresh.reminderAt == null && fresh.taskDueAt == null &&
                         fresh.taskElapsedMillis <= 0 && fresh.taskTimerStartedAt == null && fresh.taskCountdownMillis <= 0 && fresh.taskCountdownEndAt == null &&
-                        attachmentDao.countByNoteId(currentNoteId) == 0 && db.subtaskDao().get(currentNoteId).isEmpty()) {
+                        attachmentDao.countByNoteId(currentNoteId) == 0 && db.subtaskDao().get(currentNoteId).isEmpty() && db.drawingDao().get(currentNoteId) == null) {
                         noteDao.softDelete(currentNoteId); deleted = true
                     }
                 }

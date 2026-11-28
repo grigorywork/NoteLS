@@ -30,22 +30,24 @@ import com.notessync.app.data.backup.BackupManager
         AttachmentEntity::class,
         CustomQuoteEntity::class,
         QuoteLibraryState::class,
-        com.notessync.app.data.local.entity.SubtaskEntity::class
+        com.notessync.app.data.local.entity.SubtaskEntity::class,
+        com.notessync.app.data.local.entity.NoteDrawingEntity::class
     ],
-    version = 20,
+    version = 21,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun customQuoteDao(): CustomQuoteDao
     abstract fun subtaskDao(): com.notessync.app.data.local.dao.SubtaskDao
+    abstract fun drawingDao(): com.notessync.app.data.local.dao.NoteDrawingDao
     abstract fun noteDao(): NoteDao
     abstract fun notebookDao(): NotebookDao
     abstract fun tagDao(): TagDao
     abstract fun attachmentDao(): AttachmentDao
 
     companion object {
-        const val VERSION = 20
+        const val VERSION = 21
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -207,12 +209,18 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS note_drawings (noteId INTEGER NOT NULL, byteCount INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(noteId), FOREIGN KEY(noteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+            }
+        }
+
         fun get(context: Context): AppDatabase =
             instance ?: synchronized(this) {
                 instance ?: build(context, "notessync.db").also { database ->
                     // A notification after actual DB changes, with no polling or service.
                     database.invalidationTracker.addObserver(object : InvalidationTracker.Observer(
-                        "notes", "notebooks", "tags", "note_tag_cross_ref", "attachments", "custom_quotes", "quote_library_state"
+                        "notes", "notebooks", "tags", "note_tag_cross_ref", "attachments", "custom_quotes", "quote_library_state", "note_drawings"
                     ) {
                         override fun onInvalidated(tables: Set<String>) { BackupManager.noteChanged() }
                     })
@@ -229,7 +237,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ).addMigrations(
                         MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5,
                         MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
-                        MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20
+                        MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21
                     ).addCallback(LegacyIdentityRepair).build()
 
         // Этап 39: закрыть и сбросить синглтон перед подменой файла БД
