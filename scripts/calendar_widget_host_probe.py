@@ -49,6 +49,7 @@ public class HostActivity extends Activity {
         try {
             if (!"month".equals(kind) && !"week".equals(kind)) throw new AssertionError("Invalid kind");
             if(fixturePosition<0 || fixturePosition>=42)throw new AssertionError("Invalid fixture grid position");
+            if(!"Typography visible".equals(expected))throw new AssertionError("Invalid expected fixture prefix");
             ComponentName component=new ComponentName("com.notessync.app", "com.notessync.app.widget."+
                 ("month".equals(kind)?"CalendarWidgetProvider":"WeeklyWidgetProvider"));
             android.content.SharedPreferences prefs=getSharedPreferences("host",0);
@@ -126,7 +127,7 @@ public class HostActivity extends Activity {
         result.put("family",family);result.put("factor",factor);result.put("font_scale",getResources().getConfiguration().fontScale);
         result.put("density",getResources().getDisplayMetrics().density); result.put("scaled_density",scaled);
         result.put("width_px",widget.getWidth());result.put("height_px",widget.getHeight()); result.put("nodes",nodes);
-        result.put("fixture_attached",attached);result.put("fixture_scroll_position",fixtureScrollPosition);result.put("requested_fixture_position",fixturePosition);
+        result.put("fixture_attached",attached);result.put("fixture_scroll_position",fixtureScrollPosition);result.put("requested_fixture_position",fixturePosition);result.put("expected_fixture_prefix",expected);
         result.put("matching_typography",correct);result.put("visible_fixture",found);result.put("private_text_absent",!privateLeak);
         result.put("geometry_ok",geometry);
         result.put("ready",correct && geometry && found && !privateLeak && textCount>=8);
@@ -174,7 +175,7 @@ public class HostActivity extends Activity {
         return null;
     }
     private void failure(Throwable error) {
-        try {JSONObject result=new JSONObject();result.put("nonce",nonce);result.put("status","failure");result.put("error",error.toString());save(result);}
+        try {JSONObject result=new JSONObject();result.put("nonce",nonce);result.put("status","failure");result.put("error",error.toString());result.put("received_fixture_position",fixturePosition);result.put("received_expected_prefix",expected);save(result);}
         catch(Exception ignored){throw new RuntimeException(ignored);}
     }
     private void save(JSONObject result)throws Exception {

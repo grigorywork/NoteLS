@@ -1,0 +1,260 @@
+{
+  "stage": 93,
+  "status": "first-new-layout-native-failed-in-disposable-harness-before-widget-bind",
+  "run": 46191587479,
+  "job": 141123347659,
+  "probe_source": "9af4642eae41cfe45a6c645f55528dd4bf6594b9",
+  "runtime_source": "9af4642eae41cfe45a6c645f55528dd4bf6594b9",
+  "artifact": {
+    "id": 15282331764,
+    "name": "release-settings-after-gc-9af4642eae41cfe45a6c645f55528dd4bf6594b9",
+    "size_in_bytes": 2118099,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15282331764",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15282331764/zip",
+    "expired": false,
+    "created_at": "2026-11-28T21:31:08Z",
+    "expires_at": "2027-02-26T21:26:20Z",
+    "updated_at": "2026-11-28T21:31:08Z",
+    "digest": "sha256:03154f9ab35d22132bd304ae7e1541417de95c496338403dd74cc5d94ea7c00a",
+    "workflow_run": {
+      "id": 46191587479,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "9af4642eae41cfe45a6c645f55528dd4bf6594b9"
+    }
+  },
+  "archive_sha256": "03154f9ab35d22132bd304ae7e1541417de95c496338403dd74cc5d94ea7c00a",
+  "input": {
+    "signed_run_id": "46190753382",
+    "source": "9af4642eae41cfe45a6c645f55528dd4bf6594b9",
+    "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+    "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+    "non_debuggable": true
+  },
+  "actual_legacy_api28_success": {
+    "settings": {
+      "status": "success",
+      "mode": "require-live",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "art_gc_confirmed": true,
+      "physical_phone": false,
+      "fresh_hierarchy_required": true,
+      "hierarchy_retries": 0,
+      "events": [
+        {
+          "label": "Светлая",
+          "key": "theme_mode",
+          "persisted": "LIGHT",
+          "ui_selected": true,
+          "ui_wait_ms": 1161
+        },
+        {
+          "label": "Крупный",
+          "key": "font_scale",
+          "persisted": "1.15",
+          "ui_selected": true,
+          "ui_wait_ms": 1149
+        },
+        {
+          "label": "Оранжевый",
+          "key": "accent_color",
+          "persisted": "ORANGE",
+          "ui_selected": true,
+          "ui_wait_ms": 1153
+        }
+      ]
+    },
+    "launcher": {
+      "status": "success",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "physical_phone": false,
+      "events": [
+        {
+          "tap_proof": {
+            "label": "Розовое стекло",
+            "row_bounds": [
+              84,
+              1449,
+              996,
+              1659
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              1554
+            ]
+          },
+          "alias": "GlassIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Матовый",
+            "row_bounds": [
+              84,
+              525,
+              996,
+              735
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              630
+            ]
+          },
+          "alias": "FrostedIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Лист с галочкой",
+            "row_bounds": [
+              84,
+              766,
+              996,
+              976
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              871
+            ]
+          },
+          "alias": "PaperIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        }
+      ],
+      "same_apk_update_preserves_choice": true,
+      "main_activity_always_enabled": true
+    },
+    "running": {
+      "status": "success",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "api": 28,
+      "physical_phone": false,
+      "battery_measured": false,
+      "native_chronometers": true,
+      "countdown_native": true,
+      "no_app_service": true,
+      "process_death_keeps_system_counters": true,
+      "pause_and_complete_actual_system_ui": true,
+      "protected_title_masked": true,
+      "original_document_and_notebook_preserved": true
+    },
+    "subtasks": {
+      "status": "success",
+      "api": 28,
+      "room_schema": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_inline_plus_created_saved": true,
+      "native_child_chronometers": true,
+      "native_countdown": true,
+      "one_platform_alarm_for_two_countdowns": true,
+      "no_app_service": true,
+      "process_death_keeps_counters": true,
+      "actual_child_pause_complete": true,
+      "parent_document_notebook_preserved": true,
+      "parent_not_completed": true,
+      "sibling_and_private_guards": true,
+      "physical_phone": false,
+      "battery_measured": false
+    },
+    "dates": {
+      "status": "success",
+      "api": 28,
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "room_version": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_footer_left_right": true,
+      "actual_text_edit_autosave": true,
+      "visible_date_matches_committed_database": true,
+      "created_preserved": true,
+      "no_op_dates_unchanged": true,
+      "reopen_process_death_preserves_dates": true,
+      "notebook_document_identity_preserved": true,
+      "background_home_confirmed": true,
+      "dead_process_record_absent": true,
+      "launch_status_ok_after_death": true,
+      "physical_phone": false
+    }
+  },
+  "actual_host_failure": {
+    "nonce": "3d0448f7540b46d9903578d006bd95c4",
+    "status": "failure",
+    "error": "java.lang.AssertionError: Invalid fixture grid position"
+  },
+  "api35_executed": false,
+  "product_widget_geometry_executed": false,
+  "diagnosis": {
+    "host_arguments": "Caller passed multiword expected prefix as unquoted adb shell arguments before --ei position. Device-shell tokenization splits prefix, allowing later integer extra to be lost; native helper rejected fixture position before provider binding. Old failure did not record exact received integer; new diagnostics will.",
+    "actual_calendar_false_visibility": "Accessibility exported a clipped selected-day-list text at y1761..1776 while actual month-grid viewport was y496..1554. Old any-text assertion incorrectly accepted it. Actual screenshot inspected; no claim of fully visible calendar fixture from this run."
+  },
+  "partial_calendar_fixture_node": {
+    "index": "1",
+    "text": "Typography visible 😀 Кириллица",
+    "resource-id": "",
+    "class": "android.widget.TextView",
+    "package": "com.notessync.app",
+    "content-desc": "",
+    "checkable": "false",
+    "checked": "false",
+    "clickable": "false",
+    "enabled": "true",
+    "focusable": "false",
+    "focused": "false",
+    "scrollable": "false",
+    "long-clickable": "false",
+    "password": "false",
+    "selected": "false",
+    "bounds": "[168,1761][936,1776]"
+  },
+  "correction": "SCRIPT-ONLY shell-quoted whole am command with exact expected-prefix/range guards and launch diagnostics; require stable public fixture strictly inside actual month-grid subtree/viewport, also validate recorded XML. No app/test/schema/signing changes.",
+  "pure_python_regressions": 21,
+  "native_java_compile_and_actual_retry": "PENDING_GHA_NOT_pass",
+  "assertions_and_limits": "15s native readiness,20s report receive,24 UI attempts/350ms gesture retained; visibility and input assertions strengthened",
+  "manual_images_inspected": [
+    "first-native-calendar-selected-320.png",
+    "first-native-calendar-typography-before-cleanup-failure.png"
+  ],
+  "physical_phone": false,
+  "battery_measured": false,
+  "stylus_measured": false
+}

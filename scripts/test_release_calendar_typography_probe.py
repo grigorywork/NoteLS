@@ -57,4 +57,58 @@ class CalendarGridGeometryTest(unittest.TestCase):
         with self.assertRaises(AssertionError):probe.calendar_grid_bounds(root)
         with self.assertRaises(AssertionError):probe.calendar_grid_bounds(ET.Element('hierarchy'))
 
+class HostLaunchArgumentsTest(unittest.TestCase):
+    def tokens(self,position=33,nonce='native-nonce'):
+        import shlex
+        return shlex.split(probe.host_launch_command('month',nonce,'default',1.0,position))
+    def test_multiword_expected_prefix_and_later_integer_extra_survive_device_shell(self):
+        tokens=self.tokens()
+        self.assertEqual(tokens[tokens.index('expected')+1],'Typography visible')
+        self.assertEqual(tokens[-3:],['--ei','position','33'])
+        self.assertEqual(tokens[tokens.index('nonce')+1],'native-nonce')
+    def test_shell_metacharacters_remain_one_nonce_value(self):
+        value="nonce'; echo not-a-command"
+        self.assertEqual(self.tokens(nonce=value)[self.tokens().index('nonce')+1],value)
+    def test_grid_boundaries_remain_typed_integer_extras(self):
+        for position in [0,41]:self.assertEqual(self.tokens(position)[-3:],['--ei','position',str(position)])
+    def test_invalid_or_missing_grid_position_is_still_rejected(self):
+        for position in [-1,42,None,True,'33']:
+            with self.assertRaises(AssertionError):self.tokens(position)
+
+class CalendarFixtureViewportTest(unittest.TestCase):
+    def actual(self):
+        return ET.parse(Path(__file__).parent/'fixtures/calendar-partial-day-preview-api28.xml').getroot()
+    def visible(self):
+        root=self.actual();grid,_=probe.calendar_grid_node(root)
+        ET.SubElement(grid,'node',{'text':'Typography visible 😀 Кириллица','bounds':'[100,600][350,660]'})
+        return root
+    def test_actual_clipped_day_list_fixture_does_not_count_as_visible_month_grid(self):
+        root=self.actual()
+        matches=[n for n in root.iter() if 'Typography visible' in n.get('text','')]
+        self.assertEqual(len(matches),1);self.assertEqual(probe.ui.bounds(matches[0]),[168,1761,936,1776])
+        self.assertEqual(probe.calendar_fixture_bounds(root),[])
+    def test_complete_grid_fixture_is_accepted(self):
+        self.assertEqual(probe.calendar_fixture_bounds(self.visible()),[[100,600,350,660]])
+    def test_grid_boundary_clipped_fixture_is_rejected(self):
+        root=self.actual();grid,box=probe.calendar_grid_node(root)
+        ET.SubElement(grid,'node',{'text':'Typography visible','bounds':f'[100,{box[3]-15}][350,{box[3]}]'})
+        self.assertEqual(probe.calendar_fixture_bounds(root),[])
+    def test_independent_day_list_node_is_rejected_even_with_overlapping_coordinates(self):
+        root=self.actual();node=next(n for n in root.iter() if 'Typography visible' in n.get('text',''))
+        node.set('bounds','[100,600][350,660]')
+        self.assertEqual(probe.calendar_fixture_bounds(root),[])
+    def test_scroll_reveals_actual_grid_and_waits_for_stable_visible_bounds(self):
+        from unittest.mock import patch
+        with patch.object(probe.ui,'tree',side_effect=[self.actual(),self.visible(),self.visible()]),patch.object(probe.ui,'adb') as adb,patch.object(probe.time,'sleep'):
+            root,gestures=probe.reveal_calendar_fixture()
+        self.assertEqual(len(gestures),1);self.assertEqual(probe.calendar_fixture_bounds(root),[[100,600,350,660]])
+        self.assertEqual(adb.call_count,1);self.assertEqual(adb.call_args.args[:3],('shell','input','swipe'))
+        self.assertEqual(gestures[0]['viewport'],[30,496,930,1554])
+    def test_private_text_is_rejected_even_when_offscreen(self):
+        from unittest.mock import patch
+        root=self.visible();ET.SubElement(root,'node',{'text':'PRIVATE_CALENDAR_SECRET','bounds':'[0,1900][30,1920]'})
+        with patch.object(probe.ui,'tree',return_value=root),patch.object(probe.ui,'adb') as adb:
+            with self.assertRaises(AssertionError):probe.reveal_calendar_fixture()
+        adb.assert_not_called()
+
 if __name__=='__main__':unittest.main()

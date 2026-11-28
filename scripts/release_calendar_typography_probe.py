@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import shutil
+import shlex
 import time
 import uuid
 import xml.etree.ElementTree as ET
@@ -18,6 +19,7 @@ from calendar_widget_host_probe import CalendarWidgetHost, PACKAGE as HOST
 
 OUT=Path('release-settings-probe/calendar-typography')
 FIXTURE_POSITION=None
+FIXTURE_PREFIX="Typography visible"
 KEYS={'calendar_font','calendar_text_size','calendar_widget_font','calendar_widget_text_size'}
 
 
@@ -111,10 +113,22 @@ def wait_preferences(expected):
         if (value:=preferences()) is not None else None, 'Typography was not persisted: '+str(expected))
 
 
+def host_launch_command(kind,nonce,family,factor,position):
+    assert type(position) is int and 0<=position<42, 'Invalid fixture grid position'
+    # adb shell joins its command arguments before the device shell parses them.
+    # Keep the multiword prefix one --es value so later --ei position is not lost.
+    return shlex.join(list(map(str,['am','start','-W','-n',HOST+'/.HostActivity',
+        '--es','kind',kind,'--es','nonce',nonce,'--es','family',family,'--ef','factor',factor,
+        '--es','expected',FIXTURE_PREFIX,'--ei','position',position])))
+
+
 def host_snapshot(kind,family,factor,label):
     nonce=uuid.uuid4().hex
-    output=ui.adb('shell','am','start','-W','-n',HOST+'/.HostActivity','--es','kind',kind,'--es','nonce',nonce,
-        '--es','family',family,'--ef','factor',factor,'--es','expected','Typography visible','--ei','position',FIXTURE_POSITION)
+    command=host_launch_command(kind,nonce,family,factor,FIXTURE_POSITION)
+    (OUT/(label+'-launch.json')).write_text(json.dumps({'nonce':nonce,'kind':kind,
+        'expected_fixture_prefix':FIXTURE_PREFIX,'fixture_grid_position':FIXTURE_POSITION,
+        'remote_shell_command':command},ensure_ascii=False,indent=2))
+    output=ui.adb('shell',command)
     assert 'Status: ok' in output and 'Error:' not in output,output
     remote=f'/sdcard/Android/data/{HOST}/files/widget-report.json'
     started=time.monotonic();value=None
@@ -126,6 +140,7 @@ def host_snapshot(kind,family,factor,label):
     assert value and value.get('nonce')==nonce,('Fresh host report missing',kind,nonce,value)
     (OUT/(label+'.json')).write_text(json.dumps(value,ensure_ascii=False,indent=2))
     assert value['status']=='success' and value['ready'],value
+    assert value['requested_fixture_position']==FIXTURE_POSITION and value['expected_fixture_prefix']==FIXTURE_PREFIX,value
     assert value['matching_typography'] and value['visible_fixture'] and value['private_text_absent'],value
     assert value['geometry_ok'], 'Native widget text bounds/row overlap: '+json.dumps(value)
     assert abs(value['width_px']/value['density']-320)<1,value
@@ -145,27 +160,47 @@ def open_widget_settings():
     running.wait(lambda:paths(ui.tree(),'Текст календарных виджетов'),'Widget typography controls missing')
 
 
-def calendar_grid_bounds(root):
-    # The month grid and selected-day list scroll independently. Choose the grid by
-    # its actual visible day cells, rather than scrolling the whole screen/list.
+def calendar_grid_node(root):
+    # The selected-day list can expose a clipped TextView at the screen edge.
+    # Only the actual month-grid subtree counts as the visible public fixture.
     grids=[]
     for node in root.iter():
         if node.get('scrollable')!='true':continue
         numbers={child.get('text') for child in node.iter() if child.get('text','').isdigit()
             and 1<=int(child.get('text'))<=31}
         box=ui.bounds(node)
-        if len(numbers)>=7 and box:grids.append(box)
-    assert len(grids)==1,('Actual month-grid viewport missing or ambiguous',grids)
+        if len(numbers)>=7 and box:grids.append((node,box))
+    assert len(grids)==1,('Actual month-grid viewport missing or ambiguous',[box for _,box in grids])
     return grids[0]
 
 
+def calendar_grid_bounds(root):
+    return calendar_grid_node(root)[1]
+
+
+def calendar_fixture_bounds(root):
+    grid,viewport=calendar_grid_node(root)
+    boxes=[]
+    for node in grid.iter():
+        if FIXTURE_PREFIX not in node.get('text',''):continue
+        box=ui.bounds(node)
+        # Accessibility clips bounds to the viewport. A clipped edge must not pass
+        # as a fully visible text node; require the complete node strictly inside.
+        if box and viewport[0]<box[0]<box[2]<viewport[2] and viewport[1]<box[1]<box[3]<viewport[3]:boxes.append(box)
+    return sorted(boxes)
+
+
 def reveal_calendar_fixture():
-    gestures=[]
+    gestures=[];previous=None
     for attempt in range(24):
         root=ui.tree()
         assert paths(root,'Показать дела дня'), 'Month view changed during grid scroll'
         assert not any('PRIVATE_CALENDAR_SECRET' in node.get('text','') for node in root.iter()), 'Calendar exposed protected fixture'
-        if any('Typography visible' in node.get('text','') for node in root.iter()):return root,gestures
+        boxes=calendar_fixture_bounds(root)
+        if boxes:
+            if boxes==previous:return root,gestures
+            previous=boxes;time.sleep(.2);continue
+        previous=None
         box=calendar_grid_bounds(root);x,lower,upper=swipe_points(box)
         ui.adb('shell','input','swipe',x,lower,x,upper,350)
         gestures.append({'viewport':box,'from':[x,lower],'to':[x,upper]})
@@ -180,10 +215,16 @@ def calendar_snapshot(label):
         if (root:=ui.tree()) is not None else None,'Actual calendar did not open')
     assert paths(root,'Календарь') and paths(root,'Сегодня'), 'Calendar title/actions missing'
     root,gestures=reveal_calendar_fixture()
-    assert any('Typography visible' in node.get('text','') for node in root.iter()), 'Actual selected-day entry missing'
+    assert calendar_fixture_bounds(root), 'Actual month-grid fixture not fully visible'
     assert not any('PRIVATE_CALENDAR_SECRET' in node.get('text','') for node in root.iter()), 'Calendar exposed protected fixture'
     ui.snapshot(label)
-    return {'actual_calendar_screen':True,'selected_day_fixture_visible':True,'private_text_absent':True,'screenshot':label+'.png','month_grid_gestures':gestures}
+    captured=ET.parse(OUT/(label+'.xml')).getroot()
+    visible=calendar_fixture_bounds(captured)
+    assert visible, 'Recorded calendar snapshot lost the fully visible month-grid fixture'
+    assert not any('PRIVATE_CALENDAR_SECRET' in node.get('text','') for node in captured.iter()), 'Recorded calendar snapshot exposed protected fixture'
+    return {'actual_calendar_screen':True,'selected_day_fixture_visible':True,'private_text_absent':True,
+        'screenshot':label+'.png','month_grid_gestures':gestures,'fixture_visible_bounds':visible,
+        'grid_viewport':calendar_grid_bounds(captured)}
 
 
 def main():
