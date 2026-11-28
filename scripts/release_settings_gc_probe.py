@@ -96,6 +96,14 @@ def snapshot(name, expected_package=None, expected_nonce=None, required_text=Non
     ET.ElementTree(root).write(OUT / f"{name}.xml", encoding="utf-8")
     (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
+def no_live_window(error):
+    while error is not None:
+        if 'No live active or focused window root' in str(error):
+            return True
+        error = error.__cause__
+    return False
+
+
 def wait_for_root(package, accepts, seconds=15, description='window'):
     """Fresh expected-window readiness, without accepting stale captures or idle waits."""
     until = time.monotonic() + seconds
@@ -105,10 +113,7 @@ def wait_for_root(package, accepts, seconds=15, description='window'):
         try:
             root = tree()
         except AssertionError as error:
-            cause = error
-            while cause is not None and 'No live active or focused window root' not in str(cause):
-                cause = cause.__cause__
-            if cause is None:
+            if not no_live_window(error):
                 raise
         else:
             actual = root.get('root-package') or (root[0].get('package') if len(root) else None)

@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -204,7 +205,7 @@ class LiveHierarchy:
         assert self.prepared
         # Match the existing strict5 fresh-capture attempts, without the CLI's idle wait.
         failure = None
-        for _ in range(5):
+        for attempt in range(5):
             nonce = uuid.uuid4().hex
             ui.adb('shell','rm','-f',REMOTE)
             try:
@@ -215,4 +216,8 @@ class LiveHierarchy:
                 return root
             except (subprocess.CalledProcessError,ET.ParseError,AssertionError) as error:
                 failure = error
+                # As in the CLI capture helper, let the window snapshot publish
+                # between the existing fresh attempts; never wait for UI idleness.
+                if attempt < 4 and ui.no_live_window(error):
+                    time.sleep(.2)
         raise AssertionError('No fresh valid non-idle UI hierarchy after5 attempts') from failure

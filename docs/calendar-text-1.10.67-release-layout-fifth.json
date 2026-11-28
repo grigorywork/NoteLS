@@ -1,0 +1,613 @@
+{
+  "stage": 93,
+  "status": "fifth-new-layout-native-failed-because-readiness-predicate-exception-aborted-existing-wait",
+  "run": 46197212768,
+  "job": 141141020831,
+  "probe_source": "f9c0e3c20b729965c3880ac3370f2f06b1c76307",
+  "runtime_source": "9af4642eae41cfe45a6c645f55528dd4bf6594b9",
+  "artifact": {
+    "id": 15284014764,
+    "name": "release-settings-after-gc-9af4642eae41cfe45a6c645f55528dd4bf6594b9",
+    "size_in_bytes": 5121339,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15284014764",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15284014764/zip",
+    "expired": false,
+    "created_at": "2026-11-28T22:43:32Z",
+    "expires_at": "2027-02-26T22:33:03Z",
+    "updated_at": "2026-11-28T22:43:32Z",
+    "digest": "sha256:45e8ce115b3f7780fce01a7604b5673602cb459c8328964cb169fa596a1055b5",
+    "workflow_run": {
+      "id": 46197212768,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "f9c0e3c20b729965c3880ac3370f2f06b1c76307"
+    }
+  },
+  "archive_sha256": "45e8ce115b3f7780fce01a7604b5673602cb459c8328964cb169fa596a1055b5",
+  "input": {
+    "signed_run_id": "46190753382",
+    "source": "9af4642eae41cfe45a6c645f55528dd4bf6594b9",
+    "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+    "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+    "non_debuggable": true
+  },
+  "actual_success_results": {
+    "settings": {
+      "status": "success",
+      "mode": "require-live",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "art_gc_confirmed": true,
+      "physical_phone": false,
+      "fresh_hierarchy_required": true,
+      "hierarchy_retries": 0,
+      "events": [
+        {
+          "label": "Светлая",
+          "key": "theme_mode",
+          "persisted": "LIGHT",
+          "ui_selected": true,
+          "ui_wait_ms": 1177
+        },
+        {
+          "label": "Крупный",
+          "key": "font_scale",
+          "persisted": "1.15",
+          "ui_selected": true,
+          "ui_wait_ms": 1180
+        },
+        {
+          "label": "Оранжевый",
+          "key": "accent_color",
+          "persisted": "ORANGE",
+          "ui_selected": true,
+          "ui_wait_ms": 1176
+        }
+      ]
+    },
+    "launcher28": {
+      "status": "success",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "physical_phone": false,
+      "events": [
+        {
+          "tap_proof": {
+            "label": "Розовое стекло",
+            "row_bounds": [
+              84,
+              547,
+              996,
+              757
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              652
+            ]
+          },
+          "alias": "GlassIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Матовый",
+            "row_bounds": [
+              84,
+              573,
+              996,
+              783
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              678
+            ]
+          },
+          "alias": "FrostedIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Лист с галочкой",
+            "row_bounds": [
+              84,
+              1044,
+              996,
+              1254
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              1149
+            ]
+          },
+          "alias": "PaperIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        }
+      ],
+      "same_apk_update_preserves_choice": true,
+      "main_activity_always_enabled": true
+    },
+    "running28": {
+      "status": "success",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "api": 28,
+      "physical_phone": false,
+      "battery_measured": false,
+      "native_chronometers": true,
+      "countdown_native": true,
+      "no_app_service": true,
+      "process_death_keeps_system_counters": true,
+      "pause_and_complete_actual_system_ui": true,
+      "protected_title_masked": true,
+      "original_document_and_notebook_preserved": true
+    },
+    "subtasks28": {
+      "status": "success",
+      "api": 28,
+      "room_schema": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_inline_plus_created_saved": true,
+      "native_child_chronometers": true,
+      "native_countdown": true,
+      "one_platform_alarm_for_two_countdowns": true,
+      "no_app_service": true,
+      "process_death_keeps_counters": true,
+      "actual_child_pause_complete": true,
+      "parent_document_notebook_preserved": true,
+      "parent_not_completed": true,
+      "sibling_and_private_guards": true,
+      "physical_phone": false,
+      "battery_measured": false
+    },
+    "dates28": {
+      "status": "success",
+      "api": 28,
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "room_version": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_footer_left_right": true,
+      "actual_text_edit_autosave": true,
+      "visible_date_matches_committed_database": true,
+      "created_preserved": true,
+      "no_op_dates_unchanged": true,
+      "reopen_process_death_preserves_dates": true,
+      "notebook_document_identity_preserved": true,
+      "background_home_confirmed": true,
+      "dead_process_record_absent": true,
+      "launch_status_ok_after_death": true,
+      "physical_phone": false
+    },
+    "calendar28": {
+      "status": "success",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "actual_android_emulator": true,
+      "minified_installed_apk": true,
+      "physical_phone": false,
+      "sdk": 28,
+      "room_version": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "fixture_day_key": 20785,
+      "fixture_grid_position": 33,
+      "calendar_selected": {
+        "calendar_font": "PT_SANS",
+        "calendar_text_size": "LARGE"
+      },
+      "independent_saved": {
+        "calendar_widget_font": "MONO",
+        "calendar_widget_text_size": "LARGE",
+        "calendar_font": "PT_SANS",
+        "calendar_text_size": "LARGE"
+      },
+      "widget_reset": {
+        "calendar_widget_font": "DEFAULT",
+        "calendar_widget_text_size": "NORMAL",
+        "calendar_font": "PT_SANS",
+        "calendar_text_size": "LARGE"
+      },
+      "calendar_reset": {
+        "calendar_widget_font": "DEFAULT",
+        "calendar_widget_text_size": "NORMAL",
+        "calendar_text_size": "NORMAL"
+      },
+      "events": [
+        {
+          "kind": "month",
+          "widget_id": 3,
+          "native_host": true,
+          "matching_typography": true,
+          "private_text_absent": true,
+          "completed_spans_preserved": true,
+          "geometry_ok": true,
+          "font_scale": 1,
+          "report": "widget-month-default.json"
+        },
+        {
+          "kind": "week",
+          "widget_id": 4,
+          "native_host": true,
+          "matching_typography": true,
+          "private_text_absent": true,
+          "completed_spans_preserved": true,
+          "geometry_ok": true,
+          "font_scale": 1,
+          "report": "widget-week-default.json"
+        },
+        {
+          "kind": "month",
+          "widget_id": 3,
+          "native_host": true,
+          "matching_typography": true,
+          "private_text_absent": true,
+          "completed_spans_preserved": true,
+          "geometry_ok": true,
+          "font_scale": 1,
+          "report": "widget-month-monospace.json"
+        },
+        {
+          "kind": "week",
+          "widget_id": 4,
+          "native_host": true,
+          "matching_typography": true,
+          "private_text_absent": true,
+          "completed_spans_preserved": true,
+          "geometry_ok": true,
+          "font_scale": 1,
+          "report": "widget-week-monospace.json"
+        },
+        {
+          "kind": "month",
+          "widget_id": 3,
+          "native_host": true,
+          "matching_typography": true,
+          "private_text_absent": true,
+          "completed_spans_preserved": true,
+          "geometry_ok": true,
+          "font_scale": 1,
+          "report": "widget-month-reopened.json"
+        },
+        {
+          "kind": "week",
+          "widget_id": 4,
+          "native_host": true,
+          "matching_typography": true,
+          "private_text_absent": true,
+          "completed_spans_preserved": true,
+          "geometry_ok": true,
+          "font_scale": 1,
+          "report": "widget-week-reopened.json"
+        },
+        {
+          "kind": "month",
+          "widget_id": 3,
+          "native_host": true,
+          "matching_typography": true,
+          "private_text_absent": true,
+          "completed_spans_preserved": true,
+          "geometry_ok": true,
+          "font_scale": 1.600000023841858,
+          "report": "widget-month-large-system.json"
+        },
+        {
+          "kind": "week",
+          "widget_id": 4,
+          "native_host": true,
+          "matching_typography": true,
+          "private_text_absent": true,
+          "completed_spans_preserved": true,
+          "geometry_ok": true,
+          "font_scale": 1.600000023841858,
+          "report": "widget-week-large-system.json"
+        },
+        {
+          "kind": "month",
+          "widget_id": 3,
+          "native_host": true,
+          "matching_typography": true,
+          "private_text_absent": true,
+          "completed_spans_preserved": true,
+          "geometry_ok": true,
+          "font_scale": 1.600000023841858,
+          "report": "widget-month-reset-large.json"
+        },
+        {
+          "kind": "week",
+          "widget_id": 4,
+          "native_host": true,
+          "matching_typography": true,
+          "private_text_absent": true,
+          "completed_spans_preserved": true,
+          "geometry_ok": true,
+          "font_scale": 1.600000023841858,
+          "report": "widget-week-reset-large.json"
+        }
+      ],
+      "native_widget_width_dp": 320,
+      "adaptive_large_system_verified": true,
+      "real_ui_controls": true,
+      "restart_persistence": true,
+      "large_system_font": 1.6,
+      "calendar_ui": {
+        "actual_calendar_screen": true,
+        "selected_day_fixture_visible": true,
+        "private_text_absent": true,
+        "screenshot": "calendar-selected-320.png",
+        "month_grid_gestures": [
+          {
+            "viewport": [
+              30,
+              496,
+              930,
+              1554
+            ],
+            "from": [
+              480,
+              1321
+            ],
+            "to": [
+              480,
+              760
+            ]
+          }
+        ],
+        "fixture_visible_bounds": [
+          [
+            684,
+            1113,
+            789,
+            1249
+          ]
+        ],
+        "grid_viewport": [
+          30,
+          496,
+          930,
+          1554
+        ]
+      },
+      "calendar_reset_ui": {
+        "actual_calendar_screen": true,
+        "selected_day_fixture_visible": true,
+        "private_text_absent": true,
+        "screenshot": "calendar-reset-320.png",
+        "month_grid_gestures": [
+          {
+            "viewport": [
+              30,
+              488,
+              930,
+              1546
+            ],
+            "from": [
+              480,
+              1313
+            ],
+            "to": [
+              480,
+              752
+            ]
+          }
+        ],
+        "fixture_visible_bounds": [
+          [
+            684,
+            1162,
+            789,
+            1280
+          ]
+        ],
+        "grid_viewport": [
+          30,
+          488,
+          930,
+          1546
+        ]
+      }
+    },
+    "launcher35": {
+      "status": "success",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "physical_phone": false,
+      "events": [
+        {
+          "tap_proof": {
+            "label": "Розовое стекло",
+            "row_bounds": [
+              84,
+              1091,
+              996,
+              1301
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1857
+            ],
+            "tap": [
+              540,
+              1196
+            ]
+          },
+          "alias": "GlassIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Матовый",
+            "row_bounds": [
+              84,
+              1367,
+              996,
+              1577
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1857
+            ],
+            "tap": [
+              540,
+              1472
+            ]
+          },
+          "alias": "FrostedIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Лист с галочкой",
+            "row_bounds": [
+              84,
+              1138,
+              996,
+              1348
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1857
+            ],
+            "tap": [
+              540,
+              1243
+            ]
+          },
+          "alias": "PaperIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        }
+      ],
+      "same_apk_update_preserves_choice": true,
+      "main_activity_always_enabled": true
+    },
+    "running35": {
+      "status": "success",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "api": 35,
+      "physical_phone": false,
+      "battery_measured": false,
+      "native_chronometers": true,
+      "countdown_native": true,
+      "no_app_service": true,
+      "process_death_keeps_system_counters": true,
+      "pause_and_complete_actual_system_ui": true,
+      "protected_title_masked": true,
+      "original_document_and_notebook_preserved": true
+    },
+    "subtasks35": {
+      "status": "success",
+      "api": 35,
+      "room_schema": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "apk_sha256": "21704d2a695469f8ff2396e66b329335b53d8ed818ce18f6d1ceba09d5f97afa",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_inline_plus_created_saved": true,
+      "native_child_chronometers": true,
+      "native_countdown": true,
+      "one_platform_alarm_for_two_countdowns": true,
+      "no_app_service": true,
+      "process_death_keeps_counters": true,
+      "actual_child_pause_complete": true,
+      "parent_document_notebook_preserved": true,
+      "parent_not_completed": true,
+      "sibling_and_private_guards": true,
+      "physical_phone": false,
+      "battery_measured": false
+    }
+  },
+  "api28_host_xml_nonce_events_independently_checked": 10,
+  "api35_dates_final_noop_and_calendar_executed": false,
+  "failure": {
+    "status": "failure",
+    "error_type": "AssertionError",
+    "message": "No fresh valid non-idle UI hierarchy after5 attempts"
+  },
+  "diagnostic": "No live active or focused window root; windows=0 activeRoot=null. visible_footer raises this transient capture error from inside running.wait, which previously aborted immediately rather than using its existing15s readiness loop. Exception-handler fresh XML/PNG shows both expected date labels and saved body in relaunched NoteLS; launch Status:ok, crash buffer no FATAL EXCEPTION.",
+  "exact_android_window_publication_cause": "Internal reason windows were not yet published is not uniquely isolated. Concrete source-level wait-abort bug reproduced red with the exact observed error; no claim that an arbitrary delay uniquely explains Android internals.",
+  "manual_failure_png_inspected": "editor-dates-api35/dates-failure.png",
+  "failure_xml_root": {
+    "nonce": "e490605a71444c9c85e18e70a803adf3",
+    "captured-uptime": "252380",
+    "root-package": "com.notessync.app",
+    "window-id": "941"
+  },
+  "correction": "SCRIPT-ONLY shared no_live_window classifier. Existing running.wait catches ONLY that transient error and continues within unchanged15s deadline; identity/privacy/stale/malformed assertions still fatal. LiveHierarchy keeps exactly5 fresh nonce capture attempts, paces ONLY observed no-root failures by existingCLI-equivalent0.2s between remaining attempts (maximum4 pauses). No idle waits, stale fallback, extra capture attempts, longer native/report/UI timeouts or app/test/schema/signing changes.",
+  "host_python_red": {
+    "tests": 6,
+    "failures": 3,
+    "unchanged_product": true,
+    "log": "test_existing_fifteen_second_deadline_remains_fatal (test_live_window_readiness_probe.LiveWindowReadinessTest.test_existing_fifteen_second_deadline_remains_fatal) ... FAIL\ntest_existing_wait_retries_observed_windowless_capture_then_success (test_live_window_readiness_probe.LiveWindowReadinessTest.test_existing_wait_retries_observed_windowless_capture_then_success) ... FAIL\ntest_five_capture_budget_paces_windowless_service_snapshots (test_live_window_readiness_probe.LiveWindowReadinessTest.test_five_capture_budget_paces_windowless_service_snapshots) ... FAIL\ntest_private_or_identity_assertion_is_not_retried (test_live_window_readiness_probe.LiveWindowReadinessTest.test_private_or_identity_assertion_is_not_retried) ... ok\ntest_stale_nonce_is_never_accepted_or_treated_as_windowless (test_live_window_readiness_probe.LiveWindowReadinessTest.test_stale_nonce_is_never_accepted_or_treated_as_windowless) ... ok\ntest_unavailable_window_still_has_exactly_five_fresh_attempts (test_live_window_readiness_probe.LiveWindowReadinessTest.test_unavailable_window_still_has_exactly_five_fresh_attempts) ... ok\n\n======================================================================\nFAIL: test_existing_fifteen_second_deadline_remains_fatal (test_live_window_readiness_probe.LiveWindowReadinessTest.test_existing_fifteen_second_deadline_remains_fatal)\n----------------------------------------------------------------------\nAssertionError: INSTRUMENTATION_RESULT: failure=java.lang.IllegalStateException: No live active or focused window root; windows=0 activeRoot=null\nINSTRUMENTATION_RESULT: status=failure\nINSTRUMENTATION_CODE: 0\n\n\nThe above exception was the direct cause of the following exception:\n\nAssertionError: No fresh valid non-idle UI hierarchy after5 attempts\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/workspace/NoteLS/scripts/test_live_window_readiness_probe.py\", line 69, in test_existing_fifteen_second_deadline_remains_fatal\n    with self.assertRaisesRegex(AssertionError,'footer still missing'):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"footer still missing\" does not match \"No fresh valid non-idle UI hierarchy after5 attempts\"\n\n======================================================================\nFAIL: test_existing_wait_retries_observed_windowless_capture_then_success (test_live_window_readiness_probe.LiveWindowReadinessTest.test_existing_wait_retries_observed_windowless_capture_then_success)\n----------------------------------------------------------------------\nAssertionError: INSTRUMENTATION_RESULT: failure=java.lang.IllegalStateException: No live active or focused window root; windows=0 activeRoot=null\nINSTRUMENTATION_RESULT: status=failure\nINSTRUMENTATION_CODE: 0\n\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/workspace/NoteLS/scripts/test_live_window_readiness_probe.py\", line 34, in test_existing_wait_retries_observed_windowless_capture_then_success\n    self.assertEqual(running.wait(check,'footer missing'),{'created':'committed','modified':'committed'})\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/NoteLS/scripts/release_running_task_probe.py\", line 20, in wait\n    value = check()\n            ^^^^^^^\n  File \"/workspace/NoteLS/scripts/test_live_window_readiness_probe.py\", line 31, in check\n    if isinstance(value,Exception):raise value\n                                   ^^^^^^^^^^^\nAssertionError: No fresh valid non-idle UI hierarchy after5 attempts\n\n======================================================================\nFAIL: test_five_capture_budget_paces_windowless_service_snapshots (test_live_window_readiness_probe.LiveWindowReadinessTest.test_five_capture_budget_paces_windowless_service_snapshots)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/NoteLS/scripts/test_live_window_readiness_probe.py\", line 43, in test_five_capture_budget_paces_windowless_service_snapshots\n    self.assertEqual([c.args for c in sleep.call_args_list],[(.2,),(.2,)])\nAssertionError: Lists differ: [] != [(0.2,), (0.2,)]\n\nSecond list contains 2 additional elements.\nFirst extra element 0:\n(0.2,)\n\n- []\n+ [(0.2,), (0.2,)]\n\n----------------------------------------------------------------------\nRan 6 tests in 0.005s\n\nFAILED (failures=3)\n"
+  },
+  "host_python_green": {
+    "tests": 44,
+    "failures": 0,
+    "summary": [
+      "",
+      "----------------------------------------------------------------------",
+      "Ran 44 tests in 0.042s",
+      "",
+      "OK"
+    ],
+    "log_sha256": "46377965cb45342ca9c9159675448c6bb742d15530324f8aefcf5194cf9585cf"
+  },
+  "sixth_actual_native": "PENDING_NOT_PASS",
+  "physical_phone": false,
+  "battery_measured": false,
+  "stylus_measured": false
+}

@@ -17,7 +17,12 @@ OUT = Path('release-settings-probe/running-tasks')
 def wait(check, description, seconds=15):
     until = time.monotonic() + seconds
     while time.monotonic() < until:
-        value = check()
+        try:
+            value = check()
+        except AssertionError as error:
+            if not ui.no_live_window(error):
+                raise
+            value = None
         if value:
             return value
         time.sleep(.2)
