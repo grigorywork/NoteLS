@@ -17,6 +17,7 @@ from live_hierarchy_probe import LiveHierarchy
 from calendar_widget_host_probe import CalendarWidgetHost, PACKAGE as HOST
 
 OUT=Path('release-settings-probe/calendar-typography')
+FIXTURE_POSITION=None
 KEYS={'calendar_font','calendar_text_size','calendar_widget_font','calendar_widget_text_size'}
 
 
@@ -113,7 +114,7 @@ def wait_preferences(expected):
 def host_snapshot(kind,family,factor,label):
     nonce=uuid.uuid4().hex
     output=ui.adb('shell','am','start','-W','-n',HOST+'/.HostActivity','--es','kind',kind,'--es','nonce',nonce,
-        '--es','family',family,'--ef','factor',factor,'--es','expected','Typography visible')
+        '--es','family',family,'--ef','factor',factor,'--es','expected','Typography visible','--ei','position',FIXTURE_POSITION)
     assert 'Status: ok' in output and 'Error:' not in output,output
     remote=f'/sdcard/Android/data/{HOST}/files/widget-report.json'
     started=time.monotonic();value=None
@@ -129,6 +130,7 @@ def host_snapshot(kind,family,factor,label):
     assert value['geometry_ok'], 'Native widget text bounds/row overlap: '+json.dumps(value)
     assert abs(value['width_px']/value['density']-320)<1,value
     fixture=[node for node in value['nodes'] if 'Typography visible' in node['text']]
+    assert any(node['fully_visible'] for node in fixture), ('Actual fixture clipped outside native viewport',fixture)
     assert fixture and all(node['color_spans']>=1 and node['strike_spans']>=1 for node in fixture),fixture
     if kind=='week':assert all(node['style_spans']>=1 for node in fixture),fixture
     ui.snapshot(label)
@@ -187,7 +189,7 @@ def calendar_snapshot(label):
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--apk',required=True);parser.add_argument('--output',required=True)
     parser.add_argument('--schema-json',required=True);args=parser.parse_args()
-    global OUT
+    global OUT,FIXTURE_POSITION
     OUT=Path(args.output);OUT.mkdir(parents=True,exist_ok=True);ui.OUT=OUT
     assert ui.adb('shell','getprop','ro.kernel.qemu').strip()=='1','Disposable emulator required'
     helper=LiveHierarchy();host=CalendarWidgetHost()
@@ -205,7 +207,11 @@ def main():
         assert connection.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone()==(schema['identityHash'],)
         zone=ZoneInfo(ui.adb('shell','getprop','persist.sys.timezone').strip() or 'UTC')
         now=int(ui.adb('shell','date','+%s').strip())
-        day=(datetime.datetime.fromtimestamp(now,zone).date()-datetime.date(1970,1,1)).days
+        date=datetime.datetime.fromtimestamp(now,zone).date()
+        day=(date-datetime.date(1970,1,1)).days
+        first=date.replace(day=1);grid_start=first-datetime.timedelta(days=first.weekday())
+        FIXTURE_POSITION=(date-grid_start).days
+        assert 0<=FIXTURE_POSITION<42
         for title,protected in [('Typography visible',0),('PRIVATE_CALENDAR_SECRET',1)]:
             running.insert(connection,'notes',{'syncId':'calendar-type-'+uuid.uuid4().hex,'title':title,'dayKey':day,
                 'isTask':1,'isCompleted':1,'taskColor':'mint','isProtected':protected,'createdAt':now*1000,'updatedAt':now*1000})
@@ -246,7 +252,7 @@ def main():
         result={'status':'success','apk_sha256':hashlib.sha256(Path(args.apk).read_bytes()).hexdigest(),
             'actual_android_emulator':True,'minified_installed_apk':True,'physical_phone':False,
             'sdk':int(ui.adb('shell','getprop','ro.build.version.sdk').strip()),'room_version':schema['version'],
-            'room_identity':schema['identityHash'],'calendar_selected':calendar,'independent_saved':saved,
+            'room_identity':schema['identityHash'],'fixture_day_key':day,'fixture_grid_position':FIXTURE_POSITION,'calendar_selected':calendar,'independent_saved':saved,
             'widget_reset':reset,'calendar_reset':final,'events':events,'native_widget_width_dp':320,
             'real_ui_controls':True,'restart_persistence':True,'large_system_font':1.6,
             'calendar_ui':calendar_ui,'calendar_reset_ui':calendar_reset_ui}

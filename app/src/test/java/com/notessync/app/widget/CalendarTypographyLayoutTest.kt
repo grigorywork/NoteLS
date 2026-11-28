@@ -15,6 +15,7 @@ import android.widget.TextView
 import com.notessync.app.R
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
+import com.notessync.app.data.local.model.WidgetDaySnippet
 import com.notessync.app.settings.*
 import kotlinx.coroutines.runBlocking
 import org.junit.*
@@ -53,11 +54,11 @@ class CalendarTypographyLayoutTest {
             View.MeasureSpec.makeMeasureSpec((heightDp*density).toInt(),View.MeasureSpec.EXACTLY))
         view.layout(0,0,view.measuredWidth,view.measuredHeight)
     }
-    private fun contained(text: TextView) {
+    private fun contained(text: TextView, scenario: String) {
         val parent=text.parent as View
-        assertTrue("${text.text}: ${text.top}..${text.bottom} outside parent ${parent.height}",text.top>=0 && text.bottom<=parent.height)
+        assertTrue("$scenario: ${text.text}: ${text.top}..${text.bottom} outside parent ${parent.height}",text.top>=0 && text.bottom<=parent.height)
         assertNotNull(text.layout)
-        assertTrue("${text.text}: native text layout ${text.layout.height} exceeds ${text.height}",
+        assertTrue("$scenario: ${text.text}: native text layout ${text.layout.height} exceeds ${text.height}",
             text.layout.height<=text.height-text.compoundPaddingTop-text.compoundPaddingBottom)
     }
     @Test fun `actual month factory IPC rows reserve uniform native text height without overlapping next dates`() = runBlocking {
@@ -84,9 +85,12 @@ class CalendarTypographyLayoutTest {
             layout(grid,296,420,context)
             assertTrue(grid.childCount>=14)
             val cells=(0 until grid.childCount).map { grid.getChildAt(it) }
+            val fixtureTexts=cells.map { it.findViewById<TextView>(R.id.day_entries).text.toString() }
+            assertTrue("Actual long Cyrillic/emoji fixture missing: $font / $scale / $density: $fixtureTexts",
+                fixtureTexts.any { it.contains("Typography") && it.contains("Кириллица") && it.contains("😀") })
             assertEquals("Uniform rows for $font / $scale / $density: ${cells.map { it.height }}",1,cells.map { it.height }.distinct().size)
             cells.forEach { cell ->
-                contained(cell.findViewById(R.id.day_number));contained(cell.findViewById(R.id.day_entries))
+                contained(cell.findViewById(R.id.day_number),"month $font/$scale/$density");contained(cell.findViewById(R.id.day_entries),"month $font/$scale/$density")
             }
             cells.chunked(7).zipWithNext().forEach { (row,next) ->
                 assertTrue("Next date row overlaps preview: $font / $scale",row.maxOf { it.bottom }<=next.minOf { it.top })
@@ -96,17 +100,20 @@ class CalendarTypographyLayoutTest {
     }
     @Test fun `weekly native caption fits accessible header at minimum width and scaled rows fit a taller widget`() {
         val first=YearMonth.now().atDay(1);val selection=WeekSelection(first,first.toEpochDay())
+        val days=mapOf(first.toEpochDay() to WidgetDaySnapshot(listOf(
+            WidgetDaySnippet(1,first.toEpochDay(),"😀 Кириллица",true,true,"mint")),1))
         for(density in listOf(app.resources.configuration.densityDpi,440).distinct()) for(scale in listOf(1f,1.6f)) for(font in CalendarWidgetFont.entries) for(width in listOf(272,320)) {
             val context=context(scale,density);val typography=CalendarWidgetTypography(font,CalendarTextSize.LARGE)
-            val root=apply(WeeklyWidgetViews.build(context,101,selection,emptyMap(),
+            val root=apply(WeeklyWidgetViews.build(context,101,selection,days,
                 CompactWidgetPreferences.from(SettingsState()),typography=typography),context,FrameLayout(context))
             layout(root,width,if(scale>1f)520 else 400,context)
-            val title=root.findViewById<TextView>(R.id.week_title);contained(title)
+            val title=root.findViewById<TextView>(R.id.week_title);contained(title,"week $font/$scale/$density width$width")
             assertTrue(title.contentDescription.toString().contains(first.year.toString()))
+            assertTrue(root.findViewById<TextView>(R.id.week_day_0).text.contains("😀 Кириллица"))
             WeeklyWidgetViews.rows.forEach { id ->
                 val row=root.findViewById<TextView>(id)
                 assertTrue("Date row below widget: $font / $scale",row.bottom<=root.height)
-                contained(row)
+                contained(row,"week $font/$scale/$density width$width")
             }
         }
     }

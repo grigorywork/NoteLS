@@ -10,6 +10,7 @@ PACKAGE='com.notessync.calendarhostprobe'
 JAVA=r'''
 package com.notessync.calendarhostprobe;
 import android.app.*;
+import android.graphics.Rect;
 import android.appwidget.*;
 import android.content.*;
 import android.os.*;
@@ -29,6 +30,8 @@ public class HostActivity extends Activity {
     private float factor;
     private int widgetId;
     private long deadline;
+    private boolean fixturePositioned;
+    private int fixturePosition, fixtureScrollPosition;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         host = new AppWidgetHost(this, 93);
@@ -41,9 +44,11 @@ public class HostActivity extends Activity {
         kind=intent.getStringExtra("kind"); nonce=intent.getStringExtra("nonce");
         family=intent.getStringExtra("family"); expected=intent.getStringExtra("expected");
         factor=intent.getFloatExtra("factor",1f);
+        fixturePosition=intent.getIntExtra("position",-1);fixturePositioned=false;fixtureScrollPosition=-1;
         long request=++generation;
         try {
             if (!"month".equals(kind) && !"week".equals(kind)) throw new AssertionError("Invalid kind");
+            if(fixturePosition<0 || fixturePosition>=42)throw new AssertionError("Invalid fixture grid position");
             ComponentName component=new ComponentName("com.notessync.app", "com.notessync.app.widget."+
                 ("month".equals(kind)?"CalendarWidgetProvider":"WeeklyWidgetProvider"));
             android.content.SharedPreferences prefs=getSharedPreferences("host",0);
@@ -76,12 +81,12 @@ public class HostActivity extends Activity {
     }
     private JSONObject capture() throws Exception {
         JSONArray nodes=new JSONArray(); walk(widget,nodes);
-        int textCount=0;boolean found=false,privateLeak=false;boolean correct=true,geometry=true;
+        int textCount=0;boolean found=false,attached=false,privateLeak=false;boolean correct=true,geometry=true;
         float scaled=getResources().getDisplayMetrics().scaledDensity;
         for(int i=0;i<nodes.length();i++) {
             JSONObject node=nodes.getJSONObject(i);String id=node.getString("id");String text=node.getString("text");
             if(text.contains("PRIVATE_CALENDAR_SECRET")) privateLeak=true;
-            if(text.contains(expected)) found=true;
+            if(text.contains(expected)) { attached=true;if(node.getBoolean("fully_visible"))found=true; }
             float base="widget_month_title".equals(id)?16f:
                 id.startsWith("widget_weekday_")?12f:"day_number".equals(id)?13f:
                 "day_entries".equals(id)?11f:"week_title".equals(id)||id.startsWith("week_day_")?14f:0f;
@@ -108,11 +113,19 @@ public class HostActivity extends Activity {
                 if(br.getInt(1)>ar.getInt(1) && ar.getInt(3)>br.getInt(1))geometry=false;
             }
         }
+        if("month".equals(kind) && !found && !fixturePositioned) {
+            GridView grid=findGrid(widget);
+            if(grid!=null && grid.getAdapter()!=null && grid.getAdapter().getCount()>fixturePosition) {
+                // Normal public host navigation; no NoteLS reflection or synthetic view/data.
+                grid.setSelection(fixturePosition);fixturePositioned=true;fixtureScrollPosition=fixturePosition;
+            }
+        }
         JSONObject result=new JSONObject(); result.put("nonce",nonce);result.put("kind",kind);result.put("widget_id",widgetId);
         result.put("provider","com.notessync.app.widget."+("month".equals(kind)?"CalendarWidgetProvider":"WeeklyWidgetProvider"));
         result.put("family",family);result.put("factor",factor);result.put("font_scale",getResources().getConfiguration().fontScale);
         result.put("density",getResources().getDisplayMetrics().density); result.put("scaled_density",scaled);
         result.put("width_px",widget.getWidth());result.put("height_px",widget.getHeight()); result.put("nodes",nodes);
+        result.put("fixture_attached",attached);result.put("fixture_scroll_position",fixtureScrollPosition);result.put("requested_fixture_position",fixturePosition);
         result.put("matching_typography",correct);result.put("visible_fixture",found);result.put("private_text_absent",!privateLeak);
         result.put("geometry_ok",geometry);
         result.put("ready",correct && geometry && found && !privateLeak && textCount>=8);
@@ -125,6 +138,9 @@ public class HostActivity extends Activity {
             JSONObject node=new JSONObject(); node.put("id",id);node.put("text",value.toString());
             int[] position=new int[2];view.getLocationOnScreen(position);
             View parent=(View)view.getParent();int[] parentPosition=new int[2];parent.getLocationOnScreen(parentPosition);
+            Rect visible=new Rect();boolean shown=view.getGlobalVisibleRect(visible);
+            node.put("visible_rect",new JSONArray(new int[]{visible.left,visible.top,visible.right,visible.bottom}));
+            node.put("fully_visible",shown && visible.width()==view.getWidth() && visible.height()==view.getHeight() && view.getWidth()>0 && view.getHeight()>0);
             node.put("rect",new JSONArray(new int[]{position[0],position[1],position[0]+view.getWidth(),position[1]+view.getHeight()}));
             node.put("parent_rect",new JSONArray(new int[]{parentPosition[0],parentPosition[1],parentPosition[0]+parent.getWidth(),parentPosition[1]+parent.getHeight()}));
             node.put("contained_in_parent",view.getTop()>=0 && view.getBottom()<=parent.getHeight());
@@ -144,6 +160,16 @@ public class HostActivity extends Activity {
             node.put("families",families);node.put("strike_spans",strike);node.put("color_spans",color);node.put("style_spans",bold);out.put(node);
         }
         if(view instanceof ViewGroup) { ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)walk(group.getChildAt(i),out); }
+    }
+    private GridView findGrid(View view) {
+        if(view instanceof GridView)return (GridView)view;
+        if(view instanceof ViewGroup) {
+            ViewGroup group=(ViewGroup)view;
+            for(int index=0;index<group.getChildCount();index++) {
+                GridView grid=findGrid(group.getChildAt(index));if(grid!=null)return grid;
+            }
+        }
+        return null;
     }
     private void failure(Throwable error) {
         try {JSONObject result=new JSONObject();result.put("nonce",nonce);result.put("status","failure");result.put("error",error.toString());save(result);}
