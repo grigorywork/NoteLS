@@ -39,4 +39,22 @@ class PopupGeometryTest(unittest.TestCase):
     def test_empty_tree_is_rejected(self):
         self.assertFalse(probe.popup_visible(ET.Element('hierarchy',{'root-package':probe.ui.PACKAGE})))
 
+class CalendarGridGeometryTest(unittest.TestCase):
+    def actual(self):
+        return ET.parse(Path(__file__).parent/'fixtures/calendar-month-grid-api28.xml').getroot()
+    def test_actual_month_grid_is_selected_instead_of_independent_day_list(self):
+        self.assertEqual(probe.calendar_grid_bounds(self.actual()),[30,496,930,1554])
+    def test_month_grid_swipe_remains_inside_actual_grid(self):
+        box=probe.calendar_grid_bounds(self.actual());x,lower,upper=probe.swipe_points(box)
+        self.assertTrue(box[0]<x<box[2]);self.assertTrue(box[1]<upper<lower<box[3])
+    def test_calendar_toolbar_does_not_imply_fixture_visible(self):
+        root=self.actual();self.assertTrue(probe.paths(root,'Показать дела дня'))
+        self.assertFalse(any('Typography visible' in node.get('text','') for node in root.iter()))
+    def test_grid_is_required_and_ambiguity_is_rejected(self):
+        import copy
+        root=self.actual();grid=next(n for n in root.iter() if probe.ui.bounds(n)==[30,496,930,1554])
+        root.append(copy.deepcopy(grid))
+        with self.assertRaises(AssertionError):probe.calendar_grid_bounds(root)
+        with self.assertRaises(AssertionError):probe.calendar_grid_bounds(ET.Element('hierarchy'))
+
 if __name__=='__main__':unittest.main()

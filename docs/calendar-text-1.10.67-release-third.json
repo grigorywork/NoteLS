@@ -1,0 +1,230 @@
+{
+  "stage": 93,
+  "status": "native-third-failure-before-grid-scroll",
+  "run": 46173008657,
+  "job": 141065416232,
+  "runtime_source": "a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+  "probe_source": "02fe02eb35a2a89a5ebef39a5dbd4f91a24c0ab4",
+  "artifact": {
+    "id": 15274401965,
+    "name": "release-settings-after-gc-a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+    "size_in_bytes": 2198253,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15274401965",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15274401965/zip",
+    "expired": false,
+    "created_at": "2026-11-28T17:58:46Z",
+    "expires_at": "2027-02-26T17:55:02Z",
+    "updated_at": "2026-11-28T17:58:46Z",
+    "digest": "sha256:91260e35157e8efcf471ab27f362ea8ca3376e2689a12704bc171fef3ab5d146",
+    "workflow_run": {
+      "id": 46173008657,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "02fe02eb35a2a89a5ebef39a5dbd4f91a24c0ab4"
+    }
+  },
+  "archive_sha256": "91260e35157e8efcf471ab27f362ea8ca3376e2689a12704bc171fef3ab5d146",
+  "legacy_api28_results": {
+    "editor-dates-api28/dates-result.json": {
+      "status": "success",
+      "api": 28,
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "room_version": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_footer_left_right": true,
+      "actual_text_edit_autosave": true,
+      "visible_date_matches_committed_database": true,
+      "created_preserved": true,
+      "no_op_dates_unchanged": true,
+      "reopen_process_death_preserves_dates": true,
+      "notebook_document_identity_preserved": true,
+      "background_home_confirmed": true,
+      "dead_process_record_absent": true,
+      "launch_status_ok_after_death": true,
+      "physical_phone": false
+    },
+    "launcher-api28/launcher-result.json": {
+      "status": "success",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "physical_phone": false,
+      "events": [
+        {
+          "tap_proof": {
+            "label": "Розовое стекло",
+            "row_bounds": [
+              84,
+              1476,
+              996,
+              1686
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              1581
+            ]
+          },
+          "alias": "GlassIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Матовый",
+            "row_bounds": [
+              84,
+              1271,
+              996,
+              1481
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              1376
+            ]
+          },
+          "alias": "FrostedIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Лист с галочкой",
+            "row_bounds": [
+              84,
+              714,
+              996,
+              924
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              819
+            ]
+          },
+          "alias": "PaperIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        }
+      ],
+      "same_apk_update_preserves_choice": true,
+      "main_activity_always_enabled": true
+    },
+    "result.json": {
+      "status": "success",
+      "mode": "require-live",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "art_gc_confirmed": true,
+      "physical_phone": false,
+      "fresh_hierarchy_required": true,
+      "hierarchy_retries": 0,
+      "events": [
+        {
+          "label": "Светлая",
+          "key": "theme_mode",
+          "persisted": "LIGHT",
+          "ui_selected": true,
+          "ui_wait_ms": 1131
+        },
+        {
+          "label": "Крупный",
+          "key": "font_scale",
+          "persisted": "1.15",
+          "ui_selected": true,
+          "ui_wait_ms": 1132
+        },
+        {
+          "label": "Оранжевый",
+          "key": "accent_color",
+          "persisted": "ORANGE",
+          "ui_selected": true,
+          "ui_wait_ms": 1145
+        }
+      ]
+    },
+    "running-api28/running-result.json": {
+      "status": "success",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "api": 28,
+      "physical_phone": false,
+      "battery_measured": false,
+      "native_chronometers": true,
+      "countdown_native": true,
+      "no_app_service": true,
+      "process_death_keeps_system_counters": true,
+      "pause_and_complete_actual_system_ui": true,
+      "protected_title_masked": true,
+      "original_document_and_notebook_preserved": true
+    },
+    "subtasks-api28/subtask-result.json": {
+      "status": "success",
+      "api": 28,
+      "room_schema": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_inline_plus_created_saved": true,
+      "native_child_chronometers": true,
+      "native_countdown": true,
+      "one_platform_alarm_for_two_countdowns": true,
+      "no_app_service": true,
+      "process_death_keeps_counters": true,
+      "actual_child_pause_complete": true,
+      "parent_document_notebook_preserved": true,
+      "parent_not_completed": true,
+      "sibling_and_private_guards": true,
+      "physical_phone": false,
+      "battery_measured": false
+    }
+  },
+  "api35": "not run",
+  "failure": "Actual selected-day entry missing",
+  "prior_new_steps_completed": [
+    "actual font popup/current option",
+    "real PT Sans selection",
+    "Large calendar size selection",
+    "actual persisted PT_SANS/LARGE readback",
+    "actual CalendarScreen month controls"
+  ],
+  "observed": "Actual XML/PNG shows month grid only dates through Nov22; selected Nov28 current day lies below grid viewport [30,496,930,1554], separate day list viewport [0,1581,960,1776] shows header only. Old probe asserted fixture without scrolling either viewport.",
+  "correction": "Bounded normal input swipe in actual month-grid (visible day-cell numeric semantics); retain original fixture visibility/private absence/actual month screen asserts, no preference or DB shortcut. Record actual grid gestures in success proof. Full actual scroll outcome pending.",
+  "pure_xml_geometry_tests": 11,
+  "actual_xml_fixture": "scripts/fixtures/calendar-month-grid-api28.xml",
+  "actual_png": "docs/design/calendar-text-1.10.67/native-third-calendar-before-scroll-api28.png",
+  "png_sha256": "b263692f7b6b717c9cce27af44dc35222578c0ade71c565a39282eefc6d51634",
+  "actual_native93_success": false,
+  "product_apk_unchanged": true,
+  "evidence_utc": "2026-11-28T18:01:05.586934+00:00"
+}

@@ -142,6 +142,33 @@ def open_widget_settings():
     running.wait(lambda:paths(ui.tree(),'Текст календарных виджетов'),'Widget typography controls missing')
 
 
+def calendar_grid_bounds(root):
+    # The month grid and selected-day list scroll independently. Choose the grid by
+    # its actual visible day cells, rather than scrolling the whole screen/list.
+    grids=[]
+    for node in root.iter():
+        if node.get('scrollable')!='true':continue
+        numbers={child.get('text') for child in node.iter() if child.get('text','').isdigit()
+            and 1<=int(child.get('text'))<=31}
+        box=ui.bounds(node)
+        if len(numbers)>=7 and box:grids.append(box)
+    assert len(grids)==1,('Actual month-grid viewport missing or ambiguous',grids)
+    return grids[0]
+
+
+def reveal_calendar_fixture():
+    gestures=[]
+    for attempt in range(24):
+        root=ui.tree()
+        assert paths(root,'Показать дела дня'), 'Month view changed during grid scroll'
+        assert not any('PRIVATE_CALENDAR_SECRET' in node.get('text','') for node in root.iter()), 'Calendar exposed protected fixture'
+        if any('Typography visible' in node.get('text','') for node in root.iter()):return root,gestures
+        box=calendar_grid_bounds(root);x,lower,upper=swipe_points(box)
+        ui.adb('shell','input','swipe',x,lower,x,upper,350)
+        gestures.append({'viewport':box,'from':[x,lower],'to':[x,upper]})
+    raise AssertionError('Actual calendar fixture not reachable after bounded month-grid scroll')
+
+
 def calendar_snapshot(label):
     output=ui.adb('shell','am','start','-W','-n',ui.PACKAGE+'/.MainActivity',
         '-a','com.notessync.app.OPEN_PLANNER','-d','notels://planner')
@@ -149,10 +176,11 @@ def calendar_snapshot(label):
     root=running.wait(lambda:(root if paths(root,'Показать дела дня') else None)
         if (root:=ui.tree()) is not None else None,'Actual calendar did not open')
     assert paths(root,'Календарь') and paths(root,'Сегодня'), 'Calendar title/actions missing'
+    root,gestures=reveal_calendar_fixture()
     assert any('Typography visible' in node.get('text','') for node in root.iter()), 'Actual selected-day entry missing'
     assert not any('PRIVATE_CALENDAR_SECRET' in node.get('text','') for node in root.iter()), 'Calendar exposed protected fixture'
     ui.snapshot(label)
-    return {'actual_calendar_screen':True,'selected_day_fixture_visible':True,'private_text_absent':True,'screenshot':label+'.png'}
+    return {'actual_calendar_screen':True,'selected_day_fixture_visible':True,'private_text_absent':True,'screenshot':label+'.png','month_grid_gestures':gestures}
 
 
 def main():

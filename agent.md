@@ -2122,3 +2122,11 @@ Full46168719363=1000/0/0 и Signed46170344847/independentAPK67code90 уже veri
 
 SCRIPT-ONLY коррекция распознаёт меню по только шрифтовым labels/checkable rows; сохраняет positive popup/current option, gestures внутри фактического viewport, closed-popup rejection и прежние15s/24attempts/350ms/assertions. Семь purePython проверок с НАСТОЯЩИМ failed-runXML passed, включая принятие content-id-popup/отказ underlyingActivity/shortwidgetmenu. Это не Androidpass. Первыйnative exactdismissalcause по-прежнему не изолирован; отрицательныеproofs сохраняются. App/test без изменений относительноa4fd; новыйfull/rebuild/resign не нужен. Следующий единственный manualnative SAME Signed/source, затем независимый разбор всехrawreports/API28+35/12nativePNG доclose93. Installerпока66,93НЕзакрыт,94не реализовывать доgates. GHAonly/Secretpinunchanged/обаpostqueue3h0ms/noCIwaitcount. Нижеистория.
 
+
+
+## Этап93: actualfont/persist API28 прошли; native требует прокрутки сетки
+
+Runtime a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb/1.10.67code90/APK9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820/FULL1000/Signed46170344847/independentAPK verified. Третийnative46173008657/job141065416232 FAILED на fixtureassert календаря ДОпрокрутки: actualfontpopup/PTSans/Large/persist уже прошли. XML/PNG показывает сетку лишьдо22ноября, нужное28ниже viewport; daylist показываеттолькозаголовок. Artifact15274401965ZIP2198253SHA91260e35157e8efcf471ab27f362ea8ca3376e2689a12704bc171fef3ab5d146=API. Proof docs/calendar-text-1.10.67-release-third.json. LegacyAPI28 againpassed/API35notrun.
+
+SCRIPT-ONLY probe теперь прокручивает фактическуюмесячнуюсетку доfixture, отличая её отнезависимогоdaylist, черезобычныйinputswipe. Прежниеassertfixture/private/monthview,15s/24attempts/350ms сохранены; никакихpref/DBshortcuts. Actualgestures пишутсявsuccessreport. ElevenpurePythonXML/geometryguards pass среальнымиfailed-runfixtures; actualAndroid93stillPENDING. Popupfalse-idcase иfirstfailure сохранены, первыйexactdismissalcauseнеизолирован. Noapp/testchanges/no rebuild/resign/full. СледующийSAMEAPKmanualnativeAPI28+35; толькоallrawreports+12PNG review→close93→94. Installerпока66/93НЕзакрыт. GHAonly/permanentSecretpinunchanged/noresetcleanforcepush/обаpostqueue3h0ms. Нижеистория.
+
