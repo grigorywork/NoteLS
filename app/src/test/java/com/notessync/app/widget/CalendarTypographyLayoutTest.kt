@@ -67,6 +67,18 @@ class CalendarTypographyLayoutTest {
                 .setMaxLines(text.maxLines).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
             val defaultPaint=android.text.TextPaint().apply { typeface=android.graphics.Typeface.create(null as String?,android.graphics.Typeface.NORMAL);textSize=text.textSize }
             println("NATIVE_TEXT_REBUILT height=${rebuilt.height} actual=${text.layout.height} defaultMetrics=${defaultPaint.fontMetricsInt} defaultSpacing=${defaultPaint.fontSpacing}")
+            val union=android.text.SpannableStringBuilder(text.text)
+            for(index in union.lastIndex downTo 0) if(union[index]=='\n') union.replace(index,index+1," ")
+            union.append('…')
+            val pair=android.text.SpannableStringBuilder(union.toString()).append('\n').append(union.toString())
+            for(span in union.getSpans(0,union.length,android.text.style.StyleSpan::class.java)) {
+                for(offset in listOf(0,union.length+1)) pair.setSpan(android.text.style.StyleSpan(span.style),union.getSpanStart(span)+offset,union.getSpanEnd(span)+offset,android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            for(flags in listOf(0,android.graphics.Paint.ANTI_ALIAS_FLAG,text.paint.flags)) for(width in listOf(1_000_000,text.layout.width)) {
+                val paint=android.text.TextPaint(flags).apply { typeface=android.graphics.Typeface.DEFAULT;textSize=text.textSize;density=text.resources.displayMetrics.density }
+                val measured=android.text.StaticLayout.Builder.obtain(pair,0,pair.length,paint,width).setIncludePad(false).setUseLineSpacingFromFallbacks(true).build()
+                println("NATIVE_UNION flags=$flags actualFlags=${text.paint.flags} width=$width text=$pair spans=${pair.getSpans(0,pair.length,android.text.style.StyleSpan::class.java).map { "${pair.getSpanStart(it)}..${pair.getSpanEnd(it)} style=${it.style}" }} height=${measured.height} lines=${measured.lineCount} bounds=${(0 until measured.lineCount).map { "${measured.getLineAscent(it)}..${measured.getLineDescent(it)}" }}")
+            }
             for(index in 0 until text.layout.lineCount) println("NATIVE_TEXT_LINE $index top=${text.layout.getLineTop(index)} bottom=${text.layout.getLineBottom(index)} ascent=${text.layout.getLineAscent(index)} descent=${text.layout.getLineDescent(index)} start=${text.layout.getLineStart(index)} end=${text.layout.getLineEnd(index)}")
         }
         assertTrue("$scenario: ${text.text}: native text layout ${text.layout.height} exceeds ${text.height}",

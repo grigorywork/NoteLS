@@ -1,0 +1,31 @@
+{
+  "stage": 93,
+  "status": "diagnostic-only-3tests-1expectedfailure",
+  "run": 46182851249,
+  "job": 141096103062,
+  "source": "0cd1db58184644cef5cb244dcbaff310084844f5",
+  "production_unchanged_from": "d4fd243803f185eb5ac081028b6c3e40caaec925",
+  "artifact": {
+    "id": 15278551771,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI3ODU1MTc3MQ==",
+    "name": "verification-reports",
+    "size_in_bytes": 9171,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15278551771",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15278551771/zip",
+    "expired": false,
+    "digest": "sha256:f8bab65f74769125ae0f9e6d77b1c43515f0358ddefcfcb130ad106388e12066",
+    "created_at": "2026-11-28T19:50:44Z",
+    "updated_at": "2026-11-28T19:50:44Z",
+    "expires_at": "2027-02-26T19:45:46Z",
+    "workflow_run": {
+      "id": 46182851249,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/calendar-text93-native-row-diagnostics",
+      "head_sha": "52d27110473c2bfa4a97f7ff0c4d04a09b00e887"
+    }
+  },
+  "archive_sha256": "f8bab65f74769125ae0f9e6d77b1c43515f0358ddefcfcb130ad106388e12066",
+  "native_output": "<pre>NATIVE_TEXT_ATTRIBUTES scenario=week DEFAULT/1.6/160 width272 size=25.76 spacingExtra=0.0 spacingMultiplier=1.0 includePad=false lineHeight=30 fontSpacing=30.1875 fontMetrics=FontMetricsInt: top=-28 ascent=-24 descent=6 bottom=7 leading=0 typefaceStyle=0 typefaceWeight=400 defaultTypeface=true elegant=false textScaleX=1.0 letterSpacing=0.0 breakStrategy=1 hyphenation=1 fallbackSpacing=true viewContext=android.widget.RemoteViews$RemoteViewsContextWrapper config={1.6 ?mcc?mnc [ru] ldltr sw320dp w320dp h640dp 160dpi nrml long port finger -keyb/s/? -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=undefined mActivityType=undefined}} scaledDensity=1.6 layoutWidth=240 textWidth=240 maxLines=2\nNATIVE_TEXT_REBUILT height=66 actual=66 defaultMetrics=FontMetricsInt: top=-28 ascent=-24 descent=6 bottom=7 leading=0 defaultSpacing=30.1875\nNATIVE_TEXT_LINE 0 top=0 bottom=36 ascent=-26 descent=10 start=0 end=10\nNATIVE_TEXT_LINE 1 top=36 bottom=66 ascent=-24 descent=6 start=10 end=26",
+  "conclusion": "Actual paint/parameters rebuild exactly66. Base font metrics equal, need union/paint flags/native width comparison. No product pass."
+}
