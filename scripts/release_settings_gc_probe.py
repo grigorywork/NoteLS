@@ -93,9 +93,43 @@ def snapshot(name):
     ET.ElementTree(tree()).write(OUT / f"{name}.xml", encoding="utf-8")
     (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
+def wait_for_control(label, package=PACKAGE, seconds=15):
+    """Fresh expected-window readiness, without accepting stale captures or idle waits."""
+    until = time.monotonic() + seconds
+    attempts = 0
+    while time.monotonic() < until:
+        attempts += 1
+        try:
+            root = tree()
+        except AssertionError as error:
+            cause = error
+            while cause is not None and 'No live active or focused window root' not in str(cause):
+                cause = cause.__cause__
+            if cause is None:
+                raise
+        else:
+            path = match_path(root, label)
+            actual = root.get('root-package') or (path[-1].get('package') if path else None)
+            if path and actual == package:
+                return root
+        time.sleep(.2)
+    raise AssertionError(f'Fresh live control missing: {package}: {label} ({attempts} captures)')
+
+
+def tap_when_ready(label):
+    root = wait_for_control(label)
+    path = match_path(root, label)
+    node = next((n for n in reversed(path) if n.get('clickable') == 'true'), None)
+    box = bounds(node) if node is not None else None
+    assert box, 'Ready control has no clickable target: '+label
+    adb('shell', 'input', 'tap', (box[0]+box[2])//2, (box[1]+box[3])//2)
+
+
 def open_settings():
-    adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
-    tap("Действия со списком"); tap("Настройки"); tap("Внешний вид")
+    status = adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+    (OUT/'settings-launch.txt').write_text(status)
+    assert re.search(r'(?m)^Status:\s*ok\s*$', status), 'Settings launch failed: '+status
+    tap_when_ready("Действия со списком"); tap_when_ready("Настройки"); tap_when_ready("Внешний вид")
 
 def force_gc():
     pid = adb("shell", "pidof", "-s", PACKAGE).strip()

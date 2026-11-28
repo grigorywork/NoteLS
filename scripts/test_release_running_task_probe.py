@@ -45,7 +45,7 @@ class NotificationReadinessTest(unittest.TestCase):
     def test_same_fifteen_second_deadline_fails_without_any_tap(self):
         with patch.object(probe.ui,'tree',side_effect=self.no_root()) as tree, patch.object(probe.ui,'adb') as adb, \
                 patch.object(probe.time,'monotonic',side_effect=[0,0,14.9,15]), patch.object(probe.time,'sleep'):
-            with self.assertRaisesRegex(AssertionError,'Fresh SystemUI task notification missing'):
+            with self.assertRaisesRegex(AssertionError,'Fresh live control missing'):
                 probe.notification_tree('Subtask typed')
             self.assertEqual(tree.call_count,2);adb.assert_not_called()
 

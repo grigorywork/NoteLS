@@ -77,25 +77,7 @@ def boolean_extra(record, key):
 
 
 def notification_tree(title):
-    """Wait for a fresh target-bearing SystemUI root during shade transitions.
-
-    LiveHierarchy still rejects missing/stale roots. Retry only its observed
-    transient no-root failure; malformed captures and other errors stay fatal.
-    """
-    def ready():
-        try:
-            root = ui.tree()
-        except AssertionError as error:
-            cause = error
-            while cause is not None:
-                if 'No live active or focused window root' in str(cause):
-                    return None
-                cause = cause.__cause__
-            raise
-        if root.get('root-package') != 'com.android.systemui':
-            return None
-        return root if ui.match_path(root, title) else None
-    return wait(ready, 'Fresh SystemUI task notification missing: '+title)
+    return ui.wait_for_control(title, package='com.android.systemui')
 
 
 def tap_notification_action(title, label, other_titles=None):
