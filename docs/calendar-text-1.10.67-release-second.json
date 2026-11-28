@@ -1,0 +1,230 @@
+{
+  "stage": 93,
+  "status": "native-second-harness-failure",
+  "run": 46172069541,
+  "job": 141062494728,
+  "runtime_source": "a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+  "probe_source": "fbedca9ef467b0b02b9f2584a21f890f68a28fd4",
+  "artifact": {
+    "id": 15274146221,
+    "name": "release-settings-after-gc-a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+    "size_in_bytes": 2098819,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15274146221",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15274146221/zip",
+    "expired": false,
+    "created_at": "2026-11-28T17:48:46Z",
+    "expires_at": "2027-02-26T17:44:18Z",
+    "updated_at": "2026-11-28T17:48:46Z",
+    "digest": "sha256:23a8569ecd342b931a29564406acbe339dfb6f2745baf0b68f6b87125885251a",
+    "workflow_run": {
+      "id": 46172069541,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "fbedca9ef467b0b02b9f2584a21f890f68a28fd4"
+    }
+  },
+  "archive_sha256": "23a8569ecd342b931a29564406acbe339dfb6f2745baf0b68f6b87125885251a",
+  "legacy_api28_results": {
+    "editor-dates-api28/dates-result.json": {
+      "status": "success",
+      "api": 28,
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "room_version": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_footer_left_right": true,
+      "actual_text_edit_autosave": true,
+      "visible_date_matches_committed_database": true,
+      "created_preserved": true,
+      "no_op_dates_unchanged": true,
+      "reopen_process_death_preserves_dates": true,
+      "notebook_document_identity_preserved": true,
+      "background_home_confirmed": true,
+      "dead_process_record_absent": true,
+      "launch_status_ok_after_death": true,
+      "physical_phone": false
+    },
+    "input.json": {
+      "signed_run_id": "46170344847",
+      "source": "a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+      "non_debuggable": true
+    },
+    "launcher-api28/launcher-result.json": {
+      "status": "success",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "physical_phone": false,
+      "events": [
+        {
+          "tap_proof": {
+            "label": "Розовое стекло",
+            "row_bounds": [
+              84,
+              475,
+              996,
+              685
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              580
+            ]
+          },
+          "alias": "GlassIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Матовый",
+            "row_bounds": [
+              84,
+              562,
+              996,
+              772
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              667
+            ]
+          },
+          "alias": "FrostedIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Лист с галочкой",
+            "row_bounds": [
+              84,
+              842,
+              996,
+              1052
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              947
+            ]
+          },
+          "alias": "PaperIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        }
+      ],
+      "same_apk_update_preserves_choice": true,
+      "main_activity_always_enabled": true
+    },
+    "result.json": {
+      "status": "success",
+      "mode": "require-live",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "art_gc_confirmed": true,
+      "physical_phone": false,
+      "fresh_hierarchy_required": true,
+      "hierarchy_retries": 0,
+      "events": [
+        {
+          "label": "Светлая",
+          "key": "theme_mode",
+          "persisted": "LIGHT",
+          "ui_selected": true,
+          "ui_wait_ms": 1146
+        },
+        {
+          "label": "Крупный",
+          "key": "font_scale",
+          "persisted": "1.15",
+          "ui_selected": true,
+          "ui_wait_ms": 1133
+        },
+        {
+          "label": "Оранжевый",
+          "key": "accent_color",
+          "persisted": "ORANGE",
+          "ui_selected": true,
+          "ui_wait_ms": 1150
+        }
+      ]
+    },
+    "running-api28/running-result.json": {
+      "status": "success",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "api": 28,
+      "physical_phone": false,
+      "battery_measured": false,
+      "native_chronometers": true,
+      "countdown_native": true,
+      "no_app_service": true,
+      "process_death_keeps_system_counters": true,
+      "pause_and_complete_actual_system_ui": true,
+      "protected_title_masked": true,
+      "original_document_and_notebook_preserved": true
+    },
+    "subtasks-api28/subtask-result.json": {
+      "status": "success",
+      "api": 28,
+      "room_schema": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_inline_plus_created_saved": true,
+      "native_child_chronometers": true,
+      "native_countdown": true,
+      "one_platform_alarm_for_two_countdowns": true,
+      "no_app_service": true,
+      "process_death_keeps_counters": true,
+      "actual_child_pause_complete": true,
+      "parent_document_notebook_preserved": true,
+      "parent_not_completed": true,
+      "sibling_and_private_guards": true,
+      "physical_phone": false,
+      "battery_measured": false
+    }
+  },
+  "api35": "not run",
+  "failure": "Actual font popup did not open: calendar",
+  "actual_cause": "False-negative harness predicate rejected actual open font popup solely because its root resource-id is android:id/content. Real XML shows radio options and bounded scroll viewport [96,587,816,1499]; actual PNG confirms popup open.",
+  "correction": "Recognize only font-option text with checkable clickable rows, independent of shared content id; retain positive readiness/current option, actual viewport gestures, closed-menu rejection and all existing 15s/24attempt/350ms gates.",
+  "pure_xml_geometry_tests": 7,
+  "actual_xml_fixture": "scripts/fixtures/calendar-font-popup-api28.xml",
+  "actual_png": "docs/design/calendar-text-1.10.67/native-second-menu-failure-api28.png",
+  "png_sha256": "0370ecd5e23c6888e2b2e71a477a7ad14e6fd47b80ec1913fa8434420013933a",
+  "product_apk_unchanged": true,
+  "actual_native93_success": false,
+  "evidence_utc": "2026-11-28T17:54:20.167151+00:00"
+}

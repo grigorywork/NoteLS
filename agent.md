@@ -2114,3 +2114,11 @@ Firstactualnative46170990704/job141059139772 FAILEDnewcalendarprobeAPI28 atPTSan
 
 Sourcecapturefixa325passedall3race/guard+4QuickUIinfull1000, originalfull997UIexactcauseunclassified/negativeproofsretained. Runtimeprefetch12pinnedSHA512exactSDK/GHAhelperjavac35passed. Postqueue3h+3h BOTH0ms/noCIwaitcount; GHAonly/Secretpinunchanged/no resetcleanforcepush/duplicateexecutor. Нижеистория.
 
+
+
+## Этап93: второй native выявил ложное распознавание открытого меню; тот же APK
+
+Full46168719363=1000/0/0 и Signed46170344847/independentAPK67code90 уже verified, runtime a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb/APK9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820, постоянная подпись/Room20 прежние. Второйnative46172069541/job141062494728 FAILED API28: скрипт ошибочно требовал отсутствия android:id/content, но настоящий открытый Composepopup имеет этот id. Фактические XML/PNG осмотрены, artifact15274146221/ZIP2098819/SHA23a8569ecd342b931a29564406acbe339dfb6f2745baf0b68f6b87125885251a=API; proof docs/calendar-text-1.10.67-release-second.json. Все legacyAPI28 опять passed; API35 не запускался.
+
+SCRIPT-ONLY коррекция распознаёт меню по только шрифтовым labels/checkable rows; сохраняет positive popup/current option, gestures внутри фактического viewport, closed-popup rejection и прежние15s/24attempts/350ms/assertions. Семь purePython проверок с НАСТОЯЩИМ failed-runXML passed, включая принятие content-id-popup/отказ underlyingActivity/shortwidgetmenu. Это не Androidpass. Первыйnative exactdismissalcause по-прежнему не изолирован; отрицательныеproofs сохраняются. App/test без изменений относительноa4fd; новыйfull/rebuild/resign не нужен. Следующий единственный manualnative SAME Signed/source, затем независимый разбор всехrawreports/API28+35/12nativePNG доclose93. Installerпока66,93НЕзакрыт,94не реализовывать доgates. GHAonly/Secretpinunchanged/обаpostqueue3h0ms/noCIwaitcount. Нижеистория.
+

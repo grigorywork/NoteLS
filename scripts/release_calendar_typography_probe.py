@@ -39,18 +39,24 @@ def paths(root,label,parents=()):
     return result
 
 
+FONT_LABELS={'Как в приложении','Стандартный','Roboto','Open Sans','Montserrat','Inter',
+    'PT Sans','Nunito','Rubik','Manrope','Playfair Display','Merriweather',
+    'Гротеск','С засечками','Моноширинный','Рукописный'}
+
+
 def popup_visible(root):
-    return root.get('root-package')==ui.PACKAGE and not any(
-        node.get('resource-id')=='android:id/content' for node in root.iter()) and any(
-        node.get('text') for node in root.iter())
+    # Compose's actual popup root can itself be android:id/content (API28).
+    # Identify the menu by its option-only semantics, never by that shared resource id.
+    if root.get('root-package')!=ui.PACKAGE:return False
+    labels={node.get('text') for node in root.iter() if node.get('text')}
+    rows=[node for node in root.iter() if node.get('clickable')=='true']
+    return len(labels)>=2 and labels<=FONT_LABELS and bool(rows) and all(
+        node.get('checkable')=='true' for node in rows)
 
 
 def scroll_bounds(root, popup=False):
     if root.get('root-package')!=ui.PACKAGE:return None
-    # A Compose Popup is a separate window, not the Activity's android:id/content tree.
-    # Do not mistake the underlying Settings ScrollView for the font menu.
-    activity=any(node.get('resource-id')=='android:id/content' for node in root.iter())
-    if popup and activity:return None
+    if popup and not popup_visible(root):return None
     boxes=[ui.bounds(node) for node in root.iter() if node.get('scrollable')=='true']
     boxes=[box for box in boxes if box]
     return max(boxes,key=lambda box:(box[2]-box[0])*(box[3]-box[1])) if boxes else None
