@@ -58,6 +58,17 @@ class CalendarTypographyLayoutTest {
         val parent=text.parent as View
         assertTrue("$scenario: ${text.text}: ${text.top}..${text.bottom} outside parent ${parent.height}",text.top>=0 && text.bottom<=parent.height)
         assertNotNull(text.layout)
+        if (text.layout.height>text.height-text.compoundPaddingTop-text.compoundPaddingBottom) {
+            println("NATIVE_TEXT_ATTRIBUTES scenario=$scenario size=${text.textSize} spacingExtra=${text.lineSpacingExtra} spacingMultiplier=${text.lineSpacingMultiplier} includePad=${text.includeFontPadding} lineHeight=${text.lineHeight} fontSpacing=${text.paint.fontSpacing} fontMetrics=${text.paint.fontMetricsInt} typefaceStyle=${text.typeface.style} typefaceWeight=${text.typeface.weight} defaultTypeface=${text.typeface==android.graphics.Typeface.DEFAULT} elegant=${text.paint.isElegantTextHeight} textScaleX=${text.textScaleX} letterSpacing=${text.letterSpacing} breakStrategy=${text.breakStrategy} hyphenation=${text.hyphenationFrequency} fallbackSpacing=${text.isFallbackLineSpacing} viewContext=${text.context.javaClass.name} config=${text.resources.configuration} scaledDensity=${text.resources.displayMetrics.scaledDensity} layoutWidth=${text.layout.width} textWidth=${text.width-text.compoundPaddingLeft-text.compoundPaddingRight} maxLines=${text.maxLines}")
+            val rebuilt=android.text.StaticLayout.Builder.obtain(text.text,0,text.text.length,android.text.TextPaint(text.paint),text.layout.width)
+                .setAlignment(text.layout.alignment).setIncludePad(text.includeFontPadding)
+                .setLineSpacing(text.lineSpacingExtra,text.lineSpacingMultiplier).setBreakStrategy(text.breakStrategy)
+                .setHyphenationFrequency(text.hyphenationFrequency).setUseLineSpacingFromFallbacks(text.isFallbackLineSpacing)
+                .setMaxLines(text.maxLines).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
+            val defaultPaint=android.text.TextPaint().apply { typeface=android.graphics.Typeface.create(null as String?,android.graphics.Typeface.NORMAL);textSize=text.textSize }
+            println("NATIVE_TEXT_REBUILT height=${rebuilt.height} actual=${text.layout.height} defaultMetrics=${defaultPaint.fontMetricsInt} defaultSpacing=${defaultPaint.fontSpacing}")
+            for(index in 0 until text.layout.lineCount) println("NATIVE_TEXT_LINE $index top=${text.layout.getLineTop(index)} bottom=${text.layout.getLineBottom(index)} ascent=${text.layout.getLineAscent(index)} descent=${text.layout.getLineDescent(index)} start=${text.layout.getLineStart(index)} end=${text.layout.getLineEnd(index)}")
+        }
         assertTrue("$scenario: ${text.text}: native text layout ${text.layout.height} exceeds ${text.height}",
             text.layout.height<=text.height-text.compoundPaddingTop-text.compoundPaddingBottom)
     }

@@ -2182,3 +2182,11 @@ Newproductcorrection: actualTWOunionlines NativeStaticLayout включаяnativ
 
 Nextfresh83→NEWnormalfull1003→NEWautoSignedexistingSecret→independentactualAPK→freshactualnativeALLlegacy+calendar/geometry/viewport/LARGE+system1.6API28+35→16PNGmanualreview→close93→94. Installerstill66/stage93NOTclosed. Mainstillb05f. Всеoldready-layout1/3/4 scripts hardcodedFAILEDtargets/НЕuse; oldclose_stage93.pyOBSOLETE/неrun. NeedfreshIDs/source/preparelayout5. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicateexecutor. Нижеистория.
 
+
+2026-11-28T19:45:16.290083+00:00
+## Этап93: legacyclockпройден, нужнаточнаядиагностикаTextView66vs65
+
+Target5 46181566784/job141092066268/sourced4fd FINISHED83/1/0: ВСЕ80прежнихpassed(includingoriginalWeeklyclockdd.MM/10s), monthPOSITIVE/nativegeometry иresize/fullmonth/exactspans/sameSPcasespassed. Осталсяодинweekly DEFAULT/1.6/160,width272 emptyMonday NativeTextView.layout.height66>available65 дажепослеtwoUnionStaticLayout. Artifact15277154110ZIP280708SHAcd2c623a04bcc3670cfbd7ff2739c58f1f71acba5c1121954f90ad082e21bb7e independentlyAPI/HTML/allclasssum; lint/assembleNOTexecuted. Negativeproof docs/calendar-text-1.10.67-layout-fifth-targeted.json.
+
+СЛЕДУЮЩЕЕ TEST-DIAGNOSTICSONLY narrow3NativeLayoutcases наНЕИЗМЕНЁННОМproductiond4fd: captureactualTextViewlineSpacingExtra/multiplier/includePad/lineHeight/fontMetrics/typefaceWeight/config/paint/linebounds иStaticLayoutrebuiltfromACTUALpaint+params. Ожидается2pass1fail, НЕproductpass/НЕ83proof. Ниодинboundsassert/timeoutнеослаблен. PublicAOSPAndroid9TextViewsourceподтвердилpublicgetters; никакогоlocalSDKbuild. Послеactualcausefix нуженновыйproper83target→normalfull1003→Signed→independentAPK→freshnative10events/16PNGbothAPI→close93→94. Installerstill66/stage93NOTclosed/mainb05f. Старыеready/closehelpershardcodedfailedtargets/invalid; noapply. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Нижеистория.
+
