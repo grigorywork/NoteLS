@@ -2214,3 +2214,13 @@ Target7 46185127323/job141103216770/source1ac9 FINISHED83/1/0: все80legacy/mo
 
 Mainstillb05f/candidate67code90Room20/93NOTclosed/installer66. NeedACTUALfresh83/17/lint0/3ComposePNGequal→NEWnormalfull1003→SignedexistingSecret→independentAPK→freshALLlegacy+93nativegeometry/viewport/10events28+35→16PNGmanualreview→onlyclose93→94. Oldready-layout1/3/4/5/6/7 HARDCODEDFAILEDtargetsINVALIDdoNOTrun; needfresh8IDs. No nextimplementationduringliveCI. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Ниже история.
 
+
+2026-11-28T20:32:30.326265+00:00
+## Этап93: все83 теста прошли; исправляется lint WrongConstant, новый83 ожидается
+
+Target8 46186003061/job141105927467/source5365 FINISHED83/0fail/0ignored/all17new, all80legacy+3NativeLayoutpassed. Все5families/sys1+1.6/densitydefault+440/width272+320, actualMonthRoom/IPC/positiveemoji, resize/fullmonth/exactspans/sameSP PASSED. Knownformerly66>65 rows теперьactual34/30<=65/66, все7rawprints checked. DIRECTexactIPCstyledparagraph/nativewidth/max2ellipsis+unellipsizedsource measurement resolvedobservedgeometrytests; actualAPKgeometrySTILLpending. Artifact15279787623 ZIP317320 SHA41112830a9b6ede4806fa5de89b82158aad858064d1388c858aa5c6379d298d0 independentlyAPI/HTML/allclasssum/17new/3ComposePNGequal/lintXML. assembleDebugSUCCESSactualjoblog, ноOVERALLFAILED наlint2WrongConstant(Layout.BREAK_STRATEGY_HIGH_QUALITY vsnewSDKLineBreakerannotation),27warnings2info. Proofdocs/calendar-text-1.10.67-layout-eighth-targeted.json.
+
+CorrectionТОЛЬКОsymbolalias/APIguard: SDK29+LineBreaker.BREAK_STRATEGY_HIGH_QUALITY, SDK26–28 literal1 equalsactuallegacyLayoutconstant1. BOTHpublicAOSPsourcefilesread/values1verified/proofSHA retained. No lintbaseline/suppression/assert/timeouts change. Повторить83/lint/assemble наисправленномsource; покаtargetNOTsuccess/НЕmainpromote. Mainb05f/candidate67code90Room20/installer66/stage93NOTclosed.
+
+ThenACTUAL83success→NEWnormalfull1003→autoSignedexistingSecret→independentAPK→freshALLlegacy+93geometry/viewport/10eventsAPI28+35→16PNGmanualreview→onlyclose93→94. Oldready-layout1/3/4/5/6/7/8hardcodedFAILEDoveralltargetsINVALID/NEVERrun; needfresh9IDs. No nextimplementationduringliveCI. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Ниже история.
+
