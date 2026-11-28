@@ -62,7 +62,7 @@ class DrawingPersistenceTest {
     }
     @Test fun `encrypted backup restores vectors and rejects malformed archive before changing live rows`()=runBlocking{
         val note=parent();db.withTransaction{replaceDrawing(db,note.id,raw)}
-        fun archive(name:String):File {val bytes=ByteArrayOutputStream();EncryptedBackupFixture.createBackup(app,bytes);return File(app.cacheDir,name).apply{writeBytes(bytes.toByteArray())}}
+        suspend fun archive(name:String):File {val bytes=ByteArrayOutputStream();EncryptedBackupFixture.createBackup(app,bytes);return File(app.cacheDir,name).apply{writeBytes(bytes.toByteArray())}}
         val good=archive("drawing-good.nls");db.drawingDao().clear(note.id)
         assertTrue(EncryptedBackupFixture.restore(app,Uri.fromFile(good)).isSuccess);assertEquals(raw,db.drawingDao().get(note.id)!!.data)
         db.openHelper.writableDatabase.execSQL("UPDATE note_drawings SET byteCount=1")

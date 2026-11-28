@@ -32,7 +32,7 @@ class DrawingEditorTest {
     @Before fun before(){Dispatchers.setMain(UnconfinedTestDispatcher());AppDatabase.closeInstance();app.deleteDatabase("notessync.db");ProtectionSession.lockAll();SettingsRepository.get(app).setBackupFrequency(BackupFrequency.MANUAL)}
     @After fun after(){models.clear();ProtectionSession.lockAll();AppDatabase.closeInstance();Dispatchers.resetMain()}
     private suspend fun waitFor(test:()->Boolean){withTimeout(15_000){while(!test())delay(5)}}
-    private suspend fun editor(id:Long = -1)=NoteEditorViewModel(app,SavedStateHandle(mapOf("noteId" to id))).also{models.put("editor",it);waitFor{it.isReady}}
+    private suspend fun editor(id:Long = -1)=NoteEditorViewModel(app,SavedStateHandle(mapOf("noteId" to id))).also{models.put("editor",it);waitFor{it.isReady};if(id>0)waitFor{it.editorDates!=null}}
     @Test fun `drawing-only new draft rollback leaves identity retryable and commit survives exit and reopen`()=runBlocking{
         val vm=editor();vm.addDrawing();vm.appendStroke(stroke("finger"))
         db.openHelper.writableDatabase.execSQL("CREATE TRIGGER reject_drawing BEFORE INSERT ON note_drawings BEGIN SELECT RAISE(ABORT,'drawing-fixture'); END")
@@ -62,6 +62,9 @@ class DrawingEditorTest {
         val peer=DrawingState(InkDocument(strokes=listOf(stroke("a"),stroke("peer"))))
         db.withTransaction{replaceDrawing(db,note.id,Drawings.encode(peer))};waitFor{vm.drawing==peer}
         vm.appendStroke(stroke("local"));ProtectionSession.lockTask(note.syncId)
+        assertFalse(vm.drawingAllowed(ProtectionSession.state.value))
+        val beforeRejected=vm.drawing
+        vm.appendStroke(stroke("forbidden"));assertEquals(beforeRejected,vm.drawing)
         assertFalse(vm.saveNow(true));assertEquals(peer,Drawings.decode(db.drawingDao().get(note.id)!!.data))
         ProtectionSession.unlockTask(note.syncId)
         db.noteDao().update(note.copy(syncId="replacement",isProtected=false))

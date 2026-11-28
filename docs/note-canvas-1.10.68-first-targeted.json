@@ -1,0 +1,21 @@
+{
+  "run_id": 46202495523,
+  "job_id": 141157637691,
+  "source": "d3a9698e0090b789789163b2212cd97f73dbb644",
+  "app_source": "300b80e87ff6712b862ec85e818c51a903261895",
+  "conclusion": "failure",
+  "main_compilation": "success",
+  "tests_executed": false,
+  "failure": "DrawingPersistenceTest.kt:65 local archive function called suspend createBackup without suspend",
+  "correction": "Declare helper suspend; assertions and timeouts unchanged",
+  "room_processor_export": {
+    "artifact": 15286337479,
+    "archive_sha256": "462b99125b5216be04d84d9082376eea57a822e1451eb61ba1c4243f663d4dbf",
+    "source": "d3a9698e0090b789789163b2212cd97f73dbb644",
+    "identity": "0610c5e174dadda504b83c49ec634110",
+    "schema_sha256": "d659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698",
+    "entities": 9,
+    "status": "processor_export_verified_not_runtime_release_proof"
+  },
+  "no_installer_claim": true
+}

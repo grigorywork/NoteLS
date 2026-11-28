@@ -100,6 +100,11 @@ class NoteEditorViewModel @JvmOverloads constructor(
     val drawing get() = document.drawing
     val hasDrawing get() = drawing.present
     val drawingIdentity get() = syncId
+    private var drawingDraftParent: NotebookEntity? = null
+    internal fun drawingAllowed(session: com.notessync.app.security.ProtectionState): Boolean =
+        loaded && !accessDenied && !deleted && !isClosing && if (exists)
+            committedDates?.allowed(currentNoteId, syncId, session) == true
+        else notebookId == null || notebookTarget?.allows(drawingDraftParent, session) == true
     val subtasks get() = document.subtasks
     val hasSubtasks get() = subtasks.isNotEmpty()
 
@@ -274,8 +279,21 @@ class NoteEditorViewModel @JvmOverloads constructor(
                     unsupportedTables = if (tables == null) note.tablesData else ""
                     document.subtasks = com.notessync.app.notes.subtasks.Subtasks.checked(db.subtaskDao().get(note.id).map { it.item() })
                     lastSavedSubtasks = document.subtasks
-                    lastSavedDrawingRaw = db.drawingDao().get(note.id)?.data.orEmpty()
-                    document.drawing = withContext(Dispatchers.Default) { Drawings.decode(lastSavedDrawingRaw) }
+                    var loadedDrawingAccess: com.notessync.app.data.local.model.EditorDatesSnapshot? = null
+                    val drawingRaw = db.withTransaction {
+                        val access = noteDao.getEditorDates(note.id) ?: return@withTransaction null
+                        if (!access.allowed(note.id, note.syncId, ProtectionSession.state.value)) return@withTransaction null
+                        if (access.access.notebookDiary && access.access.notebookId?.let {
+                            db.notebookDao().getById(it)?.let(com.notessync.app.notes.diary.DiaryPrivacy::valid)
+                        } != true) return@withTransaction null
+                        loadedDrawingAccess = access
+                        db.drawingDao().get(note.id)?.data.orEmpty()
+                    } ?: run { accessDenied = true; return@load }
+                    val loadedDrawing = withContext(Dispatchers.Default) { Drawings.decode(drawingRaw) }
+                    if (note.isProtected && !ProtectionSession.isUnlocked(note)) { accessDenied = true; return@load }
+                    lastSavedDrawingRaw = drawingRaw
+                    document.drawing = loadedDrawing
+                    committedDates = loadedDrawingAccess
                     lastSavedDrawing = document.drawing
                     taskPriority = note.taskPriority
                     isFavorite = note.isFavorite
@@ -312,6 +330,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                         return@load
                     }
                     notebookId = book!!.id; notebookName = book.name; notebookTarget = target
+                    drawingDraftParent = book
                     notebookChoiceDirty = true
                 }
             }
@@ -556,6 +575,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
         var accepted = false
         var acceptedNotebook: NotebookEntity? = null
         var committedNote: NoteEntity? = null
+        var committedAccess: com.notessync.app.data.local.model.EditorDatesSnapshot? = null
         var insertedParent = false
         val didWrite = db.withTransaction {
             val fresh = if (exists) noteDao.getById(currentNoteId) else null
@@ -596,6 +616,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 mergedSubtasks.map { it.copy(text = "", elapsedMillis = 0, startedAt = null) } ||
                 (freshSubtasks.isNotEmpty() && note.isTask && note.isCompleted && fresh?.isCompleted != true)
             committedSubtasks = mergedSubtasks
+            committedAccess = fresh?.let { noteDao.getEditorDates(it.id) }
             if (!subtaskChanges && !drawingChanges && previous != null && fresh?.notebookId == local.notebookId && local.copy(isPinned = previous.isPinned, isProtected = previous.isProtected,
                     passwordHash = previous.passwordHash, passwordSalt = previous.passwordSalt,
                     updatedAt = previous.updatedAt, dirty = previous.dirty) == previous) {
@@ -616,6 +637,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             com.notessync.app.data.subtasks.replaceSubtasks(db, writtenId, committedSubtasks)
             com.notessync.app.data.drawing.replaceDrawing(db, writtenId, committedDrawingRaw)
             committedNote = note.copy(id = writtenId)
+            committedAccess = noteDao.getEditorDates(writtenId)
             true
         }
         // Publish identity/SavedState/cache only after parent AND child transaction commits.
@@ -629,13 +651,15 @@ class NoteEditorViewModel @JvmOverloads constructor(
             }
             createdAt = committed.createdAt
             lastSavedNote = committed
+            committedDates = committedAccess
         }
         if (accepted) {
             document.subtasks = com.notessync.app.notes.subtasks.Subtasks.merge(subtasks, submittedSubtasks, committedSubtasks)
             lastSavedSubtasks = committedSubtasks
             // A newer completed stroke can arrive while Room is suspended. Keep it for the next save.
-            document.drawing = Drawings.merge(drawing, submittedDrawing, committedDrawing)
             lastSavedDrawing = committedDrawing; lastSavedDrawingRaw = committedDrawingRaw
+            try { document.drawing = Drawings.merge(drawing, submittedDrawing, committedDrawing) }
+            catch (_: DrawingException) { message = EditorMessage.DRAWING_CHANGED }
         }
         if (accepted) lastSavedNote?.let { isProtected = it.isProtected; passwordHash = it.passwordHash; passwordSalt = it.passwordSalt }
         // A notification command may have changed timing while this editor was open.
@@ -681,11 +705,11 @@ class NoteEditorViewModel @JvmOverloads constructor(
     }
 
     fun addSubtask() = document.addSubtask()
-    fun addDrawing() = document.addDrawing()
-    fun appendStroke(stroke: InkStroke) = document.appendStroke(stroke)
-    fun resizeDrawing(height: Int) = document.resizeDrawing(height)
-    fun clearDrawing() = document.clearDrawing()
-    fun removeDrawing() = document.removeDrawing()
+    fun addDrawing() { if (drawingAllowed(ProtectionSession.state.value)) document.addDrawing() }
+    fun appendStroke(stroke: InkStroke) { if (drawingAllowed(ProtectionSession.state.value)) document.appendStroke(stroke) }
+    fun resizeDrawing(height: Int) { if (drawingAllowed(ProtectionSession.state.value)) document.resizeDrawing(height) }
+    fun clearDrawing() { if (drawingAllowed(ProtectionSession.state.value)) document.clearDrawing() }
+    fun removeDrawing() { if (drawingAllowed(ProtectionSession.state.value)) document.removeDrawing() }
     fun editSubtask(id: String, text: String) = document.editSubtask(id, text)
     fun removeSubtask(id: String) = document.removeSubtask(id)
     fun toggleSubtask(id: String) = document.toggleSubtask(id, System.currentTimeMillis())

@@ -47,6 +47,14 @@ jobs:
               subprocess.run(['javac','--release','8','-cp',str(android),'-d',str(root/'classes'),str(source)],check=True)
               assert (root/'classes/com/notessync/calendarhostprobe/HostActivity.class').is_file()
           print('Disposable widget host Java compiled; actual Android execution remains a separate release gate')
+          import sys
+          sys.path.insert(0,'scripts')
+          import drawing_input_probe
+          with tempfile.TemporaryDirectory(prefix='drawing-input-compile-') as folder:
+              root=pathlib.Path(folder); source=root/'ProbeInstrumentation.java'; source.write_text(drawing_input_probe.JAVA)
+              subprocess.run(['javac','--release','8','-cp',str(android),'-d',str(root/'classes'),str(source)],check=True)
+              assert (root/'classes/com/notessync/fixtureprobe/ProbeInstrumentation.class').is_file()
+          print('Disposable drawing input Java compiled; actual Android execution remains a separate release gate')
           PYPROBE
       - name: Tests, lint and compilation
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
@@ -70,6 +78,7 @@ jobs:
             app/build/reports/subtask-preview/
             app/build/reports/editor-dates-preview/
             app/build/reports/calendar-typography-preview/
+            app/build/reports/drawing-preview/
             app/build/reports/robolectric-runtime/
             app/build/reports/lint-results-debug.*
           if-no-files-found: ignore

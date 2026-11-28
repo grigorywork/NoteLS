@@ -28,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,8 +73,10 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
     inputMinHeight: Dp = 160.dp, viewportHeight: Dp = inputMinHeight,
     selectionToolbar: androidx.compose.ui.platform.TextToolbar? = null) {
     val defaultToolbar = androidx.compose.ui.platform.LocalTextToolbar.current
+    val drawingSession by com.notessync.app.security.ProtectionSession.state.collectAsState()
+    val drawingAllowed = viewModel.drawingAllowed(drawingSession)
     if (viewModel.previewMode) {
-        EditorDrawing(viewModel.drawing, viewModel.drawingIdentity, false, viewModel::appendStroke,
+        if (drawingAllowed) EditorDrawing(viewModel.drawing, viewModel.drawingIdentity, false, viewModel::appendStroke,
             viewModel::resizeDrawing, viewModel::clearDrawing, viewModel::removeDrawing)
         PreviewBlock(
             text = viewModel.contentField.text,
@@ -103,8 +106,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
             )
         }
 
-        EditorDrawing(viewModel.drawing, viewModel.drawingIdentity,
-            viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied && !ui.modalOpen,
+        if (drawingAllowed) EditorDrawing(viewModel.drawing, viewModel.drawingIdentity, !ui.modalOpen,
             viewModel::appendStroke, viewModel::resizeDrawing, viewModel::clearDrawing, viewModel::removeDrawing)
         val visualTransformation = remember(viewModel.formatting) {
             com.notessync.app.ui.notes.text.FormattedTextTransformation(viewModel.formatting)
