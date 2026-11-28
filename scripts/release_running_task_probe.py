@@ -76,6 +76,28 @@ def boolean_extra(record, key):
     return bool(re.search(re.escape(key) + r'\s*[=:]\s*(?:Boolean\s*)?\(?true\)?', record, re.I))
 
 
+def notification_tree(title):
+    """Wait for a fresh target-bearing SystemUI root during shade transitions.
+
+    LiveHierarchy still rejects missing/stale roots. Retry only its observed
+    transient no-root failure; malformed captures and other errors stay fatal.
+    """
+    def ready():
+        try:
+            root = ui.tree()
+        except AssertionError as error:
+            cause = error
+            while cause is not None:
+                if 'No live active or focused window root' in str(cause):
+                    return None
+                cause = cause.__cause__
+            raise
+        if root.get('root-package') != 'com.android.systemui':
+            return None
+        return root if ui.match_path(root, title) else None
+    return wait(ready, 'Fresh SystemUI task notification missing: '+title)
+
+
 def tap_notification_action(title, label, other_titles=None):
     ui.adb('shell', 'cmd', 'statusbar', 'expand-notifications')
     other_titles = (other_titles or {'Running probe watch', 'Running probe countdown', 'Защищённая запись'}) - {title}
@@ -91,7 +113,7 @@ def tap_notification_action(title, label, other_titles=None):
                 if node is not None: return ui.bounds(node)
             if len(matches) > 1: break
         return None
-    root = ui.tree(); box = action(root)
+    root = notification_tree(title); box = action(root)
     # SystemUI may nest a collapsed app group and a collapsed individual task.
     # Reveal both through their native arrows; never tap another task's action.
     for _ in range(3):
@@ -114,7 +136,7 @@ def tap_notification_action(title, label, other_titles=None):
             height = int(re.findall(r'\d+', ui.adb('shell','wm','size'))[-1])
             ui.adb('shell', 'input', 'swipe', (area[0]+area[2])//2, area[1]+5,
                    (area[0]+area[2])//2, min(area[3]+220,height-100), 300)
-        root = ui.tree(); box = action(root)
+        root = notification_tree(title); box = action(root)
     assert box, 'Unique action missing for '+title+': '+label
     ui.adb('shell', 'input', 'tap', (box[0]+box[2])//2, (box[1]+box[3])//2)
 
