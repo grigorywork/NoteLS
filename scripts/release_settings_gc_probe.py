@@ -89,11 +89,14 @@ def wait_pref(key, value):
         time.sleep(.2)
     raise AssertionError(("Persisted preference did not settle", key, value, after))
 
-def snapshot(name):
-    ET.ElementTree(tree()).write(OUT / f"{name}.xml", encoding="utf-8")
+def snapshot(name, expected_package=None, expected_nonce=None, required_text=None):
+    root = tree() if expected_package is None else wait_for_root(expected_package,
+        lambda root: (expected_nonce is None or any(n.get('content-desc') == 'fixture-host:'+expected_nonce for n in root.iter()))
+        and (required_text is None or any(required_text in n.get('text','') and bounds(n) for n in root.iter())))
+    ET.ElementTree(root).write(OUT / f"{name}.xml", encoding="utf-8")
     (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
-def wait_for_control(label, package=PACKAGE, seconds=15):
+def wait_for_root(package, accepts, seconds=15, description='window'):
     """Fresh expected-window readiness, without accepting stale captures or idle waits."""
     until = time.monotonic() + seconds
     attempts = 0
@@ -108,12 +111,15 @@ def wait_for_control(label, package=PACKAGE, seconds=15):
             if cause is None:
                 raise
         else:
-            path = match_path(root, label)
-            actual = root.get('root-package') or (path[-1].get('package') if path else None)
-            if path and actual == package:
+            actual = root.get('root-package') or (root[0].get('package') if len(root) else None)
+            if actual == package and accepts(root):
                 return root
         time.sleep(.2)
-    raise AssertionError(f'Fresh live control missing: {package}: {label} ({attempts} captures)')
+    raise AssertionError(f'Fresh live control missing: {package}: {description} ({attempts} captures)')
+
+
+def wait_for_control(label, package=PACKAGE, seconds=15):
+    return wait_for_root(package, lambda root: match_path(root,label) is not None, seconds, label)
 
 
 def tap_when_ready(label):

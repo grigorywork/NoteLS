@@ -66,6 +66,7 @@ public class HostActivity extends Activity {
             widget.updateAppWidgetSize(null,320,520,320,520);
             float density=getResources().getDisplayMetrics().density;
             FrameLayout root=new FrameLayout(this);
+            root.setContentDescription("fixture-host:"+nonce);
             root.setBackgroundColor(0xff202020);
             root.addView(widget,new FrameLayout.LayoutParams(Math.round(320*density),Math.round(520*density)));
             setContentView(root);

@@ -78,26 +78,37 @@ public final class ProbeInstrumentation extends Instrumentation {
         // getWindows uses Android's finite initial-window-snapshot readiness, not waitForIdle.
         // A newly connected service can otherwise see null during the live notification-shade transition.
         List<AccessibilityWindowInfo> windows = automation.getWindows();
+        StringBuilder diagnostic = new StringBuilder("windows=").append(windows.size());
         try {
             AccessibilityNodeInfo active = automation.getRootInActiveWindow();
+            diagnostic.append(" activeRoot=").append(describe(active));
             if (active != null) {
                 if (active.isVisibleToUser()) return active;
                 active.recycle();
             }
             for (int pass = 0; pass < 2; pass++) {
                 for (AccessibilityWindowInfo window : windows) {
+                    diagnostic.append(" window[").append(window.getId()).append(",type=").append(window.getType())
+                        .append(",active=").append(window.isActive()).append(",focused=").append(window.isFocused()).append("]");
                     if (!(pass == 0 ? window.isActive() : window.isFocused())) continue;
                     AccessibilityNodeInfo candidate = window.getRoot();
+                    diagnostic.append(" candidate=").append(describe(candidate));
                     if (candidate != null) {
                         if (candidate.isVisibleToUser()) return candidate;
                         candidate.recycle();
                     }
                 }
             }
-            throw new IllegalStateException("No live active or focused window root");
+            throw new IllegalStateException("No live active or focused window root; "+diagnostic);
         } finally {
             for (AccessibilityWindowInfo window : windows) window.recycle();
         }
+    }
+    private static String describe(AccessibilityNodeInfo node) {
+        if(node==null)return "null";
+        Rect bounds=new Rect();node.getBoundsInScreen(bounds);
+        return "{package="+node.getPackageName()+",class="+node.getClassName()+",visible="+node.isVisibleToUser()
+            +",children="+node.getChildCount()+",bounds="+bounds.toShortString()+"}";
     }
     private static String text(CharSequence value) { return value == null ? "" : value.toString(); }
     private void writeNode(XmlSerializer xml, AccessibilityNodeInfo node, int index) throws Exception {

@@ -148,7 +148,7 @@ def host_snapshot(kind,family,factor,label):
     assert any(node['fully_visible'] for node in fixture), ('Actual fixture clipped outside native viewport',fixture)
     assert fixture and all(node['color_spans']>=1 and node['strike_spans']>=1 for node in fixture),fixture
     if kind=='week':assert all(node['style_spans']>=1 for node in fixture),fixture
-    ui.snapshot(label)
+    ui.snapshot(label,expected_package=HOST,expected_nonce=nonce,required_text=FIXTURE_PREFIX)
     return {'kind':kind,'widget_id':value['widget_id'],'native_host':True,'matching_typography':True,
         'private_text_absent':True,'completed_spans_preserved':True,'geometry_ok':True,'font_scale':value['font_scale'],'report':label+'.json'}
 
