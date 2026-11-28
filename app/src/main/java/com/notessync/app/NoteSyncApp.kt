@@ -2,13 +2,30 @@ package com.notessync.app
 
 import android.app.Application
 import android.app.Activity
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import com.notessync.app.data.backup.BackupManager
 import com.notessync.app.reminders.createReminderChannel
 
 class NoteSyncApp : Application() {
+    private var widgetFontConfiguration: String? = null
+    private fun widgetFontKey(config: Configuration): String =
+        "${config.fontScale}|${config.densityDpi}|${config.locales.toLanguageTags()}|" +
+            if (Build.VERSION.SDK_INT >= 31) config.fontWeightAdjustment else 0
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val key = widgetFontKey(newConfig)
+        if (key != widgetFontConfiguration) {
+            widgetFontConfiguration = key
+            // One actual font/density/locale event, no background clock or polling.
+            com.notessync.app.widget.CalendarWidgetProvider.refreshAll(this, force = true)
+        }
+    }
     override fun onCreate() {
         super.onCreate()
+        widgetFontConfiguration = widgetFontKey(resources.configuration)
         com.notessync.app.settings.SettingsRepository.get(this)
         com.notessync.app.sync.auto.AutomaticSyncRuntime.get(this)
         createReminderChannel()

@@ -35,8 +35,16 @@ internal object WeeklyWidgetViews {
         R.id.week_day_4, R.id.week_day_5, R.id.week_day_6)
     fun build(context: Context, id: Int, selection: WeekSelection, days: Map<Long, WidgetDaySnapshot>,
         preferences: CompactWidgetPreferences, today: LocalDate = LocalDate.now(), failed: Boolean = false,
-        typography: com.notessync.app.settings.CalendarWidgetTypography = com.notessync.app.settings.CalendarWidgetTypography()): RemoteViews {
+        typography: com.notessync.app.settings.CalendarWidgetTypography = com.notessync.app.settings.CalendarWidgetTypography(),
+        viewportHeightDp: Int? = null): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_week)
+        val options = runCatching { AppWidgetManager.getInstance(context).getAppWidgetOptions(id) }.getOrNull()
+        val heightDp = (viewportHeightDp ?: options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 400) ?: 400)
+            .takeIf { it in 400..4096 } ?: 400
+        val density = context.resources.displayMetrics.density
+        // Options describe widget content (host padding excluded). XML dimensions round separately.
+        val rowHeight = (((heightDp * density).toInt() - 2 * (8 * density).roundToInt() -
+            (48 * density).roundToInt()) / 7).coerceAtLeast(1)
         fun text(key: String) = UiCatalog.translate(preferences.language, key)
         views.setInt(R.id.week_bg, "setImageAlpha", (preferences.alpha * 255).roundToInt())
         val first = selection.first; val last = first.plusDays(6)
@@ -79,8 +87,10 @@ internal object WeeklyWidgetViews {
                 val dateText = (if (date.toEpochDay() == selection.selected) "› " else "") +
                     date.format(DateTimeFormatter.ofPattern("EEE, dd.MM", preferences.language.locale))
                 val builder = SpannableStringBuilder(dateText)
-                builder.setSpan(StyleSpan(Typeface.BOLD), 0, builder.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                builder.setSpan(ForegroundColorSpan(if (date == today) 0xFFDCC2FF.toInt() else Color.WHITE), 0, builder.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                val dateBold = StyleSpan(Typeface.BOLD)
+                val dateColor = ForegroundColorSpan(if (date == today) 0xFFDCC2FF.toInt() else Color.WHITE)
+                builder.setSpan(dateBold, 0, builder.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                builder.setSpan(dateColor, 0, builder.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 builder.append("\n")
                 val snapshot = days[date.toEpochDay()] ?: WidgetDaySnapshot(emptyList(), 0)
                 val lines = WidgetDayPreview.lines(snapshot.previews(), snapshot.total, preferences.language)
@@ -98,6 +108,17 @@ internal object WeeklyWidgetViews {
                     color?.let { builder.setSpan(ForegroundColorSpan(it), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE) }
                     if (line.isCompleted && preferences.completed.usesStrike) builder.setSpan(StrikethroughSpan(), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
+                val twoLines = CalendarWidgetText.twoLineRowFits(context, typography, builder, rowHeight)
+                if (!twoLines) {
+                    val shortDate = (if (date.toEpochDay() == selection.selected) "› " else "") +
+                        date.format(DateTimeFormatter.ofPattern("EEE d", preferences.language.locale))
+                    builder.removeSpan(dateBold); builder.removeSpan(dateColor)
+                    builder.replace(0, dateText.length, shortDate)
+                    builder.replace(shortDate.length, shortDate.length + 1, " · ")
+                    builder.setSpan(dateBold, 0, shortDate.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    builder.setSpan(dateColor, 0, shortDate.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                views.setInt(viewId, "setMaxLines", if (twoLines) 2 else 1)
                 CalendarWidgetText.set(views, viewId, builder, 14f, typography)
                 views.setContentDescription(viewId, date.format(full) + ". " + builder)
                 views.setOnClickPendingIntent(viewId, dayIntent(context, id, "row/$index", date.toEpochDay(), quick = false))

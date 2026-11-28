@@ -105,7 +105,7 @@ class CalendarTypographyLayoutTest {
         for(density in listOf(app.resources.configuration.densityDpi,440).distinct()) for(scale in listOf(1f,1.6f)) for(font in CalendarWidgetFont.entries) for(width in listOf(272,320)) {
             val context=context(scale,density);val typography=CalendarWidgetTypography(font,CalendarTextSize.LARGE)
             val root=apply(WeeklyWidgetViews.build(context,101,selection,days,
-                CompactWidgetPreferences.from(SettingsState()),typography=typography),context,FrameLayout(context))
+                CompactWidgetPreferences.from(SettingsState()),typography=typography,viewportHeightDp=if(scale>1f)520 else 400),context,FrameLayout(context))
             layout(root,width,if(scale>1f)520 else 400,context)
             val title=root.findViewById<TextView>(R.id.week_title);contained(title,"week $font/$scale/$density width$width")
             assertTrue(title.contentDescription.toString().contains(first.year.toString()))
@@ -117,4 +117,34 @@ class CalendarTypographyLayoutTest {
             }
         }
     }
+    @Test fun `weekly resize restores two lines while compact preview preserves native font spans literal text and full accessible date`() {
+        val context=context(1.6f,440);val first=java.time.LocalDate.of(2026,11,23)
+        val selection=WeekSelection(first,first.toEpochDay())
+        val title="😀 Кириллица %1"+'$'+"s"
+        val days=mapOf(first.toEpochDay() to WidgetDaySnapshot(listOf(
+            WidgetDaySnippet(1,first.toEpochDay(),title,true,true,"mint")),1))
+        val typography=CalendarWidgetTypography(CalendarWidgetFont.MONO,CalendarTextSize.LARGE)
+        val prefs=CompactWidgetPreferences.from(SettingsState(widgetColoredTasks=true))
+        val small=WeeklyWidgetViews.build(context,101,selection,days,prefs,typography=typography,viewportHeightDp=400)
+        val root=apply(small,context,FrameLayout(context));layout(root,272,400,context)
+        val row=root.findViewById<TextView>(R.id.week_day_0)
+        val nativeSize=row.textSize
+        assertEquals(1,row.maxLines);assertFalse(row.text.contains('\n'));assertTrue(row.text.contains(title))
+        assertTrue(row.contentDescription.toString().contains("23.11.2026"));contained(row,"compact realemoji")
+        fun spans() {
+            val text=row.text as android.text.Spanned
+            assertTrue(text.getSpans(0,text.length,android.text.style.StyleSpan::class.java).isNotEmpty())
+            assertEquals(1,text.getSpans(0,text.length,android.text.style.StrikethroughSpan::class.java).size)
+            assertTrue(text.getSpans(0,text.length,android.text.style.ForegroundColorSpan::class.java).size>=2)
+            assertEquals(listOf("monospace"),text.getSpans(0,text.length,android.text.style.TypefaceSpan::class.java).map { it.family })
+        }
+        spans()
+        val expanded=WeeklyWidgetViews.build(context,101,selection,days,prefs,typography=typography,viewportHeightDp=800)
+        expanded.reapply(context,root);layout(root,272,800,context)
+        assertEquals(2,row.maxLines);assertTrue(row.text.contains('\n'));assertTrue(row.text.contains(title))
+        assertEquals(nativeSize,row.textSize,.001f);contained(row,"expanded realemoji");spans()
+        small.reapply(context,root);layout(root,272,400,context)
+        assertEquals(1,row.maxLines);assertEquals(nativeSize,row.textSize,.001f);contained(row,"compact again");spans()
+    }
+
 }

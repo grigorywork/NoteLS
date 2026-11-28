@@ -212,7 +212,7 @@ def main():
         first=date.replace(day=1);grid_start=first-datetime.timedelta(days=first.weekday())
         FIXTURE_POSITION=(date-grid_start).days
         assert 0<=FIXTURE_POSITION<42
-        for title,protected in [('Typography visible',0),('PRIVATE_CALENDAR_SECRET',1)]:
+        for title,protected in [('Typography visible 😀 Кириллица',0),('PRIVATE_CALENDAR_SECRET',1)]:
             running.insert(connection,'notes',{'syncId':'calendar-type-'+uuid.uuid4().hex,'title':title,'dayKey':day,
                 'isTask':1,'isCompleted':1,'taskColor':'mint','isProtected':protected,'createdAt':now*1000,'updatedAt':now*1000})
         replace_database(connection,target,remote)
@@ -235,6 +235,8 @@ def main():
         assert wait_preferences(saved)==saved
         events.extend(host_snapshot(kind,'monospace',1.15,'widget-'+kind+'-reopened') for kind in ['month','week'])
         ui.adb('shell','settings','put','system','font_scale','1.6')
+        # No NoteLS UI/pref action: actual Application configuration callback must refresh widgets.
+        events.extend(host_snapshot(kind,'monospace',1.15,'widget-'+kind+'-large-system') for kind in ['month','week'])
         open_widget_settings();tap('Сбросить текст виджетов')
         reset=wait_preferences({'calendar_font':'PT_SANS','calendar_text_size':'LARGE',
             'calendar_widget_font':'DEFAULT','calendar_widget_text_size':'NORMAL'})
@@ -253,7 +255,7 @@ def main():
             'actual_android_emulator':True,'minified_installed_apk':True,'physical_phone':False,
             'sdk':int(ui.adb('shell','getprop','ro.build.version.sdk').strip()),'room_version':schema['version'],
             'room_identity':schema['identityHash'],'fixture_day_key':day,'fixture_grid_position':FIXTURE_POSITION,'calendar_selected':calendar,'independent_saved':saved,
-            'widget_reset':reset,'calendar_reset':final,'events':events,'native_widget_width_dp':320,
+            'widget_reset':reset,'calendar_reset':final,'events':events,'native_widget_width_dp':320,'adaptive_large_system_verified':True,
             'real_ui_controls':True,'restart_persistence':True,'large_system_font':1.6,
             'calendar_ui':calendar_ui,'calendar_reset_ui':calendar_reset_ui}
         (OUT/'calendar-typography-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))

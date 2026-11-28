@@ -38,8 +38,8 @@ public class HostActivity extends Activity {
         host.startListening();
         inspect(getIntent());
     }
-    @Override public void onNewIntent(Intent intent) { super.onNewIntent(intent); inspect(intent); }
-    @Override public void onDestroy() { host.stopListening(); super.onDestroy(); }
+    @Override public void onNewIntent(Intent intent) { super.onNewIntent(intent);setIntent(intent); inspect(intent); }
+    @Override public void onDestroy() { generation++;handler.removeCallbacksAndMessages(null);host.stopListening(); super.onDestroy(); }
     private void inspect(Intent intent) {
         kind=intent.getStringExtra("kind"); nonce=intent.getStringExtra("nonce");
         family=intent.getStringExtra("family"); expected=intent.getStringExtra("expected");
@@ -62,6 +62,7 @@ public class HostActivity extends Activity {
             AppWidgetProviderInfo info=manager.getAppWidgetInfo(widgetId);
             if(info==null || !info.provider.equals(component)) throw new AssertionError("Wrong provider");
             widget=host.createView(this,widgetId,info);widget.setAppWidget(widgetId,info);
+            widget.updateAppWidgetSize(null,320,520,320,520);
             float density=getResources().getDisplayMetrics().density;
             FrameLayout root=new FrameLayout(this);
             root.setBackgroundColor(0xff202020);
@@ -146,6 +147,7 @@ public class HostActivity extends Activity {
             node.put("contained_in_parent",view.getTop()>=0 && view.getBottom()<=parent.getHeight());
             android.text.Layout layout=text.getLayout();
             int available=text.getHeight()-text.getCompoundPaddingTop()-text.getCompoundPaddingBottom();
+            node.put("line_count",layout==null?0:layout.getLineCount());node.put("max_lines",text.getMaxLines());
             node.put("native_layout_height",layout==null?-1:layout.getHeight());node.put("available_text_height",available);
             node.put("native_lines_fit",layout!=null && layout.getHeight()<=available);
             node.put("size_px",text.getTextSize());node.put("width",view.getWidth());node.put("height",view.getHeight());
