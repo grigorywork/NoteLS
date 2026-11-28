@@ -2198,3 +2198,11 @@ Diagnostic46183638044/job141098568662=3/1/0 expectednegative; artifact1527867173
 
 Mainstillb05f; candidate67code90/Room20,93NOTclosed/installerstill66. Needfreshproper83/all17/lint0/3ComposePNGequal→NEWnormalfull1003→SignedexistingSecret→independentAPK→freshALLlegacy+93nativegeometry/viewport/10eventsAPI28+35→16PNGmanualreview→onlyclose93→94. Alloldready-layouthelpershardwiredFAILEDtargetsINVALIDdoNOTrun; main/app/test/docsFROZENafterfull. No newstageimplementationduringliveCI. Bothpostqueue3h0ms, GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Ниже история.
 
+
+2026-11-28T20:11:34.986968+00:00
+## Этап93: native union теряет метрики жирного dateparagraph; новый target83 ОЖИДАЕТСЯ
+
+Target6 46184186065/job141100271733/sourcef4a FINISHED83/1/0: все80legacy/monthPOSITIVE/resize-fullmonth-exactspans-sameSPpassed, тотжеweeklyemptyMonday66>65. Artifact15279605082 ZIP281118 SHA86bf953d4c661367ac29057462ffc0c25f12d005ee4d4c3d2f83a84d53b78c8c independentlyAPI/HTML/allclasses/3ComposePNGbyteequal. Lint/assembleNOTexecuted. Proofdocs/calendar-text-1.10.67-layout-sixth-targeted.json. NATIVE_ALIGNED actualPaintCOPY/constructedpaint/RUlocale, SIMPLE/HIGH_QUALITY allmixedunionheight60/bounds-24..6, actualoriginalboldDateparagraph-26..10+normalpreview/height66. Paintflags/locale/breakstrategymatching НЕисправляют unionunderestimation. Realbound теперь TWOwholeNormalglyphlines И TWOwholeBoldglyphlines, максимумactualNativeheight, безguessedpixels/shrinkingfont/newtimeout. RenderingFULLdd.MM/spans/sameSP/a11y/resize прежний; positiveNATIVE_ROW_FITprintactualgeometryforthisknowncase добавлен. Все83assertsсохранены.
+
+Mainstillb05f; candidate67code90/Room20,93NOTclosed/installerstill66. Needfreshproper83/all17/lint0/3ComposePNGequal→NEWnormalfull1003→SignedexistingSecret→independentAPK→freshALLlegacy+93nativegeometry/viewport/10eventsAPI28+35→16PNGmanualreview→onlyclose93→94. Oldready-layout1/3/4/5/6 HARDCODEDFAILEDtargetsINVALIDdoNOTrun; needfresh7IDs. No nextstageimplementationduringliveCI. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Ниже история.
+

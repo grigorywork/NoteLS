@@ -144,6 +144,8 @@ class CalendarTypographyLayoutTest {
             WeeklyWidgetViews.rows.forEach { id ->
                 val row=root.findViewById<TextView>(id)
                 assertTrue("Date row below widget: $font / $scale",row.bottom<=root.height)
+                if(font==CalendarWidgetFont.DEFAULT && scale==1.6f && density==160 && width==272)
+                    println("NATIVE_ROW_FIT maxLines=${row.maxLines} actualHeight=${row.layout.height} available=${row.height-row.compoundPaddingTop-row.compoundPaddingBottom} text=${row.text}")
                 contained(row,"week $font/$scale/$density width$width")
             }
         }

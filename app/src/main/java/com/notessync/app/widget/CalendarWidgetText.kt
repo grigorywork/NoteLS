@@ -31,20 +31,15 @@ internal object CalendarWidgetText {
         return CellLayout(number, preview * PREVIEW_LINES)
     }
 
-    /** A conservative union of glyph metrics avoids clipping even if ellipsis hides a fallback glyph. */
+    /** Measure both actual font variants over the complete public glyph set. A mixed-style
+     * union paragraph can lose the bold date paragraph's fallback metrics (native 60 vs 66px).
+     * Two whole-style lines bound either actual line without a guessed pixel allowance. */
     fun twoLineRowFits(context: Context, typography: CalendarWidgetTypography, text: CharSequence, height: Int): Boolean {
-        val oneLine = SpannableStringBuilder(text)
-        for (index in oneLine.lastIndex downTo 0) if (oneLine[index] == '\n') oneLine.replace(index, index + 1, " ")
-        oneLine.append('…')
-        val twoLines = SpannableStringBuilder(oneLine.toString()).append('\n').append(oneLine.toString())
-        // The date's bold span is metric-affecting. Duplicate it as a distinct span in each
-        // union line; colors/strikes do not change height. Native inter-line leading is retained.
-        for (span in oneLine.getSpans(0, oneLine.length, android.text.style.StyleSpan::class.java)) {
-            val start = oneLine.getSpanStart(span); val end = oneLine.getSpanEnd(span)
-            for (offset in listOf(0, oneLine.length + 1)) twoLines.setSpan(
-                android.text.style.StyleSpan(span.style), start + offset, end + offset, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val glyphs = text.toString().replace('\n', ' ') + '…'
+        val twoLines = "$glyphs\n$glyphs"
+        return listOf(false, true).all { bold ->
+            nativeLayout(context, typography, twoLines, 14f, bold, includePad = false).height <= height
         }
-        return nativeLayout(context, typography, twoLines, 14f, false, includePad = false).height <= height
     }
 
     private fun lineHeight(context: Context, typography: CalendarWidgetTypography, text: CharSequence,
