@@ -1,3 +1,9 @@
+## Этап93: native измерение приводится к параметрам TextView; target83 ОЖИДАЕТСЯ
+
+Diagnostic46183638044/job141098568662=3/1/0 expectednegative; artifact15278671736 ZIP9306 SHA27310b741733aae33a4145db3a07c2ca62021d7ac183f9605b2b035f0135eba7 independentlyAPI/HTML. ActualTextView66>65; sameACTUALpaint+params rebuild66exact. Unionboldspans EXIST but predictorbounds -24..6/-24..6,height60; flags0/ANTIALIAS/actual1281 allsameheight, soantialiasNOTcause. Proofdocs/calendar-text-1.10.67-native-union-diagnostics.json. Nativepredictor nowmatchesTextView HIGH_QUALITYbreakstrategy/NORMALhyphenation/configurationlocales/paintdensity+AA. ExactcausalfactorNOTuniquelyisolatedyet; real83targetmustverify. Ifstillfail, NATIVE_ALIGNEDactualPaint/strategy/locale diagnostic added, allbounds/timeouts/assertsretained.
+
+Mainstillb05f; candidate67code90/Room20,93NOTclosed/installerstill66. Needfreshproper83/all17/lint0/3ComposePNGequal→NEWnormalfull1003→SignedexistingSecret→independentAPK→freshALLlegacy+93nativegeometry/viewport/10eventsAPI28+35→16PNGmanualreview→onlyclose93→94. Alloldready-layouthelpershardwiredFAILEDtargetsINVALIDdoNOTrun; main/app/test/docsFROZENafterfull. No newstageimplementationduringliveCI. Bothpostqueue3h0ms, GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Ниже история.
+
 ## Этап93: legacyclockпройден, нужнаточнаядиагностикаTextView66vs65
 
 Target5 46181566784/job141092066268/sourced4fd FINISHED83/1/0: ВСЕ80прежнихpassed(includingoriginalWeeklyclockdd.MM/10s), monthPOSITIVE/nativegeometry иresize/fullmonth/exactspans/sameSPcasespassed. Осталсяодинweekly DEFAULT/1.6/160,width272 emptyMonday NativeTextView.layout.height66>available65 дажепослеtwoUnionStaticLayout. Artifact15277154110ZIP280708SHAcd2c623a04bcc3670cfbd7ff2739c58f1f71acba5c1121954f90ad082e21bb7e independentlyAPI/HTML/allclasssum; lint/assembleNOTexecuted. Negativeproof docs/calendar-text-1.10.67-layout-fifth-targeted.json.

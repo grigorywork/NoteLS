@@ -2190,3 +2190,11 @@ Target5 46181566784/job141092066268/sourced4fd FINISHED83/1/0: ВСЕ80преж�
 
 СЛЕДУЮЩЕЕ TEST-DIAGNOSTICSONLY narrow3NativeLayoutcases наНЕИЗМЕНЁННОМproductiond4fd: captureactualTextViewlineSpacingExtra/multiplier/includePad/lineHeight/fontMetrics/typefaceWeight/config/paint/linebounds иStaticLayoutrebuiltfromACTUALpaint+params. Ожидается2pass1fail, НЕproductpass/НЕ83proof. Ниодинboundsassert/timeoutнеослаблен. PublicAOSPAndroid9TextViewsourceподтвердилpublicgetters; никакогоlocalSDKbuild. Послеactualcausefix нуженновыйproper83target→normalfull1003→Signed→independentAPK→freshnative10events/16PNGbothAPI→close93→94. Installerstill66/stage93NOTclosed/mainb05f. Старыеready/closehelpershardcodedfailedtargets/invalid; noapply. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Нижеистория.
 
+
+2026-11-28T20:01:01.026204+00:00
+## Этап93: native измерение приводится к параметрам TextView; target83 ОЖИДАЕТСЯ
+
+Diagnostic46183638044/job141098568662=3/1/0 expectednegative; artifact15278671736 ZIP9306 SHA27310b741733aae33a4145db3a07c2ca62021d7ac183f9605b2b035f0135eba7 independentlyAPI/HTML. ActualTextView66>65; sameACTUALpaint+params rebuild66exact. Unionboldspans EXIST but predictorbounds -24..6/-24..6,height60; flags0/ANTIALIAS/actual1281 allsameheight, soantialiasNOTcause. Proofdocs/calendar-text-1.10.67-native-union-diagnostics.json. Nativepredictor nowmatchesTextView HIGH_QUALITYbreakstrategy/NORMALhyphenation/configurationlocales/paintdensity+AA. ExactcausalfactorNOTuniquelyisolatedyet; real83targetmustverify. Ifstillfail, NATIVE_ALIGNEDactualPaint/strategy/locale diagnostic added, allbounds/timeouts/assertsretained.
+
+Mainstillb05f; candidate67code90/Room20,93NOTclosed/installerstill66. Needfreshproper83/all17/lint0/3ComposePNGequal→NEWnormalfull1003→SignedexistingSecret→independentAPK→freshALLlegacy+93nativegeometry/viewport/10eventsAPI28+35→16PNGmanualreview→onlyclose93→94. Alloldready-layouthelpershardwiredFAILEDtargetsINVALIDdoNOTrun; main/app/test/docsFROZENafterfull. No newstageimplementationduringliveCI. Bothpostqueue3h0ms, GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Ниже история.
+

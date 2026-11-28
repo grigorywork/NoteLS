@@ -1,0 +1,36 @@
+{
+  "stage": 93,
+  "status": "diagnostic-only-3tests-1expectedfailure",
+  "run": 46183638044,
+  "job": 141098568662,
+  "source": "fb3955c898b6f1ebd432e6643e58cf8639478224",
+  "production_unchanged_from": "d4fd243803f185eb5ac081028b6c3e40caaec925",
+  "artifact": {
+    "id": 15278671736,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI3ODY3MTczNg==",
+    "name": "verification-reports",
+    "size_in_bytes": 9306,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15278671736",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15278671736/zip",
+    "expired": false,
+    "digest": "sha256:27310b741733aae33a4145db3a07c2ca62021d7ac183f9605b2b035f0135eba7",
+    "created_at": "2026-11-28T19:59:18Z",
+    "updated_at": "2026-11-28T19:59:18Z",
+    "expires_at": "2027-02-26T19:55:05Z",
+    "workflow_run": {
+      "id": 46183638044,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/calendar-text93-native-union-diagnostics",
+      "head_sha": "c8c71697493e4ea63cd971480180a1908cef506d"
+    }
+  },
+  "archive_sha256": "27310b741733aae33a4145db3a07c2ca62021d7ac183f9605b2b035f0135eba7",
+  "counts": {
+    "tests": 3,
+    "failures": 1,
+    "ignored": 0
+  },
+  "native_output": "<pre>NATIVE_TEXT_ATTRIBUTES scenario=week DEFAULT/1.6/160 width272 size=25.76 spacingExtra=0.0 spacingMultiplier=1.0 includePad=false lineHeight=30 fontSpacing=30.1875 fontMetrics=FontMetricsInt: top=-28 ascent=-24 descent=6 bottom=7 leading=0 typefaceStyle=0 typefaceWeight=400 defaultTypeface=true elegant=false textScaleX=1.0 letterSpacing=0.0 breakStrategy=1 hyphenation=1 fallbackSpacing=true viewContext=android.widget.RemoteViews$RemoteViewsContextWrapper config={1.6 ?mcc?mnc [ru] ldltr sw320dp w320dp h640dp 160dpi nrml long port finger -keyb/s/? -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=undefined mActivityType=undefined}} scaledDensity=1.6 layoutWidth=240 textWidth=240 maxLines=2\nNATIVE_TEXT_REBUILT height=66 actual=66 defaultMetrics=FontMetricsInt: top=-28 ascent=-24 descent=6 bottom=7 leading=0 defaultSpacing=30.1875\nNATIVE_UNION flags=0 actualFlags=1281 width=1000000 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=60 lines=2 bounds=[-24..6, -24..6]\nNATIVE_UNION flags=0 actualFlags=1281 width=240 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=120 lines=4 bounds=[-24..6, -24..6, -24..6, -24..6]\nNATIVE_UNION flags=1 actualFlags=1281 width=1000000 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=60 lines=2 bounds=[-24..6, -24..6]\nNATIVE_UNION flags=1 actualFlags=1281 width=240 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=120 lines=4 bounds=[-24..6, -24..6, -24..6, -24..6]\nNATIVE_UNION flags=1281 actualFlags=1281 width=1000000 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=60 lines=2 bounds=[-24..6, -24..6]\nNATIVE_UNION flags=1281 actualFlags=1281 width=240 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=120 lines=4 bounds=[-24..6, -24..6, -24..6, -24..6]\nNATIVE_TEXT_LINE 0 top=0 bottom=36 ascent=-26 descent=10 start=0 end=10\nNATIVE_TEXT_LINE 1 top=36 bottom=66 ascent=-24 descent=6 start=10 end=26\n",
+  "conclusion": "Style spans exist in union, but predictor reports both lines -24..6/height60 while actual TextView first bold line -26..10/height66. Flags0/1/1281 all equal: antialias NOT isolated cause. Align native layout break strategy/hyphenation/locales with TextView and verify; factor not yet uniquely isolated."
+}

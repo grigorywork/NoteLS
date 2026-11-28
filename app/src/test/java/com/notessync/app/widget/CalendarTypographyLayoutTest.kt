@@ -79,6 +79,14 @@ class CalendarTypographyLayoutTest {
                 val measured=android.text.StaticLayout.Builder.obtain(pair,0,pair.length,paint,width).setIncludePad(false).setUseLineSpacingFromFallbacks(true).build()
                 println("NATIVE_UNION flags=$flags actualFlags=${text.paint.flags} width=$width text=$pair spans=${pair.getSpans(0,pair.length,android.text.style.StyleSpan::class.java).map { "${pair.getSpanStart(it)}..${pair.getSpanEnd(it)} style=${it.style}" }} height=${measured.height} lines=${measured.lineCount} bounds=${(0 until measured.lineCount).map { "${measured.getLineAscent(it)}..${measured.getLineDescent(it)}" }}")
             }
+            for(actualPaint in listOf(false,true)) for(strategy in listOf(android.text.Layout.BREAK_STRATEGY_SIMPLE,android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY)) {
+                val paint=if(actualPaint) android.text.TextPaint(text.paint) else android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    typeface=android.graphics.Typeface.DEFAULT;textSize=text.textSize;density=text.resources.displayMetrics.density;textLocales=text.resources.configuration.locales
+                }
+                val measured=android.text.StaticLayout.Builder.obtain(pair,0,pair.length,paint,1_000_000).setIncludePad(false).setUseLineSpacingFromFallbacks(true)
+                    .setBreakStrategy(strategy).setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NORMAL).build()
+                println("NATIVE_ALIGNED actualPaint=$actualPaint strategy=$strategy locales=${paint.textLocales} actualLocales=${text.paint.textLocales} height=${measured.height} bounds=${(0 until measured.lineCount).map { "${measured.getLineAscent(it)}..${measured.getLineDescent(it)}" }}")
+            }
             for(index in 0 until text.layout.lineCount) println("NATIVE_TEXT_LINE $index top=${text.layout.getLineTop(index)} bottom=${text.layout.getLineBottom(index)} ascent=${text.layout.getLineAscent(index)} descent=${text.layout.getLineDescent(index)} start=${text.layout.getLineStart(index)} end=${text.layout.getLineEnd(index)}")
         }
         assertTrue("$scenario: ${text.text}: native text layout ${text.layout.height} exceeds ${text.height}",

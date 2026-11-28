@@ -55,13 +55,18 @@ internal object CalendarWidgetText {
 
     private fun nativeLayout(context: Context, typography: CalendarWidgetTypography, text: CharSequence,
         baseSp: Float, bold: Boolean, includePad: Boolean): StaticLayout {
-        val paint = TextPaint().apply {
+        // Match RemoteViews TextView's text paint and locale, including metric-affecting spans.
+        val paint = TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            density = context.resources.displayMetrics.density
+            textLocales = context.resources.configuration.locales
             typeface = Typeface.create(typography.font.family, if (bold) Typeface.BOLD else Typeface.NORMAL)
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
                 baseSp * typography.size.scale, context.resources.displayMetrics)
         }
         val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, 1_000_000)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(includePad)
+            .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
+            .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
         if (Build.VERSION.SDK_INT >= 28) builder.setUseLineSpacingFromFallbacks(true)
         return builder.build()
     }
