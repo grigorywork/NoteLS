@@ -36,7 +36,7 @@ internal object WeeklyWidgetViews {
     fun build(context: Context, id: Int, selection: WeekSelection, days: Map<Long, WidgetDaySnapshot>,
         preferences: CompactWidgetPreferences, today: LocalDate = LocalDate.now(), failed: Boolean = false,
         typography: com.notessync.app.settings.CalendarWidgetTypography = com.notessync.app.settings.CalendarWidgetTypography(),
-        viewportHeightDp: Int? = null): RemoteViews {
+        viewportHeightDp: Int? = null, viewportWidthDp: Int? = null): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_week)
         val options = runCatching { AppWidgetManager.getInstance(context).getAppWidgetOptions(id) }.getOrNull()
         val heightDp = (viewportHeightDp ?: options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 400) ?: 400)
@@ -45,6 +45,9 @@ internal object WeeklyWidgetViews {
         // Options describe widget content (host padding excluded). XML dimensions round separately.
         val rowHeight = (((heightDp * density).toInt() - 2 * (8 * density).roundToInt() -
             (48 * density).roundToInt()) / 7).coerceAtLeast(1)
+        val widthDp = (viewportWidthDp ?: options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 272) ?: 272)
+            .takeIf { it in 272..4096 } ?: 272
+        val textWidth = ((widthDp * density).toInt() - 4 * (8 * density).roundToInt()).coerceAtLeast(1)
         fun text(key: String) = UiCatalog.translate(preferences.language, key)
         views.setInt(R.id.week_bg, "setImageAlpha", (preferences.alpha * 255).roundToInt())
         val first = selection.first; val last = first.plusDays(6)
@@ -108,7 +111,7 @@ internal object WeeklyWidgetViews {
                     color?.let { builder.setSpan(ForegroundColorSpan(it), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE) }
                     if (line.isCompleted && preferences.completed.usesStrike) builder.setSpan(StrikethroughSpan(), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
-                val twoLines = CalendarWidgetText.twoLineRowFits(context, typography, builder, rowHeight)
+                val twoLines = CalendarWidgetText.twoLineRowFits(context, typography, builder, rowHeight, textWidth)
                 if (!twoLines) {
                     // Keep dd.MM and navigation semantics even in the compact row.
                     builder.replace(dateText.length, dateText.length + 1, " · ")

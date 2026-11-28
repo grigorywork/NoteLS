@@ -31,15 +31,30 @@ internal object CalendarWidgetText {
         return CellLayout(number, preview * PREVIEW_LINES)
     }
 
-    /** Measure both actual font variants over the complete public glyph set. A mixed-style
-     * union paragraph can lose the bold date paragraph's fallback metrics (native 60 vs 66px).
-     * Two whole-style lines bound either actual line without a guessed pixel allowance. */
-    fun twoLineRowFits(context: Context, typography: CalendarWidgetTypography, text: CharSequence, height: Int): Boolean {
-        val glyphs = text.toString().replace('\n', ' ') + '…'
-        val twoLines = "$glyphs\n$glyphs"
-        return listOf(false, true).all { bold ->
-            nativeLayout(context, typography, twoLines, 14f, bold, includePad = false).height <= height
+    /** Measure the exact IPC-styled document, retaining the date/preview paragraph boundary.
+     * Merging those paragraphs changes native fallback metrics. Check both the narrow host
+     * width and an unellipsized preview so a hidden tall glyph cannot invalidate the bound. */
+    fun twoLineRowFits(context: Context, typography: CalendarWidgetTypography, text: CharSequence,
+        height: Int, width: Int): Boolean {
+        val document = styled(text, typography)
+        val paint = TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            // RemoteViews applies family selection through TypefaceSpan, on a normal TextView.
+            typeface = Typeface.DEFAULT
+            density = context.resources.displayMetrics.density
+            textLocales = context.resources.configuration.locales
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
+                14f * typography.size.scale, context.resources.displayMetrics)
         }
+        fun fits(lineWidth: Int): Boolean {
+            val builder = StaticLayout.Builder.obtain(document, 0, document.length, paint, lineWidth)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false)
+                .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
+                .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
+                .setMaxLines(PREVIEW_LINES).setEllipsize(android.text.TextUtils.TruncateAt.END)
+            if (Build.VERSION.SDK_INT >= 28) builder.setUseLineSpacingFromFallbacks(true)
+            return builder.build().height <= height
+        }
+        return fits(1_000_000) && fits(width.coerceAtLeast(1))
     }
 
     private fun lineHeight(context: Context, typography: CalendarWidgetTypography, text: CharSequence,

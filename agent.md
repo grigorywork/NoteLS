@@ -2206,3 +2206,11 @@ Target6 46184186065/job141100271733/sourcef4a FINISHED83/1/0: все80legacy/mon
 
 Mainstillb05f; candidate67code90/Room20,93NOTclosed/installerstill66. Needfreshproper83/all17/lint0/3ComposePNGequal→NEWnormalfull1003→SignedexistingSecret→independentAPK→freshALLlegacy+93nativegeometry/viewport/10eventsAPI28+35→16PNGmanualreview→onlyclose93→94. Oldready-layout1/3/4/5/6 HARDCODEDFAILEDtargetsINVALIDdoNOTrun; needfresh7IDs. No nextstageimplementationduringliveCI. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Ниже история.
 
+
+2026-11-28T20:21:24.050987+00:00
+## Этап93: измеряется точный styled row на реальной ширине; новый target83 ОЖИДАЕТСЯ
+
+Target7 46185127323/job141103216770/source1ac9 FINISHED83/1/0: все80legacy/monthPOSITIVE/resizepassed. WholeNORMAL/BOLDbasepaintunion тоже НЕисправилemptyMondayactual66>65; selectedemojirow compactmax1/actual34<=65 passed. Artifact15279204466 ZIP281246 SHA13019c586074fcf916c1dda6fe3e7280eefb74f93e20d4f2f07e0388a30736a1 independentlyAPI/HTML/allclasssum/3ComposePNGequal. Lint/assembleNOTexecuted. Proofdocs/calendar-text-1.10.67-layout-seventh-targeted.json. Actualoriginalstyledparagraphs+ACTUALpaint/settings NativeStaticLayout rebuild66exact, syntheticunions60. Ниflags/locale/breakstrategy, ниwholebasepaintboldunionнеустраняютwrong-inputmeasurement. Newfit DIRECTexactIPCstyleddocument preservingdate-newline-preview, normalTextViewbasepaint+samefamily/StyleSpans/nativeSP, actualwidgetMIN_WIDTHminusXMLpadding, maxLines2/ENDellipsis/nativefallback. Alsocheckoriginaldocumentunellipsizedwidth forhiddenfallbackglyph; no syntheticunion/pixelmargin/smallerfont/weakassert/timeouts. WeeklyviewportWidthDp testparameter nowvalidatesactual272/320widthanddensity440rounding. Existing3Nativecases/asserts/counts17/83/1003 preserved.
+
+Mainstillb05f/candidate67code90Room20/93NOTclosed/installer66. NeedACTUALfresh83/17/lint0/3ComposePNGequal→NEWnormalfull1003→SignedexistingSecret→independentAPK→freshALLlegacy+93nativegeometry/viewport/10events28+35→16PNGmanualreview→onlyclose93→94. Oldready-layout1/3/4/5/6/7 HARDCODEDFAILEDtargetsINVALIDdoNOTrun; needfresh8IDs. No nextimplementationduringliveCI. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Ниже история.
+

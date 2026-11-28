@@ -1,0 +1,164 @@
+{
+  "stage": 93,
+  "status": "layout-seventh-target-failed",
+  "run": 46185127323,
+  "job": 141103216770,
+  "source": "1ac9b283d17a3d6f5f27f64e8bce72ab68fdf29c",
+  "artifact": {
+    "id": 15279204466,
+    "name": "verification-reports",
+    "size_in_bytes": 281246,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15279204466",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15279204466/zip",
+    "expired": false,
+    "created_at": "2026-11-28T20:19:08Z",
+    "expires_at": "2027-02-26T20:12:05Z",
+    "updated_at": "2026-11-28T20:19:08Z",
+    "digest": "sha256:13019c586074fcf916c1dda6fe3e7280eefb74f93e20d4f2f07e0388a30736a1",
+    "workflow_run": {
+      "id": 46185127323,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/calendar-text93-layout7-targeted",
+      "head_sha": "5aee37fb54b720f63b42370631eeafe2dd04410a"
+    }
+  },
+  "archive_sha256": "13019c586074fcf916c1dda6fe3e7280eefb74f93e20d4f2f07e0388a30736a1",
+  "counts": {
+    "tests": 83,
+    "failures": 1,
+    "ignored": 0
+  },
+  "class_reports": {
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.EditorTransformTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.QuickTransformEditorUiTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.TransformCaptureSaveRaceTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.TransformSessionTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.i18n.UiCatalogTest.html": {
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.i18n.WidgetLanguageTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CalendarTypographyCalendarUiTest.html": {
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CalendarTypographyPreferencesTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CalendarTypographyUiTest.html": {
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CompactSettingsUiTest.html": {
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ui.calendar.CalendarMathTest.html": {
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.SettingsGroupsUiTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ui.navigation.WidgetActivityNavigationTest.html": {
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CalendarTypographyLayoutTest.html": {
+      "tests": 3,
+      "failures": 1,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CompactWidgetQueryTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CalendarTypographyWidgetTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CompactWidgetUpdatesTest.html": {
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CompactWidgetViewsTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetDatesTest.html": {
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetQueryTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetUpdatesTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetViewsTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WidgetCompletedStyleTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WidgetDayPreviewColorTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WidgetDayPreviewTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    }
+  },
+  "native_output": "<pre>NATIVE_ROW_FIT maxLines=1 actualHeight=34 available=65 text=› вс, 01.11 · ☑ 😀 Кириллица\nNATIVE_ROW_FIT maxLines=2 actualHeight=66 available=65 text=пн, 02.11\nПока нет записей\nNATIVE_TEXT_ATTRIBUTES scenario=week DEFAULT/1.6/160 width272 size=25.76 spacingExtra=0.0 spacingMultiplier=1.0 includePad=false lineHeight=30 fontSpacing=30.1875 fontMetrics=FontMetricsInt: top=-28 ascent=-24 descent=6 bottom=7 leading=0 typefaceStyle=0 typefaceWeight=400 defaultTypeface=true elegant=false textScaleX=1.0 letterSpacing=0.0 breakStrategy=1 hyphenation=1 fallbackSpacing=true viewContext=android.widget.RemoteViews$RemoteViewsContextWrapper config={1.6 ?mcc?mnc [ru] ldltr sw320dp w320dp h640dp 160dpi nrml long port finger -keyb/s/? -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=undefined mActivityType=undefined}} scaledDensity=1.6 layoutWidth=240 textWidth=240 maxLines=2\nNATIVE_TEXT_REBUILT height=66 actual=66 defaultMetrics=FontMetricsInt: top=-28 ascent=-24 descent=6 bottom=7 leading=0 defaultSpacing=30.1875\nNATIVE_UNION flags=0 actualFlags=1281 width=1000000 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=60 lines=2 bounds=[-24..6, -24..6]\nNATIVE_UNION flags=0 actualFlags=1281 width=240 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=120 lines=4 bounds=[-24..6, -24..6, -24..6, -24..6]\nNATIVE_UNION flags=1 actualFlags=1281 width=1000000 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=60 lines=2 bounds=[-24..6, -24..6]\nNATIVE_UNION flags=1 actualFlags=1281 width=240 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=120 lines=4 bounds=[-24..6, -24..6, -24..6, -24..6]\nNATIVE_UNION flags=1281 actualFlags=1281 width=1000000 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=60 lines=2 bounds=[-24..6, -24..6]\nNATIVE_UNION flags=1281 actualFlags=1281 width=240 text=пн, 02.11 Пока нет записей…\nпн, 02.11 Пока нет записей… spans=[0..9 style=1, 28..37 style=1] height=120 lines=4 bounds=[-24..6, -24..6, -24..6, -24..6]\nNATIVE_ALIGNED actualPaint=false strategy=0 locales=[ru] actualLocales=[ru] height=60 bounds=[-24..6, -24..6]\nNATIVE_ALIGNED actualPaint=false strategy=1 locales=[ru] actualLocales=[ru] height=60 bounds=[-24..6, -24..6]\nNATIVE_ALIGNED actualPaint=true strategy=0 locales=[ru] actualLocales=[ru] height=60 bounds=[-24..6, -24..6]\nNATIVE_ALIGNED actualPaint=true strategy=1 locales=[ru] actualLocales=[ru] height=60 bounds=[-24..6, -24..6]\nNATIVE_TEXT_LINE 0 top=0 bottom=36 ascent=-26 descent=10 start=0 end=10\nNATIVE_TEXT_LINE 1 top=36 bottom=66 ascent=-24 descent=6 start=10 end=26\n",
+  "conclusion": "All80legacy/month/resize pass. Wholefontvariant union still lets emptyMondaymax2/native66>65; selectedemojirowmax1/native34<=65. Actualoriginalstyledparagraph rebuild66exact. Replace syntheticunion with DIRECTexactIPCstyledsource at actualminimumhostwidth/max2/ellipsis andunellipsizedoriginalparagraphs, notguessedpixelallowance.",
+  "lint_executed": false,
+  "assemble_executed": false,
+  "screenshots_byte_equal_reviewed": true
+}

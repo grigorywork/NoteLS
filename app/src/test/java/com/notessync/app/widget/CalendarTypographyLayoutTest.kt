@@ -136,7 +136,7 @@ class CalendarTypographyLayoutTest {
         for(density in listOf(app.resources.configuration.densityDpi,440).distinct()) for(scale in listOf(1f,1.6f)) for(font in CalendarWidgetFont.entries) for(width in listOf(272,320)) {
             val context=context(scale,density);val typography=CalendarWidgetTypography(font,CalendarTextSize.LARGE)
             val root=apply(WeeklyWidgetViews.build(context,101,selection,days,
-                CompactWidgetPreferences.from(SettingsState()),typography=typography,viewportHeightDp=if(scale>1f)520 else 400),context,FrameLayout(context))
+                CompactWidgetPreferences.from(SettingsState()),typography=typography,viewportHeightDp=if(scale>1f)520 else 400,viewportWidthDp=width),context,FrameLayout(context))
             layout(root,width,if(scale>1f)520 else 400,context)
             val title=root.findViewById<TextView>(R.id.week_title);contained(title,"week $font/$scale/$density width$width")
             assertTrue(title.contentDescription.toString().contains(first.year.toString()))
