@@ -39,9 +39,45 @@ def paths(root,label,parents=()):
     return result
 
 
-def tap(label, anchor=None):
+def popup_visible(root):
+    return root.get('root-package')==ui.PACKAGE and not any(
+        node.get('resource-id')=='android:id/content' for node in root.iter()) and any(
+        node.get('text') for node in root.iter())
+
+
+def scroll_bounds(root, popup=False):
+    if root.get('root-package')!=ui.PACKAGE:return None
+    # A Compose Popup is a separate window, not the Activity's android:id/content tree.
+    # Do not mistake the underlying Settings ScrollView for the font menu.
+    activity=any(node.get('resource-id')=='android:id/content' for node in root.iter())
+    if popup and activity:return None
+    boxes=[ui.bounds(node) for node in root.iter() if node.get('scrollable')=='true']
+    boxes=[box for box in boxes if box]
+    return max(boxes,key=lambda box:(box[2]-box[0])*(box[3]-box[1])) if boxes else None
+
+
+def swipe_points(box):
+    left,top,right,bottom=box
+    assert right>left and bottom>top
+    x=(left+right)//2
+    return x,int(top+(bottom-top)*.78),int(top+(bottom-top)*.25)
+
+
+def choose_font(current, target, label):
+    tap(current)
+    def opened():
+        root=ui.tree()
+        return root if popup_visible(root) and paths(root,current) else None
+    running.wait(opened,'Actual font popup did not open: '+label)
+    ui.snapshot(label+'-font-menu-opened')
+    tap(target,popup=True)
+
+
+def tap(label, anchor=None, popup=False):
     for attempt in range(24):
         root=ui.tree();candidates=paths(root,label)
+        scrolling=scroll_bounds(root,popup)
+        if popup:assert popup_visible(root), 'Font popup dismissed before selection: '+label
         anchor_paths=paths(root,anchor) if anchor else []
         anchor_box=ui.bounds(anchor_paths[-1][-1]) if anchor_paths else None
         choices=[]
@@ -57,8 +93,9 @@ def tap(label, anchor=None):
             box=max(choices)[1] if anchor else choices[0][1]
             ui.adb('shell','input','tap',(box[0]+box[2])//2,(box[1]+box[3])//2)
             return box
-        size=[int(value) for value in re.findall(r'\d+',ui.adb('shell','wm','size'))][-2:]
-        ui.adb('shell','input','swipe',size[0]//2,int(size[1]*.78),size[0]//2,int(size[1]*.35),350)
+        assert scrolling, 'No actual scroll viewport for control: '+label
+        x,lower,upper=swipe_points(scrolling)
+        ui.adb('shell','input','swipe',x,lower,x,upper,350)
     raise AssertionError(('Reachable control missing',label,anchor))
 
 
@@ -139,7 +176,7 @@ def main():
                 'isTask':1,'isCompleted':1,'taskColor':'mint','isProtected':protected,'createdAt':now*1000,'updatedAt':now*1000})
         replace_database(connection,target,remote)
         # Select calendar font/size through actual production controls, not preference-file edits.
-        ui.open_settings();tap('Как в приложении');tap('PT Sans')
+        ui.open_settings();choose_font('Как в приложении','PT Sans','calendar')
         tap('Крупный',anchor='Сбросить текст календаря')
         calendar=wait_preferences({'calendar_font':'PT_SANS','calendar_text_size':'LARGE'})
         ui.snapshot('calendar-settings-selected-320')
@@ -147,7 +184,7 @@ def main():
         open_widget_settings();tap('Зелёные и зачёркнутые')
         host.prepare()
         events=[host_snapshot(kind,'default',1.0,'widget-'+kind+'-default') for kind in ['month','week']]
-        open_widget_settings();tap('Стандартный');tap('Моноширинный');tap('Крупный',anchor='Сбросить текст виджетов')
+        open_widget_settings();choose_font('Стандартный','Моноширинный','widget');tap('Крупный',anchor='Сбросить текст виджетов')
         saved=wait_preferences({'calendar_font':'PT_SANS','calendar_text_size':'LARGE',
             'calendar_widget_font':'MONO','calendar_widget_text_size':'LARGE'})
         ui.snapshot('widget-settings-selected-320')

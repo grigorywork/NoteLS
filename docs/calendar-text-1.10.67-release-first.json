@@ -1,0 +1,228 @@
+{
+  "stage": 93,
+  "status": "native-first-failure",
+  "run": 46170990704,
+  "job": 141059139772,
+  "source": "a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+  "artifact": {
+    "id": 15273955778,
+    "name": "release-settings-after-gc-a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+    "size_in_bytes": 2059056,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15273955778",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15273955778/zip",
+    "expired": false,
+    "created_at": "2026-11-28T17:37:25Z",
+    "expires_at": "2027-02-26T17:32:08Z",
+    "updated_at": "2026-11-28T17:37:25Z",
+    "digest": "sha256:4dc52c2f23e1241ec33af0bdeccdc7b2f6010d45166c510c6490f4089058efdb",
+    "workflow_run": {
+      "id": 46170990704,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb"
+    }
+  },
+  "archive_sha256": "4dc52c2f23e1241ec33af0bdeccdc7b2f6010d45166c510c6490f4089058efdb",
+  "input": {
+    "signed_run_id": "46170344847",
+    "source": "a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+    "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+    "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+    "non_debuggable": true
+  },
+  "legacy_api28_successful_results": {
+    "result.json": {
+      "status": "success",
+      "mode": "require-live",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "art_gc_confirmed": true,
+      "physical_phone": false,
+      "fresh_hierarchy_required": true,
+      "hierarchy_retries": 0,
+      "events": [
+        {
+          "label": "Светлая",
+          "key": "theme_mode",
+          "persisted": "LIGHT",
+          "ui_selected": true,
+          "ui_wait_ms": 1187
+        },
+        {
+          "label": "Крупный",
+          "key": "font_scale",
+          "persisted": "1.15",
+          "ui_selected": true,
+          "ui_wait_ms": 1185
+        },
+        {
+          "label": "Оранжевый",
+          "key": "accent_color",
+          "persisted": "ORANGE",
+          "ui_selected": true,
+          "ui_wait_ms": 1184
+        }
+      ]
+    },
+    "launcher-api28/launcher-result.json": {
+      "status": "success",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "physical_phone": false,
+      "events": [
+        {
+          "tap_proof": {
+            "label": "Розовое стекло",
+            "row_bounds": [
+              84,
+              1439,
+              996,
+              1649
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              1544
+            ]
+          },
+          "alias": "GlassIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Матовый",
+            "row_bounds": [
+              84,
+              669,
+              996,
+              879
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              774
+            ]
+          },
+          "alias": "FrostedIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        },
+        {
+          "tap_proof": {
+            "label": "Лист с галочкой",
+            "row_bounds": [
+              84,
+              1091,
+              996,
+              1301
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              1196
+            ]
+          },
+          "alias": "PaperIcon",
+          "selected": true,
+          "launcher_count": 1,
+          "process_survived_switch": true,
+          "relaunch_selected_component": true,
+          "persisted_after_process_restart": true
+        }
+      ],
+      "same_apk_update_preserves_choice": true,
+      "main_activity_always_enabled": true
+    },
+    "running-api28/running-result.json": {
+      "status": "success",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "api": 28,
+      "physical_phone": false,
+      "battery_measured": false,
+      "native_chronometers": true,
+      "countdown_native": true,
+      "no_app_service": true,
+      "process_death_keeps_system_counters": true,
+      "pause_and_complete_actual_system_ui": true,
+      "protected_title_masked": true,
+      "original_document_and_notebook_preserved": true
+    },
+    "subtasks-api28/subtask-result.json": {
+      "status": "success",
+      "api": 28,
+      "room_schema": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_inline_plus_created_saved": true,
+      "native_child_chronometers": true,
+      "native_countdown": true,
+      "one_platform_alarm_for_two_countdowns": true,
+      "no_app_service": true,
+      "process_death_keeps_counters": true,
+      "actual_child_pause_complete": true,
+      "parent_document_notebook_preserved": true,
+      "parent_not_completed": true,
+      "sibling_and_private_guards": true,
+      "physical_phone": false,
+      "battery_measured": false
+    },
+    "editor-dates-api28/dates-result.json": {
+      "status": "success",
+      "api": 28,
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "room_version": 20,
+      "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+      "minified_installed_apk": true,
+      "actual_android_emulator": true,
+      "actual_footer_left_right": true,
+      "actual_text_edit_autosave": true,
+      "visible_date_matches_committed_database": true,
+      "created_preserved": true,
+      "no_op_dates_unchanged": true,
+      "reopen_process_death_preserves_dates": true,
+      "notebook_document_identity_preserved": true,
+      "background_home_confirmed": true,
+      "dead_process_record_absent": true,
+      "launch_status_ok_after_death": true,
+      "physical_phone": false
+    }
+  },
+  "api35": "not run after API28 failure",
+  "new93_failure": "Reachable control missing:PT Sans; main142/tap62",
+  "observed_failure_ui": "Actual PNG/XML show underlying Settings at bottom, not an open font popup; original popup intermediate capture absent",
+  "harness_defect": "tap swiped at78percent of full screen height while DropdownMenu is max320dp; no positive popup-readiness or scoped scroll viewport. Can dismiss/leave popup and scroll underlying settings. Exact first dismissal timing not uniquely captured.",
+  "script_only_fix": "Require actual separate popup without Activity android:id/content and current selected option readiness within existing15s; swipe actual ScrollView bounds; refuse dismissed popup; record opened popup PNG/XML. Handle short non-scrollable menus. Same24attempts/350ms/15s and all product assertions retained. Four pure XML/geometry tests passed; Android repeat pending.",
+  "product_app_tests_unchanged": true,
+  "apk_rebuild_or_resign_required": false,
+  "failure_screenshot_sha256": "ca0922b915d0e65bccafa9e791f2203dbf6d15fc4ab63b52f78dcdec43d386df",
+  "physical_phone": false,
+  "battery_measured": false
+}
