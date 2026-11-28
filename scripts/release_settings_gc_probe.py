@@ -16,6 +16,22 @@ events = []
 def adb(*args, binary=False):
     return subprocess.check_output(["adb", *map(str, args)], timeout=40, text=not binary)
 
+def root_device():
+    """Root only a disposable emulator; verify actual privilege after adbd reconnects."""
+    adb('wait-for-device')
+    assert adb('shell','getprop','ro.kernel.qemu').strip() == '1', 'Root fixtures require an emulator'
+    result = subprocess.run(['adb','root'], capture_output=True, text=True, timeout=40)
+    diagnostic = result.stdout + result.stderr
+    if result.returncode != 0 and not (result.returncode == 1 and
+            re.search(r'closed|device offline', diagnostic, re.I)):
+        raise subprocess.CalledProcessError(result.returncode, ['adb','root'], result.stdout, result.stderr)
+    adb('wait-for-device')
+    assert adb('shell','id','-u').strip() == '0', 'Fixture adbd did not regain root privileges'
+    assert adb('shell','getprop','ro.kernel.qemu').strip() == '1', 'Reconnected device is not an emulator'
+    proof = {'qemu_verified':True,'uid':0,'root_returncode':result.returncode,'root_diagnostic':diagnostic}
+    (OUT/'adb-root.json').write_text(json.dumps(proof,indent=2)+'\n')
+    return proof
+
 hierarchy_retries = 0
 
 def tree():
@@ -175,7 +191,7 @@ def main():
     parser = argparse.ArgumentParser(); parser.add_argument("--apk", required=True)
     parser.add_argument("--expect-stale", action="store_true"); args = parser.parse_args()
     assert adb("shell", "getprop", "ro.kernel.qemu").strip() == "1", "CI emulator required"
-    adb("root"); adb("wait-for-device")
+    root_device()
     assert adb("shell", "id", "-u").strip() == "0"
     apk = Path(args.apk); digest = hashlib.sha256(apk.read_bytes()).hexdigest()
     adb("install", "-r", str(apk)); open_settings(); tap("Тёмная")

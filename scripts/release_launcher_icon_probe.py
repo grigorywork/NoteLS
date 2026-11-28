@@ -57,7 +57,7 @@ def main():
     global OUT
     OUT = Path(args.output); OUT.mkdir(parents=True, exist_ok=True); ui.OUT = OUT
     assert ui.adb('shell', 'getprop', 'ro.kernel.qemu').strip() == '1'
-    ui.adb('root'); ui.adb('wait-for-device'); ui.adb('install', '-r', args.apk)
+    ui.root_device(); ui.adb('install', '-r', args.apk)
     events = []
     for alias, label in [('GlassIcon', 'Розовое стекло'), ('FrostedIcon', 'Матовый'), ('PaperIcon', 'Лист с галочкой')]:
         ui.adb('shell', 'am', 'force-stop', PACKAGE)

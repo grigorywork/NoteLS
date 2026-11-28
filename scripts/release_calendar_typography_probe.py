@@ -237,7 +237,7 @@ def main():
     old_scale=ui.adb('shell','settings','get','system','font_scale').strip()
     old_size=ui.adb('shell','wm','size');old_density=ui.adb('shell','wm','density')
     try:
-        ui.adb('root');ui.adb('wait-for-device');ui.adb('install','-r',args.apk)
+        ui.root_device();ui.adb('install','-r',args.apk)
         helper.prepare();ui.tree=helper.tree
         ui.adb('shell','wm','size','960x1920');ui.adb('shell','wm','density','480')
         ui.adb('shell','settings','put','system','font_scale','1.0')

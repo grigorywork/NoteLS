@@ -136,7 +136,7 @@ def main():
     assert ui.adb('shell', 'getprop', 'ro.kernel.qemu').strip() == '1', 'Never inject fixtures into a physical/user device'
     live = LiveHierarchy(); live.prepare()
     ui.tree = live.tree  # Public UiAutomation capture stays fresh while native chronometers keep ticking.
-    ui.adb('root'); ui.adb('wait-for-device'); ui.adb('install', '-r', args.apk)
+    ui.root_device(); ui.adb('install', '-r', args.apk)
     ui.adb('shell', 'am', 'start', '-W', '-n', PACKAGE+'/.MainActivity')
     sdk = int(ui.adb('shell', 'getprop', 'ro.build.version.sdk').strip())
     remote = f'/data/user/0/{PACKAGE}/databases/notessync.db'

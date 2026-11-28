@@ -81,7 +81,7 @@ def main():
     assert ui.adb('shell','getprop','ro.kernel.qemu').strip()=='1', 'Never seed a physical or user device'
     schema=json.loads(Path(args.schema_json).read_text())['database']
     helper=LiveHierarchy(); helper.prepare(); ui.tree=helper.tree
-    ui.adb('root'); ui.adb('wait-for-device'); ui.adb('install','-r',args.apk)
+    ui.root_device(); ui.adb('install','-r',args.apk)
     sdk=int(ui.adb('shell','getprop','ro.build.version.sdk').strip())
     ui.adb('shell','am','start','-W','-n',ui.PACKAGE+'/.MainActivity')
     ui.adb('shell','am','force-stop',ui.PACKAGE)
