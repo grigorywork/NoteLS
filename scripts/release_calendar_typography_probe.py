@@ -126,13 +126,14 @@ def host_snapshot(kind,family,factor,label):
     (OUT/(label+'.json')).write_text(json.dumps(value,ensure_ascii=False,indent=2))
     assert value['status']=='success' and value['ready'],value
     assert value['matching_typography'] and value['visible_fixture'] and value['private_text_absent'],value
+    assert value['geometry_ok'], 'Native widget text bounds/row overlap: '+json.dumps(value)
     assert abs(value['width_px']/value['density']-320)<1,value
     fixture=[node for node in value['nodes'] if 'Typography visible' in node['text']]
     assert fixture and all(node['color_spans']>=1 and node['strike_spans']>=1 for node in fixture),fixture
     if kind=='week':assert all(node['style_spans']>=1 for node in fixture),fixture
     ui.snapshot(label)
     return {'kind':kind,'widget_id':value['widget_id'],'native_host':True,'matching_typography':True,
-        'private_text_absent':True,'completed_spans_preserved':True,'font_scale':value['font_scale'],'report':label+'.json'}
+        'private_text_absent':True,'completed_spans_preserved':True,'geometry_ok':True,'font_scale':value['font_scale'],'report':label+'.json'}
 
 
 def open_widget_settings():

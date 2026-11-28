@@ -76,7 +76,7 @@ public class HostActivity extends Activity {
     }
     private JSONObject capture() throws Exception {
         JSONArray nodes=new JSONArray(); walk(widget,nodes);
-        int textCount=0;boolean found=false,privateLeak=false;boolean correct=true;
+        int textCount=0;boolean found=false,privateLeak=false;boolean correct=true,geometry=true;
         float scaled=getResources().getDisplayMetrics().scaledDensity;
         for(int i=0;i<nodes.length();i++) {
             JSONObject node=nodes.getJSONObject(i);String id=node.getString("id");String text=node.getString("text");
@@ -91,9 +91,21 @@ public class HostActivity extends Activity {
                 node.put("expected_size_px",expectedSize);
                 if(Math.abs(node.getDouble("size_px")-expectedSize)>.1)correct=false;
                 if(node.getInt("width")<=0 || node.getInt("height")<=0)correct=false;
+                if(!node.getBoolean("contained_in_parent") || !node.getBoolean("native_lines_fit"))geometry=false;
                 JSONArray families=node.getJSONArray("families");
                 if("default".equals(family)) { if(families.length()!=0)correct=false; }
                 else if(families.length()!=1 || !family.equals(families.getString(0)))correct=false;
+            }
+        }
+        // GridView assumes uniform row heights. Compare actual cell parents across rows;
+        // a tall preview in column six must not spill across the next row's dates.
+        for(int i=0;i<nodes.length();i++) {
+            JSONObject a=nodes.getJSONObject(i); if(!"day_number".equals(a.getString("id")))continue;
+            JSONArray ar=a.getJSONArray("parent_rect");
+            for(int j=0;j<nodes.length();j++) {
+                JSONObject b=nodes.getJSONObject(j);if(!"day_number".equals(b.getString("id")))continue;
+                JSONArray br=b.getJSONArray("parent_rect");
+                if(br.getInt(1)>ar.getInt(1) && ar.getInt(3)>br.getInt(1))geometry=false;
             }
         }
         JSONObject result=new JSONObject(); result.put("nonce",nonce);result.put("kind",kind);result.put("widget_id",widgetId);
@@ -102,7 +114,8 @@ public class HostActivity extends Activity {
         result.put("density",getResources().getDisplayMetrics().density); result.put("scaled_density",scaled);
         result.put("width_px",widget.getWidth());result.put("height_px",widget.getHeight()); result.put("nodes",nodes);
         result.put("matching_typography",correct);result.put("visible_fixture",found);result.put("private_text_absent",!privateLeak);
-        result.put("ready",correct && found && !privateLeak && textCount>=8);
+        result.put("geometry_ok",geometry);
+        result.put("ready",correct && geometry && found && !privateLeak && textCount>=8);
         return result;
     }
     private void walk(View view,JSONArray out) throws Exception {
@@ -110,6 +123,15 @@ public class HostActivity extends Activity {
             TextView text=(TextView)view;CharSequence value=text.getText();String id="";
             try{id=view.getResources().getResourceEntryName(view.getId());}catch(Exception ignored){}
             JSONObject node=new JSONObject(); node.put("id",id);node.put("text",value.toString());
+            int[] position=new int[2];view.getLocationOnScreen(position);
+            View parent=(View)view.getParent();int[] parentPosition=new int[2];parent.getLocationOnScreen(parentPosition);
+            node.put("rect",new JSONArray(new int[]{position[0],position[1],position[0]+view.getWidth(),position[1]+view.getHeight()}));
+            node.put("parent_rect",new JSONArray(new int[]{parentPosition[0],parentPosition[1],parentPosition[0]+parent.getWidth(),parentPosition[1]+parent.getHeight()}));
+            node.put("contained_in_parent",view.getTop()>=0 && view.getBottom()<=parent.getHeight());
+            android.text.Layout layout=text.getLayout();
+            int available=text.getHeight()-text.getCompoundPaddingTop()-text.getCompoundPaddingBottom();
+            node.put("native_layout_height",layout==null?-1:layout.getHeight());node.put("available_text_height",available);
+            node.put("native_lines_fit",layout!=null && layout.getHeight()<=available);
             node.put("size_px",text.getTextSize());node.put("width",view.getWidth());node.put("height",view.getHeight());
             JSONArray families=new JSONArray();int strike=0,color=0,bold=0;
             if(value instanceof Spanned) {

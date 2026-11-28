@@ -1,0 +1,678 @@
+{
+  "stage": 93,
+  "status": "actual-native-script-success-but-manual-visual-audit-failed",
+  "runtime_source": "a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+  "native": {
+    "artifact_id": 15274752802,
+    "archive_sha256": "be852396934a5f88fbbaf00ede72b085243f151b7208b2cd1a1786c7d1081ced",
+    "archive_bytes": 6476018,
+    "workflow_run": {
+      "id": 46173588754,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "b05f721ccc13c4d7594816d5928ba1d16b582b9c"
+    },
+    "input": {
+      "signed_run_id": "46170344847",
+      "source": "a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+      "non_debuggable": true
+    },
+    "settings": {
+      "status": "success",
+      "mode": "require-live",
+      "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+      "minified_installed_apk": true,
+      "art_gc_confirmed": true,
+      "physical_phone": false,
+      "fresh_hierarchy_required": true,
+      "hierarchy_retries": 0,
+      "events": [
+        {
+          "label": "Светлая",
+          "key": "theme_mode",
+          "persisted": "LIGHT",
+          "ui_selected": true,
+          "ui_wait_ms": 1136
+        },
+        {
+          "label": "Крупный",
+          "key": "font_scale",
+          "persisted": "1.15",
+          "ui_selected": true,
+          "ui_wait_ms": 1135
+        },
+        {
+          "label": "Оранжевый",
+          "key": "accent_color",
+          "persisted": "ORANGE",
+          "ui_selected": true,
+          "ui_wait_ms": 1140
+        }
+      ]
+    },
+    "results": {
+      "28": {
+        "launcher": {
+          "status": "success",
+          "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "physical_phone": false,
+          "events": [
+            {
+              "tap_proof": {
+                "label": "Розовое стекло",
+                "row_bounds": [
+                  84,
+                  1043,
+                  996,
+                  1253
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1794
+                ],
+                "tap": [
+                  540,
+                  1148
+                ]
+              },
+              "alias": "GlassIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            },
+            {
+              "tap_proof": {
+                "label": "Матовый",
+                "row_bounds": [
+                  84,
+                  880,
+                  996,
+                  1090
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1794
+                ],
+                "tap": [
+                  540,
+                  985
+                ]
+              },
+              "alias": "FrostedIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            },
+            {
+              "tap_proof": {
+                "label": "Лист с галочкой",
+                "row_bounds": [
+                  84,
+                  708,
+                  996,
+                  918
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1794
+                ],
+                "tap": [
+                  540,
+                  813
+                ]
+              },
+              "alias": "PaperIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            }
+          ],
+          "same_apk_update_preserves_choice": true,
+          "main_activity_always_enabled": true
+        },
+        "running": {
+          "status": "success",
+          "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "api": 28,
+          "physical_phone": false,
+          "battery_measured": false,
+          "native_chronometers": true,
+          "countdown_native": true,
+          "no_app_service": true,
+          "process_death_keeps_system_counters": true,
+          "pause_and_complete_actual_system_ui": true,
+          "protected_title_masked": true,
+          "original_document_and_notebook_preserved": true
+        },
+        "subtasks": {
+          "status": "success",
+          "api": 28,
+          "room_schema": 20,
+          "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+          "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "actual_inline_plus_created_saved": true,
+          "native_child_chronometers": true,
+          "native_countdown": true,
+          "one_platform_alarm_for_two_countdowns": true,
+          "no_app_service": true,
+          "process_death_keeps_counters": true,
+          "actual_child_pause_complete": true,
+          "parent_document_notebook_preserved": true,
+          "parent_not_completed": true,
+          "sibling_and_private_guards": true,
+          "physical_phone": false,
+          "battery_measured": false
+        },
+        "dates": {
+          "status": "success",
+          "api": 28,
+          "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+          "room_version": 20,
+          "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "actual_footer_left_right": true,
+          "actual_text_edit_autosave": true,
+          "visible_date_matches_committed_database": true,
+          "created_preserved": true,
+          "no_op_dates_unchanged": true,
+          "reopen_process_death_preserves_dates": true,
+          "notebook_document_identity_preserved": true,
+          "background_home_confirmed": true,
+          "dead_process_record_absent": true,
+          "launch_status_ok_after_death": true,
+          "physical_phone": false
+        },
+        "calendar_typography": {
+          "status": "success",
+          "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+          "actual_android_emulator": true,
+          "minified_installed_apk": true,
+          "physical_phone": false,
+          "sdk": 28,
+          "room_version": 20,
+          "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+          "calendar_selected": {
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "independent_saved": {
+            "calendar_widget_font": "MONO",
+            "calendar_widget_text_size": "LARGE",
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "widget_reset": {
+            "calendar_widget_font": "DEFAULT",
+            "calendar_widget_text_size": "NORMAL",
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "calendar_reset": {
+            "calendar_widget_font": "DEFAULT",
+            "calendar_widget_text_size": "NORMAL",
+            "calendar_text_size": "NORMAL"
+          },
+          "events": [
+            {
+              "kind": "month",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-month-default.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 4,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-week-default.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-month-monospace.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 4,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-week-monospace.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-month-reopened.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 4,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-week-reopened.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-month-reset-large.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 4,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-week-reset-large.json"
+            }
+          ],
+          "native_widget_width_dp": 320,
+          "real_ui_controls": true,
+          "restart_persistence": true,
+          "large_system_font": 1.6,
+          "calendar_ui": {
+            "actual_calendar_screen": true,
+            "selected_day_fixture_visible": true,
+            "private_text_absent": true,
+            "screenshot": "calendar-selected-320.png",
+            "month_grid_gestures": [
+              {
+                "viewport": [
+                  30,
+                  496,
+                  930,
+                  1554
+                ],
+                "from": [
+                  480,
+                  1321
+                ],
+                "to": [
+                  480,
+                  760
+                ]
+              }
+            ]
+          },
+          "calendar_reset_ui": {
+            "actual_calendar_screen": true,
+            "selected_day_fixture_visible": true,
+            "private_text_absent": true,
+            "screenshot": "calendar-reset-320.png",
+            "month_grid_gestures": []
+          }
+        }
+      },
+      "35": {
+        "launcher": {
+          "status": "success",
+          "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "physical_phone": false,
+          "events": [
+            {
+              "tap_proof": {
+                "label": "Розовое стекло",
+                "row_bounds": [
+                  84,
+                  1153,
+                  996,
+                  1363
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1857
+                ],
+                "tap": [
+                  540,
+                  1258
+                ]
+              },
+              "alias": "GlassIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            },
+            {
+              "tap_proof": {
+                "label": "Матовый",
+                "row_bounds": [
+                  84,
+                  686,
+                  996,
+                  896
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1857
+                ],
+                "tap": [
+                  540,
+                  791
+                ]
+              },
+              "alias": "FrostedIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            },
+            {
+              "tap_proof": {
+                "label": "Лист с галочкой",
+                "row_bounds": [
+                  84,
+                  652,
+                  996,
+                  862
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1857
+                ],
+                "tap": [
+                  540,
+                  757
+                ]
+              },
+              "alias": "PaperIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            }
+          ],
+          "same_apk_update_preserves_choice": true,
+          "main_activity_always_enabled": true
+        },
+        "running": {
+          "status": "success",
+          "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "api": 35,
+          "physical_phone": false,
+          "battery_measured": false,
+          "native_chronometers": true,
+          "countdown_native": true,
+          "no_app_service": true,
+          "process_death_keeps_system_counters": true,
+          "pause_and_complete_actual_system_ui": true,
+          "protected_title_masked": true,
+          "original_document_and_notebook_preserved": true
+        },
+        "subtasks": {
+          "status": "success",
+          "api": 35,
+          "room_schema": 20,
+          "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+          "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "actual_inline_plus_created_saved": true,
+          "native_child_chronometers": true,
+          "native_countdown": true,
+          "one_platform_alarm_for_two_countdowns": true,
+          "no_app_service": true,
+          "process_death_keeps_counters": true,
+          "actual_child_pause_complete": true,
+          "parent_document_notebook_preserved": true,
+          "parent_not_completed": true,
+          "sibling_and_private_guards": true,
+          "physical_phone": false,
+          "battery_measured": false
+        },
+        "dates": {
+          "status": "success",
+          "api": 35,
+          "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+          "room_version": 20,
+          "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "actual_footer_left_right": true,
+          "actual_text_edit_autosave": true,
+          "visible_date_matches_committed_database": true,
+          "created_preserved": true,
+          "no_op_dates_unchanged": true,
+          "reopen_process_death_preserves_dates": true,
+          "notebook_document_identity_preserved": true,
+          "background_home_confirmed": true,
+          "dead_process_record_absent": true,
+          "launch_status_ok_after_death": true,
+          "physical_phone": false
+        },
+        "calendar_typography": {
+          "status": "success",
+          "apk_sha256": "9d08b7a81c2344cb00331a8acd44dcd64f8893d23a7c1878590d028134c52820",
+          "actual_android_emulator": true,
+          "minified_installed_apk": true,
+          "physical_phone": false,
+          "sdk": 35,
+          "room_version": 20,
+          "room_identity": "8c092e0c7b1aa3fc45029ee351f31cb5",
+          "calendar_selected": {
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "independent_saved": {
+            "calendar_widget_font": "MONO",
+            "calendar_widget_text_size": "LARGE",
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "widget_reset": {
+            "calendar_widget_font": "DEFAULT",
+            "calendar_widget_text_size": "NORMAL",
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "calendar_reset": {
+            "calendar_widget_font": "DEFAULT",
+            "calendar_widget_text_size": "NORMAL",
+            "calendar_text_size": "NORMAL"
+          },
+          "events": [
+            {
+              "kind": "month",
+              "widget_id": 2,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-month-default.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-week-default.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 2,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-month-monospace.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-week-monospace.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 2,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-month-reopened.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1,
+              "report": "widget-week-reopened.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 2,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-month-reset-large.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-week-reset-large.json"
+            }
+          ],
+          "native_widget_width_dp": 320,
+          "real_ui_controls": true,
+          "restart_persistence": true,
+          "large_system_font": 1.6,
+          "calendar_ui": {
+            "actual_calendar_screen": true,
+            "selected_day_fixture_visible": true,
+            "private_text_absent": true,
+            "screenshot": "calendar-selected-320.png",
+            "month_grid_gestures": []
+          },
+          "calendar_reset_ui": {
+            "actual_calendar_screen": true,
+            "selected_day_fixture_visible": true,
+            "private_text_absent": true,
+            "screenshot": "calendar-reset-320.png",
+            "month_grid_gestures": []
+          }
+        }
+      }
+    },
+    "probe_source": "b05f721ccc13c4d7594816d5928ba1d16b582b9c",
+    "runtime_source": "a4fd651c5dea25ec4e1b270f788a78d85bbcf9cb",
+    "room_schema_sha256": "6f55d5410d8471bb0b8fab0debff56a3ff31aa5dc2743e90c5d235855dd1982f",
+    "screenshots": {
+      "calendar-typography-api28/calendar-selected-320.png": "0fe6a76805dbd8950ff9f50e495875ddf03761269873714b151a8e17774269be",
+      "calendar-typography-api28/calendar-reset-320.png": "9d3619dee827f48825f13dfbd09a76a3f9d4a865152227396223f8b0d4556441",
+      "calendar-typography-api28/widget-month-monospace.png": "5fc9e1336b50f28747b37dc7f118f4e76d74a03defc8c6d90b0417aabdb6a4fd",
+      "calendar-typography-api28/widget-week-monospace.png": "efcccbc5cf5cc4c4cf240403f9ed670ef7b1d0bb2e882c00e57c1ab7969d23c6",
+      "calendar-typography-api28/widget-month-reset-large.png": "4a14863fa927719719c879b0d3edecbc229a3291d422e47e58881e4fbb0074fd",
+      "calendar-typography-api28/widget-week-reset-large.png": "c34f81e883b17e52333b3340715295a98ce4cb07f9d362c2588192bb07f577c6",
+      "editor-dates-api28/dates-before.png": "3c14ec2d1c5372013576aceb614ef254bb21a34e148370e26333199bc1c14c46",
+      "editor-dates-api28/dates-edited.png": "fa4afa59689e7acb00249fe0b2d102bc2f5d374ef7add8ecddff83f401bc10f7",
+      "editor-dates-api28/dates-restarted.png": "7b124ea1c86a5103062e25e0e6c2177bfb45c94409a154b5ee98eec6bfac1687",
+      "calendar-typography-api35/calendar-selected-320.png": "49933fbd2998aae125d940321ff13f667f845b21f31d02a183ebe069ce3e4994",
+      "calendar-typography-api35/calendar-reset-320.png": "f7bada235223b93c25bb0ac60d54f3ba3bf11f241c5153941a358f4060cf96ba",
+      "calendar-typography-api35/widget-month-monospace.png": "9122b1731c3f950f50e562962eca1db8a798a7f355e12ae28e490000d9b07fd5",
+      "calendar-typography-api35/widget-week-monospace.png": "0d2f6c36da966d41c642181bba08022775e88dfc9414d2aaf06ed58b6045c029",
+      "calendar-typography-api35/widget-month-reset-large.png": "43c10dbfab32df26d6d8f9fa86b03d9d02281302f11cdc18809f3732fb4acc9a",
+      "calendar-typography-api35/widget-week-reset-large.png": "247f9de544bd2cc289114ca0d6af0e0060ad793a97bdc8a4be2961d78bba6c94",
+      "editor-dates-api35/dates-before.png": "c4577812e9193392519eca0d581b601605109b05be521419e4eea11515991c6f",
+      "editor-dates-api35/dates-edited.png": "acd7af36b7a7eff7a9b7cc5fd7f62c8f20aa13257d3e9a1212a43dc262709a69",
+      "editor-dates-api35/dates-restarted.png": "a44a2507dd26f257c3b6df42ca54d99387ee3b3a7dd68153b2f760aebcd176e7"
+    },
+    "physical_phone": false,
+    "battery_measured": false,
+    "run_id": 46173588754,
+    "job_id": 141067214239,
+    "job_conclusion": "success",
+    "manual_visual_audit": "failed; not an installable stage93 release"
+  },
+  "findings": [
+    "Monthly day preview extends into next date row; GridView requires uniform bounded item heights and old match-parent row does not reserve wrapped preview height.",
+    "Weekly 48dp header clips second caption line with selected monospace/large or system font1.6. Need fit within fixed accessible header and preserve default design/full accessible date range."
+  ],
+  "limits": "All raw native font/size/IPC/privacy/persistence checks actually passed on28/35; those checks did not assert text containment/ink extent. Success is not enough to close stage93.",
+  "next": "Production layout correction plus meaningful native layout regressions and stronger actual native geometry gates; then NEW targeted/full/Signed/independent APK/fresh actual native both API. Old67 APK is not verified installable; last installer66.",
+  "physical_phone": false,
+  "battery_measured": false,
+  "observed_utc": "2026-11-28T18:15:27.516003+00:00"
+}

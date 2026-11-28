@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/day_cell_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:minHeight="48dp"
     android:orientation="vertical"
     android:padding="2dp">
@@ -21,7 +21,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="1dp"
         android:ellipsize="end"
-        android:maxLines="4"
+        android:maxLines="2"
         android:textSize="11sp"
         android:textColor="#FFFFFF" />
 </LinearLayout>

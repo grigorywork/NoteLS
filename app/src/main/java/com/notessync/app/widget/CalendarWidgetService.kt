@@ -80,6 +80,8 @@ class CalendarFactory(
         val cell = cells[position]
         val today = LocalDate.now()
         val views = RemoteViews(context.packageName, R.layout.widget_day_cell)
+        views.setInt(R.id.day_cell_root, "setMinimumHeight", CalendarWidgetText.cellHeight(context, typography))
+        views.setInt(R.id.day_entries, "setMaxLines", CalendarWidgetText.PREVIEW_LINES)
         CalendarWidgetText.set(views, R.id.day_number, cell.date.dayOfMonth.toString(), 13f, typography)
 
         val color = when {

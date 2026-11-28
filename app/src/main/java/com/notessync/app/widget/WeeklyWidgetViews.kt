@@ -45,7 +45,9 @@ internal object WeeklyWidgetViews {
         val caption = if (failed) text("Не удалось обновить записи. Откройте NoteLS.") else
             if (first.month == last.month && first.year == last.year) "${first.dayOfMonth}–${last.dayOfMonth}\n${first.format(DateTimeFormatter.ofPattern("MMM yyyy", preferences.language.locale))}"
             else "${first.format(DateTimeFormatter.ofPattern("dd.MM.yy", preferences.language.locale))}\n–${last.format(DateTimeFormatter.ofPattern("dd.MM.yy", preferences.language.locale))}"
-        CalendarWidgetText.set(views, R.id.week_title, caption, 14f, typography)
+        // Four 48dp actions share this row even at the 272dp minimum width. A single
+        // ellipsized caption fits the fixed accessible target; the full range is spoken below.
+        CalendarWidgetText.set(views, R.id.week_title, caption.replace('\n', ' '), 14f, typography)
         views.setContentDescription(R.id.week_title, text("Текущая неделя") + ". " + range + if (failed) ". $caption" else "")
         listOf(R.id.week_prev to WeeklyWidgetProvider.PREVIOUS, R.id.week_next to WeeklyWidgetProvider.NEXT,
             R.id.week_title to WeeklyWidgetProvider.CURRENT).forEach { (viewId, action) ->
