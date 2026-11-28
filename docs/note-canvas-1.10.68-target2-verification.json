@@ -1,0 +1,229 @@
+{
+  "artifact_id": 15286962085,
+  "archive_sha256": "338fc08d582f361669f818bcfa66ea3321a14c301aca7f04defbfb892a40fa93",
+  "archive_bytes": 86635,
+  "workflow_run": {
+    "id": 46202996724,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/note-canvas94-target2",
+    "head_sha": "c60b93f061485065a1cbea6f29630d27546a9b07"
+  },
+  "tests": 75,
+  "failures": 0,
+  "ignored": 0,
+  "class_reports": [
+    {
+      "name": "com.notessync.app.i18n.UiCatalogTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.DrawingEditorTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.DrawingHistoryTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.DrawingPersistenceTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.NoteDrawingTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.history.EditorHistoryTest",
+      "tests": 13,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.subtasks.SubtaskHistoryTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.subtasks.SubtaskPersistenceTest",
+      "tests": 9,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.DrawingUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+      "tests": 17,
+      "failures": 0,
+      "ignored": 0
+    }
+  ],
+  "new_cases_verified": 18,
+  "exact_runtime_prefetch": {
+    "status": "success",
+    "exact_robolectric_version": "4.14.1",
+    "instrumentation_version": 7,
+    "pins_sha256": "d301fb14e28e55d67562bdd9f237960e68022ef520f60875d32c5ea15014a8ff",
+    "artifacts": [
+      {
+        "api": 26,
+        "version": "8.0.0_r4-robolectric-r1-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.pom",
+            "sha512": "2fa6981bde8bb64a7b280e8efa2ef59ff0f4fab3c670593a3b508e29ad55ef0c46b136aa19d2f5f75e76edf2726e8befe2871d075fc3210cbd1cfc6e2804f094",
+            "bytes": 1403,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.jar",
+            "sha512": "c55e2053f3ae35d617ce02b0ecd311c1f72fcd671eaff873fb203e106b2dc444b870677b71be546a062045fc0a473926bb1668bd43f9051176826aab3f732aab",
+            "bytes": 94512384,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 27,
+        "version": "8.1.0-robolectric-4611349-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.pom",
+            "sha512": "d4adc246d19f71dae8a3759a17d47da269094a865376348a91e9f6123ee9f7351273046c8f012b26612667c6409e1690546af0a406e19301bfebea9a18f0c90d",
+            "bytes": 1399,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.jar",
+            "sha512": "f6b923d67e9165f35592f1baa007f9c25906c2b81b1474ec4e20e2886f5e8bfe2893abaf08b35b8c9d480599620998c65177ef5d0e3b1b5bae89b55dad18e79b",
+            "bytes": 96651178,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 28,
+        "version": "9-robolectric-4913185-2-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.pom",
+            "sha512": "0c0048dd6cb9dc1fc81038ae9ef77383c842941e17ca5e961d0f9d3f0dda91c2ce31ca8ca11634e613927dbcc75259e39ed5e39ad5406a0ed4316576e0dc7a77",
+            "bytes": 1389,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.jar",
+            "sha512": "24687b9ea919eb20f5e27e47274f2aa711e98eb332d4769d34044a3b4952a71393831d0a3f61ba726dc8fe220673a76138c11a0716f304999e5b029146fe88eb",
+            "bytes": 106130412,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 30,
+        "version": "11-robolectric-6757853-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.pom",
+            "sha512": "a507fc0fee96fc28e37fc4bdd3140c8d8afcdc8cf562baa5f2879222b0c8ae06862274d0b62a41ed2c8b26095ba392e7c29e3f2e4964093a40fd6bd5fec21075",
+            "bytes": 1390,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.jar",
+            "sha512": "686c3d5faf7772795fc28f356baf9a92dcd89dedc2f7a16720ce4eb8d7b5ee5932500c623c3028355cc13a14c855210bcba796180681a01b0a7f2a276eb5303d",
+            "bytes": 126899852,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 33,
+        "version": "13-robolectric-9030017-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.pom",
+            "sha512": "c9df74b02f9ed13b1797ab0d4e3e8deae2a1d1d40cc4de8f22d318830de438c6bdccf1385b4f76e72585f523af3bfc474de485dd47cd9e3aa4673dc468833a0f",
+            "bytes": 1390,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.jar",
+            "sha512": "0ffcb15c867dcfd87e57b6eef601067de84d23db0e818f8ea8a6035745482a144e91eb65a7f532dd9614ce27eba67204b117b7185058c2aac074dcb26e62acc9",
+            "bytes": 163233590,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 35,
+        "version": "15-robolectric-12650502-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.pom",
+            "sha512": "2fd37e590a1cc4e661975041a53a307f27e01aa56a4f391325d6644a435d46ce194f1ee9f8acaf8dfd164f8a9fe9b86fe2a0045b515964a3e8d7f02042732c3c",
+            "bytes": 1391,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.jar",
+            "sha512": "87bdd0341838f5f630e1ff412ab29cb2f06e0f8cb7751f14679d11b4ee6084873001f8f6a8581ae6e139fa7c9a654b632412827430f984ebecc3c2588674f7e7",
+            "bytes": 199527464,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      }
+    ],
+    "all_sha512_verified": true,
+    "test_assertions_timeouts_and_versions_unchanged": true,
+    "android_tests_executed_by_this_step": false
+  },
+  "lint": {
+    "Fatal": 0,
+    "Error": 0,
+    "Warning": 29,
+    "Information": 3
+  },
+  "screenshots": {
+    "drawing-preview/drawing-en-large-320.png": "dd49b708d5e7f9ce88dfadb275ee7786a7e6ea039e6a544e3a1c0a11cc48a225",
+    "drawing-preview/drawing-ru-320.png": "00e2b86108ddf2ffe445ddc9e43bd1f043b62ea5bd12f727e0849205436ceb58"
+  },
+  "run_id": 46202996724,
+  "job_id": 141159214711,
+  "build_duration": "9m39s",
+  "status": "target2_verified_not_release",
+  "manual_image_review": {
+    "drawing-ru-320.png": "visible ink and controls; viewport starts below header after intentional scroll",
+    "drawing-en-large-320.png": "paper visible after scroll/access cancellation; control layout not shown, stronger capture added"
+  },
+  "superseded_by_next_source_changes": [
+    "viewport-width gesture cancel",
+    "bound irregular peer heights",
+    "fresh replacement editor identity guard",
+    "restore SQL rollback",
+    "notebook deletion",
+    "English large controls screenshot"
+  ]
+}

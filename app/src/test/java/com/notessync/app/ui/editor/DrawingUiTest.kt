@@ -36,12 +36,13 @@ class DrawingUiTest {
     private var state by mutableStateOf(DrawingState(InkDocument()))
     private var enabled by mutableStateOf(true)
     private var commits=0
+    private var viewportWidth by mutableIntStateOf(320)
     private lateinit var view:View
     @After fun after(){SettingsRepository.get(RuntimeEnvironment.getApplication()).setUiLanguage(UiLanguage.RUSSIAN)}
     private fun content(english:Boolean=false){
         SettingsRepository.get(RuntimeEnvironment.getApplication()).setUiLanguage(if(english)UiLanguage.ENGLISH else UiLanguage.RUSSIAN)
         compose.setContent{view=LocalView.current;NoteSyncTheme(darkTheme=true,dynamicColor=false,fontScale=if(english)1.6f else 1f){
-            Column(Modifier.requiredSize(320.dp,640.dp).testTag("drawing-viewport").verticalScroll(rememberScrollState())){
+            Column(Modifier.requiredSize(viewportWidth.dp,640.dp).testTag("drawing-viewport").verticalScroll(rememberScrollState())){
                 EditorDrawing(state,"identity",enabled,{commits++;state=DrawingState(state.document!!.copy(strokes=state.document!!.strokes+it))},
                     {state=DrawingState(state.document!!.copy(height=it))},{state=DrawingState(state.document!!.copy(strokes=emptyList()))},{state=DrawingState()})
             }
@@ -62,14 +63,33 @@ class DrawingUiTest {
         compose.runOnIdle{assertEquals(1,commits)}
         compose.onNodeWithText("Больше полотна").performScrollTo().performClick()
         compose.runOnIdle{assertEquals(10_000,state.document!!.height);assertEquals(points,state.document!!.strokes.single().points)}
+        compose.onNodeWithText("Рисунок").performScrollTo().assertIsDisplayed()
         screenshot("drawing-ru-320")
     }
     @Test fun `large English controls scroll at320 and revoked access cancels pending gesture`() {
         content(true);compose.onNodeWithText("Draw").performClick()
+        compose.onNodeWithText("Drawing").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Drawing enabled").assertIsDisplayed()
+        compose.onNodeWithText("Remove canvas").assertIsDisplayed()
+        screenshot("drawing-en-large-controls-320")
         compose.onNodeWithTag("drawing-paper").performScrollTo().performTouchInput{down(Offset(20f,20f));moveTo(Offset(40f,60f))}
         compose.runOnIdle{enabled=false};compose.waitForIdle()
         compose.onNodeWithTag("drawing-paper").performTouchInput{up()}
         compose.runOnIdle{assertEquals(0,commits);assertTrue(state.document!!.strokes.isEmpty())}
         screenshot("drawing-en-large-320")
+    }
+    @Test fun `viewport width change cancels pending stroke and irregular peer height stays within bounds`() {
+        state=DrawingState(InkDocument(height=24_000));content()
+        compose.onNodeWithText("Больше полотна").performClick()
+        compose.runOnIdle{assertEquals(Drawings.MAX_HEIGHT,state.document!!.height)}
+        compose.runOnIdle{state=DrawingState(InkDocument())}
+        compose.onNodeWithText("Рисовать").performClick()
+        compose.onNodeWithTag("drawing-paper").performScrollTo().performTouchInput{swipe(Offset(20f,20f),Offset(90f,100f),100)}
+        compose.runOnIdle{assertEquals(1,commits);assertEquals(1,state.document!!.strokes.size)}
+        val saved=state.document!!.strokes
+        compose.onNodeWithTag("drawing-paper").performScrollTo().performTouchInput{down(Offset(20f,20f));moveTo(Offset(90f,100f))}
+        compose.runOnIdle{viewportWidth=280};compose.waitForIdle()
+        compose.onNodeWithTag("drawing-paper").performTouchInput{up()}
+        compose.runOnIdle{assertEquals(1,commits);assertEquals(saved,state.document!!.strokes)}
     }
 }

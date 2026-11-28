@@ -11,6 +11,7 @@ JAVA = live.JAVA.replace('private String nonce;', '''private String nonce;
             if ("stroke".equals(arguments.getString("operation", ""))) {
                 injectStroke(automation);
                 result.putString("status", "success"); result.putString("nonce", nonce);
+                result.putString("tool", arguments.getString("tool")); result.putString("ending", arguments.getString("ending"));
                 finish(Activity.RESULT_OK, result); return;
             }
             AccessibilityNodeInfo root = liveRoot(automation);''').replace('    private AccessibilityNodeInfo liveRoot', r'''
@@ -38,6 +39,7 @@ JAVA = live.JAVA.replace('private String nonce;', '''private String nonce;
                 index==10 ? (cancel ? android.view.MotionEvent.ACTION_CANCEL : android.view.MotionEvent.ACTION_UP) : android.view.MotionEvent.ACTION_MOVE;
             android.view.MotionEvent event=android.view.MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,1,
                 new android.view.MotionEvent.PointerProperties[]{properties},new android.view.MotionEvent.PointerCoords[]{coords},0,0,1f,1f,0,0,source,0);
+            if (event.getToolType(0)!=properties.toolType || event.getSource()!=source) throw new IllegalStateException("Native motion event tool/source mismatch");
             try { if (!automation.injectInputEvent(event,true)) throw new IllegalStateException("Input injection rejected"); }
             finally { event.recycle(); }
             if(index<10)SystemClock.sleep(16);
@@ -65,6 +67,6 @@ class DrawingInput(live.LiveHierarchy):
         for key,value in zip(('x1','y1','x2','y2'),box):args+=['-e',key,str(value)]
         result=ui.adb('shell','am','instrument','-w',*args,live.PACKAGE+'/.ProbeInstrumentation')
         if output is not None: output.write_text(result)
-        assert 'INSTRUMENTATION_CODE: -1' in result and 'status=success' in result, result
+        assert 'INSTRUMENTATION_CODE: -1' in result and 'status=success' in result and 'nonce='+nonce in result and 'tool='+tool in result and 'ending='+ending in result, result
         return {'nonce':nonce,'tool':tool,'ending':ending,'coordinates':box,'source':'UiAutomation.injectInputEvent synthetic emulator',
                 'physical_stylus_measured':False}

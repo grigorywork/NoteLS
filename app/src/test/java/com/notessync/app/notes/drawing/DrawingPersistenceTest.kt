@@ -95,4 +95,15 @@ class DrawingPersistenceTest {
         val second=db.noteDao().upsert(note.copy(id=0,syncId="second"));db.withTransaction{replaceDrawing(db,second,raw)}
         db.openHelper.writableDatabase.execSQL("DELETE FROM notes WHERE id=?",arrayOf(second));assertNull(db.drawingDao().get(second))
     }
+    @Test fun `drawing insert failure during backup restore rolls back parent and old vectors together`()=runBlocking{
+        val note=parent();db.withTransaction{replaceDrawing(db,note.id,raw)}
+        val bytes=ByteArrayOutputStream();EncryptedBackupFixture.createBackup(app,bytes)
+        val file=File(app.cacheDir,"drawing-restore-rollback.nls").apply{writeBytes(bytes.toByteArray())}
+        val live=note.copy(content="Live content")
+        val liveRaw=Drawings.encode(DrawingState(InkDocument(height=10_000)))
+        db.withTransaction{db.noteDao().update(live);replaceDrawing(db,note.id,liveRaw)}
+        db.openHelper.writableDatabase.execSQL("CREATE TRIGGER reject_drawing_restore BEFORE INSERT ON note_drawings BEGIN SELECT RAISE(ABORT,'drawing-restore-fixture'); END")
+        assertTrue(EncryptedBackupFixture.restore(app,Uri.fromFile(file)).isFailure)
+        assertEquals(live,db.noteDao().getById(note.id));assertEquals(liveRaw,db.drawingDao().get(note.id)!!.data)
+    }
 }

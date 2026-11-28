@@ -33,6 +33,7 @@ jobs:
       - name: Verify and prepare exact Robolectric runtimes
         run: |
           python3 scripts/test_prepare_robolectric_runtime.py
+          PYTHONPATH=scripts python3 -m unittest discover -s scripts -p 'test_*probe.py'
           python3 scripts/prepare_robolectric_runtime.py
       - name: Compile disposable native widget host probe
         run: |

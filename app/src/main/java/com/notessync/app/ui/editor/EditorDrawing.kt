@@ -50,9 +50,9 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
             if (paper != null) {
                 FilterChip(selected = drawing, onClick = { drawing = !drawing; focus.clearFocus() },
                     label = { Text(uiText(if (drawing) "Рисование включено" else "Рисовать")) }, modifier = Modifier.heightIn(min = 48.dp))
-                TextButton(onClick = { onResize(paper.height - 2_500) },
-                    enabled = paper.height - 2_500 >= paper.minimumHeight, modifier = Modifier.heightIn(min = 48.dp)) { Text(uiText("Меньше полотна")) }
-                TextButton(onClick = { onResize(paper.height + 2_500) },
+                TextButton(onClick = { onResize((paper.height - 2_500).coerceAtLeast(paper.minimumHeight)) },
+                    enabled = paper.height > paper.minimumHeight, modifier = Modifier.heightIn(min = 48.dp)) { Text(uiText("Меньше полотна")) }
+                TextButton(onClick = { onResize((paper.height + 2_500).coerceAtMost(Drawings.MAX_HEIGHT)) },
                     enabled = paper.height < Drawings.MAX_HEIGHT, modifier = Modifier.heightIn(min = 48.dp)) { Text(uiText("Больше полотна")) }
                 TextButton(onClick = onClear, enabled = paper.strokes.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp)) { Text(uiText("Очистить рисунок")) }
             }
@@ -72,7 +72,7 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
             val canvasHeight = maxWidth * (paper.height.toFloat() / Drawings.WIDTH)
             Canvas(Modifier.fillMaxWidth().height(canvasHeight).border(1.dp, MaterialTheme.colorScheme.outline)
                 .clipToBounds().testTag("drawing-paper").semantics { contentDescription = label }
-                .pointerInput(identity, active, paper, color, width) {
+                .pointerInput(identity, active, paper, color, width, maxWidth) {
                     if (!active) { pending = emptyList(); return@pointerInput }
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = true)

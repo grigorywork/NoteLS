@@ -67,8 +67,10 @@ class DrawingEditorTest {
         vm.appendStroke(stroke("forbidden"));assertEquals(beforeRejected,vm.drawing)
         assertFalse(vm.saveNow(true));assertEquals(peer,Drawings.decode(db.drawingDao().get(note.id)!!.data))
         ProtectionSession.unlockTask(note.syncId)
+        val replacementEditor=editor(note.id)
+        replacementEditor.appendStroke(stroke("replacement-attempt"))
         db.noteDao().update(note.copy(syncId="replacement",isProtected=false))
-        assertFalse(vm.saveNow(true));assertEquals(peer,Drawings.decode(db.drawingDao().get(note.id)!!.data))
+        assertFalse(replacementEditor.saveNow(true));assertEquals(peer,Drawings.decode(db.drawingDao().get(note.id)!!.data))
     }
     @Test fun `future opaque drawing is not canonicalized by unrelated text save or empty exit guard`()=runBlocking{
         val note=NoteEntity(createdAt=123,updatedAt=456).let{it.copy(id=db.noteDao().upsert(it))}
@@ -76,5 +78,16 @@ class DrawingEditorTest {
         db.withTransaction{replaceDrawing(db,note.id,raw)}
         val vm=editor(note.id);assertNull(vm.drawing.document);assertTrue(vm.hasDrawing)
         assertTrue(vm.saveNow(true));assertEquals(raw,db.drawingDao().get(note.id)!!.data);assertEquals(456L,db.noteDao().getById(note.id)!!.updatedAt)
+    }
+    @Test fun `deleted notebook prevents stale ink save without detaching the drawing owner`()=runBlocking{
+        val book=com.notessync.app.data.local.entity.NotebookEntity(name="Work").let{it.copy(id=db.notebookDao().upsert(it))}
+        val note=NoteEntity(notebookId=book.id,content="Owner").let{it.copy(id=db.noteDao().upsert(it))}
+        val initial=DrawingState(InkDocument(strokes=listOf(stroke("a"))))
+        db.withTransaction{replaceDrawing(db,note.id,Drawings.encode(initial))}
+        val vm=editor(note.id);vm.appendStroke(stroke("pending"))
+        db.notebookDao().softDelete(book.id)
+        assertEquals(book.id,db.noteDao().getById(note.id)!!.notebookId)
+        assertFalse(vm.saveNow(true));assertEquals(initial,Drawings.decode(db.drawingDao().get(note.id)!!.data))
+        assertEquals(note,db.noteDao().getById(note.id))
     }
 }

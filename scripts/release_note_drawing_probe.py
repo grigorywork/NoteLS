@@ -44,6 +44,8 @@ def exit_and_read(id,label):
     note=dict(connection.execute('SELECT * FROM notes WHERE id=?',(id,)).fetchone())
     row=connection.execute('SELECT * FROM note_drawings WHERE noteId=?',(id,)).fetchone()
     drawing=dict(row) if row is not None else None;connection.close()
+    record={'note':{key:note[key] for key in ['id','syncId','notebookId','createdAt','updatedAt','isDeleted']},'drawing':drawing}
+    (OUT/('drawing-'+label+'-db.json')).write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n')
     return note,drawing
 
 
@@ -86,11 +88,12 @@ def main():
     first,first_row=exit_and_read(id,'finger');first_doc=vectors(first_row,1)
     assert first['createdAt']==now-172800000 and first['updatedAt']>now-86400000
     assert first['syncId']==identity and first['notebookId']==book and not first['isDeleted']
-    launch(id,identity,'stylus');ui.tap('Рисовать');box=running.wait(paper,'Reopened canvas not visible')
+    launch(id,identity,'stylus');ui.tap('Рисовать');ui.tap('Синие чернила');box=running.wait(paper,'Reopened canvas not visible')
     events.append(helper.stroke('stylus',box,output=OUT/'stylus-input.txt'))
     ui.snapshot('drawing-stylus')
     second,second_row=exit_and_read(id,'stylus');second_doc=vectors(second_row,2)
     assert second_doc['strokes'][0]==first_doc['strokes'][0] and second['updatedAt']>first['updatedAt']
+    assert second_doc['strokes'][1]['color']==0xff2457c5, 'Stylus must use the selected native UI ink color'
     launch(id,identity,'cancel');ui.tap('Рисовать');box=running.wait(paper,'Canvas not ready for cancel')
     events.append(helper.stroke('finger',box,ending='cancel',output=OUT/'cancel-input.txt'))
     cancelled,cancelled_row=exit_and_read(id,'cancel')
