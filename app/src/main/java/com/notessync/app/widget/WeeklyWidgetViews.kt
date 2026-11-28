@@ -110,13 +110,8 @@ internal object WeeklyWidgetViews {
                 }
                 val twoLines = CalendarWidgetText.twoLineRowFits(context, typography, builder, rowHeight)
                 if (!twoLines) {
-                    val shortDate = (if (date.toEpochDay() == selection.selected) "› " else "") +
-                        date.format(DateTimeFormatter.ofPattern("EEE d", preferences.language.locale))
-                    builder.removeSpan(dateBold); builder.removeSpan(dateColor)
-                    builder.replace(0, dateText.length, shortDate)
-                    builder.replace(shortDate.length, shortDate.length + 1, " · ")
-                    builder.setSpan(dateBold, 0, shortDate.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    builder.setSpan(dateColor, 0, shortDate.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    // Keep dd.MM and navigation semantics even in the compact row.
+                    builder.replace(dateText.length, dateText.length + 1, " · ")
                 }
                 views.setInt(viewId, "setMaxLines", if (twoLines) 2 else 1)
                 CalendarWidgetText.set(views, viewId, builder, 14f, typography)

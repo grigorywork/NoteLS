@@ -35,11 +35,26 @@ internal object CalendarWidgetText {
     fun twoLineRowFits(context: Context, typography: CalendarWidgetTypography, text: CharSequence, height: Int): Boolean {
         val oneLine = SpannableStringBuilder(text)
         for (index in oneLine.lastIndex downTo 0) if (oneLine[index] == '\n') oneLine.replace(index, index + 1, " ")
-        return 2 * lineHeight(context, typography, oneLine, 14f, false, includePad = false) <= height
+        oneLine.append('…')
+        val twoLines = SpannableStringBuilder(oneLine.toString()).append('\n').append(oneLine.toString())
+        // The date's bold span is metric-affecting. Duplicate it as a distinct span in each
+        // union line; colors/strikes do not change height. Native inter-line leading is retained.
+        for (span in oneLine.getSpans(0, oneLine.length, android.text.style.StyleSpan::class.java)) {
+            val start = oneLine.getSpanStart(span); val end = oneLine.getSpanEnd(span)
+            for (offset in listOf(0, oneLine.length + 1)) twoLines.setSpan(
+                android.text.style.StyleSpan(span.style), start + offset, end + offset, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return nativeLayout(context, typography, twoLines, 14f, false, includePad = false).height <= height
     }
 
     private fun lineHeight(context: Context, typography: CalendarWidgetTypography, text: CharSequence,
         baseSp: Float, bold: Boolean, includePad: Boolean): Int {
+        val layout = nativeLayout(context, typography, text, baseSp, bold, includePad)
+        return (0 until layout.lineCount).maxOf { layout.getLineBottom(it) - layout.getLineTop(it) }.coerceAtLeast(1)
+    }
+
+    private fun nativeLayout(context: Context, typography: CalendarWidgetTypography, text: CharSequence,
+        baseSp: Float, bold: Boolean, includePad: Boolean): StaticLayout {
         val paint = TextPaint().apply {
             typeface = Typeface.create(typography.font.family, if (bold) Typeface.BOLD else Typeface.NORMAL)
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
@@ -48,8 +63,7 @@ internal object CalendarWidgetText {
         val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, 1_000_000)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(includePad)
         if (Build.VERSION.SDK_INT >= 28) builder.setUseLineSpacingFromFallbacks(true)
-        val layout = builder.build()
-        return (0 until layout.lineCount).maxOf { layout.getLineBottom(it) - layout.getLineTop(it) }.coerceAtLeast(1)
+        return builder.build()
     }
 
     fun styled(text: CharSequence, typography: CalendarWidgetTypography): CharSequence {

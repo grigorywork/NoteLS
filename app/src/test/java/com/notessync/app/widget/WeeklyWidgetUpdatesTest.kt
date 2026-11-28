@@ -96,7 +96,13 @@ class WeeklyWidgetUpdatesTest {
         app.getSharedPreferences("widget_week", 0).edit().putInt("offset_$id", 2).apply()
         WeeklyWidgetProvider().onReceive(app, Intent(Intent.ACTION_TIMEZONE_CHANGED))
         val expected = WeeklyWidgetProvider.monday(LocalDate.now(), 2)
-        await { manager.getViewFor(id).findViewById<TextView>(R.id.week_day_0).text.toString().contains(expected.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM"))) }
+        try {
+            await { manager.getViewFor(id).findViewById<TextView>(R.id.week_day_0).text.toString().contains(expected.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM"))) }
+        } catch (failure: Throwable) {
+            val current = manager.getViewFor(id).findViewById<TextView>(R.id.week_day_0)
+            println("Week refresh diagnostics: expected=$expected actual=${current.text} maxLines=${current.maxLines} fontScale=${app.resources.configuration.fontScale}")
+            throw failure
+        }
         assertTrue(manager.getViewFor(id).findViewById<View>(R.id.week_day_0).performClick())
         assertEquals(WeeklyWidgetProvider.monday(LocalDate.now(), 2).toEpochDay(), shadowOf(app).nextStartedActivity.getLongExtra(CalendarWidgetProvider.EXTRA_DAY_KEY, -1))
         app.resources.getXml(R.xml.widget_week_info).use { parser ->

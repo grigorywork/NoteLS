@@ -2172,3 +2172,13 @@ Nativehelper объявляетреальные320x520allocatedwidgetsizeчер�
 
 Nextfresh83→NEWnormalfull1003→NEWautoSignedexistingSecret→independentactualAPK→freshactualnativeALLlegacy+calendar/geometry/visibility/combinedLargeSysAPI28+35→16PNGmanualreview→onlyclose93→94. Installerstill66/stage93NOTclosed. Old1000/Signed46170344847/native46173588754 wereREAL BUTmanualvisualauditFAILED andNOTproofnewfix. Mainstillb05f; alloldready/closehelpersinvalid/stale/OBSOLETE, needfreshIDs/source. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Нижеистория.
 
+
+2026-11-28T19:30:22.492122+00:00
+## Этап93: measured2lineleading иполнаяdd.MM исправляются; ожидаетсяновый83
+
+Target4 46180166567/job141087710011/sourcefa3e657 FINISHED83/2/0: monthPOSITIVEfixture/nativegeometry иновыйcompact→expanded→compact/spans/sameSP/a11y testcasepassed. Failedweeklymatrix ordinaryMondayDEFAULT1.6/160,width272 NativeLayout66px>available65px (2*singlelineheightнедосчиталмежстрочныйleading); legacyWeeklyWidgetUpdatesTest clock/timezone dd.MMawait10s timeout. Exactcauseoriginalclocktimeoutнеизолирован(нетfailureviewdump), ноcompactsourceEEE d явнотеряетмесяц/нарушаетстарыйcontract. Artifact15277966485ZIP280997SHAd4c465e68bf2ccc849f70245ba390b57a4b44b12208838441019d8b554404e7e independentlyAPI/HTML/allclasssum/3ComposePNGbyteequal/runtimepins/earlyjavac35latest10eventhelper. Lint/assembleNOTexecuted. Proof docs/calendar-text-1.10.67-layout-fourth-targeted.json.
+
+Newproductcorrection: actualTWOunionlines NativeStaticLayout включаяnativeinterlineleading/ellipsisglyph/independentboldspanclones; НЕТ2*oneLineapprox дляweeklydecision. AdaptivecompactсохраняетПОЛНУЮдатуEEE,dd.MM иnewline→separator, fullCD/sameSP/taptargets/колорstrikeboldfamilyspans. ResizeNativecase теперьassertsdd.MM+EXACTspangreen/strike/titlepositions anddateboldbounds. Legacyclockassertdd.MM/10stimeoutпрежние, добавлентолькоfailureviewtext/maxLines/fontscalediagnostics. MonthlyfixedNativefallbackslots/cache/83cases/17new/full1003unchanged; Native10events/16PNG/globalviewport/onepublicselection/configcallbackstillREQUIRED/PENDINGactualAPK.
+
+Nextfresh83→NEWnormalfull1003→NEWautoSignedexistingSecret→independentactualAPK→freshactualnativeALLlegacy+calendar/geometry/viewport/LARGE+system1.6API28+35→16PNGmanualreview→close93→94. Installerstill66/stage93NOTclosed. Mainstillb05f. Всеoldready-layout1/3/4 scripts hardcodedFAILEDtargets/НЕuse; oldclose_stage93.pyOBSOLETE/неrun. NeedfreshIDs/source/preparelayout5. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicateexecutor. Нижеистория.
+

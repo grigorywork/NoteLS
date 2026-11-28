@@ -1,0 +1,299 @@
+{
+  "stage": 93,
+  "status": "layout-fourth-target-failed",
+  "run": 46180166567,
+  "job": 141087710011,
+  "source": "fa3e657dc6747aa67fba3736efe47533a8f844d3",
+  "diagnostic_source": "ea33566a951543024616c004b5056dbe42828c27",
+  "artifact": {
+    "id": 15277966485,
+    "name": "verification-reports",
+    "size_in_bytes": 280997,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15277966485",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15277966485/zip",
+    "expired": false,
+    "created_at": "2026-11-28T19:22:48Z",
+    "expires_at": "2027-02-26T19:14:59Z",
+    "updated_at": "2026-11-28T19:22:48Z",
+    "digest": "sha256:d4c465e68bf2ccc849f70245ba390b57a4b44b12208838441019d8b554404e7e",
+    "workflow_run": {
+      "id": 46180166567,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/calendar-text93-layout4-targeted",
+      "head_sha": "ea33566a951543024616c004b5056dbe42828c27"
+    }
+  },
+  "archive_sha256": "d4c465e68bf2ccc849f70245ba390b57a4b44b12208838441019d8b554404e7e",
+  "counts": {
+    "tests": 83,
+    "failures": 2,
+    "ignored": 0
+  },
+  "class_reports": {
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.EditorTransformTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.QuickTransformEditorUiTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.TransformCaptureSaveRaceTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.TransformSessionTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.i18n.UiCatalogTest.html": {
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.i18n.WidgetLanguageTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CalendarTypographyCalendarUiTest.html": {
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CalendarTypographyPreferencesTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CalendarTypographyUiTest.html": {
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CompactSettingsUiTest.html": {
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.SettingsGroupsUiTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ui.calendar.CalendarMathTest.html": {
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ui.navigation.WidgetActivityNavigationTest.html": {
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CalendarTypographyLayoutTest.html": {
+      "tests": 3,
+      "failures": 1,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CalendarTypographyWidgetTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CompactWidgetQueryTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CompactWidgetUpdatesTest.html": {
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CompactWidgetViewsTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetQueryTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetDatesTest.html": {
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetUpdatesTest.html": {
+      "tests": 3,
+      "failures": 1,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetViewsTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WidgetCompletedStyleTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WidgetDayPreviewColorTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WidgetDayPreviewTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    }
+  },
+  "new_layout_passed": [
+    "positive actualmonth/Cyrillic/emoji/all5families/default+density440",
+    "compact400-expanded800-compact400 literal/Cyrillic/emoji/spans/sameSP/a11y/reapply"
+  ],
+  "failures": {
+    "week_layout": "DEFAULT/1.6/160width272 ordinaryemptyMondayrow nativeLayout66px>available65px; multiplyingone-lineheightmissedactualinter-lineleading",
+    "legacy_week_clock": "10s await dd.MM aftertimezone/update timedout. No originalfailureviewcapture, exactcause notuniquelyisolated; compactsourceformatEEE d deterministicallyremovesmonth and conflictswithlegacydatecontract."
+  },
+  "lint": "not executed after failing tests",
+  "assemble": "not executed after failing tests",
+  "build_duration": "7m24s",
+  "screenshots_byteequal_reviewed": {
+    "calendar-ru-320.png": "d0e8537a4e51bad32012bd330fa676661da751d7d14c467c40a7b1be84e6ad57",
+    "widgets-en-large-320.png": "823d581181b890f492ac2f0a066a81452ff17c3e6efca91aea698cb6565b13a8",
+    "calendar-screen-serif-large-320.png": "cdeba46da4d4e7db56afb4df809471ce67ad5eb5fe95ceaecffdfa50f104eace"
+  },
+  "exact_runtime_prefetch": {
+    "status": "success",
+    "exact_robolectric_version": "4.14.1",
+    "instrumentation_version": 7,
+    "pins_sha256": "d301fb14e28e55d67562bdd9f237960e68022ef520f60875d32c5ea15014a8ff",
+    "artifacts": [
+      {
+        "api": 26,
+        "version": "8.0.0_r4-robolectric-r1-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.pom",
+            "sha512": "2fa6981bde8bb64a7b280e8efa2ef59ff0f4fab3c670593a3b508e29ad55ef0c46b136aa19d2f5f75e76edf2726e8befe2871d075fc3210cbd1cfc6e2804f094",
+            "bytes": 1403,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.jar",
+            "sha512": "c55e2053f3ae35d617ce02b0ecd311c1f72fcd671eaff873fb203e106b2dc444b870677b71be546a062045fc0a473926bb1668bd43f9051176826aab3f732aab",
+            "bytes": 94512384,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 27,
+        "version": "8.1.0-robolectric-4611349-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.pom",
+            "sha512": "d4adc246d19f71dae8a3759a17d47da269094a865376348a91e9f6123ee9f7351273046c8f012b26612667c6409e1690546af0a406e19301bfebea9a18f0c90d",
+            "bytes": 1399,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.jar",
+            "sha512": "f6b923d67e9165f35592f1baa007f9c25906c2b81b1474ec4e20e2886f5e8bfe2893abaf08b35b8c9d480599620998c65177ef5d0e3b1b5bae89b55dad18e79b",
+            "bytes": 96651178,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 28,
+        "version": "9-robolectric-4913185-2-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.pom",
+            "sha512": "0c0048dd6cb9dc1fc81038ae9ef77383c842941e17ca5e961d0f9d3f0dda91c2ce31ca8ca11634e613927dbcc75259e39ed5e39ad5406a0ed4316576e0dc7a77",
+            "bytes": 1389,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.jar",
+            "sha512": "24687b9ea919eb20f5e27e47274f2aa711e98eb332d4769d34044a3b4952a71393831d0a3f61ba726dc8fe220673a76138c11a0716f304999e5b029146fe88eb",
+            "bytes": 106130412,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 30,
+        "version": "11-robolectric-6757853-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.pom",
+            "sha512": "a507fc0fee96fc28e37fc4bdd3140c8d8afcdc8cf562baa5f2879222b0c8ae06862274d0b62a41ed2c8b26095ba392e7c29e3f2e4964093a40fd6bd5fec21075",
+            "bytes": 1390,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.jar",
+            "sha512": "686c3d5faf7772795fc28f356baf9a92dcd89dedc2f7a16720ce4eb8d7b5ee5932500c623c3028355cc13a14c855210bcba796180681a01b0a7f2a276eb5303d",
+            "bytes": 126899852,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 33,
+        "version": "13-robolectric-9030017-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.pom",
+            "sha512": "c9df74b02f9ed13b1797ab0d4e3e8deae2a1d1d40cc4de8f22d318830de438c6bdccf1385b4f76e72585f523af3bfc474de485dd47cd9e3aa4673dc468833a0f",
+            "bytes": 1390,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.jar",
+            "sha512": "0ffcb15c867dcfd87e57b6eef601067de84d23db0e818f8ea8a6035745482a144e91eb65a7f532dd9614ce27eba67204b117b7185058c2aac074dcb26e62acc9",
+            "bytes": 163233590,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 35,
+        "version": "15-robolectric-12650502-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.pom",
+            "sha512": "2fd37e590a1cc4e661975041a53a307f27e01aa56a4f391325d6644a435d46ce194f1ee9f8acaf8dfd164f8a9fe9b86fe2a0045b515964a3e8d7f02042732c3c",
+            "bytes": 1391,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.jar",
+            "sha512": "87bdd0341838f5f630e1ff412ab29cb2f06e0f8cb7751f14679d11b4ee6084873001f8f6a8581ae6e139fa7c9a654b632412827430f984ebecc3c2588674f7e7",
+            "bytes": 199527464,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      }
+    ],
+    "all_sha512_verified": true,
+    "test_assertions_timeouts_and_versions_unchanged": true,
+    "android_tests_executed_by_this_step": false
+  },
+  "correction": "Measure actualTWOunionlines with independentboldDateSpan copies/nativeleading/ellipsis glyph, not2*singlelineheight. Compact retainsFULLEEE,dd.MM andallspanpositions. Existinglegacydateassert/10stimeout unchanged, addedfailurediagnostics. Resizecaseaddsfullmonth andexactbold/green/strike spanpositions.",
+  "physical_phone": false,
+  "battery_measured": false,
+  "evidence_utc": "2026-11-28T19:30:22.492122+00:00"
+}

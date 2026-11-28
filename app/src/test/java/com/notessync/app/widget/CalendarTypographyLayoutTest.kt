@@ -129,19 +129,26 @@ class CalendarTypographyLayoutTest {
         val root=apply(small,context,FrameLayout(context));layout(root,272,400,context)
         val row=root.findViewById<TextView>(R.id.week_day_0)
         val nativeSize=row.textSize
-        assertEquals(1,row.maxLines);assertFalse(row.text.contains('\n'));assertTrue(row.text.contains(title))
+        assertEquals(1,row.maxLines);assertFalse(row.text.contains('\n'));assertTrue(row.text.contains(title));assertTrue(row.text.contains("23.11"))
         assertTrue(row.contentDescription.toString().contains("23.11.2026"));contained(row,"compact realemoji")
         fun spans() {
             val text=row.text as android.text.Spanned
             assertTrue(text.getSpans(0,text.length,android.text.style.StyleSpan::class.java).isNotEmpty())
-            assertEquals(1,text.getSpans(0,text.length,android.text.style.StrikethroughSpan::class.java).size)
-            assertTrue(text.getSpans(0,text.length,android.text.style.ForegroundColorSpan::class.java).size>=2)
+            val strike=text.getSpans(0,text.length,android.text.style.StrikethroughSpan::class.java).single()
+            assertEquals(text.toString().indexOf("☑"),text.getSpanStart(strike));assertEquals(text.length,text.getSpanEnd(strike))
+            val divider=text.toString().indexOf('\n').takeIf { it>=0 } ?: text.toString().indexOf(" · ")
+            val bold=text.getSpans(0,text.length,android.text.style.StyleSpan::class.java).single()
+            assertEquals(0,text.getSpanStart(bold));assertEquals(divider,text.getSpanEnd(bold))
+            val colors=text.getSpans(0,text.length,android.text.style.ForegroundColorSpan::class.java)
+            assertTrue(colors.any { text.getSpanStart(it)==0 && text.getSpanEnd(it)==divider })
+            assertTrue(colors.any { text.getSpanStart(it)==text.toString().indexOf("☑") &&
+                text.getSpanEnd(it)==text.length && it.foregroundColor==0xff81c784.toInt() })
             assertEquals(listOf("monospace"),text.getSpans(0,text.length,android.text.style.TypefaceSpan::class.java).map { it.family })
         }
         spans()
         val expanded=WeeklyWidgetViews.build(context,101,selection,days,prefs,typography=typography,viewportHeightDp=800)
         expanded.reapply(context,root);layout(root,272,800,context)
-        assertEquals(2,row.maxLines);assertTrue(row.text.contains('\n'));assertTrue(row.text.contains(title))
+        assertEquals(2,row.maxLines);assertTrue(row.text.contains('\n'));assertTrue(row.text.contains(title));assertTrue(row.text.contains("23.11"))
         assertEquals(nativeSize,row.textSize,.001f);contained(row,"expanded realemoji");spans()
         small.reapply(context,root);layout(root,272,400,context)
         assertEquals(1,row.maxLines);assertEquals(nativeSize,row.textSize,.001f);contained(row,"compact again");spans()
