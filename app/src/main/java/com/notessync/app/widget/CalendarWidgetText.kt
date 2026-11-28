@@ -45,12 +45,11 @@ internal object CalendarWidgetText {
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
                 14f * typography.size.scale, context.resources.displayMetrics)
         }
+        // The named compile-time value is inlined (1, also on API23–28); no LineBreaker object/API call.
         fun fits(lineWidth: Int): Boolean {
             val builder = StaticLayout.Builder.obtain(document, 0, document.length, paint, lineWidth)
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false)
-                .setBreakStrategy(if (Build.VERSION.SDK_INT >= 29)
-                    android.graphics.text.LineBreaker.BREAK_STRATEGY_HIGH_QUALITY
-                else 1) // HIGH_QUALITY is value 1 on API23–28; LineBreaker starts at API29.
+                .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
                 .setMaxLines(PREVIEW_LINES).setEllipsize(android.text.TextUtils.TruncateAt.END)
             if (Build.VERSION.SDK_INT >= 28) builder.setUseLineSpacingFromFallbacks(true)
@@ -77,9 +76,7 @@ internal object CalendarWidgetText {
         }
         val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, 1_000_000)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(includePad)
-            .setBreakStrategy(if (Build.VERSION.SDK_INT >= 29)
-                    android.graphics.text.LineBreaker.BREAK_STRATEGY_HIGH_QUALITY
-                else 1) // HIGH_QUALITY is value 1 on API23–28; LineBreaker starts at API29.
+            .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
         if (Build.VERSION.SDK_INT >= 28) builder.setUseLineSpacingFromFallbacks(true)
         return builder.build()

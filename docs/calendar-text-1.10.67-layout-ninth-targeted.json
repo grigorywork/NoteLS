@@ -1,0 +1,234 @@
+{
+  "stage": 93,
+  "status": "83tests-success-lint-two-WrongConstant-errors-not-overall-success",
+  "run": 46186975741,
+  "job": 141108959812,
+  "source": "35d4bee5e265fb9cd22d7160448b0fc71d1000f3",
+  "artifact": {
+    "id": 15279869339,
+    "name": "verification-reports",
+    "size_in_bytes": 317272,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15279869339",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15279869339/zip",
+    "expired": false,
+    "created_at": "2026-11-28T20:41:22Z",
+    "expires_at": "2027-02-26T20:32:58Z",
+    "updated_at": "2026-11-28T20:41:22Z",
+    "digest": "sha256:c3461ae54ccd57d85c6803e2b128c7a45c549a969a100d37cc88b43773390cef",
+    "workflow_run": {
+      "id": 46186975741,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/calendar-text93-layout9-targeted",
+      "head_sha": "8d6698c59a52388ee26e25a2af8d20bf1aa96d63"
+    }
+  },
+  "archive_sha256": "c3461ae54ccd57d85c6803e2b128c7a45c549a969a100d37cc88b43773390cef",
+  "counts": {
+    "tests": 83,
+    "failures": 0,
+    "ignored": 0
+  },
+  "class_reports": {
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.EditorTransformTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.QuickTransformEditorUiTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.TransformCaptureSaveRaceTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ai.TransformSessionTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.i18n.UiCatalogTest.html": {
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.i18n.WidgetLanguageTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CalendarTypographyCalendarUiTest.html": {
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CalendarTypographyPreferencesTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CalendarTypographyUiTest.html": {
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.CompactSettingsUiTest.html": {
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.settings.SettingsGroupsUiTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ui.calendar.CalendarMathTest.html": {
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.ui.navigation.WidgetActivityNavigationTest.html": {
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CalendarTypographyLayoutTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CalendarTypographyWidgetTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CompactWidgetQueryTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CompactWidgetUpdatesTest.html": {
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.CompactWidgetViewsTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetDatesTest.html": {
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetQueryTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetUpdatesTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WeeklyWidgetViewsTest.html": {
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WidgetCompletedStyleTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WidgetDayPreviewColorTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    "tests/testDebugUnitTest/classes/com.notessync.app.widget.WidgetDayPreviewTest.html": {
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    }
+  },
+  "new_cases_verified": 17,
+  "native_known_rows": [
+    {
+      "max_lines": 1,
+      "actual_height": 34,
+      "available": 65
+    },
+    {
+      "max_lines": 1,
+      "actual_height": 30,
+      "available": 65
+    },
+    {
+      "max_lines": 1,
+      "actual_height": 30,
+      "available": 65
+    },
+    {
+      "max_lines": 1,
+      "actual_height": 30,
+      "available": 65
+    },
+    {
+      "max_lines": 1,
+      "actual_height": 30,
+      "available": 65
+    },
+    {
+      "max_lines": 1,
+      "actual_height": 30,
+      "available": 65
+    },
+    {
+      "max_lines": 1,
+      "actual_height": 30,
+      "available": 66
+    }
+  ],
+  "lint_errors": [
+    {
+      "id": "WrongConstant",
+      "severity": "Error",
+      "message": "Must be one of: LineBreaker.BREAK_STRATEGY_SIMPLE, LineBreaker.BREAK_STRATEGY_HIGH_QUALITY, LineBreaker.BREAK_STRATEGY_BALANCED",
+      "category": "Correctness",
+      "priority": "6",
+      "summary": "Incorrect constant",
+      "explanation": "Ensures that when parameter in a method only allows a specific set of constants, calls obey those rules.",
+      "errorLine1": "                else 1) // HIGH_QUALITY is value 1 on API23–28; LineBreaker starts at API29.",
+      "errorLine2": "                     ~"
+    },
+    {
+      "id": "WrongConstant",
+      "severity": "Error",
+      "message": "Must be one of: LineBreaker.BREAK_STRATEGY_SIMPLE, LineBreaker.BREAK_STRATEGY_HIGH_QUALITY, LineBreaker.BREAK_STRATEGY_BALANCED",
+      "category": "Correctness",
+      "priority": "6",
+      "summary": "Incorrect constant",
+      "explanation": "Ensures that when parameter in a method only allows a specific set of constants, calls obey those rules.",
+      "errorLine1": "                else 1) // HIGH_QUALITY is value 1 on API23–28; LineBreaker starts at API29.",
+      "errorLine2": "                     ~"
+    }
+  ],
+  "assemble_debug": "success per actual job log before lint failure",
+  "screenshots_byte_equal_reviewed": true,
+  "correction": "Direct named LineBreaker HIGH_QUALITY compile-time constant1 is inlined; guarded numeric1 also rejectedWrongConstant. No runtimeLineBreakerAPIcall/no lint suppression/baseline/assertion/timeout changes.",
+  "official_legacy_symbol": {
+    "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/android-9.0.0_r61/core/java/android/text/Layout.java",
+    "source_sha": "c02f7ef65a777b50fcac1e1dcbca1bcc5d6a346e",
+    "symbol": "BREAK_STRATEGY_HIGH_QUALITY = 1"
+  },
+  "official_new_symbol": {
+    "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/main/graphics/java/android/graphics/text/LineBreaker.java",
+    "source_sha": "94de066c91826097d449245f34b60e6f08bd401e",
+    "symbol": "BREAK_STRATEGY_HIGH_QUALITY = 1"
+  }
+}

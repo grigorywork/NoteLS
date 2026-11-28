@@ -2224,3 +2224,13 @@ CorrectionТОЛЬКОsymbolalias/APIguard: SDK29+LineBreaker.BREAK_STRATEGY_HIG
 
 ThenACTUAL83success→NEWnormalfull1003→autoSignedexistingSecret→independentAPK→freshALLlegacy+93geometry/viewport/10eventsAPI28+35→16PNGmanualreview→onlyclose93→94. Oldready-layout1/3/4/5/6/7/8hardcodedFAILEDoveralltargetsINVALID/NEVERrun; needfresh9IDs. No nextimplementationduringliveCI. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Ниже история.
 
+
+2026-11-28T20:44:50.621449+00:00
+## Этап93:83 повторноPASS; lint требует именованный compile-time символ, target83 ожидается
+
+Target9 46186975741/job141108959812/source35d4 FINISHED83/0/0/all17, nativegeometryall5families/sys1+1.6/default+440/272+320/monthPOSITIVE/resize/fullmonth/spans/sameSP AGAINPASSED. OVERALLFAILED толькоlint2WrongConstant наnumericelse1,27warnings2info; actualassembleDebugSUCCESSperjoblog. Artifact15279869339 ZIP317272 SHAc3461ae54ccd57d85c6803e2b128c7a45c549a969a100d37cc88b43773390cef independentlyAPI/HTML/allclasssum/17new/7actualROW_FITbounds/3PNGequal/lintXML. Proofdocs/calendar-text-1.10.67-layout-ninth-targeted.json. Target8также83/0/17/geometrypassed, lint2namedconstantclasserrors; bothnegativeoverallproofsretained.
+
+CorrectionТОЛЬКОdirectnamed LineBreaker.BREAK_STRATEGY_HIGH_QUALITY: compile-time int1, samepubliclegacyLayoutvalue1, inlinedbycompiler/noLineBreakerobjectormethod/runtimeclasscall. NumericguardaliasremovedbecauseIntDefrejectsit. No lintbaseline/suppressions/assert/timeouts changes. Recheckactual83/API28andlintzero onnewsource beforemain. Exactstyledsourceparagraph/nativehostwidth/max2ellipsis+unellipsizedsource geometryfix preserved. Mainb05f/candidate67code90Room20/93NOTclosed/installer66.
+
+ThenACTUALtargetsuccess→NEWnormalfull1003→autoSignedexistingSecret→independentAPK→freshALLlegacy+93geometry/viewport/10eventsAPI28+35→16PNGmanualreview→onlyclose93→94. Alloldready-layout1/3/4/5/6/7/8/9hardcodedOVERALLFAILEDtargetsINVALID/NEVERrun; needfresh10IDs. No nextimplementationduringliveCI. Bothpostqueue3h0ms/GHAonly/Secretpinunchanged/noresetcleanforcepush/no duplicates. Ниже история.
+
