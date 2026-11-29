@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 2757970,
+    "active_ms": 3058685,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2184,6 +2184,45 @@
           "/workspace/scratch/notels-postqueue-fixes/target5-plan.json",
           "/workspace/scratch/notels-postqueue-fixes/target5-source-audit.json"
         ]
+      },
+      {
+        "start": "2026-11-29T23:12:11.154052+00:00",
+        "scope": "Prepare exact remaining reminder privacy, saturated acknowledgment and durable alarm recovery integrations while boundary188 is frozen",
+        "source_head": "7797ccabcc751108172b51a04ea97b5cbf8d87f5",
+        "end": "2026-11-29T23:13:38.271420+00:00",
+        "active_ms": 87117,
+        "notes": "Prepared6 exact scratch integrations only: existing alert privacy binding reuses ordinary reminder UUID tags; cleanup precedes disabled-counter return; MAX version-only ACK guarded for notes and notebooks; failed required alarm keeps durable recovery pending. Added ordinary note/book ACK positives and saturated notebook/UUID-replacement regression sources. Frozen app/test unchanged; all new scratch uncompiled/no Android73 proof.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/remaining-notifications-map.json",
+          "/workspace/scratch/notels-postqueue-fixes/SyncAcknowledgementSafetyTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/PostedReminderPrivacyAuditTest.extended.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:13:51.931717+00:00",
+        "scope": "Implement scratch three-way editor save and atomic transform revision guard with field-specific history rebasing, preserving frozen app/test",
+        "source_head": "7797ccabcc751108172b51a04ea97b5cbf8d87f5",
+        "end": "2026-11-29T23:16:52.843217+00:00",
+        "active_ms": 180911,
+        "notes": "Prepared scratch three-way editor merge: coupled body/format conflict preserves drafts; unchanged raw JSON/title and merged-row no-op; peer UI adoption after commit with newer-input guard and field-specific undo invalidation; transform repeats revision/access inside actual write TX before changing history, fast barrier remains outside TX. Not applied or compiled; source review/tests still required.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/EditorNoteMerge.kt",
+          "/workspace/scratch/notels-postqueue-fixes/editor-history-merge-map.json",
+          "/workspace/scratch/notels-postqueue-fixes/editor-vm-merge-map.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:17:38.722674+00:00",
+        "scope": "Correct actual boundary188 failure at generated newline provenance without changing literal or positive range assertions",
+        "source_head": "7797ccabcc751108172b51a04ea97b5cbf8d87f5",
+        "end": "2026-11-29T23:18:11.410678+00:00",
+        "active_ms": 32687,
+        "notes": "Independently verified actual188/1/0 all33classes/runtime12pins;187pass includes JSON/Intent/date/widget/search controls. Positive edit anchor case passes; actualpreview reconstruction discarded generated StringAnnotations. Corrected onlypreview annotation copy with exactoffsets/style/source-line preservation; all188 tests/assertions/deadlines unchanged. No lint/assemble or Signed73/native success claimed.",
+        "evidence": [
+          "docs/postqueue-fixes-1.10.73-boundaries-first-targeted.json",
+          "app/src/main/java/com/notessync/app/ui/notes/text/FormattedText.kt",
+          "/workspace/scratch/notels-postqueue-fixes/target5b-source-audit.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2197,7 +2236,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T23:07:52.983112+00:00",
+  "updated_at": "2026-11-29T23:18:11.410678+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

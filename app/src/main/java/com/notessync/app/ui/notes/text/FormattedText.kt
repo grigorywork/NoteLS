@@ -100,6 +100,12 @@ fun formattedPreview(text: String, formatting: TextFormatting, hideCompleted: Bo
             val paragraphStyles = if (start == end) slice.paragraphStyles.filter { it.start == 0 && it.end == 0 }.takeLast(1)
                 else slice.paragraphStyles.filter { it.start < it.end }
             builder.append(AnnotatedString(slice.text, slice.spanStyles, paragraphStyles))
+            // Rebuilding the paragraph ranges must retain the origin of generated newline anchors.
+            // Literal U+200B data has no such annotation and must never acquire one here.
+            slice.getStringAnnotations(PARAGRAPH_ANCHOR_ANNOTATION, 0, slice.length).forEach { anchor ->
+                builder.addStringAnnotation(PARAGRAPH_ANCHOR_ANNOTATION, anchor.item,
+                    outputStart + anchor.start, outputStart + anchor.end)
+            }
             builder.addStringAnnotation(SOURCE_LINE_ANNOTATION, index.toString(), outputStart, builder.length)
         }
         start += line.length + 1
