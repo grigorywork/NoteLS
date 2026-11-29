@@ -363,3 +363,6 @@ SameSigned72:501persistedfuture reminders→500actualAlarmManagerentries/platfor
 
 
 2026-11-29T21:17:02.317981+00:00 — AUD013 extension, not new root: offline authenticated FrameTransport/SessionCrypto/typed SyncMessage diagnostic46310059448/job141494196381 actually30/2/0, all22legacy+6newcontrols passed. Unknown20000-array field before discriminator produces JsonTreeReader StackOverflow on28/35 at40152bytes; same field after discriminator decodes, depth3 both orders pass. Exact independent GCM payload decryption before parser passed. APIartifact15328894574ZIP16526/SHA08a2ee1dd53edf614fa93c4c1c7024fa55eda28238f9f44b0ae1bfec112dc70a/HTMLall5classes/8actualstdout/runtime12pins independentlychecked. Same underlying kotlinx recursive-array failure as backupmanifest; canonicalrootcount stays20. No socket, actual network, realkey or Signed APK parser execution; no productfix. Proof `postqueue-2026-11-29-sync-json-red19.json`.
+
+
+2026-11-29T21:38:33.504169+00:00 — ACTIVEAUDITCOMPLETE10805756ms/147closedintervals.20confirmedUNFIXEDroots; allproductionappremains72. Canonicalfinalsummary: postqueue-2026-11-29-summary.md. Localarchivedevidenceintegrity25uniqueartifacts19JUnit6native/67originalPNGcopies checked. Latestusercancelledchattransfer; phaseoptimizationHERE,0msbeforefirstactualfix. No productpatchinthisaudit.

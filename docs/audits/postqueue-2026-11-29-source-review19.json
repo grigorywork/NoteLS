@@ -1,0 +1,356 @@
+{
+  "status": "FINAL_AUDIT_SOURCE_AND_HOST_CONTRACTS_NOT_IMPLEMENTED_FIXES",
+  "audit_completed_at": "2026-11-29T21:38:33.504169+00:00",
+  "audit_active_ms": 10805756,
+  "closed_intervals": 147,
+  "optimization_active_ms": 0,
+  "latest_user_instruction": "Ок не переносить / Закончшь тут но работай автономно / Запустишь все без моего вмешательства / Не сообщайте делай всё сам",
+  "optimization_destination": "THIS_SAME_CHAT",
+  "scopes": {
+    "reminder-capacity-privacy-scope5.json": {
+      "status": "AUDIT_CAPACITY_PRIVACY_INVALIDATION_DESIGN_SCOPE_NOT_IMPLEMENTATION",
+      "at": "2026-11-29T21:24:03.816481+00:00",
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "hashes": {
+        "app/src/main/java/com/notessync/app/reminders/AlarmReconciler.kt": "6ba426ea6af654641e8e0b578a6559a66a5671a2c695658bd466df6bbab18f50",
+        "app/src/main/java/com/notessync/app/reminders/ReminderScheduler.kt": "6addb0bc54615904e962393771214c85500530b2cbc9f76735ed65e44fe5f189",
+        "app/src/main/java/com/notessync/app/reminders/ReminderReceiver.kt": "ab89bfc79b7e34aa5f984240e5de952fbb8980415422a13b8d026aab9eb0db1a",
+        "app/src/main/java/com/notessync/app/reminders/NoteAlarmCommands.kt": "494714a81a42048007547800c0f7b6bc7969f7e60afb169267fa2a5b26efe39f",
+        "app/src/main/java/com/notessync/app/data/subtasks/SubtaskAlarms.kt": "27c4590aa9c1964615d5544419cb8d8e9cb9c9931614cba45b1790e2468e4829",
+        "app/src/main/java/com/notessync/app/tasks/running/RunningTaskNotifications.kt": "13ec8d6fabf9304701eb0484dd646eec000b525ddd72a1551150b564ca047bef",
+        "app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt": "3a12ef5dd7145b82ed5e96a6fe33a6e9da7630afd8749c0d5949ca88fe928a1c",
+        "app/src/main/java/com/notessync/app/ui/notes/NotesViewModel.kt": "cd1a6fa26059df8c31c924119ffd1c4744bc2b2faaeb60608f4ded96a96c12c6",
+        "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt": "def2253c340b83a494df051199ca755db5f9a6d66470ec255d9e256982c8b533",
+        "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt": "390ec5bf7da1c34dc9da385074dca55f264cf62f47721f896975643778926d2c",
+        "app/src/main/java/com/notessync/app/NoteSyncApp.kt": "e8dd7597a75d53439f6739a5269299607318e7a529e2b479ca73aa8a8ea6df59"
+      },
+      "confirmed_roots": [
+        "AUD-018",
+        "AUD-020"
+      ],
+      "state_machine_source_observations": [
+        "requireRecovery changes durable pending/cursor/revision under stateLock without acquiring alarm mutex, permitting use inside DBTX. reschedule locks alarm work, pages200 with RoomTX, savescursor only ifrevisionunchanged, thenreconcileschildrenandclears pending onlyifsamerevision. Preservethisnewer-revision guard and lockorder.",
+        "publish ignores schedule/scheduleTimer Boolean. Scheduler returns false on underlying platformfailure; current scanner then advancescursor/clears pending. This source path matches actual35quota proof, not merely a guessed future failure. AcceptedUIcommand adapter separately returns UNAVAILABLE: do not replace that caller-specific behavior with unconditionalsuccess.",
+        "Quota belongs to appUID and includes primary reminder/timer, nearestsubtask and otherfuturealarms. API35fixture500 is not a universal safe app-owned slot budget, nor proof allOEM/API28quotasmatch. Future bounded strategy cannot reserve all500 ignoring otherkind.",
+        "Current getAlarmPage includesfuture deadlines only. A pendingretry crossingitsdeadline needs an explicit accepted-workpolicy; no actual7daydelivery measured. Source-only consequence to test, not newnumberedfinding or measuredmissednotification.",
+        "Currentprimaryalarm identity fullLongID+kindURI, syncUUID+expecteddeadline checkedfresh atdelivery; hiddenprojection masks title beforepost. Scheduler-providedtitle extra is not trusted by receiver. Keepthesecontrols if changing queue/nearestboundary.",
+        "PrimaryReminderReceiver posts title once. Existing RunningTaskNotifications observes runningrows andsubtaskalertprivacy separately, and SubtaskAlarms cleans protected postedalerts bycurrententry; those guards do NOT automaticallyinvalidateordinaryprimarynotificationtitle. Do not describe allnotificationfamiliesascurrentlyunprotected.",
+        "protectNotebook commits credentials andunlocks currentowner without ordinaryReminderactivealertrefresh. Taskconversion/protection/parentmoves/syncnotebookmetadata/restore have differenteffectpaths; futureprivacy fix requires explicit invalidation coverage across actualownermetadataevents, not justone UIpasswordcallback.",
+        "Notificationcancel for primary scheduler also cancels futurePendingIntent. A future activealert-mask routine mustdistinguish postednotification invalidation from alarm removal/requeue; unrelatedpublicalerts/validfutureschedulesmustremain. No maskingimplementationchosen."
+      ],
+      "future_acceptance": [
+        "Capacity501accepted note snapshots survive and durable state remains honest through platform refusal/processdeath/revisionchange/boundaryarrival; small10bothAPI controls andno artificialOSquota increase retained. A boundednearest-alarmqueueisacceptable withoutper-second polling/service/wakelock.",
+        "A privacytransition mustmaskorcancelalreadypostedaffectedordinaryalerts whilepreservingunrelatedpublic/initialgenericcontrols, channel/contentintent/identity andtimers. ActualSystemUIprooffornewAPKneeded; currentnative6ROOTdeliveryfixture is notnaturaldeadlinevalidation.",
+        "Testnoteprotection/bookprotection/moveintoandoutofprotectedparent/syncprivacy/restore separately; freshUUID access andseparateDiarypolicy retained. Do notclaim source-onlypathsmeasured.",
+        "A failedSQLcommit mustnoterase originalnotes/files/alarms asifsuccess; recoverypending conservative remainsallowed, newerrevisionmustnotclearedbyoldscan."
+      ],
+      "no_new_runtime_or_numbered_finding": true
+    },
+    "numeric-version-contracts-scope5.json": {
+      "status": "SOURCE_NUMERIC_AND_LOGICAL_REVISION_AUDIT_NO_PRODUCT_FIX_OR_NEW_RUNTIME",
+      "at": "2026-11-29T21:27:13.351399+00:00",
+      "hashes": {
+        "app/src/main/java/com/notessync/app/ui/tasks/TaskTimer.kt": "b3c434a6ad488fc4c963eda172df59a6f51dddbec78efaec3ad90e9c72980d53",
+        "app/src/main/java/com/notessync/app/tasks/running/RunningTaskEntry.kt": "8731eb9a8f07a8d1157d1c30c595959b3c01221abb4d9a5fd6693fa68886da27",
+        "app/src/main/java/com/notessync/app/ui/tasks/TaskCompletion.kt": "04a2843a2ff36621bb217d6cc1f5ee6fd3a21ada8dae2e2002a65259e82604dc",
+        "app/src/main/java/com/notessync/app/ui/notes/EditorTaskTiming.kt": "e25e026f672256c04a01708aa5cffae5d9a25acf73c9ad1fb14bd92f092fc637",
+        "app/src/main/java/com/notessync/app/notes/actions/NoteActions.kt": "482b0d1678a1a5ec246822c5ea61dc36715ac38bab20d637b03d2a7772cf2a9f",
+        "app/src/main/java/com/notessync/app/ui/analytics/AnalyticsMath.kt": "916b86b0642ea3e96d7d3bb975b54207d7038a7b46fe5bbb6006514b52e37f58",
+        "app/src/main/java/com/notessync/app/ui/analytics/AnalyticsSummary.kt": "53b72da98cd6ac7c3aee9c89d5a666886680203888c6db8c73e1c78539dcf384",
+        "app/src/main/java/com/notessync/app/data/local/model/ChangeTimestamp.kt": "79a3df2dddecd452e8d356693697a2277837885d4de2e90c41b659395579ae54",
+        "app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt": "3a12ef5dd7145b82ed5e96a6fe33a6e9da7630afd8749c0d5949ca88fe928a1c",
+        "app/src/main/java/com/notessync/app/data/local/dao/NotebookDao.kt": "02d86c64b4aad0074c2fe2d13b17e210fd36b4fd8fadbf45fa548246ebf97550",
+        "app/src/main/java/com/notessync/app/sync/core/ConflictResolver.kt": "cc140b0cf1cbea56c4ed8f120cd0da04fc8b1482fdb584d55c1a3b72157892e5",
+        "app/src/test/java/com/notessync/app/ui/tasks/audit/TaskTimerOverflowAuditTest.kt": "28d0cf577e5f0e81be43e936175acc8147d9b18a57ac57034a58b3a3ab606206",
+        "app/src/test/java/com/notessync/app/ui/analytics/audit/AnalyticsOverflowAuditTest.kt": "bc78378a3bc3113a220e4f7b3c662b15d92639bd6b64c2711f86b4474cde0867",
+        "app/src/test/java/com/notessync/app/sync/audit/SyncSaturatedVersionAuditTest.kt": "75781964b0e1c3abed149519c22d934d5cc8f6f483468b5fee55fcb89e046ce6"
+      },
+      "findings": [
+        "AUD-003",
+        "AUD-004",
+        "AUD-019"
+      ],
+      "scope": [
+        "TaskTimer unsafe subtraction/addition used by primary completion, list/editor watch commands, indicators and bulk trash/restore pause. RunningClockTime already saturates safely for runningnotifications/subtasks; retain its existing ordinary/extreme semantics rather than infer every clockpathcurrentlyoverflows.",
+        "TaskTimer.countdownStart rawaddition has no productioncaller in freshsearch; do NOT call it measuredUIcountdown-start defect. EditorTaskTiming has itsown positive/overflow guard on ordinarydurationstart/resume. SomeMIN/MAXendpoint combinations elsewhere remain source-only edges.",
+        "Analytics mean mustremain exact amongpositive trackedvalues even ifsumdoesnotfitLong; saturatingtotal BEFOREdividing wouldproducewrongMAX+MAXmean. Total mayuseexistingLongMAXceiling whilemeanrequiresindependentexactinteger arithmetic; currentBigIntegerexpectedoracle/testsremain.",
+        "Current failingtests contain loops/sequentialasserts: firstfailure stops laterparameters. RuntimeclaimsrestrictedtoactualfirstMAX+MAXmean, MAX+1total, accruedMAX+1elapsed, MINpastcountdown andcompletionassertions. No claimlaterunexecutedparameterspassed/failed. Postfixmeaningfulparameterizationcanmakeseparateboundarycoverageexplicit withoutweakeningoriginalassertions.",
+        "Logicalrevision nextChangeTimestamp saturates atMAX; sameLonguseduserfooterdate/sorting/syncordering/dirtyack. NotebookSQLackshares pattern but currentactualred coversnotelocalPIN only. DoNOTexpandruntimeclaimtonotebook/actualtwopeerconvergence withoutnewproof.",
+        "Frameautosync/manual currently MINfullsnapshotincludesMAXrowdespitedirtyfalse. ConflictResolver KeepLocal onequalversion isSOURCEONLY reason torequirefuturetwo-peerconvergence/refusalcoverage; no alreadyexecutedconvergencetest claimed.",
+        "Futureaccepted-MAXhandlingmustaddressoldcommittedrowsandfreshimports, keepordinaryandMAX-1controls, completeoldackfingerprint/revisionsemantics. DoNOTsilentlyrewritetimestamps, rejectfixturebeforeassertandcallitgreen, orclaimdirtyflagfixaloneprovespeerpropagation. PreservePIN/wholeotherfieldsandtypedwirecompatibility.",
+        "Safeelapsedfixmustpropagatetocompletion/trash/restore/cache/analyticswithoutnewbackgroundticks orclocktext/notificationregression. ExactnativechronometerboundsanddurationUnits/locale/zero/negativeinputs retained."
+      ],
+      "new_numbered_findings": 0,
+      "no_new_test_dispatch": true
+    },
+    "privacy-batch-contract-scope6.json": {
+      "status": "FINAL_AUDIT_PRIVACY_BATCH_CONTRACT_NO_IMPLEMENTATION",
+      "at": "2026-11-29T21:31:10.153170+00:00",
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "hashes": {
+        "app/src/main/java/com/notessync/app/security/ProtectionSession.kt": "c041e6ed712f5154d5104fe731b09ec5b60306af2c2db67b564c24b225005ce1",
+        "app/src/main/java/com/notessync/app/security/biometrics/NotebookBiometricController.kt": "cc46f6c7932ea1792e60f01122474fc6f1135a42eca1695183ed04859aef75cd",
+        "app/src/main/java/com/notessync/app/security/TaskPasswordController.kt": "0da5e437684a4bd89989b584ca2cdcbc124b2dfc165a9506a4cab6a31c7f8f9c",
+        "app/src/main/java/com/notessync/app/notes/diary/DiaryViewModel.kt": "05dfeaf95e9f440133dd3eb5d4c6a408a6428de0037db69863c64f79eec0b28e",
+        "app/src/main/java/com/notessync/app/notes/diary/DiaryPrivacy.kt": "fbb161d7c959f0fef4bb23ca15aae149052b1737b0b1ae01abfdd6c2bcd55ad0",
+        "app/src/main/java/com/notessync/app/ui/notes/EditorTaskProtection.kt": "2cf9133a4de9bbcec1c8e809718737e7e71b2d75d1060b4690c2c79efbb1f58b",
+        "app/src/main/java/com/notessync/app/ui/screens/NoteEditorScreen.kt": "be1fd705a46031ba894ac604540a3592b9ffc6ea7745e50dea89dbd30b0680d4",
+        "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt": "def2253c340b83a494df051199ca755db5f9a6d66470ec255d9e256982c8b533",
+        "app/src/main/java/com/notessync/app/ui/notes/EditorDocument.kt": "3300517db57d7aa7c96d7f99afb4459bbcedcc04070e112c5e2f3c20dad36bbf",
+        "app/src/main/java/com/notessync/app/data/local/model/EditorDatesSnapshot.kt": "e7c69fe6dc56b7f8f59cf6d9a72c7f3ffc1c368a78c7507e820b8ae44cc0d66e",
+        "app/src/main/java/com/notessync/app/notes/NotebookTarget.kt": "82e7d9bffa29eea10e7a748037d617d3be6c9bd7fabad8fbcc2eb27d96251293"
+      },
+      "known_roots": [
+        "AUD-002",
+        "AUD-012",
+        "AUD-015"
+      ],
+      "auth_contract_not_implementation": [
+        "Controllergeneration onlyinvalidatesitsownpendingoperation. Explicitglobal/ownerlockmustinvalidatependingproofsfromOTHERcontrollers evenifsetsalreadyempty; atomicmemorygrant/revokelinearizationneededinadditiontofreshRoomcredentialcheck.",
+        "Candidateephemeralscopedticketregistrationbeforepassword/vaultsuspension, cleanupfinally/cancel/completion, boundlifetime/cap; notunboundedownerIDepochmap. DoNOTholdSessionlockacrossRoom/coroutinesuspension orreverseexistingRoomTX→Main→grant order.",
+        "Cancelcontrollerremovesownattemptonly; explicitlockinvalidatesallpendingattemptsfortarget, globalforallitowns. Unrelatedownerstillvalid andnewlegitimateattemptafterlockmustwork. Credentialchanged/deleted/UUIDreplaced remainsdeniedbyexistingfreshbindingchecks.",
+        "Notebookenroll storesbiometricbinding andauthenticateunlockgrantsession aredifferent; currentredcoverssoftwareGCMunlockandtaskPBKDF2, notphysicalsensor/enrollmentpersist/Diarylategrant. Addrelevantcontrolswithoutclaimingthosecurrentlymeasureddefects.",
+        "PublicunlockNotebook/unlockTask haslegitimatecallersaftercurrentcredentialcreation/conversion/Diarysession; do notgloballydisablelegitnewpasswordgrantsorreplaceCryptoObjectverificationwithticketonly."
+      ],
+      "editor_contract_not_implementation": [
+        "ActualScreen renderswholeEditorScaffold/topbar/attachments/text/subtasks/selection/modal/transform whileFind/drawingaloneuseeditorReadable. Wholeprivatebody/title/modal needimmediategating, notonlyasyncLaunchedEffectbacknavigation.",
+        "Latecallbacksneedfreshaccess: EditorDocument.canEdit currentlyloaded/accessDenied/deleted/isClosing only; Voice.final, selection/history, photooriginalcallback andmetadataactions mustnotrelysolelyonUIremovalafterlock. ExistingfreshwriteTX/media/audio guards preserved.",
+        "Distinguishunknownaccess/loadingfromdeniedandintentionalclosing. startDatesObserver catchesreadexception→committedDatesnull andcanfinish; a naiveif-notReadable-pop coulddiscardpublicunsavedbuffer on transientreadfailure. Genericblankcheckingstate/recoverypolicy mustnotexposecachedprivatecontent ortraplockeduser. Sourcecautionnotnewruntimefinding.",
+        "AUD015emptyassignNotebook doesnotupdatedrawingDraftParent whereasinitialroutebranchdoes. A newdraftreadabilityfix mustbindcachedselectedparentID+UUID/currentflags, notrequireexistingcommittedDates ordummybody/incorrectunfiledinsert.",
+        "Newdraftselectedparent canchangeexternally; do nottreata permanentlycachedinitialpublicNotebookEntity asauthorizationafterpeerprotect/delete/reuse. ExistingRoominvalidations/observabletarget canbedesignedboundedwithoutpolling; noobserverimplementationyet/noadditionalruntimefinding.",
+        "Lockededitorneednotsilentlycleartext/history/drawingbytes tohideUI. Preserveacceptedparent-childcommits andcurrentdraftdata; normalpubliceditor/no-privatecontrol, protectedlegitdraft, firstdrawing, sameglobalUUID -1→insertedID transition allneedregressions."
+      ],
+      "new_numbered_findings": 0,
+      "diagnostics_dispatched": false,
+      "resume_and_grant_qualification": [
+        "ScreenProtectionStatecurrentlycollectAsStateWithLifecycle; backgroundOStaskcanretainpreviouscollectedvalueuntilcollectorresumes. Futurewhole-editor guard mustcheckfreshSessionstateforcallbacksandrender/resumeboundary, notassumelastrememberedLifecyclevalueiscurrent. Event-onlyStateFlowcollectionalreadyusedbyDrawingTextFields isnotperiodicpoll. ActualSignedtwo-taskfixedproofstillrequired; nofirst-frame/physicalpacingclaimfromsource.",
+        "Candidategrantticketcommitmustperformonlyatomicmemorycheck/stateupdateundersessionlock, withfreshcredential/UUIDcheckedinsideexistingRoomTXoutsideSessionmonitor; nevercallvault/passwordverificationorUIcallbackwhilesessionlockheld. CallbackonResultoutsideatomicsection.",
+        "Ticketcreationcannotdependonsuccessfulbiometricvaultloadforpasswordfallback; existingpasswordpathworksindependentlyofhardwarebindingread. Prepare/enroll/consume/cancel/lifecyclecleanupownboundedattemptlifetime; no unboundedhistoricalownerregistry.",
+        "NotebookstateIDsarelocal; existingUUID/credentialTagchecks, softdeletion/restorelockAll/SyncUPDATE-not-REPLACE preventnaiveidentityreusegrant. Ticketisadditiontofreshbinding, neverpermissionbasedonlyonnumericid.",
+        "Actualoldaccessproofcoversstablecachededitorbody/title; sourcedphoto/lateVoice/STOP-resumecautionsmustbecomeapplicableregressionsbeforeclaimingfixed, notnewrootcount."
+      ]
+    },
+    "literal-sql-provenance-scope6.json": {
+      "status": "HOST_SQLITE_LITERAL_SEMANTIC_AUDIT_NOT_ANDROID_IMPLEMENTATION_OR_RUNTIME_PASS",
+      "at": "2026-11-29T21:32:47.107849+00:00",
+      "host_SQLite": "3.53.1",
+      "ordinary_predicate_pairs": 234,
+      "differences": [
+        {
+          "text_repr": "'a\\x00b'",
+          "query_repr": "'b'",
+          "LIKE": 0,
+          "INSTRlower": 1
+        }
+      ],
+      "long_query_old_errors": [
+        {
+          "text_index": 0,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 1,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 2,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 3,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 4,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 5,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 6,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 7,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 8,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 9,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 10,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 11,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        },
+        {
+          "text_index": 12,
+          "query_length": 50001,
+          "old_error": "LIKE or GLOB pattern too complex",
+          "new_result": 0
+        }
+      ],
+      "long_exact_INSTR_positive": true,
+      "qualifications": [
+        "Host SQLite3.53ASCII-lower behavior is not Android SDK28/35 queryperformance or ICUbehavior proof. No production SQL changed.",
+        "CurrentLIKE truncates semantic search at NUL whereasINSTR continues; recorded as compatibility decision to test, not another confirmedappNULbug. Do not labelreplacementbyteexactequivalentforalldata.",
+        "CurrentescapeLike escapes%,underscore,backslash; INSTRcandidate must bindrawliteral query, notescapedquery, while preservingtrim/blank policy/privacyfilters/sort/pagingbeforeLIMIT.",
+        "PureString U200B data alonecannotdistinguish literalusercharacter fromrenderer-generatednewlineanchor; newrenderprovenance/typedsearchdocument or equivalentunambiguouscontractneeded. Merelychangingreservedcharacter movescollision.",
+        "Keep originalUTF16length/positions, styles/paragraphlayout/sourceLinecheckboxannotation andquery-focusIME; UIpositiveanchorregressionassertion mustremain butcanusetypedprovenanceboundary ifAPIchanges. No newmatcher/renderimplementationcompiled."
+      ],
+      "source_sha256": {
+        "app/src/main/java/com/notessync/app/notes/search/NoteTextSearch.kt": "14b94ac76b403c689cf29140ae6c0869a0beafa5fdfa0a694474bb4a97007bd8",
+        "app/src/main/java/com/notessync/app/ui/editor/EditorFind.kt": "89a6708d3a3e5cc536315f96844a459075cff2ddddb4a1f85c14fc69918d21ca",
+        "app/src/main/java/com/notessync/app/ui/editor/EditorTextFields.kt": "72334dc1c14d6a49ed0581fdef876b98602a946ad5873def4bb12d2217b68a29",
+        "app/src/main/java/com/notessync/app/ui/notes/text/FormattedText.kt": "7fb26d350ec6e3fbff5f06b19dda8cf2d90f1659f3c0f2a612e4a407b4758d66",
+        "app/src/main/java/com/notessync/app/ui/notes/md/MarkdownVisualTransformation.kt": "6d59d8bba1c63f9009d95472f70a273f256c29af5d1df1ae592071365fb12c5c",
+        "app/src/main/java/com/notessync/app/ui/notes/NotesViewModel.kt": "cd1a6fa26059df8c31c924119ffd1c4744bc2b2faaeb60608f4ded96a96c12c6",
+        "app/src/test/java/com/notessync/app/ui/editor/audit/FindLiteralInvisibleAuditTest.kt": "50b8744d6a4c5f0a646da794a04b2ec8fb30cb3cfbe7c0ef9c89908dd9caa3a6",
+        "app/src/test/java/com/notessync/app/notes/audit/GlobalSearchPatternAuditTest.kt": "91c7bea72bb0ad3189402b1f78dcc2aa69d569ddd0ec7cafff945e26dbd6e41f",
+        "app/src/test/java/com/notessync/app/ui/editor/EditorFindRenderingTest.kt": "e6c78acce0379ce3faf5121b6894e955558c1f9703ff3174fabaa18653c891c9"
+      },
+      "rendering_contracts": [
+        "CurrentpureNoteTextSearch.key normalizesliteralU200B andqueryU200B toLF. ActualrendereronlygeneratessyntheticU200Bfornewlinewhenparagraphstylespresent. UnannotatedStringofliteralandsyntheticcanbeequal, sofalseliteralpositivecannotbedistinguishedfromlegitanchorusingonlythatString.",
+        "Candidate(notimplemented): immutabletypeddisplay/searchdocumentwithoriginmetadata orsearchshadowtextconvertingonlyknownsyntheticpositions. OriginaldisplayUTF16length/textremainforhighlight/layoutcomparison; purequery staysliteral/simpleUnicodecase. Anotherreservedcharacterdoesnotsolveprovenancecollision.",
+        "FormattedTextTransformationcurrentlypreservesbase.spanStylesbutrebuildstext; formattedPreviewappendexplicittext/span/paragraphconstructor alsodropsotherStringannotationsbeforeaddingSOURCE_LINE_ANNOTATION. Anyneworiginannotationsmustbeexplicitlypreservedthroughslice/filter; noaccidentalnewlayout/checkboxmappingchanges.",
+        "ExistinggeneratedanchorpositiveexpectedTextMatch(0,3)mustremainasbehavior. IfString-onlyAPIchangesto typedprovenance, updaterenderboundaryinvocationratherthansilentlydroppingthatpositiveassertionorweakeningrangeexpectations.",
+        "Findcachekeyseparatesdocumentrenderfromquery/case; do notrebuildlargeformattedbodyoneveryquery. Immediatecompleted.input==input guard muststillremoveoldresultbeforeeffectcancellation; sourceidentity/session/preview/hideCompleted keysretained.",
+        "FindMatchVisibilityusesdisplayequalityandTextLayoutResultglyphstart. Do notchangeTextFieldselection/history/datesto navigate; preservedactualIMEqueryfocusandautomaticshow-with-oneframe regression needed.",
+        "GlobalcardandnextDuequeries sharebuildQuery internals; literal replacement mustkeep privacy/filter/sort/limit semantics inSQL, notpostfilteronlyfirstpage. RawboundquerynotLIKE-escaped forINSTRcandidate.",
+        "Hostpredicatecomparison234ordinarypairs has1NULdifference; no claimperfectall-databehavior equivalence. ActualAndroid28/35stillneededforbothlongqueryandliteralpunctuation/case/query-paging regression. ExistingfullNoteTextSearch7/Rendering3/FindUI5/Voice1 retained."
+      ]
+    },
+    "final-evidence-release-contract-scope6.json": {
+      "status": "FINAL_AUDIT_EVIDENCE_AND_RELEASE_CONTRACT_NOT_PRODUCT_OR_RELEASE_EXECUTION",
+      "at": "2026-11-29T21:35:23.476565+00:00",
+      "hashes": {
+        ".github/workflows/android.yml": "4beec04e4c0cf64c1ffa502cb44851bf9d6bc7add99113bde3542754195ba8cc",
+        ".github/workflows/signed-release.yml": "097da36fbd3719f58496b1b38279893b17384496c7214e82aa76970a47d75865",
+        ".github/workflows/release-settings-smoke.yml": "c7eed1a688f9c6c823a771a9b6b76160119b31c19f3de1e2f66949f1958893fe",
+        ".github/signing-certificate.sha256": "fc5b649c9e6bacba4ac576b6b8e9b59e1448bacf5fdcec24ecdb4dc52af4efce"
+      },
+      "baseline_app_tree_unchanged": true,
+      "normal_workflow_no_selectors": true,
+      "pin_unchanged": true,
+      "evidence_contracts": [
+        "Native7negativeverifiermodeexplicitlyrequiresjobfailure/API28success35failure/exactfinalcleanupcode-line/log/absent35summary/laterzero/Launcher/noFATAL. Outputboth_emulator_steps_success=false/manualfalseuntilseparatereview; do notreuseasnormalreleasegreen. No verifier rerun overwrittenexistingmanualreview.",
+        "Actualruntime/evidenceAPI archivesareuniqueperrun andmanualPNGhashesboundsamearchive. Count20rootsbut25uniqueartifacts,19JUnit6native; sharedtimer/ownerandboundaryrunnotindependentduplicatetests. Hostprimitive/source-onlyhypothesesnotnewroots.",
+        "Strictfuturebaselinevalidatorcannotreusemaintenanceexpected153/1057/version72/code95/newDEXdifferent71hardcodesfor73. Preparefreshactualcounts/classname+case-namecomparison preserving245legacyclasses andall16stage97cases, plusallnewauditregressions. Expectedcountnotpass.",
+        "NewsourcechangedAPKmustdifferfromverified72DEX/hash, retainsactualonepermanentsigner/v2v3/min26target35/Roomidentity9entities26DDL/compiledGlassonly/defaultPlannerFrostedPaper. IfintentionalreaderSQLchangesoldcompiledstringmarker, verifycompilednewsourcequeryandruntimeoneconsistentjoin+budget ratherthanclaimmissingoldliteralautomaticallymeansmissingfunctionality.",
+        "FreshRoomprocessor schemaexport byteequaltrusted21ifnointentionalmigration; no inventingidentity. APKREADME/SUMS/source/archiveAPI bytes areseparatelyrequired.",
+        "ExistingautoSignedtriggersONLYsuccessfulnormalmainPUSHsamehead; probechecksSignedruninputandactualsource. Auditdiagnosticbrancheswithselectorsmustneverbepromotedasnormalmainworkflow. No Secrets/branchguard/workflowdeadline changes needed.",
+        "Allnewauditapp/tests nowpresentonfeature; normalfullwillremainreduntilapplicableconfirmedregressionsarefixed. Do notdelete/ignoretheirtestsorpretendfocusedprivacygreenmeansall20fixed. Onecoherentcandidateall20withserializedfocusedgroupsbeforefull ispossible; noimplementationyet.",
+        "ActualALL97freshAPI28+35/19qemuuid0roots/64neworiginalviewsrequiredonchangedAPK, plusrelevantcriticalprivacy/large-record/recovery/QuickNote/peer/activealert/capacityfixed-behaviorproof. Puremath/offlineparserproofsnotcalledactualSignednetwork/physicalproof.",
+        "Existingmaintenanceactualnativeverifierfetchesrun/job/bothstepssuccessandbindsinputsource/APK. NewdiagnosticnativeextraobservationreportsNOTsubstituteforALL97. ProvenharnessfixonlysameAPK/sameassertions/deadlines, no blindrerun.",
+        "Latestdirectusercancelledtransferandaskedautonomoussamechat/no routine notifications. Remainingoptimizationcounterzero; do notstartproductcodebeforefull3actualactivehauditclosed. CI/network/admin waitsnotcredited; actualfixesmayrequiremoreworkthanminimumwindow, neverclaimunfixed20resolvedbecauseelapsed."
+      ],
+      "future_corrective_priority": [
+        "Access/revocation/untrustedstate/postedalertprivacy andlegitimateprotectednewdrafts",
+        "Losslessoldlarge-recordopen/sync/restore andpeeredit/conflictpreservation",
+        "Arithmetic/acceptedlogicalrevision/attachmentfinalownership",
+        "Calendar-event/platformcapacity/literalqueries/typedparserdepth andtimezonepicker, keepingallcontrols"
+      ],
+      "new_numbered_findings": 0,
+      "batch_test_scope_cautions": [
+        "All20auditregressionsnowinapp/testonfeature; theyremainknownredsuntilfixed. A partialfocusedbatchcannotlegitimatelybeall-greenfullbydropping/ignoringotherdiagnostics. Planonecoherentcandidatewithserializedtargetgroupsandnormalfullonlyafterallincludedknownregressionsaddressed.",
+        "Do notcopyoldmaintenanceverifier153/1057/version72/code95/different71hardcodesinto73proof. Bindnewsourceactualclasscases/newDEXdifferent72 andcompiledintentionalreaderSQLsemantics; strictschema/pin/defaultartworkguardsremain.",
+        "Oldnativeobservationprobesweredesignedtorecorddefects, notfixedpassgates. Adaptfixedexpectedoutcomeswithretainedunchangedcontrols/identity/wholeRows/nonce/deadlines, andkeeporiginalnegativeprooffiles. Successfulobservationworkflowaloneisnotbugfixproof.",
+        "No all20resolvedclaimsimplybecause3activefixhourselapsed. Necessaryverification/runtime/manualgatesmustactuallycompleteandremainingfindingsreportedtruthfully."
+      ],
+      "final_source_validation_at": "2026-11-29T21:37:42.707674+00:00",
+      "all20_unique_ids": true,
+      "no_uncommitted_app_workflow_scripts_changes": true,
+      "production_app_tree_still_verified72": true,
+      "remaining_unconfirmed_hypotheses_policy": "Source-onlyresume/media/Diary/twopeerMAX/encoding/min26portability cautions notpromotedtoAUD021; actualnumericloopcoverageandfailedcleanupscopesretained.",
+      "source_limits_final_review": [
+        "Allrootproofsshareisolatedsyntheticfixtures, notuserphone/library. Authenticatedofflineparserusesdisposablecryptokeys; no signingmaterial/provider/networkcalls. RealoutsideUIDQuickNotecaseusesknownsyntheticUUID, notUUIDdiscovery/privatebypass.",
+        "TEMPdiagnosticbranchesdonotmatchtrustednormalmainPUSHautoSignedSecretguard. Normalandroid.ymlselectorsabsent. No CI concurrency/newautomation/subagent orsignaturechange in thisaudit."
+      ]
+    },
+    "sqlite-text-encoding-scope6.json": {
+      "status": "HOST_SQLITE_RECOVERY_SEMANTIC_COUNTEREXAMPLE_NOT_NEW_APP_FINDING_OR_ANDROID_PASS",
+      "at": "2026-11-29T21:37:06.727863+00:00",
+      "hostSQLite": "3.53.1",
+      "cases": [
+        {
+          "database_encoding": "UTF-8",
+          "blob_bytes": 18,
+          "rawsha256": "04fee1a0638336e85ab7e0a8e3fc1ca2dae0c56105892c8480fe97ac09e1e9bd",
+          "decode_with_declared_encoding_exact": true,
+          "assumeUTF8exact": true
+        },
+        {
+          "database_encoding": "UTF-16le",
+          "blob_bytes": 30,
+          "rawsha256": "cdd5519600dd1c991d3b3712c4e877c94b16586acedb738fa02c0f7493d6cfa2",
+          "decode_with_declared_encoding_exact": true,
+          "assumeUTF8exact": false
+        },
+        {
+          "database_encoding": "UTF-16be",
+          "blob_bytes": 30,
+          "rawsha256": "63741d484c25edb47bb00f8a702f2b2e8808e35b944467cd0664ff436955f0f3",
+          "decode_with_declared_encoding_exact": true,
+          "assumeUTF8exact": false
+        }
+      ],
+      "source_only_cautions": [
+        "CAST(TEXT AS BLOB) returns databaseencoding bytes, not universallyUTF8. Futuregenericrestorefragmentreader mustrespectsourceencoding/fieldtype andwholebyteassembly; knownRoomliveencodingmaybedocumented separately.",
+        "No AndroidUTF16backupwasrestoredorappbugclaimed. ExistingownarchivesdefaultUTF8; thispreventslossyfuturedesignassumptions, notAUD021.",
+        "MinSDK26SQLreader mustavoidunprovennewSQLitefeatures suchasMATERIALIZED/windowfunctions/RETURNING/JSONextensions; host3.53andRobolectricnativeSQLitearenotactualAndroid26SQLcompatibilityproof. Actualplatformrelevantreaderfixture28/35andmin26compatibilityevidenceneeded."
+      ]
+    },
+    "final-reminder-date-contract-scope6.json": {
+      "status": "FINAL_AUDIT_DATE_REPRESENTATION_REVIEW_NO_PRODUCT_PATCH_OR_NEW_RUNTIME",
+      "at": "2026-11-29T21:38:33.466644+00:00",
+      "hashes": {
+        "app/src/main/java/com/notessync/app/reminders/ReminderTime.kt": "e5991cd4f35c9a32e1a62b96537fd0ffe81f8f572d5902b65c90a2396aad9d0b",
+        "app/src/main/java/com/notessync/app/ui/editor/EditorDialogs.kt": "5b7a95f8c2021b54420e5aecf46084c39419e0b6a61552b9683d09e1a9c2e0d9",
+        "app/src/main/java/com/notessync/app/ui/tasks/TaskDeadlineUi.kt": "7cd9ad36cad2ed40b5f6fc21ab1aadcbbab1ada1c73ed68652981b9807d62acb"
+      },
+      "known_root": "AUD-017",
+      "acceptance": [
+        "PickerUTCmidnightrepresentslocalcalendarday, notabsoluteReminderAtinstant. NormalizeinitiallocaldaytoUTCdatevalue likeexistingTaskDeadline, preserveabsoluteexistingtimeinlocaltimepicker.",
+        "ReminderTime.combineDateAndTime alreadyextractsUTCpickerdateandbuildslocalcivilhour/minute withclearedseconds/millis; do notaccidentallyconvertfinalremindertargettoUTCclock.",
+        "Defaultnow+1hourmaycrosslocalday; bothdefaultandexistingreminderday/time mustremainconsistent. JustopeningpickernevermutateswholeNote, finalconfirm/reopen/reschedule needsnewAPKproof.",
+        "CurrentredactualMoscow/+14/-11/UTC andseparateTaskDeadlinecontrolsretainexactassertions. DSTgap/overlap/extremeyear/importboundariesnotnewconfirmedfindings, explicitfuturecompatibilitytestsasneeded; no measuredphysicaltimezonechange."
+      ],
+      "new_numbered_findings": 0
+    }
+  },
+  "new_numbered_findings": 0,
+  "confirmed_unfixed_roots": 20
+}
