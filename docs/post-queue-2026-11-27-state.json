@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 3073657,
+    "active_ms": 3134764,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -674,6 +674,18 @@
           "docs/audits/postqueue-2026-11-29-findings.json",
           "/workspace/scratch/notels-postqueue-audit/privacy-native3.manual-review.json"
         ]
+      },
+      {
+        "start": "2026-11-29T15:27:25.161357+00:00",
+        "scope": "Audit private draft and modal revocation scope plus public-editor negative controls for eventual privacy fix",
+        "source_head": "dc34ae52ebc86b5d3b15aa6f77b175d68c8524cb",
+        "end": "2026-11-29T15:28:26.268689+00:00",
+        "active_ms": 61107,
+        "notes": "Scoped actualprivacyfix acrossdraftreassignment/cacheparent/modal/lateinput/publicnegativecontrols withfreshparent-event considerations, committedDB unchanged/no cleared-state save; no productimplementation/new encryption/runtimeclaim",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/privacy-fix-scope.json",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -694,7 +706,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T15:25:48.413266+00:00",
+  "updated_at": "2026-11-29T15:28:26.268689+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
