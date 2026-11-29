@@ -49,7 +49,10 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
         }
         if(dark<=10)throw new IllegalStateException("Missing contrasting glass contour");
         String defaultResource=target.getResources().getResourceName(installed.applicationInfo.icon);
-        if(!defaultResource.equals(pkg+":mipmap/ic_launcher"))throw new IllegalStateException("Default application resource changed");
+        android.content.res.Resources system=android.content.res.Resources.getSystem();
+        int roundConfigId=system.getIdentifier("config_useRoundIcon","bool","android");
+        String roundConfig=roundConfigId==0?"missing":String.valueOf(system.getBoolean(roundConfigId));
+        if(!defaultResource.equals(pkg+":mipmap/ic_launcher"))throw new IllegalStateException("Default application resource changed: actual="+defaultResource+" effectiveId="+Integer.toHexString(installed.applicationInfo.icon)+" config_useRoundIcon="+roundConfig+" configId="+Integer.toHexString(roundConfigId));
         android.graphics.drawable.Drawable defaultIcon=target.getResources().getDrawable(installed.applicationInfo.icon,target.getTheme()).mutate();
         if(!(defaultIcon instanceof android.graphics.drawable.AdaptiveIconDrawable))throw new IllegalStateException("Default adaptive icon changed");
         android.graphics.Bitmap original=android.graphics.Bitmap.createBitmap(pixels,pixels,android.graphics.Bitmap.Config.ARGB_8888);
