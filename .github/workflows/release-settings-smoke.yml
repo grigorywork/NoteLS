@@ -1,10 +1,130 @@
 name: Release settings after GC
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: release-settings-gc-${{ github.event.workflow_run.id || inputs.signed_run_id
+    }}
+  cancel-in-progress: false
+jobs:
+  settings:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/icon-outline96-launcher-pixels-target3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SIGNED_RUN_ID: ${{ github.event.workflow_run.id || inputs.signed_run_id }}
+      EXPECTED_SOURCE: ${{ github.event.workflow_run.head_sha || inputs.source_sha
+        }}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+    - name: Require a successful trusted signing run
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: 'python3 - <<''PY''
 
-on:
-  workflow_run:
-    workflows: [Signed NoteLS APK]
-    types: [completed]
-    branches: [main]
+        import json,os,re,subprocess
+
+        run_id=os.environ[''SIGNED_RUN_ID'']; source=os.environ[''EXPECTED_SOURCE'']
+
+        assert re.fullmatch(r''[0-9]+'',run_id) and re.fullmatch(r''[0-9a-f]{40}'',source)
+
+        run=json.loads(subprocess.check_output([''gh'',''api'',f"repos/{os.environ[''GITHUB_REPOSITORY'']}/actions/runs/{run_id}"]))
+
+        assert run[''name'']==''Signed NoteLS APK'' and run[''conclusion'']==''success''
+
+        assert run[''head_repository''][''full_name'']==os.environ[''GITHUB_REPOSITORY'']
+
+        assert run[''head_branch'']==''main'' and run[''head_sha'']==source
+
+        PY
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: ${{ env.SIGNED_RUN_ID }}
+        name: NoteLS-permanent-signature-${{ env.EXPECTED_SOURCE }}
+        path: release-apk
+    - name: Verify APK identity and minified release input
+      id: input
+      run: "python3 - <<'PY'\nimport hashlib,json,os,pathlib,re,subprocess\nfolder=pathlib.Path('release-apk');\
+        \ apks=list(folder.glob('*.apk')); assert len(apks)==1\napk=apks[0]; digest=hashlib.sha256(apk.read_bytes()).hexdigest()\n\
+        assert (folder/'SHA256SUMS').read_text().strip()==digest+'  '+apk.name\nreadme=(folder/'README.txt').read_text()\n\
+        assert '\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A: '+os.environ['EXPECTED_SOURCE']+'\\\
+        n' in readme\ntools=pathlib.Path(os.environ['ANDROID_HOME'])/'build-tools'/'35.0.0'\n\
+        signed=subprocess.check_output([str(tools/'apksigner'),'verify','--verbose','--print-certs',str(apk)],text=True)\n\
+        pin=pathlib.Path('.github/signing-certificate.sha256').read_text().strip()\n\
+        assert re.findall(r'^Signer #\\d+ certificate SHA-256 digest: (\\w+)$',signed,re.M)==[pin]\n\
+        for version in [2,3]: assert re.search(rf'Verified using v{version} scheme\
+        \ .*: true',signed)\nbadging=subprocess.check_output([str(tools/'aapt2'),'dump','badging',str(apk)],text=True)\n\
+        assert \"package: name='com.notessync.app'\" in badging and 'application-debuggable'\
+        \ not in badging\nversion_code=int(re.search(r\"versionCode='(\\d+)'\",badging).group(1))\n\
+        out=pathlib.Path('release-settings-probe');out.mkdir(exist_ok=True)\nsource=os.environ['EXPECTED_SOURCE']\n\
+        subprocess.run(['git','fetch','--depth=1','origin',source],check=True)\ndatabase=subprocess.check_output(['git','show',source+':app/src/main/java/com/notessync/app/data/local/AppDatabase.kt'],text=True)\n\
+        room=int(re.search(r'const val VERSION = (\\d+)',database).group(1))\nschema=subprocess.check_output(['git','show',source+f':app/schemas/com.notessync.app.data.local.AppDatabase/{room}.json'])\n\
+        assert json.loads(schema)['database']['version']==room\n(out/'room-schema.json').write_bytes(schema)\n\
+        (out/'input.json').write_text(json.dumps({'signed_run_id':os.environ['SIGNED_RUN_ID'],'source':os.environ['EXPECTED_SOURCE'],'apk_sha256':digest,'certificate_sha256':pin,'non_debuggable':True},indent=2))\n\
+        with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('apk_path='+str(apk)+'\\\
+        n'); stream.write('room_version='+str(room)+'\\n'); stream.write('version_code='+str(version_code)+'\\\
+        n')\nPY\n\nPYTHONPATH=scripts python3 -m unittest discover -s scripts -p 'test_*probe.py'\n"
+    - name: Enable emulator KVM access
+      run: 'echo ''KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"''
+        | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+
+        sudo udevadm control --reload-rules
+
+        sudo udevadm trigger --name-match=kvm
+
+        '
+    - uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 28
+        target: default
+        arch: x86_64
+        profile: pixel_2
+        disable-animations: true
+        emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          -camera-back none -no-snapshot -memory 2048 -cores 2
+        script: 'set -e
+
+          python3 scripts/release_launcher_icon_probe.py --apk ''${{ steps.input.outputs.apk_path
+          }}'' --output release-settings-probe/launcher-api28
+
+          python3 scripts/release_launcher_artwork_probe.py --apk ''${{ steps.input.outputs.apk_path
+          }}'' --output release-settings-probe/launcher-artwork-api28
+
+          '
+      name: Focused native launcher pixel alignment API28 exact full profile
+    - name: Focused native launcher pixel alignment API35 exact full profile
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 35
+        target: google_apis
+        arch: x86_64
+        profile: pixel_2
+        disable-animations: true
+        emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          -camera-back none -no-snapshot -memory 2048 -cores 2
+        script: 'set -e
+
+          python3 scripts/release_launcher_icon_probe.py --apk ''${{ steps.input.outputs.apk_path
+          }}'' --output release-settings-probe/launcher-api35
+
+          python3 scripts/release_launcher_artwork_probe.py --apk ''${{ steps.input.outputs.apk_path
+          }}'' --output release-settings-probe/launcher-artwork-api35
+
+          '
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: launcher-pixels-target3-${{ env.EXPECTED_SOURCE }}
+        path: release-settings-probe/
+        if-no-files-found: warn
+'on':
   workflow_dispatch:
     inputs:
       signed_run_id:
@@ -15,128 +135,3 @@ on:
         description: Exact source commit of that signed APK
         required: true
         type: string
-
-permissions:
-  contents: read
-  actions: read
-
-concurrency:
-  group: release-settings-gc-${{ github.event.workflow_run.id || inputs.signed_run_id }}
-  cancel-in-progress: false
-
-jobs:
-  settings:
-    if: >-
-      (github.event_name == 'workflow_dispatch' &&
-       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/icon-outline-1.10.70')) ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.full_name == github.repository &&
-       github.event.workflow_run.head_branch == 'main')
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    env:
-      SIGNED_RUN_ID: ${{ github.event.workflow_run.id || inputs.signed_run_id }}
-      EXPECTED_SOURCE: ${{ github.event.workflow_run.head_sha || inputs.source_sha }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Require a successful trusted signing run
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          import json,os,re,subprocess
-          run_id=os.environ['SIGNED_RUN_ID']; source=os.environ['EXPECTED_SOURCE']
-          assert re.fullmatch(r'[0-9]+',run_id) and re.fullmatch(r'[0-9a-f]{40}',source)
-          run=json.loads(subprocess.check_output(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}"]))
-          assert run['name']=='Signed NoteLS APK' and run['conclusion']=='success'
-          assert run['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']
-          assert run['head_branch']=='main' and run['head_sha']==source
-          PY
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ env.SIGNED_RUN_ID }}
-          name: NoteLS-permanent-signature-${{ env.EXPECTED_SOURCE }}
-          path: release-apk
-      - name: Verify APK identity and minified release input
-        id: input
-        run: |
-          python3 - <<'PY'
-          import hashlib,json,os,pathlib,re,subprocess
-          folder=pathlib.Path('release-apk'); apks=list(folder.glob('*.apk')); assert len(apks)==1
-          apk=apks[0]; digest=hashlib.sha256(apk.read_bytes()).hexdigest()
-          assert (folder/'SHA256SUMS').read_text().strip()==digest+'  '+apk.name
-          readme=(folder/'README.txt').read_text()
-          assert 'Источник: '+os.environ['EXPECTED_SOURCE']+'\n' in readme
-          tools=pathlib.Path(os.environ['ANDROID_HOME'])/'build-tools'/'35.0.0'
-          signed=subprocess.check_output([str(tools/'apksigner'),'verify','--verbose','--print-certs',str(apk)],text=True)
-          pin=pathlib.Path('.github/signing-certificate.sha256').read_text().strip()
-          assert re.findall(r'^Signer #\d+ certificate SHA-256 digest: (\w+)$',signed,re.M)==[pin]
-          for version in [2,3]: assert re.search(rf'Verified using v{version} scheme .*: true',signed)
-          badging=subprocess.check_output([str(tools/'aapt2'),'dump','badging',str(apk)],text=True)
-          assert "package: name='com.notessync.app'" in badging and 'application-debuggable' not in badging
-          version_code=int(re.search(r"versionCode='(\d+)'",badging).group(1))
-          out=pathlib.Path('release-settings-probe');out.mkdir(exist_ok=True)
-          source=os.environ['EXPECTED_SOURCE']
-          subprocess.run(['git','fetch','--depth=1','origin',source],check=True)
-          database=subprocess.check_output(['git','show',source+':app/src/main/java/com/notessync/app/data/local/AppDatabase.kt'],text=True)
-          room=int(re.search(r'const val VERSION = (\d+)',database).group(1))
-          schema=subprocess.check_output(['git','show',source+f':app/schemas/com.notessync.app.data.local.AppDatabase/{room}.json'])
-          assert json.loads(schema)['database']['version']==room
-          (out/'room-schema.json').write_bytes(schema)
-          (out/'input.json').write_text(json.dumps({'signed_run_id':os.environ['SIGNED_RUN_ID'],'source':os.environ['EXPECTED_SOURCE'],'apk_sha256':digest,'certificate_sha256':pin,'non_debuggable':True},indent=2))
-          with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('apk_path='+str(apk)+'\n'); stream.write('room_version='+str(room)+'\n'); stream.write('version_code='+str(version_code)+'\n')
-          PY
-      - name: Enable emulator KVM access
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 28
-          target: default
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: |
-            set -e
-            python3 scripts/release_settings_gc_probe.py --apk '${{ steps.input.outputs.apk_path }}'
-            python3 scripts/release_launcher_icon_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-api28
-            python3 scripts/release_running_task_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/running-api28 --schema-json release-settings-probe/room-schema.json
-            if [ '${{ steps.input.outputs.room_version }}' -ge 20 ]; then python3 scripts/release_subtasks_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/subtasks-api28 --schema-json release-settings-probe/room-schema.json; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 89 ]; then python3 scripts/release_editor_dates_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/editor-dates-api28 --schema-json release-settings-probe/room-schema.json; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 90 ]; then python3 scripts/release_calendar_typography_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/calendar-typography-api28 --schema-json release-settings-probe/room-schema.json; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 91 ]; then python3 scripts/release_note_drawing_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/note-drawing-api28 --schema-json release-settings-probe/room-schema.json; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 92 ]; then python3 scripts/release_ui_motion_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/ui-motion-api28; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 93 ]; then python3 scripts/release_launcher_artwork_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-artwork-api28; fi
-      - name: Verify launcher choices on Android 15
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: |
-            set -e
-            python3 scripts/release_launcher_icon_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-api35
-            python3 scripts/release_running_task_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/running-api35 --schema-json release-settings-probe/room-schema.json
-            if [ '${{ steps.input.outputs.room_version }}' -ge 20 ]; then python3 scripts/release_subtasks_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/subtasks-api35 --schema-json release-settings-probe/room-schema.json; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 89 ]; then python3 scripts/release_editor_dates_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/editor-dates-api35 --schema-json release-settings-probe/room-schema.json; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 90 ]; then python3 scripts/release_calendar_typography_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/calendar-typography-api35 --schema-json release-settings-probe/room-schema.json; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 91 ]; then python3 scripts/release_note_drawing_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/note-drawing-api35 --schema-json release-settings-probe/room-schema.json; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 92 ]; then python3 scripts/release_ui_motion_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/ui-motion-api35; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 93 ]; then python3 scripts/release_launcher_artwork_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-artwork-api35; fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: release-settings-after-gc-${{ env.EXPECTED_SOURCE }}
-          path: release-settings-probe/
-          if-no-files-found: warn
