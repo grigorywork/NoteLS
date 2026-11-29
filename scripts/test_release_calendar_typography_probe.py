@@ -111,4 +111,50 @@ class CalendarFixtureViewportTest(unittest.TestCase):
             with self.assertRaises(AssertionError):probe.reveal_calendar_fixture()
         adb.assert_not_called()
 
+
+class CalendarGridReadinessTest(unittest.TestCase):
+    def actual(self):
+        return ET.parse(Path(__file__).parent/'fixtures/calendar-month-transient-root-api35.xml').getroot()
+    def no_root(self):
+        error=AssertionError('No fresh valid non-idle UI hierarchy after5 attempts')
+        error.__cause__=AssertionError('No live active or focused window root; windows=1 activeRoot=null window[1173,type=3,active=false,focused=false]')
+        return error
+    def test_actual_transient_missing_root_then_fresh_calendar_preserves_stable_fixture(self):
+        from unittest.mock import patch
+        root=self.actual()
+        self.assertTrue(probe.calendar_fixture_bounds(root))
+        with patch.object(probe.ui,'tree',side_effect=[self.no_root(),root,root]) as tree,patch.object(probe.ui,'adb') as adb,patch.object(probe.time,'sleep'):
+            fresh,gestures=probe.reveal_calendar_fixture()
+        self.assertIs(fresh,root);self.assertEqual(gestures,[]);self.assertEqual(tree.call_count,3);adb.assert_not_called()
+    def test_permanent_no_root_fails_within_existing_fifteen_second_deadline(self):
+        from unittest.mock import patch
+        with patch.object(probe.ui,'tree',side_effect=self.no_root()) as tree,patch.object(probe.ui,'adb') as adb,patch.object(probe.time,'monotonic',side_effect=[0,0,15]),patch.object(probe.time,'sleep'):
+            with self.assertRaisesRegex(AssertionError,'Fresh calendar month-grid hierarchy missing'):probe.reveal_calendar_fixture()
+        self.assertEqual(tree.call_count,1);adb.assert_not_called()
+    def test_stale_or_malformed_capture_is_fatal_without_scroll(self):
+        from unittest.mock import patch
+        with patch.object(probe.ui,'tree',side_effect=AssertionError('Stale or empty live hierarchy')) as tree,patch.object(probe.ui,'adb') as adb:
+            with self.assertRaisesRegex(AssertionError,'Stale or empty'):probe.reveal_calendar_fixture()
+        self.assertEqual(tree.call_count,1);adb.assert_not_called()
+    def test_wrong_package_cannot_supply_calendar_shaped_controls(self):
+        from unittest.mock import patch
+        root=self.actual();root.set('root-package','com.android.launcher3')
+        with patch.object(probe.ui,'tree',return_value=root),patch.object(probe.ui,'adb') as adb,patch.object(probe.time,'sleep'):
+            with self.assertRaisesRegex(AssertionError,'Wrong calendar month-grid window'):probe.reveal_calendar_fixture()
+        adb.assert_not_called()
+    def test_private_text_remains_fatal_on_fresh_actual_calendar(self):
+        from unittest.mock import patch
+        root=self.actual();ET.SubElement(root,'node',{'text':'PRIVATE_CALENDAR_SECRET'})
+        with patch.object(probe.ui,'tree',return_value=root),patch.object(probe.ui,'adb') as adb:
+            with self.assertRaisesRegex(AssertionError,'Calendar exposed protected fixture'):probe.reveal_calendar_fixture()
+        adb.assert_not_called()
+    def test_fresh_non_month_view_remains_fatal(self):
+        from unittest.mock import patch
+        root=self.actual()
+        for node in root.iter():
+            if node.get('content-desc')=='Показать дела дня':node.set('content-desc','Показать месяц')
+        with patch.object(probe.ui,'tree',return_value=root),patch.object(probe.ui,'adb') as adb:
+            with self.assertRaisesRegex(AssertionError,'Month view changed'):probe.reveal_calendar_fixture()
+        adb.assert_not_called()
+
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,448 @@
+{
+  "stage": 97,
+  "status": "native_failed_not_installer",
+  "runtime_source": "9ee4be03b25572282f3f851e00ec4195b34acda9",
+  "run": 46255139846,
+  "job": 141321943276,
+  "artifact": {
+    "id": 15307553266,
+    "name": "release-settings-after-gc-9ee4be03b25572282f3f851e00ec4195b34acda9",
+    "size_in_bytes": 8191707,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15307553266",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15307553266/zip",
+    "expired": false,
+    "created_at": "2026-11-29T11:14:08Z",
+    "expires_at": "2027-02-27T11:01:14Z",
+    "updated_at": "2026-11-29T11:14:08Z",
+    "digest": "sha256:bc26213e49cc06e02aa15d58e7f213062f9bcc9f57fa8d615dd3ed9857b3cf5e",
+    "workflow_run": {
+      "id": 46255139846,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "9ee4be03b25572282f3f851e00ec4195b34acda9"
+    }
+  },
+  "archive_sha256": "bc26213e49cc06e02aa15d58e7f213062f9bcc9f57fa8d615dd3ed9857b3cf5e",
+  "apk_sha256": "c986ba674d7a6f55484123c7a3dc9fcb26d9655f7f337b76780100fa29b7c37f",
+  "api28_step": "success",
+  "api28_find_raw_independent_verification": {
+    "status": "partial_API28_find_raw_success_NOT_overall_native_pass",
+    "run": 46255139846,
+    "artifact": 15307553266,
+    "archive_sha256": "bc26213e49cc06e02aa15d58e7f213062f9bcc9f57fa8d615dd3ed9857b3cf5e",
+    "api": 28,
+    "find_raw_result": {
+      "status": "success",
+      "api": 28,
+      "apk_sha256": "c986ba674d7a6f55484123c7a3dc9fcb26d9655f7f337b76780100fa29b7c37f",
+      "room_version": 21,
+      "room_identity": "0610c5e174dadda504b83c49ec634110",
+      "actual_android_emulator": true,
+      "minified_installed_apk": true,
+      "body_sha256": "416278a8d63787b12f7dde6a9693bce1ada6c617afeff5f8b3f3ad697b74f745",
+      "events": [
+        {
+          "status": "success",
+          "nonce": "0e137bd26ffc465aad864be8468e9131",
+          "package": "com.notessync.app",
+          "body_sha256": "416278a8d63787b12f7dde6a9693bce1ada6c617afeff5f8b3f3ad697b74f745",
+          "offset": 0,
+          "literal": "needle",
+          "query": "needle",
+          "query_focused": true,
+          "counter": "1 / 3",
+          "glyph": [
+            0,
+            784,
+            31,
+            857
+          ],
+          "body_bounds": [
+            0,
+            784,
+            1080,
+            962
+          ],
+          "query_bounds": [
+            32,
+            242,
+            1048,
+            420
+          ],
+          "counter_bounds": [
+            189,
+            459,
+            670,
+            508
+          ],
+          "footer_bounds": [
+            42,
+            910,
+            184,
+            959
+          ],
+          "ime_bounds": [
+            0,
+            1019,
+            1080,
+            1894
+          ],
+          "character_location_key": "android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY",
+          "capture_uptime": 345218
+        },
+        {
+          "status": "success",
+          "nonce": "4689de468a364973805e6a76b8c09fcc",
+          "package": "com.notessync.app",
+          "body_sha256": "416278a8d63787b12f7dde6a9693bce1ada6c617afeff5f8b3f3ad697b74f745",
+          "offset": 1373,
+          "literal": "NEEDLE",
+          "query": "needle",
+          "query_focused": true,
+          "counter": "2 / 3",
+          "glyph": [
+            0,
+            784,
+            40,
+            857
+          ],
+          "body_bounds": [
+            0,
+            557,
+            1080,
+            962
+          ],
+          "query_bounds": [
+            32,
+            242,
+            1048,
+            420
+          ],
+          "counter_bounds": [
+            189,
+            459,
+            670,
+            508
+          ],
+          "footer_bounds": [
+            42,
+            910,
+            184,
+            959
+          ],
+          "ime_bounds": [
+            0,
+            1019,
+            1080,
+            1894
+          ],
+          "character_location_key": "android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY",
+          "capture_uptime": 346513
+        },
+        {
+          "status": "success",
+          "nonce": "2b433a6981dc466e83e84bc606187e91",
+          "package": "com.notessync.app",
+          "body_sha256": "416278a8d63787b12f7dde6a9693bce1ada6c617afeff5f8b3f3ad697b74f745",
+          "offset": 2587,
+          "literal": "needle",
+          "query": "needle",
+          "query_focused": true,
+          "counter": "3 / 3",
+          "glyph": [
+            0,
+            784,
+            31,
+            857
+          ],
+          "body_bounds": [
+            0,
+            557,
+            1080,
+            941
+          ],
+          "query_bounds": [
+            32,
+            242,
+            1048,
+            420
+          ],
+          "counter_bounds": [
+            189,
+            459,
+            670,
+            508
+          ],
+          "footer_bounds": [
+            42,
+            910,
+            184,
+            959
+          ],
+          "ime_bounds": [
+            0,
+            1019,
+            1080,
+            1894
+          ],
+          "character_location_key": "android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY",
+          "capture_uptime": 348190
+        },
+        {
+          "status": "success",
+          "nonce": "f83f6ff5f01b4e01b3de1f18d3fee047",
+          "package": "com.notessync.app",
+          "body_sha256": "416278a8d63787b12f7dde6a9693bce1ada6c617afeff5f8b3f3ad697b74f745",
+          "offset": 0,
+          "literal": "needle",
+          "query": "needle",
+          "query_focused": true,
+          "counter": "1 / 3",
+          "glyph": [
+            0,
+            557,
+            31,
+            588
+          ],
+          "body_bounds": [
+            0,
+            557,
+            1080,
+            962
+          ],
+          "query_bounds": [
+            32,
+            242,
+            1048,
+            420
+          ],
+          "counter_bounds": [
+            189,
+            459,
+            670,
+            508
+          ],
+          "footer_bounds": [
+            42,
+            910,
+            184,
+            959
+          ],
+          "ime_bounds": [
+            0,
+            1019,
+            1080,
+            1894
+          ],
+          "character_location_key": "android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY",
+          "capture_uptime": 349501
+        },
+        {
+          "status": "success",
+          "nonce": "fbea7f626250496babed78f4712552f1",
+          "package": "com.notessync.app",
+          "body_sha256": "416278a8d63787b12f7dde6a9693bce1ada6c617afeff5f8b3f3ad697b74f745",
+          "offset": 2587,
+          "literal": "needle",
+          "query": "needle",
+          "query_focused": true,
+          "counter": "3 / 3",
+          "glyph": [
+            0,
+            784,
+            31,
+            857
+          ],
+          "body_bounds": [
+            0,
+            557,
+            1080,
+            941
+          ],
+          "query_bounds": [
+            32,
+            242,
+            1048,
+            420
+          ],
+          "counter_bounds": [
+            189,
+            459,
+            670,
+            508
+          ],
+          "footer_bounds": [
+            42,
+            910,
+            184,
+            959
+          ],
+          "ime_bounds": [
+            0,
+            1019,
+            1080,
+            1894
+          ],
+          "character_location_key": "android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY",
+          "capture_uptime": 350772
+        },
+        {
+          "status": "success",
+          "nonce": "7e1ab9f3f29d465e9b64e02f79c88622",
+          "package": "com.notessync.app",
+          "body_sha256": "416278a8d63787b12f7dde6a9693bce1ada6c617afeff5f8b3f3ad697b74f745",
+          "offset": 0,
+          "literal": "needle",
+          "query": "needle",
+          "query_focused": true,
+          "counter": "1 / 2",
+          "glyph": [
+            0,
+            557,
+            31,
+            588
+          ],
+          "body_bounds": [
+            0,
+            557,
+            1080,
+            962
+          ],
+          "query_bounds": [
+            32,
+            242,
+            1048,
+            420
+          ],
+          "counter_bounds": [
+            189,
+            459,
+            670,
+            508
+          ],
+          "footer_bounds": [
+            42,
+            910,
+            184,
+            959
+          ],
+          "ime_bounds": [
+            0,
+            1019,
+            1080,
+            1894
+          ],
+          "character_location_key": "android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY",
+          "capture_uptime": 352040
+        },
+        {
+          "status": "success",
+          "nonce": "416d486fce264b6080b98e2f781baf75",
+          "package": "com.notessync.app",
+          "body_sha256": "416278a8d63787b12f7dde6a9693bce1ada6c617afeff5f8b3f3ad697b74f745",
+          "offset": 2587,
+          "literal": "needle",
+          "query": "needle",
+          "query_focused": true,
+          "counter": "2 / 2",
+          "glyph": [
+            0,
+            784,
+            31,
+            857
+          ],
+          "body_bounds": [
+            0,
+            557,
+            1080,
+            941
+          ],
+          "query_bounds": [
+            32,
+            242,
+            1048,
+            420
+          ],
+          "counter_bounds": [
+            189,
+            459,
+            670,
+            508
+          ],
+          "footer_bounds": [
+            42,
+            910,
+            184,
+            959
+          ],
+          "ime_bounds": [
+            0,
+            1019,
+            1080,
+            1894
+          ],
+          "character_location_key": "android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY",
+          "capture_uptime": 353289
+        }
+      ],
+      "literal_case_prev_next_wrap": true,
+      "native_selected_glyph_in_viewport_with_query_focus": true,
+      "actual_find_voice_panel_handover_without_recognizer_start": true,
+      "query_clear_on_stop_and_process_death_not_persisted": true,
+      "exact_document_dates_notebook_identity_unchanged": true,
+      "physical_phone": false
+    },
+    "screenshots": {
+      "editor-find-api28/find-first.png": "a26d2b7a254933fd5a598f7de16824a67a6334bd2646c2bd963a1e799fb5e60d",
+      "editor-find-api28/find-next.png": "b04c81e07fd78b844e7f9e3ee084a64e8a0f8f66d239bf6b891488e236806d2d",
+      "editor-find-api28/find-third.png": "270cc83139576a8252c6ebe9fd597d209ed934b1a495fbf4f069026db3eef293",
+      "editor-find-api28/find-wrap.png": "b143df0baf3c7a2163e85b811fe6ad6edff354dfc5db962ff01abef25a71df6c",
+      "editor-find-api28/find-previous.png": "270cc83139576a8252c6ebe9fd597d209ed934b1a495fbf4f069026db3eef293",
+      "editor-find-api28/find-case-first.png": "f2989f5aa1d39b1ad1e321aac454322575c200743b90c03cbd97062560c41790",
+      "editor-find-api28/find-case-last.png": "a45eac59e8ef94d08b1af7d362d792671c1ccd66c3c8e9a3aa68079e8c42cd78",
+      "editor-find-api28/find-cleared.png": "2bf6817b39f142eb53366143048ad3adf41ea744083c8363c170d34cdbef1306",
+      "editor-find-api28/find-after-stop.png": "8a2f524402866f37eef61c6a1e4afb1e54d71987e518fa74bfabfac3fecbb996",
+      "editor-find-api28/find-reopened.png": "d6cfdd4700feacf2c213068341d1996af894609923423e3d25cc72ceb39bddd9"
+    },
+    "all7glyph_focus_ime_events_verified": true,
+    "whole_note_db_before_equals_after": true,
+    "voice_handover_verified": true,
+    "strict_find_probe_unchanged": true,
+    "checked_at": "2026-11-29T11:16:19.637705+00:00"
+  },
+  "api35_step": "failed before new97 search at calendar reveal_calendar_fixture direct ui.tree after initial calendar ready",
+  "api35_completed_legacy_reports": [
+    "launcher",
+    "running",
+    "subtasks",
+    "editor-dates"
+  ],
+  "failure": {
+    "status": "failure",
+    "error_type": "AssertionError",
+    "message": "No fresh valid non-idle UI hierarchy after5 attempts"
+  },
+  "actual_instrumentation_error": "No live active or focused window root; windows=1 activeRoot=null window[1173,type=3,active=false,focused=false]",
+  "fresh_failure_xml_package": "com.notessync.app",
+  "failure_crash_buffer": "",
+  "actually_viewed_original": {
+    "artifact_path": "calendar-typography-api35/calendar-typography-before-cleanup-failure.png",
+    "saved_path": "docs/design/editor-find-1.10.71/native-ime-first-calendar-window-api35.png",
+    "sha256": "ab39f51587154bbf842345ee7c6ee7bba74f41f6b5217945582b72d0842d07f2",
+    "finding": "Current calendar month with public fixture visible. Natural scroll-edge partial first row. No app crash in captured crash buffer; snapshot recovered after failed direct capture."
+  },
+  "classification": "Proven harness premature abort: reveal_calendar_fixture called ui.tree directly outside existing narrow NoRoot readiness loop. Exact Android internal window publication cause not uniquely isolated.",
+  "regression": {
+    "old_script_tests": 6,
+    "old_failures": 3,
+    "all_host_tests_after_fix": 119,
+    "failures_after_fix": 0,
+    "red_log_sha256": "9fc88da52e2cbd306530872f02436a06a1d4901850cb7ae9a21a97c599c33063",
+    "green_log_sha256": "aad1083bf09b2ef5f1d51d22044ca9a4e10b2f596c42712cb5eb3aff877f75ab"
+  },
+  "fix": "SCRIPT ONLY: reuse existing running.wait(ui.tree) default15s before each month-grid capture, strict package guard. Existing24gesture/350ms/5capture/.2s/max4pauses/15s unchanged; stale/malformed/private/wrongwindow/month-mode remain fatal. App/test/Room/signing unchanged. Strict original find probe unchanged.",
+  "raw_verification_is_not_overall_native_pass": true,
+  "manual_64_images_pending": true,
+  "recorded_at": "2026-11-29T11:17:19.112100+00:00"
+}

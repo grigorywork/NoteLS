@@ -197,7 +197,10 @@ def calendar_fixture_bounds(root):
 def reveal_calendar_fixture():
     gestures=[];previous=None
     for attempt in range(24):
-        root=ui.tree()
+        # Grid scrolling can briefly unpublish the current Android window, just like control taps.
+        # Reuse the existing15s readiness loop; stale/malformed captures remain fatal.
+        root=running.wait(ui.tree,'Fresh calendar month-grid hierarchy missing')
+        assert root.get('root-package')==ui.PACKAGE, 'Wrong calendar month-grid window'
         assert paths(root,'Показать дела дня'), 'Month view changed during grid scroll'
         assert not any('PRIVATE_CALENDAR_SECRET' in node.get('text','') for node in root.iter()), 'Calendar exposed protected fixture'
         boxes=calendar_fixture_bounds(root)
