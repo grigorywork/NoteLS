@@ -17,10 +17,45 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 0,
-    "started_at": null,
+    "active_ms": 368622,
+    "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
-    "intervals": []
+    "intervals": [
+      {
+        "start": "2026-11-29T13:40:56.009238+00:00",
+        "scope": "Large-note sync rows and bounded drawing payload: source trace, existing coverage, Android CursorWindow hypothesis",
+        "source_head": "af1f6578b2bd9d25aa828959b0cdc193335d230f",
+        "end": "2026-11-29T13:42:50.162995+00:00",
+        "active_ms": 114153,
+        "notes": "Traced actual sync snapshot query, projection, transaction/relation batching, drawing/body/frame bounds and existing4test coverage; size-limit risk remains a hypothesis pending platform/runtime proof",
+        "evidence": [
+          "app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt",
+          "app/src/main/java/com/notessync/app/data/local/dao/SyncSnapshotRows.kt",
+          "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt",
+          "app/src/main/java/com/notessync/app/notes/drawing/NoteDrawing.kt",
+          "app/src/main/java/com/notessync/app/data/local/entity/NoteEntity.kt",
+          "app/src/test/java/com/notessync/app/sync/StreamingRoomTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/findings.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T13:45:06.817397+00:00",
+        "scope": "Official Android28/35 CursorWindow defaults and NativeRoom regression design for large readable parent plus supported ink",
+        "source_head": "af1f6578b2bd9d25aa828959b0cdc193335d230f",
+        "end": "2026-11-29T13:49:21.286621+00:00",
+        "active_ms": 254469,
+        "notes": "Reviewed officialAndroid28/35 default2MiB CursorWindow; confirmed editor/history do not reject this body; designed three NativeRoom controls/regression perSDK with genuine frame codec, validated known-ink bounds statically; production unchanged, runtime pending",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-platform-evidence.json",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/test/java/com/notessync/app/sync/audit/SyncCursorWindowAuditTest.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/EditorDocument.kt",
+          "app/src/main/java/com/notessync/app/sync/protocol/Messages.kt"
+        ]
+      }
+    ],
+    "status": "paused_between_active_slices"
   },
   "optimization": {
     "target_active_ms": 10800000,
@@ -38,7 +73,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T13:34:36.690500+00:00",
+  "updated_at": "2026-11-29T13:49:21.286621+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

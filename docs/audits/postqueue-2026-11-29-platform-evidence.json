@@ -1,0 +1,232 @@
+{
+  "status": "official_source_review_NOT_runtime_reproduction",
+  "default_window_kib": 2048,
+  "default_window_bytes": 2097152,
+  "sources": [
+    {
+      "ref": "android-9.0.0_r61",
+      "path": "core/java/android/database/CursorWindow.java",
+      "local": "android-9.0.0_r61-CursorWindow.java",
+      "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/android-9.0.0_r61/core/java/android/database/CursorWindow.java",
+      "bytes": 28762,
+      "sha256": "69f7ea73e9723dc36ced90d3345ff918c2148b4ba757cc3c56a2d87c4c999162",
+      "relevant_source_excerpt": [
+        {
+          "line": 114,
+          "text": "        this(name, getCursorWindowSize());"
+        },
+        {
+          "line": 115,
+          "text": "    }"
+        },
+        {
+          "line": 116,
+          "text": ""
+        },
+        {
+          "line": 117,
+          "text": "    /**"
+        },
+        {
+          "line": 118,
+          "text": "     * Creates a new empty cursor window and gives it a name."
+        },
+        {
+          "line": 119,
+          "text": "     * <p>"
+        },
+        {
+          "line": 120,
+          "text": "     * The cursor initially has no rows or columns.  Call {@link #setNumColumns(int)} to"
+        },
+        {
+          "line": 121,
+          "text": "     * set the number of columns before adding any rows to the cursor."
+        },
+        {
+          "line": 122,
+          "text": "     * </p>"
+        },
+        {
+          "line": 123,
+          "text": "     *"
+        },
+        {
+          "line": 803,
+          "text": "    private static int getCursorWindowSize() {"
+        },
+        {
+          "line": 804,
+          "text": "        if (sCursorWindowSize < 0) {"
+        },
+        {
+          "line": 805,
+          "text": "            // The cursor window size. resource xml file specifies the value in kB."
+        },
+        {
+          "line": 806,
+          "text": "            // convert it to bytes here by multiplying with 1024."
+        },
+        {
+          "line": 807,
+          "text": "            sCursorWindowSize = Resources.getSystem().getInteger("
+        },
+        {
+          "line": 808,
+          "text": "                    com.android.internal.R.integer.config_cursorWindowSize) * 1024;"
+        },
+        {
+          "line": 809,
+          "text": "        }"
+        },
+        {
+          "line": 810,
+          "text": "        return sCursorWindowSize;"
+        },
+        {
+          "line": 811,
+          "text": "    }"
+        },
+        {
+          "line": 812,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "ref": "android-9.0.0_r61",
+      "path": "core/res/res/values/config.xml",
+      "local": "android-9.0.0_r61-config.xml",
+      "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/android-9.0.0_r61/core/res/res/values/config.xml",
+      "bytes": 189352,
+      "sha256": "0403dce1682e0dce88625049017b88ba7fdb891a23cb0a105da05071b0b0a7a8",
+      "relevant_source_excerpt": [
+        {
+          "line": 1900,
+          "text": "    <!-- When a database query is executed, the results returned are paginated"
+        },
+        {
+          "line": 1901,
+          "text": "         in pages of size (in KB) indicated by this value -->"
+        },
+        {
+          "line": 1902,
+          "text": "    <integer name=\"config_cursorWindowSize\">2048</integer>"
+        }
+      ]
+    },
+    {
+      "ref": "android-15.0.0_r1",
+      "path": "core/java/android/database/CursorWindow.java",
+      "local": "android-15.0.0_r1-CursorWindow.java",
+      "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/android-15.0.0_r1/core/java/android/database/CursorWindow.java",
+      "bytes": 28179,
+      "sha256": "b5d63401411b13e59f9c9c595bf62f5ed0d8560472b5373c928faa456475c288",
+      "relevant_source_excerpt": [
+        {
+          "line": 119,
+          "text": "        this(name, getCursorWindowSize());"
+        },
+        {
+          "line": 120,
+          "text": "    }"
+        },
+        {
+          "line": 121,
+          "text": ""
+        },
+        {
+          "line": 122,
+          "text": "    /**"
+        },
+        {
+          "line": 123,
+          "text": "     * Creates a new empty cursor window and gives it a name."
+        },
+        {
+          "line": 124,
+          "text": "     * <p>"
+        },
+        {
+          "line": 125,
+          "text": "     * The cursor initially has no rows or columns.  Call {@link #setNumColumns(int)} to"
+        },
+        {
+          "line": 126,
+          "text": "     * set the number of columns before adding any rows to the cursor."
+        },
+        {
+          "line": 127,
+          "text": "     * </p>"
+        },
+        {
+          "line": 128,
+          "text": "     *"
+        },
+        {
+          "line": 761,
+          "text": "    private static int getCursorWindowSize() {"
+        },
+        {
+          "line": 762,
+          "text": "        if (sCursorWindowSize < 0) {"
+        },
+        {
+          "line": 763,
+          "text": "            // The cursor window size. resource xml file specifies the value in kB."
+        },
+        {
+          "line": 764,
+          "text": "            // convert it to bytes here by multiplying with 1024."
+        },
+        {
+          "line": 765,
+          "text": "            sCursorWindowSize = Resources.getSystem().getInteger("
+        },
+        {
+          "line": 766,
+          "text": "                    com.android.internal.R.integer.config_cursorWindowSize) * 1024;"
+        },
+        {
+          "line": 767,
+          "text": "        }"
+        },
+        {
+          "line": 768,
+          "text": "        return sCursorWindowSize;"
+        },
+        {
+          "line": 769,
+          "text": "    }"
+        },
+        {
+          "line": 770,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "ref": "android-15.0.0_r1",
+      "path": "core/res/res/values/config.xml",
+      "local": "android-15.0.0_r1-config.xml",
+      "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/android-15.0.0_r1/core/res/res/values/config.xml",
+      "bytes": 393664,
+      "sha256": "e18a2015076c80b900c7b3b149fe21c453694b1b3d7a5d144edf3f4f297be353",
+      "relevant_source_excerpt": [
+        {
+          "line": 2556,
+          "text": "    <!-- When a database query is executed, the results returned are paginated"
+        },
+        {
+          "line": 2557,
+          "text": "         in pages of size (in KB) indicated by this value -->"
+        },
+        {
+          "line": 2558,
+          "text": "    <integer name=\"config_cursorWindowSize\">2048</integer>"
+        }
+      ]
+    }
+  ],
+  "note": "Android28/35 platform defaults. Robolectric/native and OEM overlays must be observed independently; no artificially reduced window is used in the regression."
+}

@@ -21,3 +21,6 @@ Fresh access observers объединены внутри прежних TX/mutex
 
 Installer:https://github.com/grigorywork/NoteLS/actions/runs/46265210835/artifacts/15312610386
 Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3actualACTIVEhoursaudit→3ACTIVEhoursfixopt; оба0ms, не включать refactoring/CIwait/idle/implementation/паузы/overlap. Это эмуляторы, не физический телефон/батарея/стилус/framepacing/pinnedshortcutcreation.
+
+
+2026-11-29T13:49:21.244790+00:00 — Начат новый active audit после закрытого72. AUD-001: source trace+officialAndroid28/35 CursorWindow2048KiB, новая NativeRoom regression с individually-readable largebody и bounded knownink. Runtime не подтверждён, production не менялся; diagnostic tests not compiled/run. Active slices в ledger, CI/network/idle исключены.

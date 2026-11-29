@@ -1,0 +1,35 @@
+[
+  {
+    "id": "AUD-001",
+    "status": "static_risk_identified_RUNTIME_PENDING",
+    "baseline": "af1f6578b2bd9d25aa828959b0cdc193335d230f",
+    "runtime": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+    "observed_source": {
+      "NoteDao.kt:155": "getSyncSnapshotSince selects notes.* plus linkedDrawingData into one SQLite cursor row",
+      "SyncSnapshotRows.kt:7": "@Embedded NoteEntity + raw drawing string, no separate-row representation",
+      "RoomSyncDataSource.kt:85": "Parent+drawing captured together before 200-note relation batches, preserving one TX and <=12SELECT",
+      "NoteDrawing.kt:38": "Valid drawing is bounded to256KiB; library16MiB. Known vectors8000points/256strokes, future bounded payload byte-exact.",
+      "NoteEntity.kt": "Body String has no explicit entity length cap; syncframe cap32MiB",
+      "StreamingRoomTest.kt": "451-note snapshot regression uses Body i and tiny two-point ink, not near cursor-row size limit",
+      "EditorDocument.kt:46": "Text edits are applied before HISTORY_LIMIT report;2MiB history budget does not truncate/reject the body"
+    },
+    "risk": "An individually readable large NoteEntity could become an oversized single cursor row when a valid drawing is joined. Android default CursorWindow and actual Room behavior still need verification.",
+    "next": [
+      "Read official Android28/35 CursorWindow/config source",
+      "Meaningful NativeRoom regression with ordinary-readable parent plus supported bounded ink",
+      "Do not raise SELECT cap/truncate data/change product before proof or before audit phase ends"
+    ],
+    "updated_at": "2026-11-29T13:49:21.242453+00:00",
+    "official_platform_default_window_bytes": 2097152,
+    "regression": "app/src/test/java/com/notessync/app/sync/audit/SyncCursorWindowAuditTest.kt",
+    "regression_status": "WRITTEN_NOT_compiled_or_executed",
+    "production_source_unchanged": true,
+    "host_fixture_size_estimate_NOT_Kotlin_pass": {
+      "body_utf8": 2031616,
+      "ink_utf8": 201576,
+      "combined_utf8": 2233192,
+      "points": 8000,
+      "strokes": 256
+    }
+  }
+]

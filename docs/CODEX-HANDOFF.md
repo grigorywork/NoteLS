@@ -3,15 +3,17 @@
 Fresh access observers объединены внутри прежних TX/mutex, UI read guard/identity переименованы; бизнес-условия/даты/запросы/Room schema неизменны. Все4историческихhandoff сохранены побайтно в archive manifest. Runtimeb165e4877d49ed883284ace95ceabb3d6ff46974; FULL46263857073:1057/0fail/0ignored/245classes/lint0; Signed46265210835/artifact15312610386; independentlyactualAPK/pin/Room21/newDEX/compiledresourcesverified. FreshNative46266068143:ALL97API28+35/19qemuroots/64freshoriginalPNGACTUALLYVIEWED. APK SHA2569447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd.
 
 Installer:https://github.com/grigorywork/NoteLS/actions/runs/46265210835/artifacts/15312610386
-Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3actualACTIVEhoursaudit→3ACTIVEhoursfixopt; оба0ms, не включать refactoring/CIwait/idle/implementation/паузы/overlap. Это эмуляторы, не физический телефон/батарея/стилус/framepacing/pinnedshortcutcreation.
+Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3actualACTIVEhoursaudit→3ACTIVEhoursfixopt; при закрытии оба0ms; текущие значения — в ledger, не включать refactoring/CIwait/idle/implementation/паузы/overlap. Это эмуляторы, не физический телефон/батарея/стилус/framepacing/pinnedshortcutcreation.
 
 
 ## Продолжение аудита
 
 Свежие правила и native harness guards — AGENTS.md; текущий статус — docs/NEXT-CHAT.md; поручение/интервалы — docs/post-queue-2026-11-27-state.json. Архив истории byte-exact/source/bytes/SHA256 — docs/archive/handoffs-2026-11-29/manifest.json. Не возвращать устаревшие pending states в активные документы.
 
-Сначала3actualACTIVEhoursaudit, затем3hoursfixopt, оба0ms до фактического начала. Интервалы UTC связывать с конкретными находками/кодом/активной проверкой; исключить refactoring/очередную implementation/CIwait/idle/паузы/overlap. CursorWindow large-body+drawingJOIN — непроверенная гипотеза, не объявленный дефект. Не подменять время числом тестов/операций. Новые регрессии должны доказывать реальную проблему, fixes сохранять все старые лимиты/assertions/timeouts.
+Сначала3actualACTIVEhoursaudit, затем3hoursfixopt, счётчики и UTC интервалы — в ledger. Интервалы UTC связывать с конкретными находками/кодом/активной проверкой; исключить refactoring/очередную implementation/CIwait/idle/паузы/overlap. CursorWindow large-body+drawingJOIN — непроверенная гипотеза, не объявленный дефект. Не подменять время числом тестов/операций. Новые регрессии должны доказывать реальную проблему, fixes сохранять все старые лимиты/assertions/timeouts.
 
 Baseline verified72:1057тестов/245классов/Room21, постояннаяподпись прежняя. Изменение product требует новой версии и отдельной цепочки target/lint/assemble → normalFULL без diagnostic --tests → existingautoSigned → independentactualAPK/source/pin/nondebug/min26target35/newDEX/actualRoom21all9entities26DDL/syncJOIN/MotionFind/compiledGlass-only+unchangeddefaultPlannerFrostedPapergraphs → freshALL97nativeAPI28+35/19qemuroots/64originalPNGmanual. Состав native и строгие NoRoot/nonce/privacy guards — AGENTS; actual proofs закрытого рефакторинга — docs/editor-maintenance-1.10.72-verification.json. Java/Pythoncompile не actualAndroidpass, rawSQLite исключить из successZIP.
 
 Сначала actual refs/tree/process/CI/markers, без reset/clean/forcepush/потери чужих данных/дублирующего исполнителя. GitHubtools preferred; repo_api.pyforce=false+freshlease для неподдерживаемых операций. Исполненные save/ready/close helpers не переисполнять. OAIartifactURL5min не коммитить, localAPK не клиентскийdownload. GHAonly/no localSDKGradle; ключ/Secret/pin сохранять. Единственная automation77f6… продолжается, новых/subagents/externalmessages нет. На реальном прерывании checkpoint+обновление существующей automation; не endturn только дляCIwait.
+
+Текущий активный аудит: docs/audits/postqueue-2026-11-29.md; AUD-001 static risk, runtime verification pending. Production verified72 unchanged.
