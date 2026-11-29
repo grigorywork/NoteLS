@@ -1,3 +1,13 @@
+## Этап97 готов к полному CI; НЕ закрыт
+
+Кандидат1.10.71/code94/Room21/data2/security3. «Действия → Найти в тексте» ищет в отображаемом основном тексте открытой заметки: временный запрос, Unicode/регистр, подсветка, счётчик, предыдущий/следующий с циклом. Заголовок/таблицы/подзадачи/вложения не входят; скрытые completed preview строки не участвуют. Навигация через BringIntoView не меняет selection/typinggroup/formatting/history/DB/dates и сохраняет queryfocus/IME. Диктовка и поиск взаимоисключающи: recognizer отменяется синхронно вonFind доeffects; обратный переход очищаетquery. Query/state не SavedState/DB/sync; identity/access/session/closing/ONSTOP закрывают поиск, stale result скрывается в той же композиции. Render и matcher разделены по immutable document/query keys; нет повторного форматирования документа при смене запроса/регистра, polling/service/новых AI нет.
+
+Целевой CI46244415461:104/0fail/0ignored/all15new/lint0errors; ZIP/API/HTML/allclasssum/actual15case names/exact12runtimeSHA512 сверены независимо. Два новых NativeCompose originalPNG осмотрены (RU320+fakeIME/EN1.6); реальный glyphscroll/queryfocus/exactDB/history/previewcheckbox/protectedlock/Unicode/cap/cancel прошли тесты. ActualGHA113host checks и Java35 newhelper compilation прошли; это НЕ actualnative97. Первый90/0 сохранён. Второй90/2 (all14newpass) выявил legacy test teardown resetMain/IO completion race; отрицательное доказательство сохранено. Fixture теперь join-ит cancelled editor scope Jobs перед resetMain; прежняя lock/identity проверка усилена deterministic NonCancellable cleanup barrier/lateMainread. Бизнес-assertions/15s bounds не ослаблены; source-audit cache иcleanup followups проверены НОВЫМ target.
+
+Source:3025186986350e1ea709cf2255896022d01a5a76. Далее normalFULL1056 ОЖИДАЕТСЯНЕpass→existingautoSigned прежнимSecret→independentactualAPK/Room21/newFindDEX+ALLlegacygraph→freshactualnativeALL96legacy+NEW97API28+35/19rootstates→осмотр64freshoriginalPNG. Только затем close97→рефакторинг сgates→НОВЫЕ3actualactivehoursaudit→3hoursfixopt;оба0ms. Installer пока verified1.10.70/code93.
+
+Main/app/test/docs frozen через full/Signed/native; diagnostic --testsworkflow НЕсливать. GHAonly/no localSDKGradle; прежниеSecret/pin сохраняются. No reset/clean/forcepush/дубликаты/subagents/externalmessages/physicalclaims. Не endturn только дляCIwait. Ниже история.
+
 ## Этап96 закрыт — NoteLS1.10.70/code93
 
 Исходная розовая стеклянная галочка получила читаемый статический контур, миниатюра использует тот же вектор с ограниченным off-main декодированием. Только Glass alias имеет новый foreground; исходные четыреPNG, остальные варианты, стандартные application/round ресурсы и PlannerShortcut сохранены. Фоновых опросов/анимаций/служб нет.
