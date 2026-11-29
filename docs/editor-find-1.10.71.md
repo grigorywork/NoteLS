@@ -1,3 +1,9 @@
+## Target6:105/1/0; fixture публикует snapshots перед ручными кадрами
+
+CI46250619784/job141307787113:104passed/1failed/0ignored. Новый clock-case прошёл no-early/focus/exact-one request (stdout IME_TEST_READY virtualElapsed=32ms shows=1), но assertDoesNotExist послеclose ещё виделquerynode. Все4 прежних FindUI/остальные100 tests прошли; lint/assemble не закончены. Negative docs/editor-find-1.10.71-ime-second-targeted.json.
+
+Официальный MainTestClock1.7.6 требует публикации изменённого snapshot перед invalidation/recomposition; Android queued notification не управляется clock. TESTONLY frame helper вызывает публичный Snapshot.sendApplyNotifications наUI до каждого строго контролируемого frame и ждёт platformidle после него. Положительный assert снова проверяется на исходном точном следующем кадре,15s condition wait удалён. Все early/ровно1/отсутствиепослеclose/cancel assertions сохранены, сроки не увеличены; продукт3b8 прежний. Нужен новый target105/all16→newfull1057/Signed/native; stagepass пока нет.
+
 ## IME target5:105/1/0; исправлено ожидание в новом clock-тесте, продукт прежний
 
 CI46249688960/job141304860024 действительно выполнил105 тестов:104passed/1failed/0ignored. Все4 прежних FindUI и остальные100 тестов прошли; новый fakeWindowInfo/manualclock case прошёл no-early-request/queryfocus assertions, но после двух ручных кадров ещё наблюдал0 вместо1 запроса. Полного lint/assemble после этого нет. Отрицательное доказательство docs/editor-find-1.10.71-ime-first-targeted.json.

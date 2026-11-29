@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.view.View
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -175,6 +176,13 @@ class EditorFindUiTest {
         val state = EditorFindState().apply { start("keyboard-fixture") }
         var present by mutableStateOf(true)
         compose.mainClock.autoAdvance = false
+        fun frame() {
+            // MainTestClock does not publish Android's queued snapshot notifications itself.
+            // Commit state invalidations before requesting the exact recomposition/frame below.
+            compose.runOnIdle { Snapshot.sendApplyNotifications() }
+            compose.mainClock.advanceTimeByFrame()
+            compose.waitForIdle()
+        }
         compose.setContent {
             CompositionLocalProvider(LocalWindowInfo provides window, LocalSoftwareKeyboardController provides keyboard) {
                 NoteSyncTheme(darkTheme = false, dynamicColor = false) {
@@ -182,25 +190,19 @@ class EditorFindUiTest {
                 }
             }
         }
-        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        frame()
         compose.onNodeWithTag("editor-find-query").assertIsFocused()
         compose.runOnIdle { assertEquals("Popup-owned window must not receive an early IME request", 0, shows) }
         compose.runOnIdle { window.focused = true }
-        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        frame()
         compose.runOnIdle { assertEquals("Input-session frame has not completed", 0, shows) }
-        // Android focus/layout delivery is outside the test clock. Advancing two frames is not
-        // proof that the focused-field effect has started. Await the observable request with the
-        // suite's existing15s bound; all early-show, exact-once and close-cancellation checks stay.
-        val readyStart = compose.mainClock.currentTime
-        compose.mainClock.advanceTimeUntil(15_000) { shows == 1 }
-        compose.waitForIdle()
-        println("IME_TEST_READY virtualElapsed=${compose.mainClock.currentTime - readyStart}ms shows=$shows")
+        frame()
         compose.runOnIdle { assertEquals(1, shows); window.focused = false }
-        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        frame()
         compose.runOnIdle { window.focused = true }
-        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        frame()
         compose.runOnIdle { assertEquals(1, shows); state.close(); present = false }
-        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        frame()
         compose.onNodeWithTag("editor-find-query").assertDoesNotExist()
         compose.runOnIdle { assertEquals("Closed search must cancel the pending frame request", 1, shows) }
         compose.mainClock.autoAdvance = true
