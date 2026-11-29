@@ -1,0 +1,16 @@
+{
+  "baseline": "fa7365dc7d7a7f434539aa1cdad5b9e0c1ba55df",
+  "archive_exact_bytes_verified": true,
+  "dates_observer_byte_equal": true,
+  "ui_read_predicate_rename_only": true,
+  "observer_three_existing_transaction_sites": true,
+  "same_transaction_mutex_awaitIdle_counts": true,
+  "all_tests_rename_only_no_assert_timeout_changes": true,
+  "unchanged_paths": [
+    "app/schemas/com.notessync.app.data.local.AppDatabase/21.json",
+    ".github/workflows/android.yml",
+    ".github/workflows/release-settings-smoke.yml",
+    "scripts/release_editor_find_probe.py"
+  ],
+  "status": "source_review_NOT_compile_or_runtime_pass"
+}

@@ -99,9 +99,9 @@ class NoteEditorViewModel @JvmOverloads constructor(
     private var lastSavedDrawingRaw = ""
     val drawing get() = document.drawing
     val hasDrawing get() = drawing.present
-    val drawingIdentity get() = syncId
+    val editorIdentity get() = syncId
     private var drawingDraftParent: NotebookEntity? = null
-    internal fun drawingAllowed(session: com.notessync.app.security.ProtectionState): Boolean =
+    internal fun editorReadable(session: com.notessync.app.security.ProtectionState): Boolean =
         loaded && !accessDenied && !deleted && !isClosing && if (exists)
             committedDates?.allowed(currentNoteId, syncId, session) == true
         else notebookId == null || notebookTarget?.allows(drawingDraftParent, session) == true
@@ -358,6 +358,16 @@ class NoteEditorViewModel @JvmOverloads constructor(
         if (reminderAt == expected.reminderAt) reminderAt = value.reminderAt
     }
 
+    // Call only inside the observer's existing transaction and saveMutex: authorization
+    // must use the same fresh snapshot as its subsequent payload read.
+    private suspend fun canReadObservedNote(id: Long): Boolean {
+        val access = noteDao.getAccess(id) ?: return false
+        if (!access.allowed(id, syncId, ProtectionSession.state.value)) return false
+        val book = access.notebookId?.let { db.notebookDao().getById(it) }
+        return !((access.notebookId != null && book == null) || book?.isDeleted == true ||
+            (book?.isDiary == true && !com.notessync.app.notes.diary.DiaryPrivacy.valid(book)))
+    }
+
     private fun startTaskMetadataObserver() { viewModelScope.launch {
         try {
             combine(_noteIdFlow, snapshotFlow { isTask }) { id, task -> if (task) id else -1L }
@@ -369,10 +379,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                         if (!isReady || isClosing || deleted || accessDenied || !isTask) return@withLock
                         val id = currentNoteId
                         val fresh = db.withTransaction {
-                            val access = noteDao.getAccess(id) ?: return@withTransaction null
-                            if (!access.allowed(id, syncId, ProtectionSession.state.value)) return@withTransaction null
-                            val book = access.notebookId?.let { db.notebookDao().getById(it) }
-                            if ((access.notebookId != null && book == null) || book?.isDeleted == true || (book?.isDiary == true && !com.notessync.app.notes.diary.DiaryPrivacy.valid(book))) return@withTransaction null
+                            if (!canReadObservedNote(id)) return@withTransaction null
                             noteDao.getTaskMetadata(id)?.takeIf { it.id == id && it.syncId == syncId && it.isTask }
                         } ?: return@withLock
                         kotlinx.coroutines.currentCoroutineContext().ensureActive()
@@ -401,11 +408,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 saveMutex.withLock {
                     if (!isReady || isClosing || deleted || accessDenied || currentNoteId <= 0) return@withLock
                     val committed = db.withTransaction {
-                        val access = noteDao.getAccess(currentNoteId) ?: return@withTransaction null
-                        if (!access.allowed(currentNoteId, syncId, ProtectionSession.state.value)) return@withTransaction null
-                        val book = access.notebookId?.let { db.notebookDao().getById(it) }
-                        if ((access.notebookId != null && book == null) || book?.isDeleted == true ||
-                            (book?.isDiary == true && !com.notessync.app.notes.diary.DiaryPrivacy.valid(book))) return@withTransaction null
+                        if (!canReadObservedNote(currentNoteId)) return@withTransaction null
                         com.notessync.app.notes.subtasks.Subtasks.checked(db.subtaskDao().get(currentNoteId).map { row -> row.item() })
                     } ?: return@withLock
                     kotlinx.coroutines.currentCoroutineContext().ensureActive()
@@ -454,11 +457,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 saveMutex.withLock {
                     if (!isReady || isClosing || deleted || accessDenied || currentNoteId <= 0) return@withLock
                     val raw = db.withTransaction {
-                        val access = noteDao.getAccess(currentNoteId) ?: return@withTransaction null
-                        if (!access.allowed(currentNoteId, syncId, ProtectionSession.state.value)) return@withTransaction null
-                        val book = access.notebookId?.let { db.notebookDao().getById(it) }
-                        if ((access.notebookId != null && book == null) || book?.isDeleted == true ||
-                            (book?.isDiary == true && !com.notessync.app.notes.diary.DiaryPrivacy.valid(book))) return@withTransaction null
+                        if (!canReadObservedNote(currentNoteId)) return@withTransaction null
                         db.drawingDao().get(currentNoteId)?.data.orEmpty()
                     } ?: return@withLock
                     val committed = withContext(Dispatchers.Default) { Drawings.decode(raw) }
@@ -705,11 +704,11 @@ class NoteEditorViewModel @JvmOverloads constructor(
     }
 
     fun addSubtask() = document.addSubtask()
-    fun addDrawing() { if (drawingAllowed(ProtectionSession.state.value)) document.addDrawing() }
-    fun appendStroke(stroke: InkStroke) { if (drawingAllowed(ProtectionSession.state.value)) document.appendStroke(stroke) }
-    fun resizeDrawing(height: Int) { if (drawingAllowed(ProtectionSession.state.value)) document.resizeDrawing(height) }
-    fun clearDrawing() { if (drawingAllowed(ProtectionSession.state.value)) document.clearDrawing() }
-    fun removeDrawing() { if (drawingAllowed(ProtectionSession.state.value)) document.removeDrawing() }
+    fun addDrawing() { if (editorReadable(ProtectionSession.state.value)) document.addDrawing() }
+    fun appendStroke(stroke: InkStroke) { if (editorReadable(ProtectionSession.state.value)) document.appendStroke(stroke) }
+    fun resizeDrawing(height: Int) { if (editorReadable(ProtectionSession.state.value)) document.resizeDrawing(height) }
+    fun clearDrawing() { if (editorReadable(ProtectionSession.state.value)) document.clearDrawing() }
+    fun removeDrawing() { if (editorReadable(ProtectionSession.state.value)) document.removeDrawing() }
     fun editSubtask(id: String, text: String) = document.editSubtask(id, text)
     fun removeSubtask(id: String) = document.removeSubtask(id)
     fun toggleSubtask(id: String) = document.toggleSubtask(id, System.currentTimeMillis())

@@ -1,0 +1,31 @@
+{
+  "source": "fa7365dc7d7a7f434539aa1cdad5b9e0c1ba55df",
+  "created_at": "2026-11-29T12:28:02.625913+00:00",
+  "purpose": "Exact historical evidence, not current execution instructions",
+  "files": [
+    {
+      "original_path": "AGENTS.md",
+      "archive_path": "docs/archive/handoffs-2026-11-29/AGENTS.md.snapshot.txt",
+      "bytes": 194487,
+      "sha256": "6906d40b837a9420d9d0f13df078b4ebec22ba639f9b6e59ae4d1a447365e6fc"
+    },
+    {
+      "original_path": "docs/NEXT-CHAT.md",
+      "archive_path": "docs/archive/handoffs-2026-11-29/docs__NEXT-CHAT.md.snapshot.txt",
+      "bytes": 296846,
+      "sha256": "24b5c9299c9ecfeed39a4adc56d63a553112f9576544eab630065627c0933f9b"
+    },
+    {
+      "original_path": "docs/CODEX-HANDOFF.md",
+      "archive_path": "docs/archive/handoffs-2026-11-29/docs__CODEX-HANDOFF.md.snapshot.txt",
+      "bytes": 209460,
+      "sha256": "90d81c369cac80220b88cd9bd3b8e72bd3cc1544258734e755b46cab7b95dec8"
+    },
+    {
+      "original_path": "agent.md",
+      "archive_path": "docs/archive/handoffs-2026-11-29/agent.md.snapshot.txt",
+      "bytes": 585046,
+      "sha256": "80c147aaafe2cfe0baec785824b6c23a3081e32f70791ec9a5fea614719918c6"
+    }
+  ]
+}

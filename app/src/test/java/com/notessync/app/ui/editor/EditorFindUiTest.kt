@@ -77,7 +77,7 @@ class EditorFindUiTest {
                 }
             }
         }
-        compose.waitUntil(15_000) { compose.waitForIdle(); vm.isReady && vm.drawingAllowed(ProtectionSession.state.value) }
+        compose.waitUntil(15_000) { compose.waitForIdle(); vm.isReady && vm.editorReadable(ProtectionSession.state.value) }
         return vm
     }
     private fun open(english: Boolean = false) {

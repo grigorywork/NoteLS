@@ -70,7 +70,7 @@ internal data class EditorFindPresentation(val output: EditorFindOutput?, val in
 @Composable
 internal fun rememberEditorFind(viewModel: NoteEditorViewModel, state: EditorFindState, readable: Boolean,
     hideCompleted: Boolean): EditorFindPresentation {
-    val input = if (state.open && readable) EditorFindInput(viewModel.drawingIdentity, state.generation,
+    val input = if (state.open && readable) EditorFindInput(viewModel.editorIdentity, state.generation,
         viewModel.contentField.text, viewModel.formatting, viewModel.previewMode, hideCompleted, state.query, state.matchCase) else null
     // Query/case changes reuse the immutable displayed document. Rendering a large formatted note
     // belongs to the document key, not to each keystroke of the query.

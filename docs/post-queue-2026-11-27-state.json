@@ -38,7 +38,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T12:17:04.370037+00:00",
+  "updated_at": "2026-11-29T12:28:59.352999+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
@@ -48,7 +48,9 @@
   ],
   "implementation_queue_complete": true,
   "refactoring": {
-    "status": "pending",
-    "verified_source": null
+    "status": "implementation_applied_unverified",
+    "candidate": "1.10.72/code95/Room21",
+    "verified_source": null,
+    "baseline": "fa7365dc7d7a7f434539aa1cdad5b9e0c1ba55df"
   }
 }

@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.testTag
 internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, settings: SettingsState,
     onExit: () -> Unit, onCalendar: () -> Unit, voiceEnabled: Boolean, onVoice: () -> Unit,
     onFormattingPanelChange: (FormattingBarPosition) -> Unit, transformIdle: Boolean = true,
-    onFind: () -> Unit = { ui.showVoice = false; ui.find.start(viewModel.drawingIdentity) }) {
+    onFind: () -> Unit = { ui.showVoice = false; ui.find.start(viewModel.editorIdentity) }) {
     val context = LocalContext.current.applicationContext
     val quickTransform = remember(context) { quickTransformAvailability(context) }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {

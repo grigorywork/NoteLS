@@ -62,7 +62,7 @@ class DrawingEditorTest {
         val peer=DrawingState(InkDocument(strokes=listOf(stroke("a"),stroke("peer"))))
         db.withTransaction{replaceDrawing(db,note.id,Drawings.encode(peer))};waitFor{vm.drawing==peer}
         vm.appendStroke(stroke("local"));ProtectionSession.lockTask(note.syncId)
-        assertFalse(vm.drawingAllowed(ProtectionSession.state.value))
+        assertFalse(vm.editorReadable(ProtectionSession.state.value))
         val beforeRejected=vm.drawing
         vm.appendStroke(stroke("forbidden"));assertEquals(beforeRejected,vm.drawing)
         assertFalse(vm.saveNow(true));assertEquals(peer,Drawings.decode(db.drawingDao().get(note.id)!!.data))

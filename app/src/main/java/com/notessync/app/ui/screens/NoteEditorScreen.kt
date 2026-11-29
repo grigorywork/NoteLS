@@ -117,8 +117,8 @@ fun NoteEditorScreen(
     val settingsState by remember { SettingsRepository.get(context).state }.collectAsStateWithLifecycle()
     val protection by com.notessync.app.security.ProtectionSession.state.collectAsStateWithLifecycle()
     var findForeground by remember(viewModel) { mutableStateOf(true) }
-    val findReadable = findForeground && (!ui.find.open || ui.find.owner == viewModel.drawingIdentity) &&
-        viewModel.drawingAllowed(protection)
+    val findReadable = findForeground && (!ui.find.open || ui.find.owner == viewModel.editorIdentity) &&
+        viewModel.editorReadable(protection)
     val find = rememberEditorFind(viewModel, ui.find, findReadable,
         settingsState.completedStyle == com.notessync.app.settings.CompletedStyle.HIDE)
     LaunchedEffect(findReadable, ui.modalOpen) {
@@ -392,7 +392,7 @@ fun NoteEditorScreen(
                     onFind = {
                         // Invalidate recognition callbacks in the click itself, before another main-loop callback or frame.
                         ui.showVoice = false; focusAfterVoice = false; voiceManager.cancel()
-                        ui.find.start(viewModel.drawingIdentity)
+                        ui.find.start(viewModel.editorIdentity)
                     })
                 if (ui.find.open && findReadable) EditorFindBar(ui.find, find)
                 if (ui.showVoice) EditorVoicePanel(ui, settingsState, SettingsRepository.get(context), voiceState,
