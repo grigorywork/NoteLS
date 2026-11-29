@@ -55,5 +55,35 @@ class LauncherArtworkGuards(unittest.TestCase):
         with self.assertRaises(AssertionError):artwork.calendar(root)
         root=self.root();self.assertFalse(artwork.calendar(root))
 
+    def default_icon(self,rounded):
+        return {'system_round_icon_config':rounded,'system_round_icon_config_id':0x1110267,
+                'system_round_icon_config_name':'android:bool/config_useRoundIcon',
+                'default_resource':'com.notessync.app:mipmap/'+('ic_launcher_round' if rounded else 'ic_launcher'),
+                'default_icon_dark_pixels':0}
+
+    def test_observed_api35_round_resource_matches_actual_true_framework_flag(self):
+        # Native diagnostic46231995623 reported this exact effective name/flag/id.
+        helper.validate_default_icon(self.default_icon(True))
+
+    def test_standard_resource_requires_false_framework_flag(self):
+        helper.validate_default_icon(self.default_icon(False))
+        wrong=self.default_icon(True);wrong['default_resource']='com.notessync.app:mipmap/ic_launcher'
+        with self.assertRaises(AssertionError):helper.validate_default_icon(wrong)
+
+    def test_round_resource_is_not_unconditionally_allowed(self):
+        wrong=self.default_icon(False);wrong['default_resource']='com.notessync.app:mipmap/ic_launcher_round'
+        with self.assertRaises(AssertionError):helper.validate_default_icon(wrong)
+
+    def test_unknown_default_resource_or_contour_still_fails(self):
+        for key,value in [('default_resource','com.notessync.app:mipmap/launcher_glass'),('default_icon_dark_pixels',1)]:
+            wrong=self.default_icon(True);wrong[key]=value
+            with self.assertRaises(AssertionError):helper.validate_default_icon(wrong)
+
+    def test_missing_or_nonboolean_framework_policy_is_fatal(self):
+        for key,value in [('system_round_icon_config',1),('system_round_icon_config_id',0),
+                          ('system_round_icon_config_name','android:bool/other_flag')]:
+            wrong=self.default_icon(True);wrong[key]=value
+            with self.assertRaises(AssertionError):helper.validate_default_icon(wrong)
+
 
 if __name__=='__main__':unittest.main()
