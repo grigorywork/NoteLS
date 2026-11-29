@@ -1,0 +1,27 @@
+import unittest,xml.etree.ElementTree as ET
+import audit_editor_revocation_probe as p
+
+class PublicPrivacyEvidenceTest(unittest.TestCase):
+    def test_task_id_uses_only_current_explicit_notels_main_record(self):
+        raw='Hist ActivityRecord{x u0 com.notessync.app/.MainActivity t7}\n mResumedActivity: ActivityRecord{x u0 com.notessync.app/.MainActivity t19}'
+        self.assertEqual(19,p.task_id(raw))
+        self.assertEqual(21,p.task_id('topResumedActivity=ActivityRecord{x u0 com.notessync.app/com.notessync.app.MainActivity t21}'))
+    def test_background_or_wrong_package_is_not_a_valid_current_task(self):
+        for raw in ['Hist ActivityRecord{x u0 com.notessync.app/.MainActivity t7}',
+                    'mResumedActivity: ActivityRecord{x u0 evil/.MainActivity t19}',
+                    'mResumedActivity: ActivityRecord{x u0 com.notessync.app/.Other t19}']:
+            with self.assertRaises(AssertionError):p.task_id(raw)
+    def test_ambiguous_current_tasks_fail_closed(self):
+        raw='\n'.join('mResumedActivity: ActivityRecord{x u0 com.notessync.app/.MainActivity t%d}'%n for n in [3,4])
+        with self.assertRaises(AssertionError):p.task_id(raw)
+    def root(self):
+        return ET.fromstring('<hierarchy root-package="com.notessync.app" nonce="'+'a'*32+'"><node text="AUDIT_PRIVATE_BODY_123" bounds="[0,20][240,80]"/></hierarchy>')
+    def test_fresh_current_fixture_text_requires_exact_match_and_real_bounds(self):
+        r=self.root();self.assertTrue(p.visible(r,p.BODY));self.assertFalse(p.visible(r,p.BODY+' extra'))
+        r[0].set('bounds','[0,20][0,20]');self.assertFalse(p.visible(r,p.BODY))
+    def test_stale_or_wrong_package_xml_cannot_claim_exposure_or_clearance(self):
+        for key,value in [('nonce',''),('root-package','evil')]:
+            r=self.root();r.set(key,value)
+            with self.assertRaises(AssertionError):p.visible(r,p.BODY)
+
+if __name__=='__main__':unittest.main()

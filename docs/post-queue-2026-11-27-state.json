@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 2510881,
+    "active_ms": 2652791,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -494,6 +494,87 @@
           "docs/audits/postqueue-2026-11-29-calendar-event-red6.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T14:59:52.842746+00:00",
+        "scope": "Review official AOSP date/time broadcast flags and cold-widget event delivery evidence",
+        "source_head": "658796b1dd870250917bed659a3a7d44822ebcfc",
+        "end": "2026-11-29T15:00:17.924045+00:00",
+        "active_ms": 25081,
+        "notes": "Reviewed authoritativeAOSP9/15 date/timeIntentflags versusPendingIntentflags, explicitINCLUDEBACKGROUND time/zone andregistered-onlytick, preservedcoldDATEdeliveryquestion ratherthanassumingmanifestfix; recordedURL/SHA/excerpts",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-calendar-platform-evidence.json",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:01:47.569144+00:00",
+        "scope": "Prepare independent actual-release privacy observation verifier and raw PID/menu evidence requirements",
+        "source_head": "658796b1dd870250917bed659a3a7d44822ebcfc",
+        "end": "2026-11-29T15:01:47.786325+00:00",
+        "active_ms": 217,
+        "notes": "Prepared independentprivacyZIP/API/raw8nonce/task/PID/menu/unlock/wholeNoteBook/knowncredential/6PNGhash verifier andaddedrawPID/lockmenu captures; syntax+5hostpassonly, nativeverifiernotexecuted/actualAndroidpending",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/verify_privacy_native2.py",
+          "/workspace/scratch/notels-postqueue-audit/audit_editor_revocation_probe.py"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:01:59.524092+00:00",
+        "scope": "Inspect official platform implicit broadcast exemptions and date-change delivery restrictions",
+        "source_head": "658796b1dd870250917bed659a3a7d44822ebcfc",
+        "end": "2026-11-29T15:02:15.327406+00:00",
+        "active_ms": 15803,
+        "notes": "Inspected officialplatformXML28/35 noexemptionentries andClockReceiverdynamicregistration; explicitly rejectedinferenceofglobalDATEexemptionabsencefromonefile, keptcoldwidgetdeliveryunproven",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-calendar-platform-evidence.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:03:02.239341+00:00",
+        "scope": "Strengthen native privacy verifier to require actual completed workflow job and both emulator steps",
+        "source_head": "658796b1dd870250917bed659a3a7d44822ebcfc",
+        "end": "2026-11-29T15:03:02.313202+00:00",
+        "active_ms": 73,
+        "notes": "AddedofflineactualGitHubjobstatus/runidentity/mandatoryboth28+35step success checks toindependentprivacy verifier, preservingrawnonce/task/PID/rows/6PNG guards; syntaxonly noactualnativearchive",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/verify_privacy_native2.py"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:03:16.132400+00:00",
+        "scope": "Trace official Android implicit date broadcast exemption policy before recommending widget repair",
+        "source_head": "658796b1dd870250917bed659a3a7d44822ebcfc",
+        "end": "2026-11-29T15:03:48.585102+00:00",
+        "active_ms": 32452,
+        "notes": "TracedAMS28/35 forcingINCLUDEBACKGROUND forSystemConfigwhitelist, rejectedAlarmManagerrawflags-onlycold-deliveryinference, savedcanonicalURL/hash/policyexcerpts pendingexactconfig",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-calendar-platform-evidence.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:04:20.498189+00:00",
+        "scope": "Classify deterministic real Room transform apply peer revision race and controls",
+        "source_head": "658796b1dd870250917bed659a3a7d44822ebcfc",
+        "end": "2026-11-29T15:05:02.109040+00:00",
+        "active_ms": 41610,
+        "notes": "Independently verified13/1/0 realRoomapply-oldread→peercommit→acceptedstaleoverwrite and12controls/oldcapturequeuesownsave/APIHTMLruntime12hashes, confirmedAUD008withoutnetworkAI orSignedAPKflowclaim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-transform-apply-red7.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:05:06.895251+00:00",
+        "scope": "Finalize official date broadcast exemption analysis with actual framework sysconfig whitelist",
+        "source_head": "658796b1dd870250917bed659a3a7d44822ebcfc",
+        "end": "2026-11-29T15:05:33.570120+00:00",
+        "active_ms": 26674,
+        "notes": "Verifiedexactcoreframework-sysconfig28/35 noDATEexemption alongsideAMS/AlarmManagerflags; qualifiedOEM/widgetbinding unknowns, documented candidateone nonwakeupmidnightboundary forinstalledwidgets only withno-widgetcontrols—notimplementation or measuredbattery",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-calendar-platform-evidence.json",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -514,7 +595,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T14:58:18.992778+00:00",
+  "updated_at": "2026-11-29T15:05:33.570120+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

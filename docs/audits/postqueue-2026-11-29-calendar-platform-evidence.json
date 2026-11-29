@@ -1,0 +1,149 @@
+{
+  "status": "official_platform_source_review_NOT_actual_device_delivery",
+  "reviewed_at": "2026-11-29T15:00:17.877362+00:00",
+  "sources": [
+    {
+      "api": 28,
+      "tag": "android-9.0.0_r61",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-9.0.0_r61/services/core/java/com/android/server/AlarmManagerService.java?format=TEXT",
+      "sha256": "55014945a8da03cb2260abfdc3dcb07d74bb22db44fa0264e959b9ac5d3be506",
+      "bytes": 187147,
+      "excerpts": [
+        {
+          "start_line": 1327,
+          "end_line": 1334,
+          "text": "                        | Intent.FLAG_RECEIVER_VISIBLE_TO_INSTANT_APPS), 0,\n                        UserHandle.ALL);\n        Intent intent = new Intent(Intent.ACTION_DATE_CHANGED);\n        intent.addFlags(Intent.FLAG_RECEIVER_REPLACE_PENDING\n                | Intent.FLAG_RECEIVER_VISIBLE_TO_INSTANT_APPS);\n        mDateChangeSender = PendingIntent.getBroadcastAsUser(getContext(), 0, intent,\n                Intent.FLAG_RECEIVER_REGISTERED_ONLY_BEFORE_BOOT, UserHandle.ALL);\n"
+        },
+        {
+          "start_line": 1421,
+          "end_line": 1429,
+          "text": "\n        if (timeZoneWasChanged) {\n            Intent intent = new Intent(Intent.ACTION_TIMEZONE_CHANGED);\n            intent.addFlags(Intent.FLAG_RECEIVER_REPLACE_PENDING\n                    | Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND\n                    | Intent.FLAG_RECEIVER_VISIBLE_TO_INSTANT_APPS);\n            intent.putExtra(\"time-zone\", zone.getID());\n            getContext().sendBroadcastAsUser(intent, UserHandle.ALL);\n        }"
+        },
+        {
+          "start_line": 3506,
+          "end_line": 3514,
+          "text": "                        }\n                        Intent intent = new Intent(Intent.ACTION_TIME_CHANGED);\n                        intent.addFlags(Intent.FLAG_RECEIVER_REPLACE_PENDING\n                                | Intent.FLAG_RECEIVER_REGISTERED_ONLY_BEFORE_BOOT\n                                | Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND\n                                | Intent.FLAG_RECEIVER_VISIBLE_TO_INSTANT_APPS);\n                        getContext().sendBroadcastAsUser(intent, UserHandle.ALL);\n\n                        // The world has changed on us, so we need to re-evaluate alarms"
+        }
+      ]
+    },
+    {
+      "api": 35,
+      "tag": "android-15.0.0_r1",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/apex/jobscheduler/service/java/com/android/server/alarm/AlarmManagerService.java?format=TEXT",
+      "sha256": "00a9d12a5bc93d364048a94010ab9814ccbaf8b8cb9af71b643d9d019a935962",
+      "bytes": 253041,
+      "excerpts": [
+        {
+          "start_line": 1901,
+          "end_line": 1907,
+          "text": "\n            Intent intent = new Intent(Intent.ACTION_DATE_CHANGED);\n            intent.addFlags(Intent.FLAG_RECEIVER_REPLACE_PENDING\n                    | Intent.FLAG_RECEIVER_VISIBLE_TO_INSTANT_APPS);\n            mDateChangeSender = PendingIntent.getBroadcastAsUser(getContext(), 0, intent,\n                    Intent.FLAG_RECEIVER_REGISTERED_ONLY_BEFORE_BOOT, UserHandle.ALL);\n"
+        },
+        {
+          "start_line": 2154,
+          "end_line": 2166,
+          "text": "            // And now let everyone else know\n            Intent intent = new Intent(Intent.ACTION_TIMEZONE_CHANGED);\n            intent.addFlags(Intent.FLAG_RECEIVER_REPLACE_PENDING\n                    | Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND\n                    | Intent.FLAG_RECEIVER_REGISTERED_ONLY_BEFORE_BOOT\n                    | Intent.FLAG_RECEIVER_VISIBLE_TO_INSTANT_APPS);\n            intent.putExtra(Intent.EXTRA_TIMEZONE, newZone.getID());\n            mOptsTimeBroadcast.setTemporaryAppAllowlist(\n                    mActivityManagerInternal.getBootTimeTempAllowListDuration(),\n                    TEMPORARY_ALLOW_LIST_TYPE_FOREGROUND_SERVICE_ALLOWED,\n                    PowerExemptionManager.REASON_TIMEZONE_CHANGED, \"\");\n            mOptsTimeBroadcast.setDeliveryGroupPolicy(\n                    BroadcastOptions.DELIVERY_GROUP_POLICY_MOST_RECENT);"
+        },
+        {
+          "start_line": 4491,
+          "end_line": 4505,
+          "text": "                        }\n                        Intent intent = new Intent(Intent.ACTION_TIME_CHANGED);\n                        intent.addFlags(Intent.FLAG_RECEIVER_REPLACE_PENDING\n                                | Intent.FLAG_RECEIVER_REGISTERED_ONLY_BEFORE_BOOT\n                                | Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND\n                                | Intent.FLAG_RECEIVER_VISIBLE_TO_INSTANT_APPS);\n                        mOptsTimeBroadcast.setTemporaryAppAllowlist(\n                                mActivityManagerInternal.getBootTimeTempAllowListDuration(),\n                                TEMPORARY_ALLOW_LIST_TYPE_FOREGROUND_SERVICE_ALLOWED,\n                                PowerExemptionManager.REASON_TIME_CHANGED, \"\");\n                        mOptsTimeBroadcast.setDeliveryGroupPolicy(\n                                BroadcastOptions.DELIVERY_GROUP_POLICY_MOST_RECENT);\n                        getContext().sendBroadcastAsUser(intent, UserHandle.ALL,\n                                null /* receiverPermission */, mOptsTimeBroadcast.toBundle());\n                        // The world has changed on us, so we need to re-evaluate alarms"
+        }
+      ]
+    }
+  ],
+  "interpretation": "TIME_TICK explicitly registered-only. DATE_CHANGED intent hasREPLACE_PENDING+VISIBLE_INSTANT, withoutINCLUDE_BACKGROUND; FLAG_RECEIVER_REGISTERED_ONLY_BEFORE_BOOT appears as PendingIntent creation flags argument and must not be misreported as the DATE_CHANGED Intent flags. TIME_SET/TIMEZONE_CHANGED explicitly INCLUDE_BACKGROUND on both versions. Need implicit-broadcast whitelist/delivery analysis before claiming manifest date receiver cold-starts.",
+  "additional_source_checks": [
+    {
+      "api": 28,
+      "tag": "android-9.0.0_r61",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-9.0.0_r61/data/etc/platform.xml?format=TEXT",
+      "sha256": "5d7ded1957c2533f345acf5ab7e7453638abef64bf70951c6f8cbf83d4019ce3",
+      "bytes": 10323
+    },
+    {
+      "api": 35,
+      "tag": "android-15.0.0_r1",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/data/etc/platform.xml?format=TEXT",
+      "sha256": "4f1139ad764d74f34401baea95e334e8553213714f5a2f5bb9c6796b7d34c9f2",
+      "bytes": 18104
+    }
+  ],
+  "additional_interpretation": "These two platform.xml files contain no allow-implicit-broadcast entries at all, so their lack of DATE_CHANGED is NOT evidence that no exemption exists elsewhere. ClockReceiver itself is dynamically registered. Need exact ActivityManager/SystemConfig delivery path or actual cold-widget test before a delivery claim. ActivityManager onboth versions explicitly adds INCLUDE_BACKGROUND if action belongs to SystemConfig.getAllowImplicitBroadcasts(), so raw AlarmManager flags alone do not establish delivery restriction.",
+  "activity_manager_policy": [
+    {
+      "api": 28,
+      "tag": "android-9.0.0_r61",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-9.0.0_r61/services/core/java/com/android/server/am/ActivityManagerService.java?format=TEXT",
+      "sha256": "6f9e6b5ba36369a6af76a81d0b7a1d6b04a404d2b093ed114d4ca5f41643e78c",
+      "bytes": 1209407,
+      "policy_excerpt": {
+        "start_line": 21398,
+        "end_line": 21405,
+        "text": "        if (action != null) {\n            if (getBackgroundLaunchBroadcasts().contains(action)) {\n                if (DEBUG_BACKGROUND_CHECK) {\n                    Slog.i(TAG, \"Broadcast action \" + action + \" forcing include-background\");\n                }\n                intent.addFlags(Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND);\n            }\n"
+      }
+    },
+    {
+      "api": 35,
+      "tag": "android-15.0.0_r1",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/core/java/com/android/server/am/ActivityManagerService.java?format=TEXT",
+      "sha256": "e713ead4798bf56ec8b590202e3473384eb8d1f4986a2b05c5124c3acb824285",
+      "bytes": 949150,
+      "policy_excerpt": {
+        "start_line": 15578,
+        "end_line": 15586,
+        "text": "        if (action != null) {\n            if (getBackgroundLaunchBroadcasts().contains(action)) {\n                if (DEBUG_BACKGROUND_CHECK) {\n                    Slog.i(TAG, \"Broadcast action \" + action + \" forcing include-background\");\n                }\n                intent.addFlags(Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND);\n            }\n\n            // TODO: b/329211459 - Remove this after background remote intent is fixed."
+      }
+    }
+  ],
+  "framework_implicit_broadcast_configs": [
+    {
+      "api": 28,
+      "tag": "android-9.0.0_r61",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-9.0.0_r61/data/etc/framework-sysconfig.xml?format=TEXT",
+      "sha256": "bd6e7c52f1c036be4a770bd3be06d0c3a237d05f97921f47c2f652de59ca8fc3",
+      "bytes": 1757,
+      "allow_implicit_broadcast_actions": [
+        "android.intent.action.SIM_STATE_CHANGED",
+        "android.intent.action.PACKAGE_CHANGED",
+        "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+        "android.media.action.OPEN_AUDIO_EFFECT_CONTROL_SESSION",
+        "android.media.action.CLOSE_AUDIO_EFFECT_CONTROL_SESSION"
+      ],
+      "contains_date_changed": false
+    },
+    {
+      "api": 35,
+      "tag": "android-15.0.0_r1",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/data/etc/framework-sysconfig.xml?format=TEXT",
+      "sha256": "2ce2bf3d85842296e096e5dcf4cab9ff62813a6a946e5c7093ddf85e1d733130",
+      "bytes": 3606,
+      "allow_implicit_broadcast_actions": [
+        "android.intent.action.ACTION_DEFAULT_DATA_SUBSCRIPTION_CHANGED",
+        "android.intent.action.ACTION_DEFAULT_VOICE_SUBSCRIPTION_CHANGED",
+        "android.intent.action.DATA_SMS_RECEIVED",
+        "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+        "android.intent.action.PACKAGE_CHANGED",
+        "android.intent.action.SIM_STATE_CHANGED",
+        "android.media.action.CLOSE_AUDIO_EFFECT_CONTROL_SESSION",
+        "android.media.action.OPEN_AUDIO_EFFECT_CONTROL_SESSION",
+        "android.provider.Telephony.SECRET_CODE",
+        "android.provider.Telephony.SMS_CB_RECEIVED",
+        "android.provider.Telephony.SMS_DELIVER",
+        "android.provider.Telephony.SMS_RECEIVED",
+        "android.provider.Telephony.SMS_REJECTED",
+        "android.provider.Telephony.WAP_PUSH_DELIVER",
+        "android.provider.Telephony.WAP_PUSH_RECEIVED",
+        "android.telephony.action.CARRIER_CONFIG_CHANGED",
+        "android.telephony.action.DEFAULT_SMS_SUBSCRIPTION_CHANGED",
+        "android.telephony.action.DEFAULT_SUBSCRIPTION_CHANGED",
+        "android.telephony.action.MULTI_SIM_CONFIG_CHANGED",
+        "android.telephony.action.SECRET_CODE",
+        "android.telephony.action.SIM_APPLICATION_STATE_CHANGED",
+        "android.telephony.action.SIM_CARD_STATE_CHANGED",
+        "android.telephony.action.SIM_SLOT_STATUS_CHANGED"
+      ],
+      "contains_date_changed": false
+    }
+  ],
+  "conclusion": "CoreAOSP28/35 framework-sysconfig lacks DATE_CHANGED exemption; AlarmManager date intent lacks INCLUDE_BACKGROUND; AMS may add it only for configured exemption. OEM configs/active-widget binding can differ, so this is core source policy evidence, not actual cold delivery measurement. TIME_SET/TIMEZONE explicit INCLUDE_BACKGROUND. Manifest-only date listener cannot be assumed sufficient."
+}

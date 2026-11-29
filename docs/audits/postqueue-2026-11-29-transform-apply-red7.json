@@ -1,0 +1,75 @@
+{
+  "status": "diagnostic_report_verified_NOT_stage_pass",
+  "workflow_run": {
+    "id": 46275800065,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-transform-apply-red7",
+    "head_sha": "d4f5ecee7d0cf650ba3d3cba98ecd786d0db650d"
+  },
+  "artifact_id": 15316160982,
+  "archive_bytes": 13844,
+  "archive_sha256": "23b295f9e6459cb3ce9426a70d34838d677ddbeed21f2380a2300ee97ac89c93",
+  "tests": 13,
+  "failures": 1,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.ai.EditorTransformTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "25976f5db164895a9b8133876c1b01c3130750779e6b4c00d5d0e8aea78c4b3e"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformCaptureSaveRaceTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f5a50d69b0dd3b14b87f7d7141872555ec28a425a5895d4b6798634d18a841c7"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformSessionTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0da4a17aedf67da68dfd7ebac8d8e9ae4e4a47bb015bc1fbe4966c20147151f6"
+    },
+    {
+      "name": "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest",
+      "tests": 3,
+      "failures": 1,
+      "ignored": 0,
+      "report_sha256": "34f668d281335cbb5b30f6eb70dca727168d1b8eb69b5f3140a8e3c2433cf9bb"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.ai.EditorTransformTest": [],
+    "com.notessync.app.ai.TransformCaptureSaveRaceTest": [],
+    "com.notessync.app.ai.TransformSessionTest": [],
+    "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest": [
+      "peer revision committed after apply access read must not be overwritten by stale result"
+    ]
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.ai.EditorTransformTest": [],
+    "com.notessync.app.ai.TransformCaptureSaveRaceTest": [
+      "Own save completed during held capture read: null\n"
+    ],
+    "com.notessync.app.ai.TransformSessionTest": [],
+    "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest": [
+      "java.lang.AssertionError: A committed peer revision must survive stale transformation apply expected:<NoteEntity(id=1, syncId=c155e59d-67c6-4445-a35b-e429b7fd3ce6, title=, content=Newer peer body, textFormat=, tablesData=, notebookId=null, isFavorite=false, isDeleted=false, isPurged=false, isPinned=false, noteColor=, createdAt=1795964500289, reminderAt=null, taskDueAt=null, dayKey=null, isTask=false, isCompleted=false, taskColor=violet, taskPriority=0, taskElapsedMillis=0, taskTimerStartedAt=null, taskCountdownMillis=0, taskCountdownEndAt=null, taskCompletedAt=null, isProtected=false, passwordHash=null, passwordSalt=null, updatedAt=1795964500290, dirty=true)> but was:<NoteEntity(id=1, syncId=c155e59d-67c6-4445-a35b-e429b7fd3ce6, title=, content=Generated offline result, textFormat=, tablesData=, notebookId=null, isFavorite=false, isDeleted=false, isPurged=false, isPinned=false, noteColor=, createdAt=1795964500289, reminderAt=null, taskDueAt=null, dayKey=null, isTask=false, isCompleted=false, taskColor=violet, taskPriority=0, taskElapsedMillis=0, taskTimerStartedAt=null, taskCountdownMillis=0, taskCountdownEndAt=null, taskCompletedAt=null, isProtected=false, passwordHash=null, passwordSalt=null, updatedAt=1795964500320, dirty=true)>\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.failNotEquals(Assert.java:835)\n\tat org.junit.Assert.assertEquals(Assert.java:120)\n\tat com.notessync.app.ai.audit.TransformApplyRevisionAuditTest$peer revision committed after apply access read must not be overwritten by stale result$1.invokeSuspend(TransformApplyRevisionAuditTest.kt:70)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat com.notessync.app.ai.audit.TransformApplyRevisionAuditTest.peer revision committed after apply access read must not be overwritten by stale result(TransformApplyRevisionAuditTest.kt:58)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "AUDIT_TRANSFORM_APPLY accepted=true peerPreserved=false body=Generated offline result\n"
+    ]
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {},
+  "verified_at": "2026-11-29T15:05:02.072385+00:00",
+  "job_id": 141386681118,
+  "manual_failure_classification": {
+    "AUD-008": "Real Room access snapshot completes, deterministic suspend boundary allows real peer update, apply resumes old snapshot and returns true, overwriting newer peer body with generated offline result. Exact whole peer-row preservation assertion fails. Both new peer-before-read and unchanged-source controls plus10legacy pass; capture SaveMutex guard still queues ownsave (stdout null). No AI transport/network call. Not actual release/sync user-flow proof."
+  },
+  "production_unchanged": "b165e4877d49ed883284ace95ceabb3d6ff46974"
+}

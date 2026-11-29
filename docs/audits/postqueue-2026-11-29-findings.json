@@ -250,5 +250,33 @@
       "Fix only after3activehours audit and fresh release gates"
     ],
     "updated_at": "2026-11-29T14:58:18.955789+00:00"
+  },
+  {
+    "id": "AUD-008",
+    "status": "confirmed_NativeRoom_API28_transform_apply_stale_read_overwrites_new_peer_revision",
+    "risk": "Transform apply fresh-access check is outside the commit transaction. A real peer update after access read but before resume is overwritten by stale result. Separate apply race from already-fixed capture own-save ordering.",
+    "regression": "app/src/test/java/com/notessync/app/ai/audit/TransformApplyRevisionAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46275800065,
+      "job": 141386681118,
+      "source": "d4f5ecee7d0cf650ba3d3cba98ecd786d0db650d",
+      "artifact": 15316160982,
+      "zip_bytes": 13844,
+      "sha256": "23b295f9e6459cb3ce9426a70d34838d677ddbeed21f2380a2300ee97ac89c93",
+      "tests": 13,
+      "failures": 1,
+      "ignored": 0,
+      "controls_passed": 12,
+      "accepted_stale_apply": true,
+      "peer_row_preserved": false,
+      "actual_signed_apk_executed": false,
+      "network_ai_calls": 0
+    },
+    "next": [
+      "Reject stale source at actual fresh DB write boundary without discarding peer or local draft/history",
+      "Keep old capture mutex/identity/access/limits and all positive/negative controls",
+      "Product implementation only after3actualACTIVEhours audit, followed by normal complete gates"
+    ],
+    "updated_at": "2026-11-29T15:05:02.072385+00:00"
   }
 ]
