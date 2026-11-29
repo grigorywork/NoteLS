@@ -1,0 +1,118 @@
+{
+  "stage": 96,
+  "status": "negative_targeted_junit_initialization_not_product_pass",
+  "run_id": 46223388799,
+  "job_id": 141222894504,
+  "source": "6e4d59dee24856e91f6f6ff3f37c8eb9c87bf572",
+  "app_source": "08b93c415a34af1359d28af482ea5db719058b9e",
+  "artifact": {
+    "id": 15294269545,
+    "name": "verification-reports",
+    "size_in_bytes": 364431,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15294269545",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15294269545/zip",
+    "expired": false,
+    "created_at": "2026-11-29T04:14:36Z",
+    "expires_at": "2027-02-27T04:07:24Z",
+    "updated_at": "2026-11-29T04:14:36Z",
+    "digest": "sha256:40e9a809e019dcaffbb6f40c4e563d9f5ab684238dccca0a5a6140c75f5938da",
+    "workflow_run": {
+      "id": 46223388799,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/icon-outline96-target1",
+      "head_sha": "6e4d59dee24856e91f6f6ff3f37c8eb9c87bf572"
+    }
+  },
+  "archive_sha256": "40e9a809e019dcaffbb6f40c4e563d9f5ab684238dccca0a5a6140c75f5938da",
+  "archive_bytes": 364431,
+  "summary": {
+    "tests": 51,
+    "failures": 1,
+    "ignored": 0
+  },
+  "class_reports": [
+    {
+      "name": "com.notessync.app.i18n.UiCatalogTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherArtworkTest",
+      "tests": 1,
+      "failures": 1,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherIconSelectionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherIconsTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherIconUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.PlannerShortcutTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.PlannerShortcutUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.settings.CompactSettingsUiTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.settings.SettingsGroupsUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.settings.MotionPreferencesTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.motion.MotionUiTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.navigation.PlannerActivityNavigationTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    }
+  ],
+  "actual_cause": "Method bounded off-main thumbnails preserve other artwork and reuse the actual contour() should be void",
+  "legacy_cases_passed": 50,
+  "new_graphics_cases_executed": 0,
+  "lint_and_assemble_completed": false,
+  "fix": "ExplicitUnit return in coroutine test; assertionsand15sunchanged. Strengthenactualpixelpaint readiness (semanticsImagecanprecedepaint); firstENPNGGlassblank despite3readysemantics, exactinternalrenderorderingnotuniquelyisolated. Englishfixture nowactuallypasses1.6fontScaletoTheme. ProductsourceUNCHANGED.",
+  "first_native_component_png_sha256": {
+    "settings-preview/launcher-icons-ru-320.png": "d6d96b4017613fe6929172c8167f646a9ec45250f8516f5a38491724513a9648",
+    "settings-preview/launcher-icons-en-large-320.png": "ae2dc782e7af8e591e3d4f1a984c47b2d42150ac54b3de2fff9a4717a8fca04d"
+  },
+  "created_at": "2026-11-29T04:18:53.356141+00:00"
+}

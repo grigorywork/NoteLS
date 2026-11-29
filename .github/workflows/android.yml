@@ -56,6 +56,12 @@ jobs:
               subprocess.run(['javac','--release','8','-cp',str(android),'-d',str(root/'classes'),str(source)],check=True)
               assert (root/'classes/com/notessync/fixtureprobe/ProbeInstrumentation.class').is_file()
           print('Disposable drawing input Java compiled; actual Android execution remains a separate release gate')
+          import launcher_artwork_probe
+          with tempfile.TemporaryDirectory(prefix='launcher-artwork-compile-') as folder:
+              root=pathlib.Path(folder); source=root/'ProbeInstrumentation.java'; source.write_text(launcher_artwork_probe.JAVA)
+              subprocess.run(['javac','--release','8','-cp',str(android),'-d',str(root/'classes'),str(source)],check=True)
+              assert (root/'classes/com/notessync/fixtureprobe/ProbeInstrumentation.class').is_file()
+          print('Disposable launcher artwork Java compiled; actual Android execution remains a separate release gate')
           PYPROBE
       - name: Tests, lint and compilation
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon

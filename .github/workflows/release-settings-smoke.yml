@@ -113,6 +113,7 @@ jobs:
             if [ '${{ steps.input.outputs.version_code }}' -ge 90 ]; then python3 scripts/release_calendar_typography_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/calendar-typography-api28 --schema-json release-settings-probe/room-schema.json; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 91 ]; then python3 scripts/release_note_drawing_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/note-drawing-api28 --schema-json release-settings-probe/room-schema.json; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 92 ]; then python3 scripts/release_ui_motion_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/ui-motion-api28; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 93 ]; then python3 scripts/release_launcher_artwork_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-artwork-api28; fi
       - name: Verify launcher choices on Android 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -131,6 +132,7 @@ jobs:
             if [ '${{ steps.input.outputs.version_code }}' -ge 90 ]; then python3 scripts/release_calendar_typography_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/calendar-typography-api35 --schema-json release-settings-probe/room-schema.json; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 91 ]; then python3 scripts/release_note_drawing_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/note-drawing-api35 --schema-json release-settings-probe/room-schema.json; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 92 ]; then python3 scripts/release_ui_motion_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/ui-motion-api35; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 93 ]; then python3 scripts/release_launcher_artwork_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-artwork-api35; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

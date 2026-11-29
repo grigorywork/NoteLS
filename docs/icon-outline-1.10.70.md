@@ -1,3 +1,7 @@
+## Первый target51/1: JUnit initialization, не productpass
+
+Все50старых кейсов прошли; четыре новых NativeGraphics кейса не стартовали: expression-body coroutine test возвращал assertThrows exception, а JUnit требуетvoid. Добавлен явныйUnit, assertions/timeoutsнеослаблены. Lint/assemble не выполнялись. Отрицательный proof icon-outline-1.10.70-first-targeted.json сохранён. Первые RU/EN settingsPNG осмотрены: RUконтур читается, ENImageSemanticsready предшествовал фактической отрисовке Glass. Усилено ожидание реальных NativeGraphics dark+pink пикселей в прежнем15s, добавлен frame advance иfailurePNG; точный внутренний порядок рендера не объявляется однозначно изолированным. Englishfixture теперь явно передаёт1.6 вTheme. Продуктовыйapp/src/main не менялся после08b93.
+
 # Этап96 — контур розовой стеклянной галочки
 
 Кандидат1.10.70/code93/Room21/data2/security3. Реализация WIP, НЕпроверенный установщик. Последний verified1.10.69/code92,95closed.

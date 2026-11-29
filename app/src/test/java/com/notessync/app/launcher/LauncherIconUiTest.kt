@@ -44,7 +44,7 @@ class LauncherIconUiTest {
         SettingsRepository.get(app).apply { setUiLanguage(if (english) UiLanguage.ENGLISH else UiLanguage.RUSSIAN)
             setFontScale(if (english) SettingsRepository.FONT_LARGE else SettingsRepository.FONT_NORMAL) }
         restoration = StateRestorationTester(compose)
-        restoration.setContent { NoteSyncTheme { val currentView = LocalView.current; SideEffect { view = currentView }
+        restoration.setContent { NoteSyncTheme(fontScale = if (english) 1.6f else 1f) { val currentView = LocalView.current; SideEffect { view = currentView }
             Box(Modifier.requiredSize(320.dp, 600.dp).testTag("icon-viewport")) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { LauncherIconSettings() }
             }
@@ -115,6 +115,39 @@ class LauncherIconUiTest {
         assertEquals(LauncherIcon.FROSTED, LauncherIcons(app).current())
     }
     private fun screenshot(name: String) {
+        var dark = 0; var pink = 0
+        try {
+            compose.waitUntil(15_000) {
+                // An Image semantics node can precede its rendered frame. Check actual native pixels.
+                compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+                val viewport = compose.onNodeWithTag("icon-viewport").fetchSemanticsNode().boundsInRoot
+                val image = compose.onNodeWithTag("launcher-preview-glass-ready", useUnmergedTree = true)
+                    .fetchSemanticsNode().boundsInRoot
+                dark = 0; pink = 0
+                compose.runOnIdle {
+                    val bitmap = Bitmap.createBitmap(viewport.width.toInt(), viewport.height.toInt(), Bitmap.Config.ARGB_8888)
+                    val canvas = Canvas(bitmap); canvas.translate(-viewport.left, -viewport.top); view.draw(canvas)
+                    val left = (image.left - viewport.left + image.width * 180 / 1254).toInt()
+                    val right = (image.left - viewport.left + image.width * 1110 / 1254).toInt()
+                    val top = (image.top - viewport.top + image.height * 315 / 1254).toInt()
+                    val bottom = (image.top - viewport.top + image.height * 1025 / 1254).toInt()
+                    if (left >= 0 && top >= 0 && right <= bitmap.width && bottom <= bitmap.height) {
+                        for (y in top until bottom) for (x in left until right) {
+                            val color = bitmap.getPixel(x, y)
+                            val r = android.graphics.Color.red(color); val g = android.graphics.Color.green(color); val b = android.graphics.Color.blue(color)
+                            if (r < 125 && g < 80 && b < 145) dark++
+                            if (r > 150 && b > 120 && g < 200) pink++
+                        }
+                    }
+                    bitmap.recycle()
+                }
+                dark > 10 && pink > 100
+            }
+        } catch (error: Throwable) { capture(name + "-not-painted"); throw error }
+        println("ICON_PREVIEW_PAINT name=$name dark=$dark pink=$pink")
+        capture(name)
+    }
+    private fun capture(name: String) {
         val box = compose.onNodeWithTag("icon-viewport").fetchSemanticsNode().boundsInRoot
         compose.runOnIdle {
             val bitmap = Bitmap.createBitmap(box.width.toInt(), box.height.toInt(), Bitmap.Config.ARGB_8888)

@@ -78,6 +78,7 @@ class LauncherArtworkTest {
         }
         save(strip, "three-thumbnails-192"); strip.recycle()
         assertThrows(IllegalArgumentException::class.java) { runBlocking { LauncherArtwork.preview(app, LauncherIcon.GLASS, 1024) } }
+        Unit // JUnit4 requires a void method; assertThrows itself returns the exception.
     }
     private fun adaptive(api: Int) {
         val component = ComponentName(app.packageName, app.packageName + ".launcher.GlassIcon")
