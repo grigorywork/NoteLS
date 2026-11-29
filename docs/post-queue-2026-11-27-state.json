@@ -13,7 +13,7 @@
     96,
     97
   ],
-  "phase": "refactoring",
+  "phase": "audit",
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
@@ -38,7 +38,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T12:28:59.352999+00:00",
+  "updated_at": "2026-11-29T13:34:36.690500+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
@@ -48,9 +48,10 @@
   ],
   "implementation_queue_complete": true,
   "refactoring": {
-    "status": "implementation_applied_unverified",
-    "candidate": "1.10.72/code95/Room21",
-    "verified_source": null,
-    "baseline": "fa7365dc7d7a7f434539aa1cdad5b9e0c1ba55df"
+    "status": "closed_verified",
+    "verified_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+    "version": "1.10.72",
+    "code": 95,
+    "closed_at": "2026-11-29T13:34:36.690500+00:00"
   }
 }
