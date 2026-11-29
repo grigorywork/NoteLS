@@ -6,6 +6,7 @@ import re
 import time
 from pathlib import Path
 import release_settings_gc_probe as ui
+import release_running_task_probe as running
 
 PACKAGE = ui.PACKAGE
 OUT = ui.OUT
@@ -34,7 +35,10 @@ def icon_target(root, label):
 
 def tap_icon(label):
     for _ in range(9):
-        root = ui.tree()
+        # Settings can be published after the launch returns; keep the existing bounded NoRoot wait.
+        root = running.wait(ui.tree, 'Fresh launcher icon settings hierarchy missing')
+        package = root.get('root-package') or (root[0].get('package') if len(root) else None)
+        assert package == PACKAGE, 'Wrong launcher icon settings window'
         box, viewport = icon_target(root, label)
         # Android15 can report an unclipped clickable parent extending UNDER the
         # navigation bar. Do not tap its midpoint until the WHOLE row is visible.

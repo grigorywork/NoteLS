@@ -1,0 +1,76 @@
+{
+  "stage": 97,
+  "status": "native_failed_not_installer",
+  "runtime_source": "9ee4be03b25572282f3f851e00ec4195b34acda9",
+  "probe_source": "036573ee155c3f23bdfcbadbb90a1baae72420bf",
+  "run": 46256518757,
+  "job": 141326260590,
+  "artifact": {
+    "id": 15308821931,
+    "name": "release-settings-after-gc-9ee4be03b25572282f3f851e00ec4195b34acda9",
+    "size_in_bytes": 10589097,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15308821931",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15308821931/zip",
+    "expired": false,
+    "created_at": "2026-11-29T11:34:45Z",
+    "expires_at": "2027-02-27T11:17:44Z",
+    "updated_at": "2026-11-29T11:34:45Z",
+    "digest": "sha256:4ea20a29e595d4821df11faf5061a33f822658819e076c0993c68226223c2ec7",
+    "workflow_run": {
+      "id": 46256518757,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "036573ee155c3f23bdfcbadbb90a1baae72420bf"
+    }
+  },
+  "archive_sha256": "4ea20a29e595d4821df11faf5061a33f822658819e076c0993c68226223c2ec7",
+  "apk_sha256": "c986ba674d7a6f55484123c7a3dc9fcb26d9655f7f337b76780100fa29b7c37f",
+  "api28_step": "success",
+  "api28_find_7_raw_glyph_focus_IME_voice_exact_DB_guards_independently_verified": true,
+  "api35_search_executed": false,
+  "completed_script_reports": {
+    "calendar-typography-api28/calendar-typography-result.json": "success",
+    "calendar-typography-api35/calendar-typography-result.json": "success",
+    "editor-dates-api28/dates-result.json": "success",
+    "editor-dates-api35/dates-result.json": "success",
+    "editor-find-api28/find-result.json": "success",
+    "launcher-api28/launcher-result.json": "success",
+    "launcher-api35/launcher-result.json": "success",
+    "launcher-artwork-api28/artwork-result.json": "success",
+    "note-drawing-api28/drawing-result.json": "success",
+    "note-drawing-api35/drawing-result.json": "success",
+    "running-api28/running-result.json": "success",
+    "running-api35/running-result.json": "success",
+    "subtasks-api28/subtask-result.json": "success",
+    "subtasks-api35/subtask-result.json": "success",
+    "ui-motion-api28/motion-result.json": "success",
+    "ui-motion-api35/motion-result.json": "success"
+  },
+  "failure": {
+    "status": "failure",
+    "type": "AssertionError",
+    "error": "No fresh valid non-idle UI hierarchy after5 attempts"
+  },
+  "actual_error": "No live active or focused window root; windows=0 activeRoot=null",
+  "failed_callsite": "release_launcher_artwork_probe.py line92 -> release_launcher_icon_probe.tap_icon line37 directui.tree before initial row scroll",
+  "negative_original_actually_viewed": {
+    "path": "docs/design/editor-find-1.10.71/native-ime-second-launcher-window-api35.png",
+    "artifact_path": "launcher-artwork-api35/artwork-failure.png",
+    "sha256": "4eea374624af15ca009fc27684bd39256637559133470a11df520ec640447bc8",
+    "finding": "Current NoteLS settings/appearance visible after failed direct capture; initial icon section is below viewport and still requires bounded scrolling."
+  },
+  "crash_buffer": "not_collected_by_this_probe; no claim about crash log absence",
+  "classification": "Source-level premature abort outside existing narrow NoRoot wait proven by actual failed window and host regressions; exact Android publication cause not uniquely isolated.",
+  "regression": {
+    "red_tests": 6,
+    "red_failures": 3,
+    "green_all_host_tests": 125,
+    "green_failures": 0,
+    "red_log_sha256": "d0a543477b3a3cc74a255810ba85218c6a70a413168f683c1ce64cb7b742c362",
+    "green_log_sha256": "16a740a2609b72ae6281955a53629a46c5d11c863f487630cc68d2e544bed509"
+  },
+  "fix": "SCRIPT ONLY tap_icon uses existing running.wait(ui.tree) default15s + strict package guard supporting BOTH actual live-root and ordinary UIAutomator XML formats. Preserve9scrolls350ms/whole-row4px bounds/5captures/.2smax4/15s; malformed/identity/privacy/wrongwindow fatal. App/test/Room/signature and strict no-query-tap find probe unchanged.",
+  "manual64_pending": true,
+  "recorded_at": "2026-11-29T11:37:44.272972+00:00"
+}
