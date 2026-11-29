@@ -1,0 +1,80 @@
+{
+  "stage": 96,
+  "status": "focused_new_native_pixel_gate_alignment_failure",
+  "run": 46236862405,
+  "job": 141264710736,
+  "artifact_id": 15300418132,
+  "archive_bytes": 1709540,
+  "archive_sha256": "dffb06f30e4b3183be59f240faf42f94bfd7ea1c21f7fad5fa191144b578fd5a",
+  "probe_source": "0a0b6823ca9565eab43860af51ef531ec9566f41",
+  "runtime_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+  "same_apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+  "host_tests_actual": 104,
+  "actual_java_compiled_installed_and_executed": true,
+  "actual_api": 28,
+  "launcher_package": "com.google.android.apps.nexuslauncher",
+  "observation": "Original native coarse matcher rejected actual outlined Glass image. Same native snapshot reference24dark samples, closest coarse candidate7matched/MAE8.1168; exact host fine pixel alignment20matched/MAE4.7939. Both original15MAE andhalf-of-reference-dark bounds remain unchanged.",
+  "failure_png_sha256": "2d3a88104892ca8c4ce08b5a5481111eec9b974b5759eb9251c83e54ad281c9f",
+  "actual_image_manually_viewed": true,
+  "analysis": {
+    "old": {
+      "status": "success",
+      "nonce": "662b89c14dbe4e6094c87f5a00f5ca79",
+      "root_package": "com.google.android.apps.nexuslauncher",
+      "version_code": 93,
+      "resource": "com.notessync.app:mipmap/launcher_glass",
+      "density": 2.625,
+      "reference_pixels": 126,
+      "grid": 24,
+      "node": [
+        237,
+        1140,
+        439,
+        1398
+      ],
+      "bounds": [
+        273,
+        1170,
+        402,
+        1299
+      ],
+      "samples": 448,
+      "error_sum": 10909,
+      "mean_absolute_rgb_error": 8.116815476190476,
+      "reference_dark_samples": 24,
+      "matched_dark_samples": 7,
+      "ready": false
+    },
+    "best_fine": [
+      4.793898809523809,
+      {
+        "bounds": [
+          271,
+          1169,
+          403,
+          1301
+        ],
+        "matched": 20,
+        "error_sum": 6443
+      }
+    ],
+    "best_valid": [
+      4.793898809523809,
+      {
+        "bounds": [
+          271,
+          1169,
+          403,
+          1301
+        ],
+        "matched": 20,
+        "error_sum": 6443
+      }
+    ],
+    "thresholds_unchanged": true
+  },
+  "cause_limits": "This is a coarse image-alignment limitation proven by the same captured pixels, not a failure to publish the Glass icon in this Nexus launcher run. Full fourth API28 used AOSPLauncher3; focused first accidentally retained google_apis profile from earlier API35 target. Next focused run must cover exact full AOSP28 and Nexus35 profiles.",
+  "fix": "Bounded one-native-pixel refinement around coarse best size/origin. Same reference samples/thresholds/contour gate/15s; no launcher reset, no app changes, no deadline extension. New refined actual Android execution still pending.",
+  "host_tests_after_refinement": 106,
+  "created_at": "2026-11-29T07:19:49.953481+00:00"
+}

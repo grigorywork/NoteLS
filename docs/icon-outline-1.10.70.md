@@ -1,3 +1,16 @@
+## Этап96 закрыт — NoteLS1.10.70/code93
+
+Исходная розовая стеклянная галочка получила читаемый статический контур, миниатюра использует тот же вектор с ограниченным off-main декодированием. Только Glass alias имеет новый foreground; исходные четыреPNG, остальные варианты, стандартные application/round ресурсы и PlannerShortcut сохранены. Фоновых опросов/анимаций/служб нет.
+
+Runtime/Signed sourceb930a98e20ce4fc02a4face721e870b79623ba38. Full46226251117:1041/0fail/0ignored/all4new/lint0errors; API/HTML/суммы классов/runtime12SHA512 и12resource/settingsPNG сверены. ActualNativeGraphics подтвердил положительный контур Glass48/96 и8нулевых default/Planner масокSDK28/35. Shared-foreground scope audit исправлен отдельным ресурсом; первый JUnit failure сохранён, проверки не ослаблены.
+
+Signed46227647769/artifact15296354800, APK SHA256672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e. Независимо провереныZIP/API/exact3/SUMS/source/package70code93/nondebug/min26target35/actualapksignerV2V3/oneSigner/прежнийpin/новыйDEX/Room21:9entities26DDL, compiledvector/layer/alias-onlygraph и неизменность resolved default/Planner graph относительно verified69.
+
+Freshactualnative46238847178/job141270845231: ALL95legacy+NEW96 наAPI28+35; PackageManager actual adaptive48/96dp/контурные пиксели, default-no-contour/фактический framework выбор normal-or-round, текущие3aliases/Glassactive, реальный previewPNG/ROI/freshnonce, actual launcher same-nonce XML/PNG pixels against PM reference/контур (не только название), launcher entry и холодныйPlannerURI→Calendar→Back. Все17rootuid0 и44свежих оригинальныхPNG осмотрены. Это эмуляторы; физический телефон/батарея/создание pinned shortcut не измерены.
+
+УстановочныйZIP:https://github.com/grigorywork/NoteLS/actions/runs/46227647769/artifacts/15296354800
+Proof docs/icon-outline-1.10.70-verification.json. Следующий97 — поиск внутри открытой заметки, затем рефакторинг сgates, затем3новых активных часа аудита→3часа исправлений/оптимизации, оба0ms. Implementation/refactoring/CIwait/idle/паузы/overlap исключены. GHAonly/no localSDKGradle; Secret/pin сохраняются; no reset/clean/forcepush/дубликаты/subagents/externalmessages. Ниже история.
+
 ## Этап96 готов к полному CI; НЕ закрыт
 
 Кандидат1.10.70/code93/Room21/data2/security3. Контрастный статический контур поверх исходной розовой стеклянной галочки; тот же вектор в ограниченной off-main миниатюре. Только Glass alias использует новый foreground. Общий default/application/Planner foreground восстановлен побайтово; другие PNG/aliases/подпись сохраняются. Нет новых анимаций/опросов/служб.

@@ -1,0 +1,119 @@
+{
+  "stage": 96,
+  "status": "native_script_success_but_manual_launcher_gate_failed",
+  "runtime_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+  "probe_source": "52dc6b851ca11f0bc12db867929479ca34acfffb",
+  "run": 46234941280,
+  "job": 141258780714,
+  "artifact_id": 15299881634,
+  "archive_bytes": 9933287,
+  "archive_sha256": "6baeb1ee0ac91e889d27e6b64d3e11e16016ea2dce4f7b86c65c61ab47299c1c",
+  "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+  "actual_run_conclusion": "success",
+  "raw_legacy_and_resource_guards_passed": true,
+  "all44_original_png_viewed": true,
+  "manual_review": {
+    "archive_sha256": "6baeb1ee0ac91e889d27e6b64d3e11e16016ea2dce4f7b86c65c61ab47299c1c",
+    "screenshots": {
+      "calendar-typography-api28/calendar-selected-320.png": "a67f42eeebf0c434b45a44d47ad3046eb68400ba9e21c69050e72a8c834d4635",
+      "calendar-typography-api28/calendar-reset-320.png": "0616caf645621d6a80cac274ac8818b272ee4c0448eb93ea3be5ddbcf18ee60e",
+      "calendar-typography-api28/widget-month-monospace.png": "1c4154145b37d594c9e08bbab2ba263e739c699968198f22f1ed7b4a0b00cd46",
+      "calendar-typography-api28/widget-week-monospace.png": "de606248bc1fc6c414dfcb0f249c3a9f1ac2b97263a8abf6c4f1f5207de30ddb",
+      "calendar-typography-api28/widget-month-reset-large.png": "142280935afae3c81a4312ce17f28505e69df4b724b2517e23f8cd0517f0bf90",
+      "calendar-typography-api28/widget-week-reset-large.png": "54eef9513c18c11eaf9a70909e7d17839b56b5f288f5dc079763dfb72bc62996",
+      "calendar-typography-api28/widget-month-large-system.png": "2c6de5538029190a73e9c9b3dd79d6be61b37865d6f2b3889b96aa40fca99bdf",
+      "calendar-typography-api28/widget-week-large-system.png": "c5e417851a7eabbe64ae95f39581a1d4c3d5224a01c0744152f862953e62ee95",
+      "note-drawing-api28/drawing-finger.png": "0cbe6ffa8c52c56a8f858fae9b374664c8f908e88b0239a992a4c13a26f937d7",
+      "note-drawing-api28/drawing-stylus.png": "0176c394cba56235d7395a584527de7e90a4e87ca6f2fd5391bb39ef774a2ad7",
+      "note-drawing-api28/drawing-taller.png": "e8eea003ea66ad7910b29f7c0ec1d52d6561f39b92e99c8d837726d490fb1e08",
+      "note-drawing-api28/drawing-reopened.png": "100b094352b5919a792fdc91b34ad5c645945625488bea30ec3ed4f31a26c992",
+      "ui-motion-api28/motion-system-off.png": "fcb1b48ab888c8d23f9165084e99dd8f923bc2fab9851ff42f7e7399fabea460",
+      "ui-motion-api28/motion-reopened-off.png": "9727d92af109acd29930ead781fd01ada972e621d7ebd2a41b568e27a3c8e0fb",
+      "launcher-artwork-api28/icon-48.png": "b63934764d1670726876f721635032e4587a4bea8c11215baab8c0512d29c7c6",
+      "launcher-artwork-api28/icon-96.png": "80803132942441f7716b7e3ff32d1c0af4cb5e164659bb6f9128bc1edbbab31b",
+      "launcher-artwork-api28/icon-settings-preview.png": "07ee54ea092befd79200459652a202add08ba7ba99f9b1882b576b82e9377e63",
+      "launcher-artwork-api28/icon-launcher.png": "728fb22230c4525118ab287e01860e684c736523258f1fdfa491d2e03fdbcf48",
+      "launcher-artwork-api28/icon-planner.png": "7c178d82c88391e2c4c748f585f9c98df33fda7f9299312fd71825b62411dfbf",
+      "editor-dates-api28/dates-before.png": "1ae2af461f2c993c08627209d8acd7717dfdfa60934f3ea288b3d0fb29c29ceb",
+      "editor-dates-api28/dates-edited.png": "f6b2bcf2d837e184d5a2139bdb21138c3b6a5e0ec3d011a8e4fb87abab72dcb9",
+      "editor-dates-api28/dates-restarted.png": "3da5e7ffc17b369153dbb35aa5eed7ad4487fc22ecd4a2b71bbe9077b180caaf",
+      "calendar-typography-api35/calendar-selected-320.png": "f6d26f37af58248645de434466afa50d17ede8a3b9e14480ab6891bee4316158",
+      "calendar-typography-api35/calendar-reset-320.png": "6d0deea49ebf3b3a288dcde8069564196ae1dd194d9d1ac63bbb7be63d56224b",
+      "calendar-typography-api35/widget-month-monospace.png": "d9d6d4d2967bebf75a8048e040d536e18e4f87127409fb33773c38cd55be727d",
+      "calendar-typography-api35/widget-week-monospace.png": "d448fb8b6e2e67ee635d4af380f1d8de997cda1b1445d86bee1f5fd3341a2d1f",
+      "calendar-typography-api35/widget-month-reset-large.png": "42b9c544bbeca2d676bfb6b6195b2f51795998170bf662bf026ccf1aa54c861e",
+      "calendar-typography-api35/widget-week-reset-large.png": "a8a0adefe83d56349889268b6c6f78d05a2c9352a89de9c8ab8058061af7bdb8",
+      "calendar-typography-api35/widget-month-large-system.png": "70ca83ab75ec5114efa1234a4ccc8db316bdb709cd24fedb7ca136e2b9066850",
+      "calendar-typography-api35/widget-week-large-system.png": "ec5f80dece9c79f605aee215168f2d164ab61c46bc1eefa2b278f28fae6dbf1e",
+      "note-drawing-api35/drawing-finger.png": "9a3cc7b6cd9b971f7df0f26dbeecd369fc3599fc9d9110855531a92b9e6a1348",
+      "note-drawing-api35/drawing-stylus.png": "b17ab674976d5a0d87fef1dbbf7c260696249ae30adb31b6f646dd04dd8cdd8b",
+      "note-drawing-api35/drawing-taller.png": "7e4767050f81cc1d42912e70938301721e74d6288a8e33e528a73e255612c700",
+      "note-drawing-api35/drawing-reopened.png": "9bcb96859656021b8bd2e9f88e11c1497eb1576b6553aa429ca6fd30ec43d324",
+      "ui-motion-api35/motion-system-off.png": "b34d80e70f9763ebd36d025e6cce435131f5f03a40ab2798c1602d2ec7a6b16a",
+      "ui-motion-api35/motion-reopened-off.png": "df0293fb792e71e549d6b1bf579815f9ba464217b5e666c440c0da78400065c3",
+      "launcher-artwork-api35/icon-48.png": "2598c1d372a793a0980bb0c263e894446d901aab633c3413504aadb407730262",
+      "launcher-artwork-api35/icon-96.png": "84c3a2f4cb3499a6dc5914114e4eead6c5e03c60fa3062e9d7b32713683795e4",
+      "launcher-artwork-api35/icon-settings-preview.png": "784971dabe66075363f8941f3f8538ab0e84a52d1a8a6172d85726d8ae3983b7",
+      "launcher-artwork-api35/icon-launcher.png": "0a52d71eb00dc2156f8e1044057dba17306803adb446d79677c020ec023fbeab",
+      "launcher-artwork-api35/icon-planner.png": "a84179226c375ad70e9f6e822538c9ba0c8593c6a3e77a1a806f35c4b652344c",
+      "editor-dates-api35/dates-before.png": "bb5e6097050a12082559de143926295a1574ab2e301e0c1bf1b4442281cf6c3b",
+      "editor-dates-api35/dates-edited.png": "f08b674451e6e7759f597e4bb893fa52b28e2a09e1f036bd52b3667a91f9fcea",
+      "editor-dates-api35/dates-restarted.png": "f655847e862bfcea60c98e788ef8d7b56ab2f2577ee77bd7747276b70d26645f"
+    },
+    "all_images_viewed": true,
+    "manual_gate_passed": false,
+    "unacceptable_image": "launcher-artwork-api28/icon-launcher.png",
+    "finding": "Actual API28 app drawer still displays Paper icon while PackageManager and settings report Glass. API35 shows outlined Glass. Root cause of launcher publication delay not yet uniquely isolated. Existing raw verifier checked label only, did not verify actual launcher pixels. Do not close96 or use green script status as manual pass.",
+    "viewed_at": "2026-11-29T07:05:49.461562+00:00",
+    "notes": "Other43 original images reviewed: no unintended vertical glyph clipping/overlap; expected scroll-edge cuts and horizontal ellipsis. Calendar fixture contained, drawings preserved, dates above IME; settings controls fit. Physical device not measured."
+  },
+  "failure_png_sha256": "728fb22230c4525118ab287e01860e684c736523258f1fdfa491d2e03fdbcf48",
+  "source_level_gap_proven": "Old launcher_note/snapshot requires only visible NoteLS label and expected HOME package. Actual API28 screenshot contains Paper even though actual PM resource/alias and settings report Glass; old label predicate returnsTrue on exact failed XML. Independent raw verifier repeated the same missing pixel condition.",
+  "cause_limits": "Exact Android9 launcher publication/cache timing not uniquely isolated. Product code is unchanged; do not claim waiting uniquely fixes Android internals before real native validation.",
+  "host_pixel_analysis_not_android_execution": {
+    "28": {
+      "api": 28,
+      "node": [
+        843,
+        502,
+        1045,
+        778
+      ],
+      "density": 2.625,
+      "samples": 572,
+      "best_mean_absolute_rgb_error": 39.46503496503497,
+      "bounds": [
+        884,
+        557,
+        993,
+        666
+      ]
+    },
+    "35": {
+      "api": 35,
+      "node": [
+        240,
+        1152,
+        440,
+        1415
+      ],
+      "density": 2.625,
+      "samples": 448,
+      "best_mean_absolute_rgb_error": 6.564732142857143,
+      "bounds": [
+        278,
+        1192,
+        402,
+        1316
+      ]
+    }
+  },
+  "proposed_harness_strengthening": "Same original15s event readiness, native UiAutomation same-nonce XML/PNG, bounded24x24 sampling against actual PackageManager Glass48dp reference; RGB mean absolute error<=15 plus at least half of>=10 reference dark contour samples matched. Reject stale Paper and unoutlined Glass, wrong package/nonce/resource/region. No launcher restart/clear/cache force-update, no app rebuild/resign or longer timeouts.",
+  "host_regressions": {
+    "tests": 104,
+    "failures": 0,
+    "android_helper_compile_pending": true,
+    "actual_release_new_gate_pending": true
+  },
+  "created_at": "2026-11-29T07:10:00.672128+00:00"
+}

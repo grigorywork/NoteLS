@@ -1,0 +1,89 @@
+{
+  "stage": 96,
+  "status": "third_native_harness_false_positive_not_stagepass",
+  "run": 46230703675,
+  "job": 141245625678,
+  "probe_source": "fab8990a3a0fcd58bdf60a5794eacceea643ad8d",
+  "signed_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+  "signed_run": 46227647769,
+  "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+  "artifact_id": 15298795419,
+  "archive_bytes": 9301031,
+  "archive_sha256": "846856232dfc0754ab34b72315c2f1123a986066db27201171301b576dba0866",
+  "archive_API_bytes_independently_verified": true,
+  "api28": "success",
+  "api35": "all legacy calendar/drawing/motion result JSON success; NEW96 failed default resource literal assertion",
+  "diagnostic": {
+    "run": 46231995623,
+    "job": 141249629206,
+    "source": "b64855c45277dd8d352a521bcc18c17419e2e945",
+    "status": "intentional original_assertion_failure_with_actual_metadata_NOTstagepass",
+    "artifact_id": 15298391495,
+    "archive_bytes": 244247,
+    "archive_sha256": "7d5d57b27881451d28106ef0e4794e24c1cea5d37af63065bdb582a20d508879",
+    "API_bytes_independently_verified": true,
+    "actual_native_metadata": {
+      "resource": "com.notessync.app:mipmap/ic_launcher_round",
+      "effective_id": 2131689473,
+      "config_useRoundIcon": true,
+      "config_id": 17891943
+    }
+  },
+  "cause_proven": "harness expected ic_launcher literally; Android35 actually selects unchanged ic_launcher_round when actual framework config_useRoundIcon is true; both compiled default graphs already independently exact69",
+  "aosp_source_review": {
+    "status": "source_reference_not_runtime_proof",
+    "tag": "android-15.0.0_r1",
+    "sources": {
+      "PackageInfoUtils.java": {
+        "sha256": "f7faaa743733f0b696aefd783fe5074448350eaccfd9a18ba84c135d00b0933e",
+        "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/core/java/com/android/server/pm/parsing/PackageInfoUtils.java"
+      },
+      "PackageParser.java": {
+        "sha256": "4d57b8ac841b76a4263200672651150a80c6fc53a8d5d2045e1ca93e9d924329",
+        "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/content/pm/PackageParser.java"
+      },
+      "config.xml": {
+        "sha256": "e18a2015076c80b900c7b3b149fe21c453694b1b3d7a5d144edf3f4f297be353",
+        "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/res/res/values/config.xml"
+      },
+      "ParsingPackageUtils.java": {
+        "sha256": "67de203fe704e4a893e69e721a1d92d6d036884e648777f4aca7b77aeb113146",
+        "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/com/android/internal/pm/pkg/parsing/ParsingPackageUtils.java"
+      }
+    },
+    "observation": "PackageInfoUtils441-442 selects roundIconRes iff sUseRoundIcon and nonzero round resource; ParsingPackageUtils3319-3347 reads config_useRoundIcon. Actual API35 diagnostic reports effective ic_launcher_round and actual true flag."
+  },
+  "actual_failure_png_viewed": true,
+  "failure_png_sha256": "894423d8ea7cfebf4189eb6f9b3bdb5a817c2aeafd97174618c21876c1b898eb",
+  "fix_scope": "GHA helper derives exact expected resource from actual framework bool and still requires canonical resource/config metadata/defaultdark0. Invertedflag/unknownalias/positiveDark are fatal. No unconditional resource allowlist. App/test/schema/signature unchanged.",
+  "host_tests": 98,
+  "host_failures": 0,
+  "focused_API35_actual_fix_validation": {
+    "run": 46232379982,
+    "job": 141250828955,
+    "artifact_id": 15298163995,
+    "archive_sha256": "0f7a839ccc1457252aa0f70ad5fccf1a4061e848c7870ff63070b9e04ce39fd1",
+    "status": "success98host+actualAPI35new96raw+all5originalsviewed_NOT_fulllegacy_stagepass",
+    "icons": [
+      {
+        "dp": 48,
+        "dark_pixels": 538,
+        "default_icon_dark_pixels": 0,
+        "default_resource": "com.notessync.app:mipmap/ic_launcher_round",
+        "system_round_icon_config": true,
+        "system_round_icon_config_id": 17891943,
+        "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+      },
+      {
+        "dp": 96,
+        "dark_pixels": 2342,
+        "default_icon_dark_pixels": 0,
+        "default_resource": "com.notessync.app:mipmap/ic_launcher_round",
+        "system_round_icon_config": true,
+        "system_round_icon_config_id": 17891943,
+        "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+      }
+    ]
+  },
+  "recorded_at": "2026-11-29T06:12:10.048121+00:00"
+}

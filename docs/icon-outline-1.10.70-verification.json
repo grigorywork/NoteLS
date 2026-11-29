@@ -1,0 +1,5279 @@
+{
+  "stage": 96,
+  "status": "closed_verified",
+  "version": "1.10.70",
+  "code": 93,
+  "room": 21,
+  "data": 2,
+  "security": 3,
+  "runtime_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+  "full": {
+    "artifact_id": 15297220089,
+    "archive_sha256": "8fff941b0111bfe3cd53e4e9fea824019972ecf77a43aa3756b20af9e6199635",
+    "archive_bytes": 2602062,
+    "workflow_run": {
+      "id": 46226251117,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "b930a98e20ce4fc02a4face721e870b79623ba38"
+    },
+    "tests": 1041,
+    "failures": 0,
+    "ignored": 0,
+    "default_application_and_planner_native_masks_unchanged": [
+      [
+        "35",
+        "48",
+        "2131689472",
+        "0"
+      ],
+      [
+        "35",
+        "48",
+        "2131689473",
+        "0"
+      ],
+      [
+        "35",
+        "96",
+        "2131689472",
+        "0"
+      ],
+      [
+        "35",
+        "96",
+        "2131689473",
+        "0"
+      ],
+      [
+        "28",
+        "48",
+        "2131689472",
+        "0"
+      ],
+      [
+        "28",
+        "48",
+        "2131689473",
+        "0"
+      ],
+      [
+        "28",
+        "96",
+        "2131689472",
+        "0"
+      ],
+      [
+        "28",
+        "96",
+        "2131689473",
+        "0"
+      ]
+    ],
+    "contour_native_metrics": {
+      "changed": 63088,
+      "outside": 0,
+      "dark": 59245
+    },
+    "adaptive_native_masks": [
+      [
+        "35",
+        "48",
+        "17"
+      ],
+      [
+        "35",
+        "96",
+        "281"
+      ],
+      [
+        "28",
+        "48",
+        "17"
+      ],
+      [
+        "28",
+        "96",
+        "278"
+      ]
+    ],
+    "painted_preview_frames": [
+      [
+        "launcher-icons-before-stale-callback",
+        "95",
+        "1529"
+      ],
+      [
+        "launcher-icons-after-stale-callback",
+        "95",
+        "1529"
+      ],
+      [
+        "launcher-icons-paper-restored-320",
+        "95",
+        "1529"
+      ],
+      [
+        "launcher-icons-en-large-320",
+        "95",
+        "1529"
+      ],
+      [
+        "launcher-icons-ru-320",
+        "95",
+        "1529"
+      ]
+    ],
+    "new_case_names": {
+      "LauncherArtworkTest": [
+        "compiled contour changes only the checkmark perimeter and preserves the original glass texture",
+        "bounded off-main thumbnails preserve other artwork and reuse the actual contour",
+        "Android28 adaptive launcher keeps the contour inside48 and96 pixel masks",
+        "Android35 adaptive launcher keeps the contour inside48 and96 pixel masks"
+      ]
+    },
+    "class_reports": [
+      {
+        "name": "com.notessync.app.ai.EditorTransformTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.FreeModelsSecretsTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.FreeModelsSettingsTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.FreeModelsTransportTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.FreeModelsUiTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.GroqQwenTransportTest",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.GroqSecretsTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.GroqSessionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.GroqSettingsTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.OpenAiTransportTest",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.QuickTransformAvailabilityTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.QuickTransformEditorUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.QwenUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.TransformCaptureSaveRaceTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.TransformSecretsTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.TransformSessionTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.TransformSettingsTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ai.TransformUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.audio.AndroidAudioCaptureTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.audio.AudioCaptureTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.audio.AudioEditorPersistenceTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.audio.AudioExchangeTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.audio.AudioFilesTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.audio.AudioPlaybackTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.attachments.CameraCaptureTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.attachments.PhotoFileWriterTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.BackupArchiveTest",
+        "tests": 11,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.BackupManagerIntegrationTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.BackupPolicyTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.EncryptedBackupIntegrationTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.audit.BackupAfterNoteQueueRegressionTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.audit.BackupConcurrentAttachmentRegressionTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.audit.BackupDirectoryBudgetRegressionTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.audit.BackupMetadataRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.crypto.BackupBiometricVaultTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.crypto.EncryptedBackupStreamsTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.backup.crypto.audit.BackupKeyRotationRegressionTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.local.audit.LegacyMigrationRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.quotes.QuoteImportTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.quotes.QuoteLibraryTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.data.quotes.QuotesBackupTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.i18n.LanguageUiTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.i18n.UiCatalogTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.i18n.WidgetLanguageTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.launcher.LauncherArtworkTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.launcher.LauncherIconSelectionTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.launcher.LauncherIconUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.launcher.LauncherIconsTest",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.launcher.PlannerShortcutTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.launcher.PlannerShortcutUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.FirstPhotoQueryTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.FormattingPersistenceTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.MarkdownEditTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.MarkdownLiteTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.NavigationDataTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.NotePreviewTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.NoteVisibilityTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.NotebookCreationTest",
+        "tests": 10,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.NotesQueryTest",
+        "tests": 10,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.TextFormattingTest",
+        "tests": 14,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.actions.NoteActionsTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.audit.HomeQueryProjectionTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.audit.NotePreviewFormattingRegressionTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.audit.StaleCardActionsRegressionTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.diary.DiaryActivityUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.diary.DiaryScreenUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.diary.PrivateDiaryPersistenceTest",
+        "tests": 17,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.drawing.DrawingEditorTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.drawing.DrawingHistoryTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.drawing.DrawingPersistenceTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.drawing.NoteDrawingTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.history.EditorHistoryTest",
+        "tests": 13,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.photos.PhotoDisplaySizeTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.photos.PhotoPersistenceTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.subtasks.SubtaskEditorTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.subtasks.SubtaskEditorUiTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.subtasks.SubtaskHistoryTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.subtasks.SubtaskNotificationsTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.subtasks.SubtaskPersistenceTest",
+        "tests": 9,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.subtasks.SubtasksTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.tables.NoteTablesTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.tables.TableStylesTest",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.tables.TableStyleHistoryTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.tables.TablesPersistenceTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.reminders.ReminderTimeTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.reminders.audit.AlarmDeliveryApi26Test",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.reminders.audit.AlarmDeliveryApi28Test",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.reminders.audit.AlarmDeliveryApi35Test",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.reminders.audit.AlarmIdentityRegressionTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.reminders.audit.BootCountdownRegressionTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.reminders.audit.ReminderFreshStateRegressionTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.security.ListTaskProtectionTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.security.PasswordProtectorTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.security.audit.LegacyTaskIdentityRegressionTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.security.audit.TaskStalePasswordRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.security.biometrics.NotebookBiometricKeySpecTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.security.biometrics.NotebookBiometricControllerTest",
+        "tests": 10,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.settings.CalendarTypographyCalendarUiTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.settings.CalendarTypographyPreferencesTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.settings.CalendarTypographyUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.settings.CompactSettingsUiTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.settings.GlassPreferencesTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.settings.GlassSettingsUiTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.settings.MotionPreferencesTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.settings.SettingsGroupsUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.settings.TaskDurationPreferencesTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.settings.TaskDurationUiTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.AutoSyncUiTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.AutomaticEngineTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.ConflictResolverTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.EditorSyncPauseTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.FrameTransportTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.HashingLimitTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.PairingHandshakeTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.SessionCryptoTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.StreamingRoomTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.StreamingSessionTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.SyncAcknowledgementTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.SyncControllerTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.SyncFileConflictTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.SyncQrTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.SyncResourcesTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.SyncRoomSafetyTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.SyncSafetyTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.SyncSessionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.SyncUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.TaskSyncPayloadTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.TrustStoreTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.WifiLinkTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.audit.DeletedNotebookRelationsRegressionTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.audit.SyncAlarmCommitSafetyTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.sync.audit.SyncAlarmRegressionTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.TaskDeadlineCacheTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.TaskDeadlineClockTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.TaskDeadlineConflictTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.TaskDeadlineEditorTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.TaskDeadlineListUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.TaskDeadlinePersistenceTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.TaskDeadlineQueryTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.TaskDeadlineUiTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.running.RunningClockTimeTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.running.RunningTaskEditorTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.running.RunningTaskNotificationsTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.running.RunningTaskPreferencesTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.running.RunningTaskQueryActionsTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.tasks.running.RunningTaskSettingsUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.analytics.AnalyticsMathTest",
+        "tests": 14,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.analytics.AnalyticsPeriodsProjectionTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.analytics.AnalyticsPeriodsTest",
+        "tests": 9,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.analytics.AnalyticsPeriodsUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.analytics.AnalyticsProjectionTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.analytics.AnalyticsSummaryTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.backup.BackupCoordinatorTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.analytics.AnalyticsUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.calendar.CalendarMathTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.CompactEditorTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.DrawingUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.backup.BackupPasswordUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.EditorDateTextTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.EditorDatesUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.FormattingPanelPositionTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.SelectionMenuPositionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.TableDialogBaselineTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.TaskEntryDedupTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.motion.MotionUiTest",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.navigation.MainActivityLaunchTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.navigation.NotebookActivityNavigationTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.navigation.PlannerActivityNavigationTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.navigation.WidgetActivityNavigationTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.CameraEditorTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.EditorHistoryActionsTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.EditorPendingCommandsTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.EditorScaffoldTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.HomeActionsTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.NavigationSectionsUiTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+        "tests": 17,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.NotesCardsLayoutTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.PhotoAttachmentGridTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.VoiceEditorTest",
+        "tests": 10,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.VoiceInputButtonTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audio.AudioEditorUiTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EditorAlarmCancellationRegressionTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EditorAlarmFreshBindingRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EditorAlarmLifetimeRegressionTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EditorMediaOwnershipRegressionTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EditorTagOwnershipRegressionTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EmptyProtectionExitRegressionTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.LocalChangeVersionRegressionTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EmptyTimerTaskRegressionTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.md.CyrillicListsTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.md.MarkdownStage25Test",
+        "tests": 18,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.md.MarkdownStage27Test",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.md.MarkdownVisualTransformationTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.md.ParagraphEditTest",
+        "tests": 10,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.photos.PhotoBitmapLoaderTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.photos.PhotoPreviewTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.tables.TableEditorTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.tables.TableStylesUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.text.FormattedTextTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.text.ParagraphLayoutTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.text.TableCellRenderingTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.quotes.QuoteLibraryUiTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.quotes.DrawerQuoteTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.quotes.QuotesDataTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.tasks.CountdownTargetTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.tasks.TaskCompletionTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.tasks.TaskDurationTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.tasks.TaskPaletteAccentTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.tasks.TaskTimerCountdownTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.tasks.TaskTimerFormatCompatibilityTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.tasks.TaskTimerTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.tasks.VisibleClockTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.theme.AccentSchemeTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.theme.GlassAppearanceTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.theme.GlassThemeTest",
+        "tests": 9,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.theme.TypographyFontTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.voice.AndroidVoiceRecognizerTest",
+        "tests": 12,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.voice.TextStructurerTest",
+        "tests": 9,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.voice.VoiceContinuityRegressionTest",
+        "tests": 10,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.voice.VoiceSessionTest",
+        "tests": 9,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.voice.VoiceSettingsTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.CalendarTypographyLayoutTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.CalendarTypographyWidgetTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.CompactWidgetQueryTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.CompactWidgetUpdatesTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.QuickTaskStoreTest",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.CompactWidgetViewsTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.DayTaskActionsTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.QuickTaskUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.QuickTaskViewModelTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.WeeklyWidgetQueryTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.WeeklyWidgetDatesTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.WeeklyWidgetUpdatesTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.WeeklyWidgetViewsTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.WidgetCompletedStyleTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.WidgetDayPreviewColorTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.WidgetDayPreviewTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.widget.audit.DayReopenAlarmRegressionTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      }
+    ],
+    "new_cases_verified": 4,
+    "exact_runtime_prefetch": {
+      "status": "success",
+      "exact_robolectric_version": "4.14.1",
+      "instrumentation_version": 7,
+      "pins_sha256": "d301fb14e28e55d67562bdd9f237960e68022ef520f60875d32c5ea15014a8ff",
+      "artifacts": [
+        {
+          "api": 26,
+          "version": "8.0.0_r4-robolectric-r1-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.pom",
+              "sha512": "2fa6981bde8bb64a7b280e8efa2ef59ff0f4fab3c670593a3b508e29ad55ef0c46b136aa19d2f5f75e76edf2726e8befe2871d075fc3210cbd1cfc6e2804f094",
+              "bytes": 1403,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.jar",
+              "sha512": "c55e2053f3ae35d617ce02b0ecd311c1f72fcd671eaff873fb203e106b2dc444b870677b71be546a062045fc0a473926bb1668bd43f9051176826aab3f732aab",
+              "bytes": 94512384,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        },
+        {
+          "api": 27,
+          "version": "8.1.0-robolectric-4611349-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.pom",
+              "sha512": "d4adc246d19f71dae8a3759a17d47da269094a865376348a91e9f6123ee9f7351273046c8f012b26612667c6409e1690546af0a406e19301bfebea9a18f0c90d",
+              "bytes": 1399,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.jar",
+              "sha512": "f6b923d67e9165f35592f1baa007f9c25906c2b81b1474ec4e20e2886f5e8bfe2893abaf08b35b8c9d480599620998c65177ef5d0e3b1b5bae89b55dad18e79b",
+              "bytes": 96651178,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        },
+        {
+          "api": 28,
+          "version": "9-robolectric-4913185-2-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.pom",
+              "sha512": "0c0048dd6cb9dc1fc81038ae9ef77383c842941e17ca5e961d0f9d3f0dda91c2ce31ca8ca11634e613927dbcc75259e39ed5e39ad5406a0ed4316576e0dc7a77",
+              "bytes": 1389,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.jar",
+              "sha512": "24687b9ea919eb20f5e27e47274f2aa711e98eb332d4769d34044a3b4952a71393831d0a3f61ba726dc8fe220673a76138c11a0716f304999e5b029146fe88eb",
+              "bytes": 106130412,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        },
+        {
+          "api": 30,
+          "version": "11-robolectric-6757853-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.pom",
+              "sha512": "a507fc0fee96fc28e37fc4bdd3140c8d8afcdc8cf562baa5f2879222b0c8ae06862274d0b62a41ed2c8b26095ba392e7c29e3f2e4964093a40fd6bd5fec21075",
+              "bytes": 1390,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.jar",
+              "sha512": "686c3d5faf7772795fc28f356baf9a92dcd89dedc2f7a16720ce4eb8d7b5ee5932500c623c3028355cc13a14c855210bcba796180681a01b0a7f2a276eb5303d",
+              "bytes": 126899852,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        },
+        {
+          "api": 33,
+          "version": "13-robolectric-9030017-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.pom",
+              "sha512": "c9df74b02f9ed13b1797ab0d4e3e8deae2a1d1d40cc4de8f22d318830de438c6bdccf1385b4f76e72585f523af3bfc474de485dd47cd9e3aa4673dc468833a0f",
+              "bytes": 1390,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.jar",
+              "sha512": "0ffcb15c867dcfd87e57b6eef601067de84d23db0e818f8ea8a6035745482a144e91eb65a7f532dd9614ce27eba67204b117b7185058c2aac074dcb26e62acc9",
+              "bytes": 163233590,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        },
+        {
+          "api": 35,
+          "version": "15-robolectric-12650502-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.pom",
+              "sha512": "2fd37e590a1cc4e661975041a53a307f27e01aa56a4f391325d6644a435d46ce194f1ee9f8acaf8dfd164f8a9fe9b86fe2a0045b515964a3e8d7f02042732c3c",
+              "bytes": 1391,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.jar",
+              "sha512": "87bdd0341838f5f630e1ff412ab29cb2f06e0f8cb7751f14679d11b4ee6084873001f8f6a8581ae6e139fa7c9a654b632412827430f984ebecc3c2588674f7e7",
+              "bytes": 199527464,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        }
+      ],
+      "all_sha512_verified": true,
+      "test_assertions_timeouts_and_versions_unchanged": true,
+      "android_tests_executed_by_this_step": false
+    },
+    "lint": {
+      "Fatal": 0,
+      "Error": 0,
+      "Warning": 29,
+      "Information": 3
+    },
+    "screenshots": {
+      "analytics-preview/overdue-320.png": "34b6e61f2aae4a8f1c31c6c1f7377912fc39a185d2b76633ad2a2979f70b1988",
+      "analytics-preview/overdue-large-en-320.png": "1b765f93a96330efca63ad69ec9317a08ad893090dfc4f5d1ab340f6157e8592",
+      "analytics-preview/periods-320.png": "a799ae5fa84d245a954a0423b97e1e8e15bdc682f5851129f12b997fa093cbd2",
+      "calendar-typography-preview/calendar-ru-320.png": "d0e8537a4e51bad32012bd330fa676661da751d7d14c467c40a7b1be84e6ad57",
+      "calendar-typography-preview/calendar-screen-serif-large-320.png": "2735eac26b4cb8e43e5b5e2a4825d1f0a9502b867f53ba71b967c010a089373d",
+      "calendar-typography-preview/widgets-en-large-320.png": "823d581181b890f492ac2f0a066a81452ff17c3e6efca91aea698cb6565b13a8",
+      "diary-preview/password-320.png": "7def7b2781785a7416cd970c0e7264f33bd0a722653752f0fc64331e0fbc80bc",
+      "drawing-preview/drawing-en-large-320.png": "dd49b708d5e7f9ce88dfadb275ee7786a7e6ea039e6a544e3a1c0a11cc48a225",
+      "drawing-preview/drawing-en-large-controls-320.png": "839f28064fb97f45e4b18fd64a7192700f4bc21e7fc2aa60f18717ecb9490e55",
+      "drawing-preview/drawing-gesture-safe-320.png": "34c434cfed3bee773724b7817481ef2ed2c4d5f8353b79e9cf2ae292af7089f5",
+      "drawing-preview/drawing-ru-320.png": "00e2b86108ddf2ffe445ddc9e43bd1f043b62ea5bd12f727e0849205436ceb58",
+      "duration-preview/analytics-minutes-320.png": "5a0247cf4de0a573676dadfe003b027f2f15b318b4462818610db4f4510f9980",
+      "duration-preview/settings-en-large-320.png": "117294dfdb2afaf49ba2e39dc174215347e79c87a6056327f2a4b5873c155795",
+      "duration-preview/settings-ru-320.png": "52fcb273d33931726233c171dc46886db1217b2ac5d078e352aa16d5042a80f6",
+      "editor-dates-preview/dates-en-large-ime-320.png": "1ecb6163dfb051f7b4370de0c021da53ab487077edf35e9250c20a9cb1064dfa",
+      "editor-dates-preview/dates-ru-320.png": "2c4eecf714744f80505e499807c6948cb7f1a3f860879b8fdee9805e5204416c",
+      "editor-preview/note-320.png": "d19012ca0d76a80ed0900ba3ca205557d364daece0823eeb7459e979e8125863",
+      "editor-preview/quick-transform-editor-320.png": "3ac685e2c251b4c466d622eceb6b272fdaa6d84e815515693a0a4a49001a6654",
+      "editor-preview/task-320.png": "fd3ce34c30351cc54582de767843e491b91b173998e521685811a6ba2a3e3eef",
+      "editor-preview/task-ime-large-font.png": "8fea5a65a6fa95c9d7bbe341784af7af1958ab6873195aa8a51c6f51c833ef6b",
+      "glass-preview/dark-large-320.png": "216a071134ac6575053ea5296ae45e52540c2f84d46cdf09f1d1bb2c0a59b5a8",
+      "glass-preview/light-draft-320.png": "f7d0afb656b7fee1bcfd1b2b2ec06b0b4ae5ca91cdce2734f135a4873f80e96a",
+      "launcher-outline-preview/adaptive-api28-48.png": "2e3e4f9205e95bb3a850f6eb99177cccc31f07f4fb7a8675b9d8d1f2f1ee761e",
+      "launcher-outline-preview/adaptive-api28-96.png": "be65677ab11bad6d4985b199b59ccb57df47bf7b54e33b594b5d46647e7276a4",
+      "launcher-outline-preview/adaptive-api35-48.png": "7ba223f74f9bf7413d5957fd8b722ede6d568b55b143a3f43386e19362797f19",
+      "launcher-outline-preview/adaptive-api35-96.png": "dee68b756d564ae5dba600b4083f82bf5e1107ee4f3f35bdaa4a2b0bab7bef30",
+      "launcher-outline-preview/glass-original-512.png": "946905407b2bea8edc0756804e3c2d12ab3d63fc6d78ce952de609e8d8118b69",
+      "launcher-outline-preview/glass-outlined-512.png": "dafaa81660bd93a60bb64a924f25db8e90b0960322db21f481e29db98ff4a24e",
+      "launcher-outline-preview/three-thumbnails-192.png": "22abcd358c06c5059c58047f805314aec148c3d4ee6ded09cbc0a3e10e4bbac9",
+      "navigation-preview/agenda.png": "5552c60f0c08bc1d0c6552f97014d3773dd325b4cefb8b62ca2a967201794cc8",
+      "navigation-preview/completed.png": "795961149fb2aed503ce38c8c7a954f69f2535d123d58ff7bc09c0a64ce06963",
+      "navigation-preview/drawer.png": "99f3e13445eaadf0f1847138b88f00243cea7b7c996629f330ba1d76b70e07b7",
+      "quotes-preview/drawer-320.png": "36b34e6e68371f72bbbbc23d5be65ee4e07ecc09ca2c8f86f5497e89d1eab7ba",
+      "quotes-preview/drawer-large-font-320.png": "77a83a28bd382bda01f197bd183b4c14b45186848b32bfc651f46d61f2a18596",
+      "quotes-preview/library-320.png": "089bfe89f1ff55a48fd97feeee03feada3b52bc40385d77b9fd1052756592dc6",
+      "running-task-preview/settings-en-large-320.png": "5cd59a143f0d550cad3a2523e1a59016cfcabd0b69cd70aa3ee990e11258ede5",
+      "running-task-preview/settings-ru-320.png": "f77945975d571db37c478ed8897f2ae32d35c62a15e921557ab05aa33710124a",
+      "settings-preview/appearance-chips-320.png": "4995a1b818e7edc4cb01e090c4b5a8c1dc74e1d851f8908f31e7b51e12263e87",
+      "settings-preview/appearance-chips-glass-large-en-320.png": "094c8a80e9b95b534b4c7a0f763f208b1d13317912865cbcebfc7cc68b56849b",
+      "settings-preview/launcher-icons-after-stale-callback.png": "d0d62666cb3dd36de4b0b10a1f13cb6dd2e507ee7a94ae338a4842a26f893c43",
+      "settings-preview/free-model-nemotron-320.png": "1cd7072ea13137e5f0aad1cb84a40f3107b308da52868a80cc646e92dab9845b",
+      "settings-preview/launcher-icons-before-stale-callback.png": "f2d914ec178bc7f627e48f6cf8d54abb81bd84ab566d4c59b0b5968d0a56299a",
+      "settings-preview/launcher-icons-en-large-320.png": "3cb8983cf1db910f7247adfd262cbc0c71c5d650438dcf7b9a3984dc94fd0f69",
+      "settings-preview/launcher-icons-paper-restored-320.png": "f2d914ec178bc7f627e48f6cf8d54abb81bd84ab566d4c59b0b5968d0a56299a",
+      "settings-preview/launcher-icons-ru-320.png": "d6d96b4017613fe6929172c8167f646a9ec45250f8516f5a38491724513a9648",
+      "settings-preview/overview-320.png": "63f3c9861a7b96ae2e16b0e49fd57a970d5316ad64b1124d9d1bb7df092b4f1f",
+      "settings-preview/planner-shortcut-320.png": "5fde2750091fcdc5cd0b1fc6f83b564cb3262cec7cacd93527c97d18e646445d",
+      "settings-preview/qwen-settings-320.png": "7987d4228f85ca0117bbf8879da3b31de166314c9fd3a33c2fbeea9eabbfc3b7",
+      "settings-preview/voice-chips-320.png": "8824cc6660d60b33ac18b428bf5cce47161c29b5449593f62dd5e593cc2091cc",
+      "subtask-preview/inline-en-large-ime-320.png": "7b66943d10a3a8a393012ba7f372818a63b21f3fe25543a1681423781213fcf0",
+      "subtask-preview/inline-ru-320.png": "5e56b326f71eb2cd76c8084f332a95bd5987bf9964a40ff4cdcc36abf325ad4b",
+      "table-style-preview/cell-320.png": "26e4255bc71ca1310d358dab64d0e5dfc80ae07c7306fc25055d4cf949192949",
+      "table-style-preview/large-ime-320.png": "c1eafc126dec99ca71c5d5abf9e5a23f4fef51dfad43320ef09b7d4023e8ac1b",
+      "ui-motion-preview/motion-en-large-320-off.png": "f9104ff6a169470a22767e2a9c7948b9a09a189ef912e4e5beb6b6a02a8a14f5",
+      "ui-motion-preview/motion-ru-320-system-off.png": "937cfc6a6d16c2b30af50639014602ff263a350d1648176f01c9a8c9dec1a36a",
+      "voice-preview/panel-ime.png": "5b8e47318b17c21e9b041618bdb1ca988460dcf08b16bc4f5d8f411844aceaf5"
+    }
+  },
+  "signed": {
+    "artifact_id": 15296354800,
+    "archive_sha256": "1a7d92a76a269222d29805471b4d57852d3b8ba33ec1cb6ec3f9698cb989a174",
+    "archive_bytes": 19112007,
+    "workflow_run": {
+      "id": 46227647769,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "b930a98e20ce4fc02a4face721e870b79623ba38"
+    },
+    "compiled_motion_markers_verified": true,
+    "compiled_artwork_graph_and_contour_independently_verified": true,
+    "compiled_contour": {
+      "fillColor": 0,
+      "pathData": "M307,565 C336,565 363,577 385,598 L515,730 Q527,743 539,730 L894,374 C936,332 1003,323 1048,365 C1092,406 1094,473 1052,517 L606,963 C562,1008 493,1016 445,972 L231,757 C187,713 188,645 230,600 C251,578 277,566 307,565 Z",
+      "strokeColor": 4283703904,
+      "strokeWidth": 24.0,
+      "strokeLineCap": 1,
+      "strokeLineJoin": 1
+    },
+    "compiled_foreground": {
+      "tag": "inset",
+      "attrs": {
+        "drawable": {
+          "ref": 2131230902
+        },
+        "inset": {
+          "type": 6,
+          "data": 343597360
+        }
+      }
+    },
+    "preserved_artwork_pixels": {
+      "launcher_glass": {
+        "size": [
+          1254,
+          1254
+        ],
+        "visual_rgba_sha256": "fb8ed9a7ed3e8d6159f00f95e7fd8eff34fa6885f0b7717edd022b80226148a2",
+        "source_png_sha256": "6bae7aa5ded4f0a42aff42b4e2d6cc55f4ab5dcd270c11381d6e7ebb579d6746"
+      },
+      "launcher_frosted": {
+        "size": [
+          1254,
+          1254
+        ],
+        "visual_rgba_sha256": "bc1d59184dbbb4b69eb21e6fe3a8a8e5ca632fccb83fc7bd66fae1ae97e0c763",
+        "source_png_sha256": "e0d01843283c453f6b7a1c81f6c7c227ebccc8f65a58bc529e74291981820987"
+      },
+      "launcher_paper": {
+        "size": [
+          1254,
+          1254
+        ],
+        "visual_rgba_sha256": "7677dfc4cafe66a107926c7ce8263756031cc49400e1a3abece908c986fc1959",
+        "source_png_sha256": "9e185ad882eb0cedaaae2ed1fd542dc6ae4362109523fa6b8ac122c6c04061f6"
+      },
+      "ic_launcher_artwork": {
+        "compiled_packaged": false,
+        "source_png_sha256": "b8a9c7467325966f1eb9e28145de73abb6359ee491f47ae59c4296144b34b067",
+        "source_bytes_unchanged": true
+      }
+    },
+    "compiled_stable_launcher_aliases": {
+      "com.notessync.app.launcher.PaperIcon": {
+        "target": "com.notessync.app.MainActivity",
+        "icon": {
+          "ref": 2131689476
+        }
+      },
+      "com.notessync.app.launcher.FrostedIcon": {
+        "target": "com.notessync.app.MainActivity",
+        "icon": {
+          "ref": 2131689474
+        }
+      },
+      "com.notessync.app.launcher.GlassIcon": {
+        "target": "com.notessync.app.MainActivity",
+        "icon": {
+          "ref": 2131689475
+        }
+      }
+    },
+    "compiled_other_variant_graphs_unchanged": {
+      "mipmap/launcher_frosted": [
+        {
+          "tag": "adaptive-icon",
+          "attrs": {}
+        },
+        {
+          "tag": "background",
+          "attrs": {
+            "drawable": {
+              "resource": "color/launcher_frosted_background"
+            }
+          }
+        },
+        {
+          "tag": "foreground",
+          "attrs": {
+            "drawable": {
+              "resource": "drawable/launcher_frosted_foreground"
+            }
+          }
+        }
+      ],
+      "mipmap/launcher_paper": [
+        {
+          "tag": "adaptive-icon",
+          "attrs": {}
+        },
+        {
+          "tag": "background",
+          "attrs": {
+            "drawable": {
+              "resource": "color/launcher_paper_background"
+            }
+          }
+        },
+        {
+          "tag": "foreground",
+          "attrs": {
+            "drawable": {
+              "resource": "drawable/launcher_paper_foreground"
+            }
+          }
+        }
+      ],
+      "drawable/launcher_frosted_foreground": [
+        {
+          "tag": "inset",
+          "attrs": {
+            "inset": {
+              "type": 6,
+              "data": 343597360
+            }
+          }
+        },
+        {
+          "tag": "bitmap",
+          "attrs": {
+            "gravity": 119,
+            "src": {
+              "resource": "drawable/launcher_frosted"
+            },
+            "filter": true
+          }
+        }
+      ],
+      "drawable/launcher_paper_foreground": [
+        {
+          "tag": "inset",
+          "attrs": {
+            "inset": {
+              "type": 6,
+              "data": 343597360
+            }
+          }
+        },
+        {
+          "tag": "bitmap",
+          "attrs": {
+            "gravity": 119,
+            "src": {
+              "resource": "drawable/launcher_paper"
+            },
+            "filter": true
+          }
+        }
+      ]
+    },
+    "compiled_default_and_planner_graph_unchanged": {
+      "mipmap/ic_launcher": [
+        {
+          "tag": "adaptive-icon",
+          "attrs": {}
+        },
+        {
+          "tag": "background",
+          "attrs": {
+            "drawable": {
+              "resource": "color/launcher_glass_background"
+            }
+          }
+        },
+        {
+          "tag": "foreground",
+          "attrs": {
+            "drawable": {
+              "resource": "drawable/launcher_glass_foreground"
+            }
+          }
+        }
+      ],
+      "mipmap/ic_launcher_round": [
+        {
+          "tag": "adaptive-icon",
+          "attrs": {}
+        },
+        {
+          "tag": "background",
+          "attrs": {
+            "drawable": {
+              "resource": "color/launcher_glass_background"
+            }
+          }
+        },
+        {
+          "tag": "foreground",
+          "attrs": {
+            "drawable": {
+              "resource": "drawable/launcher_glass_foreground"
+            }
+          }
+        }
+      ],
+      "drawable/launcher_glass_foreground": [
+        {
+          "tag": "inset",
+          "attrs": {
+            "inset": {
+              "type": 6,
+              "data": 343597360
+            }
+          }
+        },
+        {
+          "tag": "bitmap",
+          "attrs": {
+            "gravity": 119,
+            "src": {
+              "resource": "drawable/launcher_glass"
+            },
+            "filter": true
+          }
+        }
+      ]
+    },
+    "planner_and_manifest_source_unchanged_from_verified69": true,
+    "different_dex_from_verified_69": true,
+    "actual_room_version": 21,
+    "actual_room_identity": "0610c5e174dadda504b83c49ec634110",
+    "source_schema_sha256": "d659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698",
+    "compiled_schema_statements_verified": 26,
+    "compiled_schema_tables_verified": 9,
+    "new_dex_markers": [
+      "ui_animations",
+      "settings-motion",
+      "system-motion-disabled",
+      "editor-drawing",
+      "drawing-paper",
+      "note_drawings",
+      "editor-dates",
+      "editor-created",
+      "editor-modified",
+      "calendar_font",
+      "calendar_text_size",
+      "calendar_widget_font",
+      "calendar_widget_text_size",
+      "calendar-text-preview",
+      "calendar-widget-text-preview",
+      "calendar-widget-text-reset"
+    ],
+    "compiled_date_access_projection_verified": true,
+    "actual_android_release_probe_separate": true,
+    "calendar_typography_preferences_and_preview_compiled": true,
+    "compiled_drawing_sync_join_verified": true,
+    "source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+    "package": "com.notessync.app",
+    "version": "1.10.70",
+    "code": 93,
+    "apk_name": "NoteLS-1.10.70-code93-permanent-signature.apk",
+    "apk_bytes": 31224855,
+    "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+    "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+    "verified_schemes": [
+      2,
+      3
+    ],
+    "signers": 1,
+    "debuggable": false,
+    "dex_sha256": {
+      "classes.dex": "88276e48dee1bb3c4be16431215c1c4054624dcba7a1f7eba7d4ea20521c7aca"
+    },
+    "readme_source_verified": true,
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "physical_device_tested": false
+  },
+  "native": {
+    "artifact_id": 15301976013,
+    "archive_sha256": "3610a70afcd40b2cb0a3895d67c3ab3ccc73c5b81232a1a68d642b0bca7c315b",
+    "archive_bytes": 9854252,
+    "workflow_run": {
+      "id": 46238847178,
+      "head_sha": "19f1e4af2494449dbae878f058f56ba636e9bcb7",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/grigorywork/NoteLS/actions/runs/46238847178",
+      "event": "workflow_dispatch"
+    },
+    "job_id": 141270845231,
+    "job_conclusion": "success",
+    "input": {
+      "signed_run_id": "46227647769",
+      "source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+      "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+      "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+      "non_debuggable": true
+    },
+    "settings": {
+      "status": "success",
+      "mode": "require-live",
+      "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+      "minified_installed_apk": true,
+      "art_gc_confirmed": true,
+      "physical_phone": false,
+      "fresh_hierarchy_required": true,
+      "hierarchy_retries": 0,
+      "events": [
+        {
+          "label": "Светлая",
+          "key": "theme_mode",
+          "persisted": "LIGHT",
+          "ui_selected": true,
+          "ui_wait_ms": 1148
+        },
+        {
+          "label": "Крупный",
+          "key": "font_scale",
+          "persisted": "1.15",
+          "ui_selected": true,
+          "ui_wait_ms": 1146
+        },
+        {
+          "label": "Оранжевый",
+          "key": "accent_color",
+          "persisted": "ORANGE",
+          "ui_selected": true,
+          "ui_wait_ms": 1155
+        }
+      ]
+    },
+    "results": {
+      "28": {
+        "artwork": {
+          "status": "success",
+          "api": 28,
+          "version_code": 93,
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "actual_android_emulator": true,
+          "minified_installed_apk": true,
+          "physical_phone": false,
+          "battery_measured": false,
+          "actual_package_manager_adaptive_resources": true,
+          "settings_preview_contains_actual_contour": true,
+          "actual_launcher_entry_visible": true,
+          "planner_uri_calendar_and_back_to_notes": true,
+          "actual_launcher_contour_pixels": true,
+          "launcher_pixels": {
+            "status": "success",
+            "nonce": "fb88883f80fb424589f393b57112bce4",
+            "root_package": "com.android.launcher3",
+            "version_code": 93,
+            "resource": "com.notessync.app:mipmap/launcher_glass",
+            "density": 2.625,
+            "reference_pixels": 126,
+            "grid": 24,
+            "node": [
+              843,
+              508,
+              1045,
+              790
+            ],
+            "bounds": [
+              886,
+              555,
+              1004,
+              673
+            ],
+            "coarse_bounds": [
+              887,
+              558,
+              1001,
+              672
+            ],
+            "refinement_radius_px": 5,
+            "samples": 572,
+            "error_sum": 11038,
+            "mean_absolute_rgb_error": 6.432400932400933,
+            "reference_dark_samples": 24,
+            "matched_dark_samples": 19,
+            "ready": true
+          },
+          "icons": [
+            {
+              "status": "success",
+              "nonce": "ee474860c8b445549c579187b27d14db",
+              "package": "com.notessync.app",
+              "version_code": 93,
+              "version_name": "1.10.70",
+              "debuggable": false,
+              "resource": "com.notessync.app:mipmap/launcher_glass",
+              "drawable_class": "android.graphics.drawable.AdaptiveIconDrawable",
+              "dp": 48,
+              "pixels": 126,
+              "density": 2.625,
+              "dark_pixels": 543,
+              "launcher_count": 1,
+              "active_alias": "com.notessync.app.launcher.GlassIcon",
+              "all_aliases": [
+                "com.notessync.app.launcher.PaperIcon",
+                "com.notessync.app.launcher.FrostedIcon",
+                "com.notessync.app.launcher.GlassIcon"
+              ],
+              "main_enabled": true,
+              "main_component_state": 0,
+              "default_resource": "com.notessync.app:mipmap/ic_launcher",
+              "default_icon_dark_pixels": 0,
+              "system_round_icon_config": false,
+              "system_round_icon_config_id": 17957063,
+              "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+            },
+            {
+              "status": "success",
+              "nonce": "8fab05ce651c41cb9c9605f8f78c8e21",
+              "package": "com.notessync.app",
+              "version_code": 93,
+              "version_name": "1.10.70",
+              "debuggable": false,
+              "resource": "com.notessync.app:mipmap/launcher_glass",
+              "drawable_class": "android.graphics.drawable.AdaptiveIconDrawable",
+              "dp": 96,
+              "pixels": 252,
+              "density": 2.625,
+              "dark_pixels": 2345,
+              "launcher_count": 1,
+              "active_alias": "com.notessync.app.launcher.GlassIcon",
+              "all_aliases": [
+                "com.notessync.app.launcher.PaperIcon",
+                "com.notessync.app.launcher.FrostedIcon",
+                "com.notessync.app.launcher.GlassIcon"
+              ],
+              "main_enabled": true,
+              "main_component_state": 0,
+              "default_resource": "com.notessync.app:mipmap/ic_launcher",
+              "default_icon_dark_pixels": 0,
+              "system_round_icon_config": false,
+              "system_round_icon_config_id": 17957063,
+              "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+            }
+          ],
+          "preview": {
+            "status": "success",
+            "nonce": "6be0bc2ac17741ac94dbe1c44a35e9bb",
+            "ui_nonce": "91155dc5633a4432b50c3eba1f8739f1",
+            "root_package": "com.notessync.app",
+            "roi": [
+              108,
+              1093,
+              232,
+              1188
+            ],
+            "screen_width": 1080,
+            "screen_height": 1920,
+            "dark_pixels": 952,
+            "pink_pixels": 10410,
+            "ready": true
+          },
+          "tap_proof": {
+            "label": "Розовое стекло",
+            "row_bounds": [
+              84,
+              1030,
+              996,
+              1240
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1794
+            ],
+            "tap": [
+              540,
+              1135
+            ]
+          },
+          "home_package": "com.android.launcher3",
+          "drawer_gestures": [
+            [
+              540,
+              1574,
+              540,
+              614
+            ]
+          ],
+          "pinned_shortcut_creation_measured": false
+        },
+        "motion": {
+          "status": "success",
+          "api": 28,
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "actual_android_emulator": true,
+          "minified_installed_apk": true,
+          "actual_ui_toggle_and_disk_preference": true,
+          "callback_survives_actual_art_gc": true,
+          "same_pid_live_system_scale_1_0_1": true,
+          "system_does_not_overwrite_preference": true,
+          "off_survives_ordinary_process_death": true,
+          "original_system_scale_restored": true,
+          "original_scale": "0.0",
+          "pid_before": "13938",
+          "pid_after": "15135",
+          "events": [
+            {
+              "checked": true,
+              "system_disabled": true,
+              "nonce": "eb899332b7f442ada21ab227c5a4e6db",
+              "bounds": [
+                84,
+                755,
+                996,
+                881
+              ],
+              "label": "initial",
+              "pid": "13938",
+              "preference": null,
+              "system_scale_raw": "0.0"
+            },
+            {
+              "checked": true,
+              "system_disabled": false,
+              "nonce": "6d284f09b9ce4f5e9beedcdf3ae0224e",
+              "bounds": [
+                84,
+                755,
+                996,
+                881
+              ],
+              "label": "enabled",
+              "pid": "13938",
+              "preference": null,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": false,
+              "system_disabled": false,
+              "nonce": "1387d22983a848c7a1fc1b1b5f53c481",
+              "bounds": [
+                84,
+                755,
+                996,
+                881
+              ],
+              "label": "off",
+              "pid": "13938",
+              "preference": false,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": true,
+              "system_disabled": false,
+              "nonce": "779a22fe15364f4a9fbbe9a4e3407bb2",
+              "bounds": [
+                84,
+                755,
+                996,
+                881
+              ],
+              "label": "enabled-after-gc",
+              "pid": "13938",
+              "preference": true,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": true,
+              "system_disabled": true,
+              "nonce": "5624ef7764ba40b787abce35bc3b2905",
+              "bounds": [
+                84,
+                755,
+                996,
+                881
+              ],
+              "label": "system-off",
+              "pid": "13938",
+              "preference": true,
+              "system_scale_raw": "0"
+            },
+            {
+              "checked": true,
+              "system_disabled": false,
+              "nonce": "97b9ad825ad245efaa30f17177ea798b",
+              "bounds": [
+                84,
+                755,
+                996,
+                881
+              ],
+              "label": "system-restored-on",
+              "pid": "13938",
+              "preference": true,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": false,
+              "system_disabled": false,
+              "nonce": "75c7c8641d77456da5c94321b8ac37dd",
+              "bounds": [
+                84,
+                755,
+                996,
+                881
+              ],
+              "label": "off-before-death",
+              "pid": "13938",
+              "preference": false,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": false,
+              "system_disabled": false,
+              "nonce": "59a9c2e4f57f4fc2b501abf2349236da",
+              "bounds": [
+                84,
+                755,
+                996,
+                881
+              ],
+              "label": "reopened-off",
+              "pid": "15135",
+              "preference": false,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": false,
+              "system_disabled": true,
+              "nonce": "7704c88f2dd64f5e982795022555e0e4",
+              "bounds": [
+                84,
+                755,
+                996,
+                881
+              ],
+              "label": "original-restored",
+              "pid": "15135",
+              "preference": false,
+              "system_scale_raw": "0.0"
+            }
+          ],
+          "actual_frame_pacing_measured": false,
+          "physical_phone": false,
+          "battery_measured": false
+        },
+        "launcher": {
+          "status": "success",
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "physical_phone": false,
+          "events": [
+            {
+              "tap_proof": {
+                "label": "Розовое стекло",
+                "row_bounds": [
+                  84,
+                  512,
+                  996,
+                  722
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1794
+                ],
+                "tap": [
+                  540,
+                  617
+                ]
+              },
+              "alias": "GlassIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            },
+            {
+              "tap_proof": {
+                "label": "Матовый",
+                "row_bounds": [
+                  84,
+                  1073,
+                  996,
+                  1283
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1794
+                ],
+                "tap": [
+                  540,
+                  1178
+                ]
+              },
+              "alias": "FrostedIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            },
+            {
+              "tap_proof": {
+                "label": "Лист с галочкой",
+                "row_bounds": [
+                  84,
+                  1217,
+                  996,
+                  1427
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1794
+                ],
+                "tap": [
+                  540,
+                  1322
+                ]
+              },
+              "alias": "PaperIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            }
+          ],
+          "same_apk_update_preserves_choice": true,
+          "main_activity_always_enabled": true
+        },
+        "running": {
+          "status": "success",
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "api": 28,
+          "physical_phone": false,
+          "battery_measured": false,
+          "native_chronometers": true,
+          "countdown_native": true,
+          "no_app_service": true,
+          "process_death_keeps_system_counters": true,
+          "pause_and_complete_actual_system_ui": true,
+          "protected_title_masked": true,
+          "original_document_and_notebook_preserved": true
+        },
+        "subtasks": {
+          "status": "success",
+          "api": 28,
+          "room_schema": 21,
+          "room_identity": "0610c5e174dadda504b83c49ec634110",
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "actual_inline_plus_created_saved": true,
+          "native_child_chronometers": true,
+          "native_countdown": true,
+          "one_platform_alarm_for_two_countdowns": true,
+          "no_app_service": true,
+          "process_death_keeps_counters": true,
+          "actual_child_pause_complete": true,
+          "parent_document_notebook_preserved": true,
+          "parent_not_completed": true,
+          "sibling_and_private_guards": true,
+          "physical_phone": false,
+          "battery_measured": false
+        },
+        "dates": {
+          "status": "success",
+          "api": 28,
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "room_version": 21,
+          "room_identity": "0610c5e174dadda504b83c49ec634110",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "actual_footer_left_right": true,
+          "actual_text_edit_autosave": true,
+          "visible_date_matches_committed_database": true,
+          "created_preserved": true,
+          "no_op_dates_unchanged": true,
+          "reopen_process_death_preserves_dates": true,
+          "notebook_document_identity_preserved": true,
+          "background_home_confirmed": true,
+          "dead_process_record_absent": true,
+          "launch_status_ok_after_death": true,
+          "physical_phone": false
+        },
+        "calendar_typography": {
+          "status": "success",
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "actual_android_emulator": true,
+          "minified_installed_apk": true,
+          "physical_phone": false,
+          "sdk": 28,
+          "room_version": 21,
+          "room_identity": "0610c5e174dadda504b83c49ec634110",
+          "fixture_day_key": 20786,
+          "fixture_grid_position": 34,
+          "calendar_selected": {
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "independent_saved": {
+            "calendar_widget_font": "MONO",
+            "calendar_widget_text_size": "LARGE",
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "widget_reset": {
+            "calendar_widget_font": "DEFAULT",
+            "calendar_widget_text_size": "NORMAL",
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "calendar_reset": {
+            "calendar_widget_font": "DEFAULT",
+            "calendar_widget_text_size": "NORMAL",
+            "calendar_text_size": "NORMAL"
+          },
+          "events": [
+            {
+              "kind": "month",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-month-default.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 4,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-week-default.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-month-monospace.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 4,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-week-monospace.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-month-reopened.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 4,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-week-reopened.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-month-large-system.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 4,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-week-large-system.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-month-reset-large.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 4,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-week-reset-large.json"
+            }
+          ],
+          "native_widget_width_dp": 320,
+          "adaptive_large_system_verified": true,
+          "real_ui_controls": true,
+          "restart_persistence": true,
+          "large_system_font": 1.6,
+          "calendar_ui": {
+            "actual_calendar_screen": true,
+            "selected_day_fixture_visible": true,
+            "private_text_absent": true,
+            "screenshot": "calendar-selected-320.png",
+            "month_grid_gestures": [
+              {
+                "viewport": [
+                  30,
+                  496,
+                  930,
+                  1554
+                ],
+                "from": [
+                  480,
+                  1321
+                ],
+                "to": [
+                  480,
+                  760
+                ]
+              }
+            ],
+            "fixture_visible_bounds": [
+              [
+                813,
+                1113,
+                918,
+                1249
+              ]
+            ],
+            "grid_viewport": [
+              30,
+              496,
+              930,
+              1554
+            ]
+          },
+          "calendar_reset_ui": {
+            "actual_calendar_screen": true,
+            "selected_day_fixture_visible": true,
+            "private_text_absent": true,
+            "screenshot": "calendar-reset-320.png",
+            "month_grid_gestures": [
+              {
+                "viewport": [
+                  30,
+                  488,
+                  930,
+                  1546
+                ],
+                "from": [
+                  480,
+                  1313
+                ],
+                "to": [
+                  480,
+                  752
+                ]
+              }
+            ],
+            "fixture_visible_bounds": [
+              [
+                813,
+                1162,
+                918,
+                1280
+              ]
+            ],
+            "grid_viewport": [
+              30,
+              488,
+              930,
+              1546
+            ]
+          }
+        },
+        "drawing": {
+          "status": "success",
+          "api": 28,
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "room_version": 21,
+          "room_identity": "0610c5e174dadda504b83c49ec634110",
+          "actual_android_emulator": true,
+          "minified_installed_apk": true,
+          "inline_canvas_visible": true,
+          "synthetic_finger_and_stylus_input": true,
+          "cancel_does_not_persist": true,
+          "undo_redo_single_stroke": true,
+          "canvas_outside_system_back_regions": true,
+          "near_paper_edge_input_keeps_editor_open": true,
+          "resize_extends_without_stretch": true,
+          "reopen_and_ordinary_process_death_preserve_vectors": true,
+          "no_op_dates_unchanged": true,
+          "parent_identity_notebook_created_preserved": true,
+          "events": [
+            {
+              "nonce": "bae9bbfdde1449d88f9e64b585789de8",
+              "tool": "finger",
+              "ending": "up",
+              "coordinates": [
+                62,
+                1290,
+                699,
+                1446
+              ],
+              "source": "UiAutomation.injectInputEvent synthetic emulator",
+              "physical_stylus_measured": false,
+              "input_region": {
+                "canvas": [
+                  42,
+                  1270,
+                  1038,
+                  1545
+                ],
+                "coordinates": [
+                  62,
+                  1290,
+                  699,
+                  1446
+                ],
+                "screen": [
+                  1080,
+                  1920
+                ],
+                "navigation_mode": "null",
+                "system_gestures": {
+                  "left": 0,
+                  "right": 1080
+                },
+                "window_report": "finger-system-window.txt",
+                "canvas_outside_system_back": true
+              },
+              "editor_remained_open": true
+            },
+            {
+              "nonce": "2806dec8040e4f6089ddb0d55236ed7b",
+              "tool": "stylus",
+              "ending": "up",
+              "coordinates": [
+                380,
+                1337,
+                1018,
+                1502
+              ],
+              "source": "UiAutomation.injectInputEvent synthetic emulator",
+              "physical_stylus_measured": false,
+              "input_region": {
+                "canvas": [
+                  42,
+                  1270,
+                  1038,
+                  1545
+                ],
+                "coordinates": [
+                  380,
+                  1337,
+                  1018,
+                  1502
+                ],
+                "screen": [
+                  1080,
+                  1920
+                ],
+                "navigation_mode": "null",
+                "system_gestures": {
+                  "left": 0,
+                  "right": 1080
+                },
+                "window_report": "stylus-system-window.txt",
+                "canvas_outside_system_back": true
+              },
+              "editor_remained_open": true
+            },
+            {
+              "nonce": "c4275b1c90b04c409aab0c9e78eb4135",
+              "tool": "finger",
+              "ending": "cancel",
+              "coordinates": [
+                62,
+                1290,
+                1018,
+                1525
+              ],
+              "source": "UiAutomation.injectInputEvent synthetic emulator",
+              "physical_stylus_measured": false,
+              "input_region": {
+                "canvas": [
+                  42,
+                  1270,
+                  1038,
+                  1545
+                ],
+                "coordinates": [
+                  62,
+                  1290,
+                  1018,
+                  1525
+                ],
+                "screen": [
+                  1080,
+                  1920
+                ],
+                "navigation_mode": "null",
+                "system_gestures": {
+                  "left": 0,
+                  "right": 1080
+                },
+                "window_report": "cancel-system-window.txt",
+                "canvas_outside_system_back": true
+              },
+              "editor_remained_open": true
+            }
+          ],
+          "drawing_sha256": "b31a3f1aa21dc51f391b3e5fac2f7df84b5a7a25b813f7d4b6ed451e34be8574",
+          "physical_phone": false,
+          "physical_stylus_measured": false
+        }
+      },
+      "35": {
+        "artwork": {
+          "status": "success",
+          "api": 35,
+          "version_code": 93,
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "actual_android_emulator": true,
+          "minified_installed_apk": true,
+          "physical_phone": false,
+          "battery_measured": false,
+          "actual_package_manager_adaptive_resources": true,
+          "settings_preview_contains_actual_contour": true,
+          "actual_launcher_entry_visible": true,
+          "planner_uri_calendar_and_back_to_notes": true,
+          "actual_launcher_contour_pixels": true,
+          "launcher_pixels": {
+            "status": "success",
+            "nonce": "d0ba0985aa4e4cb7b3c8b723c8d7a599",
+            "root_package": "com.google.android.apps.nexuslauncher",
+            "version_code": 93,
+            "resource": "com.notessync.app:mipmap/launcher_glass",
+            "density": 2.625,
+            "reference_pixels": 126,
+            "grid": 24,
+            "node": [
+              240,
+              1152,
+              440,
+              1415
+            ],
+            "bounds": [
+              276,
+              1190,
+              402,
+              1316
+            ],
+            "coarse_bounds": [
+              278,
+              1192,
+              402,
+              1316
+            ],
+            "refinement_radius_px": 5,
+            "samples": 448,
+            "error_sum": 4475,
+            "mean_absolute_rgb_error": 3.3296130952380953,
+            "reference_dark_samples": 24,
+            "matched_dark_samples": 20,
+            "ready": true
+          },
+          "icons": [
+            {
+              "status": "success",
+              "nonce": "5eff026aa19344b086c48ebdeca499db",
+              "package": "com.notessync.app",
+              "version_code": 93,
+              "version_name": "1.10.70",
+              "debuggable": false,
+              "resource": "com.notessync.app:mipmap/launcher_glass",
+              "drawable_class": "android.graphics.drawable.AdaptiveIconDrawable",
+              "dp": 48,
+              "pixels": 126,
+              "density": 2.625,
+              "dark_pixels": 538,
+              "launcher_count": 1,
+              "active_alias": "com.notessync.app.launcher.GlassIcon",
+              "all_aliases": [
+                "com.notessync.app.launcher.PaperIcon",
+                "com.notessync.app.launcher.FrostedIcon",
+                "com.notessync.app.launcher.GlassIcon"
+              ],
+              "main_enabled": true,
+              "main_component_state": 0,
+              "default_resource": "com.notessync.app:mipmap/ic_launcher_round",
+              "default_icon_dark_pixels": 0,
+              "system_round_icon_config": true,
+              "system_round_icon_config_id": 17891943,
+              "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+            },
+            {
+              "status": "success",
+              "nonce": "48e1a250c20547ff94a5338527870ae4",
+              "package": "com.notessync.app",
+              "version_code": 93,
+              "version_name": "1.10.70",
+              "debuggable": false,
+              "resource": "com.notessync.app:mipmap/launcher_glass",
+              "drawable_class": "android.graphics.drawable.AdaptiveIconDrawable",
+              "dp": 96,
+              "pixels": 252,
+              "density": 2.625,
+              "dark_pixels": 2342,
+              "launcher_count": 1,
+              "active_alias": "com.notessync.app.launcher.GlassIcon",
+              "all_aliases": [
+                "com.notessync.app.launcher.PaperIcon",
+                "com.notessync.app.launcher.FrostedIcon",
+                "com.notessync.app.launcher.GlassIcon"
+              ],
+              "main_enabled": true,
+              "main_component_state": 0,
+              "default_resource": "com.notessync.app:mipmap/ic_launcher_round",
+              "default_icon_dark_pixels": 0,
+              "system_round_icon_config": true,
+              "system_round_icon_config_id": 17891943,
+              "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+            }
+          ],
+          "preview": {
+            "status": "success",
+            "nonce": "b6c945bc367d483d94b348f2f1ce5123",
+            "ui_nonce": "4bdb0beff19d48728ec748ccdd7e3736",
+            "root_package": "com.notessync.app",
+            "roi": [
+              108,
+              1361,
+              232,
+              1456
+            ],
+            "screen_width": 1080,
+            "screen_height": 1920,
+            "dark_pixels": 952,
+            "pink_pixels": 10410,
+            "ready": true
+          },
+          "tap_proof": {
+            "label": "Розовое стекло",
+            "row_bounds": [
+              84,
+              1298,
+              996,
+              1508
+            ],
+            "viewport_bounds": [
+              0,
+              231,
+              1080,
+              1857
+            ],
+            "tap": [
+              540,
+              1403
+            ]
+          },
+          "home_package": "com.google.android.apps.nexuslauncher",
+          "drawer_gestures": [
+            [
+              540,
+              1574,
+              540,
+              614
+            ]
+          ],
+          "pinned_shortcut_creation_measured": false
+        },
+        "motion": {
+          "status": "success",
+          "api": 35,
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "actual_android_emulator": true,
+          "minified_installed_apk": true,
+          "actual_ui_toggle_and_disk_preference": true,
+          "callback_survives_actual_art_gc": true,
+          "same_pid_live_system_scale_1_0_1": true,
+          "system_does_not_overwrite_preference": true,
+          "off_survives_ordinary_process_death": true,
+          "original_system_scale_restored": true,
+          "original_scale": "0.0",
+          "pid_before": "15670",
+          "pid_after": "16878",
+          "events": [
+            {
+              "checked": true,
+              "system_disabled": true,
+              "nonce": "a30fc637c2a845f7ba74f530bc11f23b",
+              "bounds": [
+                84,
+                747,
+                996,
+                873
+              ],
+              "label": "initial",
+              "pid": "15670",
+              "preference": null,
+              "system_scale_raw": "0.0"
+            },
+            {
+              "checked": true,
+              "system_disabled": false,
+              "nonce": "a9fc246faf7c4199b4f52eb3cf33def1",
+              "bounds": [
+                84,
+                747,
+                996,
+                873
+              ],
+              "label": "enabled",
+              "pid": "15670",
+              "preference": null,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": false,
+              "system_disabled": false,
+              "nonce": "68a5f566a62d455188edc3f8e8c69ecd",
+              "bounds": [
+                84,
+                747,
+                996,
+                873
+              ],
+              "label": "off",
+              "pid": "15670",
+              "preference": false,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": true,
+              "system_disabled": false,
+              "nonce": "6e87674184c5434a8a006a61a0b915be",
+              "bounds": [
+                84,
+                747,
+                996,
+                873
+              ],
+              "label": "enabled-after-gc",
+              "pid": "15670",
+              "preference": true,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": true,
+              "system_disabled": true,
+              "nonce": "b2197f5642474767b09a703d7c8c9cf3",
+              "bounds": [
+                84,
+                747,
+                996,
+                873
+              ],
+              "label": "system-off",
+              "pid": "15670",
+              "preference": true,
+              "system_scale_raw": "0"
+            },
+            {
+              "checked": true,
+              "system_disabled": false,
+              "nonce": "27445ce94bad4622b21b99984dd67cab",
+              "bounds": [
+                84,
+                747,
+                996,
+                873
+              ],
+              "label": "system-restored-on",
+              "pid": "15670",
+              "preference": true,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": false,
+              "system_disabled": false,
+              "nonce": "8d0cc40cce5048fd93f2fa3347bb9a2c",
+              "bounds": [
+                84,
+                747,
+                996,
+                873
+              ],
+              "label": "off-before-death",
+              "pid": "15670",
+              "preference": false,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": false,
+              "system_disabled": false,
+              "nonce": "0d42d1b887b04dd992c95b68fcecdbb3",
+              "bounds": [
+                84,
+                747,
+                996,
+                873
+              ],
+              "label": "reopened-off",
+              "pid": "16878",
+              "preference": false,
+              "system_scale_raw": "1"
+            },
+            {
+              "checked": false,
+              "system_disabled": true,
+              "nonce": "6cc3ebc95cb7460696e03ec35bb1791b",
+              "bounds": [
+                84,
+                747,
+                996,
+                873
+              ],
+              "label": "original-restored",
+              "pid": "16878",
+              "preference": false,
+              "system_scale_raw": "0.0"
+            }
+          ],
+          "actual_frame_pacing_measured": false,
+          "physical_phone": false,
+          "battery_measured": false
+        },
+        "launcher": {
+          "status": "success",
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "physical_phone": false,
+          "events": [
+            {
+              "tap_proof": {
+                "label": "Розовое стекло",
+                "row_bounds": [
+                  84,
+                  1391,
+                  996,
+                  1601
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1857
+                ],
+                "tap": [
+                  540,
+                  1496
+                ]
+              },
+              "alias": "GlassIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            },
+            {
+              "tap_proof": {
+                "label": "Матовый",
+                "row_bounds": [
+                  84,
+                  1482,
+                  996,
+                  1692
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1857
+                ],
+                "tap": [
+                  540,
+                  1587
+                ]
+              },
+              "alias": "FrostedIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            },
+            {
+              "tap_proof": {
+                "label": "Лист с галочкой",
+                "row_bounds": [
+                  84,
+                  1424,
+                  996,
+                  1634
+                ],
+                "viewport_bounds": [
+                  0,
+                  231,
+                  1080,
+                  1857
+                ],
+                "tap": [
+                  540,
+                  1529
+                ]
+              },
+              "alias": "PaperIcon",
+              "selected": true,
+              "launcher_count": 1,
+              "process_survived_switch": true,
+              "relaunch_selected_component": true,
+              "persisted_after_process_restart": true
+            }
+          ],
+          "same_apk_update_preserves_choice": true,
+          "main_activity_always_enabled": true
+        },
+        "running": {
+          "status": "success",
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "api": 35,
+          "physical_phone": false,
+          "battery_measured": false,
+          "native_chronometers": true,
+          "countdown_native": true,
+          "no_app_service": true,
+          "process_death_keeps_system_counters": true,
+          "pause_and_complete_actual_system_ui": true,
+          "protected_title_masked": true,
+          "original_document_and_notebook_preserved": true
+        },
+        "subtasks": {
+          "status": "success",
+          "api": 35,
+          "room_schema": 21,
+          "room_identity": "0610c5e174dadda504b83c49ec634110",
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "actual_inline_plus_created_saved": true,
+          "native_child_chronometers": true,
+          "native_countdown": true,
+          "one_platform_alarm_for_two_countdowns": true,
+          "no_app_service": true,
+          "process_death_keeps_counters": true,
+          "actual_child_pause_complete": true,
+          "parent_document_notebook_preserved": true,
+          "parent_not_completed": true,
+          "sibling_and_private_guards": true,
+          "physical_phone": false,
+          "battery_measured": false
+        },
+        "dates": {
+          "status": "success",
+          "api": 35,
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "room_version": 21,
+          "room_identity": "0610c5e174dadda504b83c49ec634110",
+          "minified_installed_apk": true,
+          "actual_android_emulator": true,
+          "actual_footer_left_right": true,
+          "actual_text_edit_autosave": true,
+          "visible_date_matches_committed_database": true,
+          "created_preserved": true,
+          "no_op_dates_unchanged": true,
+          "reopen_process_death_preserves_dates": true,
+          "notebook_document_identity_preserved": true,
+          "background_home_confirmed": true,
+          "dead_process_record_absent": true,
+          "launch_status_ok_after_death": true,
+          "physical_phone": false
+        },
+        "calendar_typography": {
+          "status": "success",
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "actual_android_emulator": true,
+          "minified_installed_apk": true,
+          "physical_phone": false,
+          "sdk": 35,
+          "room_version": 21,
+          "room_identity": "0610c5e174dadda504b83c49ec634110",
+          "fixture_day_key": 20786,
+          "fixture_grid_position": 34,
+          "calendar_selected": {
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "independent_saved": {
+            "calendar_widget_font": "MONO",
+            "calendar_widget_text_size": "LARGE",
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "widget_reset": {
+            "calendar_widget_font": "DEFAULT",
+            "calendar_widget_text_size": "NORMAL",
+            "calendar_font": "PT_SANS",
+            "calendar_text_size": "LARGE"
+          },
+          "calendar_reset": {
+            "calendar_widget_font": "DEFAULT",
+            "calendar_widget_text_size": "NORMAL",
+            "calendar_text_size": "NORMAL"
+          },
+          "events": [
+            {
+              "kind": "month",
+              "widget_id": 2,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-month-default.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-week-default.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 2,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-month-monospace.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-week-monospace.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 2,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-month-reopened.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1,
+              "report": "widget-week-reopened.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 2,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-month-large-system.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-week-large-system.json"
+            },
+            {
+              "kind": "month",
+              "widget_id": 2,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-month-reset-large.json"
+            },
+            {
+              "kind": "week",
+              "widget_id": 3,
+              "native_host": true,
+              "matching_typography": true,
+              "private_text_absent": true,
+              "completed_spans_preserved": true,
+              "geometry_ok": true,
+              "font_scale": 1.600000023841858,
+              "report": "widget-week-reset-large.json"
+            }
+          ],
+          "native_widget_width_dp": 320,
+          "adaptive_large_system_verified": true,
+          "real_ui_controls": true,
+          "restart_persistence": true,
+          "large_system_font": 1.6,
+          "calendar_ui": {
+            "actual_calendar_screen": true,
+            "selected_day_fixture_visible": true,
+            "private_text_absent": true,
+            "screenshot": "calendar-selected-320.png",
+            "month_grid_gestures": [
+              {
+                "viewport": [
+                  30,
+                  488,
+                  930,
+                  1597
+                ],
+                "from": [
+                  480,
+                  1353
+                ],
+                "to": [
+                  480,
+                  765
+                ]
+              }
+            ],
+            "fixture_visible_bounds": [
+              [
+                813,
+                1213,
+                918,
+                1331
+              ]
+            ],
+            "grid_viewport": [
+              30,
+              488,
+              930,
+              1597
+            ]
+          },
+          "calendar_reset_ui": {
+            "actual_calendar_screen": true,
+            "selected_day_fixture_visible": true,
+            "private_text_absent": true,
+            "screenshot": "calendar-reset-320.png",
+            "month_grid_gestures": [],
+            "fixture_visible_bounds": [
+              [
+                813,
+                1371,
+                918,
+                1474
+              ]
+            ],
+            "grid_viewport": [
+              30,
+              480,
+              930,
+              1589
+            ]
+          }
+        },
+        "drawing": {
+          "status": "success",
+          "api": 35,
+          "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+          "room_version": 21,
+          "room_identity": "0610c5e174dadda504b83c49ec634110",
+          "actual_android_emulator": true,
+          "minified_installed_apk": true,
+          "inline_canvas_visible": true,
+          "synthetic_finger_and_stylus_input": true,
+          "cancel_does_not_persist": true,
+          "undo_redo_single_stroke": true,
+          "canvas_outside_system_back_regions": true,
+          "near_paper_edge_input_keeps_editor_open": true,
+          "resize_extends_without_stretch": true,
+          "reopen_and_ordinary_process_death_preserve_vectors": true,
+          "no_op_dates_unchanged": true,
+          "parent_identity_notebook_created_preserved": true,
+          "events": [
+            {
+              "nonce": "2cae16c088394dd3911cb7dc31e7d954",
+              "tool": "finger",
+              "ending": "up",
+              "coordinates": [
+                140,
+                1261,
+                673,
+                1488
+              ],
+              "source": "UiAutomation.injectInputEvent synthetic emulator",
+              "physical_stylus_measured": false,
+              "input_region": {
+                "canvas": [
+                  120,
+                  1241,
+                  960,
+                  1622
+                ],
+                "coordinates": [
+                  140,
+                  1261,
+                  673,
+                  1488
+                ],
+                "screen": [
+                  1080,
+                  1920
+                ],
+                "navigation_mode": "2",
+                "system_gestures": {
+                  "left": 78,
+                  "right": 1002
+                },
+                "window_report": "finger-system-window.txt",
+                "canvas_outside_system_back": true
+              },
+              "editor_remained_open": true
+            },
+            {
+              "nonce": "554804a675ff465ab026c07df79fec51",
+              "tool": "stylus",
+              "ending": "up",
+              "coordinates": [
+                406,
+                1329,
+                940,
+                1568
+              ],
+              "source": "UiAutomation.injectInputEvent synthetic emulator",
+              "physical_stylus_measured": false,
+              "input_region": {
+                "canvas": [
+                  120,
+                  1241,
+                  960,
+                  1622
+                ],
+                "coordinates": [
+                  406,
+                  1329,
+                  940,
+                  1568
+                ],
+                "screen": [
+                  1080,
+                  1920
+                ],
+                "navigation_mode": "2",
+                "system_gestures": {
+                  "left": 78,
+                  "right": 1002
+                },
+                "window_report": "stylus-system-window.txt",
+                "canvas_outside_system_back": true
+              },
+              "editor_remained_open": true
+            },
+            {
+              "nonce": "b3415e24d9fb4fe48e30a60b6a5a8dc5",
+              "tool": "finger",
+              "ending": "cancel",
+              "coordinates": [
+                140,
+                1261,
+                940,
+                1602
+              ],
+              "source": "UiAutomation.injectInputEvent synthetic emulator",
+              "physical_stylus_measured": false,
+              "input_region": {
+                "canvas": [
+                  120,
+                  1241,
+                  960,
+                  1622
+                ],
+                "coordinates": [
+                  140,
+                  1261,
+                  940,
+                  1602
+                ],
+                "screen": [
+                  1080,
+                  1920
+                ],
+                "navigation_mode": "2",
+                "system_gestures": {
+                  "left": 78,
+                  "right": 1002
+                },
+                "window_report": "cancel-system-window.txt",
+                "canvas_outside_system_back": true
+              },
+              "editor_remained_open": true
+            }
+          ],
+          "drawing_sha256": "59651ea2c7a3ac7cd791e97fcd233d3ab0baf78825db756d247ec013d3ab6ef3",
+          "physical_phone": false,
+          "physical_stylus_measured": false
+        }
+      }
+    },
+    "probe_source": "19f1e4af2494449dbae878f058f56ba636e9bcb7",
+    "runtime_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+    "room_schema_sha256": "d659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698",
+    "native_launcher_pixels_independently_verified": true,
+    "native_motion_raw_xml_disk_pid_scale_independently_verified": true,
+    "native_artwork_raw_resources_preview_launcher_planner_independently_verified": true,
+    "native_effective_default_framework_round_policy_independently_verified": true,
+    "drawing_native_raw_vectors_independently_verified": true,
+    "native_drawing_system_gesture_regions_independently_verified": true,
+    "native_geometry_independently_verified": true,
+    "native_fixture_viewport_independently_verified": true,
+    "native_calendar_grid_fixture_visibility_independently_verified": true,
+    "native_host_launch_arguments_independently_verified": true,
+    "native_host_xml_nonce_independently_verified": true,
+    "native_root_uid_independently_verified": true,
+    "root_states": {
+      "settings-api28": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "restarting adbd as root\n"
+      },
+      "launcher-api28/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "running-api28/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "subtasks-api28/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "editor-dates-api28/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "calendar-typography-api28/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "note-drawing-api28/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "ui-motion-api28/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "launcher-artwork-api28/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "launcher-api35/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "restarting adbd as root\n"
+      },
+      "running-api35/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "subtasks-api35/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "editor-dates-api35/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "calendar-typography-api35/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "note-drawing-api35/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "ui-motion-api35/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      },
+      "launcher-artwork-api35/": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "adbd is already running as root\n"
+      }
+    },
+    "screenshots": {
+      "calendar-typography-api28/calendar-selected-320.png": "ae877eadc84d8c0d6910c95fba31de593e7522408592af319694581d51ec81c0",
+      "calendar-typography-api28/calendar-reset-320.png": "d7aa355b5ecaf23e8d0da4a8ece6252bd1e988fe56bf7df2d926a0d894048551",
+      "calendar-typography-api28/widget-month-monospace.png": "2621eb048bd5dcf159ad5d24e6e3f1dcb2f87709dc789bf807dac9d0701c5999",
+      "calendar-typography-api28/widget-week-monospace.png": "bef35cd3e29a4ee5c0c7c3bd4f71c381f22d6b7f458744641dbc905b5f212ab4",
+      "calendar-typography-api28/widget-month-reset-large.png": "c921d5dca73f3089e54724c6ddbe57e601214e63ff1f80e2fd1fd815ea5eabd6",
+      "calendar-typography-api28/widget-week-reset-large.png": "6fc663765752078a9914b419504cc290894db158f4dc30aaa12739eb5fad7021",
+      "calendar-typography-api28/widget-month-large-system.png": "e4227801f91650f16991fba75fb00344f68e1102f3c75085cb75cde1bc3f30ce",
+      "calendar-typography-api28/widget-week-large-system.png": "7be26e5db5d74a59a270a2f21cfc53aaf04bc7918db079fa103a51085103867f",
+      "note-drawing-api28/drawing-finger.png": "e81261074b42ceeeef66052a20f20bf8c5d96554df73612327c4a9df9abdac2d",
+      "note-drawing-api28/drawing-stylus.png": "ff581725c72b07e4874a2029d19c36b0816f040d3f0257395ae8062e9bb42b2c",
+      "note-drawing-api28/drawing-taller.png": "3a202ce1f9d3c6fbf6b21ed1fb7504a6bc3391d0c21d5bb0dd97798eb343164f",
+      "note-drawing-api28/drawing-reopened.png": "77dbb3f1aa5d85b4c6505eacefb149a8e1946556ec7676dba7ffbde6064dec8f",
+      "ui-motion-api28/motion-system-off.png": "494005c0c20e3ab6897fd0af610600eaf2acb64313c2556038073b3a1f83b0b4",
+      "ui-motion-api28/motion-reopened-off.png": "45a014ebbb23e108332122591303db0f42015c4ea6bdf389e8914a3ddbb90745",
+      "launcher-artwork-api28/icon-48.png": "b63934764d1670726876f721635032e4587a4bea8c11215baab8c0512d29c7c6",
+      "launcher-artwork-api28/icon-96.png": "80803132942441f7716b7e3ff32d1c0af4cb5e164659bb6f9128bc1edbbab31b",
+      "launcher-artwork-api28/icon-settings-preview.png": "4f5b890ed3783f8bb19b3f0ea9cc368f8db6542ca9de6362aca681122260047d",
+      "launcher-artwork-api28/icon-launcher.png": "6509a65ae8b7e15019b814c7e1ccd9e8897bd74688533b193c93e584a7ca795f",
+      "launcher-artwork-api28/icon-planner.png": "1e0a42005ae8694cb99d47bd938a263d866955d87958c3171c5cf4063a7b1faf",
+      "editor-dates-api28/dates-before.png": "c469b31e94ba0d4ccac314c5cf973b8efb53c95707382aae8e1c7e2803101022",
+      "editor-dates-api28/dates-edited.png": "a29f9dd6b4510a47a59a07606566988a5e4e28b7c85296656f74a83b234eb076",
+      "editor-dates-api28/dates-restarted.png": "cd346bc3288b1acedc3f2f0caefa7d3de71f7cb9532570f8af270fdeaf3d38ca",
+      "calendar-typography-api35/calendar-selected-320.png": "f3b62489e4ecd8224c813700333870419102d3c38c957cd16dfd63d50bbadac5",
+      "calendar-typography-api35/calendar-reset-320.png": "cede78ba04016aacd10cb843e78ec04574ac326f9f8e428c1c67adb3ed0eb033",
+      "calendar-typography-api35/widget-month-monospace.png": "cb39f1f0621bd9b93dd31fbcb0abc41c03592f2b5f3ae924e3278d917a2eeaf2",
+      "calendar-typography-api35/widget-week-monospace.png": "18c24d37242c6ef8cca5fee503155f4793c4effca9ce7edb9d34d982da14e302",
+      "calendar-typography-api35/widget-month-reset-large.png": "30a14bea4c086d724e1d7f71736292432fcd6aad6b60a22f248890c475f02fc8",
+      "calendar-typography-api35/widget-week-reset-large.png": "25e123f967e5c9fff82d6ec7e9f22bfb2bec6696060130421dde78cc2a355684",
+      "calendar-typography-api35/widget-month-large-system.png": "b6a0469f3fd708197b78c0492bac0363e6eb1af6a0fd21ef037f210f05a76c66",
+      "calendar-typography-api35/widget-week-large-system.png": "5cc31fda938cf30fd5db29e2874b368a258c3a9a0b4b07d0bf6e50aba2d6d629",
+      "note-drawing-api35/drawing-finger.png": "f14515ee94630c9c7b36d4d21c2b3bf05cc6b00e075b202ed957702a6cdaa9c4",
+      "note-drawing-api35/drawing-stylus.png": "103430d400d1704fc18731c0798eadd55d2a59a00bc2662d984fdce677bfa109",
+      "note-drawing-api35/drawing-taller.png": "8ca7eb335735e3c554812635a18739c5696cf8f023e92cf085b3bbdc678cff75",
+      "note-drawing-api35/drawing-reopened.png": "3b537a6bdad6dc71146e610cae789132a41b7c86eb4c13639b01533e57c1dfc0",
+      "ui-motion-api35/motion-system-off.png": "5ffbe28545962512f4113a6232f252a3079177700a5dff8befee296cf7c7b131",
+      "ui-motion-api35/motion-reopened-off.png": "1881a57d71eaa96b188321ca5b08e36668f93eafdf5103caf41061e14109e8c5",
+      "launcher-artwork-api35/icon-48.png": "2598c1d372a793a0980bb0c263e894446d901aab633c3413504aadb407730262",
+      "launcher-artwork-api35/icon-96.png": "84c3a2f4cb3499a6dc5914114e4eead6c5e03c60fa3062e9d7b32713683795e4",
+      "launcher-artwork-api35/icon-settings-preview.png": "9a7fdaed88ae4a469a3983b98d2718ef7e02604b4c520427f1f3cab2f267359c",
+      "launcher-artwork-api35/icon-launcher.png": "ac9ee3312871452adaa2fcc83ff5f405748e83aad0e52aa2aeddce0a90a90d1f",
+      "launcher-artwork-api35/icon-planner.png": "342633b997c972c0c4015e0102827bb9a04cdec4fc7dceb6ad110d491a2e925a",
+      "editor-dates-api35/dates-before.png": "0bd50446fe1ab925e2994d3b5286f4dc6eaef2fa536773d97d9045635429b54c",
+      "editor-dates-api35/dates-edited.png": "6c5fd1c565a960052b8d2cc4dfbbc6c00d653f4f3a927398ef7f912afd28a7bd",
+      "editor-dates-api35/dates-restarted.png": "9624f17f471eebde06c5c5f375d7e30058169a67c5232f760778b7f177e83458"
+    },
+    "physical_phone": false,
+    "battery_measured": false
+  },
+  "manual_review": {
+    "archive_sha256": "3610a70afcd40b2cb0a3895d67c3ab3ccc73c5b81232a1a68d642b0bca7c315b",
+    "screenshots": {
+      "launcher-artwork-api28/icon-48.png": "b63934764d1670726876f721635032e4587a4bea8c11215baab8c0512d29c7c6",
+      "launcher-artwork-api28/icon-96.png": "80803132942441f7716b7e3ff32d1c0af4cb5e164659bb6f9128bc1edbbab31b",
+      "launcher-artwork-api35/icon-48.png": "2598c1d372a793a0980bb0c263e894446d901aab633c3413504aadb407730262",
+      "launcher-artwork-api35/icon-96.png": "84c3a2f4cb3499a6dc5914114e4eead6c5e03c60fa3062e9d7b32713683795e4",
+      "launcher-artwork-api28/icon-settings-preview.png": "4f5b890ed3783f8bb19b3f0ea9cc368f8db6542ca9de6362aca681122260047d",
+      "launcher-artwork-api35/icon-settings-preview.png": "9a7fdaed88ae4a469a3983b98d2718ef7e02604b4c520427f1f3cab2f267359c",
+      "launcher-artwork-api28/icon-launcher.png": "6509a65ae8b7e15019b814c7e1ccd9e8897bd74688533b193c93e584a7ca795f",
+      "launcher-artwork-api35/icon-launcher.png": "ac9ee3312871452adaa2fcc83ff5f405748e83aad0e52aa2aeddce0a90a90d1f",
+      "launcher-artwork-api28/icon-planner.png": "1e0a42005ae8694cb99d47bd938a263d866955d87958c3171c5cf4063a7b1faf",
+      "launcher-artwork-api35/icon-planner.png": "342633b997c972c0c4015e0102827bb9a04cdec4fc7dceb6ad110d491a2e925a",
+      "calendar-typography-api28/calendar-selected-320.png": "ae877eadc84d8c0d6910c95fba31de593e7522408592af319694581d51ec81c0",
+      "calendar-typography-api35/calendar-selected-320.png": "f3b62489e4ecd8224c813700333870419102d3c38c957cd16dfd63d50bbadac5",
+      "calendar-typography-api28/calendar-reset-320.png": "d7aa355b5ecaf23e8d0da4a8ece6252bd1e988fe56bf7df2d926a0d894048551",
+      "calendar-typography-api35/calendar-reset-320.png": "cede78ba04016aacd10cb843e78ec04574ac326f9f8e428c1c67adb3ed0eb033",
+      "calendar-typography-api28/widget-month-monospace.png": "2621eb048bd5dcf159ad5d24e6e3f1dcb2f87709dc789bf807dac9d0701c5999",
+      "calendar-typography-api35/widget-month-monospace.png": "cb39f1f0621bd9b93dd31fbcb0abc41c03592f2b5f3ae924e3278d917a2eeaf2",
+      "calendar-typography-api28/widget-week-monospace.png": "bef35cd3e29a4ee5c0c7c3bd4f71c381f22d6b7f458744641dbc905b5f212ab4",
+      "calendar-typography-api35/widget-week-monospace.png": "18c24d37242c6ef8cca5fee503155f4793c4effca9ce7edb9d34d982da14e302",
+      "calendar-typography-api28/widget-month-reset-large.png": "c921d5dca73f3089e54724c6ddbe57e601214e63ff1f80e2fd1fd815ea5eabd6",
+      "calendar-typography-api35/widget-month-reset-large.png": "30a14bea4c086d724e1d7f71736292432fcd6aad6b60a22f248890c475f02fc8",
+      "calendar-typography-api28/widget-week-reset-large.png": "6fc663765752078a9914b419504cc290894db158f4dc30aaa12739eb5fad7021",
+      "calendar-typography-api35/widget-week-reset-large.png": "25e123f967e5c9fff82d6ec7e9f22bfb2bec6696060130421dde78cc2a355684",
+      "calendar-typography-api28/widget-month-large-system.png": "e4227801f91650f16991fba75fb00344f68e1102f3c75085cb75cde1bc3f30ce",
+      "calendar-typography-api35/widget-month-large-system.png": "b6a0469f3fd708197b78c0492bac0363e6eb1af6a0fd21ef037f210f05a76c66",
+      "calendar-typography-api28/widget-week-large-system.png": "7be26e5db5d74a59a270a2f21cfc53aaf04bc7918db079fa103a51085103867f",
+      "calendar-typography-api35/widget-week-large-system.png": "5cc31fda938cf30fd5db29e2874b368a258c3a9a0b4b07d0bf6e50aba2d6d629",
+      "note-drawing-api28/drawing-finger.png": "e81261074b42ceeeef66052a20f20bf8c5d96554df73612327c4a9df9abdac2d",
+      "note-drawing-api35/drawing-finger.png": "f14515ee94630c9c7b36d4d21c2b3bf05cc6b00e075b202ed957702a6cdaa9c4",
+      "note-drawing-api28/drawing-stylus.png": "ff581725c72b07e4874a2029d19c36b0816f040d3f0257395ae8062e9bb42b2c",
+      "note-drawing-api35/drawing-stylus.png": "103430d400d1704fc18731c0798eadd55d2a59a00bc2662d984fdce677bfa109",
+      "note-drawing-api28/drawing-taller.png": "3a202ce1f9d3c6fbf6b21ed1fb7504a6bc3391d0c21d5bb0dd97798eb343164f",
+      "note-drawing-api35/drawing-taller.png": "8ca7eb335735e3c554812635a18739c5696cf8f023e92cf085b3bbdc678cff75",
+      "note-drawing-api28/drawing-reopened.png": "77dbb3f1aa5d85b4c6505eacefb149a8e1946556ec7676dba7ffbde6064dec8f",
+      "note-drawing-api35/drawing-reopened.png": "3b537a6bdad6dc71146e610cae789132a41b7c86eb4c13639b01533e57c1dfc0",
+      "editor-dates-api28/dates-before.png": "c469b31e94ba0d4ccac314c5cf973b8efb53c95707382aae8e1c7e2803101022",
+      "editor-dates-api35/dates-before.png": "0bd50446fe1ab925e2994d3b5286f4dc6eaef2fa536773d97d9045635429b54c",
+      "editor-dates-api28/dates-edited.png": "a29f9dd6b4510a47a59a07606566988a5e4e28b7c85296656f74a83b234eb076",
+      "editor-dates-api35/dates-edited.png": "6c5fd1c565a960052b8d2cc4dfbbc6c00d653f4f3a927398ef7f912afd28a7bd",
+      "editor-dates-api28/dates-restarted.png": "cd346bc3288b1acedc3f2f0caefa7d3de71f7cb9532570f8af270fdeaf3d38ca",
+      "editor-dates-api35/dates-restarted.png": "9624f17f471eebde06c5c5f375d7e30058169a67c5232f760778b7f177e83458",
+      "ui-motion-api28/motion-system-off.png": "494005c0c20e3ab6897fd0af610600eaf2acb64313c2556038073b3a1f83b0b4",
+      "ui-motion-api35/motion-system-off.png": "5ffbe28545962512f4113a6232f252a3079177700a5dff8befee296cf7c7b131",
+      "ui-motion-api28/motion-reopened-off.png": "45a014ebbb23e108332122591303db0f42015c4ea6bdf389e8914a3ddbb90745",
+      "ui-motion-api35/motion-reopened-off.png": "1881a57d71eaa96b188321ca5b08e36668f93eafdf5103caf41061e14109e8c5"
+    },
+    "all_images_viewed": true,
+    "manual_gate_passed": true,
+    "viewed_at": "2026-11-29T07:56:53.083604+00:00",
+    "notes": "All44 fresh original PNG actually viewed after strict raw verification. Correct Glass contour in both actual launchers; no unintended vertical glyph clipping/overlap. Natural scroll-edge cuts and horizontal ellipsis allowed. Emulator proof; no physicalphone/battery/stylus/framepacing/pinnedshortcut measurements."
+  },
+  "actual_GHA_room_export": {
+    "archive_sha256": "556ba7562da74698ef7fb23cc9f845e6f0934665db6678642dea3cd47c1cfa03",
+    "archive_bytes": 35708,
+    "workflow_run": {
+      "id": 46226251117,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "b930a98e20ce4fc02a4face721e870b79623ba38"
+    },
+    "artifact_id": 15296288890,
+    "status": "actual_GHA_processor_export_byte_equal_trusted_source21",
+    "source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+    "schema_sha256": "d659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698"
+  },
+  "source_audit": {
+    "stage": 96,
+    "source": "01b8ba39e5fa5559e9ad7249b3e2b4ecffa1b8c8",
+    "audit_at": "2026-11-29T04:39:50.004896+00:00",
+    "status": "source_alias_isolation_verified_pending_full_signed_native",
+    "baseline_verified69_close": "190f50b8f3fa0b5d9e5f5c67355067dd54a556cc",
+    "preserved_exact_source_sha256": {
+      "app/src/main/AndroidManifest.xml": "82ebe7074975a279f6c7c101831ff0354bbb34fb5e0d6fc2c7b3c606565258bb",
+      "app/src/main/java/com/notessync/app/launcher/PlannerShortcut.kt": "398e225d9e907d9ae0fcd3135aef6316c334811dd6258ea1634ed92b54047189",
+      "app/src/main/res/drawable/launcher_glass_foreground.xml": "b714f5f25f73d8dc32ae92d3011e9efb099f1fe363a38deff57e457de8e015eb",
+      "app/src/main/res/mipmap-anydpi/ic_launcher.xml": "76e48cb4aa2fde36d39838a4d9b4f3fb4ac86f6d6fbdfb1fa9988e288aa7bcee",
+      "app/src/main/res/mipmap-anydpi/ic_launcher_round.xml": "76e48cb4aa2fde36d39838a4d9b4f3fb4ac86f6d6fbdfb1fa9988e288aa7bcee",
+      "app/src/main/res/mipmap-anydpi/launcher_frosted.xml": "f33070277f20d8d1816a4d8235f63bd61ba8b983bfe0bf1672ceae04b190eb26",
+      "app/src/main/res/mipmap-anydpi/launcher_paper.xml": "35ff83ffe4ce524044754c94efc193894d68b9e21b57c26d6b86f68c4c510b23",
+      "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml": "76e48cb4aa2fde36d39838a4d9b4f3fb4ac86f6d6fbdfb1fa9988e288aa7bcee",
+      "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml": "76e48cb4aa2fde36d39838a4d9b4f3fb4ac86f6d6fbdfb1fa9988e288aa7bcee",
+      "app/src/main/res/mipmap-anydpi-v26/launcher_frosted.xml": "f33070277f20d8d1816a4d8235f63bd61ba8b983bfe0bf1672ceae04b190eb26",
+      "app/src/main/res/mipmap-anydpi-v26/launcher_paper.xml": "35ff83ffe4ce524044754c94efc193894d68b9e21b57c26d6b86f68c4c510b23",
+      "app/src/main/res/drawable-nodpi/launcher_glass.png": "6bae7aa5ded4f0a42aff42b4e2d6cc55f4ab5dcd270c11381d6e7ebb579d6746",
+      "app/src/main/res/drawable-nodpi/launcher_frosted.png": "e0d01843283c453f6b7a1c81f6c7c227ebccc8f65a58bc529e74291981820987",
+      "app/src/main/res/drawable-nodpi/launcher_paper.png": "9e185ad882eb0cedaaae2ed1fd542dc6ae4362109523fa6b8ac122c6c04061f6",
+      "app/src/main/res/drawable-nodpi/ic_launcher_artwork.png": "b8a9c7467325966f1eb9e28145de73abb6359ee491f47ae59c4296144b34b067"
+    },
+    "new_foreground_only_Glass_alias": true,
+    "normal_full_workflow_without_tests_filters": true,
+    "bounded_offmain_preview": "Dispatchers.IO/downsample32..512/staticresource/no newpoll-service-animation",
+    "actual_native96": "PENDING, not passed by source/Python/Java compile",
+    "target3": 46225554010,
+    "manual_inspection": "Drawables match previous graph except Glassalias; sourceimagebytes4exact; Activityalias/controller/Planner unchanged; ResourcesCompat no lint suppression",
+    "counters_audit_ms": 0,
+    "counters_optimization_ms": 0,
+    "source_app_tree": "484851c12310e0177bc5eeca41d9ca4b62514f66"
+  },
+  "installer": "https://github.com/grigorywork/NoteLS/actions/runs/46227647769/artifacts/15296354800",
+  "physical_phone": false,
+  "battery_measured": false,
+  "pinned_shortcut_creation_measured": false,
+  "closed_at": "2026-11-29T07:57:16.605024+00:00",
+  "negative_native_attempts": [
+    {
+      "stage": 96,
+      "status": "first_native_failed_no_stagepass",
+      "run": 46228373185,
+      "job": 141238407997,
+      "probe_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+      "signed_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+      "signed_run": 46227647769,
+      "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+      "artifact_id": 15296829116,
+      "archive_bytes": 7514555,
+      "archive_sha256": "f3bd592e6383e44d1a043a1006e4706386c915f64c4694e64fc3659692a01adc",
+      "artifact_API_digest_and_bytes_independently_verified": true,
+      "api28_step": "success; new96rawartworkmoduleindependentlypassed48dpdark543/96dpdark2345/default0",
+      "api35_step": "failed before calendar monospace choice; NEW95/96 not executed on35",
+      "actual_error": "No fresh valid non-idle UI hierarchy after5 attempts <- No live active or focused window root; windows=0 activeRoot=null",
+      "source_failure": "calendar tap(current) called ui.tree directly outside existing NoRoot readiness wait; aborts rather than using existing15s readiness loop",
+      "failure_capture": {
+        "fresh_root_package": "com.notessync.app",
+        "current_window": "WidgetSettingsActivity",
+        "controls": [
+          "Текст календарных виджетов",
+          "Стандартный",
+          "Крупный",
+          "Сбросить текст виджетов"
+        ],
+        "no_FATAL_EXCEPTION_in_crash_buffer": true,
+        "before_cleanup_png_sha256": "02ec2f001ba5fce6187734b2ea948ac5df8785629cb961efb836d655e4f6aac3",
+        "original_png_actually_viewed": true
+      },
+      "Android_internal_publication_cause_uniquely_isolated": false,
+      "deterministic_host_regression": {
+        "old_harness_tests": 6,
+        "old_failures": 3,
+        "fix_total_host_tests": 87,
+        "fix_failures": 0,
+        "uses_actual_failed_run_XML": true,
+        "preserved_15s_default": true,
+        "preserved_24_scroll_attempts_350ms": true,
+        "preserved_5_fresh_capture_attempts": true,
+        "identity_privacy_stale_and_foreign_window_fatal": true,
+        "popup_dismissal_fatal": true
+      },
+      "fix_scope": "scripts/actualXMLfixture/negativeproofONLY; no app/test/schema/signature change; sameAPKretry pending",
+      "recorded_at": "2026-11-29T05:32:39.524131+00:00"
+    },
+    {
+      "stage": 96,
+      "status": "second_native_failed_no_stagepass",
+      "run": 46229633789,
+      "job": 141242335369,
+      "probe_source": "0c685bfe41ed0e60814d213ed397e5628cea405d",
+      "signed_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+      "signed_run": 46227647769,
+      "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+      "artifact_id": 15297672958,
+      "archive_bytes": 8747618,
+      "archive_sha256": "d92344478b65ed9ea306348740b079f05bb73131f4c750f1ebf1ec01bcb1a170",
+      "artifact_API_digest_and_bytes_independently_verified": true,
+      "api28_step": "success; new96rawartworkmoduleindependentlypassed again",
+      "api35_step": "calendar result success; drawing Undo/Redo sequence failed; later95/96 not executed",
+      "actual_error": "No fresh valid non-idle UI hierarchy after5 attempts <- No live active or focused window root; windows=0 activeRoot=null",
+      "source_failure": "shared find() called tree() directly; all action callers in source are NoteLS-app controls, SystemUI notifications use separate explicit package readiness",
+      "failure_capture": {
+        "fresh_root_package": "com.notessync.app",
+        "controls": [
+          "Полотно рисунка",
+          "Отменить",
+          "Повторить"
+        ],
+        "no_FATAL_EXCEPTION_in_crash_buffer": true,
+        "png_sha256": "634fb6d3ef2fe0a7e102a8414c5c5d5a160e6892d73d81d1a4c0631f11b3675b",
+        "original_png_actually_viewed": true,
+        "exact_which_Undo_or_Redo_capture_not_uniquely_isolated": true
+      },
+      "Android_internal_publication_cause_uniquely_isolated": false,
+      "deterministic_host_regression": {
+        "old_harness_tests": 6,
+        "old_failures": 3,
+        "fix_total_host_tests": 93,
+        "fix_failures": 0,
+        "uses_actual_failed_run_XML": true,
+        "reuses_existing_15s_expected_window_readiness": true,
+        "preserved_find_1_or9_scroll_attempts_350ms": true,
+        "preserved_5_fresh_capture_attempts": true,
+        "identity_privacy_stale_errors_fatal": true,
+        "foreign_window_not_accepted": true,
+        "missing_label_in_ready_root_remains_fatal": true
+      },
+      "fix_scope": "shared GHA find() reuses existing wait_for_root(com.notessync.app) ONLY scripts/fixture/negativeproof; no app/test/schema/signing change; sameAPKthird pending",
+      "recorded_at": "2026-11-29T05:47:49.119278+00:00"
+    },
+    {
+      "stage": 96,
+      "status": "third_native_harness_false_positive_not_stagepass",
+      "run": 46230703675,
+      "job": 141245625678,
+      "probe_source": "fab8990a3a0fcd58bdf60a5794eacceea643ad8d",
+      "signed_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+      "signed_run": 46227647769,
+      "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+      "artifact_id": 15298795419,
+      "archive_bytes": 9301031,
+      "archive_sha256": "846856232dfc0754ab34b72315c2f1123a986066db27201171301b576dba0866",
+      "archive_API_bytes_independently_verified": true,
+      "api28": "success",
+      "api35": "all legacy calendar/drawing/motion result JSON success; NEW96 failed default resource literal assertion",
+      "diagnostic": {
+        "run": 46231995623,
+        "job": 141249629206,
+        "source": "b64855c45277dd8d352a521bcc18c17419e2e945",
+        "status": "intentional original_assertion_failure_with_actual_metadata_NOTstagepass",
+        "artifact_id": 15298391495,
+        "archive_bytes": 244247,
+        "archive_sha256": "7d5d57b27881451d28106ef0e4794e24c1cea5d37af63065bdb582a20d508879",
+        "API_bytes_independently_verified": true,
+        "actual_native_metadata": {
+          "resource": "com.notessync.app:mipmap/ic_launcher_round",
+          "effective_id": 2131689473,
+          "config_useRoundIcon": true,
+          "config_id": 17891943
+        }
+      },
+      "cause_proven": "harness expected ic_launcher literally; Android35 actually selects unchanged ic_launcher_round when actual framework config_useRoundIcon is true; both compiled default graphs already independently exact69",
+      "aosp_source_review": {
+        "status": "source_reference_not_runtime_proof",
+        "tag": "android-15.0.0_r1",
+        "sources": {
+          "PackageInfoUtils.java": {
+            "sha256": "f7faaa743733f0b696aefd783fe5074448350eaccfd9a18ba84c135d00b0933e",
+            "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/core/java/com/android/server/pm/parsing/PackageInfoUtils.java"
+          },
+          "PackageParser.java": {
+            "sha256": "4d57b8ac841b76a4263200672651150a80c6fc53a8d5d2045e1ca93e9d924329",
+            "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/content/pm/PackageParser.java"
+          },
+          "config.xml": {
+            "sha256": "e18a2015076c80b900c7b3b149fe21c453694b1b3d7a5d144edf3f4f297be353",
+            "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/res/res/values/config.xml"
+          },
+          "ParsingPackageUtils.java": {
+            "sha256": "67de203fe704e4a893e69e721a1d92d6d036884e648777f4aca7b77aeb113146",
+            "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/com/android/internal/pm/pkg/parsing/ParsingPackageUtils.java"
+          }
+        },
+        "observation": "PackageInfoUtils441-442 selects roundIconRes iff sUseRoundIcon and nonzero round resource; ParsingPackageUtils3319-3347 reads config_useRoundIcon. Actual API35 diagnostic reports effective ic_launcher_round and actual true flag."
+      },
+      "actual_failure_png_viewed": true,
+      "failure_png_sha256": "894423d8ea7cfebf4189eb6f9b3bdb5a817c2aeafd97174618c21876c1b898eb",
+      "fix_scope": "GHA helper derives exact expected resource from actual framework bool and still requires canonical resource/config metadata/defaultdark0. Invertedflag/unknownalias/positiveDark are fatal. No unconditional resource allowlist. App/test/schema/signature unchanged.",
+      "host_tests": 98,
+      "host_failures": 0,
+      "focused_API35_actual_fix_validation": {
+        "run": 46232379982,
+        "job": 141250828955,
+        "artifact_id": 15298163995,
+        "archive_sha256": "0f7a839ccc1457252aa0f70ad5fccf1a4061e848c7870ff63070b9e04ce39fd1",
+        "status": "success98host+actualAPI35new96raw+all5originalsviewed_NOT_fulllegacy_stagepass",
+        "icons": [
+          {
+            "dp": 48,
+            "dark_pixels": 538,
+            "default_icon_dark_pixels": 0,
+            "default_resource": "com.notessync.app:mipmap/ic_launcher_round",
+            "system_round_icon_config": true,
+            "system_round_icon_config_id": 17891943,
+            "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+          },
+          {
+            "dp": 96,
+            "dark_pixels": 2342,
+            "default_icon_dark_pixels": 0,
+            "default_resource": "com.notessync.app:mipmap/ic_launcher_round",
+            "system_round_icon_config": true,
+            "system_round_icon_config_id": 17891943,
+            "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+          }
+        ]
+      },
+      "recorded_at": "2026-11-29T06:12:10.048121+00:00"
+    },
+    {
+      "stage": 96,
+      "status": "native_script_success_but_manual_launcher_gate_failed",
+      "runtime_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+      "probe_source": "52dc6b851ca11f0bc12db867929479ca34acfffb",
+      "run": 46234941280,
+      "job": 141258780714,
+      "artifact_id": 15299881634,
+      "archive_bytes": 9933287,
+      "archive_sha256": "6baeb1ee0ac91e889d27e6b64d3e11e16016ea2dce4f7b86c65c61ab47299c1c",
+      "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+      "actual_run_conclusion": "success",
+      "raw_legacy_and_resource_guards_passed": true,
+      "all44_original_png_viewed": true,
+      "manual_review": {
+        "archive_sha256": "6baeb1ee0ac91e889d27e6b64d3e11e16016ea2dce4f7b86c65c61ab47299c1c",
+        "screenshots": {
+          "calendar-typography-api28/calendar-selected-320.png": "a67f42eeebf0c434b45a44d47ad3046eb68400ba9e21c69050e72a8c834d4635",
+          "calendar-typography-api28/calendar-reset-320.png": "0616caf645621d6a80cac274ac8818b272ee4c0448eb93ea3be5ddbcf18ee60e",
+          "calendar-typography-api28/widget-month-monospace.png": "1c4154145b37d594c9e08bbab2ba263e739c699968198f22f1ed7b4a0b00cd46",
+          "calendar-typography-api28/widget-week-monospace.png": "de606248bc1fc6c414dfcb0f249c3a9f1ac2b97263a8abf6c4f1f5207de30ddb",
+          "calendar-typography-api28/widget-month-reset-large.png": "142280935afae3c81a4312ce17f28505e69df4b724b2517e23f8cd0517f0bf90",
+          "calendar-typography-api28/widget-week-reset-large.png": "54eef9513c18c11eaf9a70909e7d17839b56b5f288f5dc079763dfb72bc62996",
+          "calendar-typography-api28/widget-month-large-system.png": "2c6de5538029190a73e9c9b3dd79d6be61b37865d6f2b3889b96aa40fca99bdf",
+          "calendar-typography-api28/widget-week-large-system.png": "c5e417851a7eabbe64ae95f39581a1d4c3d5224a01c0744152f862953e62ee95",
+          "note-drawing-api28/drawing-finger.png": "0cbe6ffa8c52c56a8f858fae9b374664c8f908e88b0239a992a4c13a26f937d7",
+          "note-drawing-api28/drawing-stylus.png": "0176c394cba56235d7395a584527de7e90a4e87ca6f2fd5391bb39ef774a2ad7",
+          "note-drawing-api28/drawing-taller.png": "e8eea003ea66ad7910b29f7c0ec1d52d6561f39b92e99c8d837726d490fb1e08",
+          "note-drawing-api28/drawing-reopened.png": "100b094352b5919a792fdc91b34ad5c645945625488bea30ec3ed4f31a26c992",
+          "ui-motion-api28/motion-system-off.png": "fcb1b48ab888c8d23f9165084e99dd8f923bc2fab9851ff42f7e7399fabea460",
+          "ui-motion-api28/motion-reopened-off.png": "9727d92af109acd29930ead781fd01ada972e621d7ebd2a41b568e27a3c8e0fb",
+          "launcher-artwork-api28/icon-48.png": "b63934764d1670726876f721635032e4587a4bea8c11215baab8c0512d29c7c6",
+          "launcher-artwork-api28/icon-96.png": "80803132942441f7716b7e3ff32d1c0af4cb5e164659bb6f9128bc1edbbab31b",
+          "launcher-artwork-api28/icon-settings-preview.png": "07ee54ea092befd79200459652a202add08ba7ba99f9b1882b576b82e9377e63",
+          "launcher-artwork-api28/icon-launcher.png": "728fb22230c4525118ab287e01860e684c736523258f1fdfa491d2e03fdbcf48",
+          "launcher-artwork-api28/icon-planner.png": "7c178d82c88391e2c4c748f585f9c98df33fda7f9299312fd71825b62411dfbf",
+          "editor-dates-api28/dates-before.png": "1ae2af461f2c993c08627209d8acd7717dfdfa60934f3ea288b3d0fb29c29ceb",
+          "editor-dates-api28/dates-edited.png": "f6b2bcf2d837e184d5a2139bdb21138c3b6a5e0ec3d011a8e4fb87abab72dcb9",
+          "editor-dates-api28/dates-restarted.png": "3da5e7ffc17b369153dbb35aa5eed7ad4487fc22ecd4a2b71bbe9077b180caaf",
+          "calendar-typography-api35/calendar-selected-320.png": "f6d26f37af58248645de434466afa50d17ede8a3b9e14480ab6891bee4316158",
+          "calendar-typography-api35/calendar-reset-320.png": "6d0deea49ebf3b3a288dcde8069564196ae1dd194d9d1ac63bbb7be63d56224b",
+          "calendar-typography-api35/widget-month-monospace.png": "d9d6d4d2967bebf75a8048e040d536e18e4f87127409fb33773c38cd55be727d",
+          "calendar-typography-api35/widget-week-monospace.png": "d448fb8b6e2e67ee635d4af380f1d8de997cda1b1445d86bee1f5fd3341a2d1f",
+          "calendar-typography-api35/widget-month-reset-large.png": "42b9c544bbeca2d676bfb6b6195b2f51795998170bf662bf026ccf1aa54c861e",
+          "calendar-typography-api35/widget-week-reset-large.png": "a8a0adefe83d56349889268b6c6f78d05a2c9352a89de9c8ab8058061af7bdb8",
+          "calendar-typography-api35/widget-month-large-system.png": "70ca83ab75ec5114efa1234a4ccc8db316bdb709cd24fedb7ca136e2b9066850",
+          "calendar-typography-api35/widget-week-large-system.png": "ec5f80dece9c79f605aee215168f2d164ab61c46bc1eefa2b278f28fae6dbf1e",
+          "note-drawing-api35/drawing-finger.png": "9a3cc7b6cd9b971f7df0f26dbeecd369fc3599fc9d9110855531a92b9e6a1348",
+          "note-drawing-api35/drawing-stylus.png": "b17ab674976d5a0d87fef1dbbf7c260696249ae30adb31b6f646dd04dd8cdd8b",
+          "note-drawing-api35/drawing-taller.png": "7e4767050f81cc1d42912e70938301721e74d6288a8e33e528a73e255612c700",
+          "note-drawing-api35/drawing-reopened.png": "9bcb96859656021b8bd2e9f88e11c1497eb1576b6553aa429ca6fd30ec43d324",
+          "ui-motion-api35/motion-system-off.png": "b34d80e70f9763ebd36d025e6cce435131f5f03a40ab2798c1602d2ec7a6b16a",
+          "ui-motion-api35/motion-reopened-off.png": "df0293fb792e71e549d6b1bf579815f9ba464217b5e666c440c0da78400065c3",
+          "launcher-artwork-api35/icon-48.png": "2598c1d372a793a0980bb0c263e894446d901aab633c3413504aadb407730262",
+          "launcher-artwork-api35/icon-96.png": "84c3a2f4cb3499a6dc5914114e4eead6c5e03c60fa3062e9d7b32713683795e4",
+          "launcher-artwork-api35/icon-settings-preview.png": "784971dabe66075363f8941f3f8538ab0e84a52d1a8a6172d85726d8ae3983b7",
+          "launcher-artwork-api35/icon-launcher.png": "0a52d71eb00dc2156f8e1044057dba17306803adb446d79677c020ec023fbeab",
+          "launcher-artwork-api35/icon-planner.png": "a84179226c375ad70e9f6e822538c9ba0c8593c6a3e77a1a806f35c4b652344c",
+          "editor-dates-api35/dates-before.png": "bb5e6097050a12082559de143926295a1574ab2e301e0c1bf1b4442281cf6c3b",
+          "editor-dates-api35/dates-edited.png": "f08b674451e6e7759f597e4bb893fa52b28e2a09e1f036bd52b3667a91f9fcea",
+          "editor-dates-api35/dates-restarted.png": "f655847e862bfcea60c98e788ef8d7b56ab2f2577ee77bd7747276b70d26645f"
+        },
+        "all_images_viewed": true,
+        "manual_gate_passed": false,
+        "unacceptable_image": "launcher-artwork-api28/icon-launcher.png",
+        "finding": "Actual API28 app drawer still displays Paper icon while PackageManager and settings report Glass. API35 shows outlined Glass. Root cause of launcher publication delay not yet uniquely isolated. Existing raw verifier checked label only, did not verify actual launcher pixels. Do not close96 or use green script status as manual pass.",
+        "viewed_at": "2026-11-29T07:05:49.461562+00:00",
+        "notes": "Other43 original images reviewed: no unintended vertical glyph clipping/overlap; expected scroll-edge cuts and horizontal ellipsis. Calendar fixture contained, drawings preserved, dates above IME; settings controls fit. Physical device not measured."
+      },
+      "failure_png_sha256": "728fb22230c4525118ab287e01860e684c736523258f1fdfa491d2e03fdbcf48",
+      "source_level_gap_proven": "Old launcher_note/snapshot requires only visible NoteLS label and expected HOME package. Actual API28 screenshot contains Paper even though actual PM resource/alias and settings report Glass; old label predicate returnsTrue on exact failed XML. Independent raw verifier repeated the same missing pixel condition.",
+      "cause_limits": "Exact Android9 launcher publication/cache timing not uniquely isolated. Product code is unchanged; do not claim waiting uniquely fixes Android internals before real native validation.",
+      "host_pixel_analysis_not_android_execution": {
+        "28": {
+          "api": 28,
+          "node": [
+            843,
+            502,
+            1045,
+            778
+          ],
+          "density": 2.625,
+          "samples": 572,
+          "best_mean_absolute_rgb_error": 39.46503496503497,
+          "bounds": [
+            884,
+            557,
+            993,
+            666
+          ]
+        },
+        "35": {
+          "api": 35,
+          "node": [
+            240,
+            1152,
+            440,
+            1415
+          ],
+          "density": 2.625,
+          "samples": 448,
+          "best_mean_absolute_rgb_error": 6.564732142857143,
+          "bounds": [
+            278,
+            1192,
+            402,
+            1316
+          ]
+        }
+      },
+      "proposed_harness_strengthening": "Same original15s event readiness, native UiAutomation same-nonce XML/PNG, bounded24x24 sampling against actual PackageManager Glass48dp reference; RGB mean absolute error<=15 plus at least half of>=10 reference dark contour samples matched. Reject stale Paper and unoutlined Glass, wrong package/nonce/resource/region. No launcher restart/clear/cache force-update, no app rebuild/resign or longer timeouts.",
+      "host_regressions": {
+        "tests": 104,
+        "failures": 0,
+        "android_helper_compile_pending": true,
+        "actual_release_new_gate_pending": true
+      },
+      "created_at": "2026-11-29T07:10:00.672128+00:00"
+    }
+  ],
+  "actual_launcher_pixel_focused_proof": {
+    "artifact_id": 15300818344,
+    "archive_sha256": "7f9589f695419a72421bbad3e5db7a9fa0469efd9ba761f2e2268c16b8273384",
+    "archive_bytes": 2666614,
+    "workflow_run": {
+      "id": 46238181970,
+      "head_sha": "fc1c9571265f5e69ec73bd87e3ef56abc05f2d93",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/grigorywork/NoteLS/actions/runs/46238181970",
+      "event": "workflow_dispatch"
+    },
+    "status": "success",
+    "job": 141268804874,
+    "host_python_tests": 107,
+    "api": [
+      28,
+      35
+    ],
+    "runtime_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+    "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+    "result": {
+      "28": {
+        "status": "success",
+        "api": 28,
+        "version_code": 93,
+        "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+        "actual_android_emulator": true,
+        "minified_installed_apk": true,
+        "physical_phone": false,
+        "battery_measured": false,
+        "actual_package_manager_adaptive_resources": true,
+        "settings_preview_contains_actual_contour": true,
+        "actual_launcher_entry_visible": true,
+        "planner_uri_calendar_and_back_to_notes": true,
+        "actual_launcher_contour_pixels": true,
+        "launcher_pixels": {
+          "status": "success",
+          "nonce": "56286f819e02408b8c5d8ac321d71699",
+          "root_package": "com.android.launcher3",
+          "version_code": 93,
+          "resource": "com.notessync.app:mipmap/launcher_glass",
+          "density": 2.625,
+          "reference_pixels": 126,
+          "grid": 24,
+          "node": [
+            843,
+            508,
+            1045,
+            790
+          ],
+          "bounds": [
+            886,
+            555,
+            1004,
+            673
+          ],
+          "coarse_bounds": [
+            887,
+            558,
+            1001,
+            672
+          ],
+          "refinement_radius_px": 5,
+          "samples": 572,
+          "error_sum": 11054,
+          "mean_absolute_rgb_error": 6.441724941724941,
+          "reference_dark_samples": 24,
+          "matched_dark_samples": 19,
+          "ready": true
+        },
+        "icons": [
+          {
+            "status": "success",
+            "nonce": "8d1186c100d742c797d9bbc430c5c233",
+            "package": "com.notessync.app",
+            "version_code": 93,
+            "version_name": "1.10.70",
+            "debuggable": false,
+            "resource": "com.notessync.app:mipmap/launcher_glass",
+            "drawable_class": "android.graphics.drawable.AdaptiveIconDrawable",
+            "dp": 48,
+            "pixels": 126,
+            "density": 2.625,
+            "dark_pixels": 543,
+            "launcher_count": 1,
+            "active_alias": "com.notessync.app.launcher.GlassIcon",
+            "all_aliases": [
+              "com.notessync.app.launcher.PaperIcon",
+              "com.notessync.app.launcher.FrostedIcon",
+              "com.notessync.app.launcher.GlassIcon"
+            ],
+            "main_enabled": true,
+            "main_component_state": 0,
+            "default_resource": "com.notessync.app:mipmap/ic_launcher",
+            "default_icon_dark_pixels": 0,
+            "system_round_icon_config": false,
+            "system_round_icon_config_id": 17957063,
+            "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+          },
+          {
+            "status": "success",
+            "nonce": "a04b3e5ffc7c4256aad0a114f9f105a0",
+            "package": "com.notessync.app",
+            "version_code": 93,
+            "version_name": "1.10.70",
+            "debuggable": false,
+            "resource": "com.notessync.app:mipmap/launcher_glass",
+            "drawable_class": "android.graphics.drawable.AdaptiveIconDrawable",
+            "dp": 96,
+            "pixels": 252,
+            "density": 2.625,
+            "dark_pixels": 2345,
+            "launcher_count": 1,
+            "active_alias": "com.notessync.app.launcher.GlassIcon",
+            "all_aliases": [
+              "com.notessync.app.launcher.PaperIcon",
+              "com.notessync.app.launcher.FrostedIcon",
+              "com.notessync.app.launcher.GlassIcon"
+            ],
+            "main_enabled": true,
+            "main_component_state": 0,
+            "default_resource": "com.notessync.app:mipmap/ic_launcher",
+            "default_icon_dark_pixels": 0,
+            "system_round_icon_config": false,
+            "system_round_icon_config_id": 17957063,
+            "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+          }
+        ],
+        "preview": {
+          "status": "success",
+          "nonce": "fea7861fbf514e30894873e58372c43a",
+          "ui_nonce": "e16774f8887341138528df7f534cb3d4",
+          "root_package": "com.notessync.app",
+          "roi": [
+            108,
+            598,
+            232,
+            693
+          ],
+          "screen_width": 1080,
+          "screen_height": 1920,
+          "dark_pixels": 952,
+          "pink_pixels": 10410,
+          "ready": true
+        },
+        "tap_proof": {
+          "label": "Розовое стекло",
+          "row_bounds": [
+            84,
+            535,
+            996,
+            745
+          ],
+          "viewport_bounds": [
+            0,
+            231,
+            1080,
+            1794
+          ],
+          "tap": [
+            540,
+            640
+          ]
+        },
+        "home_package": "com.android.launcher3",
+        "drawer_gestures": [
+          [
+            540,
+            1574,
+            540,
+            614
+          ]
+        ],
+        "pinned_shortcut_creation_measured": false
+      },
+      "35": {
+        "status": "success",
+        "api": 35,
+        "version_code": 93,
+        "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+        "actual_android_emulator": true,
+        "minified_installed_apk": true,
+        "physical_phone": false,
+        "battery_measured": false,
+        "actual_package_manager_adaptive_resources": true,
+        "settings_preview_contains_actual_contour": true,
+        "actual_launcher_entry_visible": true,
+        "planner_uri_calendar_and_back_to_notes": true,
+        "actual_launcher_contour_pixels": true,
+        "launcher_pixels": {
+          "status": "success",
+          "nonce": "fc10400b6ff94feaa9598cf7f759b694",
+          "root_package": "com.google.android.apps.nexuslauncher",
+          "version_code": 93,
+          "resource": "com.notessync.app:mipmap/launcher_glass",
+          "density": 2.625,
+          "reference_pixels": 126,
+          "grid": 24,
+          "node": [
+            240,
+            1152,
+            440,
+            1415
+          ],
+          "bounds": [
+            276,
+            1190,
+            402,
+            1316
+          ],
+          "coarse_bounds": [
+            278,
+            1192,
+            402,
+            1316
+          ],
+          "refinement_radius_px": 5,
+          "samples": 448,
+          "error_sum": 4475,
+          "mean_absolute_rgb_error": 3.3296130952380953,
+          "reference_dark_samples": 24,
+          "matched_dark_samples": 20,
+          "ready": true
+        },
+        "icons": [
+          {
+            "status": "success",
+            "nonce": "ee65aa8641a44a2fb1bb8a16fcb8ffe1",
+            "package": "com.notessync.app",
+            "version_code": 93,
+            "version_name": "1.10.70",
+            "debuggable": false,
+            "resource": "com.notessync.app:mipmap/launcher_glass",
+            "drawable_class": "android.graphics.drawable.AdaptiveIconDrawable",
+            "dp": 48,
+            "pixels": 126,
+            "density": 2.625,
+            "dark_pixels": 538,
+            "launcher_count": 1,
+            "active_alias": "com.notessync.app.launcher.GlassIcon",
+            "all_aliases": [
+              "com.notessync.app.launcher.PaperIcon",
+              "com.notessync.app.launcher.FrostedIcon",
+              "com.notessync.app.launcher.GlassIcon"
+            ],
+            "main_enabled": true,
+            "main_component_state": 0,
+            "default_resource": "com.notessync.app:mipmap/ic_launcher_round",
+            "default_icon_dark_pixels": 0,
+            "system_round_icon_config": true,
+            "system_round_icon_config_id": 17891943,
+            "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+          },
+          {
+            "status": "success",
+            "nonce": "1691f20ca9cf42c2854c37ef3f4abb98",
+            "package": "com.notessync.app",
+            "version_code": 93,
+            "version_name": "1.10.70",
+            "debuggable": false,
+            "resource": "com.notessync.app:mipmap/launcher_glass",
+            "drawable_class": "android.graphics.drawable.AdaptiveIconDrawable",
+            "dp": 96,
+            "pixels": 252,
+            "density": 2.625,
+            "dark_pixels": 2342,
+            "launcher_count": 1,
+            "active_alias": "com.notessync.app.launcher.GlassIcon",
+            "all_aliases": [
+              "com.notessync.app.launcher.PaperIcon",
+              "com.notessync.app.launcher.FrostedIcon",
+              "com.notessync.app.launcher.GlassIcon"
+            ],
+            "main_enabled": true,
+            "main_component_state": 0,
+            "default_resource": "com.notessync.app:mipmap/ic_launcher_round",
+            "default_icon_dark_pixels": 0,
+            "system_round_icon_config": true,
+            "system_round_icon_config_id": 17891943,
+            "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+          }
+        ],
+        "preview": {
+          "status": "success",
+          "nonce": "5c95ada3dc034662b427e3e0383310ff",
+          "ui_nonce": "24d1e5bf6da64384a3aab6936188436d",
+          "root_package": "com.notessync.app",
+          "roi": [
+            108,
+            960,
+            232,
+            1055
+          ],
+          "screen_width": 1080,
+          "screen_height": 1920,
+          "dark_pixels": 952,
+          "pink_pixels": 10410,
+          "ready": true
+        },
+        "tap_proof": {
+          "label": "Розовое стекло",
+          "row_bounds": [
+            84,
+            897,
+            996,
+            1107
+          ],
+          "viewport_bounds": [
+            0,
+            231,
+            1080,
+            1857
+          ],
+          "tap": [
+            540,
+            1002
+          ]
+        },
+        "home_package": "com.google.android.apps.nexuslauncher",
+        "drawer_gestures": [
+          [
+            540,
+            1574,
+            540,
+            614
+          ]
+        ],
+        "pinned_shortcut_creation_measured": false
+      }
+    },
+    "screenshots": {
+      "launcher-artwork-api28/icon-48.png": "b63934764d1670726876f721635032e4587a4bea8c11215baab8c0512d29c7c6",
+      "launcher-artwork-api28/icon-96.png": "80803132942441f7716b7e3ff32d1c0af4cb5e164659bb6f9128bc1edbbab31b",
+      "launcher-artwork-api28/icon-settings-preview.png": "fc9fee4c78ff480781f97e3e7afd43d1cf2c7b75dbafb265a0e528e71ab9fbd1",
+      "launcher-artwork-api28/icon-launcher.png": "7393aafa95736637c6ddf38c9ad8238e76965e3a0922ef867ba9a9b784acf079",
+      "launcher-artwork-api28/icon-planner.png": "83bc2bc7a7a7b5e08a01414f2f1ebde8af0513fb5f211ab2a2549d5bad55722e",
+      "launcher-artwork-api35/icon-48.png": "2598c1d372a793a0980bb0c263e894446d901aab633c3413504aadb407730262",
+      "launcher-artwork-api35/icon-96.png": "84c3a2f4cb3499a6dc5914114e4eead6c5e03c60fa3062e9d7b32713683795e4",
+      "launcher-artwork-api35/icon-settings-preview.png": "f7eb9add8dac3f3a33fa2e6e4dad61fae410df1ee64a0ebbe9e8c408c75deff9",
+      "launcher-artwork-api35/icon-launcher.png": "ff8da77af798986fc6cae212f4548f9e50859fc13eeb8d8c678609d99e81dcfa",
+      "launcher-artwork-api35/icon-planner.png": "89eeadcd24e34d6fcc8ecf5be8834026018699cfebfb06223d5bf72bccadd5c2"
+    },
+    "actual_launcher_pixels_independently_verified": true,
+    "actual_java_native_execution": true,
+    "not_complete_stage_native_proof": true,
+    "verified_at": "2026-11-29T07:36:33.358779+00:00"
+  },
+  "focused_pixel_alignment_negative": {
+    "stage": 96,
+    "status": "focused_new_native_pixel_gate_alignment_failure",
+    "run": 46236862405,
+    "job": 141264710736,
+    "artifact_id": 15300418132,
+    "archive_bytes": 1709540,
+    "archive_sha256": "dffb06f30e4b3183be59f240faf42f94bfd7ea1c21f7fad5fa191144b578fd5a",
+    "probe_source": "0a0b6823ca9565eab43860af51ef531ec9566f41",
+    "runtime_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+    "same_apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+    "host_tests_actual": 104,
+    "actual_java_compiled_installed_and_executed": true,
+    "actual_api": 28,
+    "launcher_package": "com.google.android.apps.nexuslauncher",
+    "observation": "Original native coarse matcher rejected actual outlined Glass image. Same native snapshot reference24dark samples, closest coarse candidate7matched/MAE8.1168; exact host fine pixel alignment20matched/MAE4.7939. Both original15MAE andhalf-of-reference-dark bounds remain unchanged.",
+    "failure_png_sha256": "2d3a88104892ca8c4ce08b5a5481111eec9b974b5759eb9251c83e54ad281c9f",
+    "actual_image_manually_viewed": true,
+    "analysis": {
+      "old": {
+        "status": "success",
+        "nonce": "662b89c14dbe4e6094c87f5a00f5ca79",
+        "root_package": "com.google.android.apps.nexuslauncher",
+        "version_code": 93,
+        "resource": "com.notessync.app:mipmap/launcher_glass",
+        "density": 2.625,
+        "reference_pixels": 126,
+        "grid": 24,
+        "node": [
+          237,
+          1140,
+          439,
+          1398
+        ],
+        "bounds": [
+          273,
+          1170,
+          402,
+          1299
+        ],
+        "samples": 448,
+        "error_sum": 10909,
+        "mean_absolute_rgb_error": 8.116815476190476,
+        "reference_dark_samples": 24,
+        "matched_dark_samples": 7,
+        "ready": false
+      },
+      "best_fine": [
+        4.793898809523809,
+        {
+          "bounds": [
+            271,
+            1169,
+            403,
+            1301
+          ],
+          "matched": 20,
+          "error_sum": 6443
+        }
+      ],
+      "best_valid": [
+        4.793898809523809,
+        {
+          "bounds": [
+            271,
+            1169,
+            403,
+            1301
+          ],
+          "matched": 20,
+          "error_sum": 6443
+        }
+      ],
+      "thresholds_unchanged": true
+    },
+    "cause_limits": "This is a coarse image-alignment limitation proven by the same captured pixels, not a failure to publish the Glass icon in this Nexus launcher run. Full fourth API28 used AOSPLauncher3; focused first accidentally retained google_apis profile from earlier API35 target. Next focused run must cover exact full AOSP28 and Nexus35 profiles.",
+    "fix": "Bounded one-native-pixel refinement around coarse best size/origin. Same reference samples/thresholds/contour gate/15s; no launcher reset, no app changes, no deadline extension. New refined actual Android execution still pending.",
+    "host_tests_after_refinement": 106,
+    "created_at": "2026-11-29T07:19:49.953481+00:00"
+  },
+  "focused_pixel_constraint_negative": {
+    "stage": 96,
+    "status": "focused_native_match_objective_failure",
+    "run": 46237592721,
+    "job": 141266951922,
+    "artifact_id": 15300254640,
+    "archive_bytes": 1439063,
+    "archive_sha256": "8bc5f1bccdd15e6d27eef68c2451160d79c3cc9e07190d4455f1ab95102a0f75",
+    "probe_source": "d94e3c418d9946ad0eed6c673b46d7c2cbd66d92",
+    "runtime_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+    "same_apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+    "host_tests_actual": 106,
+    "actual_precise_java_compiled_installed_executed": true,
+    "api28": "failed in new launcher pixel assertion",
+    "api35": "not executed",
+    "observation": "ActualAOSP28image contains correct outlinedGlass. Coarse candidate already satisfied UNCHANGEDcontrast12of24/MAE10.7389, but refinement replaced it with a lowerRGBerror5.923 candidate failingcontrast7of24. Algorithm optimized texture before hard contour constraint.",
+    "source_level_fix": "Constrained comparison: any candidate satisfying BOTH unchangedMAE<=15 and>=half-of-reference-dark beats every invalid candidate; among equally eligible candidates minimizeRGBerror. Same bounded coarse/fine search, same24grid/samples, same15s. Do not accept wrong Paper or unoutlinedGlass.",
+    "actual_image_manually_viewed": true,
+    "failure_png_sha256": "ea3d7fb5a2a4f5d6bc90ff04e0e069b1dc9c474bef38a287bb04ad25a4331872",
+    "host_same_captured_pixel_analysis": {
+      "paper28": {
+        "report": {
+          "status": "success",
+          "nonce": "7593684148cf4c3282c57a2131d85186",
+          "root_package": "com.android.launcher3",
+          "version_code": 93,
+          "resource": "com.notessync.app:mipmap/launcher_glass",
+          "density": 2.625,
+          "reference_pixels": 126,
+          "grid": 24,
+          "node": [
+            843,
+            502,
+            1045,
+            778
+          ],
+          "bounds": [
+            884,
+            557,
+            993,
+            666
+          ],
+          "coarse_bounds": [
+            884,
+            557,
+            993,
+            666
+          ],
+          "refinement_radius_px": 5,
+          "samples": 572,
+          "error_sum": 67722,
+          "mean_absolute_rgb_error": 39.46503496503497,
+          "reference_dark_samples": 24,
+          "matched_dark_samples": 0,
+          "ready": false
+        },
+        "coarse_score": [
+          67722,
+          0
+        ],
+        "host_analysis_only": true
+      },
+      "glass35": {
+        "report": {
+          "status": "success",
+          "nonce": "7f7083bd0eee4579a28a2416b1b1cf8b",
+          "root_package": "com.google.android.apps.nexuslauncher",
+          "version_code": 93,
+          "resource": "com.notessync.app:mipmap/launcher_glass",
+          "density": 2.625,
+          "reference_pixels": 126,
+          "grid": 24,
+          "node": [
+            240,
+            1152,
+            440,
+            1415
+          ],
+          "bounds": [
+            276,
+            1190,
+            402,
+            1316
+          ],
+          "coarse_bounds": [
+            278,
+            1192,
+            402,
+            1316
+          ],
+          "refinement_radius_px": 5,
+          "samples": 448,
+          "error_sum": 4475,
+          "mean_absolute_rgb_error": 3.3296130952380953,
+          "reference_dark_samples": 24,
+          "matched_dark_samples": 20,
+          "ready": true
+        },
+        "coarse_score": [
+          8823,
+          18
+        ],
+        "host_analysis_only": true
+      },
+      "nexus28": {
+        "report": {
+          "status": "success",
+          "nonce": "662b89c14dbe4e6094c87f5a00f5ca79",
+          "root_package": "com.google.android.apps.nexuslauncher",
+          "version_code": 93,
+          "resource": "com.notessync.app:mipmap/launcher_glass",
+          "density": 2.625,
+          "reference_pixels": 126,
+          "grid": 24,
+          "node": [
+            237,
+            1140,
+            439,
+            1398
+          ],
+          "bounds": [
+            273,
+            1171,
+            402,
+            1300
+          ],
+          "coarse_bounds": [
+            276,
+            1175,
+            400,
+            1299
+          ],
+          "refinement_radius_px": 5,
+          "samples": 448,
+          "error_sum": 9665,
+          "mean_absolute_rgb_error": 7.191220238095238,
+          "reference_dark_samples": 24,
+          "matched_dark_samples": 17,
+          "ready": true
+        },
+        "coarse_score": [
+          16196,
+          13
+        ],
+        "host_analysis_only": true
+      },
+      "aosp28": {
+        "report": {
+          "status": "success",
+          "nonce": "3b795b8e21964f26a5ffc2c7251afae3",
+          "root_package": "com.android.launcher3",
+          "version_code": 93,
+          "resource": "com.notessync.app:mipmap/launcher_glass",
+          "density": 2.625,
+          "reference_pixels": 126,
+          "grid": 24,
+          "node": [
+            843,
+            508,
+            1045,
+            790
+          ],
+          "bounds": [
+            886,
+            555,
+            1004,
+            673
+          ],
+          "coarse_bounds": [
+            887,
+            558,
+            1001,
+            672
+          ],
+          "refinement_radius_px": 5,
+          "samples": 572,
+          "error_sum": 11054,
+          "mean_absolute_rgb_error": 6.441724941724941,
+          "reference_dark_samples": 24,
+          "matched_dark_samples": 19,
+          "ready": true
+        },
+        "coarse_score": [
+          18428,
+          12
+        ],
+        "host_analysis_only": true
+      }
+    },
+    "limits": "Host analysis acrossfouractualframes showsPaperfalse and threeGlasspositive atunchangedthresholds. New constrained selection actual Android execution remains PENDING; not stagepass.",
+    "host_tests_after_fix": 107,
+    "created_at": "2026-11-29T07:27:43.136593+00:00"
+  },
+  "aosp9_launcher_readiness_source": {
+    "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-9.0.0_r61/services/core/java/com/android/server/pm/PackageManagerService.java",
+    "sha256": "bb8d33fbb976c3463d932f65a679dafb2d541845b2989b63d07060d0db8ef179",
+    "bytes": 1147888,
+    "confirmed_policy": "Android9 setComponentEnabledSetting with DONT_KILL_APP schedules the pending component-change broadcast with BROADCAST_DELAY=10000ms. Existing app deliberately preserves its process. This supports event-publication readiness; exact timing of the observed launcher capture was not uniquely traced.",
+    "excerpts": [
+      {
+        "line_start": 1368,
+        "text": "\n    // Delay time in millisecs\n    static final int BROADCAST_DELAY = 10 * 1000;\n\n    private static final long DEFAULT_UNUSED_STATIC_SHARED_LIB_MIN_CACHE_PERIOD =\n            2 * 60 * 60 * 1000L; /* two hours */"
+      },
+      {
+        "line_start": 21051,
+        "text": "            if (newPackage) {\n                components = new ArrayList<String>();\n            }\n            if (!components.contains(componentName)) {\n                components.add(componentName);\n            }\n            if ((flags&PackageManager.DONT_KILL_APP) == 0) {\n                sendNow = true;\n                // Purge entry from pending broadcast list if another one exists already\n                // since we are sending one right away.\n                mPendingBroadcasts.remove(userId, packageName);\n            } else {\n                if (newPackage) {\n                    mPendingBroadcasts.put(userId, packageName, components);\n                }\n                if (!mHandler.hasMessages(SEND_PENDING_BROADCAST)) {\n                    // Schedule a message\n                    mHandler.sendEmptyMessageDelayed(SEND_PENDING_BROADCAST, BROADCAST_DELAY);\n                }\n            }\n        }\n\n        long callingId = Binder.clearCallingIdentity();"
+      }
+    ]
+  },
+  "actual_framework_round_policy_focused_proof": {
+    "artifact_id": 15298163995,
+    "archive_sha256": "0f7a839ccc1457252aa0f70ad5fccf1a4061e848c7870ff63070b9e04ce39fd1",
+    "archive_bytes": 1686262,
+    "workflow_run": {
+      "id": 46232379982,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/icon-outline96-round-policy-target",
+      "head_sha": "49357251a72fcdc6abe13111ef87e72659de3215"
+    },
+    "status": "focused_API35_new96_raw_verified_NOT_final_stagepass",
+    "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+    "input": {
+      "signed_run_id": "46227647769",
+      "source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+      "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+      "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+      "non_debuggable": true
+    },
+    "root": {
+      "qemu_verified": true,
+      "uid": 0,
+      "root_returncode": 0,
+      "root_diagnostic": "restarting adbd as root\n"
+    },
+    "result": {
+      "status": "success",
+      "api": 35,
+      "version_code": 93,
+      "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+      "actual_android_emulator": true,
+      "minified_installed_apk": true,
+      "physical_phone": false,
+      "battery_measured": false,
+      "actual_package_manager_adaptive_resources": true,
+      "settings_preview_contains_actual_contour": true,
+      "actual_launcher_entry_visible": true,
+      "planner_uri_calendar_and_back_to_notes": true,
+      "icons": [
+        {
+          "status": "success",
+          "nonce": "90bc5983424045db878b2b1d052c948b",
+          "package": "com.notessync.app",
+          "version_code": 93,
+          "version_name": "1.10.70",
+          "debuggable": false,
+          "resource": "com.notessync.app:mipmap/launcher_glass",
+          "drawable_class": "android.graphics.drawable.AdaptiveIconDrawable",
+          "dp": 48,
+          "pixels": 126,
+          "density": 2.625,
+          "dark_pixels": 538,
+          "launcher_count": 1,
+          "active_alias": "com.notessync.app.launcher.GlassIcon",
+          "all_aliases": [
+            "com.notessync.app.launcher.PaperIcon",
+            "com.notessync.app.launcher.FrostedIcon",
+            "com.notessync.app.launcher.GlassIcon"
+          ],
+          "main_enabled": true,
+          "main_component_state": 0,
+          "default_resource": "com.notessync.app:mipmap/ic_launcher_round",
+          "default_icon_dark_pixels": 0,
+          "system_round_icon_config": true,
+          "system_round_icon_config_id": 17891943,
+          "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+        },
+        {
+          "status": "success",
+          "nonce": "ab5811b6e4af4e01afb966e8db40f67c",
+          "package": "com.notessync.app",
+          "version_code": 93,
+          "version_name": "1.10.70",
+          "debuggable": false,
+          "resource": "com.notessync.app:mipmap/launcher_glass",
+          "drawable_class": "android.graphics.drawable.AdaptiveIconDrawable",
+          "dp": 96,
+          "pixels": 252,
+          "density": 2.625,
+          "dark_pixels": 2342,
+          "launcher_count": 1,
+          "active_alias": "com.notessync.app.launcher.GlassIcon",
+          "all_aliases": [
+            "com.notessync.app.launcher.PaperIcon",
+            "com.notessync.app.launcher.FrostedIcon",
+            "com.notessync.app.launcher.GlassIcon"
+          ],
+          "main_enabled": true,
+          "main_component_state": 0,
+          "default_resource": "com.notessync.app:mipmap/ic_launcher_round",
+          "default_icon_dark_pixels": 0,
+          "system_round_icon_config": true,
+          "system_round_icon_config_id": 17891943,
+          "system_round_icon_config_name": "android:bool/config_useRoundIcon"
+        }
+      ],
+      "preview": {
+        "status": "success",
+        "nonce": "ed0a57d60f074209baf3641d547db37f",
+        "ui_nonce": "7d4eaaf58cb54b2dbb4dd74253fed8a0",
+        "root_package": "com.notessync.app",
+        "roi": [
+          108,
+          971,
+          232,
+          1066
+        ],
+        "screen_width": 1080,
+        "screen_height": 1920,
+        "dark_pixels": 952,
+        "pink_pixels": 10410,
+        "ready": true
+      },
+      "tap_proof": {
+        "label": "Розовое стекло",
+        "row_bounds": [
+          84,
+          908,
+          996,
+          1118
+        ],
+        "viewport_bounds": [
+          0,
+          231,
+          1080,
+          1857
+        ],
+        "tap": [
+          540,
+          1013
+        ]
+      },
+      "home_package": "com.google.android.apps.nexuslauncher",
+      "drawer_gestures": [],
+      "pinned_shortcut_creation_measured": false
+    },
+    "screenshots": {
+      "launcher-artwork-api35/icon-48.png": "2598c1d372a793a0980bb0c263e894446d901aab633c3413504aadb407730262",
+      "launcher-artwork-api35/icon-96.png": "84c3a2f4cb3499a6dc5914114e4eead6c5e03c60fa3062e9d7b32713683795e4",
+      "launcher-artwork-api35/icon-settings-preview.png": "41e3d1242c71486dff94e72e6c4f0288e6adaa8dff64d04b4a5a6549a88bcd55",
+      "launcher-artwork-api35/icon-launcher.png": "4485801305edd0801a15e65466e0cb95fa79a3c5e42b2474d8145c94edf9b25c",
+      "launcher-artwork-api35/icon-planner.png": "49ade9a52f90845e9b003439042fb963b01304e57a36a7f99a7520f11e982fbb"
+    }
+  },
+  "full_additional_legacy_image_inspection": {
+    "tests": 1041,
+    "failures": 0,
+    "ignored": 0,
+    "classes": 242,
+    "lint": {
+      "Fatal": 0,
+      "Error": 0,
+      "Warning": 29,
+      "Information": 3
+    },
+    "all12_reviewed_images_byte_equal": true,
+    "all_full_png_count": 56,
+    "new_png_names": [
+      "launcher-outline-preview/adaptive-api28-48.png",
+      "launcher-outline-preview/adaptive-api28-96.png",
+      "launcher-outline-preview/adaptive-api35-48.png",
+      "launcher-outline-preview/adaptive-api35-96.png",
+      "launcher-outline-preview/glass-original-512.png",
+      "launcher-outline-preview/glass-outlined-512.png",
+      "launcher-outline-preview/three-thumbnails-192.png"
+    ],
+    "changed_legacy_names": [
+      "duration-preview/analytics-minutes-320.png",
+      "editor-preview/note-320.png",
+      "editor-preview/quick-transform-editor-320.png",
+      "editor-preview/task-320.png",
+      "editor-preview/task-ime-large-font.png",
+      "navigation-preview/completed.png",
+      "navigation-preview/drawer.png",
+      "settings-preview/launcher-icons-after-stale-callback.png",
+      "settings-preview/launcher-icons-before-stale-callback.png",
+      "settings-preview/launcher-icons-en-large-320.png",
+      "settings-preview/launcher-icons-paper-restored-320.png",
+      "settings-preview/launcher-icons-ru-320.png",
+      "subtask-preview/inline-en-large-ime-320.png",
+      "subtask-preview/inline-ru-320.png",
+      "voice-preview/panel-ime.png"
+    ],
+    "unchanged_legacy_count": 34,
+    "additional_changed_originals_reviewed": {
+      "duration-preview/analytics-minutes-320.png": {
+        "sha256": "5a0247cf4de0a573676dadfe003b027f2f15b318b4462818610db4f4510f9980",
+        "diff_bbox_vs_verified69": [
+          64,
+          181,
+          84,
+          314
+        ],
+        "fresh_original_viewed": true,
+        "classification": "actual current-hour completion bin"
+      },
+      "editor-preview/note-320.png": {
+        "sha256": "d19012ca0d76a80ed0900ba3ca205557d364daece0823eeb7459e979e8125863",
+        "diff_bbox_vs_verified69": [
+          88,
+          623,
+          304,
+          632
+        ],
+        "fresh_original_viewed": true,
+        "classification": "date/time-dependent fixture footer"
+      },
+      "editor-preview/quick-transform-editor-320.png": {
+        "sha256": "3ac685e2c251b4c466d622eceb6b272fdaa6d84e815515693a0a4a49001a6654",
+        "diff_bbox_vs_verified69": [
+          88,
+          743,
+          304,
+          752
+        ],
+        "fresh_original_viewed": true,
+        "classification": "date/time-dependent fixture footer"
+      },
+      "editor-preview/task-320.png": {
+        "sha256": "fd3ce34c30351cc54582de767843e491b91b173998e521685811a6ba2a3e3eef",
+        "diff_bbox_vs_verified69": [
+          88,
+          623,
+          304,
+          632
+        ],
+        "fresh_original_viewed": true,
+        "classification": "date/time-dependent fixture footer"
+      },
+      "editor-preview/task-ime-large-font.png": {
+        "sha256": "8fea5a65a6fa95c9d7bbe341784af7af1958ab6873195aa8a51c6f51c833ef6b",
+        "diff_bbox_vs_verified69": [
+          120,
+          356,
+          304,
+          370
+        ],
+        "fresh_original_viewed": true,
+        "classification": "date/time-dependent fixture footer"
+      },
+      "navigation-preview/completed.png": {
+        "sha256": "795961149fb2aed503ce38c8c7a954f69f2535d123d58ff7bc09c0a64ce06963",
+        "diff_bbox_vs_verified69": [
+          147,
+          201,
+          173,
+          211
+        ],
+        "fresh_original_viewed": true,
+        "classification": "date/time-dependent fixture footer"
+      },
+      "navigation-preview/drawer.png": {
+        "sha256": "99f3e13445eaadf0f1847138b88f00243cea7b7c996629f330ba1d76b70e07b7",
+        "diff_bbox_vs_verified69": [
+          24,
+          649,
+          291,
+          734
+        ],
+        "fresh_original_viewed": true,
+        "classification": "asynchronous built-in quote"
+      },
+      "subtask-preview/inline-en-large-ime-320.png": {
+        "sha256": "7b66943d10a3a8a393012ba7f372818a63b21f3fe25543a1681423781213fcf0",
+        "diff_bbox_vs_verified69": [
+          79,
+          381,
+          281,
+          392
+        ],
+        "fresh_original_viewed": true,
+        "classification": "date/time-dependent fixture footer"
+      },
+      "subtask-preview/inline-ru-320.png": {
+        "sha256": "5e56b326f71eb2cd76c8084f332a95bd5987bf9964a40ff4cdcc36abf325ad4b",
+        "diff_bbox_vs_verified69": [
+          88,
+          623,
+          304,
+          632
+        ],
+        "fresh_original_viewed": true,
+        "classification": "date/time-dependent fixture footer"
+      },
+      "voice-preview/panel-ime.png": {
+        "sha256": "5b8e47318b17c21e9b041618bdb1ca988460dcf08b16bc4f5d8f411844aceaf5",
+        "diff_bbox_vs_verified69": [
+          88,
+          483,
+          304,
+          492
+        ],
+        "fresh_original_viewed": true,
+        "classification": "date/time-dependent fixture footer"
+      }
+    },
+    "reviewed_at": "2026-11-29T05:07:03.446270+00:00",
+    "note": "12targetimages byteequalreviewed;10additional changedlegacyoriginals viewed/classified;34legacyPNG byteequal69; doNOTclaim56newimages"
+  },
+  "final_merge_policy": {
+    "full_native_on_feature": "19f1e4af2494449dbae878f058f56ba636e9bcb7",
+    "normal_main_workflow_preserved": true,
+    "validated_harness_source": "19f1e4af2494449dbae878f058f56ba636e9bcb7",
+    "all_native_commands_unchanged": true
+  }
+}
