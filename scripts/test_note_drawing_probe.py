@@ -32,6 +32,8 @@ InsetsSource id=2 type=systemGestures frame=[1002,0][1080,1920] visible=true fla
             with patch.object(drawing.ui,'tree',return_value=root(120,960)):
                 result=drawing.input_region('finger',[140,1261,699,1488],35)
                 self.assertTrue(result['canvas_outside_system_back'])
+                recorded=ET.fromstring((Path(folder)/'finger-before-input.xml').read_bytes())
+                self.assertEqual('[120,1241][960,1622]',next(n for n in recorded.iter() if n.get('content-desc')=='Полотно рисунка').get('bounds'))
                 self.assertEqual({'left':78,'right':1002},result['system_gestures'])
 
     def root(self,package='com.notessync.app',bottom=800):

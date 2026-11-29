@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import xml.etree.ElementTree as ET
 import shutil
 from pathlib import Path
 import release_settings_gc_probe as ui
@@ -33,6 +34,7 @@ def input_region(label, coordinates, sdk):
     root=ui.tree();assert root.get('root-package')==ui.PACKAGE
     path=ui.match_path(root,'Полотно рисунка');assert path, 'Input must start in the current editor canvas'
     canvas=ui.bounds(path[-1]);assert canvas
+    (OUT/(label+'-before-input.xml')).write_bytes(ET.tostring(root,encoding='utf-8'))
     window=ui.adb('shell','dumpsys','window')
     (OUT/(label+'-system-window.txt')).write_text(window)
     screen=ui.adb('shell','wm','size');width,height=map(int,re.findall(r'(\d+)x(\d+)',screen)[-1])
