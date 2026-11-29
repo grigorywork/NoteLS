@@ -64,7 +64,7 @@
   },
   {
     "id": "AUD-002",
-    "status": "confirmed_NativeCompose_API28_body_title_remain_visible_after_live_access_revocation",
+    "status": "confirmed_actual_signed72_API28_35_public_two_task_lock_cached_private_body_title",
     "source": "fd4a393793f1d12b98b281e3b4384e1604fc6d4b",
     "observed_source": {
       "NoteEditorViewModel.kt:224": "access observer clears body/history only when diary predicate true",
@@ -72,13 +72,13 @@
       "EditorTextFields.kt:75": "drawing gated by editorReadable; title/body fields are not gated by same flag",
       "EditorFindUiTest.kt": "live session revocation regression asserts find/query absent, does not assert body/title absent"
     },
-    "risk": "Confirmed NativeCompose28: ordinary protected note/book title and body remain visible after live session revocation although readability becomes false; exact parent row unchanged. Actual public release navigation repro still required.",
+    "risk": "Confirmed actual immutable signed72 on28/35: public notebook Lock in second standard task and real password re-prompt revoke session, returning original task/samePID still shows private title/body. Exact whole note/book DB rows unchanged. Ordinary launcher duplication and physical phone not measured.",
     "next": [
       "Prioritize live presentation/input/history revocation during fix window after3activehoursaudit",
       "Retain privateNote/book/publiccontrol/wholeparentunchanged regressions pluslegacyFind5",
       "Actual release privacy validation must use legitimate public activity/navigation actions, no app hidden reflection/backdoor"
     ],
-    "updated_at": "2026-11-29T14:21:46.148618+00:00",
+    "updated_at": "2026-11-29T15:25:48.366975+00:00",
     "regression_status": "EXECUTED8total_2private_failures_6controls_passed",
     "runtime_evidence": {
       "run": 46271610455,
@@ -96,6 +96,45 @@
       "after_lock_original_PNG_confirm_visible": true,
       "parent_row_unchanged_assert_passed": true,
       "actual_signed_apk_probe_executed": false
+    },
+    "actual_release_evidence": {
+      "run": 46277665980,
+      "job": 141392478227,
+      "probe_source": "c795a2c367bb365e343bd62bb7caabf34093a746",
+      "apk_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+      "artifact": 15317027358,
+      "zip_bytes": 468569,
+      "sha256": "75d3e8d20c69883cc6d050916619c91f42d57ce558ada9ac01c21d7f88921f74",
+      "apis": {
+        "28": {
+          "first_task": 7,
+          "second_task": 8,
+          "pid": "3177",
+          "after_revocation": {
+            "title_visible": true,
+            "body_visible": true
+          },
+          "editor_footer_present": true,
+          "exact_note_and_book_unchanged": true
+        },
+        "35": {
+          "first_task": 9,
+          "second_task": 10,
+          "pid": "2965",
+          "after_revocation": {
+            "title_visible": true,
+            "body_visible": true
+          },
+          "editor_footer_present": true,
+          "exact_note_and_book_unchanged": true
+        }
+      },
+      "raw_eight_nonces_and_tasks_PIDs_verified": true,
+      "all_six_fresh_original_PNG_viewed": true,
+      "whole_note_and_book_unchanged": true,
+      "no_user_or_signing_credentials_used": true,
+      "actual_signed_APK_executed": true
     }
   },
   {

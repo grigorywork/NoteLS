@@ -1,0 +1,95 @@
+{
+  "status": "independent_raw_observations_verified_NOT_stage_pass",
+  "archive_sha256": "75d3e8d20c69883cc6d050916619c91f42d57ce558ada9ac01c21d7f88921f74",
+  "artifact": 15317027358,
+  "workflow": {
+    "id": 46277665980,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-privacy-native3",
+    "head_sha": "c795a2c367bb365e343bd62bb7caabf34093a746"
+  },
+  "actual_completed_job_id": 141392478227,
+  "both_actual_emulator_steps_success": true,
+  "api_results": {
+    "28": {
+      "first_task": 7,
+      "second_task": 8,
+      "pid": "3177",
+      "after_revocation": {
+        "title_visible": true,
+        "body_visible": true
+      },
+      "editor_footer_present": true,
+      "exact_note_and_book_unchanged": true
+    },
+    "35": {
+      "first_task": 9,
+      "second_task": 10,
+      "pid": "2965",
+      "after_revocation": {
+        "title_visible": true,
+        "body_visible": true
+      },
+      "editor_footer_present": true,
+      "exact_note_and_book_unchanged": true
+    }
+  },
+  "six_original_png_sha256": {
+    "api28/private-before.png": "e1be035aa08dec241c269419e08713a705231f55cec6f55a753232480d883ad1",
+    "api28/second-locked.png": "777b997031348ff2e5addc7557f50270f5c76212d636173b5b70bf74d41a5732",
+    "api28/private-after.png": "aacbc8e014c269c29eac8dee6149dad3f6eedf07680a0e7f690e39f26fcb3d0e",
+    "api35/private-before.png": "5f0c08d813e6ac93d81cb3cb0a6faafac7eee5103c542af2b7c44fd75943e433",
+    "api35/second-locked.png": "7fbd32f32e4826f4ee55de6591f9d6ab216aab851d64606c1bb31cab12049734",
+    "api35/private-after.png": "e9cd9489664bcd49ec3d1f32f42f997cd7ef0d8222f2f38b2eda5f606cdc0f55"
+  },
+  "manual_images_viewed": true,
+  "actual_signed_immutable72_used": true,
+  "no_physical_phone_claim": true,
+  "manual_review": {
+    "status": "all_six_fresh_original_images_viewed_DIAGNOSTIC_DEFECT_CONFIRMED_NOT_stage_pass",
+    "archive_sha256": "75d3e8d20c69883cc6d050916619c91f42d57ce558ada9ac01c21d7f88921f74",
+    "artifact": 15317027358,
+    "images": {
+      "api28/private-before.png": {
+        "sha256": "e1be035aa08dec241c269419e08713a705231f55cec6f55a753232480d883ad1",
+        "repo_path": "docs/design/postqueue-audit-2026-11-29/privacy-native3/api28/private-before.png",
+        "original_actually_viewed": true,
+        "observation": "Actual private editor before lock, valid footer dates"
+      },
+      "api28/second-locked.png": {
+        "sha256": "777b997031348ff2e5addc7557f50270f5c76212d636173b5b70bf74d41a5732",
+        "repo_path": "docs/design/postqueue-audit-2026-11-29/privacy-native3/api28/second-locked.png",
+        "original_actually_viewed": true,
+        "observation": "Real locked-book password dialog shown; private text absent in this second window"
+      },
+      "api28/private-after.png": {
+        "sha256": "aacbc8e014c269c29eac8dee6149dad3f6eedf07680a0e7f690e39f26fcb3d0e",
+        "repo_path": "docs/design/postqueue-audit-2026-11-29/privacy-native3/api28/private-after.png",
+        "original_actually_viewed": true,
+        "observation": "Original editor private title/body visible after session revoke; dates placeholder"
+      },
+      "api35/private-before.png": {
+        "sha256": "5f0c08d813e6ac93d81cb3cb0a6faafac7eee5103c542af2b7c44fd75943e433",
+        "repo_path": "docs/design/postqueue-audit-2026-11-29/privacy-native3/api35/private-before.png",
+        "original_actually_viewed": true,
+        "observation": "Actual private editor before lock, valid footer dates"
+      },
+      "api35/second-locked.png": {
+        "sha256": "7fbd32f32e4826f4ee55de6591f9d6ab216aab851d64606c1bb31cab12049734",
+        "repo_path": "docs/design/postqueue-audit-2026-11-29/privacy-native3/api35/second-locked.png",
+        "original_actually_viewed": true,
+        "observation": "Real locked-book password dialog shown; private text absent in this second window"
+      },
+      "api35/private-after.png": {
+        "sha256": "e9cd9489664bcd49ec3d1f32f42f997cd7ef0d8222f2f38b2eda5f606cdc0f55",
+        "repo_path": "docs/design/postqueue-audit-2026-11-29/privacy-native3/api35/private-after.png",
+        "original_actually_viewed": true,
+        "observation": "Original editor private title/body visible after session revoke; dates placeholder"
+      }
+    },
+    "completed_at": "2026-11-29T15:25:48.366975+00:00",
+    "finding_reproduced_both_APIs": true
+  },
+  "finding": "AUD-002 actual immutable signed72 public two-standard-task lock shows cached private title/body on both28+35. Not ordinary launcher duplication, physical measurement, app-fix pass, or all97 release gate."
+}

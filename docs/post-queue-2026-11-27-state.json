@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 2851018,
+    "active_ms": 3073657,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -624,6 +624,56 @@
           "docs/audits/postqueue-2026-11-29-privacy-native-second.json",
           "scripts/test_audit_editor_revocation_probe.py"
         ]
+      },
+      {
+        "start": "2026-11-29T15:18:56.808711+00:00",
+        "scope": "Audit literal Unicode invisibles and source-offset preservation in displayed-body search rendering",
+        "source_head": "2ec309292a9cd0f1ce727426fbb8cb3d7bfc8bbc",
+        "end": "2026-11-29T15:19:40.740416+00:00",
+        "active_ms": 43931,
+        "notes": "Tracedactualformatterglobalnewlineanchor substitution condition andmatcherunconditionalU200Bfoldbothquery/source; documentedunconfirmedliteralzeroWidthvsnewlinesemanticcollision whilepreservingexistinganchorpositive intent, no testsdispatchedor productfix",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/java/com/notessync/app/notes/search/NoteTextSearch.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/text/FormattedText.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:20:02.722631+00:00",
+        "scope": "Prepare renderer-level Unicode literal regressions retaining paragraph anchor compatibility",
+        "source_head": "2ec309292a9cd0f1ce727426fbb8cb3d7bfc8bbc",
+        "end": "2026-11-29T15:20:45.897000+00:00",
+        "active_ms": 43174,
+        "notes": "Prepared scratch3 actualrenderermatcher literalU200B/newline separation andpositiveparagraphanchorUTF16 cases, documented provenanceAPIcompatibility whilepreservingalloldintentassertions; notcompiled/runduringprivacyNative3",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/FindLiteralInvisibleAuditTest.kt",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:22:49.851398+00:00",
+        "scope": "Prepare serialized boundary diagnostic plan retaining literal search and widget positive controls",
+        "source_head": "2ec309292a9cd0f1ce727426fbb8cb3d7bfc8bbc",
+        "end": "2026-11-29T15:23:25.528511+00:00",
+        "active_ms": 35677,
+        "notes": "Prepared serialized36caseplan10new+26legacy, verifiedactualselectorcounts, keptallpositivecontrols/API28+35andnewmatchingprovenancecases; scratchonly/noapp-testcopies/mutationswhileprivacyNative3alive",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/boundary-red8-plan.json",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:24:08.555913+00:00",
+        "scope": "Independently verify actual signed72 public revocation observations Android28 and35 raw task nonce PID rows and images",
+        "source_head": "2ec309292a9cd0f1ce727426fbb8cb3d7bfc8bbc",
+        "end": "2026-11-29T15:25:48.413266+00:00",
+        "active_ms": 99857,
+        "notes": "Independentlyverifiedactualsigned72publicLockbothAPIs/jobs/raw8nonce/PID/tasks/exactNoteBook/noRawDB andACTUALLYVIEWEDall6originalPNG; confirmedcachedprivatebodytitleafterlockonboth28/35, notstagepass/physical/launcherduplication, savedhashboundproofs",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-privacy-native3.json",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "/workspace/scratch/notels-postqueue-audit/privacy-native3.manual-review.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -644,7 +694,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T15:17:28.053963+00:00",
+  "updated_at": "2026-11-29T15:25:48.413266+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
