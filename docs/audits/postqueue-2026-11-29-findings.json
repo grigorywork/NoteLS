@@ -224,5 +224,31 @@
       "No product fixes before3actualACTIVEhours audit; relevant actual release validation plus all existing gates"
     ],
     "updated_at": "2026-11-29T14:49:41.751436+00:00"
+  },
+  {
+    "id": "AUD-007",
+    "status": "confirmed_Robolectric_API28_month_provider_ignores_date_time_events_NOT_actual_midnight",
+    "risk": "Month widget has0periodic updates and no date/time receive path, leaving prior launcher snapshot until another app/widget action. Runtime provider event gap confirmed; actual midnight OS delivery still unmeasured.",
+    "regression": "app/src/test/java/com/notessync/app/widget/audit/CalendarTimeEventAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46275035674,
+      "job": 141384257420,
+      "source": "753e8988e7e9c0e7d1a51a3460afcf5d8e0aa1d4",
+      "artifact": 15315524690,
+      "zip_bytes": 12329,
+      "sha256": "3f6a6b6406e10e224bf3181e0cf95904b6931500bfb87aa26ac7605457af9f91",
+      "tests": 11,
+      "failures": 3,
+      "ignored": 0,
+      "controls_passed": 8,
+      "actual_midnight_observed": false,
+      "actual_signed_apk_executed": false
+    },
+    "next": [
+      "Check actual Android registered-only/implicit date/time broadcast delivery rules before choosing cold-widget refresh fix",
+      "Use bounded date/time event or nearest boundary work, never per-second polling/background service",
+      "Fix only after3activehours audit and fresh release gates"
+    ],
+    "updated_at": "2026-11-29T14:58:18.955789+00:00"
   }
 ]

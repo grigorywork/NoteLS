@@ -1,0 +1,68 @@
+{
+  "status": "diagnostic_report_verified_NOT_stage_pass",
+  "workflow_run": {
+    "id": 46275035674,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-calendar-event-red6",
+    "head_sha": "753e8988e7e9c0e7d1a51a3460afcf5d8e0aa1d4"
+  },
+  "artifact_id": 15315524690,
+  "archive_bytes": 12329,
+  "archive_sha256": "3f6a6b6406e10e224bf3181e0cf95904b6931500bfb87aa26ac7605457af9f91",
+  "tests": 11,
+  "failures": 3,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.widget.CalendarTypographyWidgetTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "202ea843aece295a15711111783ae3a095272e8b4765323a2aa001faf483fcf1"
+    },
+    {
+      "name": "com.notessync.app.widget.WeeklyWidgetDatesTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "5e6c70aee3f7e0d05daa8243069f4c6147047d614af38e58f239f9c2b5697b54"
+    },
+    {
+      "name": "com.notessync.app.widget.audit.CalendarTimeEventAuditTest",
+      "tests": 5,
+      "failures": 3,
+      "ignored": 0,
+      "report_sha256": "802663804cfad34dd33271e504045e9b3e6c7d9cdbf240cb96f8664a43aadc9f"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.widget.CalendarTypographyWidgetTest": [],
+    "com.notessync.app.widget.WeeklyWidgetDatesTest": [],
+    "com.notessync.app.widget.audit.CalendarTimeEventAuditTest": [
+      "calendar date event refreshes an installed idle month snapshot",
+      "time zone change refreshes an installed idle month snapshot",
+      "wall clock change refreshes an installed idle month snapshot"
+    ]
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.widget.CalendarTypographyWidgetTest": [],
+    "com.notessync.app.widget.WeeklyWidgetDatesTest": [],
+    "com.notessync.app.widget.audit.CalendarTimeEventAuditTest": [
+      "org.junit.ComparisonFailure: Refresh only for supported events expected:<[Ноябрь, 2026]> but was:<[Previous date snapshot]>\n\tat org.junit.Assert.assertEquals(Assert.java:117)\n\tat com.notessync.app.widget.audit.CalendarTimeEventAuditTest.checkEvent(CalendarTimeEventAuditTest.kt:43)\n\tat com.notessync.app.widget.audit.CalendarTimeEventAuditTest.calendar date event refreshes an installed idle month snapshot(CalendarTimeEventAuditTest.kt:45)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "org.junit.ComparisonFailure: Refresh only for supported events expected:<[Ноябрь, 2026]> but was:<[Previous date snapshot]>\n\tat org.junit.Assert.assertEquals(Assert.java:117)\n\tat com.notessync.app.widget.audit.CalendarTimeEventAuditTest.checkEvent(CalendarTimeEventAuditTest.kt:43)\n\tat com.notessync.app.widget.audit.CalendarTimeEventAuditTest.time zone change refreshes an installed idle month snapshot(CalendarTimeEventAuditTest.kt:47)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "org.junit.ComparisonFailure: Refresh only for supported events expected:<[Ноябрь, 2026]> but was:<[Previous date snapshot]>\n\tat org.junit.Assert.assertEquals(Assert.java:117)\n\tat com.notessync.app.widget.audit.CalendarTimeEventAuditTest.checkEvent(CalendarTimeEventAuditTest.kt:43)\n\tat com.notessync.app.widget.audit.CalendarTimeEventAuditTest.wall clock change refreshes an installed idle month snapshot(CalendarTimeEventAuditTest.kt:46)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "CALENDAR_TIME_EVENT action=android.appwidget.action.APPWIDGET_UPDATE id=1 expectedRefresh=true refreshed=true\nCALENDAR_TIME_EVENT action=android.intent.action.DATE_CHANGED id=1 expectedRefresh=true refreshed=false\nCALENDAR_TIME_EVENT action=android.intent.action.TIMEZONE_CHANGED id=1 expectedRefresh=true refreshed=false\nCALENDAR_TIME_EVENT action=com.notessync.audit.UNRELATED id=1 expectedRefresh=false refreshed=false\nCALENDAR_TIME_EVENT action=android.intent.action.TIME_SET id=1 expectedRefresh=true refreshed=false\n"
+    ]
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {},
+  "verified_at": "2026-11-29T14:58:18.955789+00:00",
+  "job_id": 141384257420,
+  "manual_failure_classification": {
+    "AUD-007": "Actual provider invoked under Robolectric Android28 ignores all3date/time events and retains old RemoteViews title; host update and unrelated event controls pass, all6legacy pass. Manifest lacks calendar date/time actions and updatePeriod0. Not a real midnight device observation; sentinel simulates prior launcher snapshot. Platform delivery restrictions still require source/actual-release evaluation before fix."
+  },
+  "production_unchanged": "b165e4877d49ed883284ace95ceabb3d6ff46974"
+}

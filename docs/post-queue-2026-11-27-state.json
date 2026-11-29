@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 2206698,
+    "active_ms": 2510881,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -418,6 +418,82 @@
           "docs/audits/postqueue-2026-11-29-large-editor-red5.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T14:50:39.742101+00:00",
+        "scope": "Existing explicit AI transform consent transport size cancellation and secret storage audit without network calls",
+        "source_head": "9a3a3f41177657fda0e9d6229c638de8c25a764b",
+        "end": "2026-11-29T14:51:40.709296+00:00",
+        "active_ms": 60967,
+        "notes": "Audited existing explicitAI/fixedTLS/no redirects/bounds/typederrors/cancel/Keystorebackup exclusion and freshapply code; identified unconfirmed apply-side staleRead checkoutsidewriteTX distinctfromclosedcapturefix, no paid/newAIcalls",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/java/com/notessync/app/ai/TransformSession.kt",
+          "app/src/main/java/com/notessync/app/ai/OpenAiTransport.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:52:14.076763+00:00",
+        "scope": "Prepare deterministic apply-side peer revision race audit with real Room read-completion barrier and positive controls",
+        "source_head": "9a3a3f41177657fda0e9d6229c638de8c25a764b",
+        "end": "2026-11-29T14:52:14.119730+00:00",
+        "active_ms": 42,
+        "notes": "Prepared scratchNativeRoom3 offlineapply cases with actualsnapshot-afterread barrier/realpeercommit/exactwholeparent preservation, peer-before-read andunchangedsource controls; notcompiled/run/noapp-testmutationduringcalendarCI",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/TransformApplyRevisionAuditTest.kt",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:52:44.980471+00:00",
+        "scope": "Protection session binding and credential revision changes across sync restore and ID reuse audit",
+        "source_head": "9a3a3f41177657fda0e9d6229c638de8c25a764b",
+        "end": "2026-11-29T14:53:03.006723+00:00",
+        "active_ms": 18026,
+        "notes": "Verified syncbook/task revisions explicitly revoke sessions before acceptedwrites, restorelocksall, softdelete/autoincrement/sameUUIDupdates andfreshKDFcommitchecks; rejected unproven supportedIDreuse-unlock hypothesis, linked real revocation events toAUD002",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt",
+          "app/src/main/java/com/notessync/app/data/backup/BackupManager.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:53:29.237416+00:00",
+        "scope": "Prepare actual immutable-release privacy diagnostic public task navigation and independent evidence guards",
+        "source_head": "9a3a3f41177657fda0e9d6229c638de8c25a764b",
+        "end": "2026-11-29T14:55:37.640547+00:00",
+        "active_ms": 128403,
+        "notes": "Prepared strictimmutable72 publicprivacy diagnostic Python with realpassword/menu/OS-task/PID/nonce/wholeNoteBookDB guards and5hostnegativeparsertestsPASSED; onlysyntax/hostproof, actualAndroidnotrun, noApp/internalbackdoor/signingchanges",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/audit_editor_revocation_probe.py",
+          "/workspace/scratch/notels-postqueue-audit/test_audit_editor_revocation_probe.py",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:55:59.072459+00:00",
+        "scope": "Prepare isolated GHA immutable72 privacy diagnostic workflow input integrity and raw evidence contract",
+        "source_head": "9a3a3f41177657fda0e9d6229c638de8c25a764b",
+        "end": "2026-11-29T14:56:49.581679+00:00",
+        "active_ms": 50509,
+        "notes": "Prepared isolatedtemporaryprivacyworkflow with exact72Signedrun/APKhash/pin/source/version/nondebug guards andtwo publicUIemulators; YAML/inlinePython/bashsyntaxonly, no dispatch/runtime, documented correctedhostmodule invocation5pass",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/android-privacy-native2.yml",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:57:32.756529+00:00",
+        "scope": "Classify actual calendar date/time event diagnostic and working host update/unrelated controls",
+        "source_head": "9a3a3f41177657fda0e9d6229c638de8c25a764b",
+        "end": "2026-11-29T14:58:18.992778+00:00",
+        "active_ms": 46236,
+        "notes": "Independently verifiedactual11/3/0 calendar3ignoredtime/dateevents and8controls/APIHTML5eventstdout/runtime12hashes, confirmed providerpath gap with explicitnotactualmidnight/platformdelivery-unverified boundary",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-calendar-event-red6.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -438,7 +514,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T14:49:41.800204+00:00",
+  "updated_at": "2026-11-29T14:58:18.992778+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
