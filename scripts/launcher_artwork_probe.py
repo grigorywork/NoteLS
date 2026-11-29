@@ -129,6 +129,13 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
         }
         return new long[]{error,matchedDark};
     }
+    private boolean betterLauncherMatch(long[] score,long best,int bestDark,int samples,int referenceDark) {
+        boolean ready=score[0]<=15L*3*samples && score[1]*2>=referenceDark;
+        boolean bestReady=best<=15L*3*samples && bestDark*2>=referenceDark;
+        // Contrast is a required constraint, not a soft part of the texture score.
+        // A slightly closer pink background must never replace a valid contour match.
+        return ready!=bestReady ? ready : score[0]<best;
+    }
     private void renderLauncher(UiAutomation automation) throws Exception {
         String home=arguments.getString("home", "");
         if(!home.matches("[a-zA-Z0-9_.]+") || home.equals("com.notessync.app"))
@@ -180,7 +187,7 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
                     if(x0<node.left || x0+side>node.right)continue;
                     for(int y0=node.top;y0<=Math.min(node.bottom-side,node.top+node.height()/2);y0+=step) {
                         long[] score=launcherScore(screenshot,samples,x0,y0,side);
-                        if(score[0]<best){best=score[0];match=new Rect(x0,y0,x0+side,y0+side);bestDark=(int)score[1];}
+                        if(betterLauncherMatch(score,best,bestDark,samples.size(),referenceDark)){best=score[0];match=new Rect(x0,y0,x0+side,y0+side);bestDark=(int)score[1];}
                     }
                 }
             if(match==null)throw new IllegalStateException("No bounded launcher icon region");
@@ -193,7 +200,7 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
                         if(x0<node.left || x0+side>node.right || y0<node.top || y0+side>node.bottom ||
                             y0>node.top+node.height()/2 || Math.abs(x0-(node.left+node.right-side)/2)>2*step)continue;
                         long[] score=launcherScore(screenshot,samples,x0,y0,side);
-                        if(score[0]<best){best=score[0];match=new Rect(x0,y0,x0+side,y0+side);bestDark=(int)score[1];}
+                        if(betterLauncherMatch(score,best,bestDark,samples.size(),referenceDark)){best=score[0];match=new Rect(x0,y0,x0+side,y0+side);bestDark=(int)score[1];}
                     }
             double mean=best/(3.0*samples.size());
             boolean ready=mean<=15 && bestDark*2>=referenceDark;

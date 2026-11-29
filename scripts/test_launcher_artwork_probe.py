@@ -39,8 +39,16 @@ class LauncherArtworkGuards(unittest.TestCase):
             report=copy.deepcopy(fixture['report']);report[key]=value
             with self.assertRaises(AssertionError):artwork.valid_launcher_pixels(report,root,report['root_package'],93,2.625)
 
+    def test_actual_aosp_contour_match_must_not_be_discarded_for_closer_pink_texture(self):
+        fixture,root=self.captured_launcher('28-aosp-constraint')
+        invalid=fixture['old_invalid_report'];valid=fixture['report']
+        self.assertLess(invalid['mean_absolute_rgb_error'],valid['mean_absolute_rgb_error'])
+        self.assertFalse(artwork.valid_launcher_pixels(invalid,root,invalid['root_package'],93,2.625))
+        self.assertTrue(artwork.valid_launcher_pixels(valid,root,valid['root_package'],93,2.625))
+        self.assertEqual((7,19),(invalid['matched_dark_samples'],valid['matched_dark_samples']))
+
     def test_actual_captured_rgb_samples_recompute_error_and_contour_counts(self):
-        for api in [28,35,'28-nexus-refinement']:
+        for api in [28,35,'28-nexus-refinement','28-aosp-constraint']:
             fixture,_=self.captured_launcher(api);report=fixture['report'];samples=fixture['rgb_samples']
             error=sum(sum(abs(row[c]-row[c+3]) for c in range(3)) for row in samples)
             dark=[row for row in samples if row[0]<125 and row[1]<80 and row[2]<145]

@@ -1,0 +1,193 @@
+{
+  "stage": 96,
+  "status": "focused_native_match_objective_failure",
+  "run": 46237592721,
+  "job": 141266951922,
+  "artifact_id": 15300254640,
+  "archive_bytes": 1439063,
+  "archive_sha256": "8bc5f1bccdd15e6d27eef68c2451160d79c3cc9e07190d4455f1ab95102a0f75",
+  "probe_source": "d94e3c418d9946ad0eed6c673b46d7c2cbd66d92",
+  "runtime_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+  "same_apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+  "host_tests_actual": 106,
+  "actual_precise_java_compiled_installed_executed": true,
+  "api28": "failed in new launcher pixel assertion",
+  "api35": "not executed",
+  "observation": "ActualAOSP28image contains correct outlinedGlass. Coarse candidate already satisfied UNCHANGEDcontrast12of24/MAE10.7389, but refinement replaced it with a lowerRGBerror5.923 candidate failingcontrast7of24. Algorithm optimized texture before hard contour constraint.",
+  "source_level_fix": "Constrained comparison: any candidate satisfying BOTH unchangedMAE<=15 and>=half-of-reference-dark beats every invalid candidate; among equally eligible candidates minimizeRGBerror. Same bounded coarse/fine search, same24grid/samples, same15s. Do not accept wrong Paper or unoutlinedGlass.",
+  "actual_image_manually_viewed": true,
+  "failure_png_sha256": "ea3d7fb5a2a4f5d6bc90ff04e0e069b1dc9c474bef38a287bb04ad25a4331872",
+  "host_same_captured_pixel_analysis": {
+    "paper28": {
+      "report": {
+        "status": "success",
+        "nonce": "7593684148cf4c3282c57a2131d85186",
+        "root_package": "com.android.launcher3",
+        "version_code": 93,
+        "resource": "com.notessync.app:mipmap/launcher_glass",
+        "density": 2.625,
+        "reference_pixels": 126,
+        "grid": 24,
+        "node": [
+          843,
+          502,
+          1045,
+          778
+        ],
+        "bounds": [
+          884,
+          557,
+          993,
+          666
+        ],
+        "coarse_bounds": [
+          884,
+          557,
+          993,
+          666
+        ],
+        "refinement_radius_px": 5,
+        "samples": 572,
+        "error_sum": 67722,
+        "mean_absolute_rgb_error": 39.46503496503497,
+        "reference_dark_samples": 24,
+        "matched_dark_samples": 0,
+        "ready": false
+      },
+      "coarse_score": [
+        67722,
+        0
+      ],
+      "host_analysis_only": true
+    },
+    "glass35": {
+      "report": {
+        "status": "success",
+        "nonce": "7f7083bd0eee4579a28a2416b1b1cf8b",
+        "root_package": "com.google.android.apps.nexuslauncher",
+        "version_code": 93,
+        "resource": "com.notessync.app:mipmap/launcher_glass",
+        "density": 2.625,
+        "reference_pixels": 126,
+        "grid": 24,
+        "node": [
+          240,
+          1152,
+          440,
+          1415
+        ],
+        "bounds": [
+          276,
+          1190,
+          402,
+          1316
+        ],
+        "coarse_bounds": [
+          278,
+          1192,
+          402,
+          1316
+        ],
+        "refinement_radius_px": 5,
+        "samples": 448,
+        "error_sum": 4475,
+        "mean_absolute_rgb_error": 3.3296130952380953,
+        "reference_dark_samples": 24,
+        "matched_dark_samples": 20,
+        "ready": true
+      },
+      "coarse_score": [
+        8823,
+        18
+      ],
+      "host_analysis_only": true
+    },
+    "nexus28": {
+      "report": {
+        "status": "success",
+        "nonce": "662b89c14dbe4e6094c87f5a00f5ca79",
+        "root_package": "com.google.android.apps.nexuslauncher",
+        "version_code": 93,
+        "resource": "com.notessync.app:mipmap/launcher_glass",
+        "density": 2.625,
+        "reference_pixels": 126,
+        "grid": 24,
+        "node": [
+          237,
+          1140,
+          439,
+          1398
+        ],
+        "bounds": [
+          273,
+          1171,
+          402,
+          1300
+        ],
+        "coarse_bounds": [
+          276,
+          1175,
+          400,
+          1299
+        ],
+        "refinement_radius_px": 5,
+        "samples": 448,
+        "error_sum": 9665,
+        "mean_absolute_rgb_error": 7.191220238095238,
+        "reference_dark_samples": 24,
+        "matched_dark_samples": 17,
+        "ready": true
+      },
+      "coarse_score": [
+        16196,
+        13
+      ],
+      "host_analysis_only": true
+    },
+    "aosp28": {
+      "report": {
+        "status": "success",
+        "nonce": "3b795b8e21964f26a5ffc2c7251afae3",
+        "root_package": "com.android.launcher3",
+        "version_code": 93,
+        "resource": "com.notessync.app:mipmap/launcher_glass",
+        "density": 2.625,
+        "reference_pixels": 126,
+        "grid": 24,
+        "node": [
+          843,
+          508,
+          1045,
+          790
+        ],
+        "bounds": [
+          886,
+          555,
+          1004,
+          673
+        ],
+        "coarse_bounds": [
+          887,
+          558,
+          1001,
+          672
+        ],
+        "refinement_radius_px": 5,
+        "samples": 572,
+        "error_sum": 11054,
+        "mean_absolute_rgb_error": 6.441724941724941,
+        "reference_dark_samples": 24,
+        "matched_dark_samples": 19,
+        "ready": true
+      },
+      "coarse_score": [
+        18428,
+        12
+      ],
+      "host_analysis_only": true
+    }
+  },
+  "limits": "Host analysis acrossfouractualframes showsPaperfalse and threeGlasspositive atunchangedthresholds. New constrained selection actual Android execution remains PENDING; not stagepass.",
+  "host_tests_after_fix": 107,
+  "created_at": "2026-11-29T07:27:43.136593+00:00"
+}
