@@ -146,7 +146,10 @@ class StreamingRoomTest {
                 assertEquals(listOf("Tag"), note.tagNames); assertEquals(hash, note.attachments.single().sha256)
             } else { assertTrue(note.tagNames.isEmpty()); assertTrue(note.attachments.isEmpty()) }
         }
-        val selects = queries.filter { it.trimStart().startsWith("SELECT", true) && !it.contains("room_", true) }
+        val selects = queries.filter { sql ->
+            val read = sql.trimStart()
+            (read.startsWith("SELECT", true) || read.startsWith("WITH", true)) && !sql.contains("room_", true)
+        }
         assertTrue("Per-note SQL queries: ${selects.size}", selects.size <= 12)
         val drawingSelects=selects.filter { it.contains("note_drawings",true) }
         assertEquals("Drawing must share the parent SQL snapshot, not create per-batch queries",1,drawingSelects.size)

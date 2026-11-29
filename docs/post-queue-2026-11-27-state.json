@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 1492304,
+    "active_ms": 2179212,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2024,6 +2024,92 @@
           "docs/postqueue-fixes-1.10.73-second-targeted.json",
           "/workspace/scratch/notels-postqueue-fixes/target3-plan.json"
         ]
+      },
+      {
+        "start": "2026-11-29T22:23:38.773186+00:00",
+        "scope": "Implement scratch-only typed Room row-fragment reader with complete byte assembly, null fidelity and cancellation guards for the confirmed large-row recovery",
+        "source_head": "54d57680c6577a89b7d11ca2e21cb4a7d5093c1e",
+        "end": "2026-11-29T22:26:07.481385+00:00",
+        "active_ms": 148708,
+        "notes": "Wrote scratch typedNoteFragment30field reader/singleSQL16KiBHEX wholeUTF8assembly/null/metadata/partcount/cancellation, andgenericBackupTableCopy4096bytefragment typedintegerREALblobtextnull/cancelperpart/columnallowlist. NoATTACH; stagedvalidators/liveTX/FKrollbackmustremain. Not app/testapplied/Roomcompiled/Androidproof.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/row-fragment-implementation-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/NoteFragments.kt",
+          "/workspace/scratch/notels-postqueue-fixes/BackupTableCopy.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:26:41.656679+00:00",
+        "scope": "Prepare exact parser-entry integrations and regression sources for bounded malformed JSON, preserving all transport cleanup and unknown-field controls",
+        "source_head": "54d57680c6577a89b7d11ca2e21cb4a7d5093c1e",
+        "end": "2026-11-29T22:27:28.695531+00:00",
+        "active_ms": 47038,
+        "notes": "Prepared exactsix parserentry scratchfiles+common64depthguard and4meaningfulscanner tests (limit, structuralstring, quote/backslash, malformed). Existingbytecaps/models/connectioncleanup unchanged; existingofflineAUD013/016 controls retained. Not appapplied/compiled/realnetwork/Androidpass.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/parser-integration-map.json",
+          "/workspace/scratch/notels-postqueue-fixes/JsonDepthTest.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:27:55.096342+00:00",
+        "scope": "Prepare late attachment publication and alarm capacity failure handling with exact fresh-owner checks and existing recovery deadlines",
+        "source_head": "54d57680c6577a89b7d11ca2e21cb4a7d5093c1e",
+        "end": "2026-11-29T22:30:23.492155+00:00",
+        "active_ms": 148395,
+        "notes": "Prepared fresh-row-onlyattachmentpublication; failedrequiredalarmdurablepending policy preserving8s/OSquota; event-onlypostedreminderprivacy reuseexistingRunningprivacyJob andscope/sourceacceptance. Allscratch, no frozen app/test mutations or actual73Androidproof. Newreminderhelper needsdeliveryUUIDextras+existingobserverintegration.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/attachment-alarm-corrective-design.json",
+          "/workspace/scratch/notels-postqueue-fixes/ReminderAlerts.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:30:41.863409+00:00",
+        "scope": "Prepare provenance-aware search rendering fix distinguishing generated paragraph anchors from literal zero-width-space data",
+        "source_head": "54d57680c6577a89b7d11ca2e21cb4a7d5093c1e",
+        "end": "2026-11-29T22:31:50.382293+00:00",
+        "active_ms": 68518,
+        "notes": "Prepared provenance-awareliteralfix: platform-independentSearchDocumentexplicitanchorSet, rendererlabelsactualnewlinesonly, previewannotationretained, Findcachecarriesmetadata. CoreliteralU200Bnoalias/querynopoll. Plannedsameexpectedgeneratedpositivefixtures withrealprovenance API andrawnegativefixtures unchanged. Scratchuncompiled/no app-test mutation.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/literal-search-corrective-design.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:33:12.709903+00:00",
+        "scope": "Prepare complete Room fragment integration for normal editor, dated calendar flows and single joined sync snapshot without touching the frozen tree",
+        "source_head": "54d57680c6577a89b7d11ca2e21cb4a7d5093c1e",
+        "end": "2026-11-29T22:34:01.410198+00:00",
+        "active_ms": 48700,
+        "notes": "Prepared14DAOmethodscratchconversions, originalWHERE/order/limit/date/privacy intact; allfragmentreadsTX/flowTX+offmainbyteassembly, oneconsistentdrawingJOIN/no extraqueries/schema. LegacyunusedrawQuery/search remain original. Newnative/processorCW/NUL/backup/runtime12query guard stillmustexecute beforeclaims.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/fragment-dao-integration-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/NoteDao.fragment-corrected.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:34:32.772432+00:00",
+        "scope": "Verify actual successful154 reports and fresh preview originals before applying lossless large-note readers and restore transfer",
+        "source_head": "54d57680c6577a89b7d11ca2e21cb4a7d5093c1e",
+        "end": "2026-11-29T22:35:39.727275+00:00",
+        "active_ms": 66954,
+        "notes": "Actual154/0/0 all25classes/casenames/lint0/29warn3info/runtime12pins independentlyverified. EightPNGbyteequalprior9actualviewed, freshchangedVoiceoriginalviewed/footerdateonly. ReviewedlargeDAO14methods/newbackupcopy integration tests planning; no largeproductappliedyet.",
+        "evidence": [
+          "docs/postqueue-fixes-1.10.73-third-targeted.json",
+          "/workspace/scratch/notels-postqueue-fixes/target3-reviewed.json",
+          "/workspace/scratch/notels-postqueue-fixes/row-fragment-implementation-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:35:59.989886+00:00",
+        "scope": "Apply lossless fragment DAO and validated backup transfer with native regression cases and fresh attachment ownership gate",
+        "source_head": "54d57680c6577a89b7d11ca2e21cb4a7d5093c1e",
+        "end": "2026-11-29T22:38:38.585615+00:00",
+        "active_ms": 158595,
+        "notes": "Applied30field losslessfragment14DAO readers+eventFlowoffmain/TX, exactjoined sync andtypedstagedbackupcopy, freshmetadataattachmentgate. Added3casesx28/35 actualnativeSQLite tests for aggregateNUL/splitUnicode/unknownink/typedtransfer; strengthenedWITHreadcount preserving12/5s/oldasserts. Sourceonly/uncompiled target4plan prepared; initialbackupmethodanchor correction recorded.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target4-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/target4-source-audit.json",
+          "docs/postqueue-fixes-1.10.73.md"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2037,7 +2123,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T22:23:01.206800+00:00",
+  "updated_at": "2026-11-29T22:38:38.585615+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

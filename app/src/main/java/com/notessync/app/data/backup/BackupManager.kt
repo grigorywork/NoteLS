@@ -6,10 +6,8 @@ import kotlinx.coroutines.ensureActive
 import com.notessync.app.i18n.uiText
 
 import android.content.Context
-import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
-import androidx.sqlite.db.SupportSQLiteDatabase
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.reminders.ReminderScheduler
 import com.notessync.app.settings.SettingsRepository
@@ -216,7 +214,7 @@ object BackupManager {
                     live.runInTransaction {
                         val target = live.openHelper.writableDatabase
                         tables.asReversed().forEach { target.execSQL("DELETE FROM `$it`") }
-                        tables.forEach { copyTable(packed, target, it) }
+                        tables.forEach { BackupTableCopy.copy(packed, target, it) { job.ensureActive() } }
                         // Local numeric IDs may now belong to different protected notebooks.
                         com.notessync.app.notes.diary.DiarySession.lock()
                         com.notessync.app.security.ProtectionSession.lockAll()
@@ -242,26 +240,6 @@ object BackupManager {
             finally {
                 if (!committed) incoming.deleteRecursively()
                 temp.deleteRecursively()
-            }
-        }
-    }
-
-    private fun copyTable(source: SupportSQLiteDatabase, target: SupportSQLiteDatabase, table: String) {
-        source.query("SELECT * FROM `$table`").use { rows ->
-            val columns = rows.columnNames.joinToString(",") { "`$it`" }
-            val placeholders = rows.columnNames.joinToString(",") { "?" }
-            target.compileStatement("INSERT INTO `$table` ($columns) VALUES ($placeholders)").use { insert ->
-                while (rows.moveToNext()) {
-                    insert.clearBindings()
-                    for (i in 0 until rows.columnCount) when (rows.getType(i)) {
-                        Cursor.FIELD_TYPE_NULL -> insert.bindNull(i + 1)
-                        Cursor.FIELD_TYPE_INTEGER -> insert.bindLong(i + 1, rows.getLong(i))
-                        Cursor.FIELD_TYPE_FLOAT -> insert.bindDouble(i + 1, rows.getDouble(i))
-                        Cursor.FIELD_TYPE_BLOB -> insert.bindBlob(i + 1, rows.getBlob(i))
-                        else -> insert.bindString(i + 1, rows.getString(i))
-                    }
-                    insert.executeInsert()
-                }
             }
         }
     }

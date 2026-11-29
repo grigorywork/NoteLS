@@ -10,6 +10,9 @@ import androidx.sqlite.db.SupportSQLiteQuery
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NotebookEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // Choose three identities using the covering metadata index before reading bounded title/body previews.
 internal const val COMPACT_WIDGET_SQL = "SELECT id, SUBSTR(syncId, 1, 160) AS syncId, SUBSTR(title, 1, 256) AS title, SUBSTR(content, 1, 256) AS content, isTask, isCompleted, isPinned, SUBSTR(taskColor, 1, 16) AS taskColor, SUBSTR(noteColor, 1, 16) AS noteColor FROM notes WHERE id IN (SELECT id FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND isProtected = 0 AND (notebookId IS NULL OR notebookId NOT IN (SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) ORDER BY isPinned DESC, updatedAt DESC, id DESC LIMIT 3) ORDER BY isPinned DESC, updatedAt DESC, id DESC"
@@ -24,6 +27,14 @@ internal const val EDITOR_DATES_SQL = "SELECT n.id, n.syncId, n.isDeleted, n.isP
 
 @Dao
 interface NoteDao {
+    @androidx.room.Transaction
+    @RawQuery
+    suspend fun readFragmentRows(query: SupportSQLiteQuery): List<NoteFragment>
+
+    @androidx.room.Transaction
+    @RawQuery(observedEntities = [NoteEntity::class, NotebookEntity::class])
+    fun observeFragmentRows(query: SupportSQLiteQuery): Flow<List<NoteFragment>>
+
     @Query(EDITOR_DATES_SQL)
     fun observeEditorDates(id: Long): Flow<com.notessync.app.data.local.model.EditorDatesSnapshot?>
 
@@ -58,8 +69,8 @@ interface NoteDao {
     @RawQuery(observedEntities = [NoteEntity::class, NotebookEntity::class, com.notessync.app.data.local.entity.TagEntity::class, com.notessync.app.data.local.entity.NoteTagCrossRef::class])
     fun diaryCandidates(query: SupportSQLiteQuery): Flow<List<com.notessync.app.notes.diary.DiaryCandidate>>
 
-    @Query("SELECT * FROM notes WHERE isDeleted = 0 ORDER BY updatedAt DESC")
-    fun observeAll(): Flow<List<NoteEntity>>
+    fun observeAll(): Flow<List<NoteEntity>> =
+        observeFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 0 ORDER BY updatedAt DESC", emptyArray(), "updatedAt DESC")).map { rows -> withContext(Dispatchers.Default) { NoteFragments.assemble(rows).map { it.note } } }
 
     // Фильтры (блокнот/избранное/тег) + сортировка собираются в один запрос (Этап 2).
     @RawQuery(observedEntities = [NoteEntity::class, NotebookEntity::class, com.notessync.app.data.local.entity.TagEntity::class, com.notessync.app.data.local.entity.NoteTagCrossRef::class])
@@ -77,14 +88,20 @@ interface NoteDao {
     @Query("SELECT id, syncId, isTask, isDeleted, isPurged, isProtected, passwordHash, passwordSalt FROM notes WHERE id = :id")
     suspend fun getTaskProtection(id: Long): com.notessync.app.data.local.model.TaskProtectionSnapshot?
 
-    @Query("SELECT * FROM notes WHERE id = :id")
-    suspend fun getById(id: Long): NoteEntity?
+    @androidx.room.Transaction
+    suspend fun getById(id: Long): NoteEntity? =
+        NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE id = ?", arrayOf(id), "id"))).firstOrNull()?.note
 
-    @Query("SELECT * FROM notes WHERE id IN (:ids)")
-    suspend fun getByIds(ids: List<Long>): List<NoteEntity>
+    @androidx.room.Transaction
+    suspend fun getByIds(ids: List<Long>): List<NoteEntity> {
+        if (ids.isEmpty()) return emptyList()
+        val query = NoteFragments.ordinary("SELECT * FROM notes WHERE id IN (${ids.joinToString(",") { "?" }})", ids.toTypedArray())
+        return NoteFragments.assemble(readFragmentRows(query)).map { it.note }
+    }
 
-    @Query("SELECT * FROM notes WHERE syncId = :syncId")
-    suspend fun getBySyncId(syncId: String): NoteEntity?
+    @androidx.room.Transaction
+    suspend fun getBySyncId(syncId: String): NoteEntity? =
+        NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE syncId = ?", arrayOf(syncId), "id"))).firstOrNull()?.note
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(note: NoteEntity): Long
@@ -122,11 +139,13 @@ interface NoteDao {
     @Query("UPDATE notes SET isDeleted = 1, taskElapsedMillis = MAX(0, taskElapsedMillis) + CASE WHEN taskTimerStartedAt IS NULL THEN 0 ELSE MAX(0, :timestamp - taskTimerStartedAt) END, taskTimerStartedAt = NULL, taskCountdownMillis = CASE WHEN taskCountdownEndAt IS NULL THEN taskCountdownMillis ELSE MAX(0, taskCountdownEndAt - :timestamp) END, taskCountdownEndAt = NULL, updatedAt = CASE WHEN updatedAt < 9223372036854775807 THEN MAX(updatedAt + 1, :timestamp) ELSE updatedAt END, dirty = 1 WHERE id = :id AND isPurged = 0")
     suspend fun softDelete(id: Long, timestamp: Long = System.currentTimeMillis())
 
-    @Query("SELECT * FROM notes WHERE isDeleted = 1 AND isPurged = 0 AND id > :afterId ORDER BY id LIMIT 400")
-    suspend fun getTrashBatch(afterId: Long): List<NoteEntity>
+    @androidx.room.Transaction
+    suspend fun getTrashBatch(afterId: Long): List<NoteEntity> =
+        NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 1 AND isPurged = 0 AND id > ? ORDER BY id LIMIT 400", arrayOf(afterId), "id"))).map { it.note }
 
-    @Query("SELECT * FROM notes WHERE isDeleted = 1 AND isPurged = 0")
-    suspend fun getTrash(): List<NoteEntity>
+    @androidx.room.Transaction
+    suspend fun getTrash(): List<NoteEntity> =
+        NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 1 AND isPurged = 0", emptyArray(), "id"))).map { it.note }
 
     @Query("UPDATE notes SET dirty = 0 WHERE syncId = :syncId AND updatedAt = :timestamp AND dirty = 1")
     suspend fun markVersionSynced(syncId: String, timestamp: Long)
@@ -146,17 +165,17 @@ interface NoteDao {
     fun search(query: String): Flow<List<NoteEntity>>
 
     // Изменённые с последней синхронизации — основа дельта-синхронизации (Этап 5).
-    @Query("SELECT * FROM notes WHERE dirty = 1")
-    suspend fun getDirty(): List<NoteEntity>
+    @androidx.room.Transaction
+    suspend fun getDirty(): List<NoteEntity> =
+        NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE dirty = 1", emptyArray(), "id"))).map { it.note }
 
-    @Query("SELECT * FROM notes WHERE dirty = 1 OR updatedAt > :since")
-    suspend fun getChangedSince(since: Long): List<NoteEntity>
+    @androidx.room.Transaction
+    suspend fun getChangedSince(since: Long): List<NoteEntity> =
+        NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE dirty = 1 OR updatedAt > ?", arrayOf(since), "id"))).map { it.note }
 
-    @Query("SELECT notes.*, notebooks.syncId AS linkedNotebookSyncId, COALESCE(notebooks.isDiary, 0) AS linkedNotebookDiary, " +
-        "CASE WHEN notes.isPurged THEN '' ELSE COALESCE(note_drawings.data, '') END AS linkedDrawingData FROM notes " +
-        "LEFT JOIN notebooks ON notebooks.id = notes.notebookId LEFT JOIN note_drawings ON note_drawings.noteId = notes.id " +
-        "WHERE notes.dirty = 1 OR notes.updatedAt > :since")
-    suspend fun getSyncSnapshotSince(since: Long): List<SyncNoteRow>
+    @androidx.room.Transaction
+    suspend fun getSyncSnapshotSince(since: Long): List<SyncNoteRow> =
+        NoteFragments.assemble(readFragmentRows(NoteFragments.query("SELECT notes.*, notebooks.syncId AS linkedNotebookSyncId, COALESCE(notebooks.isDiary, 0) AS linkedNotebookDiary, CASE WHEN notes.isPurged THEN '' ELSE COALESCE(note_drawings.data, '') END AS linkedDrawingData FROM notes LEFT JOIN notebooks ON notebooks.id = notes.notebookId LEFT JOIN note_drawings ON note_drawings.noteId = notes.id WHERE notes.dirty = 1 OR notes.updatedAt > ?", arrayOf(since))))
 
     @Query("UPDATE notes SET dirty = 0 WHERE syncId IN (:syncIds)")
     suspend fun markSyncedBySyncId(syncIds: List<String>)
@@ -190,8 +209,9 @@ interface NoteDao {
     suspend fun getAlarmPage(afterId: Long, now: Long): List<com.notessync.app.data.local.model.NoteAlarmSnapshot>
 
     // Будущие напоминания — для перепостановки после перезагрузки (Этап 3).
-    @Query("SELECT * FROM notes WHERE isDeleted = 0 AND reminderAt IS NOT NULL AND reminderAt > :now")
-    suspend fun getWithFutureReminders(now: Long): List<NoteEntity>
+    @androidx.room.Transaction
+    suspend fun getWithFutureReminders(now: Long): List<NoteEntity> =
+        NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 0 AND reminderAt IS NOT NULL AND reminderAt > ?", arrayOf(now), "id"))).map { it.note }
 
     @Query("SELECT notes.id, notes.syncId, notes.isDeleted, notes.isPurged, notes.isProtected, notes.notebookId, COALESCE((notebooks.isProtected OR notebooks.isDiary), 0) AS notebookProtected, notes.updatedAt, COALESCE(notebooks.updatedAt, 0) AS notebookUpdatedAt FROM notes LEFT JOIN notebooks ON notebooks.id = notes.notebookId WHERE notes.id = :id")
     suspend fun getTransformAccess(id: Long): com.notessync.app.data.local.model.TransformAccess?
@@ -219,39 +239,19 @@ interface NoteDao {
     fun observeForAnalytics(): Flow<List<com.notessync.app.data.local.model.AnalyticsEntry>>
 
     // Аналитика (Этап 31): все задачи без защищённых — статистика не раскрывает секреты.
-    @Query(
-        "SELECT * FROM notes WHERE isDeleted = 0 AND isTask = 1 AND isProtected = 0 " +
-            "AND (notebookId IS NULL OR notebookId NOT IN " +
-            "(SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) " +
-            "ORDER BY updatedAt DESC"
-    )
-    fun observeTasksForAnalytics(): Flow<List<NoteEntity>>
+    fun observeTasksForAnalytics(): Flow<List<NoteEntity>> =
+        observeFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 0 AND isTask = 1 AND isProtected = 0 AND (notebookId IS NULL OR notebookId NOT IN (SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) ORDER BY updatedAt DESC", emptyArray(), "updatedAt DESC")).map { rows -> withContext(Dispatchers.Default) { NoteFragments.assemble(rows).map { it.note } } }
 
     // Заметки конкретного дня (Этап 8): календарь и быстрые заметки.
-    @Query(
-        "SELECT * FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND dayKey = :dayKey " +
-            "AND isProtected = 0 AND (notebookId IS NULL OR notebookId NOT IN " +
-            "(SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) ORDER BY createdAt ASC"
-    )
-    fun observeByDay(dayKey: Long): Flow<List<NoteEntity>>
+    fun observeByDay(dayKey: Long): Flow<List<NoteEntity>> =
+        observeFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND dayKey = ? AND isProtected = 0 AND (notebookId IS NULL OR notebookId NOT IN (SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) ORDER BY createdAt ASC", arrayOf(dayKey), "createdAt ASC")).map { rows -> withContext(Dispatchers.Default) { NoteFragments.assemble(rows).map { it.note } } }
 
-    @Query(
-        "SELECT * FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND dayKey IS NOT NULL " +
-            "AND dayKey BETWEEN :fromDay AND :toDay AND isProtected = 0 " +
-            "AND (notebookId IS NULL OR notebookId NOT IN " +
-            "(SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) " +
-            "ORDER BY isTask DESC, isCompleted ASC, createdAt ASC"
-    )
-    suspend fun getForDayRange(fromDay: Long, toDay: Long): List<NoteEntity>
+    @androidx.room.Transaction
+    suspend fun getForDayRange(fromDay: Long, toDay: Long): List<NoteEntity> =
+        NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND dayKey IS NOT NULL AND dayKey BETWEEN ? AND ? AND isProtected = 0 AND (notebookId IS NULL OR notebookId NOT IN (SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) ORDER BY isTask DESC, isCompleted ASC, createdAt ASC", arrayOf(fromDay,toDay), "isTask DESC, isCompleted ASC, createdAt ASC"))).map { it.note }
 
-    @Query(
-        "SELECT * FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND dayKey IS NOT NULL " +
-            "AND dayKey BETWEEN :fromDay AND :toDay AND isProtected = 0 " +
-            "AND (notebookId IS NULL OR notebookId NOT IN " +
-            "(SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) " +
-            "ORDER BY isTask DESC, isCompleted ASC, createdAt ASC"
-    )
-    fun observeForDayRange(fromDay: Long, toDay: Long): Flow<List<NoteEntity>>
+    fun observeForDayRange(fromDay: Long, toDay: Long): Flow<List<NoteEntity>> =
+        observeFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND dayKey IS NOT NULL AND dayKey BETWEEN ? AND ? AND isProtected = 0 AND (notebookId IS NULL OR notebookId NOT IN (SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) ORDER BY isTask DESC, isCompleted ASC, createdAt ASC", arrayOf(fromDay,toDay), "isTask DESC, isCompleted ASC, createdAt ASC")).map { rows -> withContext(Dispatchers.Default) { NoteFragments.assemble(rows).map { it.note } } }
 
     @Query(
         "SELECT DISTINCT dayKey FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND dayKey IS NOT NULL " +

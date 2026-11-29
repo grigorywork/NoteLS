@@ -379,9 +379,9 @@ class RoomSyncDataSource(
                 db.withTransaction {
                     val parent = db.noteDao().getBySyncId(meta.noteSyncId) ?: return@withTransaction
                     if (parent.isPurged) return@withTransaction
-                    val row = db.attachmentDao().getBySyncId(meta.syncId)
-                    if (row != null && row.noteId != parent.id) return@withTransaction
-                    val file = row?.let { File(it.filePath) } ?: attachmentFile(meta.syncId)
+                    val row = db.attachmentDao().getBySyncId(meta.syncId) ?: return@withTransaction
+                    if (row.noteId != parent.id) return@withTransaction
+                    val file = File(row.filePath)
                     check(pending.renameTo(file)) { "Cannot publish sync file" }
                     db.attachmentDao().updateFile(meta.syncId, file.absolutePath, meta.sizeBytes)
                 }
