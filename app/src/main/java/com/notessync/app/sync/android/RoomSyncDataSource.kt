@@ -95,10 +95,9 @@ class RoomSyncDataSource(
                 val files = db.attachmentDao().getForSyncNotes(ids).groupBy { it.noteId }
                 val tags = db.tagDao().getForSyncNotes(ids).groupBy { it.noteId }
                 val children = db.subtaskDao().getForNotes(ids).groupBy { it.noteId }
-                val drawings = db.drawingDao().getForNotes(ids).associateBy { it.noteId }
                 for (row in group) notes.add(Captured(row.note, row.linkedNotebookSyncId,
                     tags[row.note.id].orEmpty().map { it.name }, files[row.note.id].orEmpty(), row.linkedNotebookDiary, children[row.note.id].orEmpty().map { it.item() },
-                    if (row.note.isPurged) "" else drawings[row.note.id]?.data.orEmpty()))
+                    if (row.note.isPurged) "" else row.linkedDrawingData))
             }
             notebooks.map { it.toDto() } to notes
         }

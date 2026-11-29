@@ -152,8 +152,10 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE dirty = 1 OR updatedAt > :since")
     suspend fun getChangedSince(since: Long): List<NoteEntity>
 
-    @Query("SELECT notes.*, notebooks.syncId AS linkedNotebookSyncId, COALESCE(notebooks.isDiary, 0) AS linkedNotebookDiary FROM notes " +
-        "LEFT JOIN notebooks ON notebooks.id = notes.notebookId WHERE notes.dirty = 1 OR notes.updatedAt > :since")
+    @Query("SELECT notes.*, notebooks.syncId AS linkedNotebookSyncId, COALESCE(notebooks.isDiary, 0) AS linkedNotebookDiary, " +
+        "CASE WHEN notes.isPurged THEN '' ELSE COALESCE(note_drawings.data, '') END AS linkedDrawingData FROM notes " +
+        "LEFT JOIN notebooks ON notebooks.id = notes.notebookId LEFT JOIN note_drawings ON note_drawings.noteId = notes.id " +
+        "WHERE notes.dirty = 1 OR notes.updatedAt > :since")
     suspend fun getSyncSnapshotSince(since: Long): List<SyncNoteRow>
 
     @Query("UPDATE notes SET dirty = 0 WHERE syncId IN (:syncIds)")

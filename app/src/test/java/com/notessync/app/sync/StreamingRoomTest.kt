@@ -97,6 +97,10 @@ class StreamingRoomTest {
     @Test fun `SQL metadata snapshot batches relations and hashes after releasing its transaction`() = runBlocking {
         val count = 451; val special = setOf(0, 199, 200, 450)
         val expected = mutableMapOf<String, Pair<String, String?>>()
+        val expectedInk = mutableMapOf<String,String>()
+        val ink = com.notessync.app.notes.drawing.Drawings.encode(com.notessync.app.notes.drawing.DrawingState(
+            com.notessync.app.notes.drawing.InkDocument(strokes=listOf(com.notessync.app.notes.drawing.InkStroke("snapshot",listOf(
+                com.notessync.app.notes.drawing.InkPoint(100,200),com.notessync.app.notes.drawing.InkPoint(900,1000)))))))
         val bytes = byteArrayOf(4, 5, 6); val hash = Hashing.sha256Hex(bytes)
         db.withTransaction {
             val book = db.notebookDao().upsert(NotebookEntity(name = "Stable book", syncId = "book", dirty = false, updatedAt = 1))
@@ -106,6 +110,7 @@ class StreamingRoomTest {
                     dirty = true, updatedAt = 100)
                 val id = db.noteDao().upsert(note); expected[note.syncId] = note.content to if (note.notebookId == null) null else "book"
                 if (i in special) {
+                    com.notessync.app.data.drawing.replaceDrawing(db,id,ink);expectedInk[note.syncId]=ink
                     db.tagDao().attachToNote(NoteTagCrossRef(id, tag))
                     val attachmentId = UUID.randomUUID().toString()
                     val file = File(files, "attachments/$attachmentId").apply { parentFile!!.mkdirs(); writeBytes(bytes) }
@@ -114,6 +119,7 @@ class StreamingRoomTest {
             }
         }
         queries.clear(); val digests = AtomicInteger()
+        val peerInk="{\"version\":2,\"peer\":true}"
         val writers = Executors.newSingleThreadExecutor()
         val source = RoomSyncDataSource(context, db) { file ->
             assertFalse("Hash ran inside the SQL transaction", db.inTransaction())
@@ -122,6 +128,8 @@ class StreamingRoomTest {
                 // inTransaction() on a different IO thread would miss a held Room transaction.
                 writers.submit { db.runInTransaction(Runnable {
                     db.openHelper.writableDatabase.execSQL("UPDATE notes SET content = 'Concurrent', updatedAt = 200 WHERE syncId = 'note-0'")
+                    db.openHelper.writableDatabase.execSQL("UPDATE note_drawings SET data = ?, byteCount = ? WHERE noteId = (SELECT id FROM notes WHERE syncId = 'note-0')",
+                        arrayOf(peerInk,peerInk.toByteArray().size))
                 }) }.get(5, TimeUnit.SECONDS)
             }
             file.inputStream().use { Hashing.sha256Hex(it, SyncLimits.ATTACHMENT_BYTES) }
@@ -133,12 +141,16 @@ class StreamingRoomTest {
         assertTrue(result.notebooks.isEmpty()); assertEquals(count, result.notes.size); assertEquals(special.size, digests.get())
         for (note in result.notes) {
             val (body, book) = expected.getValue(note.syncId); assertEquals(body, note.content); assertEquals(book, note.notebookSyncId)
+            assertEquals(expectedInk[note.syncId].orEmpty(),note.drawingData)
             if (note.syncId.removePrefix("note-").toInt() in special) {
                 assertEquals(listOf("Tag"), note.tagNames); assertEquals(hash, note.attachments.single().sha256)
             } else { assertTrue(note.tagNames.isEmpty()); assertTrue(note.attachments.isEmpty()) }
         }
         val selects = queries.filter { it.trimStart().startsWith("SELECT", true) && !it.contains("room_", true) }
         assertTrue("Per-note SQL queries: ${selects.size}", selects.size <= 12)
+        val drawingSelects=selects.filter { it.contains("note_drawings",true) }
+        assertEquals("Drawing must share the parent SQL snapshot, not create per-batch queries",1,drawingSelects.size)
+        assertTrue(drawingSelects.single().contains("LEFT JOIN note_drawings",true))
     }
     @Test fun `older metadata never requests replacement bytes for a newer local attachment`() = runBlocking {
         val note = NoteEntity(title = "Newer", updatedAt = 200, dirty = false).let { it.copy(id = db.noteDao().upsert(it)) }

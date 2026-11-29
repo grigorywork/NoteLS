@@ -1,0 +1,47 @@
+{
+  "run_id": 46204786989,
+  "job_id": 141164849138,
+  "source": "dc4981aded5ed64b8cd75afce6d275c14c3fe026",
+  "conclusion": "failure",
+  "counts": {
+    "tests": 1024,
+    "failures": 1,
+    "ignored": 0
+  },
+  "class_reports": 239,
+  "all21_new_passed": true,
+  "failed_class": [
+    {
+      "name": "tests/testDebugUnitTest/classes/com.notessync.app.sync.StreamingRoomTest.html",
+      "tests": 4,
+      "failures": 1,
+      "ignored": 0
+    }
+  ],
+  "artifact": {
+    "id": 15287503246,
+    "name": "verification-reports",
+    "size_in_bytes": 1671597,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15287503246",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15287503246/zip",
+    "expired": false,
+    "created_at": "2026-11-29T00:24:10Z",
+    "expires_at": "2027-02-27T00:06:30Z",
+    "updated_at": "2026-11-29T00:24:10Z",
+    "digest": "sha256:68c46c67393878ddc21940297f5340620826c89991c7845b84778630fb2249af",
+    "workflow_run": {
+      "id": 46204786989,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "dc4981aded5ed64b8cd75afce6d275c14c3fe026"
+    }
+  },
+  "exact_failure": "Per-note SQL queries:15 vs unchanged maximum12, StreamingRoomTest.kt141",
+  "cause": "New per-200-notes drawing query added3 SELECTs for451note snapshot",
+  "product_correction": "Capture one-to-one drawing through existing sync parent LEFT JOIN; no extra queries or NoteEntity/list/widget payload expansion",
+  "regression_strengthened": "Keep <=12 and original concurrent hashing/5s assertions; add actual drawing fixtures, concurrent peer vector update and exact original snapshot payload assertions plus exactly one drawing JOIN query",
+  "signed": "skipped upstream failure",
+  "native": "skipped upstream failure",
+  "lint_and_assemble": "not completed; no pass claim"
+}

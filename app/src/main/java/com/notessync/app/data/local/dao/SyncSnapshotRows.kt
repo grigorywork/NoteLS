@@ -4,5 +4,6 @@ import androidx.room.Embedded
 import com.notessync.app.data.local.entity.NoteEntity
 
 /** Read projections only: no schema or persisted fields are added. */
-data class SyncNoteRow(@Embedded val note: NoteEntity, val linkedNotebookSyncId: String?, val linkedNotebookDiary: Boolean = false)
+data class SyncNoteRow(@Embedded val note: NoteEntity, val linkedNotebookSyncId: String?,
+    val linkedNotebookDiary: Boolean = false, val linkedDrawingData: String = "")
 data class SyncTagRow(val noteId: Long, val name: String)
