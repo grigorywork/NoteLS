@@ -109,7 +109,8 @@ def wait_pref(key, value):
     raise AssertionError(("Persisted preference did not settle", key, value, after))
 
 def snapshot(name, expected_package=None, expected_nonce=None, required_text=None):
-    root = tree() if expected_package is None else wait_for_root(expected_package,
+    # A window transition may briefly have no active root; every snapshot uses the existing bounded readiness.
+    root = wait_for_root(expected_package,
         lambda root: (expected_nonce is None or any(n.get('content-desc') == 'fixture-host:'+expected_nonce for n in root.iter()))
         and (required_text is None or any(required_text in n.get('text','') and bounds(n) for n in root.iter())))
     ET.ElementTree(root).write(OUT / f"{name}.xml", encoding="utf-8")
@@ -136,7 +137,7 @@ def wait_for_root(package, accepts, seconds=15, description='window'):
                 raise
         else:
             actual = root.get('root-package') or (root[0].get('package') if len(root) else None)
-            if actual == package and accepts(root):
+            if actual and (package is None or actual == package) and accepts(root):
                 return root
         time.sleep(.2)
     raise AssertionError(f'Fresh live control missing: {package}: {description} ({attempts} captures)')

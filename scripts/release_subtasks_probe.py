@@ -110,7 +110,7 @@ def main():
     alarms = ui.adb('shell','dumpsys','alarm'); (OUT/'native-alarms.txt').write_text(alarms)
     assert alarms.count('tag=*walarm*:com.notessync.app.SUBTASK_DEADLINE') == 1, 'Require exactly one child alarm for two running countdowns'
     (OUT/'native-child-notifications.txt').write_text('\n'.join(live[t] for t in tags.values()))
-    ui.adb('shell','cmd','statusbar','expand-notifications');ui.snapshot('subtask-native')
+    ui.adb('shell','cmd','statusbar','expand-notifications');ui.snapshot('subtask-native',expected_package='com.android.systemui')
     ui.adb('shell','input','keyevent','HOME');pid=running.process_id();assert re.fullmatch(r'\d+',pid)
     ui.adb('shell','kill','-9',pid);running.wait(lambda:not running.process_id(),'Fixture process did not stop')
     time.sleep(1);assert not running.process_id();assert all(t in running.records() for t in tags.values());assert not running.process_id()

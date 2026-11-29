@@ -1,0 +1,70 @@
+{
+  "stage": 97,
+  "status": "native_failed_not_installer",
+  "runtime_source": "9ee4be03b25572282f3f851e00ec4195b34acda9",
+  "probe_source": "6fdb4de24e08f3239ff268e7553f727f46b2345d",
+  "run": 46258215728,
+  "job": 141331644600,
+  "artifact": {
+    "id": 15309057190,
+    "name": "release-settings-after-gc-9ee4be03b25572282f3f851e00ec4195b34acda9",
+    "size_in_bytes": 7496075,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15309057190",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15309057190/zip",
+    "expired": false,
+    "created_at": "2026-11-29T11:47:46Z",
+    "expires_at": "2027-02-27T11:38:09Z",
+    "updated_at": "2026-11-29T11:47:46Z",
+    "digest": "sha256:018e9b62b6e59490314f215c7e550fc5f7883511efb662e87ba4c21ab4ac22df",
+    "workflow_run": {
+      "id": 46258215728,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "6fdb4de24e08f3239ff268e7553f727f46b2345d"
+    }
+  },
+  "archive_sha256": "018e9b62b6e59490314f215c7e550fc5f7883511efb662e87ba4c21ab4ac22df",
+  "apk_sha256": "c986ba674d7a6f55484123c7a3dc9fcb26d9655f7f337b76780100fa29b7c37f",
+  "api28_step": "success",
+  "api28_find_7_raw_glyph_focus_IME_voice_exact_DB_guards_independently_verified": true,
+  "api35_search_executed": false,
+  "completed_script_reports": {
+    "calendar-typography-api28/calendar-typography-result.json": "success",
+    "editor-dates-api28/dates-result.json": "success",
+    "editor-find-api28/find-result.json": "success",
+    "launcher-api28/launcher-result.json": "success",
+    "launcher-api35/launcher-result.json": "success",
+    "launcher-artwork-api28/artwork-result.json": "success",
+    "note-drawing-api28/drawing-result.json": "success",
+    "running-api28/running-result.json": "success",
+    "running-api35/running-result.json": "success",
+    "subtasks-api28/subtask-result.json": "success",
+    "ui-motion-api28/motion-result.json": "success"
+  },
+  "failure": {
+    "status": "failure",
+    "error_type": "AssertionError",
+    "message": "No fresh valid non-idle UI hierarchy after5 attempts"
+  },
+  "actual_error": "No live active or focused window root; windows=0 activeRoot=null",
+  "failed_callsite": "release_subtasks_probe.py line113 expand-notifications -> shared ui.snapshot default branch direct tree outside readiness",
+  "negative_original_actually_viewed": {
+    "path": "docs/design/editor-find-1.10.71/native-ime-third-notification-window-api35.png",
+    "artifact_path": "subtasks-api35/subtask-failure.png",
+    "sha256": "3f92e38a66a4943db9dc748e12a4f3ceece1cb38fe7d584af12d9c09465b8891",
+    "finding": "Fresh recovered SystemUI notification shade contains public Subtask countdown/typed and masked protected title. No claim about uncollected crash buffer."
+  },
+  "classification": "Proven default snapshot premature abort on the same narrow NoRoot transition. Exact Android internal publication cause unclassified.",
+  "regression": {
+    "red_tests": 6,
+    "red_failures": 3,
+    "green_all_host_tests": 131,
+    "green_failures": 0,
+    "red_log_sha256": "bf8b108fb13f9e3dbd7140c58a3b5bbd5fe0cb68824d17dd63c75042ecb9d1ee",
+    "green_log_sha256": "7ba2507c34c1577b816f961943f7504d100ea29e87fa48362c91ef2068849971"
+  },
+  "fix": "SCRIPT ONLY: snapshot always reuses existing wait_for_root15s; default preserves any valid current-package semantics, explicit package/nonce/fixture guards unchanged; require nonempty actual package. Subtask notification snapshot explicitly requires com.android.systemui. Ready captures still one call; missing root only is retried, stale/identity/privacy/malformed remain fatal. Existing5freshcaptures/.2smax4/15s unchanged. App/test/Room/signature and strict no-query-tap find probe unchanged.",
+  "manual64_pending": true,
+  "recorded_at": "2026-11-29T11:51:04.250740+00:00"
+}
