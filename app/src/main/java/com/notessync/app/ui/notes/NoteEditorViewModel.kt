@@ -103,6 +103,8 @@ class NoteEditorViewModel @JvmOverloads constructor(
     private var drawingDraftParent by mutableStateOf<NotebookEntity?>(null)
     internal fun editorReadable(session: com.notessync.app.security.ProtectionState): Boolean =
         !isClosing && editorAccessible(session)
+    // Closing disables edits; it does not revoke visibility of the accepted closing UI.
+    internal fun editorVisible(session: com.notessync.app.security.ProtectionState): Boolean = editorAccessible(session)
     private fun editorAccessible(session: com.notessync.app.security.ProtectionState): Boolean =
         loaded && !accessDenied && !deleted && if (exists)
             committedDates?.allowed(currentNoteId, syncId, session) == true
@@ -452,7 +454,9 @@ class NoteEditorViewModel @JvmOverloads constructor(
                     // Invalidations and unlock events may queue during a save; use fresh transaction state.
                     val fresh = db.withTransaction {
                         val row = noteDao.getEditorDates(currentNoteId) ?: return@withTransaction null
-                        if (!row.allowed(currentNoteId, syncId, ProtectionSession.state.value)) return@withTransaction null
+                        // Retain only identity-bound scalar flags, never protected document data.
+                        // Evaluate session grants at use so an accepted unlock has no observer gap.
+                        if (row.access.id != currentNoteId || row.access.syncId != syncId) return@withTransaction null
                         if (row.access.notebookDiary && row.access.notebookId?.let {
                                 db.notebookDao().getById(it)?.let(com.notessync.app.notes.diary.DiaryPrivacy::valid)
                             } != true) return@withTransaction null
@@ -460,7 +464,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                     }
                     kotlinx.coroutines.currentCoroutineContext().ensureActive()
                     committedDates = fresh?.takeIf {
-                        !accessDenied && !deleted && it.allowed(currentNoteId, syncId, ProtectionSession.state.value)
+                        !accessDenied && !deleted && it.access.id == currentNoteId && it.access.syncId == syncId
                     }
                 }
             }

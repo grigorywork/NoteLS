@@ -18,6 +18,7 @@ internal class TaskPasswordController(private val scope: CoroutineScope, private
 
     fun unlock(id: Long, syncId: String, deleted: Boolean, password: String, onResult: (Boolean) -> Unit) {
         cancel()
+        if (!scope.isActive) return
         val token = generation
         val authorization = ProtectionSession.taskAuthentication(syncId)
         attempt = authorization

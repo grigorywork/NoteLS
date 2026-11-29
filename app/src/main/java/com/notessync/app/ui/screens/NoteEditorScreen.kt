@@ -118,7 +118,8 @@ fun NoteEditorScreen(
     val settingsState by remember { SettingsRepository.get(context).state }.collectAsStateWithLifecycle()
     // Revocation is event-only and must also invalidate an editor retained in a stopped OS task.
     val protection by com.notessync.app.security.ProtectionSession.state.collectAsState()
-    val editorReadable = viewModel.editorReadable(protection)
+    val editorVisible = viewModel.editorVisible(protection)
+    val currentEditor = rememberUpdatedState(viewModel)
     var findForeground by remember(viewModel) { mutableStateOf(true) }
     val findReadable = findForeground && (!ui.find.open || ui.find.owner == viewModel.editorIdentity) &&
         viewModel.editorReadable(protection)
@@ -149,7 +150,7 @@ fun NoteEditorScreen(
                     if (state == com.notessync.app.voice.VoiceState.IDLE) {
                         voicePartial = ""
                         if (focusAfterVoice) scope.launch {
-                            if (ui.showVoice && !voiceClosing && !viewModel.accessDenied && !viewModel.previewMode &&
+                            if (currentEditor.value === viewModel && ui.showVoice && !voiceClosing && !viewModel.accessDenied && !viewModel.previewMode &&
                                 !viewModel.isClosing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
                                 viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value)) contentFocus.requestFocus()
                         }
@@ -158,7 +159,7 @@ fun NoteEditorScreen(
                 }
                 override fun onPartial(text: String) { voicePartial = text }
                 override fun onFinal(text: String) {
-                    if (!voiceClosing && !ui.modalOpen && !ui.find.open && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                    if (currentEditor.value === viewModel && !voiceClosing && !ui.modalOpen && !ui.find.open && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                         viewModel.insertVoiceText(text, voiceStructureAtStart)
                         // A confirmed phrase is not the end of a hold/toggle gesture.
                         // Keep the same panel and pointer target; do not move focus mid-dictation.
@@ -219,8 +220,8 @@ fun NoteEditorScreen(
     LaunchedEffect(viewModel.previewMode, viewModel.accessDenied, viewModel.isClosing, ui.modalOpen, ui.find.open) {
         if (viewModel.previewMode || viewModel.accessDenied || viewModel.isClosing || ui.modalOpen || ui.find.open) voiceManager.cancel()
     }
-    LaunchedEffect(editorReadable, viewModel.isReady) {
-        if (viewModel.isReady && !editorReadable) {
+    LaunchedEffect(editorVisible, viewModel.isReady) {
+        if (viewModel.isReady && !editorVisible) {
             focusAfterVoice = false
             ui.closePrivatePanels()
             voiceManager.cancel(); voicePartial = ""
@@ -366,7 +367,7 @@ fun NoteEditorScreen(
         }
     }
 
-    if (!editorReadable) {
+    if (!editorVisible) {
         Surface(Modifier.fillMaxSize()) {
             Column {
                 TopAppBar(title = { Text(uiText(if (viewModel.isReady) "Запись недоступна" else "Загрузка…"),

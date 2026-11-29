@@ -30,6 +30,8 @@ class NotebookBiometricController(private val scope: CoroutineScope, private val
 
     fun unlockPassword(notebook: NotebookEntity, password: String, onResult: (Boolean) -> Unit) {
         cancel()
+        // A disposed owner must not register work whose cancellation is still queued.
+        if (!scope.isActive) return
         val token = generation
         val authorization = ProtectionSession.notebookAuthentication(notebook.id)
         attempt = authorization
@@ -63,6 +65,8 @@ class NotebookBiometricController(private val scope: CoroutineScope, private val
 
     fun prepare(notebook: NotebookEntity, enroll: Boolean, password: String = "", onReady: (PrepareResult) -> Unit) {
         cancel()
+        // A disposed owner must not register work whose cancellation is still queued.
+        if (!scope.isActive) return
         val token = generation
         val authorization = ProtectionSession.notebookAuthentication(notebook.id)
         attempt = authorization

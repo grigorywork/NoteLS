@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 653815,
+    "active_ms": 1013024,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -1887,6 +1887,45 @@
           "/workspace/scratch/notels-postqueue-fixes/target1-source-audit.json",
           "docs/postqueue-fixes-1.10.73.md"
         ]
+      },
+      {
+        "start": "2026-11-29T21:56:49.412017+00:00",
+        "scope": "Prepare independent corrective-target verifier and fixed-behavior native private-editor check without app or test edits during live target",
+        "source_head": "6e40e140d6912909804ceb231c100fd21c2be35c",
+        "end": "2026-11-29T21:59:42.515883+00:00",
+        "active_ms": 173103,
+        "notes": "Preparedstrictindependenttarget107/17verifier(actualcounts/cases/runtime12pins/lint/source/job) andnativefixedpublictwo-taskeditorprobe. Sixhostguardspassincludingrejectionofactualunsafe72XML/addedgenericlabel/clippedprivatea11ytext; no AndroidnewAPKclaim. App/testunchangedwhiletargetlive.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_target1.py",
+          "/workspace/scratch/notels-postqueue-fixes/native-editor-access-preparation.json",
+          "/workspace/scratch/notels-postqueue-fixes/release_editor_access_probe.py",
+          "/workspace/scratch/notels-postqueue-fixes/test_release_editor_access_probe.py"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:04:53.815691+00:00",
+        "scope": "Diagnose actual first corrective target107 four failures against raw reports without weakening assertions or UI deadlines",
+        "source_head": "6e40e140d6912909804ceb231c100fd21c2be35c",
+        "end": "2026-11-29T22:06:43.034062+00:00",
+        "active_ms": 109218,
+        "notes": "Inspectedactual107/4failuretraces: inactiveownersbrieflyoccupyattemptcap, closingguardremovesdisabledVoicepanel, oldownerfocuscallbacktargetsdetachedfield, authorizedgrantdropseditduefilterednullaccesscache. Plannedproductcorrectionspreserveallasserts/deadlines. Independentcheckerrequiresfetchdiagobjectfirst; no broadPASSclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target1-initial-diagnosis.json",
+          "/workspace/scratch/notels-postqueue-fixes/target1.zip",
+          "/workspace/scratch/notels-postqueue-fixes/target1.metadata.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:09:51.139100+00:00",
+        "scope": "Correct four actual privacy/authentication target regressions preserving existing assertions and deadlines",
+        "source_head": "6e40e140d6912909804ceb231c100fd21c2be35c",
+        "end": "2026-11-29T22:11:08.027691+00:00",
+        "active_ms": 76888,
+        "notes": "Corrected four actual target failures without test changes; all9 target1 originalPNG viewed/hashbound negativeproof, no release pass. Inactiveowner checks, authorizedclosing UI, currentownerVoice callbacks and identityscalar/livepermission caching prepared for same107 regressions.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target2-source-audit.json",
+          "docs/postqueue-fixes-1.10.73-first-targeted.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1900,7 +1939,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T21:54:33.740805+00:00",
+  "updated_at": "2026-11-29T22:11:08.027691+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

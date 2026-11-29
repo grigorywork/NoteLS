@@ -9,3 +9,8 @@
 Target1:17классов/107ожидаемыхпроверок, включая10NotebookCreation, прежниеNotebookBio/Diary/History/Voice/Find/Photo/protection controls. Счётчик expected НЕ означает pass. Kotlin compile/lint/assemble выполняются толькоGHA. Никаких assertions/deadlines не ослаблено. Пока ни focused runtime, ни actualSigned73, ни native73 не выполнены.
 
 Остальные подтверждённые причины ещё требуют исправлений. Все audit-regressions остаются в очереди normalFULL; нельзя удалять/игнорировать их ради зелёного частичного FULL. До выдачи изменённого APK требуются реальные targeted/full/Signed/independentAPK/actualALL97API28+35/64freshoriginalPNG и relevant fixed-behavior proof. Подпись/Secret/Room21 identity/исходныеиконки/4AI модели остаются прежними.
+
+
+Target1 фактически завершился107/4/0 (103pass,17classes), app/test compiled, lint/assemble после падения не выполнены. НезависимаяAPI/ZIP/HTML/classnames/runtime12pins проверка: docs/postqueue-fixes-1.10.73-first-targeted.json. Все9оригинальныхPNG осмотрены; приватные тексты после отзыва скрыты, public control сохранён. Это не proof нового releaseAPK.
+
+Четыре реальные причины исправлены в следующем кандидате, без изменения tests/assertions/deadlines: inactive coroutine owners отвергаются до регистрации auth attempt; authorized closing UI остаётся видимым при отключённых действиях; queued Voice focus/final callbacks привязаны к текущему editor owner; scalar access/date snapshot сохраняется по identity даже при locked session, а доступ вычисляется динамически при каждом использовании. Целевой повтор: те же107/17, expectedNOTpass до фактического результата. Остальные17root causes ещё не исправлены.
