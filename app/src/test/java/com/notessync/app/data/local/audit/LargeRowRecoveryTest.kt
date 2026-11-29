@@ -7,6 +7,7 @@ import com.notessync.app.data.backup.BackupTableCopy
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NoteDrawingEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.*
 import org.junit.Assert.*
@@ -62,7 +63,7 @@ class LargeRowRecoveryTest {
         println("LARGE_ROW_SYNC api=${android.os.Build.VERSION.SDK_INT} bodyBytes=${input.content.length} unknownDrawingExact=true allParentFieldsExact=true")
     }
 
-    @Test fun `bounded backup transfer preserves SQL text blob real integer and null types`() = runBlocking<Unit> {
+    @Test fun `bounded backup transfer preserves SQL text blob real integer and null types`() = runBlocking<Unit>(Dispatchers.IO) {
         val other = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java).build()
         try {
             val source = db.openHelper.writableDatabase

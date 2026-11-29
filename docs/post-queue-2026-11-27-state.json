@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 2234361,
+    "active_ms": 2490216,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2123,6 +2123,42 @@
           "scripts/fixtures/cursor-window-note-dao-b165.snapshot.txt",
           "/workspace/scratch/notels-postqueue-fixes/target4b-plan.json"
         ]
+      },
+      {
+        "start": "2026-11-29T22:48:46.383274+00:00",
+        "scope": "Implement scratch nearest nonwakeup widget day boundary and explicit time-event wiring without adding poll observers or changing frozen app/test",
+        "source_head": "5eaa9e11511aafd7707eeead024c1477804e8f66",
+        "end": "2026-11-29T22:51:08.687199+00:00",
+        "active_ms": 142303,
+        "notes": "PreparedscratchboundedprivateRTCnonwakeuponePI dayboundary whileinstalled, same8sreceiverawaitsexistingweekack/noobserverpoll, localDSTdatehandling/cacheAppidentity and host/boot/foreground/clock wiring. Three meaningfulJUnit cases preparedNOTcompiled. OfficialShadow4.14.1 says removalNOTimplemented; actualpublicHostdeletecoldcase remainsnativepending ratherthanreflectionfake.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/widget-time-integration-map.json",
+          "/workspace/scratch/notels-postqueue-fixes/WidgetDayBoundaryTest.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:52:36.197271+00:00",
+        "scope": "Complete literal provenance regression fixtures and public Intent allowlist validation while preserving genuine registry restoration",
+        "source_head": "5eaa9e11511aafd7707eeead024c1477804e8f66",
+        "end": "2026-11-29T22:53:12.785105+00:00",
+        "active_ms": 36587,
+        "notes": "Preparedactualrendererprovenance-positivefixtures withsameexpected0..3, rawnegativesuntouched, newmixedemojiUTF16edit+previewexactanchors8/ranges and50,001matchingpositive. HardenedQuickIntenttypedpublicallowlist/GenuineRegistry3cases inclwrongtype; sourceonly/uncompiled/notappmutationduringstorage99live.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/literal-search-corrective-design.json",
+          "/workspace/scratch/notels-postqueue-fixes/quick-reminder-integration-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:53:46.935404+00:00",
+        "scope": "Independently classify actual99 two failures and correct the demonstrated typed-copy test or product cause without weakening any assertion",
+        "source_head": "5eaa9e11511aafd7707eeead024c1477804e8f66",
+        "end": "2026-11-29T22:55:03.901323+00:00",
+        "active_ms": 76965,
+        "notes": "Independent99/2/0 all16cases/runtimepins verified:97pass inclALLoldlarge/backup/sync/Streaming4/orphan3; onlynewtypedcopyfixture2 failedRoommainthreadguard BEFOREcopy. CorrectTESTONLYrunBlockingIOcontext matchingrealBackupManager, sameasserts/deadlines/noallowMainThreadQueries. No finalfixpass/Signed73claim.",
+        "evidence": [
+          "docs/postqueue-fixes-1.10.73-storage-second-targeted.json",
+          "/workspace/scratch/notels-postqueue-fixes/target4c-source-audit.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2136,7 +2172,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T22:44:08.707782+00:00",
+  "updated_at": "2026-11-29T22:55:03.901323+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
