@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 7368955,
+    "active_ms": 7507716,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1495,6 +1495,30 @@
           "/workspace/scratch/notels-postqueue-audit/PostedReminderPrivacyAuditTest.kt",
           "/workspace/scratch/notels-postqueue-audit/posted-reminder-red17-plan.json"
         ]
+      },
+      {
+        "start": "2026-11-29T19:15:23.840094+00:00",
+        "scope": "Audit Room migration path and old schema data preservation versus destructive fallback and validation proofs",
+        "source_head": "c8c8758f07d8a3bfcb70f6500f0b7d208b319485",
+        "end": "2026-11-29T19:16:53.752551+00:00",
+        "active_ms": 89912,
+        "notes": "ReviewedRoom1→21registerednondestructivechain/actuallegacyfixturecoverage/transactional128UUIDrepair/parentFKpreservation andnormalchildwritesparentbackupnotification. No newmigrationexecution/publicbackup-loss/duplicateUUIDfinding; schemaunchanged.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/migration-preservation-scope3.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:05:11.162754+00:00",
+        "scope": "Independently inspect already posted reminder protection diagnostic after environment reattachment",
+        "source_head": "c8c8758f07d8a3bfcb70f6500f0b7d208b319485",
+        "end": "2026-11-29T20:06:00.012146+00:00",
+        "active_ms": 48849,
+        "notes": "Independently verified21/6/0 all6newexactMainLooperfixturefailures beforeinitialnotification/privacyassert;15legacycontrolsPASS/runtime12pins. CorrectedONLY3rootstestcoroutinecontexts to runBlocking<Unit>, sameVM/conditions/asserts/timeouts. CandidateUNCONFIRMED; envpartialintervaldiscard0 retained.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-posted-reminder-red17-first.json",
+          "/workspace/scratch/notels-postqueue-audit/PostedReminderPrivacyAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/posted-reminder-red17-fixed-plan.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1515,7 +1539,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T19:13:33.677737+00:00",
+  "updated_at": "2026-11-29T20:06:00.012146+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

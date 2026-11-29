@@ -92,7 +92,7 @@ class PostedReminderPrivacyAuditTest {
             else->assertEquals("Already protected delivery must retain its generic title", "Защищённая запись",current)
         }
     }
-    @Test fun `posted public reminder masks or clears after production owner protection`()=runTest(dispatcher) {scenario("owner-protected")}
-    @Test fun `protecting unrelated notebook preserves the posted public reminder control`()=runTest(dispatcher) {scenario("unrelated-control")}
-    @Test fun `already protected delivery remains generic after normal cleanup control`()=runTest(dispatcher) {scenario("already-protected-control")}
+    @Test fun `posted public reminder masks or clears after production owner protection`()=runBlocking<Unit> {scenario("owner-protected")}
+    @Test fun `protecting unrelated notebook preserves the posted public reminder control`()=runBlocking<Unit> {scenario("unrelated-control")}
+    @Test fun `already protected delivery remains generic after normal cleanup control`()=runBlocking<Unit> {scenario("already-protected-control")}
 }

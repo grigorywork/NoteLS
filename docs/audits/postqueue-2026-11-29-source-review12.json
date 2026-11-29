@@ -1,0 +1,69 @@
+{
+  "status": "source_and_fixture_correction_NOT_product_fix",
+  "reviewed_at": "2026-11-29T20:06:39.029435+00:00",
+  "migration_review": {
+    "reviewed_at": "2026-11-29T19:16:53.712015+00:00",
+    "files": {
+      "app/src/main/java/com/notessync/app/data/local/AppDatabase.kt": "e388ab719ccf01a4632df23162832a75c7c23fa00a34cb0bb5013e6483025351",
+      "app/src/main/java/com/notessync/app/data/local/LegacyIdentityRepair.kt": "e2334b33239a597efa0f5a87d63e33355aa5dfff3f4e5ed4caeb7c69df3c43f8",
+      "app/src/test/java/com/notessync/app/data/local/audit/LegacyMigrationRegressionTest.kt": "b9b9dcd331b453917a93b8f93843d15e5c0fb34200de300608f7467f3fd2229b",
+      "app/src/test/java/com/notessync/app/notes/drawing/DrawingPersistenceTest.kt": "e82a9c31d1923f2903f205d2d6cc5c47bc73fb3505f18b3b22d7abf4e927d337",
+      "app/src/test/java/com/notessync/app/data/quotes/QuoteLibraryTest.kt": "10932b3cf5190899918cf149101fc0649d4a42d62994a8ff07502cf043b20429",
+      "app/src/main/java/com/notessync/app/data/subtasks/SubtaskActions.kt": "70174f3ca1a542e0ddf98d3d06a0ade62957fcc732c8c8cddaa8a54881069069",
+      "app/src/main/java/com/notessync/app/data/subtasks/SubtaskAlarms.kt": "27c4590aa9c1964615d5544419cb8d8e9cb9c9931614cba45b1790e2468e4829",
+      "app/src/main/java/com/notessync/app/data/backup/BackupManager.kt": "9a5ecaf8432480b3fedb9640322b3bf4a5a691f7b071e28f7ecd36d52a1058a7"
+    },
+    "observed": [
+      "CompleteRoom1→21 migrationchain registered; nofallbackToDestructiveMigration/noteDROP orblanketdelete inbuild. MostlyALTER/CREATE/indices;8→9 derivesoldcompletiondate,14→15freezesolddeletedclocks withSQLarithmetic,15→16dropsoldINDEXnotdata. NoextraSchema21migration justified bythisreview.",
+      "LegacyIdentityRepair istransactional beforelive/stagedUI: detachdeletedcontainerlinks, assignUUIDtoemptyNote/Notebook identities in128rowpages usingUPDATE; noREPLACE/FKchildloss. Perrowpredicate same asloader, progress expected normalSQLite.",
+      "ExistingrealNativeRoomversion1migration/legacyarchive restore retainsnote,parent,tag,attachmentbytes,distinctstableIDs; actualv17quote andv20drawing migrationfixtures additionalpositivebaselinecoverage. Source/testinspectionhereNOTnewmigrationexecution orallhistorical/OEMmeasurement.",
+      "AppDatabasebackupinvalidation observer omitsnote_subtasks name but normalpublicchildedits persistparentupdate andclock/deadlineactions explicitlymarkContentChanged; genericchild-onlyDAO mutations notclaimedautomaticallybackedup. No newpublicmissing-backuprepro found.",
+      "StagedRoomSchema+FK+childpayloadchecks beforelivecopy preserved. NonemptyduplicateglobalUUIDvalidation absentfromexplicitstagedvalidation inventory appears source-only robustnessquestion; no ordinaryduplicatecreation path or actualrestoredataloss demonstrated."
+    ],
+    "unconfirmed": [
+      "Exoticextremearithmetic migrationfields notnewlyexecuted, relationtoAUD004onlysourcecandidate.",
+      "LargeNotebook/tag names/fullrow andmalformedexistingIDs import needfuturevalidation/recoverycoverage; notnewnumberedbugs."
+    ]
+  },
+  "environment_interruption": {
+    "phase": "audit",
+    "start": "2026-11-29T19:18:11.132300+00:00",
+    "monotonic_ns": 122692784866075,
+    "boot": "d6439e42-6471-42cd-9b10-15c5fac706da",
+    "scope": "Audit pending attachment publication and cleanup semantics beyond confirmed removed-row race",
+    "source_head": "c8c8758f07d8a3bfcb70f6500f0b7d208b319485",
+    "discarded_at": "2026-11-29T20:04:55.693738+00:00",
+    "counted_ms": 0,
+    "reason": "Environment changed tostarting thenreattached duringunclosedattachmentpublicationreview. Unknowntransition tail: discardwholeinterval, noidlecredit."
+  },
+  "posted_reminder_fixture_negative": "docs/audits/postqueue-2026-11-29-posted-reminder-red17-first.json",
+  "fixed_plan": {
+    "status": "SCRATCH_FIXTURE_ONLY_CORRECTED_NOT_RUN_HYPOTHESIS_UNCONFIRMED",
+    "tests": {
+      "app/src/test/java/com/notessync/app/reminders/audit/PostedReminderPrivacyAuditTest.kt": "PostedReminderPrivacyAuditTest.kt"
+    },
+    "selectors": [
+      "*PostedReminderPrivacyAuditTest",
+      "*AlarmDeliveryApi28Test",
+      "*AlarmDeliveryApi35Test",
+      "*ReminderFreshStateRegressionTest"
+    ],
+    "new_cases": 6,
+    "legacy_cases": 15,
+    "expected_tests": 21,
+    "hypothesis": "Ordinary reminder alreadypostedwhilepublic mightkeepplaintexttitle afterbook becomesprotected; existingfreshdeliveryguards do notmeasurealreadyactivealert. Candidate privacycacheextension, notnumberednewbug untilactualreports.",
+    "production_paths": [
+      "ReminderReceiver via existinggoAsynctesthelper",
+      "NotesViewModel.protectNotebook actualPBKDF2/freshRoomTX",
+      "RunningTaskNotifications.refreshNow andSubtaskAlarms.reconcile bodies explicitlycompleted, no forcedreminderredelivery"
+    ],
+    "controls": [
+      "unrelatedbookmustnotclearpublicalertbothSDK",
+      "alreadyprotectedgenericbothSDK",
+      "old15deliveryregressions"
+    ],
+    "scope": "NativeRoom+NotificationManager shadows API28/35, notactualSignedSystemUI. No newproductionpoll, boundedtest15sDefaultwait only. WholeNoteunchangedassertbeforepolicyfailure.",
+    "prepared_at": "2026-11-29T19:13:33.632711+00:00",
+    "fixture_correction": "Only3root testcoroutinecontexts runTest(Unconfined)→runBlocking<Unit>, preservingVMMainUnconfined/actualRoompaths/allassertions/Default15sdeadline; avoidsRoomthread resumption atMainLooperhelper. Originalnegative retained."
+  }
+}
