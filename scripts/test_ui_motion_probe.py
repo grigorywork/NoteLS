@@ -38,6 +38,14 @@ class MotionProbeGuards(unittest.TestCase):
                      '<boolean name="ui_animations" value="true"/><boolean name="ui_animations" value="false"/>']:
             with self.assertRaises(AssertionError): motion.preference_xml('<map>' + text + '</map>')
 
+    def test_motion_disk_evidence_preserves_exact_element_and_excludes_unrelated_values(self):
+        raw = '<map><string name="unrelated">do-not-export</string><boolean name="ui_animations" value="false"/></map>'
+        filtered = motion.preference_evidence(raw)
+        self.assertNotIn('do-not-export', filtered)
+        self.assertFalse(motion.preference_xml(filtered))
+        self.assertEqual(1, len(ET.fromstring(filtered)))
+        self.assertIsNone(motion.preference_xml(motion.preference_evidence('<map/>')))
+
     def test_zero_and_null_scale_are_distinct_and_invalid_values_rejected(self):
         self.assertEqual(0, motion.scale_value('0.0')); self.assertEqual(1, motion.scale_value('null'))
         for value in ['NaN', 'inf', '-1']:

@@ -41,13 +41,27 @@ def preference_xml(raw):
     return value == 'true'
 
 
-def preference():
+def preference_source():
     result = subprocess.run(['adb', 'shell', 'cat', f'/data/user/0/{ui.PACKAGE}/shared_prefs/settings.xml'],
                             text=True, capture_output=True, timeout=15)
     if result.returncode != 0:
         assert result.returncode == 1 and 'No such file' in result.stderr, 'Cannot read actual settings'
-        return None
-    return preference_xml(result.stdout)
+        return '<map/>'
+    return result.stdout
+
+
+def preference():
+    return preference_xml(preference_source())
+
+
+def preference_evidence(raw):
+    # Keep only the exact motion element, never unrelated settings or credentials.
+    preference_xml(raw)
+    filtered = ET.Element('map')
+    for node in ET.fromstring(raw):
+        if node.get('name') == 'ui_animations':
+            filtered.append(node)
+    return ET.tostring(filtered, encoding='unicode')
 
 
 def control(root):
@@ -80,7 +94,9 @@ def observe(label, checked, system_disabled, pid):
     ET.ElementTree(root).write(OUT / (label + '.xml'), encoding='utf-8')
     actual_scale = ui.adb('shell', 'settings', 'get', 'global', SCALE).strip()
     (OUT / (label + '-scale.txt')).write_text(actual_scale + '\n')
-    result = dict(state, label=label, pid=pid, preference=preference(), system_scale_raw=actual_scale)
+    raw_preference = preference_evidence(preference_source())
+    (OUT / (label + '-preference.xml')).write_text(raw_preference)
+    result = dict(state, label=label, pid=pid, preference=preference_xml(raw_preference), system_scale_raw=actual_scale)
     (OUT / (label + '.json')).write_text(json.dumps(result, indent=2) + '\n')
     return result
 
@@ -155,11 +171,17 @@ def main():
         home = re.findall(r'([\w.]+)/[\w.$]+', resolved)[-1]
         ui.adb('shell', 'input', 'keyevent', 'HOME')
         running.wait(lambda: dates.home_visible(home), 'HOME not focused before motion process-death check')
+        home_root = ui.wait_for_root(home, lambda root: True, description='motion HOME before process death')
+        ET.ElementTree(home_root).write(OUT / 'motion-home-before-death.xml', encoding='utf-8')
         assert running.process_id() == pid
         ui.adb('shell', 'kill', '-9', pid)
         running.wait(lambda: not running.process_id(), 'Old motion process did not die')
         running.wait(lambda: dates.old_process_record_absent(pid), 'Old motion process record still active')
         running.wait(lambda: dates.home_visible(home), 'HOME not restored after motion process death')
+        process_dump = ui.adb('shell', 'dumpsys', 'activity', 'processes')
+        assert not re.search(r'ProcessRecord\{[^}\n]*\s' + re.escape(pid) + r':' + re.escape(ui.PACKAGE) + r'/', process_dump)
+        (OUT / 'motion-after-death-processes.txt').write_text(process_dump)
+        (OUT / 'motion-home-package.txt').write_text(home + '\n')
         ui.open_settings(); new_pid = running.process_id(); assert re.fullmatch(r'\d+', new_pid) and new_pid != pid
         events.append(observe('reopened-off', False, False, new_pid)); assert preference() is False
         ui.snapshot('motion-reopened-off')
