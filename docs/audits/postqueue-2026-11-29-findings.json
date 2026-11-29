@@ -133,7 +133,7 @@
   },
   {
     "id": "AUD-004",
-    "status": "source_primary_timer_arithmetic_risk_NOT_compiled_or_runtime_verified",
+    "status": "confirmed_production_Kotlin_primary_timer_completion_boundary_overflow",
     "observed_source": {
       "TaskTimer.elapsedAt": "now-start and stored+delta use Long arithmetic then coerceAtLeast0; wrap can erase accrued duration",
       "TaskTimer.countdownRemaining": "subtracts end-now before deciding expired, unlike RunningClockTime.remaining",
@@ -142,17 +142,30 @@
     },
     "risk": "Boundary/imported nonnegative elapsed metadata may wrap to zero on ordinary pause/completion; past/future extreme deadline subtraction can reverse expired status. No physical extreme-duration claim.",
     "regression": "scratch/notels-postqueue-audit/TaskTimerOverflowAuditTest.kt",
-    "regression_status": "scratch_only4cases_NOT_compiled_NOT_dispatched",
+    "regression_status": "EXECUTED20total_4failures_16controls_passed",
     "next": [
-      "Run production pure timer/completion regression after live math target ends, preserve ordinary controls and RunningClockTime3",
-      "Do not claim countdownStart unused helper is a confirmed UI issue",
-      "Apply any fix only after3activehours audit with full gates"
+      "Preserve exact failing regression and positive controls",
+      "Apply product fix only after3actualACTIVEhours audit",
+      "Preserve identity/parent/body/query-budget/timeouts and all release gates"
     ],
-    "updated_at": "2026-11-29T14:25:30.644864+00:00"
+    "updated_at": "2026-11-29T14:41:23.683720+00:00",
+    "runtime_evidence": {
+      "run": 46273304937,
+      "job": 141378840177,
+      "artifact": 15314982314,
+      "zip_bytes": 19231,
+      "sha256": "b0cd438d9fb02f3a6deb9a6a6b67aada21fa1356c0792766ded45ca6b821c971",
+      "tests": 20,
+      "failures": 4,
+      "ignored": 0,
+      "new_failures_for_finding": 3,
+      "legacy_controls_passed": 13,
+      "actual_signed_apk_executed": false
+    }
   },
   {
     "id": "AUD-005",
-    "status": "source_pending_attachment_removed_row_orphan_risk_NOT_runtime_verified",
+    "status": "confirmed_NativeRoom_API28_removed_attachment_row_late_file_publication",
     "observed_source": {
       "RoomSyncDataSource.receiveAttachment.publish": "fresh parent UUID/purge and row owner checked, but row==null still chooses attachmentFile and renames verified pending bytes; updateFile0 is ignored",
       "StreamingRoomTest": "covers wrong owner/purge/hash/oldmetadata atinitialapply, not row removed after stream staged",
@@ -160,12 +173,25 @@
     },
     "risk": "A supported metadata removal during pending stream may leave orphan bytes in attachments even though row remains removed; deletion/storage ownership issue, not a proven exposure through UI.",
     "regression": "scratch/notels-postqueue-audit/AttachmentOrphanAuditTest.kt",
-    "regression_status": "scratch_only3cases_NOT_compiled_NOT_dispatched",
+    "regression_status": "EXECUTED20total_4failures_16controls_passed",
     "next": [
-      "NativeRoom deterministic pendingstream→delete metadata→commit regression with actual source, unchanged parent/staging and original positiveowner controls",
-      "Check compatibility fallback contract before any fix",
-      "No product fixes before3activehours audit complete"
+      "Preserve exact failing regression and positive controls",
+      "Apply product fix only after3actualACTIVEhours audit",
+      "Preserve identity/parent/body/query-budget/timeouts and all release gates"
     ],
-    "updated_at": "2026-11-29T14:28:33.594108+00:00"
+    "updated_at": "2026-11-29T14:41:23.683720+00:00",
+    "runtime_evidence": {
+      "run": 46273304937,
+      "job": 141378840177,
+      "artifact": 15314982314,
+      "zip_bytes": 19231,
+      "sha256": "b0cd438d9fb02f3a6deb9a6a6b67aada21fa1356c0792766ded45ca6b821c971",
+      "tests": 20,
+      "failures": 4,
+      "ignored": 0,
+      "new_failures_for_finding": 1,
+      "legacy_controls_passed": 13,
+      "actual_signed_apk_executed": false
+    }
   }
 ]

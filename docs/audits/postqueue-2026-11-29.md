@@ -139,3 +139,24 @@ CI46272572921/job141376542700:22/2/0, Math14+Summary5+newordinarycontrol pass. �
 ## AUD004/005 combined diagnostic prepared
 
 Один focused target объединяет TaskTimerOverflowAuditTest4/AttachmentOrphanAuditTest3 + неизменённые TaskTimerTest6/RunningClockTimeTest3/StreamingRoomTest4 =20expected, НЕpass. Разные source риски проверяются независимыми production-function/NativeRoom cases, возможны3timer+1orphan failures; не выдавать ожидаемыечисла заactual. Все прежние SQL/hash/identity/5swriter/limits/assertions сохранены, нетproductfix/versionbump/schemachange. NormalMainworkflow не меняется; --tests толькоdiagnosticbranch.
+
+
+## Внешние intents/navigation/launcher source audit
+
+WidgetNoteLinks bounds id/UUID иfreshpublic-onlyaccess передopen, protectednote/book/diary не открываются черезтакойlink. MainActivitysequence иfinallyhandled сравниваютactualrequest generation, отменённыйстарыйrequest не сбрасываетновый. Plannerexactaction+URI, warmplanner saveNowforce передcalendar; разныеguards не означаютactualtaskpin измерение. NavHostNoneexit+currententryguard удаляютactualoutgoingprivatecomposition, а не полагаютсянаinternalNavcleanup. Это соответствуетexistingPlannerActivityNavigation/Motion/WidgetLink regressions, не новоеactualAPKtest.
+
+LauncherPackageManager durablechoice, API33atomicselect иoldtarget-first/revert подprocesslock, stable3aliases/Mainalwaysenabled. Previewbounded32..512/off-main/recycledoriginal, contoursharedresourcealias-only, defaultPlannergraph прежний; комментарийвPlannerShortcut всёещёназываетиконкуcalendarartwork, ноactualresourceR.mipmap.ic_launcher/pinkglass ужеточнодоказан compiled/native96proof (не новаяscopeподмена). Внешне alteredwidgetURI сампосебе неgrantприватныйдоступ: extras всёравно проходятfreshSQLpublicguard/редакторfreshload. Нового подтверждённого дефекта здесьнеобнаружено. ВозможныеasyncUI/transientraces бездетерминированноговоспроизведения не объявлялисьновымибагами.
+
+
+## Credential UI/settings source audit
+
+BackupCoordinator generation/active/challenge guards, disposablelifecycle ON_STOP cleanup, transientBackupAccess close и CharArrayfinallyzeroing просмотрены. Passworddialog remember(mode), неSavedState/rememberSaveable; maskedfields/autocorrectoff/256charbound, submitclearsUIstrings. Staleunlock/biometriccompletion не публикуется вновуюrestoregeneration, challenge одноразовый/привязанauthorizedCipher; acceptedsetup/backupcommit можетзавершитьсяпослеpause, но unlocklease дляstoppedowner закрывается. Existingcoordinator/biometric/keyrotationregressions остаются, новыйruntimepass не заявляется.
+
+SettingsRepository самсильныйOnSharedPreferenceChangeListener, StateFlow обновляетсяпособытию/R8-safe; новыеmotion/calendar enums имеютinvalid/default/noop guards, boundedCalendarTextSize/RemoteViews5systemfamilies. НекоторыестарыеgetBoolean/getFloat внеrunCatching, но supportedUIsetter paths типыключей не меняют; deliberate corruption произвольныхlegacy prefs здесьнепроверялась и не объявлена новымподтверждённымбагом. Новогоbackgroundsettingspoll/keyexport/credentialSavedState впросмотренномsourceнеобнаружено.
+
+
+### Fresh timer/attachment diagnostic — 2026-11-29T14:41UTC
+
+Run46273304937/job141378840177:20/4fail/0ignored,13legacy+3new controls pass. Independent API/HTML/5class sums/exact traces/6SDK12SHA512 checks in `postqueue-2026-11-29-timer-owner-red4.json`. AUD-004 confirmed: primary elapsed MAX+1 and real completion erase accrued duration to0; expired MIN endpoint wraps toMAX. These are imported/boundary data, not physical extreme-duration measurements. Later parameters after first failing assertion are not claimed executed. AUD-005 confirmed NativeRoom28: late verified stream publishes orphan bytes after its metadata row was deleted; exact fresh parent unchanged and staged temporary clean before final orphan assertion. Both identity-replacement/live-owner controls and4Streaming regressions pass. No actual Signed APK claim; lint/assemble did not run after test failure. No production fix.
+
+Large editor body accepted-save/read safety is under separate source review: prepared scratch-only API28/35 regression with safe rejection-or-exact-roundtrip and halfMiB controls. Not compiled/dispatched/confirmed.
