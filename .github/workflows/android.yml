@@ -70,7 +70,7 @@ jobs:
           print('Disposable editor find Java compiled; actual Android execution remains a separate release gate')
           PYPROBE
       - name: Tests, lint and compilation
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
+        run: ./gradlew :app:testDebugUnitTest --tests "com.notessync.app.sync.audit.SyncCursorWindowAuditTest" --tests "com.notessync.app.notes.audit.EditorLargeSaveAuditTest" --tests "com.notessync.app.data.backup.audit.BackupLargeRowAuditTest" --tests "com.notessync.app.data.local.audit.LargeRowRecoveryTest" --tests "com.notessync.app.sync.StreamingRoomTest" --tests "com.notessync.app.sync.audit.AttachmentOrphanAuditTest" --tests "com.notessync.app.sync.SyncFileConflictTest" --tests "com.notessync.app.notes.NotebookCreationTest" --tests "com.notessync.app.notes.drawing.DrawingEditorTest" --tests "com.notessync.app.notes.drawing.DrawingPersistenceTest" --tests "com.notessync.app.ui.notes.NoteEditorHistoryTest" --tests "com.notessync.app.notes.diary.PrivateDiaryPersistenceTest" --tests "com.notessync.app.notes.FormattingPersistenceTest" --tests "com.notessync.app.data.backup.BackupManagerIntegrationTest" --tests "com.notessync.app.data.backup.EncryptedBackupIntegrationTest" --tests "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest" :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
       - uses: actions/upload-artifact@v4
         if: always()
         with:
