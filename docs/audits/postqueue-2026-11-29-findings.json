@@ -13,7 +13,7 @@
       "StreamingRoomTest.kt": "451-note snapshot regression uses Body i and tiny two-point ink, not near cursor-row size limit",
       "EditorDocument.kt:46": "Text edits are applied before HISTORY_LIMIT report;2MiB history budget does not truncate/reject the body"
     },
-    "risk": "An individually readable large NoteEntity could become an oversized single cursor row when a valid drawing is joined. Android default CursorWindow and actual Room behavior still need verification.",
+    "risk": "Confirmed: adding supported ink to an individually readable large note makes the single joined cursor row unreadable during sync on NativeRoom and separate actualAndroidSQL28/35. Not full NoteLSAPK proof.",
     "next": [
       "Preserve exact failing regression and all4StreamingRoom constraints",
       "Continue full3activehours audit before product fixes",
@@ -72,7 +72,7 @@
       "EditorTextFields.kt:75": "drawing gated by editorReadable; title/body fields are not gated by same flag",
       "EditorFindUiTest.kt": "live session revocation regression asserts find/query absent, does not assert body/title absent"
     },
-    "risk": "Already displayed ordinary protected note/notebook text may remain rendered after access session is revoked, although drawing/find hide and writes are refused. Need actual production-screen NativeCompose positive/negative controls; not yet declared confirmed.",
+    "risk": "Confirmed NativeCompose28: ordinary protected note/book title and body remain visible after live session revocation although readability becomes false; exact parent row unchanged. Actual public release navigation repro still required.",
     "next": [
       "Prioritize live presentation/input/history revocation during fix window after3activehoursaudit",
       "Retain privateNote/book/publiccontrol/wholeparentunchanged regressions pluslegacyFind5",
@@ -108,12 +108,11 @@
       "AnalyticsSummary": "public-only rows use these math functions; SQLprojection accepts Long taskElapsedMillis"
     },
     "risk": "Two individually representable large nonnegative elapsed durations may overflow sum, causing negative/zero displayed totals or an incorrect representable mean. Boundary-data robustness, not a claim of physical multi-million-year timing.",
-    "regression": "scratch/notels-postqueue-audit/AnalyticsOverflowAuditTest.kt",
+    "regression": "app/src/test/java/com/notessync/app/ui/analytics/audit/AnalyticsOverflowAuditTest.kt",
     "regression_status": "EXECUTED22total_2arithmetic_failures_20controls_passed",
     "next": [
-      "Run actual pure Kotlin diagnostic with independent BigInteger mean reference after current live target ends",
-      "Retain ordinary1000+3000/negative-ignore control",
-      "No product fixes before3activehours audit complete"
+      "Preserve actual failing production-Kotlin cases with independent BigInteger reference and all19legacy controls",
+      "Fix after3activehours audit, then full release gates"
     ],
     "updated_at": "2026-11-29T14:30:03.197529+00:00",
     "runtime_evidence": {
@@ -141,7 +140,7 @@
       "EditorTaskTiming.start/resume": "positive-now deadline addition already checked at UI entry; unreferenced countdownStart not treated as proven product path"
     },
     "risk": "Boundary/imported nonnegative elapsed metadata may wrap to zero on ordinary pause/completion; past/future extreme deadline subtraction can reverse expired status. No physical extreme-duration claim.",
-    "regression": "scratch/notels-postqueue-audit/TaskTimerOverflowAuditTest.kt",
+    "regression": "app/src/test/java/com/notessync/app/ui/tasks/audit/TaskTimerOverflowAuditTest.kt",
     "regression_status": "EXECUTED20total_4failures_16controls_passed",
     "next": [
       "Preserve exact failing regression and positive controls",
@@ -172,7 +171,7 @@
       "EditorMedia.removeAttachment": "deletes row and unreferenced file; late incoming publish could recreate an unreferenced file after cleanup"
     },
     "risk": "A supported metadata removal during pending stream may leave orphan bytes in attachments even though row remains removed; deletion/storage ownership issue, not a proven exposure through UI.",
-    "regression": "scratch/notels-postqueue-audit/AttachmentOrphanAuditTest.kt",
+    "regression": "app/src/test/java/com/notessync/app/sync/audit/AttachmentOrphanAuditTest.kt",
     "regression_status": "EXECUTED20total_4failures_16controls_passed",
     "next": [
       "Preserve exact failing regression and positive controls",
@@ -193,5 +192,37 @@
       "legacy_controls_passed": 13,
       "actual_signed_apk_executed": false
     }
+  },
+  {
+    "id": "AUD-006",
+    "status": "confirmed_NativeRoom_VM_API28_35_accepted_large_parent_unreadable_on_normal_DAO",
+    "risk": "Editor accepts and commits body above default cursor row capacity; ordinary read/reopen paths fail afterward. Separate from AUD001 combined row: no ink required and parent itself is oversized. HISTORY_LIMIT is not a storage refusal.",
+    "regression": "app/src/test/java/com/notessync/app/notes/audit/EditorLargeSaveAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46274280567,
+      "job": 141381901239,
+      "source": "457976a57d5e54eac7682db14f22ace0f388c1de",
+      "artifact": 15315925409,
+      "zip_bytes": 11275,
+      "sha256": "01b3b8861ccb266d20e87dc3507728f4257c86264f32e0fdcfe0da6c38d346b4",
+      "tests": 14,
+      "failures": 2,
+      "ignored": 0,
+      "controls_passed": 12,
+      "accepted_body_bytes": 2105344,
+      "ordinary_control_body_bytes": 524288,
+      "configured_window_kib": 2048,
+      "apis": [
+        28,
+        35
+      ],
+      "actual_signed_apk_executed": false
+    },
+    "next": [
+      "Preserve exact failed accepted-save cases and12controls",
+      "Fix accepted-write safety together with recovery/readability for already committed oversized bodies; do not truncate or hide failures by increasing window size",
+      "No product fixes before3actualACTIVEhours audit; relevant actual release validation plus all existing gates"
+    ],
+    "updated_at": "2026-11-29T14:49:41.751436+00:00"
   }
 ]

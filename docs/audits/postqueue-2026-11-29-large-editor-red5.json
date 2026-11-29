@@ -1,0 +1,57 @@
+{
+  "status": "diagnostic_report_verified_NOT_stage_pass",
+  "workflow_run": {
+    "id": 46274280567,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-large-editor-red5",
+    "head_sha": "457976a57d5e54eac7682db14f22ace0f388c1de"
+  },
+  "artifact_id": 15315925409,
+  "archive_bytes": 11275,
+  "archive_sha256": "01b3b8861ccb266d20e87dc3507728f4257c86264f32e0fdcfe0da6c38d346b4",
+  "tests": 14,
+  "failures": 2,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.notes.NotebookCreationTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ead17a423a3685ddebfb1685b402dfaa03ea68c2fcecd9298cc6994fcb610804"
+    },
+    {
+      "name": "com.notessync.app.notes.audit.EditorLargeSaveAuditTest",
+      "tests": 4,
+      "failures": 2,
+      "ignored": 0,
+      "report_sha256": "92d5003ce952b4b879ea9e383f50d75120ce044852d66df309fbfd98d7284a64"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.notes.NotebookCreationTest": [],
+    "com.notessync.app.notes.audit.EditorLargeSaveAuditTest": [
+      "accepted body above default cursor capacity must remain readable or be safely rejected",
+      "accepted body above default cursor capacity must remain readable or be safely rejected[28]"
+    ]
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.notes.NotebookCreationTest": [],
+    "com.notessync.app.notes.audit.EditorLargeSaveAuditTest": [
+      "android.database.sqlite.SQLiteBlobTooBigException: Row too big to fit into CursorWindow requiredPos=0, totalRows=1\n\tat android.database.sqlite.SQLiteConnection.nativeBinding(Native Method)\n\tat android.database.sqlite.SQLiteConnection.nativeExecuteForCursorWindow(SQLiteConnection.java)\n\tat android.database.sqlite.SQLiteConnection.executeForCursorWindow(SQLiteConnection.java:1037)\n\tat android.database.sqlite.SQLiteSession.executeForCursorWindow(SQLiteSession.java:862)\n\tat android.database.sqlite.SQLiteQuery.fillWindow(SQLiteQuery.java:62)\n\tat android.database.sqlite.SQLiteCursor.fillWindow(SQLiteCursor.java:145)\n\tat android.database.sqlite.SQLiteCursor.getCount(SQLiteCursor.java:132)\n\tat android.database.AbstractCursor.moveToPosition(AbstractCursor.java:252)\n\tat android.database.AbstractCursor.moveToFirst(AbstractCursor.java:291)\n\tat com.notessync.app.data.local.dao.NoteDao_Impl$41.call(NoteDao_Impl.java:1785)\n\tat com.notessync.app.data.local.dao.NoteDao_Impl$41.call(NoteDao_Impl.java:1748)\n\tat androidx.room.CoroutinesRoom$Companion$execute$4$job$1.invokeSuspend(CoroutinesRoom.kt:87)\n\tat app//kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base@17.0.21.1/java.lang.Thread.run(Thread.java:840)\n",
+      "android.database.sqlite.SQLiteBlobTooBigException: Row too big to fit into CursorWindow requiredPos=0, totalRows=1\n\tat org.robolectric.nativeruntime.SQLiteConnectionNatives.nativeExecuteForCursorWindow(Native Method)\n\tat org.robolectric.shadows.ShadowNativeSQLiteConnection.lambda$nativeExecuteForCursorWindow$21(ShadowNativeSQLiteConnection.java:248)\n\tat app//org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:51)\n\tat org.robolectric.shadows.ShadowNativeSQLiteConnection.nativeExecuteForCursorWindow(ShadowNativeSQLiteConnection.java:245)\n\tat android.database.sqlite.SQLiteConnection.nativeExecuteForCursorWindow(SQLiteConnection.java)\n\tat android.database.sqlite.SQLiteConnection.executeForCursorWindow(SQLiteConnection.java:859)\n\tat android.database.sqlite.SQLiteSession.executeForCursorWindow(SQLiteSession.java:836)\n\tat android.database.sqlite.SQLiteQuery.fillWindow(SQLiteQuery.java:62)\n\tat android.database.sqlite.SQLiteCursor.fillWindow(SQLiteCursor.java:149)\n\tat android.database.sqlite.SQLiteCursor.getCount(SQLiteCursor.java:137)\n\tat android.database.AbstractCursor.moveToPosition(AbstractCursor.java:220)\n\tat android.database.AbstractCursor.moveToFirst(AbstractCursor.java:259)\n\tat com.notessync.app.data.local.dao.NoteDao_Impl$41.call(NoteDao_Impl.java:1785)\n\tat com.notessync.app.data.local.dao.NoteDao_Impl$41.call(NoteDao_Impl.java:1748)\n\tat androidx.room.CoroutinesRoom$Companion$execute$4$job$1.invokeSuspend(CoroutinesRoom.kt:87)\n\tat app//kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base@17.0.21.1/java.lang.Thread.run(Thread.java:840)\n",
+      "LARGE_EDITOR_SAVE api=28 windowKiB=2048 bytes=2105344 accepted=true id=1 message=HISTORY_LIMIT\nLARGE_EDITOR_SAVE api=35 windowKiB=2048 bytes=2105344 accepted=true id=1 message=HISTORY_LIMIT\nLARGE_EDITOR_SAVE api=28 windowKiB=2048 bytes=524288 accepted=true id=1 message=null\nLARGE_EDITOR_SAVE api=35 windowKiB=2048 bytes=524288 accepted=true id=1 message=null\n"
+    ]
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {},
+  "verified_at": "2026-11-29T14:49:41.751436+00:00",
+  "job_id": 141381901239,
+  "manual_failure_classification": {
+    "AUD-006": "Actual production VM accepts2105344byte draft and publishes new ID on both28/35/default2048KiB. Subsequent ordinary NoteDao.getById cannot fill parent cursor row. HISTORY_LIMIT warns only about undo and does not reject text/save. Both524288byte roundtrip controls and10NotebookCreation pass. No drawing needed. No Signed APK user flow claim. Safe rejection branch not executed."
+  },
+  "production_unchanged": "b165e4877d49ed883284ace95ceabb3d6ff46974"
+}

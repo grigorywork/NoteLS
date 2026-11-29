@@ -15,3 +15,8 @@ Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3a
 Любые обнаруженные product fixes проходят собственные target/FULL/Signed/independentAPK/freshnative gates с прежними подписью/Room/privacy/battery guards. GHAonly/no localSDKGradle, no reset/clean/forcepush/дубли/новые automation/subagents/externalmessages. Не endturn только для CIwait. Пользователь разрешил автономное продолжение; оба новых3h окна не заменять историческими отчётами.
 
 Текущий активный аудит: docs/audits/postqueue-2026-11-29.md; AUD-001 подтверждён NativeRoom API28+35:10/2/0,8controls pass, cursor-row overflow. Отдельный actualAndroidSQLfixture подтвердил overflow на28+35/6controls pass; NoteLSAPK не запускался. Proof docs/audits/postqueue-2026-11-29-cursor-native1.json; production verified72 unchanged.
+
+
+### Свежий аудит 29ноября14:45UTC
+
+Production72/Mainaf1unchanged. AUD001cursor+ink, AUD002cachedprotectededitor, AUD003analytics, AUD004primarytimer overflow, AUD005lateattachmentorphan подтверждены отдельными RED regressions (не stage pass). Доказательства/точные границы — docs/audits/postqueue-2026-11-29-findings.json и report. Auditactive2083085ms/10800000; optimization0, clockpaused. Onlylive46274280567/job141381901239 largeeditor14expected (не pass); app/test frozen. Scratchcurrentcheckpoint текущий. CalendarDate/Timeevent5regressions scratchonlyнеисполнены. После3активныхчасоваудита — исправления со всеми прежними gates, не раньше.

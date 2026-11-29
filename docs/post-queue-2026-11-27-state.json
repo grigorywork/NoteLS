@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 1942412,
+    "active_ms": 2206698,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -328,9 +328,99 @@
           "docs/audits/postqueue-2026-11-29-timer-owner-red4.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T14:41:55.501940+00:00",
+        "scope": "External attachment sharing/export URI grant and protected content access source audit",
+        "source_head": "8a9ddf45f25156321a66517531f8feb598eabe01",
+        "end": "2026-11-29T14:42:31.826161+00:00",
+        "active_ms": 36324,
+        "notes": "Reviewed nonexported scopedFileProvider/readonlyexplicitgrant/cameraUUIDcleanup/boundedimport/freshcanonicalaudioaccess/Boot8s; noted source-only cachedphoto modal scope linkedAUD002, no additional independently confirmed bug or revoke-external-grant claim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/res/xml/file_paths.xml",
+          "app/src/main/java/com/notessync/app/ui/editor/EditorDialogs.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/EditorMedia.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:42:45.643585+00:00",
+        "scope": "Calendar day-key validation and reminder time-zone/clock-change recovery boundaries audit",
+        "source_head": "a609a0a207af73af88155a8f377c2f6101354d1a",
+        "end": "2026-11-29T14:43:52.162747+00:00",
+        "active_ms": 66519,
+        "notes": "Reviewed quickday/date-picker/diary bounds, fresh alarm delivery and event-boundedtime rebase; identified unconfirmed monthlywidget missingdate/time event path withzero periodicupdates, prepared scratch5event/control regressions no product edit or actualmidnight claim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "/workspace/scratch/notels-postqueue-audit/CalendarTimeEventAuditTest.kt",
+          "app/src/main/java/com/notessync/app/widget/CalendarWidgetProvider.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:44:09.978526+00:00",
+        "scope": "Notebook metadata mutation and purge consistency across ordinary UI sync backup and diary ownership audit",
+        "source_head": "a609a0a207af73af88155a8f377c2f6101354d1a",
+        "end": "2026-11-29T14:44:25.867195+00:00",
+        "active_ms": 15888,
+        "notes": "Reviewed all production notebook inserts versusupdate, freshUUID access/diary guards/softdelete-detachTX/syncdiaryparent/ackexactdirtyversion; no additional confirmed supported-path detachment issue, no newtest pass claim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/java/com/notessync/app/ui/notes/NotesViewModel.kt",
+          "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:44:42.319017+00:00",
+        "scope": "Global search query binding and large library paging/resource bounds audit",
+        "source_head": "a609a0a207af73af88155a8f377c2f6101354d1a",
+        "end": "2026-11-29T14:45:04.261469+00:00",
+        "active_ms": 21942,
+        "notes": "Reviewed actual globalcard/nextdeadline query predicates, boundescapedLIKE/identitysession/stalegeneration and percard metadata; retained unconfirmed platformLIKE/bindlimits and full-library materialization as audit boundaries, no runtime failure claim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/java/com/notessync/app/ui/notes/NotesViewModel.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:45:56.446832+00:00",
+        "scope": "Editor exit flush and exceptional/no-op save result propagation audit",
+        "source_head": "a609a0a207af73af88155a8f377c2f6101354d1a",
+        "end": "2026-11-29T14:46:11.769304+00:00",
+        "active_ms": 15322,
+        "notes": "Traced every persistNow false/noop/throw reason through flush exit/UIaccess route and freshdrawing emptyexit; no additional confirmed permitted-write draft-loss issue, SQL exceptions preserve draft/isClosing and cachepublication followscommit",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/java/com/notessync/app/ui/screens/NoteEditorScreen.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:47:30.066970+00:00",
+        "scope": "Design legitimate public multi-activity release privacy regression for confirmed live editor revocation",
+        "source_head": "a609a0a207af73af88155a8f377c2f6101354d1a",
+        "end": "2026-11-29T14:48:35.263186+00:00",
+        "active_ms": 65196,
+        "notes": "Designed actual immutable72 public twoActivity samePID notebookunlock→secondpublicLock→OSreturn privacy diagnostic using real dialogs/tasks and strictnonce/root/PID/DB gates; source PBKDF2fixture traced, no script/runtime/publiclauncher duplication claim yet",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/privacy-release-plan.json",
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/java/com/notessync/app/ui/home/NotesDrawer.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:48:58.704813+00:00",
+        "scope": "Inspect actual accepted large editor save diagnostics and ordinary read/rollback controls",
+        "source_head": "a609a0a207af73af88155a8f377c2f6101354d1a",
+        "end": "2026-11-29T14:49:41.800204+00:00",
+        "active_ms": 43095,
+        "notes": "Independently verified actualVMaccepted2105344bytes/ID1/HISTORYLIMIT thenordinaryDAOparentSQLiteBlobTooBig onboth28/35/default2048;12controls pass/14total2fail/APIHTMLruntime12hashes, confirmedAUD006separatefromdrawingjoin withoutSignedAPKclaim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-large-editor-red5.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
-    "status": "active_work_in_progress"
+    "status": "paused_between_active_slices"
   },
   "optimization": {
     "target_active_ms": 10800000,
@@ -348,7 +438,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T14:41:55.501940+00:00",
+  "updated_at": "2026-11-29T14:49:41.800204+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
