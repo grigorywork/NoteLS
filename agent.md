@@ -59,3 +59,6 @@ Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3a
 
 
 2026-11-29T18:13:59.316797+00:00 — Auditactive5598436ms/10800000,opt0;14findings, product72unchanged. Newtaskpassword25/4/0 isharnessvirtualclock BEFOREpolicy, notconfirmedextension;21legacy pass. Exactnegative retained, fixtureawait clocks corrected without deadline/assertions changes; nextfixed25expected. Source/hostrecovery/sync/media/purge/editor baseline audit scopes bundledsource-review4.
+
+
+2026-11-29T18:22:11.133582+00:00 — Correctedtaskpassword25/2/0 independently verified realKDF stalegrant afterexplicitlock;21legacy+2current/unrelatedcontrols pass. AUD012extended/still14roots. Nextdraftnotebookdrawing19expectedsourcecandidate preparedNOTcompiled/run. Auditactive5859318ms/10800000,opt0; no productfix.

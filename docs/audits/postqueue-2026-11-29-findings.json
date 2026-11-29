@@ -482,7 +482,25 @@
       "Review global lock epochs against pending notebook/task password/biometric work, including lockAll even when grant set is already empty; reject stale late grants without changing signing/API secrets",
       "No product fixes before3activehours; future normal full/Signed/independentAPK/native gates and precise sensor-vs-software evidence boundary required"
     ],
-    "updated_at": "2026-11-29T16:47:08.631626+00:00"
+    "updated_at": "2026-11-29T18:21:41.246869+00:00",
+    "task_password_extension": {
+      "run": 46294086218,
+      "job": 141444005959,
+      "source": "f3f3acc0142a7d3afaa2b4e3aec6fe68b485de0a",
+      "artifact": 15323367716,
+      "zip_bytes": 16471,
+      "sha256": "b98e5cff0ca0065aeb7ef816b413b69f17ae3681c78de1f3e36310ea44ee3d27",
+      "tests": 25,
+      "failures": 2,
+      "ignored": 0,
+      "legacy_controls_passed": 21,
+      "new_controls_passed": 2,
+      "api": 28,
+      "real_PBKDF2_finished_before_revocation": true,
+      "whole_task_entity_unchanged": true,
+      "policy": "explicit task/global revocation fails; unrelated/current proof controls pass",
+      "actual_signed_apk_or_sensor": false
+    }
   },
   {
     "id": "AUD-013",

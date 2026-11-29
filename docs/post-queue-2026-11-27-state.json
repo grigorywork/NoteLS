@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 5598436,
+    "active_ms": 5859318,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1163,6 +1163,70 @@
           "docs/audits/postqueue-2026-11-29-task-password-red13-first.json",
           "/workspace/scratch/notels-postqueue-audit/TaskPasswordRevocationAuditTest.kt"
         ]
+      },
+      {
+        "start": "2026-11-29T18:15:09.745269+00:00",
+        "scope": "Review remediation acceptance priorities and unproven edge cases against confirmed audit evidence",
+        "source_head": "6aee4f1fb1dc9f497ec9b9a736bec6a7eaf4b8f3",
+        "end": "2026-11-29T18:16:27.724132+00:00",
+        "active_ms": 77978,
+        "notes": "Reviewed cross-finding acceptance dependencies: lossless large records vs resource limits, actual scoped revocation vs unrelated current proofs, trusted restoration vs Intent defaults, exact mean vs saturated sum, nativeevent/ID ownership and provenance-aware literal search. Prepared audit acceptance matrix for14findings without choosing/applying product fixes.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/confirmed-findings-acceptance-matrix.json",
+          "app/src/main/java/com/notessync/app/ui/analytics/AnalyticsMath.kt",
+          "app/src/main/java/com/notessync/app/notes/search/NoteTextSearch.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:17:47.303088+00:00",
+        "scope": "Audit camera QR scanner binding and audio capture cleanup limits",
+        "source_head": "6aee4f1fb1dc9f497ec9b9a736bec6a7eaf4b8f3",
+        "end": "2026-11-29T18:18:25.473882+00:00",
+        "active_ms": 38170,
+        "notes": "Reviewed QR scanning camera disposal/backpressure/latecallbacks, strict bounded LAN invite validation, serialized recording start/stop/discard/focus cleanup/platformcaps and editorlifecycle calls. Providerinitialization/synchronousscanner failure candidates remain source-only; no new measured physical crash/power claim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/scanner-audio-lifecycle-scope.json",
+          "app/src/main/java/com/notessync/app/ui/screens/ScannerScreen.kt",
+          "app/src/main/java/com/notessync/app/audio/AudioCapture.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:18:40.900142+00:00",
+        "scope": "Audit custom quote import limits normalization and backup validation boundary",
+        "source_head": "6aee4f1fb1dc9f497ec9b9a736bec6a7eaf4b8f3",
+        "end": "2026-11-29T18:19:12.924620+00:00",
+        "active_ms": 32024,
+        "notes": "Reviewed quote strictUTF8/surrogate/control/cap500/2MiB/depth8 parser and freshTXduplicate/stale/library2000/backupvalidator behavior. Existingpreparseguard distinguishes manifestAUD013; nonconformingzero-readstream candidate remains unproven, no new defect/Androidclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/quote-import-library-scope2.json",
+          "app/src/main/java/com/notessync/app/data/quotes/QuoteImport.kt",
+          "app/src/main/java/com/notessync/app/data/quotes/QuoteLibrary.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:19:32.679603+00:00",
+        "scope": "Audit protected new draft readability and notebook reassignment before cached-content revocation fix",
+        "source_head": "6aee4f1fb1dc9f497ec9b9a736bec6a7eaf4b8f3",
+        "end": "2026-11-29T18:20:53.714490+00:00",
+        "active_ms": 81034,
+        "notes": "Traced editorReadable parent proof for unsaved drafts: route initialization sets cached parent, assignNotebook does not while blank-save returns early. Prepared4NativeRoom cases (ordinary/protected chosen destinations and directroute/unparented controls) +NotebookCreation10+DrawingEditor5=19expected, scratch-only/unconfirmed. This guards futureAUD002 remediation against hiding legitimate drafts; no product change.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/DraftNotebookDrawingAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/draft-notebook-red14-plan.json",
+          "app/src/main/java/com/notessync/app/notes/NotebookTarget.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:21:09.617521+00:00",
+        "scope": "Independently verify corrected real-clock task-password revocation results",
+        "source_head": "6aee4f1fb1dc9f497ec9b9a736bec6a7eaf4b8f3",
+        "end": "2026-11-29T18:21:41.293994+00:00",
+        "active_ms": 31676,
+        "notes": "Independently verified corrected25/2/0 actualrealPBKDF2 task unlock after explicitglobal/taskrevocation, exact2asserttraces/fourprints/wholeTaskunchanged/21legacy+2controls/runtime12pins. ExtendedAUD012withoutnewroot, no APK/sensorclaim; source scopes/matrix retained.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-task-password-red13-fixed.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1183,7 +1247,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T18:13:35.191809+00:00",
+  "updated_at": "2026-11-29T18:21:41.293994+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

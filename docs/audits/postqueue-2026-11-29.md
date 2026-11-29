@@ -318,3 +318,8 @@ Proof [editor-intent-native4](postqueue-2026-11-29-editor-intent-native4.json). 
 
 
 Task-password diagnostic46293363356/job141441739574 completed25/4/0: all21legacy pass; four newcases time out15s VIRTUAL before realRoom/KDF barrier. No task-policy conclusion, no newfinding. Negativeproof task-password-red13-first.json; correction moves only two15000ms waits to realDefault dispatcher with same positive conditions/assertions, no app changes. Source-review4 bundles7 additional source/host scopes and exact hashes; no extra confirmed defect.
+
+
+### AUD012 extended: real task-password proof ignores explicit revocation
+
+Corrected diagnostic46294086218/job141444005959/sourcef3f3acc0142a7d3afaa2b4e3aec6fe68b485de0a actual25/2fail/0ignored; all21legacy and2unrelated/current controls pass. Actual original-provider PBKDF2 finishes before explicit task/globallock, after which releasing its result yieldsaccepted=true/unlocked=true and exactwholeTask unchanged. Fourstdoutprints and2exactpolicyassertions independently verified withAPIartifact15323367716ZIP16471SHAb98e5cff0ca0065aeb7ef816b413b69f17ae3681c78de1f3e36310ea44ee3d27/HTMLall5classes/runtime12pins. Earlier25/4virtualclockharness failure retained separately; current25/2confirms task-password extension ofAUD012, not an extra numberedroot. No actualAPK/passwordprompt/sensor claim, no lintassemble afterfailedtesttask. Product72 unchanged.
