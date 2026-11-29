@@ -61,9 +61,13 @@ def visible_footer():
 def matches(actual, timestamp, zone):
     actual=' '.join(actual.split())
     date = datetime.datetime.fromtimestamp(timestamp/1000, zone)
-    # Locale RU SHORT differs by Android/Java date data between two- and four-digit year.
-    return actual in {date.strftime('%d.%m.%Y, %H:%M'), date.strftime('%d.%m.%y, %H:%M'),
-                      date.strftime('%d.%m.%Y %H:%M'), date.strftime('%d.%m.%y %H:%M')}
+    # RU SHORT can use H:mm (not HH:mm), and localized date padding differs by platform.
+    # Compare every committed calendar/clock component in the actual device timezone.
+    parsed=re.fullmatch(r'(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4}),?\s+(\d{1,2}):(\d{2})',actual)
+    if not parsed:return False
+    day,month,year,hour,minute=parsed.groups()
+    expected_year=date.year%100 if len(year)==2 else date.year
+    return tuple(map(int,[day,month,year,hour,minute]))==(date.day,date.month,expected_year,date.hour,date.minute)
 
 
 def read_note(folder, id):
