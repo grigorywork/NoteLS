@@ -1,0 +1,192 @@
+{
+  "status": "SOURCE_REVIEW_ONLY_NOT_RUNTIME_PASS",
+  "production_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "actual_source_scopes": {
+    "attachment-commit-scope.json": {
+      "sha256": "5b8f4d7e030eadec5bf91d1744da3b9eac0853b9fb4ea7fa9a491d4abcd27af1",
+      "bytes": 784,
+      "contents": {
+        "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "reviewed": [
+          "RoomSyncDataSource.receiveAttachment and metadata apply/conflict cleanup",
+          "VerifiedAttachmentSink size/hash/close/one-shot publish",
+          "NoteDao.update clears child drawings/subtasks on tombstone",
+          "NoteActions purge file deletion only after DB commit and fresh reference scan",
+          "EditorMedia import/delete fresh parent and row identity within transaction"
+        ],
+        "result": "No additional independently confirmed defect beyond AUD005. Same-ID pending content supersession is a source-review candidate only; no deterministic regression or actual UI observation.",
+        "constraint": "Do not label source candidates confirmed; preserve ID/UUID, hash, byte budgets and deletion/rollback guards."
+      }
+    },
+    "protection-session-scope.json": {
+      "sha256": "46ab2d66f703707bd2250ef63a41a023619f53e0c61b29cde5a897750c2213e4",
+      "bytes": 800,
+      "contents": {
+        "reviewed": [
+          "ProtectionSession global grants and notebook numeric IDs",
+          "NotebookBiometricController token/binding/Room transaction/consumed challenge",
+          "AndroidNotebookBiometricVault AEAD AAD/per-use auth/enrollment invalidation/alias pruning",
+          "PrivateDiary credential dimensions, generation and ON_STOP/list lifecycle cancellation",
+          "NotesViewModel lockNotebook cancels only its own controller before changing global grant"
+        ],
+        "actual_findings": "No new confirmed defect. Cross-controller revocation candidate requires pending software-AEAD proof regression. Existing malformed verifier fails closed; no claim of authentication bypass via invalid imported hash or physical sensor.",
+        "candidate_evidence": "session-red10-plan.json",
+        "production_unchanged": true
+      }
+    },
+    "backup-crypto-resource-scope.json": {
+      "sha256": "9d70f4e272b9da6ae29508f92ac3e9628f4fba1c652723e69880194dd54a9ce6",
+      "bytes": 1531,
+      "contents": {
+        "runtime_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "reviewed": {
+          "BackupEnvelope": "16KiB header cap; strict UTF8 and JSON; identity dimensions and header digest bound to all records",
+          "BackupIdentity": "PBKDF2 rounds100000..1000000; bounded decoded fields; RSA2048/exponent65537; OAEP SHA256+MGF1SHA256; AESGCM identity AAD; actual RSA pair challenge; password rotation creates new recipient",
+          "EncryptedBackupStreams": "64KiB record plaintext; kind/seq/length/AAD; bounded total; authenticated empty final record and final EOF; plaintext/key buffers cleared on close/abort",
+          "BackupEncryptedIO": "Caller-owned output descriptor; abort on failure; ZIP closure cannot skip AEAD verifyEnd; cancellation checked per bounded record/copy",
+          "BackupArchive": "2GiB extracted total;100000 entries;64KiB manifest;4KiB path and16MiB aggregate path;32depth; canonical root; duplicate/unknown/path traversal rejected; directory payload first-byte reject; CRC checked",
+          "BackupBiometricVault": "Exact once-authorized cipher; AEAD identity binding; record/alias checks; prepared challenge invalidation and key pruning; portable password separate from local per-use key"
+        },
+        "result": "No additional confirmed cryptographic/framing defect in this source review. Existing tests are baseline evidence, not a new hardware or adversarial runtime measurement. Cursor restore issue remains diagnostic pending. Screenshot/recents policy was not specified; absence of FLAG_SECURE is not declared a defect."
+      }
+    },
+    "alarm-lock-lifecycle-scope.json": {
+      "sha256": "51dc8b7fb03f95195e175c3a222f0faf1789e2f6c40e453371c34c5217b19c99",
+      "bytes": 1359,
+      "contents": {
+        "runtime_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "reviewed": {
+          "ReminderScheduler": "per-full-long-id URI+kind; immutable PI; expected UUID+deadline; exact alarm permission fallback; cancellation of legacy folded IDs",
+          "ReminderReceiver": "explicit action/data/UUID/deadline and fresh narrow DB snapshot; permission check;8s async completion; protected title generic",
+          "AlarmReconciler": "200-row finite pages; durable revision+cursor; unchanged revision only clears pending; recover on real boot/foreground; requireRecovery uses state lock only",
+          "SubtaskAlarms": "one nearest deadline, finite backlog; fresh subtask+parent UUID/completion checks; hidden alert titles revalidated by metadata Flow; bounded20posted alerts",
+          "LockGraph": "AlarmReconciler mutex -> DB or SubtaskAlarms mutex; SubtaskAlarms -> DB and later rendering, never AlarmReconciler work mutex; Rendering -> DB only. deliver releases its DB transaction before rendering. No observed source cycle.",
+          "BootAndTimeReceivers": "goAsync8s bounded work/finally.finish; no service/per-second app poll; SystemUI handles native chronometer"
+        },
+        "result": "No additional confirmed reminder/lock-order defect from source review. Primary TaskTimer arithmetic remains AUD004. No actual physical timing, battery, reboot-loss or ANR measurement inferred."
+      }
+    },
+    "global-query-visibility-scope.json": {
+      "sha256": "eeacc4051a078dca9ed75cc69f337ef95f09bb74eaa2b3e89898fdb75aa9e06b",
+      "bytes": 1201,
+      "contents": {
+        "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "observed": [
+          "Global SQL search binds escaped percent/underscore/backslash and sort/filter values; confirmed AUD009 long-pattern exception remains",
+          "Protection grants dynamically expand IN bound parameter lists with no source cap. Actual supported set size/platform variable limit not independently tested; keep UNCONFIRMED",
+          "Ordinary cached lists synchronously filter current notebook/task session grants before debounced SQL arrives; diary records always excluded; session generation hides prior retained rows",
+          "Locked task results bind exact filter/archive/session/protection key; selected actions revalidate actual UUID/access at DB commit",
+          "First photo query retains only metadata; row removal from shown list disposes associated thumbnail. No additional private image runtime exposure reproduced",
+          "Task date filter uses lifecycle receiver for date/time/zone events and nearest deadline/midnight refresh, unlike confirmed monthly provider gap"
+        ],
+        "result": "No extra confirmed finding. Do not cap/truncate unlocked identity sets silently or misreport SQL exception as an observed APK process crash."
+      }
+    },
+    "drawing-history-scope.json": {
+      "sha256": "938e90a564a57269a13aeb7f1cceb143218e26c684fe85bba5ffcdec3403d0a7",
+      "bytes": 1417,
+      "contents": {
+        "runtime_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "reviewed": {
+          "codec": "256KiB UTF8+char length;depth12;256strokes/2048points per/8000total;finite integer coordinates/opaque colors/unique bounded IDs; future or known extended payload read-only byte-exact",
+          "history": "50steps/2MiB conservative estimate; bounded patches vs retained fulltext; atomic stroke/resize/clear; cursor positions bounded; subtask clocks and peer drawings merged instead of stale overwrite",
+          "save": "Fresh access+UUID/parent and child/date in sameTX; postcommit identity/cache only; preserve newer UI stroke arriving while SQL suspended; semantic raw/noop exact",
+          "capacity": "10000drawings/16MiB perlibrary; bounded child projection avoids ordinary list overfetch; main synced combined row remains AUD001",
+          "readability": "HISTORY_LIMIT is undo budget only, not a refusal of oversized main text (confirmedAUD006). No claim that2MiB history cap makes all accepted parent rows readable."
+        },
+        "unconfirmed_recovery_candidate": "Observer outer catch may stop following changes after a legitimate merge conflict; save still fresh-checks and preserves draft. No deterministic regression or actual data loss/recovery observation, not a new finding.",
+        "result": "No additional confirmed drawing/history defect in this review. Preserve existing actualNative94 and later proofs without replaying gates."
+      }
+    },
+    "format-compatibility-scope.json": {
+      "sha256": "790adeff991b5aec83de70882abcbedcd1cb32e06e57d469b89b9a59f7d3da04",
+      "bytes": 684,
+      "contents": {
+        "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "reviewed": [
+          "Tables1/2 known format dimensions/cells/style bounds; unsupported original raw preserved through VM save",
+          "TextFormatting drops invalid/future version to empty decoded marks; future-format preservation policy on edited body is not independently specified/tested, no new finding",
+          "Ordinary VM save reconstructs full cached body/format and mergeExternalTaskTiming handles task clocks only; peer-body favorite overwrite candidate prepared realRoom/applyChanges/no AI"
+        ],
+        "new_diagnostic": "editor-peer-red11-plan.json",
+        "status": "SOURCE_AUDIT_ONLY_NO_PRODUCT_FIX_OR_NEW_CONFIRMED_FINDING"
+      }
+    },
+    "ai-consent-secrets-scope.json": {
+      "sha256": "07aa6fd4be85f10c22b0f0fa19d9c250571319de105574d3ffb9024967e83fe0",
+      "bytes": 1216,
+      "contents": {
+        "runtime_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "reviewed": {
+          "explicit_consent": "defaultdisabled/localrules; generate explicit; fresh source check before network; no retry/automaticapply; config and source rechecked after key-read/result and beforeapply",
+          "credentials": "AESGCM provider-separated Keystore aliases; OpenRouter models intentionally share servicecredential; no plaintext/software fallback; bounded strings; backup/device transfer sharedprefs excluded; no APK signing material accessed",
+          "transport": "fixedTLS endpoints; redirects/caches disabled;16kinput/32koutput/64KiBresponse/8KiBerror; typed errors not raw provider messages; boundedtimeouts/disconnect oncancel; no tools/history in OpenAIrequest; no newpaid/freeAIcall performed",
+          "preview": "session disposed/ON_STOPclose; protected source observation closes result; actualapply stale race remains AUD008 and is not repaired by previewchecks"
+        },
+        "result": "No further independently confirmed defect. Concurrent provider-key save ordering is untested and not called a bug. No claims of current provider/model availability or physical Keystore performance; existing4model/key configuration preserved."
+      }
+    },
+    "row-safe-design-audit.json": {
+      "sha256": "eb76e83a55f41c28d8acb6011148c5a6b46d55cc1338a59da0b144379cceec0d",
+      "bytes": 1994,
+      "contents": {
+        "status": "AUDIT_DESIGN_NOT_IMPLEMENTATION_OR_PASS",
+        "scope": [
+          "AUD001",
+          "AUD006",
+          "unconfirmed own encrypted restore regression"
+        ],
+        "observed_budget": "451 fixture uses11 snapshot SELECTs +1 asserted later DAO read. Parent/ink split adding one extra query would exceed unchanged12 total. All4 legacy Streaming tests must remain and classify any future WITH prefix as SQL query too, never hide work from callback counter.",
+        "candidates_not_chosen": [
+          {
+            "reader": "Single actual SQL execution with metadata and typed byte fragments as separate rows; keep parent/drawing one consistent joined snapshot and reconstruct strings only after complete UTF8 byte assembly.",
+            "risks": [
+              "Do not project several512KiB text fields plus ink into same cursor row",
+              "SQL substr(TEXT) counts Unicode scalars; byte-fragment BLOB reads need final whole-field decode rather than per-chunk UTF8 decode",
+              "Keep full metadata/title/content/format/tables and unknown ink exact; do not replace row contents with preview or weaken limits",
+              "Recursive/UNION representation needs actual SDK28/35 compilation, processor/runtime query shape and bounded memory/cancellation proof"
+            ]
+          },
+          {
+            "restore": "SQL-side INSERT INTO live columns SELECT staged columns could avoid returning whole archived records through CursorWindow.",
+            "risks": [
+              "No code chosen. ATTACH/DETACH on Android pooled/WAL connections must be tested across28/35 and errors",
+              "Staged schema/AEAD/FK/quotes/diary/subtask/drawing validation still precedes live writes",
+              "Atomic clear+copy order and rollback sentinel remain mandatory; exact column allowlist and attachment rewritten paths required",
+              "No silent cap/truncation; preserve previously accepted large rows and clean temporary bindings/files on all exits"
+            ]
+          }
+        ],
+        "actual_proof_pending": "backup-red9 diagnostic29; no product version/schema/DAO changes."
+      }
+    },
+    "timestamp-saturation-audit-plan.json": {
+      "sha256": "8b9470fbde5575ff70b0abbd08f87574af7a9874e98670e5d288d50e39e0d2dd",
+      "bytes": 1367,
+      "contents": {
+        "status": "UNCONFIRMED_SOURCE_HYPOTHESIS_NO_REGRESSION_OR_PRODUCT_FIX",
+        "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "reviewed": [
+          "nextChangeTimestamp saturates atLongMAX",
+          "Notes and notebook ack WHERE exactUUID+updatedAt+dirty1",
+          "ConflictResolver remote.updatedAt<=local.updatedAt KeepLocal",
+          "SyncLimits currently does not bound updatedAt import",
+          "getSyncSnapshotSince dirty OR updatedAt>since means saturated rows may still be sent even after dirty cleared; do NOT falsely claim hidden solely by dirty flag"
+        ],
+        "proposed_actual_test": [
+          "Use two real RoomSyncDataSource databases; import accepted NoteDto updatedAtMAX and capture sent snapshot A",
+          "Apply production NoteActions.PIN on local row: expected changes still need a distinguishable version or clear policy",
+          "Acknowledge A after local edit, compare exact dirty/version state",
+          "Send new snapshot B to real peer and assert actual convergence/conflict-preservation rather than only dirty bit; include ordinary timestamp control",
+          "If import is safely refused in future retain explicit error/no partial mutation control; already stored old rows need separate recovery policy"
+        ],
+        "not_measured": [
+          "No actual sync wire or Signed UI flow run for this candidate",
+          "No exact physical timestamp or natural LongMAX clock claimed"
+        ]
+      }
+    }
+  },
+  "time_accounting": "Concrete closed ledger intervals only; environment reconnect, network and CI waits excluded",
+  "updated_at": "2026-11-29T16:54:04.779618+00:00"
+}

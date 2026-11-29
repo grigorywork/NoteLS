@@ -286,3 +286,8 @@ Actual NativeRoom API28+35 run46280354254/job141400889159:29/2fail/0ignored, all
 
 
 Session diagnostic46281109086/job141403251456 stopped at test compilation only: installed RuntimeEnvironment.getApplication is not generic. No20 tests ran; hypothesis remains unconfirmed. Report artifact15318550629 ZIP1666 SHAe59bf95cc1565b050c629489a5b69b4465331c60017e1811d43e506e7c928e72 contains only runtime.json; sixSDK12SHA512 independently checked. Corrected one fixture API call, preserving all assertions/20selectors/timeouts. Product72 unchanged.
+
+
+### AUD012 global lock does not invalidate another pending notebook authentication
+
+Corrected diagnostic46281592994/job141404798008/source2735972:20/2fail/0ignored. Both NativeRoom28 policy cases complete real softwareAESGCM proof after actual second NotesViewModel.lockNotebook or ProtectionSession.lockAll and report accepted=true/unlocked=true; exact whole NotebookEntity equality passes first. All16legacy password/biometric/stale-row tests plus2unrelated-book/current-proof controls pass. APIartifact15318920233ZIP16149SHA2db3f041fb97adb2139b2af7c5d176b704ca96be719971daa488df6a2b0a7f5a/HTMLall4class sums/exact2assertions/stdout/runtime6SDK12SHA512 independentlychecked. No lint/assemble after failedtask/noPNG. First compile-only negative retained. Distinct from AUD002 cached presentation: here the global grant is reintroduced. This does NOT prove actual fingerprint sensor bypass, APK prompt/multiwindow UI sequence, physical device or credential change. No keys/signature/product change. Future revocation policy must invalidate old pending proofs and preserve unrelated/current valid controls. The environment reconnect interval occurred with clock paused and receives no audit credit.

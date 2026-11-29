@@ -44,3 +44,6 @@ Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3a
 
 
 2026-11-29T15:55:03.310167+00:00 — Backup29/2/0 confirms AUD006 own encrypted archive recovery failure on28/35/copyTableCursorWindow,27controls pass/current sentinel unchanged. Source review attachment ownership/crypto bounds/alarm lock graph/global-list visibility documented no extra confirmed defects. Pending cross-controller authentication revocation20 expected NOTpass,4new16legacy; product72 unchanged. Auditactive3905257ms/10800000,optimization0.
+
+
+2026-11-29T16:54:04.779618+00:00 — Session20/2/0 verified AUD012 stale grant survives other controller lock/global lockAll,18controls pass; softwareAEAD/NativeRoom28 NOTactualfingerprint/APKUI. Actual12findings+AUD006ownbackup extension. Source-review scopes/hash retained. Peer favorite22 expected NOTpass prepared; product72/Main unchanged. Auditactive4284190ms/10800000,optimization0; reattachgapclockpaused/notcredited.

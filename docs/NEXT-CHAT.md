@@ -4,15 +4,17 @@
 
 Последний проверенный installer: **1.10.72 / code95 / Room21 / data2 / security3**. Основной код приложения после рефакторинга не менялся. Исправления версии73 ещё не начинались: сначала закончить аудит. Проверенные ранее гейты не означают отсутствие найденных позднее дефектов.
 
-## Текущий checkpoint, 29 ноября 2026, 15:55 UTC
+## Текущий checkpoint, 29 ноября 2026, 16:47 UTC
 
 - Main: `af1f6578b2bd9d25aa828959b0cdc193335d230f`; production runtime72 `b165e4877d49ed883284ace95ceabb3d6ff46974` неизменён.
-- Рабочая ветка `codex/post-queue-audit-2026-11-29`; перед новым audit checkpoint HEAD `ccce643479fab9f4d836628676844c05c3d6e98b`. Проверять реальные refs/tree.
-- Аудит: **3 905 257 мс из 10 800 000**, оптимизация **0**; точные текущие интервалы — ledger. Неизвестный хвост интервала при передаче контекста отброшен целиком без начисления.
+- Рабочая ветка `codex/post-queue-audit-2026-11-29`; перед новым audit checkpoint HEAD `a0df74b240550d3c4e0890acbd28cfc916fb3d6f`. Проверять реальные refs/tree.
+- Аудит: **4 284 190 мс из 10 800 000**, оптимизация **0**; точные текущие интервалы — ledger. Неизвестный хвост интервала при передаче контекста отброшен целиком без начисления.
 - Boundary diagnostic46278474985/job141395039265 завершён: **36/6/0**, все26legacy+4новыхpositive controls passed. Подтвердились три дополнительные находки: очень длинный LIKE, отсутствующий widget ID и смешение literal U+200B с синтетическим paragraph anchor. API/HTML/allclasses/traces/runtime pins independently verified; proof `postqueue-2026-11-29-boundary-red8.json`.
-- Теперь **11 подтверждённых находок**, точные доказательства/границы — `docs/audits/postqueue-2026-11-29-findings.json` и отчёт. AUD002 дополнительно подтверждён actual подписанным APK72 на Android28/35: обычная блокировка блокнота во втором стандартном окне оставляет приватный текст в первом. Все6fresh original PNG осмотрены; строки Note/Notebook неизменны. Это воспроизведение дефекта, не успешный гейт исправления.
+- Теперь **12 подтверждённых находок**, точные доказательства/границы — `docs/audits/postqueue-2026-11-29-findings.json` и отчёт. AUD002 дополнительно подтверждён actual подписанным APK72 на Android28/35: обычная блокировка блокнота во втором стандартном окне оставляет приватный текст в первом. Все6fresh original PNG осмотрены; строки Note/Notebook неизменны. Это воспроизведение дефекта, не успешный гейт исправления.
 - Encrypted backup diagnostic46280354254/job141400889159 **29/2/0** независимо подтверждён: own encrypted export2105344byte succeeds, restore copyTable:254 fails CursorWindow на28/35. Текущие whole sentinel/count/temp assertions сохранны; обе512KiB controls и25legacy pass. Это расширение AUD006, не новый независимый root count; proof `postqueue-2026-11-29-backup-red9.json`.
-- Следующий diagnostic: cross-controller pending authentication после production second NotesViewModel.lockNotebook либо global lockAll; software AEAD/realRoom, не actual fingerprint/multiwindow APK claim. **20 ожидается, НЕpass** (4новых+16legacy). Plan/markers `scratch/notels-postqueue-audit/session-red10-*`; гипотеза НЕподтверждена до actualtraces. Diagnostic --tests workflow никогда не сливать в Main.
+- Session diagnostic46281592994/job141404798008/source2735972 **20/2/0** независимо подтверждён: production second NotesViewModel.lockNotebook или global lockAll не отменяет старый proof другого контроллера. Поздний real softwareAEAD proof даёт accepted/unlocked=true; wholeNotebook unchanged. All16legacy+2controls pass. Это AUD012 logic/NativeRoom28, не actual sensor/APK prompt sequence. Proof session-red10.json; первый compile-only failure/no tests и исправление API-вызова сохранены.
+- Следующий diagnostic: ordinary editor favorite-only action после actual RoomSyncDataSource peer body commit; plain/task +2no-peer controls. **22 ожидается, НЕpass** (4новых+18legacy). Plan/markers `scratch/notels-postqueue-audit/editor-peer-red11-*`; гипотеза НЕподтверждена до actual reports. No duplicate dispatch; app/test frozen whilelive. Diagnostic --tests workflow никогда не сливать в Main.
+- Source audit scopes/hash evidence: `docs/audits/postqueue-2026-11-29-source-review3.json`; кандидаты явно unconfirmed. Optional immutable72 large-open script/7hostguards/workflow толькоscratch, actualAndroid ещё не запускался. Environment reconnect gap исключён, clock был paused.
 
 ## Продолжение
 

@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 4043123,
+    "active_ms": 4284190,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -881,9 +881,60 @@
           "docs/audits/postqueue-2026-11-29-session-red10-first-compile.json",
           "app/src/test/java/com/notessync/app/security/biometrics/audit/NotebookRevocationEpochAuditTest.kt"
         ]
+      },
+      {
+        "start": "2026-11-29T16:01:20.567582+00:00",
+        "scope": "Review inline drawing codec and editor history limits for persistence recovery and bounded work",
+        "source_head": "a0df74b240550d3c4e0890acbd28cfc916fb3d6f",
+        "end": "2026-11-29T16:02:12.843617+00:00",
+        "active_ms": 52276,
+        "notes": "Reviewed actual vector codec version/byte/depth/point bounds and exact future payload policy, bounded history patch/cursor/peer merges, atomic parent-child-date/cache publication and newer UI strokes. History limit is not storage safety (AUD006). Merge-conflict observer recovery remains untested candidate; no added confirmed defect.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/drawing-history-scope.json",
+          "app/src/main/java/com/notessync/app/notes/drawing/NoteDrawing.kt",
+          "app/src/main/java/com/notessync/app/notes/history/EditorHistory.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T16:03:07.367963+00:00",
+        "scope": "Review rich-text and table forward compatibility preservation and readonly limits",
+        "source_head": "a0df74b240550d3c4e0890acbd28cfc916fb3d6f",
+        "end": "2026-11-29T16:04:29.474775+00:00",
+        "active_ms": 82106,
+        "notes": "Reviewed table/style forward compatibility, formatting decode limits and VM full cached document save. Prepared real peer applyChanges then favorite-only regression for plain/task notes with two no-peer controls; no local body callback/AI. Candidate not confirmed, no product changes.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/format-compatibility-scope.json",
+          "/workspace/scratch/notels-postqueue-audit/EditorPeerMetadataAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/editor-peer-red11-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T16:04:56.950896+00:00",
+        "scope": "Review explicit AI consent key storage and cancellation boundaries without making AI calls",
+        "source_head": "a0df74b240550d3c4e0890acbd28cfc916fb3d6f",
+        "end": "2026-11-29T16:05:33.077712+00:00",
+        "active_ms": 36126,
+        "notes": "Reviewed explicit AI consent/generation and cancellation, source checks, provider-secret AESGCM/Keystore separation and backup exclusion, fixed TLS and bounded typed failures. No external AI/key/signing operations. AUD008 apply boundary remains independently confirmed; no additional finding or model-availability claim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/ai-consent-secrets-scope.json",
+          "app/src/main/java/com/notessync/app/ai/TransformSession.kt",
+          "app/src/main/java/com/notessync/app/ai/AndroidTransformSecrets.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T16:45:58.107415+00:00",
+        "scope": "Independently verify cross-controller notebook lock revocation regression after environment reattach",
+        "source_head": "a0df74b240550d3c4e0890acbd28cfc916fb3d6f",
+        "end": "2026-11-29T16:47:08.667420+00:00",
+        "active_ms": 70559,
+        "notes": "Verified session20/2/0 APIZIPhash/all4class/exact2failures/stdout/12runtimepins. Global Notebook grants reintroduced after other controller lock or lockAll;18controls pass and wholeBook unchanged. AUD012 NativeRoom/softwareAES policy only, no actual sensor or APK multiwindow proof. Reattach gap uncredited.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-session-red10.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
-    "status": "paused_between_active_slices"
+    "status": "active_work_in_progress"
   },
   "optimization": {
     "target_active_ms": 10800000,
@@ -901,7 +952,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T16:00:07.607547+00:00",
+  "updated_at": "2026-11-29T16:54:11.928593+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

@@ -416,5 +416,35 @@
       "Fix only after3actualACTIVEhours audit, with normal full Signed independentAPK and relevant fresh native validation"
     ],
     "updated_at": "2026-11-29T15:37:26.631424+00:00"
+  },
+  {
+    "id": "AUD-012",
+    "status": "confirmed_NativeRoom_API28_software_AEAD_pending_notebook_auth_survives_global_revocation",
+    "risk": "An already pending proof can restore a notebook grant after lockNotebook by a different controller or lockAll, despite unchanged credentials. Distinct from AUD002: the global grant itself becomes unlocked, not only cached UI visibility.",
+    "regression": "app/src/test/java/com/notessync/app/security/biometrics/audit/NotebookRevocationEpochAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46281592994,
+      "job": 141404798008,
+      "source": "2735972ee59f41c31a47aba7d3878e537aa69316",
+      "artifact": 15318920233,
+      "zip_bytes": 16149,
+      "sha256": "2db3f041fb97adb2139b2af7c5d176b704ca96be719971daa488df6a2b0a7f5a",
+      "tests": 20,
+      "failures": 2,
+      "ignored": 0,
+      "legacy_controls_passed": 16,
+      "new_controls_passed": 2,
+      "api": 28,
+      "software_real_AEAD": true,
+      "whole_notebook_entity_unchanged": true,
+      "actual_sensor_executed": false,
+      "actual_signed_apk_executed": false
+    },
+    "next": [
+      "Retain both exact revocation failures and unrelated-book/current-proof controls",
+      "Review global lock epochs against pending notebook/task password/biometric work, including lockAll even when grant set is already empty; reject stale late grants without changing signing/API secrets",
+      "No product fixes before3activehours; future normal full/Signed/independentAPK/native gates and precise sensor-vs-software evidence boundary required"
+    ],
+    "updated_at": "2026-11-29T16:47:08.631626+00:00"
   }
 ]
