@@ -50,6 +50,11 @@ class LauncherIconUiTest {
             }
         } }
         compose.waitUntil(15_000) { compose.onAllNodesWithTag("launcher-icon-busy").fetchSemanticsNodes().isEmpty() }
+        // Selection loading and image decoding are independent; a selected radio is not image evidence.
+        compose.waitUntil(15_000) { LauncherIcon.entries.all { icon ->
+            compose.onAllNodesWithTag("launcher-preview-${icon.name.lowercase()}-ready", useUnmergedTree = true)
+                .fetchSemanticsNodes().size == 1
+        } }
     }
     private fun choice(icon: LauncherIcon) = compose.onNodeWithTag("launcher-icon-${icon.name.lowercase()}")
     private fun awaitSelected(icon: LauncherIcon) {
@@ -82,6 +87,10 @@ class LauncherIconUiTest {
         assertEquals(LauncherIcon.PAPER, LauncherIcons(app).current())
         restoration.emulateSavedInstanceStateRestore()
         awaitSelected(LauncherIcon.PAPER)
+        compose.waitUntil(15_000) { LauncherIcon.entries.all { icon ->
+            compose.onAllNodesWithTag("launcher-preview-${icon.name.lowercase()}-ready", useUnmergedTree = true)
+                .fetchSemanticsNodes().size == 1
+        } }
         choice(LauncherIcon.PAPER).assertIsSelected()
         assertEquals(LauncherIcon.PAPER, LauncherIcons(app).current())
         screenshot("launcher-icons-paper-restored-320")

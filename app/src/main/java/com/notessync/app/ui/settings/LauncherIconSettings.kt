@@ -1,6 +1,5 @@
 package com.notessync.app.ui.settings
 
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -14,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -23,8 +23,7 @@ import com.notessync.app.i18n.uiText
 import com.notessync.app.launcher.LauncherIcon
 import com.notessync.app.launcher.LauncherIcons
 import com.notessync.app.launcher.LauncherIconSelection
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.notessync.app.launcher.LauncherArtwork
 
 @Composable
 internal fun LauncherIconSettings() {
@@ -33,6 +32,7 @@ internal fun LauncherIconSettings() {
     val scope = rememberCoroutineScope()
     val selection = remember(icons, scope) { LauncherIconSelection(icons, scope) }
     val choice by selection.state.collectAsState()
+    val previewPixels = with(LocalDensity.current) { 64.dp.roundToPx() }.coerceIn(32, 512)
     LaunchedEffect(selection) { selection.load() }
     SettingsCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp).selectableGroup()) {
@@ -41,13 +41,9 @@ internal fun LauncherIconSettings() {
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
             LauncherIcon.entries.forEach { icon ->
                 val description = uiText("Значок: ") + uiText(icon.title)
-                // Launcher artwork is large; settings decode only ~157px thumbnails off the UI thread.
-                var preview by remember(icon.artwork) { mutableStateOf<ImageBitmap?>(null) }
-                LaunchedEffect(icon.artwork) {
-                    preview = withContext(Dispatchers.IO) {
-                        BitmapFactory.decodeResource(context.resources, icon.artwork,
-                            BitmapFactory.Options().apply { inSampleSize = 8 })?.asImageBitmap()
-                    }
+                var preview by remember(icon, previewPixels) { mutableStateOf<ImageBitmap?>(null) }
+                LaunchedEffect(icon, previewPixels) {
+                    preview = LauncherArtwork.preview(context, icon, previewPixels)?.asImageBitmap()
                 }
                 Row(Modifier.fillMaxWidth().heightIn(min = 80.dp).testTag("launcher-icon-${icon.name.lowercase()}")
                     .semantics { contentDescription = description }
@@ -55,7 +51,8 @@ internal fun LauncherIconSettings() {
                         onClick = selection.action(icon, choice)).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.size(64.dp).clip(RoundedCornerShape(14.dp))) {
-                        preview?.let { Image(it, null, Modifier.fillMaxSize()) }
+                        preview?.let { Image(it, null, Modifier.fillMaxSize()
+                            .testTag("launcher-preview-${icon.name.lowercase()}-ready")) }
                     }
                     Text(uiText(icon.title), Modifier.weight(1f))
                     RadioButton(choice.selected == icon, onClick = null, enabled = !choice.busy)

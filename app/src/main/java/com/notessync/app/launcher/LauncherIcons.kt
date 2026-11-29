@@ -7,8 +7,8 @@ import android.os.Build
 import com.notessync.app.R
 
 /** Stable manifest names: keep these aliases across future updates. */
-enum class LauncherIcon(val alias: String, val title: String, val artwork: Int) {
-    GLASS("GlassIcon", "Розовое стекло", R.drawable.launcher_glass),
+enum class LauncherIcon(val alias: String, val title: String, val artwork: Int, val outline: Int? = null) {
+    GLASS("GlassIcon", "Розовое стекло", R.drawable.launcher_glass, R.drawable.launcher_glass_outline),
     FROSTED("FrostedIcon", "Матовый", R.drawable.launcher_frosted),
     PAPER("PaperIcon", "Лист с галочкой", R.drawable.launcher_paper)
 }

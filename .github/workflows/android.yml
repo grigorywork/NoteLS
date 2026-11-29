@@ -81,6 +81,7 @@ jobs:
             app/build/reports/calendar-typography-preview/
             app/build/reports/drawing-preview/
             app/build/reports/ui-motion-preview/
+            app/build/reports/launcher-outline-preview/
             app/build/reports/robolectric-runtime/
             app/build/reports/lint-results-debug.*
           if-no-files-found: ignore

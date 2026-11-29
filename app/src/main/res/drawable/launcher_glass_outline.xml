@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1254" android:viewportHeight="1254">
+    <!-- A static contour over the original glass artwork; the texture stays intact. -->
+    <path android:fillColor="#00000000" android:strokeColor="#542260"
+        android:strokeWidth="24" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M307,565 C336,565 363,577 385,598 L515,730 Q527,743 539,730 L894,374 C936,332 1003,323 1048,365 C1092,406 1094,473 1052,517 L606,963 C562,1008 493,1016 445,972 L231,757 C187,713 188,645 230,600 C251,578 277,566 307,565 Z" />
+</vector>
