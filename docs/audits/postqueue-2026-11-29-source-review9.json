@@ -1,0 +1,139 @@
+{
+  "status": "source_and_host_audit_NOT_product_fix_or_Android_pass",
+  "reviewed_at": "2026-11-29T18:53:16.000344+00:00",
+  "source_head": "868203d6405364c710c00ff62e140738c822465b",
+  "scopes": {
+    "reminder-scheduling-scope3.json": {
+      "source": "868203d6405364c710c00ff62e140738c822465b",
+      "reviewed_at": "2026-11-29T18:46:08.798519+00:00",
+      "scope": "Reminder and subtask alarm event scheduling, identity guards and bounded recovery",
+      "files": {
+        "app/src/main/java/com/notessync/app/reminders/ReminderTime.kt": "e5991cd4f35c9a32e1a62b96537fd0ffe81f8f572d5902b65c90a2396aad9d0b",
+        "app/src/main/java/com/notessync/app/reminders/ReminderScheduler.kt": "6addb0bc54615904e962393771214c85500530b2cbc9f76735ed65e44fe5f189",
+        "app/src/main/java/com/notessync/app/reminders/ReminderReceiver.kt": "ab89bfc79b7e34aa5f984240e5de952fbb8980415422a13b8d026aab9eb0db1a",
+        "app/src/main/java/com/notessync/app/reminders/NoteAlarmCommands.kt": "494714a81a42048007547800c0f7b6bc7969f7e60afb169267fa2a5b26efe39f",
+        "app/src/main/java/com/notessync/app/reminders/AlarmReconciler.kt": "6ba426ea6af654641e8e0b578a6559a66a5671a2c695658bd466df6bbab18f50",
+        "app/src/main/java/com/notessync/app/reminders/BootReceiver.kt": "c96e3102d73e388569616326f01561e9c9d728430600b89e7d91b4b1ffc16f9f",
+        "app/src/main/java/com/notessync/app/ui/notes/EditorTaskTiming.kt": "e25e026f672256c04a01708aa5cffae5d9a25acf73c9ad1fb14bd92f092fc637",
+        "app/src/main/java/com/notessync/app/data/subtasks/SubtaskAlarms.kt": "27c4590aa9c1964615d5544419cb8d8e9cb9c9931614cba45b1790e2468e4829",
+        "app/src/main/java/com/notessync/app/data/subtasks/SubtaskAlarmReceiver.kt": "2eb5816f7b7e11f340b52d156fa0f1176bed43e0a3010040a3e664f8a11cdcec",
+        "app/src/main/java/com/notessync/app/data/local/dao/SubtaskDao.kt": "e5259e4220ec314cbe8a275f9faf70b528928893e9ecad810d8bb44e1fd45eb3",
+        "app/src/main/AndroidManifest.xml": "82ebe7074975a279f6c7c101831ff0354bbb34fb5e0d6fc2c7b3c606565258bb"
+      },
+      "observed": [
+        "Reminder PK URI includes fullLongID+kind; immutable delivery stores expected globalUUID/deadline, fresh smallAlarmSnapshot inRoomTX rejects replacement/cleared/completed/early deliveries and masks protectedtitle. Permission/channel checks refreshed before publish.",
+        "Exact schedule falls back to inexactallowWhileIdle for deniedexact permission; only userchosenfuture targets accepted, acceptedDBcommand can deliver overdue atnow+1. No repeating app ticker added.",
+        "Recovery finite200row pages with durable revision/cursor, boot/updategoAsync8sbound andforegroundresume; requireRecovery neverlocks workmutex fromRoomTX. Oldrevision cannotclearnewrequest.",
+        "Subtask timers nearestoneshot plusdue100batch, atmost20alerts/referenceidentity/deadline/freshread underTX; notification privacy generic public version and bounded cleanup.",
+        "Editor finite commands outlive closure underNonCancellable but usegeneration+freshDBUUID/target; previousalarm cancellation/identity/boot/concurrency regressions already inbaseline. No new actualAndroid/power result claimed."
+      ],
+      "unconfirmed": [
+        "Extremeclock Long.MAX_VALUE effects inReminderTime/acceptednow+1 sourceonly, not ordinaryuserclock or separatefinding.",
+        "OS exactalarmrevoke/force-stop/OEM scheduling behavior not physicallymeasured inthisreview."
+      ],
+      "relation_to_confirmed": "PrimaryTaskTimer arithmeticAUD004 remains separate; calendar DATE/TIME eventAUD007 remains existing root."
+    },
+    "tables-bounds-history-scope2.json": {
+      "reviewed_at": "2026-11-29T18:46:46.118580+00:00",
+      "files": {
+        "app/src/main/java/com/notessync/app/notes/tables/NoteTables.kt": "31f191750023e77feef13bf6ef3d5c6e423151f1edff884abed3da43e132a1d0",
+        "app/src/main/java/com/notessync/app/ui/notes/tables/TableEditor.kt": "47671e16ae3726c2e7708adf365596586d228e4383d5494b419abadd3a6544c5",
+        "app/src/main/java/com/notessync/app/ui/notes/tables/TableFormattingBar.kt": "9d6146b05a232040494b468375dd922437bc49240c66070699b41fc6405b801e",
+        "app/src/main/java/com/notessync/app/ui/notes/EditorDocument.kt": "3300517db57d7aa7c96d7f99afb4459bbcedcc04070e112c5e2f3c20dad36bbf"
+      },
+      "observed": [
+        "Table model bounded8blocks/400cells/20rows/10cols/4096celltext/100000totaltext/1millionJSONchars, validates IDs/dimensions/stylekind+values/uniqueindices; decode catchesThrowable and null means unsupported/corrupt raw preserved. No separate uncaught parser finding inferred fromAUD013.",
+        "UI composes visibleLazyColumnrows, sharedhorizontal scroll, boundedgeometry committed atdragend; fontscale canraise actualminimumheight; 48dpgeometryhandles. Editing and style changes guarded byDocument.canEdit; tabledialogcachedprivacy belongsAUD002 scope.",
+        "Immutable table updates and text selections integrate sameHistory50/2MiB, table edits separate typingcomposition groups; failedlimit callbackreports withoutreplacing acceptedtable. Rawunknown table state useshasTables and originalbytes during persistence.",
+        "TableUI pointer/clipboard/history/IME details inspected source, notnewactualAPK/physicalperformance proof. ExistingNoteTables/Styles/History/Persistence/UI baselineclasses retained."
+      ],
+      "unconfirmed": [
+        "Model is character-bounded, not exactUTF8parentrowbound; compositeSQLite overflow/recovery belongsAUD001/AUD006.",
+        "Forwardformatversiondecode policy remains separate source-only compatibilityquestion, notruntimeconfirmed newloss."
+      ]
+    },
+    "ai-credential-consent-scope3.json": {
+      "reviewed_at": "2026-11-29T18:47:09.113436+00:00",
+      "files": {
+        "app/src/main/java/com/notessync/app/ai/AndroidTransformSecrets.kt": "b8e562582df6f73d4ddc63c3d5bb04cacf6322a0ec28dbd3eb37db4089159a68",
+        "app/src/main/java/com/notessync/app/ai/TransformUi.kt": "ff92bb8cddb3637866e6d67e5ef1703beeab227e9407554dc6313653b7d02d8b",
+        "app/src/main/java/com/notessync/app/ai/TransformSession.kt": "6c1699b9aa1488557084848adf888bc1db495c9bf1cfb19f60f362d2aa2b752e",
+        "app/src/main/AndroidManifest.xml": "82ebe7074975a279f6c7c101831ff0354bbb34fb5e0d6fc2c7b3c606565258bb",
+        "app/src/main/res/xml/backup_rules.xml": "8ffa00304882dcfff4b81d0bb2565aebd8624ff2fd7b62f54a8f2c2849dcd85e",
+        "app/src/main/res/xml/data_extraction_rules.xml": "fe213ee98c55da85a53dc3946bf89f78d820c6cf7b12e6d38c4176646fc2db60"
+      },
+      "observed": [
+        "UserAI credentials AES256GCM AndroidKeyStore only/randomIV12/128tag and provider-specific aliases/prefs; allnetworkproviders isolated exceptintentionalsharedOpenRouteralias. No signing material used. No plaintext/softwarefallback; missing/invalid ciphertext returnsdomainKEY_UNAVAILABLE.",
+        "Save trim/keyvalidation/ciphertextcommit; read encryptedlength12000/decrypt/keyvalidation; clear commits prefs clear beforebest-effortkeystoredelete. Presence is ciphertextpresence notsuccessfuldecrypt; UI message handled onreadfailure.",
+        "Settings key in remember notsaveable/ONSTOP clears, busydisables provider/model/savecontrols; preview explicitGenerate only, capturedpresentedconfig/freshaccess beforetransport, noautomaticretry/model fallback. Generation discardslatecompletion; closecancelswork, credential vault excluded fromOSbackup/extraction andmanualarchive storesDBmedia notprefs.",
+        "No actualcredentials/keystoreoperation/networkcalls executed bythissourceaudit; exact AndroidKeyStorephysicalhardware guarantees notmeasured. Existing cancellation/access resultguard remains; AUD008 writewindow andAUD016 recursive successparser remain confirmedroots."
+      ],
+      "unconfirmed": [
+        "OSkeyboard/clipboard thirdpartyretention notmeasured; no new leakclaim.",
+        "Concurrentcredentialstoreexternalcalls/sourcelevel races notreproduced; UIbusy normallyserializes."
+      ]
+    },
+    "markdown-find-offset-scope3.json": {
+      "reviewed_at": "2026-11-29T18:48:15.254623+00:00",
+      "files": {
+        "app/src/main/java/com/notessync/app/ui/notes/md/MarkdownLite.kt": "a3c62f3bae1c8a84148fb708668510773e9f838404284ac0afda05726c9d809c",
+        "app/src/main/java/com/notessync/app/ui/notes/md/MarkdownVisualTransformation.kt": "6d59d8bba1c63f9009d95472f70a273f256c29af5d1df1ae592071365fb12c5c",
+        "app/src/main/java/com/notessync/app/ui/notes/text/FormattedText.kt": "7fb26d350ec6e3fbff5f06b19dda8cf2d90f1659f3c0f2a612e4a407b4758d66",
+        "app/src/main/java/com/notessync/app/ui/editor/EditorFind.kt": "89a6708d3a3e5cc536315f96844a459075cff2ddddb4a1f85c14fc69918d21ca",
+        "app/src/main/java/com/notessync/app/notes/search/NoteTextSearch.kt": "14b94ac76b403c689cf29140ae6c0869a0beafa5fdfa0a694474bb4a97007bd8"
+      },
+      "observed": [
+        "MarkdownLite inline recursion descends delimiterlevels triple/double/single usingnearestclosingdelimiters; sourceaudit foundno arbitraryparentnesting fromthiscode, unlikeJSONarrays. This is reasoning nottiming/stackbenchmark.",
+        "MarkdownVisualTransformation emits UTF16source-to-output arrays andendpoint clamping; prefixcheckbox/bulletsmany-to-one mapping intentional, rawactiveline supported. PlaintextreturnsIdentityfastpath.",
+        "FormattedText layers validatedboundedformat runs, inheriteddecorations andsourceparagraphstyles; paragraphnewlines useoneUTF16anchor, preview uses source-lineannotations/hidecompleted sourceindices toretaincheckboxhitmapping.",
+        "Find immutable document keys include identity/generation/content/formatting/preview/visibility; renderedcache ownedbydocumentworker/query-onlychangesreuseit, resultkeyguard hidesoldresult beforeeffectcancellation; outputhighlight exacttextequalitygate.",
+        "KMP256query/1000results+honesttruncation/originalUTF16/simpleUnicodecase/cancel512. LiteralrawU200Bcollision remainsconfirmedAUD011; do not removegeneratedanchorcompatibilitywithoutpositivecontrol.",
+        "Findbar queryfocus+hostwindowfocus+oneframekeyboard andONSTOP/access lifecycle alreadyactualbaselineproved; thissourceauditdoesnotrepeatAndroidgate or provearbitrarylarge-note memoryperformance."
+      ],
+      "unconfirmed": [
+        "Rendering materializes document/offsetarrays; longmalformedinput resourcecost notprofiled, no new performancecrashclaim.",
+        "Allpossiblemonotonicmapping/Unicode combinations notexhaustivelytestedbythisreview; existinglegacyrendering/IME/checkboxcases retainexplicitcoverage."
+      ]
+    },
+    "editor-peer-native5-plan.json": {
+      "status": "SCRATCH_NATIVE_DIAGNOSTIC_NOT_EXECUTED_NOT_STAGE_PASS",
+      "scope": "Extend AUD008 with actual signed72 public two-editor favorite observations; do not force buggy outcome",
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+      "apis": [
+        28,
+        35
+      ],
+      "cases": [
+        "plain_single_control",
+        "plain_two_editor",
+        "task_single_control",
+        "task_two_editor"
+      ],
+      "public_sequence": [
+        "firstpubliceditorA",
+        "secondstandardMainnewOStask/samePID",
+        "secondpublictextappendPEER_B",
+        "readcommittedB",
+        "focusfirstOS task",
+        "publicfavoriteonlyfirst",
+        "readactualafterfavorite"
+      ],
+      "read_inspection": "SIGSTOP allNoteLSthreads verified/procStateT; copyonlysyntheticDB+WALwhilefrozen tohostSQLitequery_only/read exactrow; alwaysSIGCONT samePID finally. No actualDBmutation afterinitialseed exceptrealUI. ExplicitOSreadpause measurement, not purelyuninterrupteduserflow.",
+      "controls": [
+        "samePID/distinctcurrentOStasks/currentpackage/nonces/title/UUID/id/parent/createdAt/task unchanged",
+        "secondB actuallycommittedbeforefavorite; returnitself mustnotwriteB",
+        "singleeditorfavorite preservesbody",
+        "outcome oldA or freshB accepted asobservations, unexpectedthirdvalue fatal"
+      ],
+      "images_per_api": 10,
+      "actual_result_pending": true,
+      "host_tests": 5,
+      "local_sdk_gradle_build": false,
+      "production_changes": false,
+      "prepared_at": "2026-11-29T18:51:59.356913+00:00"
+    }
+  },
+  "new_fixture_host_tests": 13,
+  "negative_host_preparation": "First workflow-only assertion expected10YAMLsteps but actualcount9; corrected assertion afterlisting actualsteps. YAML parsing/13hostcases passed. No Androidrun yet."
+}

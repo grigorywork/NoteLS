@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 6285505,
+    "active_ms": 6734188,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1331,6 +1331,77 @@
           "/workspace/scratch/notels-postqueue-audit/TransportJsonDepthAuditTest.kt",
           "/workspace/scratch/notels-postqueue-audit/transport-json-red15-plan.json"
         ]
+      },
+      {
+        "start": "2026-11-29T18:44:17.721933+00:00",
+        "scope": "Independently inspect offline transport JSON depth reports and exact runtime controls",
+        "source_head": "868203d6405364c710c00ff62e140738c822465b",
+        "end": "2026-11-29T18:45:26.055427+00:00",
+        "active_ms": 68333,
+        "notes": "Verified38/6/0 exact6org.jsonStackOverflow traces onSDK28/35 and all32controls, twelve offline/cleanup prints/runtime12pins. AddedAUD016 distinctAIresponse boundary grouped3transports; no provider calls/product change/actualAPK claim.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-transport-json-red15.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:45:33.324872+00:00",
+        "scope": "Audit reminder scheduling clocks exact-alarm permissions and stale action ownership",
+        "source_head": "868203d6405364c710c00ff62e140738c822465b",
+        "end": "2026-11-29T18:46:08.833140+00:00",
+        "active_ms": 35508,
+        "notes": "Reviewed actual reminder/subtask schedulers/delivery/RoomTX identity+privacy/permissionfallback/finitepages and commandgeneration lifetimes. Existing regression anchors retained; no new confirmed defect or actualpower/OSscheduling claim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/reminder-scheduling-scope3.json",
+          "app/src/main/java/com/notessync/app/reminders/AlarmReconciler.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:46:18.070440+00:00",
+        "scope": "Audit structured table decode edits rendering and history bounds across existing note data",
+        "source_head": "868203d6405364c710c00ff62e140738c822465b",
+        "end": "2026-11-29T18:46:46.150456+00:00",
+        "active_ms": 28080,
+        "notes": "Reviewed table boundedmodels/stylevalidation/nullraw preservation/lazyUI/geometry/fontscale andhistory integration. No new independent runtimefinding; cachedtableprivacy belongsAUD002 and compositeCursorWindow AUD001/AUD006.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/tables-bounds-history-scope2.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:46:46.184343+00:00",
+        "scope": "Audit existing user AI credential vault storage restoration and explicit-consent lifecycle without network calls",
+        "source_head": "868203d6405364c710c00ff62e140738c822465b",
+        "end": "2026-11-29T18:47:09.146608+00:00",
+        "active_ms": 22962,
+        "notes": "Reviewed userAIcredential AESGCM/AndroidKeyStore/perprovider separation/keyUIlifetime/backup exclusions/explicit generation/config/access cancellation. No credentials/providercalls/hardwareclaim; existingAUD008/AUD016remain, no new root.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/ai-credential-consent-scope3.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:47:17.649788+00:00",
+        "scope": "Audit markdown transformed offset mapping checkbox provenance and rendering limits for malformed long input",
+        "source_head": "868203d6405364c710c00ff62e140738c822465b",
+        "end": "2026-11-29T18:48:15.293508+00:00",
+        "active_ms": 57643,
+        "notes": "Reviewed delimiterbounded markdown recursion, originalUTF16prefix mapping/paragraphanchors/previewsourceannotations and immutableFindworker/resultstaleguards. ExistingAUD011retained; no new measured stack/performance/Androidclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/markdown-find-offset-scope3.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:48:35.862756+00:00",
+        "scope": "Design actual immutable release two-editor stale metadata proof using public task and editor actions",
+        "source_head": "868203d6405364c710c00ff62e140738c822465b",
+        "end": "2026-11-29T18:52:32.019854+00:00",
+        "active_ms": 236157,
+        "notes": "Prepared actual immutable72 two-editor plain/task metadata observations and single-editor controls usingpublicIntent/taskfocus/bodytyping/favorite. ConsistentDBreads freezeallfixturethreads/SIGCONTfinally withoutliveDBwrite;5newhostguards+8existing pass. YAML/Pythononly, nativeoutcome pending; no productfix.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/audit_editor_peer_probe.py",
+          "/workspace/scratch/notels-postqueue-audit/test_audit_editor_peer_probe.py",
+          "/workspace/scratch/notels-postqueue-audit/editor-peer-native5-plan.json",
+          "/workspace/scratch/notels-postqueue-audit/android-editor-peer-native5.yml"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1351,7 +1422,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T18:35:52.833368+00:00",
+  "updated_at": "2026-11-29T18:52:32.019854+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

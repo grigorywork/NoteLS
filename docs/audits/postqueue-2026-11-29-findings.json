@@ -607,5 +607,46 @@
       "Future actualSignedAPI28+35 publicpicker→Adddrawing→input→parent/drawingDB proof plusALL97 required afterfix."
     ],
     "updated_at": "2026-11-29T18:30:26.898449+00:00"
+  },
+  {
+    "id": "AUD-016",
+    "status": "confirmed_Robolectric_API28_35_three_AI_transports_bounded_response_org_json_StackOverflowError",
+    "risk": "Successful response parsing in three existing AI transports bounds bytes but not recursive org.json nesting; a synthetic deeply nested unknown field escapes the Exception result boundary as StackOverflowError. All connection cleanup controls execute. No real provider/network or actual signed-app response measured.",
+    "regression": "app/src/test/java/com/notessync/app/ai/audit/TransportJsonDepthAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46296225644,
+      "job": 141450713704,
+      "source": "d68f4078ab01f462d39f26f87237cb3646adf9dc",
+      "test_source": "868203d6405364c710c00ff62e140738c822465b",
+      "artifact": 15323857710,
+      "zip_bytes": 21991,
+      "sha256": "9f2ecf78920100a03870b72bb354dac8718315daed8201c4ce52217a2e853887",
+      "tests": 38,
+      "failures": 6,
+      "ignored": 0,
+      "legacy_controls_passed": 26,
+      "new_controls_passed": 6,
+      "apis": [
+        28,
+        35
+      ],
+      "deep_response_bytes": [
+        40118,
+        40202
+      ],
+      "nested_array_depth": 20000,
+      "actual_network_or_provider_call": false,
+      "actual_signed_apk_executed": false,
+      "proof": "docs/audits/postqueue-2026-11-29-transport-json-red15.json"
+    },
+    "next": [
+      "Bound parser nesting/work before recursive JSONObject success parsing, preserving response bytes/output limits, cancellation, cleanup, error mapping and all existing providers/models. Do not swallow arbitrary VM errors or add AI calls.",
+      "Keep exact offline deep and ordinary responses plus all26legacy controls; after audit completion run meaningful target/full/Signed/independentAPK/freshALL97 and relevant failure-to-safe-result proof."
+    ],
+    "limits": [
+      "Different org.json parser and AI response boundary from backup kotlinx AUD013; one finding groups all three existing transports.",
+      "No paid calls, model changes, provider account, actual network response or physical process-crash measurement."
+    ],
+    "updated_at": "2026-11-29T18:45:26.015151+00:00"
   }
 ]
