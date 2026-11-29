@@ -39,4 +39,13 @@ class ActualBadgingEvidenceTest(unittest.TestCase):
         for value in cases:
             with self.assertRaises(AssertionError):p.assert_badging(value)
 
+class PublicIntentFlagEvidenceTest(unittest.TestCase):
+    def test_android28_supported_numeric_flags_keep_new_and_multiple_task_bits(self):
+        option,value=p.new_task_flags()
+        self.assertEqual('-f',option)
+        self.assertEqual(0x18000000,int(value,0))
+        self.assertTrue(int(value,0)&0x10000000)
+        self.assertTrue(int(value,0)&0x08000000)
+        self.assertNotIn('--activity-new-task',p.new_task_flags())
+
 if __name__=='__main__':unittest.main()

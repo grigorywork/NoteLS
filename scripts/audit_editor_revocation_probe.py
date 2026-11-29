@@ -15,6 +15,10 @@ BODY='AUDIT_PRIVATE_BODY_123'
 PASSWORD='AuditPass572' # disposable synthetic fixture, never a user credential
 OUT=Path('privacy-audit')
 
+def new_task_flags():
+    # Public Intent flags; Android28 parseCommandArgs supports -f, not --activity-new-task.
+    return ('-f',hex(0x10000000 | 0x08000000))
+
 def assert_badging(raw):
     assert "package: name='com.notessync.app' versionCode='95' versionName='1.10.72'" in raw
     assert 'application-debuggable' not in raw
@@ -66,7 +70,7 @@ def main():
     pid=running.process_id();assert re.fullmatch(r'\d+',pid)
     (OUT/'first-pid.txt').write_text(pid+'\n')
     first=ui.adb('shell','dumpsys','activity','activities');first_id=task_id(first);(OUT/'first-task.txt').write_text(first)
-    raw=ui.adb('shell','am','start','-W','--activity-new-task','--activity-multiple-task','-n',ui.PACKAGE+'/.MainActivity')
+    raw=ui.adb('shell','am','start','-W',*new_task_flags(),'-n',ui.PACKAGE+'/.MainActivity')
     (OUT/'second-start.txt').write_text(raw);assert 'Status: ok' in raw and 'Error:' not in raw
     ui.wait_for_control('Меню');second=ui.adb('shell','dumpsys','activity','activities')
     second_id=task_id(second);assert first_id!=second_id and running.process_id()==pid

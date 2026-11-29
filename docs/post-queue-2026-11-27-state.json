@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 2756598,
+    "active_ms": 2851018,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -600,6 +600,30 @@
           "scripts/test_audit_editor_revocation_probe.py",
           "/workspace/scratch/notels-postqueue-audit/android-privacy-native2-fixed.yml"
         ]
+      },
+      {
+        "start": "2026-11-29T15:12:14.454811+00:00",
+        "scope": "Audit exported calendar month intent ownership and stale widget ID mutation boundaries",
+        "source_head": "dc1592122406ca227e1fd9ea86926178f7cdceee",
+        "end": "2026-11-29T15:12:53.784834+00:00",
+        "active_ms": 39330,
+        "notes": "Reviewed monthlyexportedactions writingprefsbeforeinstalledID check vsweeklyguard; preparedscratch3 stale/missingID/realinstalledrendercontrol cases with noDoS/actualOSreachabilityclaim, notcompiled/runduringnativeprivacy",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/CalendarIntentOwnerAuditTest.kt",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:16:32.963499+00:00",
+        "scope": "Inspect actual privacy native28 partial archive and unsupported task flag failure before correction",
+        "source_head": "dc1592122406ca227e1fd9ea86926178f7cdceee",
+        "end": "2026-11-29T15:17:28.053963+00:00",
+        "active_ms": 55090,
+        "notes": "Independentlyverified122626byteAPIarchive/hash/initialrealpasswordprivateEditor/twooriginalPNGsviewed; classifiedAndroid28CLIunknownoptionbeforesecondtask/revocation, verifiedofficialIntent -f/0x18000000 andtaskfocus source, fixedscriptsameflow/8hostpass no productchange",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-privacy-native-second.json",
+          "scripts/test_audit_editor_revocation_probe.py"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -620,7 +644,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T15:09:57.559666+00:00",
+  "updated_at": "2026-11-29T15:17:28.053963+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

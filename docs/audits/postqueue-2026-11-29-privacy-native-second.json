@@ -1,0 +1,70 @@
+{
+  "status": "confirmed_harness_unsupported_Android28_am_option_NOT_revocation_result",
+  "run": 46276944397,
+  "job": 141390209713,
+  "artifact": 15317090163,
+  "archive_bytes": 122626,
+  "archive_sha256": "fc3e8d35212a26c2a3220861435a43962047206cfac024533ee7ab3ba87ede14",
+  "source": "54d1ca5a60694ce2ba63acfcf86fbea0ab7a4c02",
+  "actual_input_APK_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+  "host_GHA_tests_passed": 7,
+  "actual_native_Java_helper_compiled": true,
+  "api28_public_password_unlock_and_private_editor_opened": true,
+  "second_activity_not_started": true,
+  "lock_not_yet_performed": true,
+  "api35_not_run": true,
+  "failure": {
+    "type": "CalledProcessError",
+    "message": "Command '['adb', 'shell', 'am', 'start', '-W', '--activity-new-task', '--activity-multiple-task', '-n', 'com.notessync.app/.MainActivity']' returned non-zero exit status 255."
+  },
+  "original_png_sha256": {
+    "api28/privacy-failure.png": "f6863693b38fbbeb80dd72a9ff8bf6d00b2ba3d37d9d2008cb5c5a54347e807a",
+    "api28/private-before.png": "f6863693b38fbbeb80dd72a9ff8bf6d00b2ba3d37d9d2008cb5c5a54347e807a"
+  },
+  "both_original_png_actually_viewed": true,
+  "source_evidence": [
+    {
+      "api": 28,
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-9.0.0_r61/core/java/android/content/Intent.java?format=TEXT",
+      "sha256": "5c87195eacc50c5690d94fba9d5534980c9b6d7ac29d0acb4ebf32b7feb5342e",
+      "bytes": 439782,
+      "excerpts": [
+        {
+          "start": 5473,
+          "end": 5473,
+          "text": "    public static final int FLAG_ACTIVITY_NEW_TASK = 0x10000000;"
+        },
+        {
+          "start": 5509,
+          "end": 5509,
+          "text": "    public static final int FLAG_ACTIVITY_MULTIPLE_TASK = 0x08000000;"
+        },
+        {
+          "start": 6826,
+          "end": 6828,
+          "text": "                case \"-f\":\n                    String str = cmd.getNextArgRequired();\n                    intent.setFlags(Integer.decode(str).intValue());"
+        }
+      ]
+    },
+    {
+      "api": 28,
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-9.0.0_r61/services/core/java/com/android/server/am/ActivityManagerShellCommand.java?format=TEXT",
+      "sha256": "04250e1eca29d6f2fe203759b2b3e3375461b59db09b47c7dcc45ac2aa1279c9",
+      "bytes": 129086,
+      "excerpts": [
+        {
+          "start": 2598,
+          "end": 2608,
+          "text": "    int runTask(PrintWriter pw) throws RemoteException {\n        String op = getNextArgRequired();\n        if (op.equals(\"lock\")) {\n            return runTaskLock(pw);\n        } else if (op.equals(\"resizeable\")) {\n            return runTaskResizeable(pw);\n        } else if (op.equals(\"resize\")) {\n            return runTaskResize(pw);\n        } else if (op.equals(\"focus\")) {\n            return runTaskFocus(pw);\n        } else {"
+        },
+        {
+          "start": 2720,
+          "end": 2727,
+          "text": "    int runTaskFocus(PrintWriter pw) throws RemoteException {\n        final int taskId = Integer.parseInt(getNextArgRequired());\n        pw.println(\"Setting focus to task \" + taskId);\n        mInterface.setFocusedTask(taskId);\n        return 0;\n    }\n\n    int runWrite(PrintWriter pw) {"
+        }
+      ]
+    }
+  ],
+  "fix": "Use public -f0x18000000 exactNEW_TASK|MULTIPLE_TASK, sameuserflow/deadlines/rootnonce/DBguards;8hostpass/no product changes",
+  "verified_at": "2026-11-29T15:17:28.020503+00:00"
+}

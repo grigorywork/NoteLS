@@ -230,3 +230,10 @@ Prepared scratch-only GlobalSearchPatternAuditTest: public query has no input bo
 
 
 Privacy-native2 first46276541356/job141388956996 failed BEFORE Android at input inlinePython16: checked sdkVersion spelling while actual trusted35aapt2 uses minSdkVersion. Same signed72 download digest/APKhash/pin/v2v3/packageversion assertions completed before failure;5host passed, no emulator/artifact output. Negative privacy-native-first.json retained. Exact anchored minSdkVersion|sdkVersion parser now demands single26/target35, retains version95/nondebug/hash/cert gates;7host and actual baseline badging pass. Added raw badging/signer diagnostic outputs and independent raw parser checks. SameAPK script/workflow-only retry planned, not a product pass or rebuild.
+
+### Calendar intent ownership source boundary
+
+Monthly provider (exported) writes month_offset_<id> before validating installation; missing-ID also writes offset_-1 before its render check. Weekly has installed-widget guard already. Prepared scratch-only3cases: absentID/no preferences, uninstalledID/no preferences or render/error, valid installedID advances and actually updates title. This targets stale action ownership/storage rather than claiming measured malicious-app denial-of-service. No compile/runtime/dispatched proof; native privacy diagnostic remains sole live work and app/test frozen.
+
+
+Privacy second46276944397/job141390209713: input guards/7host/helperJava35/realAndroid28 passwordunlock/privateeditor succeed; second Activity launch failed Unknown option --activity-new-task, before any lock/revocation,35skipped. APIartifact15317090163ZIP122626SHAfc3e8d35212a26c2a3220861435a43962047206cfac024533ee7ab3ba87ede14 independentlychecked;2originalPNGactuallyviewed and saved, current app PID/task/XML before only. SourceAndroid9Intent.java proves -f supports exactNEW_TASK0x10000000|MULTIPLE_TASK0x08000000; shell taskfocus supported. Replaced unsupported option with exactpublic -f0x18000000, same task/PID/lock/freshXML/DB assertions/deadlines.8hostpass, no actual revocation result/productchange/rebuild/resign. Negativeprivacy-native-second.json retained; script-only same72retry3 planned.
