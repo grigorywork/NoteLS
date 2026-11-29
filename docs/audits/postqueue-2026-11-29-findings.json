@@ -64,7 +64,7 @@
   },
   {
     "id": "AUD-002",
-    "status": "source_risk_ordinary_editor_body_after_session_revocation_UI_NOT_yet_verified",
+    "status": "confirmed_NativeCompose_API28_body_title_remain_visible_after_live_access_revocation",
     "source": "fd4a393793f1d12b98b281e3b4384e1604fc6d4b",
     "observed_source": {
       "NoteEditorViewModel.kt:224": "access observer clears body/history only when diary predicate true",
@@ -74,10 +74,47 @@
     },
     "risk": "Already displayed ordinary protected note/notebook text may remain rendered after access session is revoked, although drawing/find hide and writes are refused. Need actual production-screen NativeCompose positive/negative controls; not yet declared confirmed.",
     "next": [
-      "Prepare untouched-production NativeCompose note/book revocation regressions",
-      "Include public-note negative control and exact persisted DB unchanged",
-      "No app/test mutation or second dispatch while independent cursor native run alive"
+      "Prioritize live presentation/input/history revocation during fix window after3activehoursaudit",
+      "Retain privateNote/book/publiccontrol/wholeparentunchanged regressions pluslegacyFind5",
+      "Actual release privacy validation must use legitimate public activity/navigation actions, no app hidden reflection/backdoor"
     ],
-    "updated_at": "2026-11-29T14:09:12.689048+00:00"
+    "updated_at": "2026-11-29T14:21:46.148618+00:00",
+    "regression_status": "EXECUTED8total_2private_failures_6controls_passed",
+    "runtime_evidence": {
+      "run": 46271610455,
+      "job": 141373553745,
+      "source": "ad2cb702020be36cc8b61b010ccb6ff36c92ed53",
+      "artifact": 15314885148,
+      "zip_bytes": 165469,
+      "sha256": "0fb852a12d9ff29dd77b013e67eb4c6f3ef01eaab313c78ec1d9b7561b08192b",
+      "tests": 8,
+      "failures": 2,
+      "ignored": 0,
+      "legacy_find_pass": 5,
+      "public_negative_control_pass": true,
+      "readability_false_but_body_and_title_nodes": 1,
+      "after_lock_original_PNG_confirm_visible": true,
+      "parent_row_unchanged_assert_passed": true,
+      "actual_signed_apk_probe_executed": false
+    }
+  },
+  {
+    "id": "AUD-003",
+    "status": "source_arithmetic_risk_NOT_compiled_or_runtime_verified",
+    "source": "12cf2302d4c7d7d9ecdc27771922d62c4c8f4666",
+    "observed_source": {
+      "AnalyticsMath.averageElapsed": "tracked.sumOf elapsed / tracked.size computes Long sum before division",
+      "AnalyticsMath.totalElapsed": "nonnegative Long durations summed without saturation",
+      "AnalyticsSummary": "public-only rows use these math functions; SQLprojection accepts Long taskElapsedMillis"
+    },
+    "risk": "Two individually representable large nonnegative elapsed durations may overflow sum, causing negative/zero displayed totals or an incorrect representable mean. Boundary-data robustness, not a claim of physical multi-million-year timing.",
+    "regression": "scratch/notels-postqueue-audit/AnalyticsOverflowAuditTest.kt",
+    "regression_status": "scratch_only3cases_NOT_compiled_NOT_dispatched",
+    "next": [
+      "Run actual pure Kotlin diagnostic with independent BigInteger mean reference after current live target ends",
+      "Retain ordinary1000+3000/negative-ignore control",
+      "No product fixes before3activehours audit complete"
+    ],
+    "updated_at": "2026-11-29T14:18:30.303152+00:00"
   }
 ]

@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 937067,
+    "active_ms": 1314714,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -169,6 +169,73 @@
           "docs/audits/postqueue-2026-11-29-cursor-native1.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T14:13:30.754986+00:00",
+        "scope": "Automatic synchronization lifecycle cancellation, dirty acknowledgements, event feedback and frame/attachment bounds audit",
+        "source_head": "12cf2302d4c7d7d9ecdc27771922d62c4c8f4666",
+        "end": "2026-11-29T14:14:51.122418+00:00",
+        "active_ms": 80367,
+        "notes": "Audited auto-sync event/lifecycle/resource cancellation and request bounds, verified real version+dirty1 acknowledgement avoids suspected feedback, transport preallocation/chunk/hash guards and authenticated directional crypto; documented single32MiB aggregate metadata limitation without declaring new bug",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "/workspace/scratch/notels-postqueue-audit/auto-sync-source-review.json",
+          "app/src/main/java/com/notessync/app/sync/auto/AutomaticSyncRuntime.kt",
+          "app/src/main/java/com/notessync/app/sync/core/SyncSession.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:15:08.929234+00:00",
+        "scope": "Encrypted backup authenticated stream, cancellation, commit and attachment-ownership boundary source audit",
+        "source_head": "12cf2302d4c7d7d9ecdc27771922d62c4c8f4666",
+        "end": "2026-11-29T14:15:50.070747+00:00",
+        "active_ms": 41141,
+        "notes": "Reviewed authenticated bounded backup records/finalEOF verification/headerKDF limits/recipient rotation/key-buffer handling, DBWAL snapshot and restore/prelive validation/atomic output/lock order/finite queue against existing tests; no new confirmed defect and no physical crypto/cancellation timing claim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "/workspace/scratch/notels-postqueue-audit/backup-crypto-source-review.json",
+          "app/src/main/java/com/notessync/app/data/backup/crypto/EncryptedBackupStreams.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:16:25.312082+00:00",
+        "scope": "Cross-feature note cloning/conversion/history ownership and drawing-only persistence completeness audit",
+        "source_head": "12cf2302d4c7d7d9ecdc27771922d62c4c8f4666",
+        "end": "2026-11-29T14:17:15.481054+00:00",
+        "active_ms": 50168,
+        "notes": "Reviewed all production note insertion paths and conversions for drawing ownership, bounded pending gesture/inset/identity cancellation, immutable drawing cache, atomic history budgets and conflict-safe undo/redo against existing regressions; no additional confirmed defect",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/java/com/notessync/app/ui/editor/EditorDrawing.kt",
+          "app/src/main/java/com/notessync/app/notes/history/EditorHistory.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/EditorDocument.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:17:33.179403+00:00",
+        "scope": "Analytics date-window/aggregation overflow and public-only query source audit",
+        "source_head": "12cf2302d4c7d7d9ecdc27771922d62c4c8f4666",
+        "end": "2026-11-29T14:18:30.342174+00:00",
+        "active_ms": 57162,
+        "notes": "Reviewed analytics privacy/fresh-open/disjoint zone-based windows/lifecycle boundaries; found unconfirmed Long intermediate sum overflow in total/representable mean and prepared scratch-only3 boundary regressions with independent BigInteger reference and ordinary control",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "/workspace/scratch/notels-postqueue-audit/AnalyticsOverflowAuditTest.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:19:17.377725+00:00",
+        "scope": "Independently classify live editor privacy diagnostic8 results and inspect fresh before/after native PNG",
+        "source_head": "12cf2302d4c7d7d9ecdc27771922d62c4c8f4666",
+        "end": "2026-11-29T14:21:46.186876+00:00",
+        "active_ms": 148809,
+        "notes": "Independently verified actual8/2/0 NativeCompose/Room artifact, exactbody0vs1 failures and freshreadablefalse/titlebody1 states, all6controls (public+legacyFind5), exactparentDBguard executed; viewedALL8original PNG and boundsamearchivehash, confirmed ordinary-editor cached presentation issue not actualSignedAPK claim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-access-red2.json",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "/workspace/scratch/notels-postqueue-audit/access-red2-images.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -189,7 +256,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T14:11:48.906483+00:00",
+  "updated_at": "2026-11-29T14:21:46.186876+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

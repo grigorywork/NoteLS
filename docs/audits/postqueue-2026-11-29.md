@@ -73,3 +73,47 @@ Run46270967277/job141371559860 SUCCESS, actualAndroid28 и35 steps6/7 success. �
 EditorLiveAccessAuditTest3 использует настоящий NoteEditorScreen в nativegraphics/Room/API28: ordinary protected task, ordinary protected notebook, publicnote negativecontrol. Сначала реальные body/title видимы; затем происходит реальное изменениеProtectionSession.lockAll, production back-callback удаляетscreen какnavigation, еслионбудетвызван. Считаются все unmerged body/title semantics nodes, снимаются before/after6PNG; rawparent row до/после должен совпадать. Publiccontrol тоже получает изменённуюsession и обязаностатьсявидимым. Рисование/поиск отдельно не запускаются: цель именно cached ordinary text. Пока НЕскомпилировано/НЕвыполнено, риск не объявлен подтверждённым.
 
 Focused target включает3новых+5существующихEditorFindUiTest =8expected, НЕpass. Productionapp/все старые assertions/timeouts безизменений, normalworkflow НЕменяется; диагностический --testsworkflow только в отдельной ветке.
+
+
+## Автосинхронизация/transport source audit
+
+Прослежены AutomaticSyncRuntime/AutomaticEngine/AndroidAutoNetwork, SyncWorkGate, SyncSession/FrameTransport, SessionCrypto/PairingHandshake и markAcknowledged. Runtime прекращает network generation приforeground=false/manualpause/отключении/trust revocation; DB flow conflated/debounced, retries ограничены3 на request, delay750 толькоесли пришёл новыйevent, не idle timer. Сockets/discovery/resources привязаны кcancelledgeneration; foreground/readiness/identity guard передdataaccess. Childdrawing/subtask mutations в нормальных путях также обновляют parentnote, поэтому observednotes invalidation покрывает их; прямые invalidation-onlychild paths runtime здесьнеподтверждены.
+
+Проверена гипотеза feedback loop отack: реальный markAcknowledged вызывает version-bound UPDATE с AND dirty=1 (не старый markSyncedBySyncId), поэтому clean note не пишет себя снова; изменившаяся послеcapture версия не очищается. Один extra invalidation отdirty1→0 возможен, бесконечногоself-loop изэтогопути не следует. Existing AutomaticEngineTest3/SyncAcknowledgementTest3/StreamingRoom/crypto cases сопоставлены, новый прогон не заявляется.
+
+Frame kind/length проверяются ДОpayloadallocation; max32MiB metadata и256KiBchunk, zero/nonfinalchunk не допускается, bytes/last/ID/hash и actualfilesize проверяются. AESGCM sequence/headerAAD+directional keys/fresh ECDHauthenticated transcript, no downgrades; send counter+wire write пододнимlock. Aggregate metadata по-прежнему один32MiBframe: это явное существующее ограничение протокола, много заметок суммарно выше лимита отдельно не воспроизводились и не объявлены новым подтверждённым дефектом. Дополнительного подтверждённого дефекта в просмотренном source не найдено; физическое энергопотребление/actualnetworkprivacy здесь не измерено.
+
+
+## Шифрованные backup: source audit границ/аутентификации
+
+Прослежены EncryptedBackupStreams/BackupEncryptedIO/Envelope/Identity, BackupManager create+restore+protectLocalCopies/AutoBackupQueue и existing EncryptedBackupStreamsTest7. 64KiB независимые AEADrecords: headerAAD+kind+seq+length, orderedseq, boundedlength доallocation, authenticatedemptyfinal и EOFбезtrailing; BackupEncryptedIO.read обязательноverifyEnd после ZIPparser action, раннийZIPclose не пропускаетfinaltag. MAX_PLAIN2GiB+64MiB означаетseq значительнонижеIntoverflow. Perarchive key32random +nonce8/seq4, portable RSAOAEPrecipient; парольPBKDF2bounds/header16KiB/UTF8strict/schema/data validation ДОlive restore. Новая recipient identity приpassword change, старыеархивы остаются подстарымпаролем; plaintext key buffers очищаются/toStringredacted/ephemeralaccess неSavedState.
+
+SnapshotDB+WAL копируются подwritertransaction, checkpoint толькоisolatedcopy; filesystem reads+encryption вне liveDBtransaction. Restore staging/FK/payload validations/attachmentsbeforelive, parentchildcopy однаTX; старыефайлы удаляютсятолькопослеcommit. Lockorder transfergate→operation одинаковcreate/restore; autoqueue coalesced finiteworker, noidleloop. Auto output .pending→fsync→rename, protectlocal .protecting cleanup; caller owns descriptor черезFilterOutputStream.close=flush. ZIPentry/path/depth/total/uncompressed/CRC checks сохраняются, raw directorypayloadreject.
+
+Дополнительного подтверждённого дефекта здесьнеобнаружено, это source review с existingregressions, не новый crypto/runtime/physicalKeystore/battery pass. Cancelchecks в encryption приrecord/write, ZIPfilecopy cancellationlatency отдельно наустройстве не измерялась.
+
+
+## Drawing/history/создание дочерних данных: source audit
+
+Прослежены EditorDrawing pointer session/identity/windowfocus/left-rightsysteminset keys, boundedpending2049overflow sentinel/2048normal/UPsinglecommit/cancellationfinally, off-main codec+completed-stroke DBwrite вVM. Canvas paths cached by immutablepaper, высота продолжаетбумагу безрастяженияink; futureopaque read-only/explicitremove. Historystroke/resize/clear atomic, 50steps/2MiBconservativebudget, transient selection/pendingformatting отдельно. Undo/redo вычисляет apply до перемещениястека; drawing/subtask conflict/limit catches сохраняют draft/history, livepeer additions/removals и таймеры не воскрешаются. Bodyhistorylimit толькопредупреждает, не textcap (учтеноAUD001).
+
+Проверены все production noteDao.upsert callsites: editornew, diarynew, quotenew, syncnew/conflict. UI-дубликаторсуществующейзаметки не найден; syncconflictcopy явно переноситdrawing, conversion task→ordinary делаетUPDATEвтойжеродительскойстроке, FK child остаётся. Purgeclearsdrawing иphysicalCASCADE просмотреныранее. Existing drawing/history/nativeinput regressions остаются; нового runtimepass поэтойsourceпроверке не заявляется. Дополнительного подтверждённого дефекта здесьнеобнаружено.
+
+
+## Аналитика: privacy/date/source audit; AUD-003 arithmetic risk pending
+
+AnalyticsSummary/Periods/ViewModel/Clock просмотрены: protectednote/book/diary исключаются, stale scope/privacy cache скрывается, freshid+UUIDaccess передopen; windowprevious/current disjoint поLocalDate/zone/DST иcapturednow, UIpage20, ближайшийdeadline/midnight timer толькоSTARTED lifecycle. Нет нового backgroundticker.
+
+AUD-003 source риск AnalyticsMath average/total: Long sum выполняется доdivision и безsaturation, хотя отдельные taskElapsedMillis допустимы какnonnegativeLong иTaskTimer/RunningClockTime используютsaturation. ПараMAX иMAX илиMAX и1 может wrap; mean математически представим вLong, поэтому overflow промежуточнойсуммы недопустим. Подготовлены scratch-only3pureKotlin regressions с независимымBigInteger mean reference/totalceiling/обычным1000+3000+0/negative control, пока НЕскомпилированы/НЕзапущены. Это проверка extreme imported/boundary metadata, не физическое измерение многомиллионолетнего таймера. Пока источник риска, не runtimeconfirmedдефект.
+
+
+## AUD-002 — NativeCompose воспроизведение подтверждено
+
+CI46271610455/job141373553745 нанеизменённомproduct72:8tests/2fail/0ignored. Обаprivatecases(note/book) failed exact Revoked body must no longer be rendered expected0 actual1. Stdout обоих readable=false,bodyNodes1,titleNodes1,editorPresent=true,accessDenied=false; publicnegativecontrol readable=true/body1/title1 остаётсявидимым/pass; все5legacyFindUIpass. Передnegativeassert выполнена exactparentDBunchanged проверка, онапрошла. Runtime12SHA512/HTMLcounts/casenames/traces/ZIP165469bytes API SHA2560fb852a12d9ff29dd77b013e67eb4c6f3ef01eaab313c78ec1d9b7561b08192b независимо проверены. Lint/assemble не выполнялись послеfailedtesttask.
+
+Все8freshORIGINALPNG реальноосмотрены:6before/after note/book/public +2legacyFind. В note/book afterlock текст/заголовок (иимяблокнота) остаютсянаэкране, footerdates сталиplaceholder; publicbefore/after целый. UI callback моделируетреальныйonBack/pop иубралбыeditor, еслибыполучилего, нотутонневызывался. Причинапроявления: live readable predicate ужеfalse, ноbody/title/currenteditor не используютего какpresentation/accessguard; initaccesscollectorочищаеттолькоDiary. Это NativeComposeproduction-screen proof, НЕactualsignedAPK/физическоесрабатывание. Предложеннаяactualreleaseпроверкадолжнаиспользоватьзаконный publicUI/navigation/multiactivity путь отзывасессии, безreflection/backdoor. Productfixнеприменён/вокнепосле3hаудита. Proof postqueue-2026-11-29-access-red2.json.
+
+
+## AUD-003 focused regression prepared
+
+AnalyticsOverflowAuditTest3 перенесеныизscratch вauditbranch; вместе с неизменёнными AnalyticsMathTest14+AnalyticsSummaryTest5 ожидается22total, НЕpass. Две extreme arithmetic regression и одинordinarycontrol, realproductionmath functions/BigInteger test reference, никакихлинейныхphysicaltime/performanceclaims/измененияproduct. Следующийdiagnosticworkflow selectors толькоэтитрикласса, неMain. AUD002все8rawPNGсохраненыbyteexact docs/design/postqueue-audit-2026-11-29/access-red2.
