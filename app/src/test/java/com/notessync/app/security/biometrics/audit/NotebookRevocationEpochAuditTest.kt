@@ -101,6 +101,14 @@ class NotebookRevocationEpochAuditTest {
     @Test fun `unchanged current notebook proof still grants access`() = runTest(dispatcher) {
         pending({}, mustReject = false)
     }
+    @Test fun `late requests to disposed owners cannot exhaust permission for a live controller`() = runTest(dispatcher) {
+        val stopped = CoroutineScope(Job().apply { cancel() } + dispatcher)
+        repeat(200) {
+            NotebookBiometricController(stopped, db, vault).unlockPassword(book, "synthetic owner password") {}
+        }
+        assertFalse(ProtectionSession.isUnlocked(book))
+        pending({}, mustReject = false)
+    }
     private class SoftwareVault : NotebookBiometricVault {
         override val bindings = MutableStateFlow<Map<String, String>>(emptyMap())
         private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()

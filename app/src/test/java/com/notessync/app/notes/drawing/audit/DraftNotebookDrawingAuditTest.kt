@@ -83,4 +83,15 @@ class DraftNotebookDrawingAuditTest {
     @Test fun `new draft without any notebook can still draw`() = runBlocking<Unit> {
         addAndPersist(editor(), null)
     }
+    @Test fun `a newly protected selected draft parent invalidates drawing without inserting an unfiled row`() = runBlocking<Unit> {
+        val chosen = book(false); val vm = editor(); vm.assignNotebook(chosen)
+        assertTrue(vm.editorReadable(ProtectionSession.state.value))
+        val record = PasswordProtector.create("changed owner password")
+        val locked = chosen.copy(isProtected = true, passwordHash = record.hash, passwordSalt = record.salt)
+        db.notebookDao().update(locked)
+        withTimeout(15_000) { while (vm.editorReadable(ProtectionSession.state.value)) delay(5) }
+        vm.addDrawing()
+        assertFalse(vm.hasDrawing); assertEquals(-1L, vm.currentNoteId)
+        assertEquals(locked, db.notebookDao().getById(chosen.id))
+    }
 }

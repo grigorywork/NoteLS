@@ -64,5 +64,14 @@ internal class EditorUiState {
         showColorDialog || showTimerResetDialog || showCountdownUntil || showCountdownCustomDialog || showTransform ||
         showDatePicker || showTimePickerFor != null || showDeadlinePicker || showMedia
     fun dismissMenus() { popup = null; formatting = null }
+    fun closePrivatePanels() {
+        selectionToolbar.hide(); dismissMenus(); find.close()
+        openPhoto = null; openTable = null; showMedia = false; showVoice = false
+        showAddTable = false; showDeleteDialog = false; showTagDialog = false; showColorDialog = false
+        showTimerResetDialog = false; showCountdownUntil = false; showCountdownCustomDialog = false
+        showTaskPasswordDialog = false; showTaskProtectionMenu = false; showRemoveTaskProtection = false
+        showTransform = false; showDatePicker = false; showTimePickerFor = null
+        showPriorityMenu = false; showDeadlinePicker = false
+    }
     private fun toggle(menu: EditorPopup, show: Boolean) { if (show) popup = menu else if (popup == menu) popup = null }
 }

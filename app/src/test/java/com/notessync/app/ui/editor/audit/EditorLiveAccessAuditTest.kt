@@ -95,7 +95,15 @@ class EditorLiveAccessAuditTest {
         compose.onNodeWithTag("editor-title").assertTextContains(title)
         val before=runBlocking{db.noteDao().getById(note.id)!!}
         screenshot("audit-access-$kind-before")
-        compose.runOnIdle{ProtectionSession.lockAll()}
+        compose.runOnIdle {
+            ProtectionSession.lockAll()
+            if (kind != "public") {
+                // A queued callback can run in the lock's own UI turn, before any close effect.
+                vm.onContentChange(androidx.compose.ui.text.input.TextFieldValue("Late revoked edit"))
+                vm.insertVoiceText("Late revoked voice", VoiceStructure.RAW)
+                assertEquals(body, vm.contentField.text)
+            }
+        }
         compose.waitForIdle()
         val readable=vm.editorReadable(ProtectionSession.state.value)
         val bodyCount=compose.onAllNodesWithText(body,substring=true,useUnmergedTree=true).fetchSemanticsNodes().size

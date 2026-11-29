@@ -65,7 +65,11 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, se
     val visiblePhoto = attachments.firstOrNull { it.id == ui.openPhoto }
     if (visiblePhoto != null) PhotoPreviewDialog(visiblePhoto, settingsState.photoResize, snackbarHostState,
         onSave = { viewModel.savePhotoSize(visiblePhoto, it) },
-        onOriginal = { scope.launch { openAttachment(context, visiblePhoto.filePath, visiblePhoto.mimeType) } },
+        onOriginal = { scope.launch {
+            if (viewModel.canOpenAttachment(visiblePhoto)) openAttachment(context, visiblePhoto.filePath, visiblePhoto.mimeType) {
+                viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value)
+            }
+        } },
         onDismiss = { ui.openPhoto = null })
 
     if (ui.showAddTable) AddTableDialog(onDismiss = { ui.showAddTable = false },
@@ -285,9 +289,10 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, se
         )
     }
 }
-private suspend fun openAttachment(context: android.content.Context, path: String, mime: String) {
+private suspend fun openAttachment(context: android.content.Context, path: String, mime: String, stillAllowed: () -> Boolean) {
     runCatching {
         val uri = withContext(Dispatchers.IO) { FileProvider.getUriForFile(context, "com.notessync.app.fileprovider", File(path)) }
+        if (!stillAllowed()) return
         context.startActivity(
             Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, mime)

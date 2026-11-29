@@ -32,6 +32,9 @@ interface NotebookDao {
     @Query("SELECT * FROM notebooks WHERE id = :id")
     suspend fun getById(id: Long): NotebookEntity?
 
+    @Query("SELECT * FROM notebooks WHERE id = :id")
+    fun observeById(id: Long): Flow<NotebookEntity?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(notebook: NotebookEntity): Long
 

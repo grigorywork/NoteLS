@@ -1871,11 +1871,25 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 0,
-    "started_at": null,
+    "active_ms": 653815,
+    "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
-    "intervals": [],
-    "status": "not_started_pending_first_corrective_work"
+    "intervals": [
+      {
+        "start": "2026-11-29T21:43:39.924801+00:00",
+        "scope": "Implement scoped pending-auth revocation and immediate editor readability safeguards with legitimate draft controls",
+        "source_head": "7a2dfb942c2a1cefcbe9c92c851507e2fc1a2bc6",
+        "end": "2026-11-29T21:54:33.740805+00:00",
+        "active_ms": 653815,
+        "notes": "Implementedcandidate73firstprivacy/auth/draftgroup. Scoped128inflightattemptsatomicrevoke+consume/freshTX, latecallbacks/editorpanels/freshphotoauthorizer, parentflowbinding; preservedacceptedclosingcommands. Added3meaningfulcases+strengthenedUIturnasserts. Target107/17classespreparedNOTcompiled, no localGradle/Signed/nativeclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target1-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/target1-source-audit.json",
+          "docs/postqueue-fixes-1.10.73.md"
+        ]
+      }
+    ],
+    "status": "paused_between_active_slices"
   },
   "exclude": [
     "pauses",
@@ -1886,7 +1900,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T21:39:07.138966+00:00",
+  "updated_at": "2026-11-29T21:54:33.740805+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

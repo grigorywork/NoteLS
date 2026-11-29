@@ -26,6 +26,7 @@ internal fun MutableMap<String, String>.addInfrastructureEnglish() {
     put("Не удалось подготовить фотографии", "Could not prepare the photos")
     put("В копии отсутствует фотография", "A photo is missing from the backup")
     put("Защищённая запись", "Protected entry")
+    put("Запись недоступна", "Entry unavailable")
     put("Без названия", "Untitled")
     put("Не удалось сохранить копию", "Could not save the backup")
     put("Левый верхний угол", "Top left corner")

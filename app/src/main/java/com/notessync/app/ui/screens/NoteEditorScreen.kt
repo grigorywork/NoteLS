@@ -48,6 +48,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.Lifecycle
@@ -115,7 +116,9 @@ fun NoteEditorScreen(
     val audios = remember(attachments) { attachments.filter { it.mimeType.startsWith("audio/", ignoreCase = true) } }
 
     val settingsState by remember { SettingsRepository.get(context).state }.collectAsStateWithLifecycle()
-    val protection by com.notessync.app.security.ProtectionSession.state.collectAsStateWithLifecycle()
+    // Revocation is event-only and must also invalidate an editor retained in a stopped OS task.
+    val protection by com.notessync.app.security.ProtectionSession.state.collectAsState()
+    val editorReadable = viewModel.editorReadable(protection)
     var findForeground by remember(viewModel) { mutableStateOf(true) }
     val findReadable = findForeground && (!ui.find.open || ui.find.owner == viewModel.editorIdentity) &&
         viewModel.editorReadable(protection)
@@ -147,7 +150,8 @@ fun NoteEditorScreen(
                         voicePartial = ""
                         if (focusAfterVoice) scope.launch {
                             if (ui.showVoice && !voiceClosing && !viewModel.accessDenied && !viewModel.previewMode &&
-                                !viewModel.isClosing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) contentFocus.requestFocus()
+                                !viewModel.isClosing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                                viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value)) contentFocus.requestFocus()
                         }
                         focusAfterVoice = false
                     }
@@ -196,7 +200,7 @@ fun NoteEditorScreen(
         if (voiceState == com.notessync.app.voice.VoiceState.IDLE) focusAfterVoice = false
     }
     fun startVoiceInput() {
-        if (!viewModel.isReady || viewModel.isClosing || viewModel.accessDenied || viewModel.previewMode || ui.find.open || voiceClosing || captureState.busy || audioPlaying) return
+        if (!viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value) || viewModel.previewMode || ui.find.open || voiceClosing || captureState.busy || audioPlaying) return
         if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || permissionPending) return
         val engine = currentVoiceEngine.value
         if (!voiceManager.isAvailable(engine)) {
@@ -214,6 +218,14 @@ fun NoteEditorScreen(
 
     LaunchedEffect(viewModel.previewMode, viewModel.accessDenied, viewModel.isClosing, ui.modalOpen, ui.find.open) {
         if (viewModel.previewMode || viewModel.accessDenied || viewModel.isClosing || ui.modalOpen || ui.find.open) voiceManager.cancel()
+    }
+    LaunchedEffect(editorReadable, viewModel.isReady) {
+        if (viewModel.isReady && !editorReadable) {
+            focusAfterVoice = false
+            ui.closePrivatePanels()
+            voiceManager.cancel(); voicePartial = ""
+            viewModel.audioCapture.cancel(); viewModel.audioPlayback.stop()
+        }
     }
 
     var audioPermissionPending by remember { mutableStateOf(false) }
@@ -354,7 +366,18 @@ fun NoteEditorScreen(
         }
     }
 
-
+    if (!editorReadable) {
+        Surface(Modifier.fillMaxSize()) {
+            Column {
+                TopAppBar(title = { Text(uiText(if (viewModel.isReady) "Запись недоступна" else "Загрузка…"),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    navigationIcon = { IconButton(onClick = { exit() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, uiText("Назад"))
+                    } })
+            }
+        }
+        return
+    }
     if (ui.showTransform && settingsState.aiEnabled && !viewModel.accessDenied) {
         com.notessync.app.ai.EditorTransformDialog(viewModel, SettingsRepository.get(context), onOpenSettings = {
             scope.launch { if (viewModel.saveNow(force = true)) onOpenTransformSettings() }

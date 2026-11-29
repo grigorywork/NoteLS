@@ -100,16 +100,18 @@ class NoteEditorViewModel @JvmOverloads constructor(
     val drawing get() = document.drawing
     val hasDrawing get() = drawing.present
     val editorIdentity get() = syncId
-    private var drawingDraftParent: NotebookEntity? = null
+    private var drawingDraftParent by mutableStateOf<NotebookEntity?>(null)
     internal fun editorReadable(session: com.notessync.app.security.ProtectionState): Boolean =
-        loaded && !accessDenied && !deleted && !isClosing && if (exists)
+        !isClosing && editorAccessible(session)
+    private fun editorAccessible(session: com.notessync.app.security.ProtectionState): Boolean =
+        loaded && !accessDenied && !deleted && if (exists)
             committedDates?.allowed(currentNoteId, syncId, session) == true
         else notebookId == null || notebookTarget?.allows(drawingDraftParent, session) == true
     val subtasks get() = document.subtasks
     val hasSubtasks get() = subtasks.isNotEmpty()
 
     private val document = EditorDocument(SettingsRepository.get(application).state.value.editorHistory,
-        canEdit = { loaded && !accessDenied && !deleted && !isClosing }, report = { message = it })
+        canEdit = { editorReadable(ProtectionSession.state.value) }, report = { message = it })
     var formatting: TextFormatting
         get() = document.formatting
         private set(value) { document.formatting = value }
@@ -160,7 +162,8 @@ class NoteEditorViewModel @JvmOverloads constructor(
     val audioCapture: AudioCapture get() = media.audioCapture
     private val timing = EditorTaskTiming(app, viewModelScope, task = { isTask }, completed = { isCompleted },
         removed = { deleted || accessDenied }, parentId = { currentNoteId },
-        persist = { saveNow(force = true) }, report = { message = it }, parentSyncId = { syncId }, acceptsNew = { !isClosing })
+        persist = { saveNow(force = true) }, report = { message = it }, parentSyncId = { syncId },
+        acceptsNew = { editorReadable(ProtectionSession.state.value) })
     var taskElapsedMillis: Long
         get() = timing.taskElapsedMillis
         set(value) { timing.taskElapsedMillis = value }
@@ -197,8 +200,13 @@ class NoteEditorViewModel @JvmOverloads constructor(
     var isDiaryEntry by mutableStateOf(false)
         private set
     private val accessLoaded = MutableStateFlow(false)
-    private var notebookId: Long? = null
-    private var notebookTarget: NotebookTarget? = null
+    private var notebookId by mutableStateOf<Long?>(null)
+    private var notebookTarget by mutableStateOf<NotebookTarget?>(null)
+    private val draftParentTarget = MutableStateFlow<NotebookTarget?>(null)
+    private fun updateNotebookTarget(book: NotebookEntity?) {
+        notebookTarget = book?.let { NotebookTarget(it.id, it.syncId) }
+        draftParentTarget.value = notebookTarget.takeUnless { exists }
+    }
     private var notebookChoiceDirty = false
     private var notebookChoiceVersion = 0L
     // Новая запись из календаря сразу закрепляется за выбранным днём.
@@ -221,6 +229,17 @@ class NoteEditorViewModel @JvmOverloads constructor(
         get() = currentNoteId != -1L
 
     init {
+        viewModelScope.launch {
+            try {
+                combine(_noteIdFlow, draftParentTarget) { id, target -> target.takeIf { id <= 0 } }.flatMapLatest { target ->
+                    if (target == null) flowOf<Pair<NotebookTarget?, NotebookEntity?>>(null to null)
+                    else db.notebookDao().observeById(target.id).map { target to it }
+                }.collect { (target, book) ->
+                    if (!exists && notebookTarget == target) drawingDraftParent = book
+                }
+            } catch (cancel: CancellationException) { throw cancel }
+            catch (_: Exception) { drawingDraftParent = null }
+        }
         viewModelScope.launch {
             val accessFlow = _noteIdFlow.flatMapLatest { id -> if (id > 0) noteDao.observeAccess(id) else flowOf(null) }
             combine(accessFlow, ProtectionSession.state, accessLoaded) { access, session, ready -> Triple(access, session, ready) }
@@ -312,7 +331,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                     taskDueAt = note.taskDueAt
                     reminderAt = note.reminderAt
                     notebookId = note.notebookId
-                    notebookTarget = notebook?.let { NotebookTarget(it.id, it.syncId) }
+                    updateNotebookTarget(notebook)
                     dayKey = note.dayKey
                     notebookName = notebook?.name
                     createdAt = note.createdAt
@@ -329,7 +348,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                         accessDenied = true
                         return@load
                     }
-                    notebookId = book!!.id; notebookName = book.name; notebookTarget = target
+                    notebookId = book!!.id; notebookName = book.name; updateNotebookTarget(book)
                     drawingDraftParent = book
                     notebookChoiceDirty = true
                 }
@@ -666,7 +685,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
         if (accepted) lastSavedNote?.let { adoptTaskTiming(baseNote, it) }
         if (accepted && notebookChoiceVersion == choiceVersion) {
             notebookId = acceptedNotebook?.id; notebookName = acceptedNotebook?.name
-            notebookTarget = acceptedNotebook?.let { NotebookTarget(it.id, it.syncId) }
+            updateNotebookTarget(acceptedNotebook)
             notebookChoiceDirty = false
             if (acceptedNotebook?.isDiary == true) isDiaryEntry = true
         }
@@ -764,7 +783,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     fun resizeTableColumn(id: String, column: Int, width: Int) = document.resizeTableColumn(id, column, width)
     fun resizeTableRow(id: String, row: Int, height: Int) = document.resizeTableRow(id, row, height)
     fun insertVoiceText(raw: String, structure: com.notessync.app.settings.VoiceStructure) {
-        if (!isReady || isClosing || accessDenied || previewMode) return
+        if (!editorReadable(ProtectionSession.state.value) || previewMode) return
         document.insertVoiceText(raw, structure)
     }
     val activeFormatting: Map<FormatKind, String?> get() = document.activeFormatting
@@ -842,7 +861,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     /** Тап по строке предпросмотра: переключить чек-бокс, если он там есть. */
     // ---------- Организация (Этап 2) ----------
 
-    fun toggleFavorite() { isFavorite = !isFavorite }
+    fun toggleFavorite() { if (editorReadable(ProtectionSession.state.value)) isFavorite = !isFavorite }
 
     fun toggleTask() {
         if (isClosing || protection.busy) return
@@ -904,7 +923,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     private fun cancelCountdownAlarm() = timing.cancelCountdownAlarm()
     private val protection = EditorTaskProtection(app, db, viewModelScope, saveMutex,
         object : EditorProtectionParent {
-            override val editable get() = loaded && !accessDenied && !deleted
+            override val editable get() = editorAccessible(ProtectionSession.state.value)
             override val task get() = isTask
             override val isProtected: Boolean get() = this@NoteEditorViewModel.isProtected
             override val noteId get() = currentNoteId
@@ -940,7 +959,8 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 .allows(notebook, ProtectionSession.state.value)) || !loaded || accessDenied || isClosing) return
         notebookId = notebook?.id
         notebookName = notebook?.name
-        notebookTarget = notebook?.let { NotebookTarget(it.id, it.syncId) }
+        updateNotebookTarget(notebook)
+        drawingDraftParent = notebook
         notebookChoiceDirty = true
         notebookChoiceVersion++
         viewModelScope.launch {
@@ -953,7 +973,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     }
 
     private val tags = EditorTags(db, viewModelScope, saveMutex, object : EditorTagsParent {
-        override val editable get() = loaded && !isClosing && !accessDenied && !deleted
+        override val editable get() = editorReadable(ProtectionSession.state.value)
         override val noteId get() = currentNoteId
         override val syncId get() = this@NoteEditorViewModel.syncId
         override suspend fun flush() = saveNow(force = true)
@@ -967,12 +987,26 @@ class NoteEditorViewModel @JvmOverloads constructor(
 
     // ---------- Вложения (Этап 3) ----------
 
-    fun startAudioRecording() = media.startAudioRecording()
-    fun attach(uri: Uri) = media.attach(uri)
-    suspend fun prepareCameraCapture(): Uri? = media.prepareCameraCapture()
+    fun startAudioRecording() { if (editorReadable(ProtectionSession.state.value)) media.startAudioRecording() }
+    fun attach(uri: Uri) { if (editorReadable(ProtectionSession.state.value)) media.attach(uri) }
+    suspend fun prepareCameraCapture(): Uri? = if (editorReadable(ProtectionSession.state.value)) media.prepareCameraCapture() else null
     fun finishCameraCapture(success: Boolean) = media.finishCameraCapture(success)
     suspend fun savePhotoSize(photo: AttachmentEntity, requested: PhotoDisplaySize): Boolean = media.savePhotoSize(photo, requested)
     fun removeAttachment(attachment: AttachmentEntity) = media.removeAttachment(attachment)
+
+    suspend fun canOpenAttachment(attachment: AttachmentEntity): Boolean = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            if (attachment.noteId != currentNoteId) return@withTransaction false
+            val access = noteDao.getEditorDates(currentNoteId) ?: return@withTransaction false
+            if (!access.allowed(currentNoteId, syncId, ProtectionSession.state.value)) return@withTransaction false
+            if (access.access.notebookDiary && access.access.notebookId?.let {
+                    db.notebookDao().getById(it)?.let(com.notessync.app.notes.diary.DiaryPrivacy::valid)
+                } != true) return@withTransaction false
+            val fresh = attachmentDao.getBySyncId(attachment.syncId) ?: return@withTransaction false
+            fresh.id == attachment.id && fresh.noteId == currentNoteId && fresh.filePath == attachment.filePath &&
+                fresh.mimeType == attachment.mimeType
+        }
+    }
 
     private fun adoptMetadataVersion(beforeVersion: Long, version: Long) {
         val saved = lastSavedNote ?: return
