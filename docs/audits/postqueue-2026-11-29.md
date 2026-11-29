@@ -43,3 +43,33 @@ Production app EXACT verified72; NoteDao byte-exact pre-refactoring71, поэт�
 Добавлен scripts/audit_cursor_window_probe.py и5host negative controls. Fixture использует authoritativeRoom21DDL26, точный current/pre-refactoring getSyncSnapshotSince SQL, теже body2031616/knownink201576. Отдельный disposable helper package выполняет ordinary Android SQLiteDatabase.rawQuery без изменения CursorWindow: parent-only sync, separate parent/child controls, combined snapshot внутриTX, repeat parent/child after snapshot; в артефакты только nonce/source/query/schema/fixtureSHA/хэши/размеры и исключение, безrawSQLite/ключей/пользовательских данных. Обе возможные native observations (readable/SQLiteBlobTooBigException) фиксируются честно, произвольная SQLошибка/неправильныйnonce/API/hash/изменённыйcontrol отвергаются.
 
 5host evidence guards PASS; Python/YAMLsyntax и hostSQLite fixture structure проверены. Java35 compile/native execution ещё НЕпроверены. Подготовленный narrow workflow только temporary diagnostic branch, не Main; без Gradle/NoteLS rebuild/resign, не заменяет actualreleaseAPK/full64native gates. Это дополнительная проверка AndroidSQLite независимо отNativeRoom/Robolectric, НЕзапуск самого NoteLSAPK/его UI.
+
+
+## Идущие задачи/подзадачи: source audit приватности и энергопотребления
+
+Прослежены RunningTaskNotifications/Entry/Actions/Receiver/TimeReceiver, SubtaskQueries/Actions/Alarms/Dao, NoteDao running/privacy projections, AlarmReconciler и VisibleClock; сопоставлены существующие RunningClockTimeTest3/RunningTaskQueryActionsTest7/SubtaskNotificationsTest6, не новый runtime прогон. Queries — bounded scalar metadata, title SQL CASE скрывается дляprotected note/book/diary даже приunlocked session, deleted/purged/completed закрываются. Commands сверяют parentid+UUID+childid+expectedclockAt внутриRoomTX, пишут только timing metadata, не старый body/table. Immutable explicit PI/non-exported receivers, authentication-required actions, clock restart/idreuse/expiry отбрасывают stale control.
+
+Системный chronometer обновляет секундные цифры, приложение наблюдает событияRoom/preferences/foreground и одну ближайшую countdown boundary; SubtaskAlarms один nearest one-shot, backlog100 за проход; VisibleClock ticker только STARTED UI lifecycle. Нет нового appservice/wakelock/backgroundpersecondticker в просмотренных путях. Wall-clock/timezone rebase разовый; saturated arithmetic прикрывает extremes, долгие/corrupt интервалы показывают static bounded text. Блокировки alarms/reconciliation/rendering просмотрены: после parent transactions команды переходят кalarm locks, refreshNow не берёт SubtaskAlarms lock приrendering mutex; подтверждённого lock-cycle не найдено.
+
+Дополнительного подтверждённого дефекта здесь не обнаружено; это source evidence, не измерение физической батареи/framepacing/устройства.
+
+
+## Владение блокнотом/save source audit и AUD-002 (неподтверждённый риск)
+
+NotebookTarget связывает localid+syncId, проверяет fresh identity/deletion/session; маршрут creation несёт обоих. Save parent+child+dates atomic, caches/SavedState/id публикуются толькопослеcommit, semantic no-op сохраняетdates/rawfuturepayload. Explicit local move choice учитывает version, external parent/deletion побеждает stale metadata, diary не выносится наружу. discardIfEmpty повторно проверяет fresh content/drawing/subtasks/attachments/timers передsoftdelete. Подтверждённого нового дефекта владения блокнотом не найдено.
+
+AUD-002: source риск ordinary protected editor после session revocation. Init access collector очищает текст/историю только diary, find/drawing используют live editorReadable; обычные title/body в EditorTextFields не используют этот live predicate. ExistingFindUI проверяет удалениеquery/панели приlockAll, но не самbody/title. Требуется NativeCompose production-screen regression с protectednote/protectedbook/publicnegativecontrol/DBunchanged, никакого заявления подтверждённой утечки пока. Реальные UIдействия lockTask обычно закрывают текущий редактор; отдельно проверить именно live access revocation и маршрут, не называть это автоматической блокировкой приbackground (обычныесессии так не блокируются).
+
+
+## AUD-001 — actual Android SQLite подтверждение (отдельный fixture APK)
+
+Run46270967277/job141371559860 SUCCESS, actualAndroid28 и35 steps6/7 success. На обоих системный config2048KiB, exact current getSyncSnapshotSince SQL внутриtransaction выдаёт SQLiteBlobTooBigException/Row too big to fit into CursorWindow при combinedrow. Все6positivecontrols (3/API) pass, повторные parent/child afterquery хэши/размеры/identity сохранены. Nativefixture input/query/schema SHA, разныеfreshnonceAPI28/35, instrumentation success/currentnonce, actualqemu/uid0 проверены независимо. ZIP4000bytes/API SHA25656db6650bba4876631d377fbbd74685cea2d3b58078f88c6802f2f63f73820e7, exact8files/noSQLite/APK/key в артефакте. 5hostguards+actualJava35compile также прошли. Proof postqueue-2026-11-29-cursor-native1.json.
+
+Это реальное выполнение AndroidSQLite в отдельном временном диагностическом APK, не запуск UI/синхронизации самого подписанного NoteLSAPK и не физический телефон. Вместе с NativeRoomgeneratedDAO2fail и точнымSQL подтверждает root cause отдельной слишкомширокойстроки; productfix ещё не применён. Время CI/emulatorwait не засчитано auditactive.
+
+
+## AUD-002 диагностическая NativeCompose регрессия подготовлена
+
+EditorLiveAccessAuditTest3 использует настоящий NoteEditorScreen в nativegraphics/Room/API28: ordinary protected task, ordinary protected notebook, publicnote negativecontrol. Сначала реальные body/title видимы; затем происходит реальное изменениеProtectionSession.lockAll, production back-callback удаляетscreen какnavigation, еслионбудетвызван. Считаются все unmerged body/title semantics nodes, снимаются before/after6PNG; rawparent row до/после должен совпадать. Publiccontrol тоже получает изменённуюsession и обязаностатьсявидимым. Рисование/поиск отдельно не запускаются: цель именно cached ordinary text. Пока НЕскомпилировано/НЕвыполнено, риск не объявлен подтверждённым.
+
+Focused target включает3новых+5существующихEditorFindUiTest =8expected, НЕpass. Productionapp/все старые assertions/timeouts безизменений, normalworkflow НЕменяется; диагностический --testsworkflow только в отдельной ветке.

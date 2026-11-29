@@ -1,0 +1,147 @@
+{
+  "run": 46270967277,
+  "job": 141371559860,
+  "artifact": 15314326750,
+  "archive_bytes": 4000,
+  "archive_sha256": "56db6650bba4876631d377fbbd74685cea2d3b58078f88c6802f2f63f73820e7",
+  "source": "1451ad72f5a31373965bda0c2e9c2b078713858a",
+  "production_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "actual_notels_apk_executed": false,
+  "physical_device_measured": false,
+  "apis": {
+    "28": {
+      "result": {
+        "nonce": "49e6656b7a44434c9747bb31104811fa",
+        "api": 28,
+        "fixture_sha256": "35c7675cb19c3b0e1fc1f33b19f9dca4a0125e7bf54e315e5bb5e1e35829b4ec",
+        "query_sha256": "72d7402f9e788bcee85f74fe66922402bcb3d8c48a1b77dc3d5880bc8bc36a0a",
+        "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "schema_sha256": "d659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698",
+        "configured_window_kib": 2048,
+        "default_cursor_unchanged": true,
+        "query_inside_transaction": true,
+        "actual_notels_apk_executed": false,
+        "without_drawing": {
+          "body_sha256": "de5244a9dca945894fb93530b1332ad0380330057727430d2db27da9f501a59a",
+          "drawing_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "parent_control": {
+          "body_sha256": "de5244a9dca945894fb93530b1332ad0380330057727430d2db27da9f501a59a",
+          "body_utf8": 2031616
+        },
+        "child_control": {
+          "drawing_sha256": "97e82c40c80dc0d3617d990cdc92b233e78cdea3af2b032dd425a76c10eddaa7",
+          "drawing_utf8": 201576
+        },
+        "combined": {
+          "outcome": "cursor_row_too_large",
+          "exception": "android.database.sqlite.SQLiteBlobTooBigException",
+          "message": "Row too big to fit into CursorWindow requiredPos=0, totalRows=1"
+        },
+        "parent_after": {
+          "body_sha256": "de5244a9dca945894fb93530b1332ad0380330057727430d2db27da9f501a59a",
+          "body_utf8": 2031616
+        },
+        "child_after": {
+          "drawing_sha256": "97e82c40c80dc0d3617d990cdc92b233e78cdea3af2b032dd425a76c10eddaa7",
+          "drawing_utf8": 201576
+        },
+        "controls_passed": 3,
+        "status": "observations_only_NOT_stage_pass"
+      },
+      "manifest": {
+        "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "schema_sha256": "d659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698",
+        "fixture_sha256": "35c7675cb19c3b0e1fc1f33b19f9dca4a0125e7bf54e315e5bb5e1e35829b4ec",
+        "query": "SELECT notes.*, notebooks.syncId AS linkedNotebookSyncId, COALESCE(notebooks.isDiary, 0) AS linkedNotebookDiary, CASE WHEN notes.isPurged THEN '' ELSE COALESCE(note_drawings.data, '') END AS linkedDrawingData FROM notes LEFT JOIN notebooks ON notebooks.id = notes.notebookId LEFT JOIN note_drawings ON note_drawings.noteId = notes.id WHERE notes.dirty = 1 OR notes.updatedAt > :since",
+        "query_sha256": "72d7402f9e788bcee85f74fe66922402bcb3d8c48a1b77dc3d5880bc8bc36a0a",
+        "body_utf8": 2031616,
+        "drawing_utf8": 201576,
+        "nonce": "49e6656b7a44434c9747bb31104811fa",
+        "api": 28,
+        "outcome": "cursor_row_too_large",
+        "actual_notels_apk_executed": false
+      },
+      "root": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "restarting adbd as root\n"
+      },
+      "raw_files_sha256": {
+        "api28/adb-root.json": "3aae3d523c6e0448cdd87029bea1aa75d3cc7d3c85c3b2e364b81ac245499d11",
+        "api28/cursor-result.json": "83b792b99c8af9896c14039ad002da778f8ebb874b405fe0cc6c406fbd987044",
+        "api28/fixture-manifest.json": "ab3b2f09fa5313f4e8c20cea6277afc506b729c74163022b67d6655310276920",
+        "api28/instrumentation.txt": "966912a7aebcc061899ab4d0e4c4bd153c020e9937d4c8a6b7ca5cb2825e1e61"
+      }
+    },
+    "35": {
+      "result": {
+        "nonce": "4a647f2f5b374ff49075c601b5aa31d4",
+        "api": 35,
+        "fixture_sha256": "35c7675cb19c3b0e1fc1f33b19f9dca4a0125e7bf54e315e5bb5e1e35829b4ec",
+        "query_sha256": "72d7402f9e788bcee85f74fe66922402bcb3d8c48a1b77dc3d5880bc8bc36a0a",
+        "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "schema_sha256": "d659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698",
+        "configured_window_kib": 2048,
+        "default_cursor_unchanged": true,
+        "query_inside_transaction": true,
+        "actual_notels_apk_executed": false,
+        "without_drawing": {
+          "body_sha256": "de5244a9dca945894fb93530b1332ad0380330057727430d2db27da9f501a59a",
+          "drawing_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "parent_control": {
+          "body_sha256": "de5244a9dca945894fb93530b1332ad0380330057727430d2db27da9f501a59a",
+          "body_utf8": 2031616
+        },
+        "child_control": {
+          "drawing_sha256": "97e82c40c80dc0d3617d990cdc92b233e78cdea3af2b032dd425a76c10eddaa7",
+          "drawing_utf8": 201576
+        },
+        "combined": {
+          "outcome": "cursor_row_too_large",
+          "exception": "android.database.sqlite.SQLiteBlobTooBigException",
+          "message": "Row too big to fit into CursorWindow requiredPos=0, totalRows=1"
+        },
+        "parent_after": {
+          "body_sha256": "de5244a9dca945894fb93530b1332ad0380330057727430d2db27da9f501a59a",
+          "body_utf8": 2031616
+        },
+        "child_after": {
+          "drawing_sha256": "97e82c40c80dc0d3617d990cdc92b233e78cdea3af2b032dd425a76c10eddaa7",
+          "drawing_utf8": 201576
+        },
+        "controls_passed": 3,
+        "status": "observations_only_NOT_stage_pass"
+      },
+      "manifest": {
+        "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "schema_sha256": "d659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698",
+        "fixture_sha256": "35c7675cb19c3b0e1fc1f33b19f9dca4a0125e7bf54e315e5bb5e1e35829b4ec",
+        "query": "SELECT notes.*, notebooks.syncId AS linkedNotebookSyncId, COALESCE(notebooks.isDiary, 0) AS linkedNotebookDiary, CASE WHEN notes.isPurged THEN '' ELSE COALESCE(note_drawings.data, '') END AS linkedDrawingData FROM notes LEFT JOIN notebooks ON notebooks.id = notes.notebookId LEFT JOIN note_drawings ON note_drawings.noteId = notes.id WHERE notes.dirty = 1 OR notes.updatedAt > :since",
+        "query_sha256": "72d7402f9e788bcee85f74fe66922402bcb3d8c48a1b77dc3d5880bc8bc36a0a",
+        "body_utf8": 2031616,
+        "drawing_utf8": 201576,
+        "nonce": "4a647f2f5b374ff49075c601b5aa31d4",
+        "api": 35,
+        "outcome": "cursor_row_too_large",
+        "actual_notels_apk_executed": false
+      },
+      "root": {
+        "qemu_verified": true,
+        "uid": 0,
+        "root_returncode": 0,
+        "root_diagnostic": "restarting adbd as root\n"
+      },
+      "raw_files_sha256": {
+        "api35/adb-root.json": "3aae3d523c6e0448cdd87029bea1aa75d3cc7d3c85c3b2e364b81ac245499d11",
+        "api35/cursor-result.json": "f4dc8ba9bc1314030f3141992a41eb864a9f9e4679da618aa83046cb893d806b",
+        "api35/fixture-manifest.json": "0cc520a5a4fe31adc28554864f407440278490c445c93e12ace6c1cc271a5fbe",
+        "api35/instrumentation.txt": "4afb61a3cec7f7e57d6888563a16ad6ddfdcecf622582522b53e6c3c725792f4"
+      }
+    }
+  },
+  "actual_android_sql_row_overflow_both_apis_independently_verified": true,
+  "all6positive_controls_verified": true
+}

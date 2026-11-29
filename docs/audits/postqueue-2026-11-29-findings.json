@@ -1,7 +1,7 @@
 [
   {
     "id": "AUD-001",
-    "status": "confirmed_NATIVE_ROOM_API28_35_cursor_overflow_actualAPK_NOT_yet_executed",
+    "status": "confirmed_NATIVE_ROOM_and_actual_Android_SQL_API28_35_NotFullNoteLSAPK",
     "baseline": "af1f6578b2bd9d25aa828959b0cdc193335d230f",
     "runtime": "b165e4877d49ed883284ace95ceabb3d6ff46974",
     "observed_source": {
@@ -20,7 +20,7 @@
       "Design row-safe consistent snapshot without raising query cap or truncating content",
       "Product fix target/full/Signed/actualAndroidAPI28+35 all97 gates plus relevant large-row diagnostic"
     ],
-    "updated_at": "2026-11-29T13:58:06.165519+00:00",
+    "updated_at": "2026-11-29T14:11:48.865809+00:00",
     "official_platform_default_window_bytes": 2097152,
     "regression": "app/src/test/java/com/notessync/app/sync/audit/SyncCursorWindowAuditTest.kt",
     "regression_status": "EXECUTED_10total_2overflow_failures_8controls_passed",
@@ -46,6 +46,38 @@
       "frame_bytes": 2268485,
       "configured_window_kib": 2048,
       "controls_passed": 8
+    },
+    "actual_platform_evidence": {
+      "run": 46270967277,
+      "job": 141371559860,
+      "artifact": 15314326750,
+      "zip_bytes": 4000,
+      "zip_sha256": "56db6650bba4876631d377fbbd74685cea2d3b58078f88c6802f2f63f73820e7",
+      "apis": [
+        28,
+        35
+      ],
+      "positive_controls": 6,
+      "configured_window_kib": 2048,
+      "actual_notels_apk_executed": false
     }
+  },
+  {
+    "id": "AUD-002",
+    "status": "source_risk_ordinary_editor_body_after_session_revocation_UI_NOT_yet_verified",
+    "source": "fd4a393793f1d12b98b281e3b4384e1604fc6d4b",
+    "observed_source": {
+      "NoteEditorViewModel.kt:224": "access observer clears body/history only when diary predicate true",
+      "NoteEditorScreen.kt:118": "findReadable uses live ProtectionSession and editorReadable",
+      "EditorTextFields.kt:75": "drawing gated by editorReadable; title/body fields are not gated by same flag",
+      "EditorFindUiTest.kt": "live session revocation regression asserts find/query absent, does not assert body/title absent"
+    },
+    "risk": "Already displayed ordinary protected note/notebook text may remain rendered after access session is revoked, although drawing/find hide and writes are refused. Need actual production-screen NativeCompose positive/negative controls; not yet declared confirmed.",
+    "next": [
+      "Prepare untouched-production NativeCompose note/book revocation regressions",
+      "Include public-note negative control and exact persisted DB unchanged",
+      "No app/test mutation or second dispatch while independent cursor native run alive"
+    ],
+    "updated_at": "2026-11-29T14:09:12.689048+00:00"
   }
 ]

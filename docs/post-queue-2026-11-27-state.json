@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 732660,
+    "active_ms": 937067,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -117,6 +117,58 @@
           "docs/audits/postqueue-2026-11-29.md",
           "/workspace/scratch/notels-postqueue-audit/native1-plan.json"
         ]
+      },
+      {
+        "start": "2026-11-29T14:06:33.233815+00:00",
+        "scope": "Running task/subtask notification privacy, timer arithmetic, receiver identity and event-driven battery source audit",
+        "source_head": "fd4a393793f1d12b98b281e3b4384e1604fc6d4b",
+        "end": "2026-11-29T14:07:24.137238+00:00",
+        "active_ms": 50903,
+        "notes": "Audited running/subtask SQL privacy, immutable receiver parent-child-generation identity, metadata-only writes, lock order, event-driven SystemUI chronometer/nearest one-shot, lifecycle clock and saturated arithmetic against existing regressions; no new confirmed defect/no physical battery claim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "/workspace/scratch/notels-postqueue-audit/running-notification-source-review.json",
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskNotifications.kt",
+          "app/src/main/java/com/notessync/app/data/subtasks/SubtaskAlarms.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:07:33.136482+00:00",
+        "scope": "Notebook-owned creation and editor save identity/access/mutex/no-op rollback source audit",
+        "source_head": "fd4a393793f1d12b98b281e3b4384e1604fc6d4b",
+        "end": "2026-11-29T14:09:12.730125+00:00",
+        "active_ms": 99593,
+        "notes": "Reviewed notebook ID+UUID ownership, fresh destination/diary guards, atomic parent-child/cache publication, no-op and drawing-only exit; identified unconfirmed ordinary editor body/title revocation coverage gap, planned production-screen controls without product changes",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt",
+          "app/src/main/java/com/notessync/app/ui/editor/EditorTextFields.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:10:18.981029+00:00",
+        "scope": "Prepare live ordinary-editor access-revocation NativeCompose diagnostic with note/book/public controls and exact DB preservation",
+        "source_head": "fd4a393793f1d12b98b281e3b4384e1604fc6d4b",
+        "end": "2026-11-29T14:10:35.261358+00:00",
+        "active_ms": 16280,
+        "notes": "Prepared scratch-only production-screen NativeCompose3 regressions for ordinary note/book session revocation plus public negative control, navigation callback model, before/after PNG and unchanged whole parent row; not compiled/run/no repo app-test edits while live native diagnostic",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/EditorLiveAccessAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/revocation-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:11:11.274523+00:00",
+        "scope": "Verify actual Android28/35 cursor diagnostic raw controls/source/hash/nonce/root evidence independent of success log",
+        "source_head": "fd4a393793f1d12b98b281e3b4384e1604fc6d4b",
+        "end": "2026-11-29T14:11:48.906483+00:00",
+        "active_ms": 37631,
+        "notes": "Independently verified API archive4000bytes/hash, exact8files, both native AndroidSQL default2048KiB combined overflow, all6controls and after-query hashes, rawsource/schema/query/fixtureSHA/freshnonce/actualuid0; no full NoteLSAPK claim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-cursor-native1.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -137,7 +189,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T14:05:49.240130+00:00",
+  "updated_at": "2026-11-29T14:11:48.906483+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
