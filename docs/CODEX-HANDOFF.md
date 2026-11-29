@@ -1,3 +1,13 @@
+## Этап95 готов к полному CI; НЕ закрыт
+
+Кандидат1.10.69/code92/Room21/data2/security3. Плавные переходы публичных разделов и существующие декоративные эффекты учитывают настройку приложения и системное отключение. Исходящий экран удаляется по public currentBackStackEntry; приватные страницы появляются сразу. Настройка сохраняется, новые наблюдатели/фоновые опросы/бесконечные анимации не добавлены.
+
+Целевой CI46218722665 SUCCESS71/0fail/0ignored/all12new/lint0errors. ZIP/API/HTML/суммы классов/точные12SHA512 Robolectric сверены независимо. Два свежих NativeComposePNG осмотрены. Реальные NativeGraphics пиксели и32ms privacy/dispose assertions прошли; это не измерение физического телефона. App/testsource:334ad67929324f08d78ac7ae69001a1d4a48220f. Отрицательный первый target71/1 сохранён, проверки не ослаблены.
+
+Далее normalFULL1037 ОЖИДАЕТСЯ, НЕpass до отчёта→autoSigned существующимSecret→независимыйAPK/Room21/новыйDEX→freshactualnative API28+35 ALL94legacy+новый95 UI/disk/ARTGC/liveSystem1→0→1samePID/обычная смерть процесса/restore→осмотр34 свежих PNG. Только затемclose95→96–97. Последнийverifiedinstaller1.10.68/code91,94closed.
+
+Main/app/test/docs frozen до всех gates; диагностический --testsworkflow не сливать. GHAonly/no localSDKGradle. Подпись/Secret сохранить, без reset/clean/forcepush/дубликатов/externalmessages. После97 рефакторинг с проверками, затем НОВЫЕ3actualactivehoursaudit→3hfixopt, оба0ms; implementation/refactoring/CIwait/idle/паузы/overlap исключены. Не останавливаться радиCIwait. Ниже история.
+
 ## Этап94 закрыт — NoteLS1.10.68/code91
 
 Внутри заметки есть видимое полотно для пальца/стилуса, явный режим рисования/прокрутки, чернила/толщина и регулируемая высота без растяжения штрихов. Незавершённый жест не сохраняется; отменяется при потере доступа/фокуса, preview, смене документа/ширины. Полотно исключает системные горизонтальные Back-области, изменение отступов отменяет pending input, фактические OS regions проверены на APK. Завершённые штрихи участвуют в общей ограниченной истории и атомарной parent/child/date транзакции. Drawing-only заметки сохраняются. Separate note_drawings не расширяет NoteEntity/list/widget загрузки. Room20→21, backup/sync/legacy omission/explicit clear/conflict/purge/access guards проверены. Будущие ограниченные payload read-only/byte-exact. Нет новых фоновых опросов/служб/wakelock.

@@ -2317,3 +2317,16 @@ Runtime/Signed source30967f688cf27abf5ddde221aa816b98e3e96b42. Full46212960903:1
 Установочный ZIP: https://github.com/grigorywork/NoteLS/actions/runs/46214415877/artifacts/15290748674
 Доказательства: docs/note-canvas-1.10.68-verification.json. Следующий95: плавные анимации/выключатель/systemreduceMotion, затем96–97. После очереди отдельный рефакторинг с проверками, затем НОВЫЕ3actualactivehoursaudit→3hfixopt, оба0ms; implementation/refactoring/CIwait/idle/паузы/overlap исключены. Каждый этап full→Signed→independentAPK→freshnative→PNG до следующего. GHAonly/no localSDKGradle; подпись/Secret сохранить, без reset/clean/forcepush/дубликатов/externalmessages. Ниже история.
 
+
+
+2026-11-29T03:15:10.420784+00:00
+## Этап95 готов к полному CI; НЕ закрыт
+
+Кандидат1.10.69/code92/Room21/data2/security3. Плавные переходы публичных разделов и существующие декоративные эффекты учитывают настройку приложения и системное отключение. Исходящий экран удаляется по public currentBackStackEntry; приватные страницы появляются сразу. Настройка сохраняется, новые наблюдатели/фоновые опросы/бесконечные анимации не добавлены.
+
+Целевой CI46218722665 SUCCESS71/0fail/0ignored/all12new/lint0errors. ZIP/API/HTML/суммы классов/точные12SHA512 Robolectric сверены независимо. Два свежих NativeComposePNG осмотрены. Реальные NativeGraphics пиксели и32ms privacy/dispose assertions прошли; это не измерение физического телефона. App/testsource:334ad67929324f08d78ac7ae69001a1d4a48220f. Отрицательный первый target71/1 сохранён, проверки не ослаблены.
+
+Далее normalFULL1037 ОЖИДАЕТСЯ, НЕpass до отчёта→autoSigned существующимSecret→независимыйAPK/Room21/новыйDEX→freshactualnative API28+35 ALL94legacy+новый95 UI/disk/ARTGC/liveSystem1→0→1samePID/обычная смерть процесса/restore→осмотр34 свежих PNG. Только затемclose95→96–97. Последнийverifiedinstaller1.10.68/code91,94closed.
+
+Main/app/test/docs frozen до всех gates; диагностический --testsworkflow не сливать. GHAonly/no localSDKGradle. Подпись/Secret сохранить, без reset/clean/forcepush/дубликатов/externalmessages. После97 рефакторинг с проверками, затем НОВЫЕ3actualactivehoursaudit→3hfixopt, оба0ms; implementation/refactoring/CIwait/idle/паузы/overlap исключены. Не останавливаться радиCIwait. Ниже история.
+
