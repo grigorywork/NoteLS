@@ -348,3 +348,7 @@ Native46297840842/job141455762861 onunchangedSigned72 completedbothAPI28/35. Pla
 ## AUD-018 — previously posted ordinary reminder after notebook protection
 
 Corrected46304662837/job141477155372 completed21/2/0: all15legacy and4newunrelated/currentgenericcontrolsPASS. API28+35 realReminderReceiver/protectNotebook/Room andexistingrunning/subtaskrefresh bodies: freshalarmhidden=true butactiveordinaryalertstillSYNTHETIC_POSTED_TITLE; wholeNoteEntityunchangedassertbeforepolicyfailure. Source/publicationboundarydifferentfromAUD002editor/sessioncache. NoactualSignedSystemUI/physicalnotification orrecallingpreviouslyseencontentclaim. API/HTML4classes/runtime12pins/exact2traces/6prints andexact3fixturecontext-onlydiff independentlyverified; first21/6MainLoopernegative retained. Proof `postqueue-2026-11-29-posted-reminder-red17-fixed.json`. Countnow18; no productfix.
+
+### AUD-019 — Saturated accepted sync version erases new local dirty on late ack
+
+NativeRoom28/35 actualimportDTO.MAX → capturesnapshot → publicNoteActions.PIN → oldmarkSynced clearsdirty, whilePINandwholeotherfieldsremain. Actual13/2/0, ordinary/MAX-1fournew+sevenlegacycontrolsPASS; proof`postqueue-2026-11-29-sync-version-red18.json`. No actualtwopeer/network/ordinaryMAXclock/bodylossclaim. Candidatefixnotapplied; preservelegacyquerybudget/concurrency/byteexact.

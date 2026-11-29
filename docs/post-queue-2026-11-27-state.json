@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 7831346,
+    "active_ms": 8147995,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1579,6 +1579,42 @@
           "/workspace/scratch/notels-postqueue-audit/SyncSaturatedVersionAuditTest.kt",
           "/workspace/scratch/notels-postqueue-audit/sync-version-red18-plan.json"
         ]
+      },
+      {
+        "start": "2026-11-29T20:22:16.456129+00:00",
+        "scope": "Audit actual release notification publication and owner protection path for independent SystemUI evidence",
+        "source_head": "c70b829ec37e813351804cb4fd71fe7dd9e510a4",
+        "end": "2026-11-29T20:23:26.156977+00:00",
+        "active_ms": 69700,
+        "notes": "ReviewedprivateactualreceiverexpectedAt/URI/UUIDdelivery,publicprotectdrawer/passwordUI andrawSystemUItags. Plannedboundedimmutable72nativeextensionwithrootfixturebroadcastexplicitlyqualified/wholeNote+PBKDF2/8freshPNG. Notexecuted/no productfix.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/posted-notification-native-scope4.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:23:30.648950+00:00",
+        "scope": "Draft immutable release posted reminder privacy observation with real SystemUI and public notebook password action",
+        "source_head": "c70b829ec37e813351804cb4fd71fe7dd9e510a4",
+        "end": "2026-11-29T20:26:42.469589+00:00",
+        "active_ms": 191820,
+        "notes": "Preparedimmutable72actualSystemUIextension8PNG/bothAPIs withROOTprivateReceiverdeliveryexplicitlyqualified/publicprotectUI/wholeRows/PBKDF2/frozenreadonlysamePID.22hostguardsPASS(afterloadererror+modeledarchiveprefixfailure), YAML9steps/syntaxonly; no actualAndroid/no productfix.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/audit_posted_reminder_probe.py",
+          "/workspace/scratch/notels-postqueue-audit/posted-reminder-native6-plan.json",
+          "/workspace/scratch/notels-postqueue-audit/posted-native6-host-verification.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:27:13.833744+00:00",
+        "scope": "Independently inspect real imported-version acknowledgement diagnostic against complete legacy controls",
+        "source_head": "c70b829ec37e813351804cb4fd71fe7dd9e510a4",
+        "end": "2026-11-29T20:28:08.962854+00:00",
+        "active_ms": 55129,
+        "notes": "Independentlyverified13/2/11controls/exact6prints/runtime12pins. AddedAUD019acceptedMAXimport→actualPIN→oldackdirtyfalse; PIN/wholeotherfieldsremain. No actualnetwork/ordinaryMAXclock/bodylossclaim or productfix.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-sync-version-red18.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1599,7 +1635,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T20:19:36.456849+00:00",
+  "updated_at": "2026-11-29T20:28:08.962854+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

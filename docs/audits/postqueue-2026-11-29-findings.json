@@ -754,5 +754,41 @@
       "First21/6 harnessMainLooper failure retained; correctiononly3root coroutinecontexts, assertions/15sdeadline unchanged."
     ],
     "updated_at": "2026-11-29T20:13:43.773827+00:00"
+  },
+  {
+    "id": "AUD-019",
+    "status": "confirmed_NativeRoom_API28_35_imported_MAX_version_late_ack_clears_new_local_dirty",
+    "risk": "An accepted incoming Long.MAX_VALUE logical version saturates subsequent local versions. A real local PIN edit remains on the device but acknowledging the earlier captured document clears its dirty flag. Ordinary and MAX-1 controls retain dirty. This is a supported-metadata boundary, not an observed ordinary device clock.",
+    "regression": "app/src/test/java/com/notessync/app/sync/audit/SyncSaturatedVersionAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46305982492,
+      "job": 141481287071,
+      "source": "1ace69bb251634ab21649acb4c94b5996352c0b1",
+      "test_source": "c70b829ec37e813351804cb4fd71fe7dd9e510a4",
+      "artifact": 15327029888,
+      "zip_bytes": 12473,
+      "sha256": "6aa579b20034e9dcbe196c870f0b657a2eaafc08151b71c29e181257f763fe2a",
+      "tests": 13,
+      "failures": 2,
+      "ignored": 0,
+      "legacy_controls_passed": 7,
+      "new_controls_passed": 4,
+      "apis": [
+        28,
+        35
+      ],
+      "real_RoomSync_import_and_NoteActions_PIN_and_old_markSynced": true,
+      "whole_other_fields_unchanged_before_policy_assert": true,
+      "proof": "docs/audits/postqueue-2026-11-29-sync-version-red18.json"
+    },
+    "next": [
+      "Keep late acknowledgements conditional on the actual captured revision/document rather than treating saturated timestamp equality as proof of unchanged data; evaluate input validation plus lossless handling of already committed boundary records. No arbitrary timestamp rewrite or dirty clearing as workaround.",
+      "Retain ordinary/MAX-1/MAX NativeRoom cases and all7Streaming/file controls; future fixed sync integration must also show the later edit can actually be transmitted/applied without losing local payload."
+    ],
+    "limits": [
+      "Local PIN remains true and whole other fields equal; this test proves dirty-flag erasure, not observed body loss or an actual two-peer session.",
+      "No real network, physical Long.MAX clock, ordinary timestamp collision, unsupported attacker or current-user affected-record claim."
+    ],
+    "updated_at": "2026-11-29T20:28:08.920916+00:00"
   }
 ]

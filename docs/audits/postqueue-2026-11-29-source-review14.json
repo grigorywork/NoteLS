@@ -1,0 +1,70 @@
+{
+  "status": "NATIVE_EXTENSION_PREPARED_NOT_EXECUTED_NO_PRODUCT_FIX",
+  "at": "2026-11-29T20:28:34.662589+00:00",
+  "scopes": {
+    "posted-notification-native-scope4.json": {
+      "at": "2026-11-29T20:23:26.116330+00:00",
+      "status": "SOURCE_REVIEW_ACTUAL_NOTIFICATION_PROOF_PLAN_NOT_NATIVE_EXECUTION",
+      "hashes": {
+        "app/src/main/java/com/notessync/app/reminders/ReminderReceiver.kt": "ab89bfc79b7e34aa5f984240e5de952fbb8980415422a13b8d026aab9eb0db1a",
+        "app/src/main/java/com/notessync/app/reminders/ReminderScheduler.kt": "6addb0bc54615904e962393771214c85500530b2cbc9f76735ed65e44fe5f189",
+        "app/src/main/java/com/notessync/app/ui/home/HomeNotebookDialogs.kt": "09938866133a6190a2ab8b7aa20baa2dd33b131b0681af0c6124cc447757a858",
+        "app/src/main/java/com/notessync/app/ui/home/NotesDrawer.kt": "0d5abbb3cdcce0d44c46c0021621309e624c4123ae2f5626e1d15c8e816c1966",
+        "app/src/main/java/com/notessync/app/ui/common/PasswordDialogs.kt": "182e5cb22724280694995b791d3f8e8ef289a523a4d0161a918c0ac21c47db6f",
+        "scripts/audit_editor_peer_probe.py": "804b4e7f18e8a2f4ccb5c69e314b34e4a70c2f1afe60d288cd18fbf51120578f",
+        "scripts/release_running_task_probe.py": "d17e5f9f58d8adb2de0d352ea1515bae6e536a292702f1ab56f1b21f8df0e5b6"
+      },
+      "plan": [
+        "SameimmutableSigned72fixture actualprivateReminderReceiver delivery viaROOTexplicitbroadcast withfreshDBexpectedAt/UUID/action/data; thisisfixturetriggerNOTpublicexportedreceiver/callerprivilegeclaim.",
+        "ActualSystemUInotificationdump/explicitpackagefreshXMLPNG beforepublicNotesVMprotectbookUI; ownerpublic/unrelatedpublic/alreadyprotectedgeneric controls. Requireownerprotectedmenu+wholeNoteEntityunchanged+hostPBKDF2passwordproofafterUI.",
+        "Freezeallfixturethreads/read-onlyhostDBWAL/SIGCONTfinallyforeachsnapshot, no liveDBwritesafterinitialseed; actualsamePID/eventtags/rawpublicationproof.",
+        "FourfreshoriginalPNGperAPI(beforealerts/passworddialog/protectedmenu/afteralerts), eighttotal; observationsnotstagepass. Strict21/2shadowproofisalreadyconfirmed018; anyactualnativeoutcomeextendsratherthanaddsroot.",
+        "No app/test/productchange duringcurrentlive13diagnostic; newnativescripts scratchonlyuntilfreshnoLive/status/sourceaudit."
+      ],
+      "invariants": [
+        "Rootqemu/uid0/immutableAPKpin/Room21/source/UID/Notificationtags exact.",
+        "Owner-specificdraweractionuniqueancestor—notfirstambiguousMorebutton.",
+        "Preserveexisting15sUIreadiness/5freshcaptures/nonce guards. No forcekeyboard/forcerebind/hideproductbug."
+      ]
+    },
+    "posted-reminder-native6-plan.json": {
+      "status": "SCRATCH_NATIVE_PLAN_NOT_EXECUTED",
+      "at": "2026-11-29T20:26:42.429532+00:00",
+      "scripts": {
+        "scripts/audit_posted_reminder_probe.py": "audit_posted_reminder_probe.py",
+        "scripts/test_audit_posted_reminder_probe.py": "test_audit_posted_reminder_probe.py"
+      },
+      "workflow": "android-posted-reminder-native6.yml",
+      "branch": "codex/postqueue-posted-reminder-native6",
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "signed_run": 46265210835,
+      "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+      "expected_png": 8,
+      "per_api_png": [
+        "notifications-before",
+        "protect-dialog",
+        "protected-menu",
+        "notifications-after"
+      ],
+      "APIs": [
+        28,
+        35
+      ],
+      "qualification": [
+        "RootfixtureprivateReceiverexplicitbroadcast actsasdeliverytrigger, notexternalUIDoractualAlarmManagerdeadlineevidence. Receiverremainsnonexported, compiledmanifestmustverify.",
+        "PublicUIownerProtectNotebook/currentPBKDF2/wholeNoteEntity+unrelatedbookunchanged/currentPID/frozenreadonlyDBproof; no rootDBwritesafterseed.",
+        "RawactiveactualNotificationRecordtag/extras+freshsamepackageSystemUIXMLPNG before/after; initiallypublicowner/unrelatedpublic/alreadyprotectedgeneric controls. Outcomeobservations—notfixedstagepass.",
+        "All8freshoriginalPNGmanualreviewonlyAFTERstrictindependentinput/jobs/source/pin/rawverifier; successarchiveexcludesrawDB/APK/key.",
+        "22hostPythonpassedaftermodeledarchiveprefixregression; syntax/yamlonly, notAndroidproof."
+      ]
+    },
+    "posted-native6-host-verification.json": {
+      "at": "2026-11-29T20:26:09.264564+00:00",
+      "status": "HOST_PYTHON_ONLY_NOT_ANDROID",
+      "initial_invocation": "Absolute scratchmodulepath rejected by unittest;13legacyran/1loadererror. CorrectmodulePYTHONPATH then22actualtests/1failure: unanchoredheaderacceptedmodeledArchiveprefix.",
+      "correction": "AnchoractiveNotificationRecordheaderwhitespace+name; retainidentity/tag/textuniqueness. Actualreleaseformat inspected from72Nativeartifact; archiveprefixmodelnotclaimofobservedAndroidfalsepass.",
+      "final": "22/0 host guards;9new+13existing. No SDK/localcompile/productchange."
+    }
+  },
+  "new_confirmed": "AUD019actualNativeRoom13/2/11controls proofsync-version-red18.json; localPINremains/dirtyerased only, noordinaryMAXclock/network/bodylossclaim."
+}

@@ -1,0 +1,115 @@
+{
+  "status": "diagnostic_report_verified_NOT_stage_pass",
+  "workflow_run": {
+    "id": 46305982492,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-sync-version-red18",
+    "head_sha": "1ace69bb251634ab21649acb4c94b5996352c0b1"
+  },
+  "artifact_id": 15327029888,
+  "archive_bytes": 12473,
+  "archive_sha256": "6aa579b20034e9dcbe196c870f0b657a2eaafc08151b71c29e181257f763fe2a",
+  "tests": 13,
+  "failures": 2,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.sync.StreamingRoomTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ce04e93ea598d9d8499a533631ccd2eb3d86f88312010d736f0ef94a2b115237"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncFileConflictTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9fa87b6d51f8afaf55a0d263d046dc586ba7418c3e3ea2ab0e78ceebf6745837"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest",
+      "tests": 6,
+      "failures": 2,
+      "ignored": 0,
+      "report_sha256": "4b0381385c760c22e3890d19490307c7c0801992379caa1623da86a820d25e0b"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.sync.StreamingRoomTest": [],
+    "com.notessync.app.sync.SyncFileConflictTest": [],
+    "com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest": [
+      "accepted maximum version keeps later local pin dirty after old acknowledgement",
+      "accepted maximum version keeps later local pin dirty after old acknowledgement[28]"
+    ]
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.sync.StreamingRoomTest": [],
+    "com.notessync.app.sync.SyncFileConflictTest": [],
+    "com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest": [
+      "java.lang.AssertionError: Acknowledging an older captured document must not clear a later local edit\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest.scenario(SyncSaturatedVersionAuditTest.kt:51)\n\tat com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest.access$scenario(SyncSaturatedVersionAuditTest.kt:22)\n\tat com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest$scenario$1.invokeSuspend(SyncSaturatedVersionAuditTest.kt)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest.accepted maximum version keeps later local pin dirty after old acknowledgement(SyncSaturatedVersionAuditTest.kt:54)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "java.lang.AssertionError: Acknowledging an older captured document must not clear a later local edit\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest.scenario(SyncSaturatedVersionAuditTest.kt:51)\n\tat com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest.access$scenario(SyncSaturatedVersionAuditTest.kt:22)\n\tat com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest$scenario$1.invokeSuspend(SyncSaturatedVersionAuditTest.kt)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest.accepted maximum version keeps later local pin dirty after old acknowledgement(SyncSaturatedVersionAuditTest.kt:54)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "SATURATED_VERSION api=28 case=maximum sent=9223372036854775807 current=9223372036854775807 dirtyAfterOldAck=false pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=35 case=maximum sent=9223372036854775807 current=9223372036854775807 dirtyAfterOldAck=false pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=28 case=ordinary sent=1000 current=1795983827320 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=35 case=ordinary sent=1000 current=1795983827423 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=28 case=one-remaining sent=9223372036854775806 current=9223372036854775807 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=35 case=one-remaining sent=9223372036854775806 current=9223372036854775807 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\n"
+    ]
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {},
+  "verified_at": "2026-11-29T20:27:43.685757+00:00",
+  "classification": {
+    "root": "SATURATED_ACCEPTED_SYNC_VERSION_CANNOT_DISTINGUISH_LATE_ACK_FROM_NEW_LOCAL_EDIT",
+    "legacy_controls_passed": 7,
+    "new_controls_passed": 4,
+    "stdout_rows": [
+      [
+        "28",
+        "maximum",
+        "9223372036854775807",
+        "9223372036854775807",
+        "false"
+      ],
+      [
+        "35",
+        "maximum",
+        "9223372036854775807",
+        "9223372036854775807",
+        "false"
+      ],
+      [
+        "28",
+        "ordinary",
+        "1000",
+        "1795983827320",
+        "true"
+      ],
+      [
+        "35",
+        "ordinary",
+        "1000",
+        "1795983827423",
+        "true"
+      ],
+      [
+        "28",
+        "one-remaining",
+        "9223372036854775806",
+        "9223372036854775807",
+        "true"
+      ],
+      [
+        "35",
+        "one-remaining",
+        "9223372036854775806",
+        "9223372036854775807",
+        "true"
+      ]
+    ],
+    "actual_import_PIN_and_markSynced_boundaries": true,
+    "whole_other_fields_unchanged_before_policy_assert": true,
+    "ordinary_wall_clock_extreme_or_actual_signed_network_not_measured": true,
+    "local_pin_itself_preserved_only_dirty_flag_is_erased": true,
+    "two_peer_convergence_not_executed": true
+  }
+}
