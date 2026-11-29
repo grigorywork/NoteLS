@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.notessync.app.sync.android.SyncViewModel
@@ -121,7 +120,7 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                 }
             )
         }
-        composable(
+        appScreen(
             route = Routes.EDITOR,
             arguments = listOf(
                 navArgument("noteId") { type = NavType.LongType; defaultValue = -1L },
@@ -143,7 +142,7 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                 } }
             )
         }
-        composable(Routes.DIARY) {
+        appScreen(Routes.DIARY) {
             com.notessync.app.ui.screens.DiaryScreen(onBack = { back() }, onOpenNote = { id -> navigate(Routes.editor(id)) })
         }
         publicScreen(Routes.ANALYTICS) {
@@ -171,7 +170,7 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
         publicScreen(Routes.QUOTES) {
             QuotesScreen(onBack = { back() })
         }
-        composable("${Routes.SETTINGS}?section={section}", arguments = listOf(
+        appScreen("${Routes.SETTINGS}?section={section}", arguments = listOf(
             navArgument("section") { type = NavType.StringType; nullable = true; defaultValue = null }
         )) { entry ->
             SettingsScreen(
@@ -180,7 +179,7 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                 initialGroup = entry.arguments?.getString("section")
             )
         }
-        composable(Routes.SYNC) {
+        appScreen(Routes.SYNC) {
             val syncViewModel: SyncViewModel = viewModel(viewModelStoreOwner = activity)
             DisposableEffect(activity, syncViewModel) {
                 activity.lifecycle.addObserver(syncViewModel)
@@ -192,7 +191,7 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                 viewModel = syncViewModel
             )
         }
-        composable(Routes.SCANNER) {
+        appScreen(Routes.SCANNER) {
             val syncViewModel: SyncViewModel = viewModel(viewModelStoreOwner = activity)
             ScannerScreen(
                 onResult = { payload ->

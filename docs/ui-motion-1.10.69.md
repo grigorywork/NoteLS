@@ -1,3 +1,9 @@
+## Первый target71/1, исправление explicit current-entry guard, повтор ожидается
+
+71 тест,1 отказ/0 пропусков;70pass,11из12новыхpass. Сбой privacyassert PRIVATE_OUTGOING на32ms: одного None для NavHost оказалось недостаточно. Официальный NavigationCompose2.8.5 сохраняет visibleEntries до очистки перехода; sizeTransform ужеnull. Добавлен явный public currentBackStackEntry guard для тела всех маршрутов. Те же32ms/DoesNotExist/Dispose assertions сохранены; добавлены диагностики текущего маршрута и semantics. Точная внутренняя последовательность кадров первого сбоя не объявляется однозначно изолированной.
+
+Реальные NativeGraphics пиксели первого target:green230→251→255; ввод во время перехода прошёл. Остальные новые случаи прошли. Lint/assemble после отказа не выполнялись. Native95script/code>=92готовы,74hostPythonpass; фактический Android95не проверен. Отрицательный proof ui-motion-1.10.69-first-targeted.json.
+
 # Этап95 — плавные переходы и настройка
 
 Кандидат1.10.69/code92/Room21/data2/security3. Этап НЕзакрыт, сборка пока не проверена. Последний установщик1.10.68/code91;94closed. Исходная веткаcodex/ui-motion-1.10.69 от8a2027f6cfbc5168d5d1bfdb4c34926c0dd0df69.

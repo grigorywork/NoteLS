@@ -23,11 +23,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.notessync.app.i18n.UiLanguage
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.ui.navigation.AppNavigationHost
+import com.notessync.app.ui.navigation.appScreen
 import com.notessync.app.ui.navigation.Routes
 import com.notessync.app.ui.navigation.publicScreen
 import com.notessync.app.ui.settings.MotionSettings
@@ -129,7 +129,7 @@ class MotionUiTest {
         compose.setContent { AppMotionContent(true) {
             controller = rememberNavController()
             AppNavigationHost(controller, "private") {
-                composable("private") {
+                appScreen("private") {
                     DisposableEffect(Unit) { onDispose { disposed = true } }
                     Text("PRIVATE_OUTGOING")
                 }
@@ -140,6 +140,8 @@ class MotionUiTest {
         compose.onNodeWithText("PRIVATE_OUTGOING").assertIsDisplayed()
         compose.runOnIdle { controller.navigate(Routes.QUOTES) }
         compose.mainClock.advanceTimeBy(32); compose.waitForIdle()
+        println("MOTION_NAV32 current=${controller.currentBackStackEntry?.destination?.route} disposed=$disposed")
+        println(compose.onRoot(useUnmergedTree = true).printToString())
         compose.onNodeWithText("PRIVATE_OUTGOING").assertDoesNotExist()
         compose.onNodeWithText("PUBLIC_CURRENT").assertIsDisplayed()
         compose.runOnIdle { assertTrue(disposed) }
