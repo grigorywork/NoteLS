@@ -73,7 +73,15 @@ class RunningTaskNotificationsTest {
         val note = NoteEntity(title = "Durable task", isTask = true, taskTimerStartedAt = now - 5000,
             taskCountdownEndAt = now + 60_000).let { it.copy(id = db.noteDao().upsert(it)) }
         val other = Notification.Builder(app, "other").setSmallIcon(android.R.drawable.ic_popup_reminder).build()
-        manager.notify("notels:reminder:7", 0, other); manager.notify(RunningTaskNotifications.TAG_PREFIX + "stale", 0, other)
+        // A valid unrelated ordinary reminder retains its exact UUID owner through counter refresh.
+        // The old synthetic orphan used this reserved tag without any owner row.
+        val reminder = NoteEntity(id = 7, title = "Unrelated public reminder", reminderAt = now - 1)
+        db.noteDao().upsert(reminder)
+        val reminderNotification = Notification.Builder(app, "other").setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setContentText(reminder.title).addExtras(android.os.Bundle().apply {
+                putString(com.notessync.app.reminders.ReminderAlerts.OWNER, reminder.syncId)
+            }).build()
+        manager.notify("notels:reminder:7", 0, reminderNotification); manager.notify(RunningTaskNotifications.TAG_PREFIX + "stale", 0, other)
         assertEquals(note.taskCountdownEndAt, RunningTaskNotifications.refreshNow(app))
         assertEquals(3, manager.activeNotifications.size)
         assertEquals(2, manager.activeNotifications.count { it.tag.startsWith(RunningTaskNotifications.TAG_PREFIX) })

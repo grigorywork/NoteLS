@@ -82,12 +82,13 @@ class PostedReminderPrivacyAuditTest {
         assertEquals(expectedHidden,currentBook.isProtected)
         assertEquals(expectedHidden,db.noteDao().getAlarmSnapshot(note.id)!!.hidden)
         // Explicitly finish both existing production refresh bodies. Never re-deliver the reminder to manufacture masking.
+        if(kind=="owner-protected-disabled-counter") SettingsRepository.get(app).setRunningTaskNotifications(false)
         RunningTaskNotifications.refreshNow(app);SubtaskAlarms.reconcile(app,db)
         assertEquals("Protecting a notebook must not edit the parent note",note,db.noteDao().getById(note.id))
         val current=posted()
         println("POSTED_REMINDER_PRIVACY api=${Build.VERSION.SDK_INT} kind=$kind hiddenNow=$expectedHidden current=$current wholeNoteUnchanged=true")
         when(kind) {
-            "owner-protected"->assertTrue("An already posted reminder must not retain its title after its owner becomes protected",current==null || current=="Защищённая запись")
+            "owner-protected", "owner-protected-disabled-counter"->assertTrue("An already posted reminder must not retain its title after its owner becomes protected",current==null || current=="Защищённая запись")
             "unrelated-control"->assertEquals("Protecting another notebook must preserve this public alert",title,current)
             else->assertEquals("Already protected delivery must retain its generic title", "Защищённая запись",current)
         }
@@ -95,4 +96,20 @@ class PostedReminderPrivacyAuditTest {
     @Test fun `posted public reminder masks or clears after production owner protection`()=runBlocking<Unit> {scenario("owner-protected")}
     @Test fun `protecting unrelated notebook preserves the posted public reminder control`()=runBlocking<Unit> {scenario("unrelated-control")}
     @Test fun `already protected delivery remains generic after normal cleanup control`()=runBlocking<Unit> {scenario("already-protected-control")}
+    @Test fun `owner privacy cleanup still runs when optional running counters are disabled`()=runBlocking<Unit> {scenario("owner-protected-disabled-counter")}
+    @Test fun `fresh UUID replacement removes old alert while unrelated owner remains unchanged`()=runBlocking<Unit> {
+        val now=System.currentTimeMillis()-1000
+        val original=NoteEntity(title="Old identity",reminderAt=now).let {it.copy(id=db.noteDao().upsert(it))}
+        val control=NoteEntity(title="Unrelated exact title",reminderAt=now).let {it.copy(id=db.noteDao().upsert(it))}
+        for(row in listOf(original,control)) deliverReminder(app,ReminderScheduler.deliveryIntent(app,row.id,false,now,row.syncId,row.title))
+        assertEquals(2,manager.activeNotifications.size)
+        val replaced=original.copy(syncId="replacement-owner",title="New identity")
+        db.noteDao().upsert(replaced)
+        RunningTaskNotifications.refreshNow(app)
+        val kept=manager.activeNotifications.single()
+        assertEquals(ReminderScheduler.notificationTag(control.id,false),kept.tag)
+        assertEquals(control.title,kept.notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+        assertEquals(replaced,db.noteDao().getById(original.id));assertEquals(control,db.noteDao().getById(control.id))
+    }
+
 }

@@ -509,7 +509,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                     try { saveNow() }
                     catch (error: Exception) {
                         if (error is CancellationException) throw error
-                        message = EditorMessage.SAVE_FAILED
+                        message = if (error is EditorSaveConflict) EditorMessage.SAVE_CONFLICT else EditorMessage.SAVE_FAILED
                     }
                 }
         }
@@ -548,11 +548,17 @@ class NoteEditorViewModel @JvmOverloads constructor(
         withContext(NonCancellable) { persistNow(force) }
     }
 
-    private suspend fun persistNow(force: Boolean): Boolean {
+    private data class TransformCommit(val source: com.notessync.app.ai.EditorTransformSource, val result: String)
+    private suspend fun persistNow(force: Boolean, transform: TransformCommit? = null): Boolean {
         if (deleted) return false
         if (!force && !exists && title.isBlank() && contentField.text.isBlank() && !hasTables && !hasSubtasks && !hasDrawing) return true
 
         val now = System.currentTimeMillis()
+        val previous = lastSavedNote
+        val submittedTitle = title
+        val submittedBody = contentField.text
+        val submittedFormatting = formatting
+        val submittedVersion = document.changeVersion
         val submittedSubtasks = subtasks
         val submittedDrawing = drawing
         var committedDrawing = lastSavedDrawing
@@ -561,12 +567,16 @@ class NoteEditorViewModel @JvmOverloads constructor(
         var subtaskAlarmChanged = false
         val tablesSnapshot = tables
         val unknownSnapshot = unsupportedTables
-        val baseNote = NoteEntity(
+        var baseNote = NoteEntity(
             id = if (exists) currentNoteId else 0,
             syncId = syncId,
-            title = title.trim(),
-            content = contentField.text,
-            textFormat = formatting.encode(),
+            title = if (previous != null && submittedTitle == previous.title) previous.title else submittedTitle.trim(),
+            content = submittedBody,
+            textFormat = withContext(Dispatchers.Default) {
+                if (previous != null && submittedBody == previous.content &&
+                    submittedFormatting == TextFormatting.decode(previous.textFormat, previous.content.length)) previous.textFormat
+                else submittedFormatting.encode()
+            },
             taskPriority = taskPriority,
             notebookId = notebookId,
             isFavorite = isFavorite,
@@ -593,7 +603,15 @@ class NoteEditorViewModel @JvmOverloads constructor(
         val chosenTarget = notebookTarget
         val choiceDirty = notebookChoiceDirty
         val choiceVersion = notebookChoiceVersion
-        val encodedTables = withContext(Dispatchers.Default) { tablesSnapshot?.encode() ?: unknownSnapshot }
+        val encodedTables = withContext(Dispatchers.Default) {
+            if (previous != null && tablesSnapshot == NoteTables.decode(previous.tablesData) &&
+                (tablesSnapshot != null || unknownSnapshot == previous.tablesData)) previous.tablesData
+            else tablesSnapshot?.encode() ?: unknownSnapshot
+        }
+        var committedFormat = submittedFormatting
+        var committedTables = tablesSnapshot
+        var committedUnknownTables = unknownSnapshot
+        var transformedFormat: TextFormatting? = null
         var accepted = false
         var acceptedNotebook: NotebookEntity? = null
         var committedNote: NoteEntity? = null
@@ -616,11 +634,22 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 accessDenied = true
                 return@withTransaction false
             }
+            if (transform != null) {
+                val source = transform.source
+                val current = noteDao.getTransformAccess(currentNoteId)
+                if (current != source.access || !source.access.allowed(ProtectionSession.state.value) ||
+                    contentField.text !== source.body || formatting != source.formatting || document.changeVersion != submittedVersion ||
+                    isClosing || !SettingsRepository.get(app).state.value.aiEnabled) return@withTransaction false
+                val replacement = source.body.replaceRange(source.start, source.end, transform.result)
+                transformedFormat = withContext(Dispatchers.Default) {
+                    source.formatting.edited(source.body, replacement, source.start, source.end)
+                }
+                baseNote = baseNote.copy(content = replacement, textFormat = withContext(Dispatchers.Default) { transformedFormat!!.encode() })
+            }
             accepted = true; acceptedNotebook = targetBook
             val local = baseNote.copy(tablesData = encodedTables, isPinned = fresh?.isPinned ?: false,
                 notebookId = targetId)
-            val previous = lastSavedNote
-            val merged = com.notessync.app.ui.tasks.mergeExternalTaskTiming(local, previous, fresh)
+            val merged = mergeEditorNote(local, previous, fresh)
             val note = if (fresh == null) merged else merged.copy(createdAt = fresh.createdAt, isProtected = fresh.isProtected,
                 passwordHash = fresh.passwordHash, passwordSalt = fresh.passwordSalt, updatedAt = nextChangeTimestamp(fresh.updatedAt, now))
             val freshSubtasks = if (exists) db.subtaskDao().get(currentNoteId).map { it.item() } else emptyList()
@@ -639,11 +668,11 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 (freshSubtasks.isNotEmpty() && note.isTask && note.isCompleted && fresh?.isCompleted != true)
             committedSubtasks = mergedSubtasks
             committedAccess = fresh?.let { noteDao.getEditorDates(it.id) }
-            if (!subtaskChanges && !drawingChanges && previous != null && fresh?.notebookId == local.notebookId && local.copy(isPinned = previous.isPinned, isProtected = previous.isProtected,
-                    passwordHash = previous.passwordHash, passwordSalt = previous.passwordSalt,
-                    updatedAt = previous.updatedAt, dirty = previous.dirty) == previous) {
-                committedNote = com.notessync.app.ui.tasks.mergeExternalTaskTiming(previous, previous, fresh).copy(
-                    isProtected = note.isProtected, passwordHash = note.passwordHash, passwordSalt = note.passwordSalt)
+            committedFormat = withContext(Dispatchers.Default) { TextFormatting.decode(note.textFormat, note.content.length) }
+            committedTables = withContext(Dispatchers.Default) { NoteTables.decode(note.tablesData) }
+            committedUnknownTables = if (committedTables == null) note.tablesData else ""
+            if (!subtaskChanges && !drawingChanges && fresh != null && note.copy(updatedAt = fresh.updatedAt, dirty = fresh.dirty) == fresh) {
+                committedNote = fresh
                 return@withTransaction false
             }
             if (subtaskAlarmChanged) com.notessync.app.reminders.AlarmReconciler.requireRecovery(app)
@@ -672,7 +701,22 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 savedState["createdHere"] = true
             }
             createdAt = committed.createdAt
-            lastSavedNote = committed
+            val adoptTitle = title == submittedTitle
+            val adoptBody = contentField.text === submittedBody && formatting == submittedFormatting && document.changeVersion == submittedVersion
+            val adoptTables = tables == tablesSnapshot && unsupportedTables == unknownSnapshot
+            if (transform != null && adoptBody) {
+                document.commitReplacement(transform.source.body, transform.source.start, transform.source.end,
+                    transform.result, requireNotNull(transformedFormat))
+            }
+            document.adoptExternal(if (adoptTitle && committed.title != baseNote.title) committed.title else null,
+                if (adoptBody) committed.content to committedFormat else null,
+                if (adoptTables) committedTables to committedUnknownTables else null)
+            // If new input arrived while Room was suspended, the next save must compare it with its
+            // submitted baseline, rather than treating an adopted peer value as the local starting point.
+            lastSavedNote = committed.copy(title = if (adoptTitle) committed.title else baseNote.title,
+                content = if (adoptBody) committed.content else submittedBody,
+                textFormat = if (adoptBody) committed.textFormat else withContext(Dispatchers.Default) { submittedFormatting.encode() },
+                tablesData = if (adoptTables) committed.tablesData else encodedTables)
             committedDates = committedAccess
         }
         if (accepted) {
@@ -686,7 +730,16 @@ class NoteEditorViewModel @JvmOverloads constructor(
         if (accepted) lastSavedNote?.let { isProtected = it.isProtected; passwordHash = it.passwordHash; passwordSalt = it.passwordSalt }
         // A notification command may have changed timing while this editor was open.
         // Do not clobber a newer UI gesture that arrived while the transaction was saving.
-        if (accepted) lastSavedNote?.let { adoptTaskTiming(baseNote, it) }
+        if (accepted) committedNote?.let {
+            adoptTaskTiming(baseNote, it)
+            if (isFavorite == baseNote.isFavorite) isFavorite = it.isFavorite
+            if (noteColor == baseNote.noteColor) noteColor = it.noteColor
+            if (taskColor == baseNote.taskColor) taskColor = it.taskColor
+            if (taskPriority == baseNote.taskPriority) taskPriority = it.taskPriority
+            if (taskDueAt == baseNote.taskDueAt) taskDueAt = it.taskDueAt
+            if (dayKey == baseNote.dayKey) dayKey = it.dayKey
+            if (isTask == baseNote.isTask) isTask = it.isTask
+        }
         if (accepted && notebookChoiceVersion == choiceVersion) {
             notebookId = acceptedNotebook?.id; notebookName = acceptedNotebook?.name
             updateNotebookTarget(acceptedNotebook)
@@ -721,7 +774,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
         } catch (error: Exception) {
             isClosing = false
             if (error is CancellationException) throw error
-            message = EditorMessage.SAVE_FAILED
+            message = if (error is EditorSaveConflict) EditorMessage.SAVE_CONFLICT else EditorMessage.SAVE_FAILED
             false
         }
     }
@@ -835,12 +888,21 @@ class NoteEditorViewModel @JvmOverloads constructor(
     fun observeTransformAccess(id: Long) = noteDao.observeTransformAccess(id)
     suspend fun applyTransform(source: com.notessync.app.ai.EditorTransformSource, result: String): Boolean {
         com.notessync.app.ai.TransformLimits.output(result)
+        // Keep this fast check outside the write transaction: a peer is allowed to commit here.
         if (!transformSourceCurrent(source)) return false
-        // One atomic text/formatting history entry. Metadata and attachments stay outside this edit.
-        document.replaceRange(source.body, source.start, source.end, result)
-        try { saveNow(force = true) }
-        catch (error: Exception) { if (error is CancellationException) throw error; message = EditorMessage.SAVE_FAILED }
-        return !accessDenied && !deleted
+        protection.awaitIdle()
+        return try {
+            saveMutex.withLock {
+                if (!loaded || isClosing || accessDenied || deleted) return@withLock false
+                // The same source/access check is repeated inside the actual parent/child transaction,
+                // before any text/history change. SQL failure leaves the complete local draft intact.
+                withContext(NonCancellable) { persistNow(force = true, transform = TransformCommit(source, result)) }
+            }
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            message = if (error is EditorSaveConflict) EditorMessage.SAVE_CONFLICT else EditorMessage.SAVE_FAILED
+            false
+        }
     }
 
     fun chooseTaskDeadline(at: Long?) {
@@ -850,7 +912,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             try { saveNow(force = true) }
             catch (error: Exception) {
                 if (error is CancellationException) throw error
-                message = EditorMessage.SAVE_FAILED
+                message = if (error is EditorSaveConflict) EditorMessage.SAVE_CONFLICT else EditorMessage.SAVE_FAILED
             }
         }
     }
@@ -971,7 +1033,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             try { saveNow() }
             catch (error: Exception) {
                 if (error is CancellationException) throw error
-                message = EditorMessage.SAVE_FAILED
+                message = if (error is EditorSaveConflict) EditorMessage.SAVE_CONFLICT else EditorMessage.SAVE_FAILED
             }
         }
     }

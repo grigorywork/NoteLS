@@ -13,7 +13,7 @@ import java.time.ZoneId
 /** One inexact non-wakeup local-day boundary, only while a month/week widget is installed. */
 internal object WidgetDayBoundary {
     const val ACTION = "com.notessync.app.widget.DAY_BOUNDARY"
-    private var owner: Context? = null
+    private var owner = java.lang.ref.WeakReference<Context>(null)
     private var scheduledAt: Long? = null
     internal fun next(now: Long, zone: ZoneId): Long = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         .plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
@@ -22,7 +22,7 @@ internal object WidgetDayBoundary {
 
     @Synchronized fun schedule(context: Context): Boolean {
         val app = context.applicationContext
-        if (owner !== app) { owner = app; scheduledAt = null }
+        if (owner.get() !== app) { owner = java.lang.ref.WeakReference(app); scheduledAt = null }
         val widgets = AppWidgetManager.getInstance(app)
         val installed = widgets.getAppWidgetIds(ComponentName(app, CalendarWidgetProvider::class.java)).isNotEmpty() ||
             widgets.getAppWidgetIds(ComponentName(app, WeeklyWidgetProvider::class.java)).isNotEmpty()

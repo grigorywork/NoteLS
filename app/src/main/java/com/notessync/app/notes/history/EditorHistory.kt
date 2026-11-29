@@ -48,6 +48,29 @@ class EditorHistory(
     fun breakGroup() { mergeOpen = false }
     fun clear() { undo.clear(); redo.clear(); estimatedBytes = 0; breakGroup() }
 
+    /** Patches of an adopted external field have obsolete offsets; unrelated history remains usable. */
+    fun rebaseExternal(titleChanged: Boolean, contentChanged: Boolean, tablesChanged: Boolean) {
+        if (!titleChanged && !contentChanged && !tablesChanged) return
+        fun retained(entries: ArrayDeque<Entry>): List<Entry> = entries.filterNot {
+            (titleChanged && it.title != null) ||
+                (contentChanged && (it.content != null || it.beforeFormat != it.afterFormat || it.beforeCursor.pending != it.afterCursor.pending)) ||
+                (tablesChanged && it.tables != null)
+        }.map { entry ->
+            fun cursor(value: EditorCursor) = value.copy(
+                pending = if (contentChanged) emptyMap() else value.pending,
+                field = if (tablesChanged && value.field == EditorField.TABLE) EditorField.CONTENT else value.field,
+                cell = if (tablesChanged) null else value.cell,
+                cellSelection = if (tablesChanged) null else value.cellSelection)
+            entry.copy(beforeCursor = cursor(entry.beforeCursor), afterCursor = cursor(entry.afterCursor))
+        }
+        val keptUndo = retained(undo); val keptRedo = retained(redo)
+        undo.clear(); undo.addAll(keptUndo); redo.clear(); redo.addAll(keptRedo)
+        estimatedBytes = (keptUndo + keptRedo).sumOf { it.bytes }
+        while (estimatedBytes > maxBytes && undo.isNotEmpty()) estimatedBytes -= undo.removeFirst().bytes
+        while (estimatedBytes > maxBytes && redo.isNotEmpty()) estimatedBytes -= redo.removeFirst().bytes
+        breakGroup()
+    }
+
     fun record(before: EditorSnapshot, after: EditorSnapshot, kind: EditKind): HistoryResult {
         val title = Patch.between(before.title, after.title, before.cursor.title, after.cursor.title)
         val content = Patch.between(before.content, after.content, before.cursor.content, after.cursor.content)
@@ -165,7 +188,7 @@ class EditorHistory(
             val newTitle = title?.apply(current.title, backwards) ?: current.title
             val newContent = content?.apply(current.content, backwards) ?: current.content
             val cursor = if (backwards) beforeCursor else afterCursor
-            return EditorSnapshot(newTitle, newContent, if (backwards) beforeFormat else afterFormat,
+            return EditorSnapshot(newTitle, newContent, if (beforeFormat == afterFormat) current.formatting else if (backwards) beforeFormat else afterFormat,
                 cursor.copy(title = cursor.title.bounded(newTitle.length), content = cursor.content.bounded(newContent.length)),
                 tables?.let { if (backwards) it.before else it.after } ?: current.tables,
                 subtasks?.let {

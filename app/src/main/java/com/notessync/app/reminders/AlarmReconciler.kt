@@ -69,6 +69,7 @@ internal object AlarmReconciler {
 
     /** Call after commit, including partial/cancelled exchanges; only these IDs are touched. */
     suspend fun refreshNotes(context: Context, db: AppDatabase, ids: Set<Long>) = lock.withLock {
+        try {
         for (batch in ids.toList().chunked(200)) {
             currentCoroutineContext().ensureActive()
             db.withTransaction {
@@ -82,10 +83,19 @@ internal object AlarmReconciler {
             }
         }
         com.notessync.app.data.subtasks.SubtaskAlarms.reconcile(context, db)
+        } catch (error: Exception) {
+            withContext(NonCancellable) { requireRecovery(context) }
+            throw error
+        }
     }
     private fun publish(context: Context, note: NoteAlarmSnapshot) {
         val title = if (note.hidden) uiText("Защищённая запись") else note.title.ifBlank { uiText("Без названия") }
-        note.reminderAt?.let { ReminderScheduler.schedule(context, note.id, title, it, note.syncId) }
-        if (note.isTask) note.taskCountdownEndAt?.let { ReminderScheduler.scheduleTimer(context, note.id, title, it, note.syncId) }
+        val now = System.currentTimeMillis()
+        note.reminderAt?.takeIf { it > now }?.let {
+            check(ReminderScheduler.schedule(context, note.id, title, it, note.syncId)) { "Reminder publication rejected" }
+        }
+        if (note.isTask) note.taskCountdownEndAt?.takeIf { it > now }?.let {
+            check(ReminderScheduler.scheduleTimer(context, note.id, title, it, note.syncId)) { "Timer publication rejected" }
+        }
     }
 }

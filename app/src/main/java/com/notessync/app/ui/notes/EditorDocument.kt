@@ -36,6 +36,8 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
     var canUndo by mutableStateOf(false)
     var canRedo by mutableStateOf(false)
     var editorField by mutableStateOf(EditorField.CONTENT)
+    var changeVersion by mutableLongStateOf(0L)
+        private set
     var historyRestoreVersion by mutableLongStateOf(0L)
 
     private fun snapshot() = EditorSnapshot(title, contentField.text, formatting, EditorCursor(
@@ -48,7 +50,7 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
         if (!canEdit()) return
         val before = if (historyEnabled) snapshot() else null
         if (kind == EditKind.ATOMIC) history.breakGroup()
-        Snapshot.withMutableSnapshot { change() }
+        Snapshot.withMutableSnapshot { change(); changeVersion++ }
         if (before != null && history.record(before, snapshot(), kind) == HistoryResult.TOO_LARGE) {
             report(EditorMessage.HISTORY_LIMIT)
         }
@@ -65,6 +67,7 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
         val before = titleField
         if (before.text == next.text) {
             if (before.selection != next.selection || before.composition != next.composition) history.breakGroup()
+            if (titleField != next) changeVersion++
             titleField = next
             return
         }
@@ -91,6 +94,7 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
         val before = contentField
         if (before.text == newValue.text) {
             if (before.selection != newValue.selection || before.composition != newValue.composition) history.breakGroup()
+            if (contentField != newValue) changeVersion++
             updateContent(newValue)
             return
         }
@@ -116,7 +120,7 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
                 subtasks = it.subtasks
                 drawing = it.drawing
                 tableCell = it.cursor.cell; tableSelection = it.cursor.cellSelection
-                historyRestoreVersion++
+                historyRestoreVersion++; changeVersion++
             }
         }
         publishHistory()
@@ -147,6 +151,7 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
         catch (_: FormattingLimitReached) { report(EditorMessage.FORMATTING_LIMIT) }
     }
     fun selectAllContent() {
+        changeVersion++
         history.breakGroup()
         pendingFormatting = emptyMap()
         contentField = contentField.copy(selection = TextRange(0, contentField.text.length))
@@ -351,6 +356,36 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
         )) }
     }
 
+
+    /** Called only after the parent/child transaction commits, without recording a local edit. */
+    fun adoptExternal(titleValue: String?, body: Pair<String, TextFormatting>?, tableValue: Pair<NoteTables?, String>?) {
+        val titleChanged = titleValue != null && titleValue != title
+        val bodyChanged = body != null && (body.first != contentField.text || body.second != formatting)
+        val tablesChanged = tableValue != null && (tableValue.first != tables || tableValue.second != unsupportedTables)
+        history.rebaseExternal(titleChanged, bodyChanged, tablesChanged)
+        Snapshot.withMutableSnapshot {
+            if (titleChanged) { val value = requireNotNull(titleValue); titleField = TextFieldValue(value, titleField.selection.bounded(value.length)) }
+            if (bodyChanged) {
+                contentField = TextFieldValue(body!!.first, contentField.selection.bounded(body.first.length))
+                formatting = body.second; pendingFormatting = emptyMap()
+            }
+            if (tablesChanged) {
+                tables = tableValue!!.first; unsupportedTables = tableValue.second
+                tableCell = null; tableSelection = null
+            }
+            if (titleChanged || bodyChanged || tablesChanged) { changeVersion++; historyRestoreVersion++ }
+        }
+        publishHistory()
+    }
+    private fun TextRange.bounded(length: Int) = TextRange(start.coerceIn(0, length), end.coerceIn(0, length))
+    /** The accepted generated edit is one history step and uses exactly the committed formatting. */
+    fun commitReplacement(body: String, start: Int, end: Int, replacement: String, format: TextFormatting) {
+        onEditorFocus(EditorField.CONTENT)
+        edit {
+            contentField = TextFieldValue(body.replaceRange(start, end, replacement), TextRange(start + replacement.length))
+            formatting = format; pendingFormatting = emptyMap()
+        }
+    }
 
     fun clearHistory() { history.clear(); publishHistory() }
     fun releaseHistory() { history.clear() }

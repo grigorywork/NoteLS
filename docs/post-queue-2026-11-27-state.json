@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 3058685,
+    "active_ms": 3564521,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2223,6 +2223,83 @@
           "app/src/main/java/com/notessync/app/ui/notes/text/FormattedText.kt",
           "/workspace/scratch/notels-postqueue-fixes/target5b-source-audit.json"
         ]
+      },
+      {
+        "start": "2026-11-29T23:18:45.070886+00:00",
+        "scope": "Add meaningful real editor peer-conflict, rollback and concurrent-input regressions for the remaining source-safe merge implementation",
+        "source_head": "0989836628b4d561de2b648a29720d027ba65294",
+        "end": "2026-11-29T23:20:31.169063+00:00",
+        "active_ms": 106098,
+        "notes": "Prepared5 NativeRoom editor regressions for exact raw peer adoption/no-op, body conflict+blocked exit/draft history, independent title undo with peer formatting, newer input during suspended parent TX, and transform SQL rollback/nohistory. Added2 history field-rebase regressions and RU/EN explicit conflict message source. Allscratch/not applied/not compiled; boundary188 retry remains soleCI.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/EditorPeerSaveSafetyTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/EditorHistoryExternalMergeTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/editor-vm-merge-map.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:21:51.800098+00:00",
+        "scope": "Prepare deterministic OS-rejection recovery regressions from exact Robolectric AlarmManager API and review three-way merge rollback/privacy edge cases",
+        "source_head": "0989836628b4d561de2b648a29720d027ba65294",
+        "end": "2026-11-29T23:23:20.034453+00:00",
+        "active_ms": 88234,
+        "notes": "Prepared exact4.14.1 nonfinal AlarmManager shadow fault boundary and2casesx28/35: rejectedpartialpage keeps pending/cursor0/wholeRows, next real retry idempotent; targetedrejection durablepending/unrelatedalarm unchanged. Extendedpostedprivacy2casesxSDK(disabledcounter/UUIDreplacement). Audited oldrunningnotificationcontrol: replace orphanreservedtagfixture withrealunrelatedUUIDowner, retainallcount/disable assertions. Allscratch/uncompiled/no quota ornative73claim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/AlarmPublicationRecoveryTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/remaining-state-source-review.json",
+          "/workspace/scratch/notels-postqueue-fixes/remaining-notifications-map.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:23:49.314863+00:00",
+        "scope": "Audit the prepared peer-save implementation against existing transaction, history, transform and source-retention contracts before the state batch can be applied",
+        "source_head": "0989836628b4d561de2b648a29720d027ba65294",
+        "end": "2026-11-29T23:24:50.819966+00:00",
+        "active_ms": 61505,
+        "notes": "Source-audited scratch merge against existing TX/saveMutex/late-input/history/protected-draft contracts; raw format/table preservation, exact merged no-op, transform SQL rollback, newer UI input conflict baseline, field-specific redo invalidation. Retained source barrier outsideTX avoids writerdeadlock. Corrected nullabletitle guard and obsolete tablefocus onhistoryrebase. Prepared exact existing regression inventory; scratch only, not app/runtimepass.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/EditorNoteMerge.kt",
+          "/workspace/scratch/notels-postqueue-fixes/NoteEditorViewModel.merge-corrected.kt",
+          "/workspace/scratch/notels-postqueue-fixes/EditorHistory.merge-corrected.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:25:10.623291+00:00",
+        "scope": "Prepare exact final state-batch regression manifest and integration leases without touching the frozen boundary target sources",
+        "source_head": "0989836628b4d561de2b648a29720d027ba65294",
+        "end": "2026-11-29T23:26:02.730163+00:00",
+        "active_ms": 52106,
+        "notes": "Prepared fresh leased state-batch map13main6test and exact217/40class regression manifest;21meaningfuladditionalcases. Includes retainedprivacy107, realpeer/transform/captureownsave/history/format/drawing/notebook/notification/ACK/alarm/SQLbudget controls. Allfilebasesverifiedagainstcurrent0989; no frozen app/testmutation or compilation claimed.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/state-batch-map.json",
+          "/workspace/scratch/notels-postqueue-fixes/target6-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:26:48.365998+00:00",
+        "scope": "Prepare independent full and signed73 verification contracts from the verified72 baseline, retaining all original cases and exact compiled resource and schema checks",
+        "source_head": "0989836628b4d561de2b648a29720d027ba65294",
+        "end": "2026-11-29T23:28:26.520438+00:00",
+        "active_ms": 98154,
+        "notes": "Prepared source-derivedfuturefull1202/276 expected manifest (1057all245baselineclasses retained;145newcases), exactcase names/counts andexplicitLIKEimplementationtestnameevolution. Prepared strictfull/Signed73 verifier retaining APIZIP/pin/v2v3/nondebug/Room21compiled26DDL/resources/newDEX!=72 plus compiledfragment/parser/alert/merge/privatereceiver markers. SyntaxONLY; no full/Signed/source-ready marker or proof produced.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/full-source-inventory.preview.json",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective73.py"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:28:54.887756+00:00",
+        "scope": "Independently verify successful boundary188 reports and fresh original previews, then apply the remaining four-root state batch with exact regression manifest",
+        "source_head": "0989836628b4d561de2b648a29720d027ba65294",
+        "end": "2026-11-29T23:30:34.626935+00:00",
+        "active_ms": 99739,
+        "notes": "Independent188/0/all33/runtime12pins/lint0/assemble plusall3freshoriginalPNG actuallyviewed/hashbound. Classified2newStaticFieldLeak warnings: onlyApplicationContext assigned; replacedcachewithWeakReference/no suppression. Appliedremaining4rootstate20files14main6test withnew220/41 exactregressionplan andpriorallasserts/deadlines. No FULL/Signed/native73 orall20fixedclaim; newstateUNCOMPILED.",
+        "evidence": [
+          "docs/postqueue-fixes-1.10.73-boundaries-targeted.json",
+          "/workspace/scratch/notels-postqueue-fixes/target5b-reviewed.json",
+          "/workspace/scratch/notels-postqueue-fixes/state-batch-applied.json",
+          "/workspace/scratch/notels-postqueue-fixes/target6-plan.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2236,7 +2313,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T23:18:11.410678+00:00",
+  "updated_at": "2026-11-29T23:30:34.626935+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

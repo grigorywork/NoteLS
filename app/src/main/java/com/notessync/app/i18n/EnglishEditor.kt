@@ -170,6 +170,7 @@ internal fun MutableMap<String, String>.addEditorEnglish() {
     put("Не удалось открыть камеру. Выберите фото из галереи.", "Could not open the camera. Choose a gallery photo instead.")
     put("Для съёмки разрешите доступ к камере в настройках приложения.", "Allow camera access in the app settings to take a photo.")
     put("Достигнут предел таблиц или текста ячейки.", "The table or cell text limit has been reached.")
+    put("Заметка изменена в другом окне или на другом устройстве. Ваши правки остались в редакторе.", "The note changed in another window or on another device. Your edits remain in this editor.")
     put("Не удалось сохранить заметку. Повторите попытку.", "Could not save the note. Try again.")
     put("Изменение слишком велико для истории. Текст сохранён в редакторе.", "This change exceeds the history limit. The text is still in the editor.")
     put("Достигнут предел оформления. Текст сохранён; используйте более крупные выделения.", "The formatting limit has been reached. The text is preserved; use larger selections.")

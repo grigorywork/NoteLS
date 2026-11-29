@@ -147,7 +147,7 @@ interface NoteDao {
     suspend fun getTrash(): List<NoteEntity> =
         NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 1 AND isPurged = 0", emptyArray(), "id"))).map { it.note }
 
-    @Query("UPDATE notes SET dirty = 0 WHERE syncId = :syncId AND updatedAt = :timestamp AND dirty = 1")
+    @Query("UPDATE notes SET dirty = 0 WHERE syncId = :syncId AND updatedAt = :timestamp AND :timestamp < 9223372036854775807 AND dirty = 1")
     suspend fun markVersionSynced(syncId: String, timestamp: Long)
 
     // Отмена удаления (Snackbar «Отменить», Этап 1).

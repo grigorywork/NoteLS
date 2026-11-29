@@ -79,10 +79,14 @@ object RunningTaskNotifications {
             privacyJob = scope.launch {
                 try {
                     alertRevision.flatMapLatest {
-                        val ids = com.notessync.app.data.subtasks.SubtaskAlarms.alertParentIds(app)
+                        val ids = (com.notessync.app.data.subtasks.SubtaskAlarms.alertParentIds(app) +
+                            com.notessync.app.reminders.ReminderAlerts.parentIds(app)).distinct().sorted()
                         if (ids.isEmpty()) flowOf(emptyList()) else AppDatabase.get(app).noteDao().observeSubtaskAlertPrivacy(ids)
                     }.distinctUntilChanged().collectLatest {
-                        withTimeout(8_000) { com.notessync.app.data.subtasks.SubtaskAlarms.reconcile(app) }
+                        withTimeout(8_000) {
+                            com.notessync.app.data.subtasks.SubtaskAlarms.reconcile(app)
+                            com.notessync.app.reminders.ReminderAlerts.cleanup(app)
+                        }
                     }
                 } catch (cancel: CancellationException) { throw cancel }
                 catch (_: Exception) { /* A real foreground restarts a failed privacy binding. */ }
@@ -116,6 +120,8 @@ object RunningTaskNotifications {
         if (renderedGeneration != currentGeneration) { cache.clear(); renderedGeneration = currentGeneration }
         currentCoroutineContext().ensureActive()
         channel(context)
+        // Alert privacy is independent of the optional running counter preference or permission.
+        com.notessync.app.reminders.ReminderAlerts.cleanup(context)
         val prefs = preferences(context)
         if (!prefs.enabled || !canNotify(context)) { clear(context); return@withLock null }
         val manager = context.getSystemService(NotificationManager::class.java)

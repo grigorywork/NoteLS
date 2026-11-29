@@ -47,8 +47,10 @@ class ReminderReceiver : BroadcastReceiver() {
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_popup_reminder)
                 .setContentTitle(if (timer) uiText("Время вышло") else uiText("Напоминание"))
-                .setContentText(title).setContentIntent(open).setAutoCancel(true).build()
+                .setContentText(title).setContentIntent(open).setAutoCancel(true)
+                .addExtras(android.os.Bundle().apply { putString(ReminderAlerts.OWNER, note.syncId) }).build()
             NotificationManagerCompat.from(context).notify(ReminderScheduler.notificationTag(id, timer), 0, notification)
+            com.notessync.app.tasks.running.RunningTaskNotifications.alertsChanged()
         }
     }
     companion object {
