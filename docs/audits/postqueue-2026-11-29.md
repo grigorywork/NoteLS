@@ -36,3 +36,10 @@ CI46269620903/job141367359691:10tests/2fail/0ignored, оба failures — suppor
 Actual body2031616bytes, knownink201576bytes, JSONwire2268485bytes, системный config2048KiB. Архив11325bytes/API SHA256bbb469e6804a9a232a5299ad6fd54ceb9db4b54a119e1e0bc8c3ad21190111ab независимо проверен вместе с HTML sums/case names/officialruntime12SHA512. Lint/assemble не выполнялись после failed test task. Это реальная NativeRoom regression, НЕactual release APK/физический телефон proof. Никакой CursorWindow размер не подменялся.
 
 Production app EXACT verified72; NoteDao byte-exact pre-refactoring71, поэтому этот исходный запрос не изменён рефакторингом. Данные не обрезать/лимитSELECT не повышать/предыдущие concurrency guards не ослаблять. Исправления — после всего3hactive audit, с собственной полной цепочкой. Точное proof: postqueue-2026-11-29-cursor-red1.json.
+
+
+## AUD-001 — отдельная actual Android SQL диагностика подготовлена
+
+Добавлен scripts/audit_cursor_window_probe.py и5host negative controls. Fixture использует authoritativeRoom21DDL26, точный current/pre-refactoring getSyncSnapshotSince SQL, теже body2031616/knownink201576. Отдельный disposable helper package выполняет ordinary Android SQLiteDatabase.rawQuery без изменения CursorWindow: parent-only sync, separate parent/child controls, combined snapshot внутриTX, repeat parent/child after snapshot; в артефакты только nonce/source/query/schema/fixtureSHA/хэши/размеры и исключение, безrawSQLite/ключей/пользовательских данных. Обе возможные native observations (readable/SQLiteBlobTooBigException) фиксируются честно, произвольная SQLошибка/неправильныйnonce/API/hash/изменённыйcontrol отвергаются.
+
+5host evidence guards PASS; Python/YAMLsyntax и hostSQLite fixture structure проверены. Java35 compile/native execution ещё НЕпроверены. Подготовленный narrow workflow только temporary diagnostic branch, не Main; без Gradle/NoteLS rebuild/resign, не заменяет actualreleaseAPK/full64native gates. Это дополнительная проверка AndroidSQLite независимо отNativeRoom/Robolectric, НЕзапуск самого NoteLSAPK/его UI.

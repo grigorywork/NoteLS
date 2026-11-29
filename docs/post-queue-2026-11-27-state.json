@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 491979,
+    "active_ms": 732660,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -103,6 +103,20 @@
           "docs/audits/postqueue-2026-11-29-cursor-red1.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T14:01:48.558568+00:00",
+        "scope": "Design independent actual Android SQLite cursor diagnostic using exact source query/schema and disposable fixtures",
+        "source_head": "a1f31c67c02a0bee35350dd2c2792fa1f56049e5",
+        "end": "2026-11-29T14:05:49.240130+00:00",
+        "active_ms": 240681,
+        "notes": "Prepared independent actual Android SQL diagnostic using exact original query/authoritative26DDL/default cursor and synthetic controls; five host evidence negative tests pass, Python/YAML/hostfixture checked, Java/native not yet run; no product fixes",
+        "evidence": [
+          "scripts/audit_cursor_window_probe.py",
+          "scripts/test_audit_cursor_window_probe.py",
+          "docs/audits/postqueue-2026-11-29.md",
+          "/workspace/scratch/notels-postqueue-audit/native1-plan.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -123,7 +137,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T13:58:06.205577+00:00",
+  "updated_at": "2026-11-29T14:05:49.240130+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
