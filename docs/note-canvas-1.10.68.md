@@ -1,3 +1,13 @@
+## Этап94 готов к полному CI; НЕ закрыт
+
+Кандидат1.10.68/code91/Room21/data2/security3. Полотно внутри заметки, палец/стилус, явный режим рисования/прокрутки, высота без растяжения штрихов. Сохранение по завершённому штриху, ограниченные векторы в отдельной note_drawings, атомарные parent/child/dates/history, backup/sync/legacy/conflict/purge/access guards. Полотно учитывает горизонтальные системные Back-отступы; изменившиеся отступы отменяют pending input. Доказанный Android35 edge-back defect и отрицательные результаты сохранены. Никаких новых фоновых опросов/служб/wakelock.
+
+Целевой CI46212093777 SUCCESS83/0fail/0ignored/all22new/lint0error. API/ZIP/HTML/суммы классов/lintXML/exact6Robolectric12SHA512 независимо сверены; все четыре свежих NativeCompose PNG осмотрены. Источник app/test/schema: e78fa142ebca4be5fd886e0ae7b88ca596ce5229. Схема21 экспортирована реальным Room processor черезGHA:9entities/identity0610c5e174dadda504b83c49ec634110/schemaSHAd659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698. Это не доказательство нового releaseAPK.
+
+Теперь normal FULL1025 ОЖИДАЕТСЯ, НЕpass до отчёта→autoSigned существующимSecret→независимыйAPK/actualRoom21→freshactualnative28+35 ALLlegacy+calendar10events/API+новыйdrawingfinger/syntheticstylus/cancel/resize/undo/reopen/processdeath→осмотр30PNG(16calendar+8drawing+6dates). Только после всего close94→95–97. Пока последний verifiedinstaller1.10.67/code90/Room20;93closed. Main/app/test/docs frozen до всех gates, диагностический --testsworkflow не сливать. Только доказанный harness script-only retry того жеAPK допустим без ослабления проверок/таймаутов.
+
+После очереди отдельный рефакторинг с проверками, затем3 новых фактических активных часа аудита→3 часа исправлений/оптимизации. Оба0ms, исключатьimplementation/refactoring/CIwait/idle/паузы/overlap. Не останавливаться только ради CIwait. GHAonly/безlocalSDKGradle; подпись/Secret сохранить, без reset/clean/forcepush/дубликатов/externalmessages. Физический телефон/батарея/стилус не измерены. Ниже история.
+
 ## Android35: исправление границ системного жеста Back, новый target ожидается
 
 На том же signed APK46208826376 диагностический запуск46211353693 воспроизвёл edge→interior→edge: палец x62 внутри системной полосы0..78px дважды закрывает редактор, x380 сохраняет один штрих. Полотно начинается на42px. Отрицательные PNG/XML/JSON/window reports сверены; proof в note-canvas-1.10.68-release-second.json.

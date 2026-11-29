@@ -1,15 +1,15 @@
 {
-  "artifact_id": 15287659092,
-  "archive_sha256": "c1cf6e95ef4b0d17b33d48ba8b02b7334f8f2946d8fd2a2f485b36b7326753ce",
-  "archive_bytes": 113965,
+  "artifact_id": 15290158728,
+  "archive_sha256": "01b77be56c2716b42ec9292d87d7ab70010b874a2a6a9dadc2cbec98e85414d7",
+  "archive_bytes": 132445,
   "workflow_run": {
-    "id": 46206451014,
+    "id": 46212093777,
     "repository_id": 1453932868,
     "head_repository_id": 1453932868,
-    "head_branch": "codex/note-canvas94-target4",
-    "head_sha": "1ecb372c596496f29eaf2db0ba85d02418067a55"
+    "head_branch": "codex/note-canvas94-target5",
+    "head_sha": "b8f11167dc0bc1c2256d8c14526ad4eef4391411"
   },
-  "tests": 82,
+  "tests": 83,
   "failures": 0,
   "ignored": 0,
   "class_reports": [
@@ -69,7 +69,7 @@
     },
     {
       "name": "com.notessync.app.ui.editor.DrawingUiTest",
-      "tests": 3,
+      "tests": 4,
       "failures": 0,
       "ignored": 0
     },
@@ -86,7 +86,7 @@
       "ignored": 0
     }
   ],
-  "new_cases_verified": 21,
+  "new_cases_verified": 22,
   "exact_runtime_prefetch": {
     "status": "success",
     "exact_robolectric_version": "4.14.1",
@@ -213,26 +213,24 @@
     "Information": 3
   },
   "screenshots": {
-    "drawing-preview/drawing-en-large-controls-320.png": "839f28064fb97f45e4b18fd64a7192700f4bc21e7fc2aa60f18717ecb9490e55",
     "drawing-preview/drawing-en-large-320.png": "dd49b708d5e7f9ce88dfadb275ee7786a7e6ea039e6a544e3a1c0a11cc48a225",
+    "drawing-preview/drawing-en-large-controls-320.png": "839f28064fb97f45e4b18fd64a7192700f4bc21e7fc2aa60f18717ecb9490e55",
+    "drawing-preview/drawing-gesture-safe-320.png": "34c434cfed3bee773724b7817481ef2ed2c4d5f8353b79e9cf2ae292af7089f5",
     "drawing-preview/drawing-ru-320.png": "00e2b86108ddf2ffe445ddc9e43bd1f043b62ea5bd12f727e0849205436ceb58"
   },
-  "run_id": 46206451014,
-  "source_app": "3f2fc24921f7e398cebae3ca5e64f9a3ce6a9d6b",
+  "run_id": 46212093777,
+  "source_app": "e78fa142ebca4be5fd886e0ae7b88ca596ce5229",
   "review": {
-    "archive_sha256": "c1cf6e95ef4b0d17b33d48ba8b02b7334f8f2946d8fd2a2f485b36b7326753ce",
+    "archive_sha256": "01b77be56c2716b42ec9292d87d7ab70010b874a2a6a9dadc2cbec98e85414d7",
     "screenshots": {
-      "drawing-preview/drawing-en-large-controls-320.png": "839f28064fb97f45e4b18fd64a7192700f4bc21e7fc2aa60f18717ecb9490e55",
       "drawing-preview/drawing-en-large-320.png": "dd49b708d5e7f9ce88dfadb275ee7786a7e6ea039e6a544e3a1c0a11cc48a225",
+      "drawing-preview/drawing-en-large-controls-320.png": "839f28064fb97f45e4b18fd64a7192700f4bc21e7fc2aa60f18717ecb9490e55",
+      "drawing-preview/drawing-gesture-safe-320.png": "34c434cfed3bee773724b7817481ef2ed2c4d5f8353b79e9cf2ae292af7089f5",
       "drawing-preview/drawing-ru-320.png": "00e2b86108ddf2ffe445ddc9e43bd1f043b62ea5bd12f727e0849205436ceb58"
     },
     "all_images_viewed": true,
-    "notes": {
-      "RU": "Ink and controls fit at320; original header uses inherited content color in transparent component fixture, production Scaffold supplies onSurface; actual release image review remains mandatory.",
-      "EN_controls": "All enlarged control labels fit and remain reachable; palette and paper visible without overlap.",
-      "EN_cancelled": "Paper empty after access cancellation; no synthetic stroke was persisted. This scrolled snapshot is supplemented by control capture.",
-      "sync_fix": "All3 fresh original images viewed again and byte-equal to prior reviewed scene; main app UI unchanged by sync JOIN fix."
-    }
+    "reviewed_at": "2026-11-29T01:49:00.964077+00:00",
+    "observation": "Four original NativeCompose PNG viewed. Gesture-inset canvas is visibly narrower with one saved stroke; English controls reachable at320/font1.6. Plain fixture black/transparent surroundings and inherited colors are not release Scaffold proof; actual signed APK 30-image gate remains mandatory."
   },
   "status": "targeted_verified_pending_full_signed_native"
 }
