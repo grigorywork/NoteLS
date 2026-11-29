@@ -1,0 +1,65 @@
+{
+  "status": "diagnostic_report_verified_NOT_stage_pass",
+  "workflow_run": {
+    "id": 46294878028,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-draft-notebook-red14",
+    "head_sha": "e50c4750ba25de1f01b000ea90bc801964b99f4a"
+  },
+  "artifact_id": 15323601659,
+  "archive_bytes": 13773,
+  "archive_sha256": "1312962c8357ae94e8a3d1051169f45ecd2dd423b4f8e7dcbb0a43f43ddb81dd",
+  "tests": 19,
+  "failures": 2,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.notes.NotebookCreationTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "7daebfbc430410cc5725441b1180c3990a54f74cb6e00ed03cfa5fa3da317249"
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.DrawingEditorTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "a0906f98bda74ee5ab5d1ce78531ee8305c2b6b9437ea203b965ad436ae7f07e"
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest",
+      "tests": 4,
+      "failures": 2,
+      "ignored": 0,
+      "report_sha256": "c48eb14914a53cd62ebca3311ec8bd964800c360c876e8ae938ff4a924bdd3b9"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.notes.NotebookCreationTest": [],
+    "com.notessync.app.notes.drawing.DrawingEditorTest": [],
+    "com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest": [
+      "empty draft can add first drawing after assigning an ordinary notebook",
+      "empty draft can add first drawing after assigning an unlocked protected notebook"
+    ]
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.notes.NotebookCreationTest": [],
+    "com.notessync.app.notes.drawing.DrawingEditorTest": [],
+    "com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest": [
+      "java.lang.AssertionError: An allowed blank draft must accept Add drawing after choosing its notebook\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest.addAndPersist(DraftNotebookDrawingAuditTest.kt:62)\n\tat com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest.access$addAndPersist(DraftNotebookDrawingAuditTest.kt:25)\n\tat com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest$empty draft can add first drawing after assigning an ordinary notebook$1.invokeSuspend(DraftNotebookDrawingAuditTest.kt:73)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest.empty draft can add first drawing after assigning an ordinary notebook(DraftNotebookDrawingAuditTest.kt:70)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "java.lang.AssertionError: An allowed blank draft must accept Add drawing after choosing its notebook\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest.addAndPersist(DraftNotebookDrawingAuditTest.kt:62)\n\tat com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest.access$addAndPersist(DraftNotebookDrawingAuditTest.kt:25)\n\tat com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest$empty draft can add first drawing after assigning an unlocked protected notebook$1.invokeSuspend(DraftNotebookDrawingAuditTest.kt:78)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest.empty draft can add first drawing after assigning an unlocked protected notebook(DraftNotebookDrawingAuditTest.kt:75)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "DRAFT_CHOSEN_DRAWING parent=1 protected=false readable=false drawingPresent=false titleEmpty=true bodyEmpty=true\nDRAFT_CHOSEN_DRAWING parent=1 protected=true readable=false drawingPresent=false titleEmpty=true bodyEmpty=true\nDRAFT_CHOSEN_DRAWING parent=1 protected=true readable=true drawingPresent=true titleEmpty=true bodyEmpty=true\nDRAFT_CHOSEN_DRAWING parent=null protected=null readable=true drawingPresent=true titleEmpty=true bodyEmpty=true\n"
+    ]
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {},
+  "verified_at": "2026-11-29T18:29:17.234545+00:00",
+  "classification": {
+    "root": "CHOSEN_NEW_DRAFT_PARENT_PROOF_NOT_UPDATED_BEFORE_FIRST_DRAWING",
+    "explanation": "Production blank new draft can choose ordinary or unlocked protected notebook and saveNow legitimately leaves it uninserted; Adddrawing then silently refuses because cached parent remains old/null. Direct protected route and unparented creation controls draw/persist correctly; all15legacy pass. NativeRoom28/VM, not actualAPK/Composegesture claim. Parent-byte-equality assertions after drawing success are NOT claimed executed in two failing cases."
+  }
+}

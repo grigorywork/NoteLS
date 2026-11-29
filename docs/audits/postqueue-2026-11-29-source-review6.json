@@ -1,0 +1,140 @@
+{
+  "status": "SOURCE_COVERAGE_NO_EXTRA_RUNTIME_CLAIMS",
+  "created_at": "2026-11-29T18:30:26.898449+00:00",
+  "scopes": [
+    {
+      "name": "global-query-visibility-scope2.json",
+      "sha256": "a545839868a2405b32fbb9b2ecbb728b35b9de3370f135dd6cc26c932064d8e3",
+      "content": {
+        "status": "SOURCE_AUDIT_QUERY_AND_CACHE_LIMITS_UNCONFIRMED_EDGES",
+        "reviewed_at": "2026-11-29T18:24:09.906783+00:00",
+        "hashes": {
+          "app/src/main/java/com/notessync/app/ui/notes/NotesViewModel.kt": "cd1a6fa26059df8c31c924119ffd1c4744bc2b2faaeb60608f4ded96a96c12c6",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteCardQuery.kt": "d09d7718d83968e13674cdddb27190154c370684ddfd8f08630cc23139869d84",
+          "app/src/main/java/com/notessync/app/security/NoteVisibility.kt": "1ef8fa42d2be5486426c57ddf384a45c75c9d92b45af53cbeb896cc909065a9d"
+        },
+        "observations": [
+          "Main card query is bounded in selected fieldwidths, not in total result count. There is no pagination LIMIT in ordinary card SQL; do not call it fully paged. Lazy rendering does not itself cap retained queryList metadata. Large-library process memory not measured.",
+          "Locked task metadata projection omits privatecontent and taskcredentials; ordinaryquery excludesdiary and respects both notebook/task grants. SQL binds filter/search values rather than concatenating raw uservalues. Confirmed longLIKE limitation is existingAUD009.",
+          "UnlockedNotebookIDs/taskIDs sets expand oneplaceholder perID; no source cap. Platform maxbindcount and actual supported grantsets remain untested; no new SQLiteexception claim. Never silently drop valid granted IDs as mitigation.",
+          "visibleNotes filters cachedrows against currentProtectionState and suppliednotebooks snapshot. ExistingNoteVisibilityTest provesunchangedprotectedbook/task locking hidescachedrows immediately; it doesnot prove behavior when an old publicnotebook snapshot lags a new DBprotectionchange. Such transition is source-onlycandidate, not another confirmedprivacybug.",
+          "NotesViewModel resultkey/session immediatelyreject priorquerygeneration inUI before300msdebounce. firstPhotometadataflow scopeWhileSubscribed0/cacheexpiry0 disposes whenunused. No new backgroundloop in query path."
+        ],
+        "correction_to_prior_words": "Bounded scalar projection is not result-count pagination. Host/NativeUI/performance evidence must be separated.",
+        "product_changed": false,
+        "no_new_runtime_finding": true
+      }
+    },
+    {
+      "name": "format-history-scope2.json",
+      "sha256": "c605811316c6f06634872e0d07f63d0d2239ff0c252477168bc4aa716044cac6",
+      "content": {
+        "status": "SOURCE_REVIEW_FORMAT_HISTORY_NO_NEW_CONFIRMED_ROOT",
+        "reviewed_at": "2026-11-29T18:25:12.222555+00:00",
+        "hashes": {
+          "app/src/main/java/com/notessync/app/notes/text/TextFormatting.kt": "a58b2c6f159d8de02ac749db3083d0637efff39d4db799dff93c5d9e265e30fe",
+          "app/src/main/java/com/notessync/app/notes/history/EditorHistory.kt": "c8c377b821500b03b91c8ac96a24600284f262b26d36e0e9b6e8fd7256e1d29c",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt": "def2253c340b83a494df051199ca755db5f9a6d66470ec255d9e256982c8b533"
+        },
+        "observations": [
+          "TextFormatting validatesknownkind/font/value/range, max2000marks/raw250000characters and supportedversion1; invalid/futureversionfallbackdecodedempty. runCatching captures parseThrowable so manifestStackOverflow result must not be generalized to this call.",
+          "Known formatting operates originalUTF16 ranges; editdiff anchorsselection/backspace/IME then adjusts marks, normalization/bounds may reject overcapacity rather than generating huge per-characterstate.",
+          "History is50entries/2MiBconservativeaccounting, storespatches notwholetextperevent and atomicdrawing/subtask/tablechanges. This is accounting estimate, not measured ART/PSS/physicalperformance.",
+          "Selection-only navigation breaks typinggroup but doesnot createedit; find remainsseparateUI state to avoidmodifying selection/history/dates.",
+          "History apply preserves currentunrelatedsubtask clocks and mergesdrawingagainstbaseline; completion/purge access/read guards remain distinct from undohistory.",
+          "FutureTextFormatting raw-byte preservation on metadata-onlysave has not been independently specified or runtime tested. Unliketable/drawingunsupportedrawstate, decodedformatfallback can differfromstoredraw. If AUD008 fix compares encodedlocalformatto rawbaseline, it can misclassify decodedcanonicalization aslocaledit; document this beforechangingmerge."
+        ],
+        "future_acceptance": [
+          "Use coherent body/format baseline representation and preserve untouched rawdata when justified; do not blindly apply stale ranges to peerbody.",
+          "Maintain20+existingformat/history/IME/largebody/unknownTables+Drawings tests, exactlosslessbackup and metadata-date no-op guards."
+        ],
+        "product_changed": false,
+        "no_new_runtime_claim": true
+      }
+    },
+    {
+      "name": "legacy-identity-deletion-scope.json",
+      "sha256": "b085512eec498031da7e8350e6d29454231f41527378f6c53fb271c3afcf3f7f",
+      "content": {
+        "status": "SOURCE_REVIEW_LEGACY_IDENTITY_TERMINATION_NO_NEW_CONFIRMED_DEFECT",
+        "reviewed_at": "2026-11-29T18:26:47.450780+00:00",
+        "hashes": {
+          "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt": "390ec5bf7da1c34dc9da385074dca55f264cf62f47721f896975643778926d2c",
+          "app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt": "3a12ef5dd7145b82ed5e96a6fe33a6e9da7630afd8749c0d5949ca88fe928a1c",
+          "app/src/main/java/com/notessync/app/data/local/dao/NotebookDao.kt": "02d86c64b4aad0074c2fe2d13b17e210fd36b4fd8fadbf45fa548246ebf97550",
+          "app/src/main/java/com/notessync/app/data/local/dao/AttachmentDao.kt": "6cb92582f3e53f52d55cc5476e62abe0edb726c85ed6b83345274c399c1bac5d",
+          "app/src/main/java/com/notessync/app/data/local/model/EditorDatesSnapshot.kt": "e7c69fe6dc56b7f8f59cf6d9a72c7f3ffc1c368a78c7507e820b8ae44cc0d66e"
+        },
+        "observations": [
+          "Legacy emptyID loaders batch128, matching UPDATE predicates use same syncIdempty condition and retain dependent rows; no source mismatch leaving purged/deleted IDs permanently unassignable found. No ORREPLACE parent writes.",
+          "Each loop and item checks coroutine cancellation; concurrent row deletion or assignment by another writer removes row from futureloader. Adversarial trigger repeatedly undoingID assignment was not tested/claimed supported runtime.",
+          "Local notebook delete explicitly clears childparent and incrementsnoteversion/dirty; peer deletedNotebook canonicaldetach intentionally preserves noteownversion/dirty. Do not conflate these operations in futuremerge fixes.",
+          "Current editorDates allowed adds parentDeleted/parentMissing to baseaccess; widgetopening additionally rejectsprotected/diary and staleUUID. Those read guards are important when reusing common editor read predicate.",
+          "An old open editor whose legacy syncId changes during repair could become stale; real UI upgrade/autosync/recovery sequence not reproduced, no draft-loss finding. Restore disablesauto-sync and ordinary navigation flushesbeforemanualsync, which limit obvious reachability."
+        ],
+        "retained_tests": [
+          "SyncRoomSafetyTest legacyemptyID repair keeps parent/tags/files and repeatnoop",
+          "DeletedNotebookRelationsRegressionTest canonical detach",
+          "NotebookCreationTest freshUUID/deleted/locked destination guards"
+        ],
+        "product_changed": false,
+        "runtime_tests_executed_this_slice": false
+      }
+    },
+    {
+      "name": "running-notification-scope2.json",
+      "sha256": "b6065f3f36edcafc56c55973d9db34a2618c3fed78f1e3e77a58704432ea964a",
+      "content": {
+        "status": "SOURCE_AUDIT_NOTIFICATIONS_NO_NEW_CONFIRMED_DEFECT",
+        "reviewed_at": "2026-11-29T18:27:37.660461+00:00",
+        "hashes": {
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskEntry.kt": "8731eb9a8f07a8d1157d1c30c595959b3c01221abb4d9a5fd6693fa68886da27",
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskActions.kt": "3dcc68e9785240cd8b6df7807f1746077b517d5422e46843ed389fb0cb3606be",
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskNotifications.kt": "13ec8d6fabf9304701eb0484dd646eec000b525ddd72a1551150b564ca047bef",
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskTimeReceiver.kt": "a11dcacdbaf1bafabadc8b3834af38d6b6f1598006fdf595886e133993670f1f"
+        },
+        "observations": [
+          "Actionmatches explicitly rejects hidden/private/diary projection even ifProtectionSessioncurrentlyunlocked; command checks ownerUUID/clockgeneration/subtaskidentity againstfreshTX metadata. Existing RunningTaskQueryActionsTest has allprotected/diary/deletedparent rejection controls; not rerunhere.",
+          "No private title read from SQLprojection; genericprotectednotification has no action and opensMain ratherthan directrecord. Lockscreen publicVersion genericlabel only.",
+          "Notification tags include fullLongnoteID and subtaskID/clock ratherthan colliding numericInt IDalone; actionPendingIntent URI includesallidentity/generation/verb andisimmutable.",
+          "Clockdisplay uses SystemUIchronometer bounded10years; extreme/corrupt values statictext. SafeRunningClockTime saturation differs from stillconfirmedlegacyTaskTimerAUD004.",
+          "Owner has one nearest-future-countdown delay, notperiodicpertickpoll. Atnewnow expiredendpoints areexcluded byfreshquery/forEach, nextnull stopsboundarywait. Aread/renderexception endsbinding/clear untilforegroundrequest, not1msDBfailureidleloop.",
+          "Walltime/zone receiver rebase bounded8s thenfinish goAsync; no extraalarmticker. Notificationpermission/channel checks and20boundedmetadata rows remain."
+        ],
+        "tests_executed_this_slice": false,
+        "physical_battery_or_framepacing_measured": false,
+        "product_changed": false
+      }
+    },
+    {
+      "name": "quick-intent-lifecycle-followup.json",
+      "sha256": "868e40daf7578a3d752ffb143c44e8ab996efbb4c808ea3279831d12a50f10d1",
+      "content": {
+        "status": "AUD014_FOLLOWUP_SOURCE_SCOPE_NOT_EXTRA_ACTUAL_EXPLOIT_CASES",
+        "reviewed_at": "2026-11-29T18:28:46.751137+00:00",
+        "hashes": {
+          "app/src/main/java/com/notessync/app/widget/QuickNoteActivity.kt": "46fdaa5dba4c34ae4cf7d8b5598ccd935d070503d1539e339ef54506ba50d481",
+          "app/src/main/java/com/notessync/app/widget/QuickTaskViewModel.kt": "b6ea31220b6d93fda6218113a185b9bc2495f55ff6632e86c481f6360fc823d1",
+          "app/src/main/java/com/notessync/app/widget/QuickTaskStore.kt": "b6158d695af906c053ee36f3f9a1d5d3e34e1064984c8f7e6ed2b8bc755b5e18",
+          "app/src/main/java/com/notessync/app/widget/CalendarWidgetProvider.kt": "817a7f30bc59b22b8bb25495183f06278afc0840dc6810c8946dc9e20441db9b",
+          "app/src/main/java/com/notessync/app/widget/CalendarWidgetService.kt": "8e6369d887f106f69e1fe07469988d2a6fc71d8aba778a91992f0266fcdc2aba"
+        },
+        "confirmed_runtime": "Separateforegroundcaller suppliedknownsyntheticpublicidentity+nonblanktext autosavesexistingrow inactual72bothAPIs; originalproof unchanged.",
+        "source_followups": [
+          "Blanktext+knownreservedidentity can reach QuickTaskStore.softDelete via explicitclose/plus/onStopped; this actualexternalempty-identity/HOME sequence NOTexecuted. Originalnativeemptycontrol used noreservedidentity/randomdraft, so doNOTclaim thatcontrol proves knownblankidentitysafe.",
+          "Sanitizeprivateidentity independently of textpresence: rejecting only suppliedquickText is insufficient for candidateblankidentity deletion. Preserve legitimateuserclearSavedDraft behavior.",
+          "All private restoredquick fields matter (quickIdentity/text/id/day/reminder), publiccontractfactorydeclaresdayKey/quickAdd. Restore/processrecreationmust retaintrustedstate without treatinguntrustedIntentdefaults asrestored.",
+          "CalendarRemoteViews collection uses PendingIntent template/fill-in. MakingActivitynonexported alone may not protect privateextras carried by a mutablecreatorPendingIntent; actualhost-injection path nottested, no separateplatformbypass claim. Trust separation at reservedstateboundary remains important."
+        ],
+        "future_controls": [
+          "KnownpublicUUID+blankreservedtext or identity-only launch/HOME mustnotdeleteorchangeexistingrow",
+          "Legitimate emptycurrentdraft clearing stillsoftdeletes and rotatesidentity",
+          "Trustedprocessrecreation restorescurrentdraft ratherthancreatesduplicates",
+          "RealAppWidgetHost daytap/publicday/quickAdd/reminder flow preserved after any exported/Intentboundary change"
+        ],
+        "product_changed": false,
+        "no_new_runtime_finding": true
+      }
+    }
+  ]
+}

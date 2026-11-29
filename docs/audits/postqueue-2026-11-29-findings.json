@@ -572,5 +572,40 @@
       "Observations are defect reproduction on unchanged72, not fixed pass or wholeALL97 release gate."
     ],
     "updated_at": "2026-11-29T17:32:56.408820+00:00"
+  },
+  {
+    "id": "AUD-015",
+    "status": "confirmed_NativeRoom_API28_blank_draft_assignNotebook_blocks_first_drawing",
+    "risk": "Choosing an ordinary or unlocked protected notebook for an otherwise blank new draft leaves the cached draft parent proof stale. Save legitimately does not insert an empty note, and public Add drawing then silently refuses despite valid chosen destination. Existing content-bearing notebook persistence and direct notebook-created drawings are controls, not broken claims.",
+    "regression": "app/src/test/java/com/notessync/app/notes/drawing/audit/DraftNotebookDrawingAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46294878028,
+      "job": 141446472449,
+      "source": "e50c4750ba25de1f01b000ea90bc801964b99f4a",
+      "test_source": "02280d38efc9dab2b081d1aa338bcb7d32044a93",
+      "artifact": 15323601659,
+      "zip_bytes": 13773,
+      "sha256": "1312962c8357ae94e8a3d1051169f45ecd2dd423b4f8e7dcbb0a43f43ddb81dd",
+      "tests": 19,
+      "failures": 2,
+      "ignored": 0,
+      "legacy_controls_passed": 15,
+      "new_controls_passed": 2,
+      "api": 28,
+      "ordinary_and_protected_destination_failed": true,
+      "direct_protected_route_and_unparented_controls_passed": true,
+      "actual_signed_apk_or_compose_pointer_executed": false
+    },
+    "source_entrypoint": "Production EditorBottomBar notebook picker directly invokes assignNotebook; no existing-ID prerequisite found in picker. Actual VM Adddrawing tested; no actualUI click measurement claimed.",
+    "limits": [
+      "Failure assertions occur before finalchild persistence and parentwhole-equality assertions; do not claim those later assertions executed in failing cases.",
+      "No existing notebook record deletion/loss or failure of old content-bearing NotebookCreation behavior demonstrated."
+    ],
+    "next": [
+      "Update chosen-parent readability proof coherently for unsaved empty drafts, preserving fresh UUID/protected/diary/deleted guards and no fallback to unfiled.",
+      "Retain allNotebookCreation10+DrawingEditor5 and fourexactnewcases; validate ordinary/protected picker paths, drawing-only saves and revocation afterchoice.",
+      "Future actualSignedAPI28+35 publicpicker→Adddrawing→input→parent/drawingDB proof plusALL97 required afterfix."
+    ],
+    "updated_at": "2026-11-29T18:30:26.898449+00:00"
   }
 ]

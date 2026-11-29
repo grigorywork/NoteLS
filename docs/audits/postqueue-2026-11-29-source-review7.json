@@ -1,0 +1,161 @@
+{
+  "created_at": "2026-11-29T18:32:47.347412+00:00",
+  "status": "AUDIT_SOURCE_AND_ACCEPTANCE_NOT_PRODUCT_FIX",
+  "scopes": [
+    {
+      "name": "confirmed-findings-acceptance-matrix.json",
+      "sha256": "2987bc6b866e2a93ded6787d8f2176779db606b5437abe7f8b4dff4f591f38fb",
+      "content": {
+        "status": "AUDIT_ACCEPTANCE_MATRIX_NOT_IMPLEMENTATION_NO_PRODUCT_PATCH",
+        "created_at": "2026-11-29T18:16:27.686157+00:00",
+        "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+        "groups": [
+          {
+            "findings": [
+              "AUD-002",
+              "AUD-012",
+              "AUD-014"
+            ],
+            "priority": "access_and_untrusted_input",
+            "acceptance": [
+              "Revocation invalidates already-pending scoped grants even when unlocked sets were empty; unrelated owner locks must not cancel current valid proof. Global/key-specific grant-check and actual grant must be atomic with explicit revocation.",
+              "Avoid indefinitely growing owner-epoch maps; any operation tickets/registry candidate must bound lifetime and dispose on cancellation/completion. No implementation chosen.",
+              "Revoke cached ordinary editor title/body/modals/media/voice/find/input without discarding protected new drafts or late legitimate saved snapshots.",
+              "Untrusted QuickNote Intent draft identity/text must not modify a known existing public note; trusted process-recreated draft continues same identity. Retain empty/protected whole-row controls, normal quick typing+date/reminder/plus/close workflows."
+            ]
+          },
+          {
+            "findings": [
+              "AUD-001",
+              "AUD-006"
+            ],
+            "priority": "large_record_lossless_recovery",
+            "acceptance": [
+              "Preserve old committed field values including multiple moderate fields aggregate, UTF8 supplementary/NUL, tables/format/drawing futurebytes; never truncate or raiseCursorWindow/querybudget as workaround.",
+              "Normal editor open/save, sync capture/apply and own encrypted restore all need coverage; sync-only projection correction insufficient.",
+              "Keep <=12 SELECT fixture including actualWITHqueries, oneconsistentparent-drawingSQL snapshot/hashoutsideTX/5s writer; retain stagedAEAD/schema/FK/diary/quotes/child validation and rollback.",
+              "Resource-limit refusal must be explicit and preserve DB/draft/archive for any value beyond feasible memory; do not promise arbitrarily huge in-memory UI or substitute previewdata for full document.2MiB accepted fixture recovery must actually pass."
+            ]
+          },
+          {
+            "findings": [
+              "AUD-008"
+            ],
+            "priority": "peer_conflict_preservation",
+            "acceptance": [
+              "Metadata-only favorite save preserves peer body/format/tables/parent; concurrent local document edit preserves both or refuses with draft intact under explicit conflict policy.",
+              "Text and range formatting must stay coupled; stale offsets cannot be applied blindly to a different peer body.",
+              "Explicit transform source revision tested at actual write snapshot, no reentrant mutex; capture-ownsave regression retained.",
+              "Postcommit UI baseline only rebased when submitted snapshot still current; timing/subtask/drawing merges and undo remain valid."
+            ]
+          },
+          {
+            "findings": [
+              "AUD-005"
+            ],
+            "priority": "attachment_publication_ownership",
+            "acceptance": [
+              "Check current attachment row plus parent UUID/liveness at final publication boundary under write gate; removed/replaced owner must not publish orphan or overwrite a newer file.",
+              "Retain existing validowner/replacedUUID/Streaming controls; cleanup staged bytes and old files only with current references, rollback leaves original bytes."
+            ]
+          },
+          {
+            "findings": [
+              "AUD-003",
+              "AUD-004"
+            ],
+            "priority": "arithmetic_boundaries",
+            "acceptance": [
+              "Nonnegative duration total never wraps negative; mathematical meanMAX+MAX isMAX, not saturatedsum/2. Compare against exact oracle without claiming physically observed extremes.",
+              "Stopwatch elapsed accumulation and deadline subtraction do not erase old time/wrap past deadline; propagate safe semantics to completion/trash/restore notification display.",
+              "Retain locale/durationformat defaults and native chronometerbounds/clocktext/notifications; no new ticking backgroundjob."
+            ]
+          },
+          {
+            "findings": [
+              "AUD-007",
+              "AUD-010"
+            ],
+            "priority": "calendar_events_and_ownership",
+            "acceptance": [
+              "Refresh genuine installed calendar widgets on date/time/zone changes and retain only bounded event/config updates; any scheduled midnight wake must be non-wakeup/cancelled when no installed widgets.",
+              "Stale invalid0/nonowned widget IDs may not mutate prefs; preserve genuine host-ID actions and native20events/render/cache/font/span/privacy.",
+              "Prove platform broadcast/scheduled behavior separately; Robolectric is not measured physical midnight or battery."
+            ]
+          },
+          {
+            "findings": [
+              "AUD-009",
+              "AUD-011"
+            ],
+            "priority": "literal_search_correctness",
+            "acceptance": [
+              "Very long literal global query returns honest results or explicit safe refusal, not SQLitepattern exception or silent truncation; preserve percent/underscore/backslash literal meaning and existing case behavior.",
+              "Distinguish literal userU200B from synthetic paragraph markers; retain actual generated paragraph-anchor positive and originalUTF16/Unicodecase/overlaps/caps/cancel semantics.",
+              "No document/selection/history/date writes and actual automaticIME/glyphscroll/voicehandovers/privacy guards remain."
+            ]
+          },
+          {
+            "findings": [
+              "AUD-013"
+            ],
+            "priority": "bounded_archive_preview",
+            "acceptance": [
+              "Bound nesting/parsework before recursive tree parse or use proven stack-safe parser; do not indiscriminately swallow VMErrors or upgrade dependencies untested.",
+              "Preserve flat own historical manifests and normal unknown fields/AEAD/schema/FK/restore rollback; malformed deep arrays return safe preview error.",
+              "Distinguish actualinspectError from source-only UIprocess outcome; future release UI negative proof needed before claim."
+            ]
+          },
+          {
+            "findings": [
+              "AUD-015"
+            ],
+            "priority": "legitimate_draft_parent_readability",
+            "acceptance": [
+              "After an empty new draft selects ordinary/unlockedprotectedbook, firstAdddrawing remains available without requiringdummytext orwrongunfiledinsert.",
+              "Keep parentUUID/freshlocked/deleted/diary/replaced guards, route-initialparent/unparented controls anddrawing-onlysave; reusinggenericreadability forAUD002mustnot hidevalid drafts.",
+              "Future actualSignedAPI28+35 publicnotebookpicker→Adddrawing→finger/stylus/save/reopen must proveparentandvector bytes together; currentproof isNativeRoomVM only."
+            ]
+          }
+        ],
+        "global_gates": [
+          "Complete full10800000actualACTIVEms audit before product fix.",
+          "Changed candidate newversion/source→meaningfultarget/lintassemble→normalFULL no--tests→existingautoSignedSecret→strict independentAPK/source/pin/Room/compiledgraphs→freshALL97actual28+35/64freshoriginalmanual plus relevant confirmed defect regressions.",
+          "No old pass reused for changedAPK, no expectedtestcount=pass, no physicalbattery/stylus/framepacing claims."
+        ],
+        "no_product_fix_applied": true,
+        "updated_at": "2026-11-29T18:32:47.347412+00:00"
+      }
+    },
+    {
+      "name": "backup-ui-queue-scope2.json",
+      "sha256": "077f3522fe4f500c864aea28efa3f6a9bf0f02a4f047087ca03073e2569bb5cf",
+      "content": {
+        "status": "SOURCE_AUDIT_BACKUP_UI_QUEUE_NO_ADDITIONAL_CONFIRMED_ROOT",
+        "reviewed_at": "2026-11-29T18:31:33.771599+00:00",
+        "hashes": {
+          "app/src/main/java/com/notessync/app/data/backup/AutoBackupQueue.kt": "57a6ae54ea18390613b646e5fc371c48f9b39eedfe7215c070df54ea87bd6a88",
+          "app/src/main/java/com/notessync/app/ui/backup/BackupCoordinator.kt": "857a78dacba84229471fe1ce9182aca8ca4ec7ffc48a1b9f94c6f42a555a4917",
+          "app/src/main/java/com/notessync/app/data/backup/crypto/BackupBiometricVault.kt": "172fdcb2264688eb5c5eb0acdeff4f3cbd9968ff7dad751e640a504905e9815f",
+          "app/src/main/java/com/notessync/app/data/backup/BackupManager.kt": "9a5ecaf8432480b3fedb9640322b3bf4a5a691f7b071e28f7ecd36d52a1058a7"
+        },
+        "observations": [
+          "BackupCoordinator owns active/generation/busy and transientaccess; selecting/stopping invalidates URI/access, latepassword/biometric results onlypublished ifactive/sametoken, unretainedaccess closed andpasswordCharArrays zeroed in finally. Passwords notSavedState.",
+          "Biometric challenge consumedonce for exactCipher, wraps privatekey withAADidentity; completeunwrap checksstoredalias/id and wipesplaintext/bytes. Disable serializesrecords/alias cleanup. This is a separate authorization purpose from NotebookSession; do not infer AUD012 affects encryptedbackupunlock without evidence.",
+          "Actualmanifest StackOverflow can propagate through inspect/task/refresh Exception-only boundaries; this is alreadyAUD013. Cached localbackups visibility/actualfilepicker process outcome not newly run.",
+          "Afterexplicitrestoreconfirmation, lease ownskeyuntilatomicrestore finishes; stop cancelsfutureUIstate but committedrestore isnot retroactivelyundone. Source behavior not a new usercancellation/data-loss claim.",
+          "AutoBackupQueue retainsoneworker+onecoalescedrequest; request arriving atworkerrelease retriggersdrain onlyifpending. No idle coroutine/timerqueue. Snapshotrevision captured beforebackup; laternotechanged revisions remaindirty forlaterbackup ratherthanbeingforgotten.",
+          "DB+WAL copy underwriterTX thenisolatedcheckpoint; cleanupoldphotos occurs aftercommit withcanonicalroot guard, restoreincomingusesnewUUIDdirectory; no newlyconfirmed old/newfilecollision.",
+          "Transfer gate acquired beforeoperation gate in bothsnapshot/restore; pauseleasefinallycloses; no sourcecycle identified in this review."
+        ],
+        "bounds": [
+          "No physicalpower/Keystore sensor/performance measurement.",
+          "Sameidentity validoldencryptedarchives deliberately retainoldpassword afterrotation; do not call this a password-reset bypass.",
+          "GlobalNotebook lock is not automatically same contract as abandoning a separate explicit encryptedbackup-password operation."
+        ],
+        "product_changed": false,
+        "runtime_tests_executed_this_slice": false
+      }
+    }
+  ]
+}

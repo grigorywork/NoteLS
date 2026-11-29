@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 5859318,
+    "active_ms": 6160669,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1227,6 +1227,97 @@
           "docs/audits/postqueue-2026-11-29-task-password-red13-fixed.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T18:23:28.083442+00:00",
+        "scope": "Audit global notebook/task visibility bind budgets and query pagination",
+        "source_head": "02280d38efc9dab2b081d1aa338bcb7d32044a93",
+        "end": "2026-11-29T18:24:09.959417+00:00",
+        "active_ms": 41875,
+        "notes": "Reviewed actual card/locked-target SQL/currentcached visibility: boundedcolumns but no resultcountpagination, dynamic grantset binds, current-session filtering and staleparent snapshot gap. Corrected pagination wording and retained large-library/bindlimit/protection-transition edges UNCONFIRMED without inventing runtime failures.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/global-query-visibility-scope2.json",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteCardQuery.kt",
+          "app/src/main/java/com/notessync/app/security/NoteVisibility.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:24:33.097716+00:00",
+        "scope": "Audit text formatting forward compatibility history and serialization limits",
+        "source_head": "02280d38efc9dab2b081d1aa338bcb7d32044a93",
+        "end": "2026-11-29T18:25:12.257424+00:00",
+        "active_ms": 39159,
+        "notes": "Reviewed normalized/unknown format representation versus rawlastSavedNote, UTF16editanchors and50entry2MiBconservative patchhistory/childmerges. Added AUD008 merge-representation risk and retained futureformat policy as unconfirmed, not a new runtime finding or measured memory claim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/format-history-scope2.json",
+          "app/src/main/java/com/notessync/app/notes/text/TextFormatting.kt",
+          "app/src/main/java/com/notessync/app/notes/history/EditorHistory.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:26:14.522349+00:00",
+        "scope": "Audit legacy sync identity assignment termination and deletion metadata",
+        "source_head": "02280d38efc9dab2b081d1aa338bcb7d32044a93",
+        "end": "2026-11-29T18:26:47.496841+00:00",
+        "active_ms": 32974,
+        "notes": "Reviewed128batch identityrepair loader/update predicate progress and cancellation, localdelete versus peer-canonicaldetachment version policy, and cachedparent missing/deleted guards. No new loop or data-loss claim; legacy editorUUID repair reachability remains unproven, old regression coverage retained.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/legacy-identity-deletion-scope.json",
+          "app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt",
+          "app/src/main/java/com/notessync/app/data/local/model/EditorDatesSnapshot.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:27:01.134369+00:00",
+        "scope": "Audit notification action authorization and hidden task clock behavior",
+        "source_head": "02280d38efc9dab2b081d1aa338bcb7d32044a93",
+        "end": "2026-11-29T18:27:37.699397+00:00",
+        "active_ms": 36565,
+        "notes": "Reviewed hidden-task action denial/freshgeneration authorization/genericpublicnotification/tagidentity, safe native clock saturation and nearestfutureboundary termination onexpiry/readfailure. No new persecondpoll/unauthorizedaction/runtime/batteryclaim; legacyTaskTimerAUD004 remains distinct.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/running-notification-scope2.json",
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskEntry.kt",
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskNotifications.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:28:05.062864+00:00",
+        "scope": "Audit implicit write callbacks in quick editor lifecycle for reserved draft identity",
+        "source_head": "02280d38efc9dab2b081d1aa338bcb7d32044a93",
+        "end": "2026-11-29T18:28:46.786896+00:00",
+        "active_ms": 41724,
+        "notes": "Traced QuickNote onStop/close/plus implicitpersist and blankknownidentity deletion candidate; distinguished originalemptycontrol from identity-onlyblankcase. Reviewed mutable widgetfill-in trust boundary, so nonexportedActivity alone not assumed complete remedy. Futuretrustedrestore/clear-currentdraft/widgetday controls recorded, no extra actualexploit/findingclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/quick-intent-lifecycle-followup.json",
+          "app/src/main/java/com/notessync/app/widget/QuickTaskStore.kt",
+          "app/src/main/java/com/notessync/app/widget/CalendarWidgetProvider.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:29:17.179542+00:00",
+        "scope": "Verify actual draft notebook first-drawing regression reports and route controls",
+        "source_head": "02280d38efc9dab2b081d1aa338bcb7d32044a93",
+        "end": "2026-11-29T18:30:26.938553+00:00",
+        "active_ms": 69759,
+        "notes": "Independently verified19/2/0 APIHTML3classes/exact2asserts/fourprints/runtime12pins: chosenordinary/protectedbook blanks cannotaddfirstdrawing, directprotectedroute/unparented controls+NotebookCreation10+DrawingEditor5 pass. AddedAUD015 VM/NativeRoomonly, no actualUI/lostrecordclaim; productionpicker eligibility sourcechecked.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-draft-notebook-red14.json",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "app/src/main/java/com/notessync/app/ui/editor/EditorBottomBar.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:30:54.516446+00:00",
+        "scope": "Audit backup UI operation generations and automatic backup queue revision ownership",
+        "source_head": "02280d38efc9dab2b081d1aa338bcb7d32044a93",
+        "end": "2026-11-29T18:31:33.812161+00:00",
+        "active_ms": 39295,
+        "notes": "Reviewed backup UIactive/generation/transientkey cleanup, exactcipher/alias identity scope, explicitrestore atomicownership, singlecoalescedautoqueue/revision races and gateordering. ExistingmanifestAUD013 retained; no analogical backupauth/sessionbypass or physicalpower claim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/backup-ui-queue-scope2.json",
+          "app/src/main/java/com/notessync/app/ui/backup/BackupCoordinator.kt",
+          "app/src/main/java/com/notessync/app/data/backup/AutoBackupQueue.kt"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1247,7 +1338,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T18:21:41.293994+00:00",
+  "updated_at": "2026-11-29T18:31:33.812161+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
