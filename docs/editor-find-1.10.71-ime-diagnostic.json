@@ -1,0 +1,98 @@
+{
+  "run_id": 46249018965,
+  "job_id": 141302708081,
+  "archive_sha256": "3f9ec15cfbfbbabdd15697a42945d23d069796484bc8b5cafeb0a8205fe63fd3",
+  "artifact": {
+    "id": 15305640246,
+    "name": "release-settings-after-gc-f44641bd286e19bb693ab3d41cb3aa8ba7424f3f",
+    "size_in_bytes": 1089386,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15305640246",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15305640246/zip",
+    "expired": false,
+    "created_at": "2026-11-29T09:48:49Z",
+    "expires_at": "2027-02-27T09:46:10Z",
+    "updated_at": "2026-11-29T09:48:49Z",
+    "digest": "sha256:3f9ec15cfbfbbabdd15697a42945d23d069796484bc8b5cafeb0a8205fe63fd3",
+    "workflow_run": {
+      "id": 46249018965,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/editor-find97-ime-diagnostics",
+      "head_sha": "86cc08a9bd2e8ce51d5c871f4f5e782fcfb254bb"
+    }
+  },
+  "apk_sha256": "39a2c8d2566f7944ec42b5eb7e57858c90846b09e2f704329e9eafd83d4835ba",
+  "status": "observed_auto_IME_request_missing_until_public_query_tap_NOT_stage_pass",
+  "observations": {
+    "status": "diagnostic_observations_only_NOT_stage_pass",
+    "initial_error": "INSTRUMENTATION_RESULT: failure=java.lang.IllegalStateException: Query keyboard missing or covers selected glyph; ime=null glyph=RectF(0.0, 856.0, 31.0, 929.0) focused=true\nINSTRUMENTATION_RESULT: status=failure\nINSTRUMENTATION_CODE: 0\n",
+    "after_tap_error": null,
+    "public_query_tap": [
+      540,
+      331
+    ],
+    "after_tap_capture": {
+      "status": "success",
+      "nonce": "8049050150644eeeae39b4414f43a638",
+      "package": "com.notessync.app",
+      "body_sha256": "416278a8d63787b12f7dde6a9693bce1ada6c617afeff5f8b3f3ad697b74f745",
+      "offset": 0,
+      "literal": "needle",
+      "query": "needle",
+      "query_focused": true,
+      "counter": "1 / 3",
+      "glyph": [
+        0,
+        784,
+        31,
+        857
+      ],
+      "body_bounds": [
+        0,
+        784,
+        1080,
+        962
+      ],
+      "query_bounds": [
+        32,
+        242,
+        1048,
+        420
+      ],
+      "counter_bounds": [
+        189,
+        459,
+        670,
+        508
+      ],
+      "footer_bounds": [
+        42,
+        910,
+        184,
+        959
+      ],
+      "ime_bounds": [
+        0,
+        1019,
+        1080,
+        1894
+      ],
+      "character_location_key": "android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY",
+      "capture_uptime": 86362
+    }
+  },
+  "before_and_after_initial_instrumentation_IME_requested_and_shown": false,
+  "after_public_query_tap_IME_requested_and_shown": true,
+  "actual_keyboard_settings_unchanged": true,
+  "all5_original_diagnostic_png_actually_viewed": true,
+  "screenshots": {
+    "editor-find-api28/find-after-query-tap.png": "cc2bca628b8b1edab29dc406cde01e193bc3e361db169e796c0650c3053a024d",
+    "editor-find-api28/ime-after-initial-capture.png": "5495044e98c08805ce80be69d2a3a07a354285ba2edb52b27bb4c9ab690f63d9",
+    "editor-find-api28/ime-final.png": "8e7bd384b3cc167c85916844eb4d566d09b81421d3e78bfbe23ff4ec9753ae91",
+    "editor-find-api28/ime-initial.png": "478197df92f2b52c9cf3bfffc0d2fe09f2801c602f36b224d4374aa6e6505ef6",
+    "editor-find-api28/ime-query-tapped.png": "6dba1443ed07ab86a8912cf93c83d672eda54ac847837b8a823f9c9fa66620aa"
+  },
+  "interpretation": "Same unmodified signed APK shows a focused search query without a pending/shown IME, before and after initial instrumentation. One public field tap requests and shows IME; strict original glyph/focus/IME capture then succeeds. This confirms automatic entry keyboard behavior needs correction. Internal exact popup/input-connection ordering is source-audit hypothesis, not uniquely isolated Android internals.",
+  "planned_fix": "Keep query focus immediate; request keyboard only after observable query-focus and host-window-focus plus one Compose frame, cancel on close/focus loss. No polling/platform observer, no test-gate weakening.",
+  "checked_at": "2026-11-29T09:52:27.520728+00:00"
+}

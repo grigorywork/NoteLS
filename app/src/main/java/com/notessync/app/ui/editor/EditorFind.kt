@@ -12,7 +12,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -120,12 +122,25 @@ internal fun highlightFind(text: AnnotatedString, find: EditorFindPresentation?,
 internal fun EditorFindBar(state: EditorFindState, find: EditorFindPresentation) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(state.generation) { focus.requestFocus(); keyboard?.show() }
+    val window = LocalWindowInfo.current
+    val windowFocused = window.isWindowFocused
+    var queryFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(state.generation) { if (state.open) focus.requestFocus() }
+    // The menu's popup can still own the Android window when this field gains Compose focus.
+    // Wait for both focus signals and the input-session frame; an early show() is best-effort
+    // and Android can silently ignore it. These are existing focus events, not a new observer.
+    LaunchedEffect(state.generation, windowFocused, queryFocused) {
+        if (state.open && windowFocused && queryFocused) {
+            withFrameNanos { }
+            if (state.open && window.isWindowFocused && queryFocused) keyboard?.show()
+        }
+    }
     Surface(tonalElevation = 2.dp, modifier = Modifier.testTag("editor-find")) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
             OutlinedTextField(value = state.query, onValueChange = state::query, singleLine = true,
                 label = { Text(uiText("Найти в тексте")) },
-                modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("editor-find-query"),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus)
+                    .onFocusChanged { queryFocused = it.isFocused }.testTag("editor-find-query"),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { state.move(1, find.ranges.size) }))
             Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

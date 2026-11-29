@@ -9,6 +9,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
@@ -157,5 +161,42 @@ class EditorFindUiTest {
         compose.waitForIdle()
         compose.onNodeWithTag("editor-find").assertDoesNotExist()
         compose.onNodeWithTag("editor-find-query").assertDoesNotExist()
+    }
+    @Test fun `query keyboard waits for host focus and input frame and closing cancels pending show`() {
+        val window = object : WindowInfo {
+            var focused by mutableStateOf(false)
+            override val isWindowFocused get() = focused
+        }
+        var shows = 0
+        val keyboard = object : SoftwareKeyboardController {
+            override fun show() { shows++ }
+            override fun hide() = Unit
+        }
+        val state = EditorFindState().apply { start("keyboard-fixture") }
+        var present by mutableStateOf(true)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalWindowInfo provides window, LocalSoftwareKeyboardController provides keyboard) {
+                NoteSyncTheme(darkTheme = false, dynamicColor = false) {
+                    if (present) EditorFindBar(state, EditorFindPresentation(null, 0, 0))
+                }
+            }
+        }
+        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        compose.onNodeWithTag("editor-find-query").assertIsFocused()
+        compose.runOnIdle { assertEquals("Popup-owned window must not receive an early IME request", 0, shows) }
+        compose.runOnIdle { window.focused = true }
+        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        compose.runOnIdle { assertEquals("Input-session frame has not completed", 0, shows) }
+        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        compose.runOnIdle { assertEquals(1, shows); window.focused = false }
+        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        compose.runOnIdle { window.focused = true }
+        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        compose.runOnIdle { assertEquals(1, shows); state.close(); present = false }
+        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        compose.onNodeWithTag("editor-find-query").assertDoesNotExist()
+        compose.runOnIdle { assertEquals("Closed search must cancel the pending frame request", 1, shows) }
+        compose.mainClock.autoAdvance = true
     }
 }

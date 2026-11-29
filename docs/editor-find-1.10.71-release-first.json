@@ -1,0 +1,81 @@
+{
+  "stage": 97,
+  "status": "negative_actual_native_first_NOT_stage_pass",
+  "run_id": 46248094663,
+  "job_id": 141299752796,
+  "artifact": {
+    "id": 15305112334,
+    "name": "release-settings-after-gc-f44641bd286e19bb693ab3d41cb3aa8ba7424f3f",
+    "size_in_bytes": 5248973,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15305112334",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15305112334/zip",
+    "expired": false,
+    "created_at": "2026-11-29T09:41:16Z",
+    "expires_at": "2027-02-27T09:34:42Z",
+    "updated_at": "2026-11-29T09:41:16Z",
+    "digest": "sha256:6e1761c33fc5d90fe2d4f9ee321d8c476c2884273441e0a4664a1eedd4306b0e",
+    "workflow_run": {
+      "id": 46248094663,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "f44641bd286e19bb693ab3d41cb3aa8ba7424f3f"
+    }
+  },
+  "archive_sha256": "6e1761c33fc5d90fe2d4f9ee321d8c476c2884273441e0a4664a1eedd4306b0e",
+  "input": {
+    "signed_run_id": "46247464334",
+    "source": "f44641bd286e19bb693ab3d41cb3aa8ba7424f3f",
+    "apk_sha256": "39a2c8d2566f7944ec42b5eb7e57858c90846b09e2f704329e9eafd83d4835ba",
+    "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+    "non_debuggable": true
+  },
+  "api28_legacy_script_result_statuses": {
+    "result.json": "success",
+    "calendar-typography-api28/calendar-typography-result.json": "success",
+    "editor-dates-api28/dates-result.json": "success",
+    "launcher-api28/launcher-result.json": "success",
+    "launcher-artwork-api28/artwork-result.json": "success",
+    "note-drawing-api28/drawing-result.json": "success",
+    "running-api28/running-result.json": "success",
+    "subtasks-api28/subtask-result.json": "success",
+    "ui-motion-api28/motion-result.json": "success"
+  },
+  "api35": "not_executed",
+  "failure": {
+    "status": "failure",
+    "type": "AssertionError",
+    "message": "INSTRUMENTATION_RESULT: failure=java.lang.IllegalStateException: Query keyboard missing or covers selected glyph\nINSTRUMENTATION_RESULT: status=failure\nINSTRUMENTATION_CODE: 0\n"
+  },
+  "actual_failure_xml_root": {
+    "nonce": "b27ad77581ab4ba3bc17a6f644b8ed39",
+    "captured-uptime": "336929",
+    "root-package": "com.notessync.app",
+    "window-id": "2038"
+  },
+  "focused_query": {
+    "index": "0",
+    "text": "needle",
+    "resource-id": "",
+    "class": "android.widget.EditText",
+    "package": "com.notessync.app",
+    "content-desc": "",
+    "checkable": "false",
+    "checked": "false",
+    "clickable": "true",
+    "enabled": "true",
+    "focusable": "true",
+    "focused": "true",
+    "scrollable": "false",
+    "long-clickable": "true",
+    "password": "false",
+    "selected": "false",
+    "bounds": "[32,242][1048,420]"
+  },
+  "failure_png_sha256": "030b34fc6712c8ea209cb43261c8debac32a7b66c1b7a90227b57143c11bfa64",
+  "original_failure_png_actually_viewed": true,
+  "visual_observation": "Focused needle query/count1of3/first highlighted occurrence visible; actual screenshot has no software keyboard.",
+  "exact_internal_cause": "UNCLASSIFIED; diagnostic IME/window state needed before choosing product or harness correction. Emulator runner reports enable-hw-keyboard=false; do not claim hardware-keyboard cause.",
+  "new_native_release_gates_passed": false,
+  "observed_at": "2026-11-29T09:45:53.673794+00:00"
+}
