@@ -1,5 +1,7 @@
 package com.notessync.app.ui.tasks
 
+import com.notessync.app.ui.motion.LocalAppMotion
+
 import com.notessync.app.i18n.uiText
 
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -62,7 +64,7 @@ fun TaskTimerIndicator(
         }
     }
     val lifecycleState by lifecycle.currentStateAsState()
-    val motion = animateIcon && active && running && lifecycleState.isAtLeast(Lifecycle.State.STARTED) && android.animation.ValueAnimator.areAnimatorsEnabled()
+    val motion = LocalAppMotion.current.enabled && animateIcon && active && running && lifecycleState.isAtLeast(Lifecycle.State.STARTED) && android.animation.ValueAnimator.areAnimatorsEnabled()
     val angle = if (motion) {
         val transition = rememberInfiniteTransition(label = "stopwatch")
         transition.animateFloat(0f, 360f,
@@ -110,7 +112,7 @@ fun CountdownIndicator(
     val running = endAt != null
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     // Cards need one-second text updates, not a frame-by-frame animation observer.
-    val canAnimate = if (animateIcon && active && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+    val canAnimate = if (LocalAppMotion.current.enabled && animateIcon && active && android.animation.ValueAnimator.areAnimatorsEnabled()) {
         val lifecycleState by lifecycle.currentStateAsState()
         lifecycleState.isAtLeast(Lifecycle.State.STARTED)
     } else false

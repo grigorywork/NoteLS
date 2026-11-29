@@ -163,7 +163,8 @@ data class SettingsState(
     val lastBackupAt: Long = 0L,
     val lastAutoBackupAt: Long = 0L,
     val automaticDurationUnits: Boolean = true,
-    val runningTaskNotifications: Boolean = true
+    val runningTaskNotifications: Boolean = true,
+    val uiAnimations: Boolean = true
 )
 
 /** Настройки приложения (Этап 6): тема и размер шрифта. */
@@ -196,6 +197,7 @@ class SettingsRepository private constructor(context: Context) : SharedPreferenc
         }.getOrDefault(default)
 
     private fun read() = SettingsState(
+        uiAnimations = runCatching { prefs.getBoolean("ui_animations", true) }.getOrDefault(true),
         uiLanguage = enumPref("ui_language", UiLanguage.RUSSIAN),
         notesLayout = enumPref("notes_layout", NotesLayout.LIST),
         editorHistory = prefs.getBoolean("editor_history", true),
@@ -312,6 +314,12 @@ class SettingsRepository private constructor(context: Context) : SharedPreferenc
     fun setPhotoResize(value: Boolean) { prefs.edit().putBoolean("photo_resize", value).apply(); _state.value = read() }
 
     fun setShowTables(value: Boolean) { prefs.edit().putBoolean("show_tables", value).apply(); _state.value = read() }
+
+    fun setUiAnimations(value: Boolean) {
+        if (_state.value.uiAnimations == value) return
+        prefs.edit().putBoolean("ui_animations", value).apply()
+        _state.value = read()
+    }
 
     fun setEditorHistory(value: Boolean) { prefs.edit().putBoolean("editor_history", value).apply(); _state.value = read() }
 

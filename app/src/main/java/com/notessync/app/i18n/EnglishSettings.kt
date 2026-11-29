@@ -1,6 +1,9 @@
 package com.notessync.app.i18n
 
 internal fun MutableMap<String, String>.addSettingsEnglish() {
+    put("Плавные переходы", "Smooth transitions")
+    put("Переходы разделов и декоративные эффекты", "Screen transitions and decorative effects")
+    put("Системные анимации отключены", "System animations are off")
     put("Текст календаря", "Calendar text")
     put("Текст календарных виджетов", "Calendar widget text")
     put("Как в приложении", "Follow app font")

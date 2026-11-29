@@ -1,9 +1,12 @@
 package com.notessync.app.ui.theme
 
+import com.notessync.app.ui.motion.LocalAppMotion
+
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -129,12 +132,13 @@ fun AuroraBackground(
     appearance: GlassAppearance = GlassAppearance()
 ) {
     val safe = appearance.safe()
+    val motion = LocalAppMotion.current.enabled
     // Reset on light/dark changes so intermediate backgrounds retain text contrast.
     val base = key(dark) {
-        animateColorAsState(glassTintColor(safe.tint, dark), tween(220), label = "glass-base")
+        animateColorAsState(glassTintColor(safe.tint, dark), if (motion) tween(220) else snap(), label = "glass-base")
     }
     val fallbackFrost = animateFloatAsState(if (Build.VERSION.SDK_INT < 31) safe.frost else 0f,
-        tween(220), label = "glass-fallback-frost")
+        if (motion) tween(220) else snap(), label = "glass-fallback-frost")
     val blobs = auroraBlobColors(dark, accent)
     val radius = glassBlurRadius(safe, Build.VERSION.SDK_INT)
     val effect = if (radius > 0f) Modifier.blur(radius.dp) else Modifier

@@ -45,6 +45,7 @@ internal fun AppearanceSettings(state: SettingsState, settings: SettingsReposito
     if (showGlass) GlassSettingsDialog(state, { showGlass = false }, settings::setGlassAppearance)
     SettingsCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
+            MotionSettings(state.uiAnimations, settings::setUiAnimations)
             Text(uiText("Тема"), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup()) {

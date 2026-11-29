@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
@@ -100,8 +99,8 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
         }
     }
 
-    NavHost(navController = navController, startDestination = Routes.NOTES) {
-        composable(Routes.NOTES) { backStackEntry ->
+    AppNavigationHost(controller = navController, start = Routes.NOTES) {
+        publicScreen(Routes.NOTES) { backStackEntry ->
             NotesListScreen(
                 onOpenSettings = { navigate(Routes.SETTINGS) },
                 onOpenSync = { navigate(Routes.SYNC) },
@@ -147,13 +146,13 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
         composable(Routes.DIARY) {
             com.notessync.app.ui.screens.DiaryScreen(onBack = { back() }, onOpenNote = { id -> navigate(Routes.editor(id)) })
         }
-        composable(Routes.ANALYTICS) {
+        publicScreen(Routes.ANALYTICS) {
             AnalyticsScreen(
                 onBack = { back() },
                 onOpenNote = { noteId -> navigate(Routes.editor(noteId, true)) }
             )
         }
-        composable(Routes.CALENDAR) {
+        publicScreen(Routes.CALENDAR) {
             CalendarScreen(
                 onBack = { back() },
                 onOpenNote = { noteId, isTask ->
@@ -164,12 +163,12 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                 }
             )
         }
-        composable(Routes.AGENDA) {
+        publicScreen(Routes.AGENDA) {
             CalendarScreen(onBack = { back() }, agendaMode = true,
                 onOpenNote = { id, task -> navigate(Routes.editor(id, task)) },
                 onAddEntry = { day, task -> navigate(Routes.editor(-1L, task, day)) })
         }
-        composable(Routes.QUOTES) {
+        publicScreen(Routes.QUOTES) {
             QuotesScreen(onBack = { back() })
         }
         composable("${Routes.SETTINGS}?section={section}", arguments = listOf(
