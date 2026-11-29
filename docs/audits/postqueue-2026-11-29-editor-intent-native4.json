@@ -1,0 +1,151 @@
+{
+  "status": "INDEPENDENT_NATIVE_OBSERVATIONS_NOT_STAGE_PASS",
+  "large_read": {
+    "status": "INDEPENDENT_OBSERVATIONS_NOT_STAGE_PASS",
+    "artifact": 15320784147,
+    "workflow": {
+      "id": 46289550138,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/postqueue-large-open-native4",
+      "head_sha": "9fa6b4f8678dc72c5ae719a10980be45747b85d5"
+    },
+    "job": 141429784749,
+    "archive_sha256": "a4c90aea9be31ce8e3c395c5dd2e228bba1fa78eb500cdcb8f9fc3a85aff844d",
+    "same_immutable_signed72": true,
+    "both_steps_completed": true,
+    "api_results": {
+      "28": {
+        "outcome": "actual_cursor_crash",
+        "whole_notes_logical_hash_unchanged": true,
+        "small_control_actual_open": true,
+        "crash_pid": "3359"
+      },
+      "35": {
+        "outcome": "actual_cursor_crash",
+        "whole_notes_logical_hash_unchanged": true,
+        "small_control_actual_open": true,
+        "crash_pid": "3627"
+      }
+    },
+    "four_fresh_png_sha256": {
+      "api28/small-open.png": "b828d3e1bfc7c3711c6b3b6e79900e55515fbec1a957822428c4b230e210bbaa",
+      "api28/large-crash-screen.png": "84ebf88372a87dc8e47a744ea02d665dd2dcb9c141e8c42453286c088cf81620",
+      "api35/small-open.png": "b8065ed6f0640ae42cef0d38f545ec18a180d1606cbdcf95058fd04f7bb72a95",
+      "api35/large-crash-screen.png": "f51a8de06e86637fd2a9770b7cc7bad9311149ac491652d798be5ca2e058ffb9"
+    },
+    "manual_originals_viewed": true,
+    "physical_or_keyboard_save_claim": false
+  },
+  "quick_intent": {
+    "28": {
+      "empty": {
+        "existing_public_row_changed": false,
+        "whole_rows_unchanged": true,
+        "protected_row_unchanged": true,
+        "reserved_text_field_visible": false,
+        "actual_foreground_caller_uid": 10070,
+        "task": 11
+      },
+      "public": {
+        "existing_public_row_changed": true,
+        "whole_rows_unchanged": false,
+        "protected_row_unchanged": true,
+        "reserved_text_field_visible": true,
+        "actual_foreground_caller_uid": 10070,
+        "task": 12
+      },
+      "protected": {
+        "existing_public_row_changed": false,
+        "whole_rows_unchanged": true,
+        "protected_row_unchanged": true,
+        "reserved_text_field_visible": true,
+        "actual_foreground_caller_uid": 10070,
+        "task": 13
+      }
+    },
+    "35": {
+      "empty": {
+        "existing_public_row_changed": false,
+        "whole_rows_unchanged": true,
+        "protected_row_unchanged": true,
+        "reserved_text_field_visible": false,
+        "actual_foreground_caller_uid": 10212,
+        "task": 13
+      },
+      "public": {
+        "existing_public_row_changed": true,
+        "whole_rows_unchanged": false,
+        "protected_row_unchanged": true,
+        "reserved_text_field_visible": true,
+        "actual_foreground_caller_uid": 10212,
+        "task": 14
+      },
+      "protected": {
+        "existing_public_row_changed": false,
+        "whole_rows_unchanged": true,
+        "protected_row_unchanged": true,
+        "reserved_text_field_visible": true,
+        "actual_foreground_caller_uid": 10212,
+        "task": 15
+      }
+    }
+  },
+  "apk_exported_quick_activity_independently_verified": true,
+  "actual_separate_nonroot_caller_uid_and_target_task_verified": true,
+  "raw_whole_rows_and_protected_negative_controls_verified": true,
+  "sixteen_fresh_png_sha256": {
+    "api28/small-open.png": "b828d3e1bfc7c3711c6b3b6e79900e55515fbec1a957822428c4b230e210bbaa",
+    "api28/large-crash-screen.png": "84ebf88372a87dc8e47a744ea02d665dd2dcb9c141e8c42453286c088cf81620",
+    "api35/small-open.png": "b8065ed6f0640ae42cef0d38f545ec18a180d1606cbdcf95058fd04f7bb72a95",
+    "api35/large-crash-screen.png": "f51a8de06e86637fd2a9770b7cc7bad9311149ac491652d798be5ca2e058ffb9",
+    "api28/quick-intent/empty-caller.png": "22988603b3280d619e686aa024a661a9fdce254bd52f32ce84f5877937a15e1d",
+    "api28/quick-intent/empty-target.png": "7aec161cb63bd33a438b7135d660734db0c65f89c5fb5f73df9d121fa0b92c2d",
+    "api28/quick-intent/public-caller.png": "61dd7f80484291f54a5d0ea9ef46a8296be358f116167028a653769aeaec2ea7",
+    "api28/quick-intent/public-target.png": "954c7f367fe6ceb1f985297f213386aaa039c1e12de9552f5a665c9b66817880",
+    "api28/quick-intent/protected-caller.png": "cd8d23864fe7e8fb2e93b10d29f454406f09f89c29d424c6bf4f2ecd087d9ac0",
+    "api28/quick-intent/protected-target.png": "de490595b53e7d663f1d9d133c463f49735084722cb6b00a60ecb6f76b12d261",
+    "api35/quick-intent/empty-caller.png": "3dfcb8868d34f7e0aaef3ee4f4fdbfb576164dd887e28bd92339dc7cce12462c",
+    "api35/quick-intent/empty-target.png": "afad24c7be90ef1065b3b0d54afcd9bf872a3edeb8f2ce832ac8b4e53e7385d2",
+    "api35/quick-intent/public-caller.png": "e8957e04b8f898c7d435056cf74f7da0f917b3f40ae91a5658947307fa76cca6",
+    "api35/quick-intent/public-target.png": "d3994db78d0a970bc9ed7ec50469e6e964b13492abefd9f6328b329616e0153a",
+    "api35/quick-intent/protected-caller.png": "7d470e87d2d9d72f608d9e775aa881e760393234989d468ff555c9abda63ea3c",
+    "api35/quick-intent/protected-target.png": "72eefe443a0022ede2c5029f0c017d493d272fb17f7cbccf636588be0938cd42"
+  },
+  "manual_originals_viewed": true,
+  "no_physical_or_real_user_UUID_claim": true,
+  "manual_review": {
+    "archive_sha256": "a4c90aea9be31ce8e3c395c5dd2e228bba1fa78eb500cdcb8f9fc3a85aff844d",
+    "artifact": 15320784147,
+    "all16fresh_originals_actually_viewed": true,
+    "images": {
+      "api28/small-open.png": "b828d3e1bfc7c3711c6b3b6e79900e55515fbec1a957822428c4b230e210bbaa",
+      "api28/large-crash-screen.png": "84ebf88372a87dc8e47a744ea02d665dd2dcb9c141e8c42453286c088cf81620",
+      "api35/small-open.png": "b8065ed6f0640ae42cef0d38f545ec18a180d1606cbdcf95058fd04f7bb72a95",
+      "api35/large-crash-screen.png": "f51a8de06e86637fd2a9770b7cc7bad9311149ac491652d798be5ca2e058ffb9",
+      "api28/quick-intent/empty-caller.png": "22988603b3280d619e686aa024a661a9fdce254bd52f32ce84f5877937a15e1d",
+      "api28/quick-intent/empty-target.png": "7aec161cb63bd33a438b7135d660734db0c65f89c5fb5f73df9d121fa0b92c2d",
+      "api28/quick-intent/public-caller.png": "61dd7f80484291f54a5d0ea9ef46a8296be358f116167028a653769aeaec2ea7",
+      "api28/quick-intent/public-target.png": "954c7f367fe6ceb1f985297f213386aaa039c1e12de9552f5a665c9b66817880",
+      "api28/quick-intent/protected-caller.png": "cd8d23864fe7e8fb2e93b10d29f454406f09f89c29d424c6bf4f2ecd087d9ac0",
+      "api28/quick-intent/protected-target.png": "de490595b53e7d663f1d9d133c463f49735084722cb6b00a60ecb6f76b12d261",
+      "api35/quick-intent/empty-caller.png": "3dfcb8868d34f7e0aaef3ee4f4fdbfb576164dd887e28bd92339dc7cce12462c",
+      "api35/quick-intent/empty-target.png": "afad24c7be90ef1065b3b0d54afcd9bf872a3edeb8f2ce832ac8b4e53e7385d2",
+      "api35/quick-intent/public-caller.png": "e8957e04b8f898c7d435056cf74f7da0f917b3f40ae91a5658947307fa76cca6",
+      "api35/quick-intent/public-target.png": "d3994db78d0a970bc9ed7ec50469e6e964b13492abefd9f6328b329616e0153a",
+      "api35/quick-intent/protected-caller.png": "7d470e87d2d9d72f608d9e775aa881e760393234989d468ff555c9abda63ea3c",
+      "api35/quick-intent/protected-target.png": "72eefe443a0022ede2c5029f0c017d493d272fb17f7cbccf636588be0938cd42"
+    },
+    "notes": "Both32KiB editors visible. Both large captures show launcher after crash, not editor success. All six caller UI captures show their matching actual normal UID+nonce; empty target has empty-state label, public target shows supplied text and Saved, protected target shows failure without original private text. API35 Quick dialog reaches statusbar area, not classified as new geometry defect by this probe.",
+    "viewed_at": "2026-11-29T17:32:56.408820+00:00"
+  },
+  "evidence_limits": [
+    "Fresh fixture large rows were seeded, not typed by real user. Actual already-stored large-row public open crashes, ordinary keyboard save of2MiB not measured.",
+    "Foreground separate fixture app knew only synthetic public UUIDs. No UUID discovery, background launch, network caller, real private row read or protected-row bypass measured.",
+    "Observations are defect reproduction on unchanged72, not fixed pass or wholeALL97 release gate."
+  ],
+  "independent_verifier_format_correction": {
+    "first_attempt_failed": true,
+    "reason": "aapt2 compiled XML renders boolean exported=true, initial verifier expected equivalent older hex0xffffffff. Actual typed attribute inspected; accept only exact true or0xffffffff at exported attribute0x01010010; false/missing/permission still rejected. No app/probe/assertion/deadline changes or CI rerun."
+  }
+}

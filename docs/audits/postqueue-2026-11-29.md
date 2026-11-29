@@ -304,3 +304,14 @@ ActualNativeRoom28 CI46286611161/job141420575447/sourcef5ad2bd:22/2fail/0ignored
 ### AUD013 bounded backup preview escapes Exception boundary as StackOverflowError
 
 ActualRobolectric28 CI46287689589/job141423974853/sourcee2f5e6e:27/1fail/0ignored. Actual BackupManager.inspect receives277byte ZIP/40088byte manifest below64KiBcap,20000nestedarrays inunknownfield; errorType java.lang.StackOverflowError propagates from recursive JsonTreeReader arrays. Ordinarydepth8/104byte manifest/222byte ZIP preview passes and all25legacy archive/crypto/integration cases pass. APIartifact15320354913ZIP15786SHAac85ce4a244da49204ef3811e98965cea99902fc82fc04e5ddebe9be3996a7ad/HTMLall4class sums/exactfailure/stdout/6SDK12SHA512 independentlyverified. Declared1.7.3 upstream canonicalGitblob proof kept; actual resolved runtimeJAR hash not measured. Source BackupCoordinator.operation also catchesException only. No actual Signed APK file-picker/process crash, remote exploitation or CVE claim. No lintassemble/PNG afterfailedtask. Product72 unchanged;13numbered findings, no fixes before3activehours.
+
+
+## 2026-11-29T17:32:56.408820+00:00 — actual signed72 editor/Intent observations
+
+Native46289550138/job141429784749 completed both28/35, artifact15320784147 ZIP2372969 SHAa4c90aea9be31ce8e3c395c5dd2e228bba1fa78eb500cdcb8f9fc3a85aff844d. Independent exactAPK/pin/source/compiledmanifest/currentnormalcallerUID/task/nonce/wholeRows verification passed; ALL16 fresh originals ACTUALLYVIEWED/hashbound.
+
+AUD006 extension: seeded2105344byte ordinary public record causes actual process fatal SQLiteBlobTooBigException on open in both versions;32KiB control opens and wholeNotes logical hashes remain equal. No actual keyboard2MiB-save measurement.
+
+AUD014: exported QuickNote consumes reserved draft keys from separate foreground ordinary caller normalUID10070/10212. Known synthetic public UUID row is overwritten and converted to task without NoteLS input/save tap. Empty launch and protected-row controls preserve whole current rows; original private text absent. No arbitrary UUID discovery/background launch/private bypass claim. This makes14 numbered findings; AUD006backup+large-open and AUD008favorite are extensions, not extra roots.
+
+Proof [editor-intent-native4](postqueue-2026-11-29-editor-intent-native4.json). Initial independent verifier rejected aapt2 boolean=true rendering; actual typed attribute inspected and strict equivalent boolean parser corrected, no APK/probe/assert/deadline change or CI rerun. Production72 unchanged; no fixes before full3activehours.

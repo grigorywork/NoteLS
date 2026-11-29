@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 5083386,
+    "active_ms": 5347429,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1048,6 +1048,45 @@
           "/workspace/scratch/notels-postqueue-audit/quick_intent_caller.py",
           "/workspace/scratch/notels-postqueue-audit/audit_quick_intent_state_probe.py"
         ]
+      },
+      {
+        "start": "2026-11-29T17:29:12.166253+00:00",
+        "scope": "Review process recreation and untrusted launch boundaries for quick editor and notification actions",
+        "source_head": "04e365121bb5575a641536f768910b8c3fa0e8a9",
+        "end": "2026-11-29T17:29:52.951128+00:00",
+        "active_ms": 40784,
+        "notes": "Reviewed restored quick drafts and public intent boundary versus nonexported running commands; recorded existing persistence guards and unconfirmed diary-parent asymmetry without declaring a new defect.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/quick-recreation-actions-scope.json",
+          "app/src/main/java/com/notessync/app/widget/QuickTaskStore.kt",
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskReceiver.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T17:31:15.643482+00:00",
+        "scope": "Independently verify fresh immutable72 large editor and separate-UID Intent results",
+        "source_head": "04e365121bb5575a641536f768910b8c3fa0e8a9",
+        "end": "2026-11-29T17:32:56.461093+00:00",
+        "active_ms": 100817,
+        "notes": "Verified exactSigned72 native28+35/rawcompiledmanifest/realcallerUID/currenttask/wholeRows/glyphXML+all16freshoriginalPNG; AUD006actuallargeopencrash extension and AUD014knownpublicUUIDreservedIntent overwrite confirmed. Protected andempty controls preserved. Strict verifier equivalent typed boolean rendering corrected after actual inspection, no APK/probe/deadline change.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-editor-intent-native4.json",
+          "/workspace/scratch/notels-postqueue-audit/editor-intent-native4-reviewed.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:03:54.620498+00:00",
+        "scope": "Trace pending password policy and deterministic existing Room revocation barriers after reconnect",
+        "source_head": "04e365121bb5575a641536f768910b8c3fa0e8a9",
+        "end": "2026-11-29T18:05:57.062957+00:00",
+        "active_ms": 122442,
+        "notes": "Reviewed task/notebook/diary grant lifecycle and prepared deterministic realKDF pending-task password audit4cases+21legacy. Temporary test-only JCE provider delegates real PBKDF2 then pauses final result; explicit global/task revocation vs unrelated/current controls. Not compiled/runtimeconfirmed; product72 unchanged.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/TaskPasswordRevocationAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/task-password-red13-plan.json",
+          "app/src/main/java/com/notessync/app/security/TaskPasswordController.kt"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1068,7 +1107,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T17:19:42.667699+00:00",
+  "updated_at": "2026-11-29T18:05:57.062957+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

@@ -283,6 +283,24 @@
       "restore_fails_at": "BackupManager.copyTable:254 CursorWindow",
       "current_sentinel_unchanged": true,
       "actual_signed_apk_executed": false
+    },
+    "actual_signed_large_open_extension": {
+      "run": 46289550138,
+      "job": 141429784749,
+      "source": "9fa6b4f8678dc72c5ae719a10980be45747b85d5",
+      "artifact": 15320784147,
+      "sha256": "a4c90aea9be31ce8e3c395c5dd2e228bba1fa78eb500cdcb8f9fc3a85aff844d",
+      "apis": [
+        28,
+        35
+      ],
+      "large_body_bytes": 2105344,
+      "small_control_body_bytes": 32768,
+      "large_outcome": "actual_process_SQLiteBlobTooBigException",
+      "whole_notes_logical_hash_unchanged": true,
+      "actual_keyboard_save_measured": false,
+      "all16combined_original_png_viewed": true,
+      "proof": "docs/audits/postqueue-2026-11-29-editor-intent-native4.json"
     }
   },
   {
@@ -495,5 +513,46 @@
       "Retain staged authentication/schema/FK/payload validation and restore rollback; after3h audit normal target/full/Signed/independentAPK/fresh native plus relevant backup UI/error evidence"
     ],
     "updated_at": "2026-11-29T17:16:07.019530+00:00"
+  },
+  {
+    "id": "AUD-014",
+    "status": "confirmed_actual_signed72_API28_35_exported_QuickNote_untrusted_default_saved_state_overwrites_known_public_row",
+    "risk": "Foreground ordinary app with knowledge of a public note sync UUID can provide internal draft identity/text extras to exported QuickNoteActivity. Activity autosaves supplied body/title and converts existing ordinary note to task without input/save action in NoteLS.",
+    "regression": "scripts/audit_quick_intent_state_probe.py",
+    "runtime_evidence": {
+      "run": 46289550138,
+      "job": 141429784749,
+      "source": "9fa6b4f8678dc72c5ae719a10980be45747b85d5",
+      "artifact": 15320784147,
+      "zip_bytes": 2372969,
+      "sha256": "a4c90aea9be31ce8e3c395c5dd2e228bba1fa78eb500cdcb8f9fc3a85aff844d",
+      "apis": [
+        28,
+        35
+      ],
+      "actual_signed_apk_executed": true,
+      "runtime_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+      "actual_normal_caller_uids": [
+        10070,
+        10212
+      ],
+      "caller_is_separate_uid": true,
+      "actual_target_input_or_save_tap": false,
+      "empty_and_protected_whole_rows_unchanged": true,
+      "original_private_text_absent_from_all_XML": true,
+      "all16_combined_original_png_viewed": true,
+      "proof": "docs/audits/postqueue-2026-11-29-editor-intent-native4.json"
+    },
+    "next": [
+      "Separate trusted restored saved state from public Intent defaults; preserve legitimate recreation/current draft identity and supported day/quickAdd contracts.",
+      "Retain exact immutable APK external caller/UID/currenttask/nonce controls; require future fixed APK untrusted extras cannot modify existing public row, normal quick input and recreation still work.",
+      "No production fixes before complete3activehours audit; future target/full/Signed/independentAPK/ALL97native+relevant new tests."
+    ],
+    "limits": [
+      "Foreground separate fixture app knew only synthetic public UUIDs. No UUID discovery, background launch, network caller, real private row read or protected-row bypass measured.",
+      "Observations are defect reproduction on unchanged72, not fixed pass or wholeALL97 release gate."
+    ],
+    "updated_at": "2026-11-29T17:32:56.408820+00:00"
   }
 ]
