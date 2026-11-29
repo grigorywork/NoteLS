@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 3134764,
+    "active_ms": 3601346,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -686,9 +686,61 @@
           "/workspace/scratch/notels-postqueue-audit/privacy-fix-scope.json",
           "docs/audits/postqueue-2026-11-29.md"
         ]
+      },
+      {
+        "start": "2026-11-29T15:33:31.267706+00:00",
+        "scope": "Audit row-safe recovery scope and supported variable-width note fields before future cursor fix design",
+        "source_head": "5591f53a58ac169bbc207cee75155dcc7e1180bc",
+        "end": "2026-11-29T15:35:32.952994+00:00",
+        "active_ms": 121685,
+        "notes": "Reviewedactualvariablefieldlimits/fullrowcallers/syncsnapshotbudget andUnicodechunksemantics, scopedalreadycommitteddatarecovery plusseparateactualUIrenderproof andtentative72large-open diagnostic, no implementation/window/capweakening/new runtimeclaim",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/row-recovery-scope.json",
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:36:03.577767+00:00",
+        "scope": "Independently classify actual global LIKE widget-owner and literal Unicode boundary regressions",
+        "source_head": "5591f53a58ac169bbc207cee75155dcc7e1180bc",
+        "end": "2026-11-29T15:37:26.669374+00:00",
+        "active_ms": 83091,
+        "notes": "Independentlyverifiedactual36/6/0/8classes/APIHTML/runtime12hashes andthree exactedgegroups; confirmedAUD009NativeLIKEerror(noactualUIcrash/exactcap),AUD010nonownedprefs(actualinvalid0/NPEunclassified),AUD011literalvsanchorcollision,30controlspass",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-boundary-red8.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:38:27.681507+00:00",
+        "scope": "Compare exact arithmetic policies and existing shared clock helper before future timer/analytics repair",
+        "source_head": "5591f53a58ac169bbc207cee75155dcc7e1180bc",
+        "end": "2026-11-29T15:41:21.245995+00:00",
+        "active_ms": 173564,
+        "notes": "ComparedexistingcorrectRunningClockTime saturatedpolicy andexactmeanrequirements againstREDreference, thenauditedlarge-rowrestorecopyTableSELECT* versusfilebackup snapshot; documentedunconfirmedown-backup roundtrip extension andsafeTX expectations, no productimplementation/perfclaim",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/math-policy-comparison.json",
+          "docs/audits/postqueue-2026-11-29.md",
+          "app/src/main/java/com/notessync/app/data/backup/BackupManager.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:44:46.102179+00:00",
+        "scope": "Audit encrypted backup restore cursor boundaries using integration fixtures",
+        "source_head": "5591f53a58ac169bbc207cee75155dcc7e1180bc",
+        "end": "2026-11-29T15:46:14.344862+00:00",
+        "active_ms": 88242,
+        "notes": "Reviewed actual encrypted backup integration, staged validators, full-row copyTable cursor and rollback path; prepared four API28/35 own-archive roundtrip cases with half-MiB controls and independent bounded byte-exact reads. Hypothesis unconfirmed until GHA.",
+        "evidence": [
+          "app/src/main/java/com/notessync/app/data/backup/BackupManager.kt",
+          "app/src/test/java/com/notessync/app/data/backup/EncryptedBackupIntegrationTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/BackupLargeRowAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/backup-red9-plan.json"
+        ]
       }
     ],
-    "status": "paused_between_active_slices"
+    "status": "active_work_in_progress"
   },
   "optimization": {
     "target_active_ms": 10800000,
@@ -706,7 +758,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T15:28:26.268689+00:00",
+  "updated_at": "2026-11-29T15:46:59.095285+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

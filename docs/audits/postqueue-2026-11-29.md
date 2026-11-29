@@ -233,7 +233,7 @@ Privacy-native2 first46276541356/job141388956996 failed BEFORE Android at input 
 
 ### Calendar intent ownership source boundary
 
-Monthly provider (exported) writes month_offset_<id> before validating installation; missing-ID also writes offset_-1 before its render check. Weekly has installed-widget guard already. Prepared scratch-only3cases: absentID/no preferences, uninstalledID/no preferences or render/error, valid installedID advances and actually updates title. This targets stale action ownership/storage rather than claiming measured malicious-app denial-of-service. No compile/runtime/dispatched proof; native privacy diagnostic remains sole live work and app/test frozen.
+Monthly provider (exported) writes month_offset_<id> before validating installation; missing-ID also writes offset_INVALID_APPWIDGET_ID (actual0) before its render check. Weekly has installed-widget guard already. Prepared scratch-only3cases: absentID/no preferences, uninstalledID/no preferences or render/error, valid installedID advances and actually updates title. This targets stale action ownership/storage rather than claiming measured malicious-app denial-of-service. No compile/runtime/dispatched proof; native privacy diagnostic remains sole live work and app/test frozen.
 
 
 Privacy second46276944397/job141390209713: input guards/7host/helperJava35/realAndroid28 passwordunlock/privateeditor succeed; second Activity launch failed Unknown option --activity-new-task, before any lock/revocation,35skipped. APIartifact15317090163ZIP122626SHAfc3e8d35212a26c2a3220861435a43962047206cfac024533ee7ab3ba87ede14 independentlychecked;2originalPNGactuallyviewed and saved, current app PID/task/XML before only. SourceAndroid9Intent.java proves -f supports exactNEW_TASK0x10000000|MULTIPLE_TASK0x08000000; shell taskfocus supported. Replaced unsupported option with exactpublic -f0x18000000, same task/PID/lock/freshXML/DB assertions/deadlines.8hostpass, no actual revocation result/productchange/rebuild/resign. Negativeprivacy-native-second.json retained; script-only same72retry3 planned.
@@ -256,3 +256,25 @@ ALL6FRESHORIGINALPNG actually viewed and SHA-bound to same archive: real second-
 ### Privacy repair scope design, no implementation
 
 Scratch/privacy-fix-scope.json records remaining draft/modal/public-control requirements. Current editorReadable(existing) uses narrow committedDates; draft uses cached drawingDraftParent+NotebookTarget. assignNotebook updates target but not that draft-parent cache, so blindly wrapping all editor UI in current helper may transiently hide reassigned drafts until commit. New draft has no note-row access observer; fresh parent identity/protection events need explicit consideration without polling. Retain public negative control, safe unsaved-draft behavior, cancel pending private UI callbacks, and never persist cleared presentation state. This source analysis scopes eventual fix after full audit; it does not declare an additional independently reproduced draft defect or add an at-rest encryption feature.
+
+### Row-safe recovery scope, not implementation
+
+Scratch/row-recovery-scope.json inventories variable-width parent fields and full-row callers. Actual table caps:100000UTF16 cell text total, JSON1000000 chars; formatting2000marks. Combined metadata/body/table/ink and non-ASCII must remain byte-exact. Split ink alone does not fix AUD006; a failed-full-read fallback may add a13th query to the legacy451-note budget, so do not hide failure by raising query/window limits. SQLite substring character semantics differ from UTF16 byte indexes. Existing oversized rows need recovery, not silent truncation; actual large-editor Compose layout/IME still needs separate evidence after read fix. Aggregate above32MiB metadata remains unconfirmed resource limitation. Proposed immutable72 public large-open/crash+smallcontrol diagnostic is source plan only, not written/dispatched and not an actual keyboard-save claim.
+
+
+### Boundary diagnostic actual36/6/0 — AUD009–011 confirmed with scope limits
+
+CI46278474985/job141395039265/sourceca3064:36/6fail/0ignored,ALL26legacy and4newpositive controls pass. APIartifact15317138027ZIP25583SHAdf6c7cd8037aaab50acc2825c5db674eb7bcd67dd27b4b17051ef0fefc1bb571 independentlyAPI/HTMLall8class sums/6exacttraces/stdout/runtime12SHA512 verified. No lint/assemble after failed task/no screenshots.
+
+AUD009: actual rawCards underNativeRoom28/35 throws LIKE or GLOB pattern too complex on50001-character query. PRAGMA options empty forLIKE; do not claim observed exact50000 threshold or actual APK process crash. Ordinary literal%/_/backslash/unmatched controls pass; final parent/date assertion did not mask original SQL error.
+AUD010: missingID writes month_offset_0=1 (earlier source note incorrectly assumed-1; corrected), uninstalled909909 writes its state and reports caughtNullPointerException. Internal NPE source not fully traced/no actualdeviceDoS/third-partybroadcast proof. Real installed month/header control passes.
+AUD011: real unformatted renderer retains rawU200B versus newline; matcher incorrectly returns ranges0..3AND4..7 for either query. True paragraph-format anchor positive and alloldSearch/Renderer controls pass; futureprovenance handling must preserve both literal and intended synthetic anchor matches, no removal of positiveassertions. No production fixes.
+
+### Arithmetic policy and recovery cross-checks
+
+Existing RunningClockTime (RunningTaskEntry.kt) already implements saturated elapsed/remaining with3passing controls; TaskTimer duplicates unsafe math. Future repair can reuse/extract pure policy without changing scheduling/notifications. Exact mean must not divide a saturated intermediate total; keep BigInteger reference and consider exact quotient/remainder or boundedBigInteger, no chosen implementation/performance claim. Later red-loop parameters were not executed after first failure and must be checked green.
+
+Source recovery inventory also found restore.copyTable SELECT* cursor iteration, whereas backup creation copies DB/WAL pages. A large stored parent could be exportable but not restorable by current cursor copy. This is a source-only extension of AUD006 until an actual encrypted roundtrip regression runs; current live restore transaction should roll back safely. No new confirmed backup defect/data-loss claim yet.
+
+
+2026-11-29T15:46:47.710643+00:00 — Дополнительная backup-гипотеза AUD006: createBackup копирует DB/WAL без полного parent cursor, restore copyTable читает SELECT *. Подготовлены4 API28/35 encrypted roundtrip cases/25legacy; actual результат пока НЕподтверждён. При сбое проверяется полная неизменность текущего sentinel и cleanup, при успехе независимые bounded reads/hash всего content. Production72 unchanged. Неизвестный context-gap интервал отброшен без начисления.

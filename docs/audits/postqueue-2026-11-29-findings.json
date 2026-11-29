@@ -317,5 +317,83 @@
       "Product implementation only after3actualACTIVEhours audit, followed by normal complete gates"
     ],
     "updated_at": "2026-11-29T15:05:02.072385+00:00"
+  },
+  {
+    "id": "AUD-009",
+    "status": "confirmed_NativeRoom_API28_35_global_search_large_LIKE_error_NOT_actual_UI_crash",
+    "risk": "Unbounded accepted global query50001chars reaches native SQLite LIKE complexity exception. Actual UI process outcome and exact pattern threshold not measured.",
+    "regression": "app/src/test/java/com/notessync/app/notes/audit/GlobalSearchPatternAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46278474985,
+      "job": 141395039265,
+      "source": "ca3064664bef6405d474db02439e5f03e4572912",
+      "artifact": 15317138027,
+      "zip_bytes": 25583,
+      "sha256": "df6c7cd8037aaab50acc2825c5db674eb7bcd67dd27b4b17051ef0fefc1bb571",
+      "tests": 36,
+      "failures": 6,
+      "ignored": 0,
+      "failures_for_finding": 2,
+      "legacy_controls_passed": 26,
+      "new_controls_passed": 4,
+      "actual_signed_APK_executed": false
+    },
+    "next": [
+      "Preserve all failing assertions andpositive controls; no silent data/query truncation or weakened ownership/literal semantics",
+      "Fix only after3actualACTIVEhours audit, with normal full Signed independentAPK and relevant fresh native validation"
+    ],
+    "updated_at": "2026-11-29T15:37:26.631424+00:00"
+  },
+  {
+    "id": "AUD-010",
+    "status": "confirmed_Robolectric_API28_month_action_nonowned_widget_prefs_mutation",
+    "risk": "Missing/uninstalledwidgetID mutates monthly preferences; uninstalled call also throwsNPE in test environment. No actual cross-app injection or DoS measurement.",
+    "regression": "app/src/test/java/com/notessync/app/widget/audit/CalendarIntentOwnerAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46278474985,
+      "job": 141395039265,
+      "source": "ca3064664bef6405d474db02439e5f03e4572912",
+      "artifact": 15317138027,
+      "zip_bytes": 25583,
+      "sha256": "df6c7cd8037aaab50acc2825c5db674eb7bcd67dd27b4b17051ef0fefc1bb571",
+      "tests": 36,
+      "failures": 6,
+      "ignored": 0,
+      "failures_for_finding": 2,
+      "legacy_controls_passed": 26,
+      "new_controls_passed": 4,
+      "actual_signed_APK_executed": false
+    },
+    "next": [
+      "Preserve all failing assertions andpositive controls; no silent data/query truncation or weakened ownership/literal semantics",
+      "Fix only after3actualACTIVEhours audit, with normal full Signed independentAPK and relevant fresh native validation"
+    ],
+    "updated_at": "2026-11-29T15:37:26.631424+00:00"
+  },
+  {
+    "id": "AUD-011",
+    "status": "confirmed_Robolectric_API28_renderer_matcher_literal_U200B_newline_collision",
+    "risk": "Unformatted real userU200B and newline collapse into same key and generate false matches; paragraph-anchor compatibility must remain.",
+    "regression": "app/src/test/java/com/notessync/app/ui/editor/audit/FindLiteralInvisibleAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46278474985,
+      "job": 141395039265,
+      "source": "ca3064664bef6405d474db02439e5f03e4572912",
+      "artifact": 15317138027,
+      "zip_bytes": 25583,
+      "sha256": "df6c7cd8037aaab50acc2825c5db674eb7bcd67dd27b4b17051ef0fefc1bb571",
+      "tests": 36,
+      "failures": 6,
+      "ignored": 0,
+      "failures_for_finding": 2,
+      "legacy_controls_passed": 26,
+      "new_controls_passed": 4,
+      "actual_signed_APK_executed": false
+    },
+    "next": [
+      "Preserve all failing assertions andpositive controls; no silent data/query truncation or weakened ownership/literal semantics",
+      "Fix only after3actualACTIVEhours audit, with normal full Signed independentAPK and relevant fresh native validation"
+    ],
+    "updated_at": "2026-11-29T15:37:26.631424+00:00"
   }
 ]

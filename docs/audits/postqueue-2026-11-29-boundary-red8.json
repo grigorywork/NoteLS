@@ -1,0 +1,127 @@
+{
+  "status": "diagnostic_report_verified_NOT_stage_pass",
+  "workflow_run": {
+    "id": 46278474985,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-boundary-red8",
+    "head_sha": "ca3064664bef6405d474db02439e5f03e4572912"
+  },
+  "artifact_id": 15317138027,
+  "archive_bytes": 25583,
+  "archive_sha256": "df6c7cd8037aaab50acc2825c5db674eb7bcd67dd27b4b17051ef0fefc1bb571",
+  "tests": 36,
+  "failures": 6,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.notes.NotesQueryTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "babf09ae25e8ee90998c81ae54193ead394716c86c3902e708831ffeb453fd4e"
+    },
+    {
+      "name": "com.notessync.app.notes.audit.GlobalSearchPatternAuditTest",
+      "tests": 4,
+      "failures": 2,
+      "ignored": 0,
+      "report_sha256": "c436eeac6995d69a13ed75046b4c780389bec57f1814f00d689ce2a91b8035dc"
+    },
+    {
+      "name": "com.notessync.app.notes.search.NoteTextSearchTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d647ae22ecb6647e0d80587f4cc90a609f9fdca17d17451be879c62bd1a64036"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6efc0274b8c3d13728e360238650da3c5673092797db9df1deb192b0cfd5d415"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.audit.FindLiteralInvisibleAuditTest",
+      "tests": 3,
+      "failures": 2,
+      "ignored": 0,
+      "report_sha256": "c1893c884e0d2a6ea34efd831f39be1422ec67c803c7a4342ab1caaafd0c52fe"
+    },
+    {
+      "name": "com.notessync.app.widget.CalendarTypographyWidgetTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "51aaf7bd786a58bfe06999b143903270ad9a72e0f2d6ebde0a818fe962396fde"
+    },
+    {
+      "name": "com.notessync.app.widget.WeeklyWidgetDatesTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "66856c6d8d3941ef8a75633d7df6fde9df4fafbfe937a1f397f4167ef404f563"
+    },
+    {
+      "name": "com.notessync.app.widget.audit.CalendarIntentOwnerAuditTest",
+      "tests": 3,
+      "failures": 2,
+      "ignored": 0,
+      "report_sha256": "339442d097e9c4cce261166959a2256924faa95cce44faa340d8355ada0b47e8"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.notes.NotesQueryTest": [],
+    "com.notessync.app.notes.audit.GlobalSearchPatternAuditTest": [
+      "a pasted unmatched query above SQLite LIKE capacity must not produce a database exception",
+      "a pasted unmatched query above SQLite LIKE capacity must not produce a database exception[28]"
+    ],
+    "com.notessync.app.notes.search.NoteTextSearchTest": [],
+    "com.notessync.app.ui.editor.EditorFindRenderingTest": [],
+    "com.notessync.app.ui.editor.audit.FindLiteralInvisibleAuditTest": [
+      "literal user zero width space is not a source newline in an unformatted body",
+      "source newline query does not match a literal zero width character"
+    ],
+    "com.notessync.app.widget.CalendarTypographyWidgetTest": [],
+    "com.notessync.app.widget.WeeklyWidgetDatesTest": [],
+    "com.notessync.app.widget.audit.CalendarIntentOwnerAuditTest": [
+      "month action without widget identity cannot create persistent widget state",
+      "uninstalled widget identity cannot create persistent state or throw"
+    ]
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.notes.NotesQueryTest": [],
+    "com.notessync.app.notes.audit.GlobalSearchPatternAuditTest": [
+      "android.database.sqlite.SQLiteException: LIKE or GLOB pattern too complex (code 1 SQLITE_ERROR)\n\tat android.database.sqlite.SQLiteConnection.nativeBinding(Native Method)\n\tat android.database.sqlite.SQLiteConnection.nativeExecuteForCursorWindow(SQLiteConnection.java)\n\tat android.database.sqlite.SQLiteConnection.executeForCursorWindow(SQLiteConnection.java:1037)\n\tat android.database.sqlite.SQLiteSession.executeForCursorWindow(SQLiteSession.java:862)\n\tat android.database.sqlite.SQLiteQuery.fillWindow(SQLiteQuery.java:62)\n\tat android.database.sqlite.SQLiteCursor.fillWindow(SQLiteCursor.java:145)\n\tat android.database.sqlite.SQLiteCursor.getCount(SQLiteCursor.java:132)\n\tat com.notessync.app.data.local.dao.NoteDao_Impl$72.call(NoteDao_Impl.java:5259)\n\tat com.notessync.app.data.local.dao.NoteDao_Impl$72.call(NoteDao_Impl.java:5230)\n\tat androidx.room.CoroutinesRoom$Companion$createFlow$1$1$1.invokeSuspend(CoroutinesRoom.kt:129)\n\tat app//kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base@17.0.21.1/java.lang.Thread.run(Thread.java:840)\n",
+      "android.database.sqlite.SQLiteException: LIKE or GLOB pattern too complex (code 1 SQLITE_ERROR)\n\tat org.robolectric.nativeruntime.SQLiteConnectionNatives.nativeExecuteForCursorWindow(Native Method)\n\tat org.robolectric.shadows.ShadowNativeSQLiteConnection.lambda$nativeExecuteForCursorWindow$21(ShadowNativeSQLiteConnection.java:248)\n\tat app//org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:51)\n\tat org.robolectric.shadows.ShadowNativeSQLiteConnection.nativeExecuteForCursorWindow(ShadowNativeSQLiteConnection.java:245)\n\tat android.database.sqlite.SQLiteConnection.nativeExecuteForCursorWindow(SQLiteConnection.java)\n\tat android.database.sqlite.SQLiteConnection.executeForCursorWindow(SQLiteConnection.java:859)\n\tat android.database.sqlite.SQLiteSession.executeForCursorWindow(SQLiteSession.java:836)\n\tat android.database.sqlite.SQLiteQuery.fillWindow(SQLiteQuery.java:62)\n\tat android.database.sqlite.SQLiteCursor.fillWindow(SQLiteCursor.java:149)\n\tat android.database.sqlite.SQLiteCursor.getCount(SQLiteCursor.java:137)\n\tat com.notessync.app.data.local.dao.NoteDao_Impl$72.call(NoteDao_Impl.java:5259)\n\tat com.notessync.app.data.local.dao.NoteDao_Impl$72.call(NoteDao_Impl.java:5230)\n\tat androidx.room.CoroutinesRoom$Companion$createFlow$1$1$1.invokeSuspend(CoroutinesRoom.kt:129)\n\tat app//kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base@17.0.21.1/java.lang.Thread.run(Thread.java:840)\n",
+      "AUDIT_GLOBAL_PATTERN api=28 queryChars=50001 options=[]\nAUDIT_GLOBAL_PATTERN api=35 queryChars=50001 options=[]\n"
+    ],
+    "com.notessync.app.notes.search.NoteTextSearchTest": [],
+    "com.notessync.app.ui.editor.EditorFindRenderingTest": [],
+    "com.notessync.app.ui.editor.audit.FindLiteralInvisibleAuditTest": [
+      "java.lang.AssertionError: Literal invisible character matches only its own source text expected:<[TextMatch(start=0, end=3)]> but was:<[TextMatch(start=0, end=3), TextMatch(start=4, end=7)]>\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.failNotEquals(Assert.java:835)\n\tat org.junit.Assert.assertEquals(Assert.java:120)\n\tat com.notessync.app.ui.editor.audit.FindLiteralInvisibleAuditTest.literal user zero width space is not a source newline in an unformatted body(FindLiteralInvisibleAuditTest.kt:27)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "java.lang.AssertionError: Newline query must keep the distinct original newline offset expected:<[TextMatch(start=4, end=7)]> but was:<[TextMatch(start=0, end=3), TextMatch(start=4, end=7)]>\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.failNotEquals(Assert.java:835)\n\tat org.junit.Assert.assertEquals(Assert.java:120)\n\tat com.notessync.app.ui.editor.audit.FindLiteralInvisibleAuditTest.source newline query does not match a literal zero width character(FindLiteralInvisibleAuditTest.kt:34)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "AUDIT_LITERAL_U200B query=newline expectedOne=true actualRanges=[TextMatch(start=0, end=3), TextMatch(start=4, end=7)]\nAUDIT_LITERAL_U200B query=literal expectedOne=true actualRanges=[TextMatch(start=0, end=3), TextMatch(start=4, end=7)]\n"
+    ],
+    "com.notessync.app.widget.CalendarTypographyWidgetTest": [],
+    "com.notessync.app.widget.WeeklyWidgetDatesTest": [],
+    "com.notessync.app.widget.audit.CalendarIntentOwnerAuditTest": [
+      "java.lang.AssertionError: No identity means no owned widget state expected:<{}> but was:<{month_offset_0=1}>\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.failNotEquals(Assert.java:835)\n\tat org.junit.Assert.assertEquals(Assert.java:120)\n\tat com.notessync.app.widget.audit.CalendarIntentOwnerAuditTest.month action without widget identity cannot create persistent widget state(CalendarIntentOwnerAuditTest.kt:36)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "java.lang.AssertionError: A stale action cannot create absent widget preferences expected:<{}> but was:<{month_offset_909909=1}>\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.failNotEquals(Assert.java:835)\n\tat org.junit.Assert.assertEquals(Assert.java:120)\n\tat com.notessync.app.widget.audit.CalendarIntentOwnerAuditTest.uninstalled widget identity cannot create persistent state or throw(CalendarIntentOwnerAuditTest.kt:46)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "AUDIT_MONTH_OWNER uninstalled_id=909909 prefsChanged=true error=NullPointerException\nAUDIT_MONTH_OWNER missing_id prefsChanged=true\n"
+    ]
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {},
+  "verified_at": "2026-11-29T15:37:26.631424+00:00",
+  "job_id": 141395039265,
+  "manual_failure_classification": {
+    "AUD-009": "Both NativeRoom28/35 actualproduction rawCards SQL throws SQLiteException LIKE or GLOB pattern too complex on exact input50001chars. PRAGMA compile_options does not report LIKE cap, so no exactthreshold claim. Finally wholeparent assertion completed without replacing original error. Both ordinary controls andNotesQuery10pass. Not actual APK UI-crash proof.",
+    "AUD-010": "Missing widgetID writes month_offset_0=1; uninstalled909909 writes its prefs then reports NPE caught by test. Exact prefs-equality assertions fail; valid installed widget month/header control passes. NPE exact internal cause not fully traced; no actual Android broadcast/DoS claim.",
+    "AUD-011": "Actual unformatted renderer preserves distinct rawU200B/newline but matcher returns BOTH0..3,4..7 for either query instead ofone. Positive actual formatted paragraph anchor +oldSearch7/Rendering3pass. Future fix must preserve intentional synthetic anchor semantics and literal origin separately."
+  },
+  "production_unchanged": "b165e4877d49ed883284ace95ceabb3d6ff46974"
+}
