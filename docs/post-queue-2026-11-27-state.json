@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 3601346,
+    "active_ms": 3905257,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -738,6 +738,98 @@
           "/workspace/scratch/notels-postqueue-audit/BackupLargeRowAuditTest.kt",
           "/workspace/scratch/notels-postqueue-audit/backup-red9-plan.json"
         ]
+      },
+      {
+        "start": "2026-11-29T15:46:59.095285+00:00",
+        "scope": "Review attachment import commit ownership and deletion boundaries after orphan-file finding",
+        "source_head": "5591f53a58ac169bbc207cee75155dcc7e1180bc",
+        "end": "2026-11-29T15:47:45.476487+00:00",
+        "active_ms": 41379,
+        "notes": "Audited attachment sink digest/one-shot close and current-owner commit, sync metadata/conflict file cleanup, local tombstone child clearing, fresh media import/delete TX guards. No further confirmed defect beyond AUD005; pending same-ID supersession remains untested. Exclude 5002ms process-poll wait from this slice.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/attachment-commit-scope.json",
+          "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt",
+          "app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt"
+        ],
+        "excluded_wait_ms": 5002
+      },
+      {
+        "start": "2026-11-29T15:48:03.150193+00:00",
+        "scope": "Audit diary protection, imported credential validity and session lifetime source boundaries",
+        "source_head": "ccce643479fab9f4d836628676844c05c3d6e98b",
+        "end": "2026-11-29T15:49:40.048275+00:00",
+        "active_ms": 96898,
+        "notes": "Reviewed password validation, diary generation and list ON_STOP, biometric binding fresh transaction and AEAD vault. Prepared four deterministic cross-controller session revocation cases with real second NotesViewModel lock; unconfirmed, no Android sensor claim or product fix.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/protection-session-scope.json",
+          "/workspace/scratch/notels-postqueue-audit/NotebookRevocationEpochAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/session-red10-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:49:53.166492+00:00",
+        "scope": "Audit encrypted backup KDF framing cancellation and resource limits beyond cursor recovery",
+        "source_head": "ccce643479fab9f4d836628676844c05c3d6e98b",
+        "end": "2026-11-29T15:50:27.262498+00:00",
+        "active_ms": 34095,
+        "notes": "Reviewed bounded header/KDF/RSA identity proof, AEAD chunk AAD/seq/final EOF and ZIP verification order, cancellation and buffer cleanup, path/decompression/count caps and local backup biometrics. No additional confirmed defect; preserve scope and hardware limits.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/backup-crypto-resource-scope.json",
+          "app/src/main/java/com/notessync/app/data/backup/crypto/EncryptedBackupStreams.kt",
+          "app/src/main/java/com/notessync/app/data/backup/BackupArchive.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:50:42.551845+00:00",
+        "scope": "Audit reminder and deadline scheduling ownership overflow receiver and reboot lifecycle",
+        "source_head": "ccce643479fab9f4d836628676844c05c3d6e98b",
+        "end": "2026-11-29T15:51:19.897830+00:00",
+        "active_ms": 37345,
+        "notes": "Reviewed fresh reminder identity and permission gates, bounded recovery revision/cursor, subtask single-deadline delivery and notification cap, and concrete Alarm/Subtask/rendering/DB lock graph. No new confirmed defect or idle polling; physical timing/battery not measured.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/alarm-lock-lifecycle-scope.json",
+          "app/src/main/java/com/notessync/app/reminders/AlarmReconciler.kt",
+          "app/src/main/java/com/notessync/app/data/subtasks/SubtaskAlarms.kt",
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskNotifications.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:51:37.404286+00:00",
+        "scope": "Audit large-row recovery requirements against snapshot SQL budget and stored field compatibility",
+        "source_head": "ccce643479fab9f4d836628676844c05c3d6e98b",
+        "end": "2026-11-29T15:52:16.884919+00:00",
+        "active_ms": 39480,
+        "notes": "Audited exact11 snapshot SELECT+1post-read budget and one drawing join; identified why extra per-batch/size probes exceed cap. Documented unchosen row-fragment and SQL-side restore candidates with UTF8/Unicode/WAL/connection/rollback compatibility risks; no product implementation or pass inferred.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/row-safe-design-audit.json",
+          "app/src/test/java/com/notessync/app/sync/StreamingRoomTest.kt",
+          "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:52:35.248828+00:00",
+        "scope": "Audit global query SQL binding bounds and stale visibility scope alongside confirmed LIKE finding",
+        "source_head": "ccce643479fab9f4d836628676844c05c3d6e98b",
+        "end": "2026-11-29T15:53:29.856100+00:00",
+        "active_ms": 54607,
+        "notes": "Audited escaped SQL bind scopes, unbounded grant placeholders as untested platform-limit candidate, synchronous cached-list privacy, exact locked-task query key and metadata-only first photos, foreground date/time receiver. No new confirmed defect beyond AUD009.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/global-query-visibility-scope.json",
+          "app/src/main/java/com/notessync/app/ui/notes/NotesViewModel.kt",
+          "app/src/main/java/com/notessync/app/security/NoteVisibility.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:54:37.176580+00:00",
+        "scope": "Independently verify encrypted backup large-row regression reports and exact rollback controls",
+        "source_head": "ccce643479fab9f4d836628676844c05c3d6e98b",
+        "end": "2026-11-29T15:54:37.284193+00:00",
+        "active_ms": 107,
+        "notes": "Verified29/2/0 all4class sums/API sizeSHA/runtime12pins/exact2copyTable traces; encrypted2105344byte exports succeed but restore fails on28+35, current sentinel rows/count/temp rollback preserved;27controls pass. Expanded AUD006, no new independent root count or APK UI claim.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-backup-red9.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
     "status": "active_work_in_progress"
@@ -758,7 +850,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T15:46:59.095285+00:00",
+  "updated_at": "2026-11-29T15:55:09.133453+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

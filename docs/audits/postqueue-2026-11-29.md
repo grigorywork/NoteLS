@@ -278,3 +278,8 @@ Source recovery inventory also found restore.copyTable SELECT* cursor iteration,
 
 
 2026-11-29T15:46:47.710643+00:00 — Дополнительная backup-гипотеза AUD006: createBackup копирует DB/WAL без полного parent cursor, restore copyTable читает SELECT *. Подготовлены4 API28/35 encrypted roundtrip cases/25legacy; actual результат пока НЕподтверждён. При сбое проверяется полная неизменность текущего sentinel и cleanup, при успехе независимые bounded reads/hash всего content. Production72 unchanged. Неизвестный context-gap интервал отброшен без начисления.
+
+
+### AUD006 extension: own encrypted backup cannot restore accepted oversized parent
+
+Actual NativeRoom API28+35 run46280354254/job141400889159:29/2fail/0ignored, all25legacy+2ordinary524288byte controls PASS. BackupManager actually creates encrypted archive for2105344byte parent, then real password unlock/restore fails SQLiteBlobTooBigException at copyTable:254. Exact whole current sentinel note, noteCount1 and temp cleanup assertions passed before failing recovery assertion; this proves rollback scope, not whole-DB equality. Controls independently reassemble whole content via bounded reads and compare SHA/title/dates, isolating restore from the previously confirmed ordinary DAO full-row defect. No window override/no ink/no truncation. APIartifact15317982648 ZIP15934 SHA0e56a09f4e5b959f91d8d02c0849a7dcf553506cb69fa7bcb22e69a9e6df7290/HTMLall4classsum/exact2traces/stdout/runtime6SDK12SHA512 independentlyverified. No lint/assemble after failed task/no PNG/actual Signed UI restore not executed. This expands AUD006 recovery scope; eleven numbered findings remain, no inflated independent-root count. Production72 unchanged.

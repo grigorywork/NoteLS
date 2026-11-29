@@ -4,14 +4,15 @@
 
 Последний проверенный installer: **1.10.72 / code95 / Room21 / data2 / security3**. Основной код приложения после рефакторинга не менялся. Исправления версии73 ещё не начинались: сначала закончить аудит. Проверенные ранее гейты не означают отсутствие найденных позднее дефектов.
 
-## Текущий checkpoint, 29 ноября 2026, 15:46 UTC
+## Текущий checkpoint, 29 ноября 2026, 15:55 UTC
 
 - Main: `af1f6578b2bd9d25aa828959b0cdc193335d230f`; production runtime72 `b165e4877d49ed883284ace95ceabb3d6ff46974` неизменён.
-- Рабочая ветка `codex/post-queue-audit-2026-11-29`; перед новым audit checkpoint HEAD `5591f53a58ac169bbc207cee75155dcc7e1180bc`. Проверять реальные refs/tree.
-- Аудит: **3 601 346 мс из 10 800 000**, оптимизация **0**; точные текущие интервалы — ledger. Неизвестный хвост интервала при передаче контекста отброшен целиком без начисления.
+- Рабочая ветка `codex/post-queue-audit-2026-11-29`; перед новым audit checkpoint HEAD `ccce643479fab9f4d836628676844c05c3d6e98b`. Проверять реальные refs/tree.
+- Аудит: **3 905 257 мс из 10 800 000**, оптимизация **0**; точные текущие интервалы — ledger. Неизвестный хвост интервала при передаче контекста отброшен целиком без начисления.
 - Boundary diagnostic46278474985/job141395039265 завершён: **36/6/0**, все26legacy+4новыхpositive controls passed. Подтвердились три дополнительные находки: очень длинный LIKE, отсутствующий widget ID и смешение literal U+200B с синтетическим paragraph anchor. API/HTML/allclasses/traces/runtime pins independently verified; proof `postqueue-2026-11-29-boundary-red8.json`.
 - Теперь **11 подтверждённых находок**, точные доказательства/границы — `docs/audits/postqueue-2026-11-29-findings.json` и отчёт. AUD002 дополнительно подтверждён actual подписанным APK72 на Android28/35: обычная блокировка блокнота во втором стандартном окне оставляет приватный текст в первом. Все6fresh original PNG осмотрены; строки Note/Notebook неизменны. Это воспроизведение дефекта, не успешный гейт исправления.
-- Следующая диагностическая проверка: собственный зашифрованный backup с ранее принятым parent больше2MiB, restore/byte-exact recovery и atomic sentinel rollback. Четыре новых API28/35 cases +25legacy = **29 ожидается, НЕpass**; гипотеза восстановления пока не подтверждена. План/markers `scratch/notels-postqueue-audit/backup-red9-*`; свежий actualCI обязателен. Diagnostic --tests workflow никогда не сливать в Main.
+- Encrypted backup diagnostic46280354254/job141400889159 **29/2/0** независимо подтверждён: own encrypted export2105344byte succeeds, restore copyTable:254 fails CursorWindow на28/35. Текущие whole sentinel/count/temp assertions сохранны; обе512KiB controls и25legacy pass. Это расширение AUD006, не новый независимый root count; proof `postqueue-2026-11-29-backup-red9.json`.
+- Следующий diagnostic: cross-controller pending authentication после production second NotesViewModel.lockNotebook либо global lockAll; software AEAD/realRoom, не actual fingerprint/multiwindow APK claim. **20 ожидается, НЕpass** (4новых+16legacy). Plan/markers `scratch/notels-postqueue-audit/session-red10-*`; гипотеза НЕподтверждена до actualtraces. Diagnostic --tests workflow никогда не сливать в Main.
 
 ## Продолжение
 

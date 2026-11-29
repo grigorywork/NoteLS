@@ -41,3 +41,6 @@ Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3a
 
 
 2026-11-29T15:46:47.710643+00:00 — Boundary36/6/0 independently confirmed AUD009–011; ALL26legacy+4positive controls passed. Eleven canonical findings, no product fixes. Backup-own-archive29 expected NOTpass, four new API28/35 recovery/rollback cases prepared. Auditactive3601346ms/10800000 optimization0; Main/runtime72 unchanged.
+
+
+2026-11-29T15:55:03.310167+00:00 — Backup29/2/0 confirms AUD006 own encrypted archive recovery failure on28/35/copyTableCursorWindow,27controls pass/current sentinel unchanged. Source review attachment ownership/crypto bounds/alarm lock graph/global-list visibility documented no extra confirmed defects. Pending cross-controller authentication revocation20 expected NOTpass,4new16legacy; product72 unchanged. Auditactive3905257ms/10800000,optimization0.

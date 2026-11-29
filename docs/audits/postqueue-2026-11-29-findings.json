@@ -260,9 +260,30 @@
     "next": [
       "Preserve exact failed accepted-save cases and12controls",
       "Fix accepted-write safety together with recovery/readability for already committed oversized bodies; do not truncate or hide failures by increasing window size",
-      "No product fixes before3actualACTIVEhours audit; relevant actual release validation plus all existing gates"
+      "No product fixes before3actualACTIVEhours audit; relevant actual release validation plus all existing gates",
+      "Own encrypted backups of previously accepted oversized rows must restore exactly; retain live-DB rollback sentinel and all encrypted/archive controls. Separate SQL-side restore path must not bypass staged AEAD/schema/FK/payload validation."
     ],
-    "updated_at": "2026-11-29T14:49:41.751436+00:00"
+    "updated_at": "2026-11-29T15:54:37.245001+00:00",
+    "backup_roundtrip_evidence": {
+      "run": 46280354254,
+      "job": 141400889159,
+      "source": "0cf679809c0d23be17ca3dda8f9c9ba2698f4bc2",
+      "artifact": 15317982648,
+      "zip_bytes": 15934,
+      "sha256": "0e56a09f4e5b959f91d8d02c0849a7dcf553506cb69fa7bcb22e69a9e6df7290",
+      "tests": 29,
+      "failures": 2,
+      "ignored": 0,
+      "controls_passed": 27,
+      "apis": [
+        28,
+        35
+      ],
+      "encrypted_export_succeeds": true,
+      "restore_fails_at": "BackupManager.copyTable:254 CursorWindow",
+      "current_sentinel_unchanged": true,
+      "actual_signed_apk_executed": false
+    }
   },
   {
     "id": "AUD-007",
