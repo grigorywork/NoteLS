@@ -65,3 +65,6 @@ Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3a
 
 
 2026-11-29T18:32:47.347412+00:00 — DraftNotebook19/2/0 independentlyconfirmedAUD015 blankassignNotebook→firstdrawingrefused;17controls inclallNotebookCreation10+DrawingEditor5 passed.15numberedfindings/noAPKpointerclaim/noexistingnotelosscaim. Source-review6/7 retained; auditactive6160669ms/10800000,opt0, clockpaused/noLiveafter19. No productfixbefore3h.
+
+
+2026-11-29T18:36:19.449455+00:00 — Auditactive6285505ms/10800000,opt0;15confirmedroots/currentprod72unchanged. Prepared offlineexistingtransportJSONObject nesting38expected/12new+26legacy; fakeconnections only/no realAIcalls, hypothesisUNCONFIRMED. Allpriorpublish15findings/checkpoint3alreadyexecutedstale.

@@ -1,0 +1,59 @@
+{
+  "created_at": "2026-11-29T18:36:19.449455+00:00",
+  "status": "SOURCE_AND_OFFLINE_PLAN_ONLY_NO_PRODUCT_FIX",
+  "scopes": [
+    {
+      "name": "ai-transport-parse-scope2.json",
+      "sha256": "1d06b298b3a945c6a910a872560e4e180ae074a2dea5c7c0dddd1d5b1afaba55",
+      "content": {
+        "status": "SOURCE_AUDIT_EXISTING_TRANSPORTS_NO_PROVIDER_CALLS",
+        "reviewed_at": "2026-11-29T18:35:52.783045+00:00",
+        "hashes": {
+          "app/src/main/java/com/notessync/app/ai/OpenAiTransport.kt": "2e2e65a22bda52dcdc5215dba0ba387eaffaca41cd1988344ad149a22228c03f",
+          "app/src/main/java/com/notessync/app/ai/GroqQwenTransport.kt": "9289a383b94776c0a6cec8848c5af54bffab1aa75352d05606738564fd858eb3",
+          "app/src/main/java/com/notessync/app/ai/FreeModelsTransport.kt": "55ff0c9ac429dce00b0b91481496e48a675da74af2fb95e50f369b48fd6428ef",
+          "app/src/main/java/com/notessync/app/ai/TransformSession.kt": "6c1699b9aa1488557084848adf888bc1db495c9bf1cfb19f60f362d2aa2b752e",
+          "app/src/main/java/com/notessync/app/ai/TextTransform.kt": "80b3f1e308ab8e08f0fa9f0c3ae0aad3ed5cf6ca1f8a29c00369abed3a61082c"
+        },
+        "observed_guards": [
+          "Explicit generate and enabled/config/source checks beforekeyread/transport and afterresult; no automaticretry/application.45s requestbound/10sconnect/30sread, cancellationdisconnect, fixedTLSorigins/no redirects/cache.",
+          "Request input16k/output32k/response64KiB/error8KiB; validUTF8 and typedcomplete/role/refusal/tool guards. HTTPerrors classifiedbyknowncode ratherthan rawmessages thatcouldecho privateinput/key.",
+          "Existing Android JSONObject parser differs from kotlinx tree parser in backup; bytecap doesnot byitself prove nestingbounded. Exception-only successparseboundary is a newUNCONFIRMEDcandidate; no actual VMError inferred without runtime.",
+          "Errorbodyparse usesrunCatching catchesThrowable and safeHTTPfallback, distinctfromsuccessbodycatchException."
+        ],
+        "diagnostic_plan": "transport-json-red15-plan.json",
+        "offline_fixture": "3existingtransportimplementations×deep/ordinaryunknownarray×SDK28/35=12new+26legacy=38expected, no realkeys/DNS/TLS/accounts/provideravailability/modelchange/paidcalls.",
+        "product_changed": false,
+        "new_runtime_finding": false
+      }
+    },
+    {
+      "name": "transport-json-red15-plan.json",
+      "sha256": "aead2e356ef6ead6340d970d20b2873b11313963a629bbb65286b7ea89e8eff5",
+      "content": {
+        "status": "SOURCE_CANDIDATE_UNCONFIRMED_OFFLINE_ONLY_NOT_COMPILED_OR_RUN",
+        "tests": {
+          "app/src/test/java/com/notessync/app/ai/audit/TransportJsonDepthAuditTest.kt": "TransportJsonDepthAuditTest.kt"
+        },
+        "selectors": [
+          "*TransportJsonDepthAuditTest",
+          "*OpenAiTransportTest",
+          "*GroqQwenTransportTest",
+          "*FreeModelsTransportTest",
+          "*TransformSessionTest"
+        ],
+        "expected_tests": 38,
+        "new_cases": 12,
+        "legacy_cases": 26,
+        "possible_failures": 6,
+        "hypothesis": "Existing transports use bytebounded64KiB JSONObject parsing with Exception-only result boundary; deeply nested unknown provider field might throw Error despite boundedbytes. Different org.json parser from confirmedbackupkotlinxJSON, do not infer failure beforeactualSDK28/35 results.",
+        "controls": [
+          "All6ordinaryrouteSDK cases",
+          "OpenAI8/Groq8/Free6/Session4legacy"
+        ],
+        "network_policy": "Allconnections are in-memory Fixture overridingstream/status; connect() throws if touched. Fakekey/fixedfixturetext. No API/DNS/realTLS/provideravailability/modelchange/paidcall.",
+        "production_changed": false
+      }
+    }
+  ]
+}
