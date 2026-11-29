@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import androidx.core.content.res.ResourcesCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -25,7 +26,7 @@ internal object LauncherArtwork {
                 val canvas = Canvas(target)
                 canvas.drawBitmap(original, null, Rect(0, 0, pixels, pixels), Paint(Paint.FILTER_BITMAP_FLAG))
                 icon.outline?.let { resource ->
-                    resources.getDrawable(resource, null).mutate().apply {
+                    requireNotNull(ResourcesCompat.getDrawable(resources, resource, null)).mutate().apply {
                         setBounds(0, 0, pixels, pixels); draw(canvas)
                     }
                 }

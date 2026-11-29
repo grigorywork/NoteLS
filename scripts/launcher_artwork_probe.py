@@ -48,6 +48,21 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
                 android.graphics.Color.green(color)<80 && android.graphics.Color.blue(color)<145)dark++;
         }
         if(dark<=10)throw new IllegalStateException("Missing contrasting glass contour");
+        String defaultResource=target.getResources().getResourceName(installed.applicationInfo.icon);
+        if(!defaultResource.equals(pkg+":mipmap/ic_launcher"))throw new IllegalStateException("Default application resource changed");
+        android.graphics.drawable.Drawable defaultIcon=target.getResources().getDrawable(installed.applicationInfo.icon,target.getTheme()).mutate();
+        if(!(defaultIcon instanceof android.graphics.drawable.AdaptiveIconDrawable))throw new IllegalStateException("Default adaptive icon changed");
+        android.graphics.Bitmap original=android.graphics.Bitmap.createBitmap(pixels,pixels,android.graphics.Bitmap.Config.ARGB_8888);
+        defaultIcon.setBounds(0,0,pixels,pixels);defaultIcon.draw(new android.graphics.Canvas(original));
+        int defaultDark=0;
+        try{
+            for(int y=0;y<pixels;y++)for(int x=0;x<pixels;x++){
+                int c=original.getPixel(x,y);
+                if(android.graphics.Color.alpha(c)>240 && android.graphics.Color.red(c)<125 &&
+                    android.graphics.Color.green(c)<80 && android.graphics.Color.blue(c)<145)defaultDark++;
+            }
+        }finally{original.recycle();}
+        if(defaultDark!=0)throw new IllegalStateException("Default application and Planner acquired the Glass contour");
         android.content.Intent query = new android.content.Intent(android.content.Intent.ACTION_MAIN)
             .addCategory(android.content.Intent.CATEGORY_LAUNCHER).setPackage(pkg);
         java.util.List<android.content.pm.ResolveInfo> active=pm.queryIntentActivities(query,0);
@@ -73,6 +88,7 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
         report.put("dp",dp);report.put("pixels",pixels);report.put("density",density);report.put("dark_pixels",dark);
         report.put("launcher_count",active.size());report.put("active_alias",alias.getClassName());report.put("all_aliases",all);
         report.put("main_enabled",mainEnabled);report.put("main_component_state",mainState);
+        report.put("default_resource",defaultResource);report.put("default_icon_dark_pixels",defaultDark);
         try(FileOutputStream out=new FileOutputStream(new File(base,"icon-"+nonce+".json"))){out.write(report.toString().getBytes("UTF-8"));}
     }
     private AccessibilityNodeInfo liveRoot''')

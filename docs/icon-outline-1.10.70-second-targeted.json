@@ -1,0 +1,86 @@
+{
+  "artifact_id": 15295482912,
+  "archive_sha256": "efa80ae7b8371bf0a65764f1dce3c2018919f67d082b3ddc1b2d754f69140b5d",
+  "archive_bytes": 1199720,
+  "workflow_run": {
+    "id": 46224314777,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/icon-outline96-target2",
+    "head_sha": "b1d99fb92474d5dc531001483903a735dfb6c1fb"
+  },
+  "tests": 54,
+  "failures": 0,
+  "ignored": 0,
+  "new_cases_verified": 4,
+  "lint": {
+    "Fatal": 0,
+    "Error": 0,
+    "Warning": 30,
+    "Information": 3
+  },
+  "contour_native_metrics": {
+    "changed": 63088,
+    "outside": 0,
+    "dark": 59245
+  },
+  "adaptive_native_masks": [
+    [
+      "35",
+      "48",
+      "17"
+    ],
+    [
+      "35",
+      "96",
+      "281"
+    ],
+    [
+      "28",
+      "48",
+      "17"
+    ],
+    [
+      "28",
+      "96",
+      "278"
+    ]
+  ],
+  "painted_preview_frames": [
+    [
+      "launcher-icons-before-stale-callback",
+      "95",
+      "1529"
+    ],
+    [
+      "launcher-icons-after-stale-callback",
+      "95",
+      "1529"
+    ],
+    [
+      "launcher-icons-paper-restored-320",
+      "95",
+      "1529"
+    ],
+    [
+      "launcher-icons-en-large-320",
+      "95",
+      "1529"
+    ],
+    [
+      "launcher-icons-ru-320",
+      "95",
+      "1529"
+    ]
+  ],
+  "status": "target2_success_not_ready_shared_resource_scope_audit",
+  "blocking_audit": {
+    "status": "confirmed_source_resource_graph_scope_issue_not_released",
+    "candidate_product_source": "08b93c415a34af1359d28af482ea5db719058b9e",
+    "evidence": "Actualverified69 aapt2resources ic_launcher/round andGlassAlias share launcher_glass_foreground; PlannerShortcut usesmipmapic_launcher. Initial96changedsharedFG,wouldalterdefault/plannerlook. No96releasebuilt/distributed.",
+    "required_fix_after_live_target": "RestoreEXACToldlauncher_glass_foreground,addGlassaliasONLYoutlinedforeground,andpointbothGlassmipmapsatnewlayer. PreserveMain/round/Plannerresolvedoldbitmap+16percentgraph. Addactualdefaultadaptive-no-dark toexisting4NativeGraphicscases andcompiledbaselinegraphcheck. No app/test editswhiletarget2live.",
+    "unused_calendar_artwork": "Sourceic_launcher_artwork.pngcalendarimagewasviewedbutSDK>=26compiled69shrinksitout; doNOTrequirecompiledpresenceorclaimcurrentlyusedPlannerimage. PreserveSOURCEbytes; actualresolvedPlannerlookisoldpinkglass.",
+    "checked_at": "2026-11-29T04:26:09.174360+00:00"
+  },
+  "note": "Actual raster positive, but scope isolation must pass target3 before full; no70installer."
+}
