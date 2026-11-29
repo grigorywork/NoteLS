@@ -36,7 +36,7 @@ internal object BackupEnvelopeCodec {
         val size = data.readInt(); require(size in 1..MAX_HEADER)
         val bytes = ByteArray(size); data.readFully(bytes)
         val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
-        val header = json.decodeFromString(BackupHeader.serializer(), decoder.decode(ByteBuffer.wrap(bytes)).toString())
+        val header = json.decodeFromString(BackupHeader.serializer(), com.notessync.app.data.json.JsonDepth.bounded(decoder.decode(ByteBuffer.wrap(bytes)).toString()))
         header.validate()
         return BackupEnvelope(header, digest(bytes))
     }

@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 2490216,
+    "active_ms": 2757970,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2159,6 +2159,31 @@
           "docs/postqueue-fixes-1.10.73-storage-second-targeted.json",
           "/workspace/scratch/notels-postqueue-fixes/target4c-source-audit.json"
         ]
+      },
+      {
+        "start": "2026-11-29T23:01:24.585497+00:00",
+        "scope": "Assemble the eight-boundary corrective batch and inspect existing query contracts so no regression assertion is removed",
+        "source_head": "34d6a02541f684df5bfec721596150dc48ef5bfb",
+        "end": "2026-11-29T23:02:50.766248+00:00",
+        "active_ms": 86180,
+        "notes": "Prepared8rootboundary21main+7test mapping withfreshbaselinehashes; reviewedQueryUnit implementation-specificLIKE assumptions andkeptsafeboundliteral/nointerpolation assertions plusactualSQLitepunctuationcontrols+newlongmatch. Generatedanchorpositiveexpectedrangeunchanged, rawnegativesretained. Not appapplied/compiled; storage99cfreeze retained.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/boundary-batch-map.json",
+          "/workspace/scratch/notels-postqueue-fixes/NotesQueryTest.literal-corrected.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:04:51.408816+00:00",
+        "scope": "Verify successful lossless storage99 gate and actual Room export, then apply the prepared eight-boundary source batch with exact contract regressions",
+        "source_head": "34d6a02541f684df5bfec721596150dc48ef5bfb",
+        "end": "2026-11-29T23:07:52.983112+00:00",
+        "active_ms": 181574,
+        "notes": "Independentstorage99/0/lint0/actualRoom21processorbyteequal verified. Applied21main7testboundaryfiles preservingSchema/signing/normalworkflow; ownIntenttypedallowlist, JSON64quote-aware, localdate, literalSQL/provenance, event/nonwakeclock+ownedwidget. Exact33class regressionplan prepared(expectedNOTpass), existingQueryimplementationfixtureevolved withsameSQLitebehavior guards andnewpositives; four state roots stillnotapplied.",
+        "evidence": [
+          "docs/postqueue-fixes-1.10.73-storage-targeted.json",
+          "/workspace/scratch/notels-postqueue-fixes/target5-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/target5-source-audit.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2172,7 +2197,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T22:55:03.901323+00:00",
+  "updated_at": "2026-11-29T23:07:52.983112+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

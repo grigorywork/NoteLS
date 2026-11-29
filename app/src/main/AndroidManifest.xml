@@ -79,6 +79,8 @@
             </intent-filter>
         </receiver>
 
+        <receiver android:name=".widget.WidgetDayBoundaryReceiver" android:exported="false" />
+
         <!-- Виджет-календарь и быстрые заметки (Этап 8). -->
         <receiver
             android:name=".widget.CalendarWidgetProvider"
@@ -86,6 +88,9 @@
             android:label="@string/widget_description">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

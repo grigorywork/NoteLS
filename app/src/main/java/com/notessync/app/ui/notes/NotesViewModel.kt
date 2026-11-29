@@ -440,15 +440,12 @@ class NotesViewModel @JvmOverloads constructor(
             }
             sql.append(")")
             if (search.isNotBlank()) {
-                // Аудит 2026-11-11: экранируем служебные символы LIKE — запрос «100%»
-                // больше не превращается в «всё, что начинается на 100».
-                sql.append(
-                    " AND (notes.title LIKE '%' || ? || '%' ESCAPE '\\'" +
-                        " OR notes.content LIKE '%' || ? || '%' ESCAPE '\\')"
-                )
-                val escaped = escapeLike(search.trim())
-                args.add(escaped)
-                args.add(escaped)
+                // Literal substring search has no SQLite LIKE pattern-complexity ceiling.
+                // SQLite LOWER retains the previous default ASCII-insensitive matching policy.
+                sql.append(" AND (INSTR(LOWER(notes.title), LOWER(?)) > 0 OR INSTR(LOWER(notes.content), LOWER(?)) > 0)")
+                val literal = search.trim()
+                args.add(literal)
+                args.add(literal)
             }
             if (minimum) { sql.append(" AND notes.taskDueAt >= ?"); args.add(now) }
             else sql.append(when (sort) {

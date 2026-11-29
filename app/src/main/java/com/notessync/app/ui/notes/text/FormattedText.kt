@@ -31,6 +31,11 @@ class FormattedTextTransformation(private val formatting: TextFormatting) : Visu
         // for the source newline so cursor offsets remain unchanged without a second break.
         val builder = AnnotatedString.Builder(if (paragraphs.isNotEmpty())
             AnnotatedString(base.text.text.replace('\n', '\u200B'), base.text.spanStyles) else base.text)
+        if (paragraphs.isNotEmpty()) {
+            base.text.text.forEachIndexed { index, character ->
+                if (character == '\n') builder.addStringAnnotation(PARAGRAPH_ANCHOR_ANNOTATION, "newline", index, index + 1)
+            }
+        }
         val baseCuts = java.util.TreeSet(base.text.spanStyles.flatMap {
             listOf(base.offsetMapping.transformedToOriginal(it.start), base.offsetMapping.transformedToOriginal(it.end))
         })
@@ -70,7 +75,15 @@ class FormattedTextTransformation(private val formatting: TextFormatting) : Visu
     }
 }
 
+const val PARAGRAPH_ANCHOR_ANNOTATION = "nls:paragraphAnchor"
 const val SOURCE_LINE_ANNOTATION = "nls:sourceLine"
+
+fun searchDocument(text: AnnotatedString): com.notessync.app.notes.search.SearchDocument =
+    com.notessync.app.notes.search.SearchDocument(text.text,
+        text.getStringAnnotations(PARAGRAPH_ANCHOR_ANNOTATION, 0, text.length).map { range ->
+            require(range.end == range.start + 1 && text.text[range.start] == '\u200B')
+            range.start
+        }.toSet())
 
 fun formattedPreview(text: String, formatting: TextFormatting, hideCompleted: Boolean = false): AnnotatedString {
     val rendered = FormattedTextTransformation(formatting).filter(AnnotatedString(text))

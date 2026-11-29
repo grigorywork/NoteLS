@@ -3,6 +3,7 @@ package com.notessync.app.notes
 import com.notessync.app.ui.notes.NoteFilter
 import com.notessync.app.ui.notes.NoteSort
 import com.notessync.app.ui.notes.NotesViewModel
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -67,7 +68,7 @@ class NotesQueryTest {
     @Test
     fun `поиск добавляет два связанных параметра`() {
         val q = NotesViewModel.buildQuery("  текст  ", NoteFilter.All, NoteSort.BY_DATE)
-        assertTrue(q.sql.contains("notes.title LIKE '%' || ? || '%'"))
+        assertFalse("User query is bound rather than interpolated", q.sql.contains("текст"))
         assertEquals(2, q.argCount)
     }
 
@@ -86,10 +87,10 @@ class NotesQueryTest {
     }
 
     @Test
-    fun `поиск экранирует служебные символы LIKE`() {
+    fun `поиск передает литеральные знаки без построения LIKE паттерна`() {
         val q = NotesViewModel.buildQuery("100%_\\", NoteFilter.All, NoteSort.BY_DATE)
-        assertTrue(q.sql.contains("ESCAPE '\\'"))
-        // %, _ и \ экранированы обратным слэшем — ищется литеральная строка.
+        assertEquals(2, q.argCount)
+        // Literal arguments retain %, _ and backslash; actual SQLite result controls cover semantics.
         val bound = mutableMapOf<Int, String>()
         q.bindTo(object : androidx.sqlite.db.SupportSQLiteProgram {
             override fun bindString(index: Int, value: String) { bound[index] = value }
@@ -100,7 +101,7 @@ class NotesQueryTest {
             override fun clearBindings() = Unit
             override fun close() = Unit
         })
-        assertEquals("100\\%\\_\\\\", bound[1])
+        assertEquals("100%_\\", bound[1])
         assertEquals(bound[1], bound[2])
     }
 

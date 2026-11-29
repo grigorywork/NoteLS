@@ -11,13 +11,17 @@ import java.time.DayOfWeek
 import java.time.temporal.TemporalAdjusters
 
 class WeeklyWidgetProvider : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = refresh(context)
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        refresh(context)
+        WidgetDayBoundary.schedule(context)
+    }
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = refresh(context)
     override fun onEnabled(context: Context) { WeeklyWidgetUpdates.startIfPresent(context) }
-    override fun onDisabled(context: Context) { WeeklyWidgetUpdates.stop() }
+    override fun onDisabled(context: Context) { WeeklyWidgetUpdates.stop(); WidgetDayBoundary.schedule(context) }
     override fun onDeleted(context: Context, ids: IntArray) {
         prefs(context).edit().apply { ids.forEach { remove("offset_$it"); remove("day_$it") } }.apply()
         WeeklyWidgetUpdates.startIfPresent(context)
+        WidgetDayBoundary.schedule(context)
     }
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
@@ -30,7 +34,10 @@ class WeeklyWidgetProvider : AppWidgetProvider() {
                 prefs(context).edit().putInt("offset_$id", next.coerceIn(-MAX_WEEKS, MAX_WEEKS)).remove("day_$id").apply()
                 refresh(context)
             }
-            Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> refresh(context)
+            Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
+                refresh(context)
+                WidgetDayBoundary.schedule(context)
+            }
         }
     }
     private fun refresh(context: Context) {

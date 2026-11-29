@@ -44,6 +44,7 @@ class NoteSyncApp : Application() {
                     com.notessync.app.tasks.running.RunningTaskNotifications.request(this@NoteSyncApp)
                     com.notessync.app.widget.CompactWidgetUpdates.startIfPresent(this@NoteSyncApp)
                     com.notessync.app.widget.WeeklyWidgetUpdates.startIfPresent(this@NoteSyncApp)
+                    com.notessync.app.widget.WidgetDayBoundary.schedule(this@NoteSyncApp)
                 }
             }
             override fun onActivityStopped(activity: Activity) {

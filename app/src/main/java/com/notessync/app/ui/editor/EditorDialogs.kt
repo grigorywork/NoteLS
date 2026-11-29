@@ -244,7 +244,7 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, se
 
     if (ui.showDatePicker) {
         val dateState = rememberDatePickerState(
-            initialSelectedDateMillis = viewModel.reminderAt ?: System.currentTimeMillis() + 3_600_000L
+            initialSelectedDateMillis = ReminderTime.pickerDateMillis(viewModel.reminderAt ?: System.currentTimeMillis() + 3_600_000L)
         )
         DatePickerDialog(
             onDismissRequest = { ui.showDatePicker = false },

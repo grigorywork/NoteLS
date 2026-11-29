@@ -28,6 +28,7 @@ import com.notessync.app.notes.text.TextFormatting
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.ui.notes.text.FormattedTextTransformation
 import com.notessync.app.ui.notes.text.formattedPreview
+import com.notessync.app.ui.notes.text.searchDocument
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -75,7 +76,7 @@ internal fun rememberEditorFind(viewModel: NoteEditorViewModel, state: EditorFin
     // Query/case changes reuse the immutable displayed document. Rendering a large formatted note
     // belongs to the document key, not to each keystroke of the query.
     val document = input?.takeIf { it.query.isNotEmpty() }?.copy(query = "", matchCase = false)
-    var rendered by remember(viewModel) { mutableStateOf<Pair<EditorFindInput, String>?>(null) }
+    var rendered by remember(viewModel) { mutableStateOf<Pair<EditorFindInput, SearchDocument>?>(null) }
     var completed by remember(viewModel) { mutableStateOf<EditorFindOutput?>(null) }
     LaunchedEffect(document) {
         rendered = null
@@ -86,7 +87,7 @@ internal fun rememberEditorFind(viewModel: NoteEditorViewModel, state: EditorFin
                 val displayed = if (document.preview) formattedPreview(document.content, document.formatting, document.hideCompleted)
                     else FormattedTextTransformation(document.formatting).filter(AnnotatedString(document.content)).text
                 coroutineContext.ensureActive()
-                document to displayed.text
+                document to searchDocument(displayed)
             }
         }
     }
@@ -97,7 +98,7 @@ internal fun rememberEditorFind(viewModel: NoteEditorViewModel, state: EditorFin
             completed = withContext(Dispatchers.Default) {
                 val context = coroutineContext
                 val matches = NoteTextSearch.find(displayed, input.query, input.matchCase) { context.ensureActive() }
-                EditorFindOutput(input, displayed, matches)
+                EditorFindOutput(input, displayed.text, matches)
             }
         }
     }

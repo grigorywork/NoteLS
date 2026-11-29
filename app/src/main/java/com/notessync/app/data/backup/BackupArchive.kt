@@ -37,7 +37,7 @@ internal object BackupArchive {
     }.toString()
 
     fun parseManifest(text: String): Info {
-        val json = Json.parseToJsonElement(text).jsonObject
+        val json = Json.parseToJsonElement(com.notessync.app.data.json.JsonDepth.bounded(text)).jsonObject
         require(json["kind"]?.jsonPrimitive?.content == "notels-backup") { uiText("Это не резервная копия NoteLS") }
         require(json["format"]?.jsonPrimitive?.int == 1) { uiText("Неподдерживаемый формат резервной копии") }
         return Info(

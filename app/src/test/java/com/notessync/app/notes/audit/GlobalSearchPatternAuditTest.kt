@@ -43,4 +43,12 @@ class GlobalSearchPatternAuditTest {
         assertEquals(listOf(note.id),ids("slash\\value"));assertTrue(ids("absent literal").isEmpty())
         assertEquals(note,db.noteDao().getById(note.id));assertEquals(other,db.noteDao().getById(other.id))
     }
+    @Test fun `matching long literal query is searched fully rather than silently discarded`()=runBlocking<Unit>{
+        val query="Q".repeat(50_001)
+        val note=NoteEntity(title="Long matching control",content="prefix "+query+" suffix",createdAt=100,updatedAt=200)
+            .let{it.copy(id=db.noteDao().upsert(it))}
+        assertEquals(listOf(note.id),ids(query.lowercase(java.util.Locale.ROOT)))
+        assertEquals(note,db.noteDao().getById(note.id))
+    }
+
 }

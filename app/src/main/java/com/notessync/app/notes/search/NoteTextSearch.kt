@@ -1,5 +1,10 @@
 package com.notessync.app.notes.search
 
+/** The renderer explicitly identifies only newline anchors it generated, never literal user data. */
+data class SearchDocument(val text: String, val paragraphAnchors: Set<Int> = emptySet()) {
+    init { require(paragraphAnchors.all { it in text.indices && text[it] == '\u200B' }) }
+}
+
 data class TextMatch(val start: Int, val end: Int)
 data class TextMatches(val ranges: List<TextMatch>, val truncated: Boolean = false)
 
@@ -15,11 +20,14 @@ object NoteTextSearch {
 
     // Simple Unicode case comparison: deliberately no normalization or multi-character folding (ß != ss).
     private fun key(point: Int, matchCase: Boolean): Int {
-        val literal = if (point == 0x200B) '\n'.code else point // Formatting paragraph anchors retain one UTF-16 position.
-        return if (matchCase) literal else Character.toLowerCase(Character.toUpperCase(literal))
+        return if (matchCase) point else Character.toLowerCase(Character.toUpperCase(point))
     }
 
-    fun find(text: String, query: String, matchCase: Boolean = false, checkCancelled: () -> Unit = {}): TextMatches {
+    fun find(text: String, query: String, matchCase: Boolean = false, checkCancelled: () -> Unit = {}): TextMatches =
+        find(SearchDocument(text), query, matchCase, checkCancelled)
+
+    fun find(document: SearchDocument, query: String, matchCase: Boolean = false, checkCancelled: () -> Unit = {}): TextMatches {
+        val text = document.text
         checkCancelled()
         require(query.codePointCount(0, query.length) <= MAX_QUERY_POINTS)
         if (query.isEmpty()) return TextMatches(emptyList())
@@ -40,7 +48,7 @@ object NoteTextSearch {
             if (points % 512 == 0) checkCancelled()
             val point = text.codePointAt(offset)
             starts[points % starts.size] = offset
-            val value = key(point, matchCase)
+            val value = key(if (offset in document.paragraphAnchors) '\n'.code else point, matchCase)
             while (matched > 0 && value != pattern[matched]) matched = prefix[matched - 1]
             if (value == pattern[matched]) matched++
             offset += Character.charCount(point)

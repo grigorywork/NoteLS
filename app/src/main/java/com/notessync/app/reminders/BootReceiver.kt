@@ -13,6 +13,7 @@ class BootReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         CoroutineScope(Dispatchers.IO).launch {
             try { withTimeout(8_000) {
+                com.notessync.app.widget.WidgetDayBoundary.schedule(app)
                 AlarmReconciler.reschedule(app)
                 com.notessync.app.tasks.running.RunningTaskNotifications.refreshNow(app)
             } }

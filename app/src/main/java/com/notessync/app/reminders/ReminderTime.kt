@@ -4,6 +4,10 @@ import java.util.Calendar
 import java.util.TimeZone
 
 object ReminderTime {
+    /** Material date picker represents the chosen local calendar day at UTC midnight. */
+    fun pickerDateMillis(at: Long): Long = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault())
+        .toLocalDate().atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+
     fun combineDateAndTime(dateMillis: Long, hour: Int, minute: Int): Long {
         val pickerDate = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
             timeInMillis = dateMillis

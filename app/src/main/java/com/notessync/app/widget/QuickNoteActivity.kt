@@ -94,6 +94,20 @@ class QuickNoteActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Public Intent defaults are not restored draft state. SavedStateRegistry remains untouched.
+        val incoming = intent
+        val options = Bundle()
+        try {
+            if (incoming.hasExtra(CalendarWidgetProvider.EXTRA_DAY_KEY)) options.putLong(CalendarWidgetProvider.EXTRA_DAY_KEY,
+                incoming.getLongExtra(CalendarWidgetProvider.EXTRA_DAY_KEY, LocalDate.now().toEpochDay()))
+            options.putBoolean(EXTRA_QUICK_ADD, incoming.getBooleanExtra(EXTRA_QUICK_ADD, false))
+            options.putInt(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, incoming.getIntExtra(
+                android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID))
+            options.putInt(WeeklyWidgetProvider.EXTRA_WEEK_WIDGET_ID, incoming.getIntExtra(
+                WeeklyWidgetProvider.EXTRA_WEEK_WIDGET_ID, android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID))
+        } catch (_: android.os.BadParcelableException) { options.clear() }
+        catch (_: ClassCastException) { options.clear() }
+        intent = Intent(incoming).replaceExtras(options)
         super.onCreate(savedInstanceState)
         setFinishOnTouchOutside(false)
         setContent {

@@ -139,8 +139,8 @@ sealed interface SyncMessage {
             json.encodeToString(SyncMessage.serializer(), message).toByteArray(Charsets.UTF_8)
 
         fun decode(bytes: ByteArray): SyncMessage =
-            json.decodeFromString(SyncMessage.serializer(), Charsets.UTF_8.newDecoder()
+            json.decodeFromString(SyncMessage.serializer(), com.notessync.app.data.json.JsonDepth.bounded(Charsets.UTF_8.newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(bytes)).toString())
+                .decode(ByteBuffer.wrap(bytes)).toString()))
     }
 }

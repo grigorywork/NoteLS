@@ -50,6 +50,6 @@ class NoteTextSearchTest {
         assertEquals(listOf(TextMatch(100_000, 100_006)), NoteTextSearch.find(text, "needle").ranges)
     }
     @Test fun `paragraph formatting anchor matches a source newline without offset expansion`() {
-        assertEquals(listOf(TextMatch(0, 3)), NoteTextSearch.find("a\u200Bb", "a\nb").ranges)
+        assertEquals(listOf(TextMatch(0, 3)), NoteTextSearch.find(SearchDocument("a\u200Bb", setOf(1)), "a\nb").ranges)
     }
 }

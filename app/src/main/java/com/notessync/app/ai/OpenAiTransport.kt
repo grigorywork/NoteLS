@@ -48,8 +48,8 @@ class OpenAiTransport(private val connection: () -> HttpsURLConnection = {
                 val code = call.responseCode
                 if (code !in 200..299) throw TransformException(httpFailure(call, code))
                 val bytes = call.inputStream.use(::boundedRead)
-                val json = JSONObject(Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString())
+                val json = JSONObject(com.notessync.app.data.json.JsonDepth.bounded(Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()))
                 if (json.optString("status") == "incomplete") {
                     throw TransformException(when (json.optJSONObject("incomplete_details")?.optString("reason")) {
                         "max_output_tokens" -> TransformProblem.OUTPUT_LIMIT
@@ -99,8 +99,8 @@ class OpenAiTransport(private val connection: () -> HttpsURLConnection = {
         val error = runCatching {
             call.errorStream?.use { stream ->
                 val bytes = boundedRead(stream, 8192)
-                val text = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()
+                val text = com.notessync.app.data.json.JsonDepth.bounded(Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString())
                 JSONObject(text).optJSONObject("error")
             }
         }.getOrNull() ?: return fallback

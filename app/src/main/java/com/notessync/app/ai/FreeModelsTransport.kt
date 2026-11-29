@@ -114,8 +114,8 @@ class FreeModelsTransport(private val provider: AiProvider, private val connecti
         }
     }
     private fun decode(bytes: ByteArray): String = try {
-        Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
-            .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()
+        com.notessync.app.data.json.JsonDepth.bounded(Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString())
     } catch (_: java.nio.charset.CharacterCodingException) {
         throw TransformException(TransformProblem.PROVIDER)
     }

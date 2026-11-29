@@ -26,6 +26,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { updateWidget(context, manager, it) }
+        WidgetDayBoundary.schedule(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -34,6 +35,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         when (intent.action) {
             ACTION_MONTH_PREV, ACTION_MONTH_NEXT -> {
+                if (id !in manager.getAppWidgetIds(ComponentName(context, CalendarWidgetProvider::class.java))) return
                 val delta = if (intent.action == ACTION_MONTH_PREV) -1 else 1
                 monthPrefs(context).edit().putInt(
                     keyMonth(id),
@@ -42,6 +44,10 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                 if (id != AppWidgetManager.INVALID_APPWIDGET_ID) updateWidget(context, manager, id)
             }
             ACTION_REFRESH -> refreshAll(context)
+            Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
+                refreshAll(context)
+                WidgetDayBoundary.schedule(context)
+            }
         }
     }
 
@@ -51,7 +57,9 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             rendered.remove(it)
             lastNotifiedAt.remove(it)
         }
+        WidgetDayBoundary.schedule(context)
     }
+    override fun onDisabled(context: Context) { WidgetDayBoundary.schedule(context) }
 
     companion object {
         const val ACTION_MONTH_PREV = "com.notessync.app.widget.MONTH_PREV"
