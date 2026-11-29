@@ -49,7 +49,14 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
         }
         if(dark<=10)throw new IllegalStateException("Missing contrasting glass contour");
         String defaultResource=target.getResources().getResourceName(installed.applicationInfo.icon);
-        if(!defaultResource.equals(pkg+":mipmap/ic_launcher"))throw new IllegalStateException("Default application resource changed");
+        android.content.res.Resources system=android.content.res.Resources.getSystem();
+        int roundConfigId=system.getIdentifier("config_useRoundIcon","bool","android");
+        if(roundConfigId==0)throw new IllegalStateException("Missing framework round-icon configuration");
+        boolean useRoundIcon=system.getBoolean(roundConfigId);
+        String roundConfigName=system.getResourceName(roundConfigId);
+        if(!roundConfigName.equals("android:bool/config_useRoundIcon"))throw new IllegalStateException("Wrong framework icon policy");
+        String expectedDefault=pkg+":mipmap/"+(useRoundIcon?"ic_launcher_round":"ic_launcher");
+        if(!defaultResource.equals(expectedDefault))throw new IllegalStateException("Default application resource differs from actual framework policy: "+defaultResource+" expected="+expectedDefault);
         android.graphics.drawable.Drawable defaultIcon=target.getResources().getDrawable(installed.applicationInfo.icon,target.getTheme()).mutate();
         if(!(defaultIcon instanceof android.graphics.drawable.AdaptiveIconDrawable))throw new IllegalStateException("Default adaptive icon changed");
         android.graphics.Bitmap original=android.graphics.Bitmap.createBitmap(pixels,pixels,android.graphics.Bitmap.Config.ARGB_8888);
@@ -89,6 +96,8 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
         report.put("launcher_count",active.size());report.put("active_alias",alias.getClassName());report.put("all_aliases",all);
         report.put("main_enabled",mainEnabled);report.put("main_component_state",mainState);
         report.put("default_resource",defaultResource);report.put("default_icon_dark_pixels",defaultDark);
+        report.put("system_round_icon_config",useRoundIcon);report.put("system_round_icon_config_id",roundConfigId);
+        report.put("system_round_icon_config_name",roundConfigName);
         try(FileOutputStream out=new FileOutputStream(new File(base,"icon-"+nonce+".json"))){out.write(report.toString().getBytes("UTF-8"));}
     }
     private AccessibilityNodeInfo liveRoot''')
@@ -126,6 +135,15 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
 MANIFEST = live.MANIFEST.replace('<application', '<queries><package android:name="com.notessync.app" /></queries>\n<application')
 
 
+def validate_default_icon(report):
+    # Android's PackageInfoUtils selects roundIconRes when the actual framework flag is true.
+    assert type(report['system_round_icon_config']) is bool
+    assert type(report['system_round_icon_config_id']) is int and report['system_round_icon_config_id']>0
+    assert report['system_round_icon_config_name']=='android:bool/config_useRoundIcon'
+    expected='com.notessync.app:mipmap/'+('ic_launcher_round' if report['system_round_icon_config'] else 'ic_launcher')
+    assert report['default_resource']==expected and report['default_icon_dark_pixels']==0
+
+
 class LauncherArtwork(live.LiveHierarchy):
     def prepare(self):
         original_java, original_manifest = live.JAVA, live.MANIFEST
@@ -145,6 +163,7 @@ class LauncherArtwork(live.LiveHierarchy):
         remote=f'/sdcard/Android/data/{live.PACKAGE}/files/icon-{nonce}'
         report=json.loads(ui.adb('shell','cat',remote+'.json'))
         assert report['status']=='success' and report['nonce']==nonce and report['version_code']==code and report['dp']==dp
+        validate_default_icon(report)
         image=ui.adb('exec-out','cat',remote+'.png',binary=True)
         assert image.startswith(b'\x89PNG\r\n\x1a\n')
         (output/f'icon-{dp}.png').write_bytes(image)
