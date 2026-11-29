@@ -1,0 +1,126 @@
+{
+  "status": "PREPARED_NOT_ACTUAL_ANDROID_PASS",
+  "production_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+  "signed_run": 46265210835,
+  "host_guards_actual_tests": 22,
+  "host_guards_actual_failures": 0,
+  "no_local_java_sdk_gradle_compilation": true,
+  "Java35_compilation": "PENDING_GHA_ONLY",
+  "actual_Android28_35": "PENDING",
+  "large_read_scope": {
+    "status": "PREPARED_SCRATCH_NOT_DISPATCHED_NOT_ACTUAL_ANDROID_PASS",
+    "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+    "immutable_apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+    "script": "audit_large_note_open_probe.py",
+    "scope": "32KiB public editor open control then seeded2105344byte parent public editor intent; fresh exact crash evidence ORactualeditor; exact whole-note logical hash unchanged; no keyboard-save or physical claim",
+    "remaining_before_dispatch": [
+      "Fresh no otherliveCI/leases/markers and source audit",
+      "Publish sameAPK diagnostic scripts only and never merge temporary workflow",
+      "GHAJava35 helper compile plusactualAPI28+35; independent raw UID/task/manifest/wholeRows/noRawDB/16freshPNGview beforeclaim"
+    ],
+    "no_product_fix": true,
+    "host_tests": {
+      "status": "actual7passed",
+      "command": "PYTHONPATH=scratch:scripts python -m unittest test_audit_large_note_open_probe",
+      "initial_invocation_error": "absolute module name did not import; no tests ran; corrected module invocation7/0",
+      "actual_android_executed": false
+    },
+    "workflow": "android-large-open-native4.yml",
+    "updated_at": "2026-11-29T15:57:57.875048+00:00",
+    "combined_quick_intent_candidate": true,
+    "host_guard_suite": "editor-intent-native4-host-guards.json",
+    "actual_host_tests_passed": 22,
+    "actual_android_executed": false,
+    "independent_verifier": "verify_editor_intent_native4.py",
+    "manual_original_png_expected": 16
+  },
+  "quick_intent_scope": {
+    "status": "SOURCE_CANDIDATE_UNCONFIRMED_NO_PRODUCT_CHANGE",
+    "runtime_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+    "entrypoint": "Exported QuickNoteActivity has no component permission; QuickTaskViewModel receives SavedStateHandle default args from Activity extras and reads quickIdentity/quickText as restored private draft state.",
+    "source_chain": [
+      "QuickNoteActivity exported=true/no permission in manifest",
+      "private quick by viewModels autoSavedState factory; QuickNoteActivity public intent factory declares dayKey/quickAdd only",
+      "QuickTaskViewModel reads quickIdentity/quickText from SavedStateHandle and autosaves nonblank draft after500ms",
+      "QuickTaskStore fetches existing row by supplied syncId and can overwrite public row body/title/type while preserving UUID; protected row/parent guard exists"
+    ],
+    "actual_evidence_missing": [
+      "No actual exported Activity caller/Android default-args propagation run yet",
+      "A VM constructed with forged SavedStateHandle alone is not enough to prove external Intent injection; test real exported Activity or minified APK",
+      "Need a legitimate empty-quick-launch control and protected-row rejection/no original private text control",
+      "Prefer unprivileged disposable foreground helper Activity caller plus actual launchedFromUid/package raw evidence; root only for emulator seeding, never claim root shell alone proves unprivileged launch permission"
+    ],
+    "proposed_native_flow": [
+      "Same immutableSigned72 APK/pin/input; rootqemu uid0 fixture only",
+      "Empty QuickNote default launch must leave all fixture rows unchanged",
+      "Separate helper caller passes only synthetic quickIdentity/quickText extras to exported QuickNote Activity; no user input or save tap inside target",
+      "Observe target TextField/status with freshnonce and inspect whole fixture rows after stop; classify unchanged vs overwritten vs new row without trusting flags",
+      "Protected-row same reserved extras must not change original row or expose original private body; preserve all legacy guard deadlines"
+    ],
+    "future_fix_scope_if_confirmed": "Separate legitimate restored saved state from untrusted defaultIntent keys; preserve process recreation/session persistence and public day/quickAdd contracts. No metadata/data truncation or signing changes.",
+    "prepared_scripts": [
+      "quick_intent_caller.py",
+      "audit_quick_intent_state_probe.py"
+    ],
+    "actual_android_run": false,
+    "syntax_only": true,
+    "remaining": [
+      "Host negative controls for caller UID/task parsing/target textfield identity",
+      "GHA Java35 compilation of separate helper only, no localSDK",
+      "Serial native dispatch after no liveCI; immutable72input gate and manifest exported/noPermission proof",
+      "Independent raw UID/caller/task/XML/wholeRows and all freshoriginalPNG inspection"
+    ]
+  },
+  "additional_source_scope": {
+    "export_images": {
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "reviewed": [
+        "Manifest exported Main/3launcher aliases/month widget/QuickNote/WidgetSettings; internal alarm/task receivers andRemoteViewsservice nonexported;BIND_REMOTEVIEWSpermission",
+        "FileProvider nonexported with readgrant attachments-only/cachecamera-only roots; external original uses freshaccess;camera explicitreadwriteClipData grant",
+        "PhotoBounds decode sampling Long-safe/powerof2, global2decode permits, offmain/cancelled unpublished bitmap recycled,512thumb/1024preview bound+EXIForientation+OOM fallback",
+        "QuickNote safeDay checks1900..2100 and32k text; savedstate internal UUID/text source candidate requires real Activity defaultargs proof"
+      ],
+      "result": "No additional confirmed image/resource or URI access defect; cached photo modal on revocation stays related source scope under AUD002. QuickNote reserved-state intent candidate not confirmed."
+    },
+    "session_followup": {
+      "status": "SOURCE_SCOPE_FOR_CONFIRMED_AUD012_NOT_ADDITIONAL_RUNTIME_FINDINGS",
+      "runtime_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "confirmed_runtime_scope": "NotebookBiometricController realsoftwareAES pendingproof after production secondNotesViewModel.lockNotebook orProtectionSession.lockAll; notactualsensor/APKUI",
+      "reviewed_followup": [
+        "Ordinary notebook password unlock uses own generation +fresh credential binding, diary adds DiarySession generation; globalLockAll does not itself bump controller generation",
+        "TaskPasswordController uses freshTaskProtectionSnapshot +own generation; global lockTask/lockAll not part of unchanged-row binding (UNTESTED epoch candidate)",
+        "DiaryViewModel.openProtected additionally checks fresh parent, exactnotebook/rowUUID, DiarySession epoch; individualtask revocation still needs consistent epoch policy review",
+        "Task protection creation/removal grants under sameDBTX/own token; cancel cross-instance safe grant policy must not reopen afterglobalLockAll",
+        "Backup.restore locks all sessions inside restoredDBTX; identical restored credential/UUID rows can be unchanged binding snapshots despite intentional lockAll",
+        "Sync notebook/task changes deliberately revoke grants; metadata renames with samecredentials also invoke lock, so policy should use explicit revocation rather than relying on password hash changes"
+      ],
+      "future_validation": [
+        "Recheck every password/biometric/task/diary grant call against explicit lockepoch",
+        "LockAll must invalidate pending work even if grant sets were alreadyempty; grants-only state equality is insufficient",
+        "Unrelated notebook lock control and fresh valid proof must remain usable; no broad accidental access denial",
+        "Do not infer task/password runtime failures from notebook software-AEAD proof; add meaningful deterministic cases beforeclaiming those paths confirmed"
+      ],
+      "no_product_fix": true
+    },
+    "lifecycle": {
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "reviewed": [
+        "Explicit Back exit cancels Voice, finishes audio, waits photo busy, freezes editor, awaits protection/save/timing/tags and discards only verifiedemptydraft; SQL exceptions reset isClosing and keep editor",
+        "ON_PAUSE stops voice/playback and finishes recording; ON_STOP closes transient Find; drawing pending gestures separately cancel onfocusloss",
+        "Text autosave uses500ms debounce, activeVMscope; onCleared releases gate after existing savemutex and media/history cleanup, no guaranteed final new write",
+        "Existing actualnative reopen/death proof waits committedDB save first. It does not prove every uncommitted character survives immediate HOME+OSkill/powerloss",
+        "Known Diary revoke intentionally clears presentation without saving unauthorized cleared state; ordinary cachedpresentation still AUD002"
+      ],
+      "unconfirmed_candidates": [
+        "HOME then ordinary process death inside500ms debounce may lose uncommitted tail; no actual diagnostic run/contract claim yet. If addressed, event-bounded ON_STOP flush rather than perkeystroke/polling.",
+        "External revocation/deletion means a draft cannot be silently saved to unprotected fallback; do not weaken identity/privacy to hide a refused exit save. Secure pending-draft policy is not implemented or specified here."
+      ],
+      "result": "No additional confirmed exit/lifecycle defect in this source review; retain precise committed-versus-uncommitted proof scope."
+    }
+  },
+  "manual_fresh_original_png_required": 16,
+  "independent_verifier": "scratch/notels-postqueue-audit/verify_editor_intent_native4.py",
+  "clock_note": "After ending first helper-preparation slice, later host/workflow/verifier preparation continued with clock paused; missing end call was rejected, no retroactive time credit. Both environment gaps conservatively excluded.",
+  "updated_at": "2026-11-29T17:25:21.388718+00:00"
+}

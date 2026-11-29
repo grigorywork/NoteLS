@@ -50,3 +50,6 @@ Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3a
 
 
 2026-11-29T17:05:39.129152+00:00 — Peer favorite22/2/0 verified ordinary plain/task editor overwrites committedpeerbody despite no localbodycallback;20controls pass. AUD008 extension/no new rootcount. Candidate manifestpreview27 expected NOTpass, upstreamcanonicalsource proof retained. Auditactive4569311ms/10800000 optimization0; no productfix/Mainchange.
+
+
+2026-11-29T17:25:21.388718+00:00 — Manifest27/1/0 confirmed AUD013 bounded preview StackOverflow;26controls pass, no actualAPKcrash claim.13numbered findings plusAUD006backup/AUD008ordinaryFavorite extensions. SameSigned72native large-read+unprivilegedsyntheticQuickNote Intent observations prepared22hostPASS/Java&AndroidPENDING/16PNGrequired; no appbuild/signature change. Auditactive5083386ms/10800000,opt0; environment/tail andpausedpreparation notcredited.

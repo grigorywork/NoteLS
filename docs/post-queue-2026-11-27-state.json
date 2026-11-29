@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 4569311,
+    "active_ms": 5083386,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1008,6 +1008,46 @@
           "docs/audits/postqueue-2026-11-29-editor-peer-red11.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T17:10:04.512331+00:00",
+        "scope": "Resume exported components and photo decode audit excluding environment interruption",
+        "source_head": "f2ded696b811a51525f7d8905e316223c8b68e70",
+        "end": "2026-11-29T17:14:10.656414+00:00",
+        "active_ms": 246144,
+        "notes": "Reviewed exported components/FileProvider grants and bounded image decode/permit/cancellation; traced new QuickNote reserved SavedState intent->autosave public-row overwrite candidate. Real Activity/default-args caller propagation still untested; plan demands unprivileged fixture caller and empty/protected controls. No new confirmed finding/product fix.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/export-images-scope.json",
+          "/workspace/scratch/notels-postqueue-audit/quick-intent-state-audit-plan.json",
+          "app/src/main/java/com/notessync/app/widget/QuickTaskViewModel.kt",
+          "app/src/main/java/com/notessync/app/widget/QuickTaskStore.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T17:15:04.488503+00:00",
+        "scope": "Verify bounded manifest preview StackOverflow regression and inspect UI error boundary callers",
+        "source_head": "f2ded696b811a51525f7d8905e316223c8b68e70",
+        "end": "2026-11-29T17:16:07.066119+00:00",
+        "active_ms": 62577,
+        "notes": "Verified27/1/0 APIZIPhash/all4class/exactStackOverflow trace/stdout/12pins; actual BackupManager.inspect277byte ZIP/40088byte manifest escapes Error boundary.26controls pass. UI catchException source inspected; actualAPK filepicker/process outcome not claimed. AUD013 appended.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-manifest-depth-red12.json",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "app/src/main/java/com/notessync/app/ui/backup/BackupCoordinator.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T17:16:17.313189+00:00",
+        "scope": "Prepare harmless unprivileged QuickNote caller fixture for actual immutable APK intent-state audit",
+        "source_head": "f2ded696b811a51525f7d8905e316223c8b68e70",
+        "end": "2026-11-29T17:19:42.667699+00:00",
+        "active_ms": 205354,
+        "notes": "Prepared source-only disposable foreground helper with synthetic-ID whitelist/no permissions; real unprivileged UID proof via resumed ActivityRecord and actual target snapshots/whole fixture rows. Empty and protected-row controls, no target tap/save. Python syntax only, Java/native and host negative tests pending; no intent vulnerability claimed yet.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/quick-intent-state-audit-plan.json",
+          "/workspace/scratch/notels-postqueue-audit/quick_intent_caller.py",
+          "/workspace/scratch/notels-postqueue-audit/audit_quick_intent_state_probe.py"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1028,7 +1068,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T17:03:37.507026+00:00",
+  "updated_at": "2026-11-29T17:19:42.667699+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

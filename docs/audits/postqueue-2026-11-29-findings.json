@@ -465,5 +465,35 @@
       "No product fixes before3activehours; future normal full/Signed/independentAPK/native gates and precise sensor-vs-software evidence boundary required"
     ],
     "updated_at": "2026-11-29T16:47:08.631626+00:00"
+  },
+  {
+    "id": "AUD-013",
+    "status": "confirmed_Robolectric_API28_BackupManager_inspect_bounded_manifest_StackOverflowError",
+    "risk": "A small untrusted backup preview escapes its normal Exception error boundary because bounded bytes do not bound nested JsonArray recursion. UI coordinator also catchesException in source, but actual app process outcome is unmeasured.",
+    "regression": "app/src/test/java/com/notessync/app/data/backup/audit/BackupManifestDepthAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46287689589,
+      "job": 141423974853,
+      "source": "e2f5e6e3f19d4dbde717f612ebf2f719dcfdce28",
+      "artifact": 15320354913,
+      "zip_bytes": 15786,
+      "sha256": "ac85ce4a244da49204ef3811e98965cea99902fc82fc04e5ddebe9be3996a7ad",
+      "tests": 27,
+      "failures": 1,
+      "ignored": 0,
+      "legacy_controls_passed": 25,
+      "new_controls_passed": 1,
+      "api": 28,
+      "malformed_archive_bytes": 277,
+      "manifest_bytes": 40088,
+      "nested_array_depth": 20000,
+      "actual_signed_apk_executed": false
+    },
+    "next": [
+      "Preserve exact failed preview and ordinarydepth8+all25legacy encrypted/archive controls",
+      "Bound parse work/nesting before recursive tree allocation or use a proven stack-safe narrow parser without discarding valid own archives; do not simply mask arbitrary VM errors",
+      "Retain staged authentication/schema/FK/payload validation and restore rollback; after3h audit normal target/full/Signed/independentAPK/fresh native plus relevant backup UI/error evidence"
+    ],
+    "updated_at": "2026-11-29T17:16:07.019530+00:00"
   }
 ]

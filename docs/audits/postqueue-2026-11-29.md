@@ -299,3 +299,8 @@ ActualNativeRoom28 CI46286611161/job141420575447/sourcef5ad2bd:22/2fail/0ignored
 
 
 2026-11-29T17:05:39.129152+00:00 — Дополнительная UNCONFIRMED preview-гипотеза: manifest<64KiB с deeply nested unknown arrays может выйти за Exception boundary. DeclaredkotlinxJSON1.7.3 officialTreeReader/lexer canonicalGitblobSHA independentlyverified; sourceevidenceJSON retained, not a runtimejar/CVEclaim. Objects switchstacklessdepth200, complexarraynesting notcovered; typed unknown skipiterative; formatting/table runCatching catchesThrowable, so not broadly calledcrashing. Prepared27cases(2new actualinspect+25legacy); no productfix.
+
+
+### AUD013 bounded backup preview escapes Exception boundary as StackOverflowError
+
+ActualRobolectric28 CI46287689589/job141423974853/sourcee2f5e6e:27/1fail/0ignored. Actual BackupManager.inspect receives277byte ZIP/40088byte manifest below64KiBcap,20000nestedarrays inunknownfield; errorType java.lang.StackOverflowError propagates from recursive JsonTreeReader arrays. Ordinarydepth8/104byte manifest/222byte ZIP preview passes and all25legacy archive/crypto/integration cases pass. APIartifact15320354913ZIP15786SHAac85ce4a244da49204ef3811e98965cea99902fc82fc04e5ddebe9be3996a7ad/HTMLall4class sums/exactfailure/stdout/6SDK12SHA512 independentlyverified. Declared1.7.3 upstream canonicalGitblob proof kept; actual resolved runtimeJAR hash not measured. Source BackupCoordinator.operation also catchesException only. No actual Signed APK file-picker/process crash, remote exploitation or CVE claim. No lintassemble/PNG afterfailedtask. Product72 unchanged;13numbered findings, no fixes before3activehours.
