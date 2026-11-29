@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 3564521,
+    "active_ms": 4333382,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2300,6 +2300,59 @@
           "/workspace/scratch/notels-postqueue-fixes/state-batch-applied.json",
           "/workspace/scratch/notels-postqueue-fixes/target6-plan.json"
         ]
+      },
+      {
+        "start": "2026-11-29T23:31:50.681829+00:00",
+        "scope": "Prepare source-bound signed73 critical emulator probes while preserving all immutable audit72 evidence and existing native deadlines",
+        "source_head": "849e2ca1660ab1f790d46981c63402428a971c90",
+        "end": "2026-11-29T23:35:33.335553+00:00",
+        "active_ms": 222653,
+        "notes": "Prepared5 separateSigned73criticalprobes andstrictbinding/outcome guards; immutable72audits untouched. Required outcomes strengthen largeopen/normalUIDreservedIntent/actualpeerbodyUI+DB/postedprivacy/quota-pending using SAME existing native deadlines. All8hostguards actualPASS inclhash-boundunsafe72rawJSONnegative+forgedbooleansrejected andactual28positive. No73Android/job/fullpassclaim; workflow/rawindependentverifier/coldwidgetstillpending.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-probes-map.json",
+          "/workspace/scratch/notels-postqueue-fixes/critical-actual-fixtures.json",
+          "/workspace/scratch/notels-postqueue-fixes/test_corrective_outcomes.py"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:35:50.825190+00:00",
+        "scope": "Prepare serialized corrective73 native workflow and strict independent raw verifiers using already verified audit evidence patterns",
+        "source_head": "849e2ca1660ab1f790d46981c63402428a971c90",
+        "end": "2026-11-29T23:37:46.260822+00:00",
+        "active_ms": 115435,
+        "notes": "Prepared separate9step manualSigned73criticalworkflow(serial5probes/API28then35, existingSignedsource/pin/nondebug/exact3ZIP/SUMS+hostJava). OriginallegacyautoNative remainsseparate/unchanged whilelive. Outcome8hostfixtures packaged understandardfixtures/hashmanifest; renamedtest toexistingnormalhostdiscoverypattern. Scratchonly/not integrated/dispatched; strictsubsetraw independentverifier andcoldwidgetstilltofinish.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/release-corrective-smoke.yml",
+          "/workspace/scratch/notels-postqueue-fixes/critical-probes-map.json",
+          "/workspace/scratch/notels-postqueue-fixes/test_corrective_outcomes_probe.py"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:41:49.699535+00:00",
+        "scope": "Design a public AppWidgetHost cold clock-event regression with cached-update negative control and actual nonwakeup alarm ownership evidence",
+        "source_head": "849e2ca1660ab1f790d46981c63402428a971c90",
+        "end": "2026-11-29T23:46:19.003272+00:00",
+        "active_ms": 269303,
+        "notes": "PreparedpublicAppWidgetHost Java+caller for3ROOTexplicitcoldclockevents withstale-view0update600msnegativecontrol, package/PID/eventnonce binding, nativeZoneId independentlyrecomputednextlocalday andsingleRTC(nonwakeup), publiclastwidgetdeletecancellation.16additionalPNGplannedonly; noJava/Androidexecutionor naturalmidnight/physicalclaim. Design/sourcepreparationincludes potentialactualharnessclassification, assertionsdeadlinesunchanged.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/widget_clock_host_probe.py",
+          "/workspace/scratch/notels-postqueue-fixes/release_widget_clock_probe.py",
+          "/workspace/scratch/notels-postqueue-fixes/widget-clock-native-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:46:53.725555+00:00",
+        "scope": "Independently classify actual state220 failure reports and correct demonstrated source causes without weakening assertions or deadlines",
+        "source_head": "849e2ca1660ab1f790d46981c63402428a971c90",
+        "end": "2026-11-29T23:49:35.195996+00:00",
+        "active_ms": 161470,
+        "notes": "Independentactual214/2/0/all40runtime12pins,212pass verified; planned220includednonexistentAlarmDeliveryContractTest filenameclass(6NOTexecuted), correctednextselectorsALL3concreteAPIclasses18cases. RealnewRoombarriertestvirtual15s expiredbeforeIO; fixTESTONLYDefaultrealclock/same15s. Legacyprotecttest firstdeniedflagfailed becausecachedscalaraccessreturnsbeforefreshflush; product nowalwaysfreshflush beforeproof/grant, inactiveScopes rejected. Laterfailedassertcredentialchecksnotclaimed. Next232expectedNOTpass.",
+        "evidence": [
+          "docs/postqueue-fixes-1.10.73-state-first-targeted.json",
+          "app/src/main/java/com/notessync/app/ui/notes/EditorTaskProtection.kt",
+          "app/src/test/java/com/notessync/app/ui/notes/EditorPeerSaveSafetyTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/target6b-source-audit.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2313,7 +2366,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T23:30:34.626935+00:00",
+  "updated_at": "2026-11-29T23:49:35.195996+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

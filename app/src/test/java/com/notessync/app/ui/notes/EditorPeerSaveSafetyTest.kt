@@ -90,11 +90,11 @@ class EditorPeerSaveSafetyTest {
         val peer=row.copy(content="Peer committed",updatedAt=2000);db.noteDao().update(peer)
         val barrier=ReadBarrier(db.noteDao())
         NoteEditorViewModel::class.java.getDeclaredField("noteDao").apply {isAccessible=true;set(vm,barrier)}
-        vm.toggleFavorite();val saving=async {vm.saveNow(true)}
+        vm.toggleFavorite();val saving=async(Dispatchers.Default) {vm.saveNow(true)}
         try {
-            withTimeout(15_000) {barrier.entered.await()}
+            withContext(Dispatchers.Default) {withTimeout(15_000) {barrier.entered.await()}}
             vm.onContentChange(TextFieldValue("New input during write"));barrier.release.complete(Unit)
-            assertTrue(withTimeout(15_000) {saving.await()})
+            assertTrue(withContext(Dispatchers.Default) {withTimeout(15_000) {saving.await()}})
         } finally {barrier.release.complete(Unit);saving.cancelAndJoin()}
         val committed=db.noteDao().getById(row.id)!!
         assertEquals(peer.content,committed.content);assertTrue(committed.isFavorite)

@@ -1,0 +1,450 @@
+{
+  "status": "INDEPENDENT_ACTUAL214_NOT_EXPECTED220_FAILURE_NOT_FIXED_PASS",
+  "workflow_run": {
+    "id": 46323769884,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-fixes73-target6",
+    "head_sha": "74566ec112588c93356abc1bc23c59706768d1bd"
+  },
+  "artifact_id": 15335516662,
+  "archive_bytes": 249670,
+  "archive_sha256": "a62069c041804b6bd8bf1363794714f8a120c2234b0ada9add2fb4a781502f15",
+  "tests": 214,
+  "failures": 2,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.ai.EditorTransformTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9aec00d61b498264c1c107c4b2e05c26cab7f87dff8a93cd280a15630e0211f0"
+    },
+    {
+      "name": "com.notessync.app.ai.QuickTransformEditorUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "a04d11fdd50b26e18d9efe449b2e1cb686656cee157b9d2c2a91efca7407bc99"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformCaptureSaveRaceTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "923e50553f992c943490c1ce2c223bed27ef343cc0f5536d642732f0338beb8f"
+    },
+    {
+      "name": "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ad89fcc05ef3491f226fc3d4f54bdd0eaed32d3692beae669282ce9be88f92d3"
+    },
+    {
+      "name": "com.notessync.app.i18n.UiCatalogTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6903fd768e0340e25495715b131613aeb9c9aad45cde866757a68636fe599e36"
+    },
+    {
+      "name": "com.notessync.app.notes.FormattingPersistenceTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e1aa3ca6174ead6cf4e2d81333264dc7060fe7875a466e9befde2b122bdbc1d5"
+    },
+    {
+      "name": "com.notessync.app.notes.NotebookCreationTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8fd64b55ff791980f45240ed84cac1f2584e1a1437ea40a3a0d37ecc446a8180"
+    },
+    {
+      "name": "com.notessync.app.notes.audit.EditorPeerMetadataAuditTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6d1d1b54ae9906fca9223ef5dc2483f2f5a058499d6ff8ceed87059d77c52791"
+    },
+    {
+      "name": "com.notessync.app.notes.diary.PrivateDiaryPersistenceTest",
+      "tests": 17,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "57b38d102b6236be380046c54cd41b75db29961aef7a8c5aa2b57b8394ed5c91"
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.DrawingEditorTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e6265e6b1c9ff007493ad1b5c7f72fa1758940ea50508541384c6dcf0e048fe8"
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "93dd9eb3f4efdcd5ce8b509f72ca87fdad9ac472e30a7a634b972c8242c34160"
+    },
+    {
+      "name": "com.notessync.app.notes.history.EditorHistoryExternalMergeTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9c90c8a661153e34d97630e8f249cd7951f1847900e1290c9dbb10a34f0ea5f3"
+    },
+    {
+      "name": "com.notessync.app.notes.history.EditorHistoryTest",
+      "tests": 13,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2c605ce9843d78b198bf5c113db923b079d936a454336e7d66837c3631cf63e9"
+    },
+    {
+      "name": "com.notessync.app.notes.photos.PhotoAuthorizationTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "932884380d7f0a7a263760e0cd9e7dcb549c5e5c60b93cffaa3e4d3570eb555f"
+    },
+    {
+      "name": "com.notessync.app.notes.photos.PhotoPersistenceTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f63b2a467188b14fc51d65465571e52192018daaeb114e92ab633d939a0bbe90"
+    },
+    {
+      "name": "com.notessync.app.notes.subtasks.SubtaskNotificationsTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "72899f31b66a18412ddd56c49c383cb5d1d6ed7a502d5faebaf99c9a8e72179a"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.AlarmIdentityRegressionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8a09ad120da7f0c3a4a5ac83d92af72c8836cec1d388bce818a06345e0fa16e6"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.AlarmPublicationRecoveryTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "40dfb72f0608a55b2c1ae5c432d16c27aa2c4719224c9e3cda05dc750198a10d"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "3b32e186fbaa4499b90d1036a2035a8e8a7d7d79d825476e0c77a5ec7f94ca74"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.ReminderFreshStateRegressionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "56aa6ecdaa14d6b1eec6aac0cf66c940257afb63c5b741c1ab03775cc9a51a0c"
+    },
+    {
+      "name": "com.notessync.app.security.audit.TaskPasswordRevocationAuditTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8bc4d953a886274fdee3f59169016f86186973ae4976cb3017bef2d30a9b9653"
+    },
+    {
+      "name": "com.notessync.app.security.biometrics.NotebookBiometricControllerTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e4334434416e2d7b63da427022e610026ef7a68b648b32fdd1707caa423dbd42"
+    },
+    {
+      "name": "com.notessync.app.security.biometrics.audit.NotebookRevocationEpochAuditTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0b90b78506254ba8b68898ec4ea882e0b77b0f33988da71687cea7b85ddcb550"
+    },
+    {
+      "name": "com.notessync.app.sync.StreamingRoomTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "83b141f672c700cc98a5a55dfc4c0918382a16669d1ef8220873bda09dcb0455"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncFileConflictTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9d3d3f3ea9b182499a490de407e1dc26119551cc8aca458f5b721ceb2aba4fdb"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncAcknowledgementSafetyTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "37dc45912aac312baeed901e51599b6bf1ede037eef51d44d9467bf07ca134f3"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncAlarmCommitSafetyTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ba5af1df8373b1338f0213c6388931407e5ccddd13093acce22c703e57bc272e"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncAlarmRegressionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ed2773d4e7fbc0b47e213596ccb56402c8344a6b2cf33fe85ad4d42fb7136692"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "bff4c147131abf2453159fbf8993c1f663e14bf413b59e4d8d973984f126afa2"
+    },
+    {
+      "name": "com.notessync.app.tasks.running.RunningTaskEditorTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "44ceb13e43a40b6fbab36e22751a093a9b3d776d87c2d0fdfc697a6b3d2c5597"
+    },
+    {
+      "name": "com.notessync.app.tasks.running.RunningTaskNotificationsTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f175e5dcbb2fd50d783886492228cb3acc222e002981dbb3b294416acf111fd7"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindUiTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "76e3d87391a2d2a2279ee27cec28f5c7ee8c61df320b64aa0e6e61dc60d50ad3"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.audit.EditorLiveAccessAuditTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "11564f90aab10718da98a0e38cda4f4a47ad0a23a42acfc81c59e9df9d09f9bc"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorPeerSaveSafetyTest",
+      "tests": 5,
+      "failures": 1,
+      "ignored": 0,
+      "report_sha256": "ef0e261065794d97a5862756e6e07f11efaaf376bf36828fc07e7cb898e5e8fe"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+      "tests": 17,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f14acb6cc5abc659a09b48d3cf54a5896e8c734defef4c1e9874a93518e17300"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.VoiceEditorTest",
+      "tests": 11,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "203ca19cb71fa90a95873a939c5665dbe937d247819ca3a11c5bd242370c5163"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4896cc8c7dad30d57e82b6255903d3e7d4460f82012712cd69592a4d9659f2a6"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest",
+      "tests": 2,
+      "failures": 1,
+      "ignored": 0,
+      "report_sha256": "170a35101b975bcb6eb976d3fec409c718fbac06d5ff2780ba07a33e7bfdd548"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EmptyProtectionExitRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f3e3a8e211c81398454197b18e8f0911dabc2e6a7b945ab4a557260df3c01aea"
+    },
+    {
+      "name": "com.notessync.app.widget.WidgetDayBoundaryTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6962e23d84bc424ce3e8f3791152f27de0324f115ec42d6f97004140f1df43e5"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.ai.EditorTransformTest": [],
+    "com.notessync.app.ai.QuickTransformEditorUiTest": [],
+    "com.notessync.app.ai.TransformCaptureSaveRaceTest": [],
+    "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest": [],
+    "com.notessync.app.i18n.UiCatalogTest": [],
+    "com.notessync.app.notes.FormattingPersistenceTest": [],
+    "com.notessync.app.notes.NotebookCreationTest": [],
+    "com.notessync.app.notes.audit.EditorPeerMetadataAuditTest": [],
+    "com.notessync.app.notes.diary.PrivateDiaryPersistenceTest": [],
+    "com.notessync.app.notes.drawing.DrawingEditorTest": [],
+    "com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest": [],
+    "com.notessync.app.notes.history.EditorHistoryExternalMergeTest": [],
+    "com.notessync.app.notes.history.EditorHistoryTest": [],
+    "com.notessync.app.notes.photos.PhotoAuthorizationTest": [],
+    "com.notessync.app.notes.photos.PhotoPersistenceTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskNotificationsTest": [],
+    "com.notessync.app.reminders.audit.AlarmIdentityRegressionTest": [],
+    "com.notessync.app.reminders.audit.AlarmPublicationRecoveryTest": [],
+    "com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest": [],
+    "com.notessync.app.reminders.audit.ReminderFreshStateRegressionTest": [],
+    "com.notessync.app.security.audit.TaskPasswordRevocationAuditTest": [],
+    "com.notessync.app.security.biometrics.NotebookBiometricControllerTest": [],
+    "com.notessync.app.security.biometrics.audit.NotebookRevocationEpochAuditTest": [],
+    "com.notessync.app.sync.StreamingRoomTest": [],
+    "com.notessync.app.sync.SyncFileConflictTest": [],
+    "com.notessync.app.sync.audit.SyncAcknowledgementSafetyTest": [],
+    "com.notessync.app.sync.audit.SyncAlarmCommitSafetyTest": [],
+    "com.notessync.app.sync.audit.SyncAlarmRegressionTest": [],
+    "com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest": [],
+    "com.notessync.app.tasks.running.RunningTaskEditorTest": [],
+    "com.notessync.app.tasks.running.RunningTaskNotificationsTest": [],
+    "com.notessync.app.ui.editor.EditorFindUiTest": [],
+    "com.notessync.app.ui.editor.audit.EditorLiveAccessAuditTest": [],
+    "com.notessync.app.ui.notes.EditorPeerSaveSafetyTest": [
+      "new local input during metadata transaction remains draft and cannot overwrite adopted peer on retry"
+    ],
+    "com.notessync.app.ui.notes.NoteEditorHistoryTest": [],
+    "com.notessync.app.ui.notes.VoiceEditorTest": [],
+    "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest": [
+      "late protect command cannot unlock a task when its save was denied"
+    ],
+    "com.notessync.app.ui.notes.audit.EmptyProtectionExitRegressionTest": [],
+    "com.notessync.app.widget.WidgetDayBoundaryTest": []
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.ai.EditorTransformTest": [],
+    "com.notessync.app.ai.QuickTransformEditorUiTest": [],
+    "com.notessync.app.ai.TransformCaptureSaveRaceTest": [
+      "Own save completed during held capture read: null\n"
+    ],
+    "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest": [
+      "AUDIT_TRANSFORM_APPLY accepted=false peerPreserved=true body=Newer peer body\n"
+    ],
+    "com.notessync.app.i18n.UiCatalogTest": [],
+    "com.notessync.app.notes.FormattingPersistenceTest": [],
+    "com.notessync.app.notes.NotebookCreationTest": [],
+    "com.notessync.app.notes.audit.EditorPeerMetadataAuditTest": [
+      "EDITOR_PEER_METADATA task=true peerEdit=false favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\nEDITOR_PEER_METADATA task=true peerEdit=true favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\nEDITOR_PEER_METADATA task=false peerEdit=true favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\nEDITOR_PEER_METADATA task=false peerEdit=false favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\n"
+    ],
+    "com.notessync.app.notes.diary.PrivateDiaryPersistenceTest": [],
+    "com.notessync.app.notes.drawing.DrawingEditorTest": [],
+    "com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest": [
+      "DRAFT_CHOSEN_DRAWING parent=1 protected=false readable=true drawingPresent=true titleEmpty=true bodyEmpty=true\nDRAFT_CHOSEN_DRAWING parent=1 protected=true readable=true drawingPresent=true titleEmpty=true bodyEmpty=true\nDRAFT_CHOSEN_DRAWING parent=1 protected=true readable=true drawingPresent=true titleEmpty=true bodyEmpty=true\nDRAFT_CHOSEN_DRAWING parent=null protected=null readable=true drawingPresent=true titleEmpty=true bodyEmpty=true\n"
+    ],
+    "com.notessync.app.notes.history.EditorHistoryExternalMergeTest": [],
+    "com.notessync.app.notes.history.EditorHistoryTest": [],
+    "com.notessync.app.notes.photos.PhotoAuthorizationTest": [],
+    "com.notessync.app.notes.photos.PhotoPersistenceTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskNotificationsTest": [],
+    "com.notessync.app.reminders.audit.AlarmIdentityRegressionTest": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@1d07eed1], context=[android.app.ContextImpl@454130a1], intentFilter=[android.content.IntentFilter@1664908d]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/4294967296 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@53d66a08], context=[android.app.ContextImpl@454130a1], intentFilter=[android.content.IntentFilter@cdb2f10]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.AlarmPublicationRecoveryTest": [],
+    "com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest": [
+      "POSTED_REMINDER_PRIVACY api=28 kind=owner-protected hiddenNow=true current=null wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=owner-protected hiddenNow=true current=null wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=28 kind=already-protected-control hiddenNow=true current=Защищённая запись wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=already-protected-control hiddenNow=true current=Защищённая запись wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=28 kind=unrelated-control hiddenNow=false current=SYNTHETIC_POSTED_TITLE wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=unrelated-control hiddenNow=false current=SYNTHETIC_POSTED_TITLE wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=28 kind=owner-protected-disabled-counter hiddenNow=true current=null wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=owner-protected-disabled-counter hiddenNow=true current=null wholeNoteUnchanged=true\n",
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@617b9078], context=[android.app.ContextImpl@6145cba4], intentFilter=[android.content.IntentFilter@179a340a]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/2 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@45187f4f], context=[android.app.ContextImpl@6145cba4], intentFilter=[android.content.IntentFilter@37eb98b2]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@5572c8cd], context=[android.app.ContextImpl@3e5e7c95], intentFilter=[android.content.IntentFilter@4933b51a]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@60b537cd], context=[android.app.ContextImpl@3e5e7c95], intentFilter=[android.content.IntentFilter@4baad334]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@d50214], context=[android.app.ContextImpl@78aa626d], intentFilter=[android.content.IntentFilter@704d5415]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@4ce3eaa5], context=[android.app.ContextImpl@5f0b7726], intentFilter=[android.content.IntentFilter@2b1c597b]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@1ecf069], context=[android.app.ContextImpl@34595aa2], intentFilter=[android.content.IntentFilter@642c46a6]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@6464a9d0], context=[android.app.ContextImpl@7109fa9b], intentFilter=[android.content.IntentFilter@4c1c9a4b]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@58a41bad], context=[android.app.ContextImpl@19512b7e], intentFilter=[android.content.IntentFilter@2d53d894]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@4d0cc526], context=[android.app.ContextImpl@39c74dd], intentFilter=[android.content.IntentFilter@33cb4d3d]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@7babd2fb], context=[android.app.ContextImpl@5cb83475], intentFilter=[android.content.IntentFilter@7953af94]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@44d55207], context=[android.app.ContextImpl@5ff825a6], intentFilter=[android.content.IntentFilter@95936bf]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.ReminderFreshStateRegressionTest": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/timer/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@1e59a490], context=[android.app.ContextImpl@6225b3f4], intentFilter=[android.content.IntentFilter@2592eafe]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@3109b271], context=[android.app.ContextImpl@58926ec0], intentFilter=[android.content.IntentFilter@6efce7ab]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@4691bf40], context=[android.app.ContextImpl@506b3000], intentFilter=[android.content.IntentFilter@c51cc5b]]]\n"
+    ],
+    "com.notessync.app.security.audit.TaskPasswordRevocationAuditTest": [
+      "TASK_PASSWORD_REVOCATION requiredReject=true accepted=false unlocked=false actualKdfCompleted=true wholeTaskUnchanged=true\nTASK_PASSWORD_REVOCATION requiredReject=true accepted=false unlocked=false actualKdfCompleted=true wholeTaskUnchanged=true\nTASK_PASSWORD_REVOCATION requiredReject=false accepted=true unlocked=true actualKdfCompleted=true wholeTaskUnchanged=true\nTASK_PASSWORD_REVOCATION requiredReject=false accepted=true unlocked=true actualKdfCompleted=true wholeTaskUnchanged=true\n"
+    ],
+    "com.notessync.app.security.biometrics.NotebookBiometricControllerTest": [],
+    "com.notessync.app.security.biometrics.audit.NotebookRevocationEpochAuditTest": [
+      "NOTEBOOK_REVOKE_EPOCH rejectedRequired=true accepted=false unlocked=false wholeBookUnchanged=true\nNOTEBOOK_REVOKE_EPOCH rejectedRequired=false accepted=true unlocked=true wholeBookUnchanged=true\nNOTEBOOK_REVOKE_EPOCH rejectedRequired=false accepted=true unlocked=true wholeBookUnchanged=true\nNOTEBOOK_REVOKE_EPOCH rejectedRequired=false accepted=true unlocked=true wholeBookUnchanged=true\nNOTEBOOK_REVOKE_EPOCH rejectedRequired=true accepted=false unlocked=false wholeBookUnchanged=true\n"
+    ],
+    "com.notessync.app.sync.StreamingRoomTest": [],
+    "com.notessync.app.sync.SyncFileConflictTest": [],
+    "com.notessync.app.sync.audit.SyncAcknowledgementSafetyTest": [],
+    "com.notessync.app.sync.audit.SyncAlarmCommitSafetyTest": [],
+    "com.notessync.app.sync.audit.SyncAlarmRegressionTest": [],
+    "com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest": [
+      "SATURATED_VERSION api=28 case=maximum sent=9223372036854775807 current=9223372036854775807 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=35 case=maximum sent=9223372036854775807 current=9223372036854775807 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=28 case=ordinary sent=1000 current=1795995694368 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=35 case=ordinary sent=1000 current=1795995694485 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=28 case=one-remaining sent=9223372036854775806 current=9223372036854775807 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=35 case=one-remaining sent=9223372036854775806 current=9223372036854775807 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\n"
+    ],
+    "com.notessync.app.tasks.running.RunningTaskEditorTest": [],
+    "com.notessync.app.tasks.running.RunningTaskNotificationsTest": [],
+    "com.notessync.app.ui.editor.EditorFindUiTest": [],
+    "com.notessync.app.ui.editor.audit.EditorLiveAccessAuditTest": [
+      "AUDIT_LIVE_ACCESS kind=public readable=true bodyNodes=1 titleNodes=1 editorPresent=true accessDenied=false\nAUDIT_LIVE_ACCESS kind=note readable=false bodyNodes=0 titleNodes=0 editorPresent=true accessDenied=false\nAUDIT_LIVE_ACCESS kind=book readable=false bodyNodes=0 titleNodes=0 editorPresent=true accessDenied=false\n"
+    ],
+    "com.notessync.app.ui.notes.EditorPeerSaveSafetyTest": [
+      "kotlinx.coroutines.TimeoutCancellationException: Timed out after 15s of _virtual_ (kotlinx.coroutines.test) time. To use the real time, wrap 'withTimeout' in 'withContext(Dispatchers.Default.limitedParallelism(1))'\n\tat kotlinx.coroutines.TimeoutKt.TimeoutCancellationException(Timeout.kt:188)\n\tat kotlinx.coroutines.TimeoutCoroutine.run(Timeout.kt:156)\n\tat kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)\n\tat kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:327)\n\tat _COROUTINE._BOUNDARY._(CoroutineDebugging.kt:42)\n\tat com.notessync.app.ui.notes.EditorPeerSaveSafetyTest$new local input during metadata transaction remains draft and cannot overwrite adopted peer on retry$1$2.invokeSuspend(EditorPeerSaveSafetyTest.kt:95)\n\tat com.notessync.app.ui.notes.EditorPeerSaveSafetyTest$new local input during metadata transaction remains draft and cannot overwrite adopted peer on retry$1.invokeSuspend(EditorPeerSaveSafetyTest.kt:95)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:318)\nCaused by: kotlinx.coroutines.TimeoutCancellationException: Timed out after 15s of _virtual_ (kotlinx.coroutines.test) time. To use the real time, wrap 'withTimeout' in 'withContext(Dispatchers.Default.limitedParallelism(1))'\n\tat kotlinx.coroutines.TimeoutKt.TimeoutCancellationException(Timeout.kt:188)\n\tat kotlinx.coroutines.TimeoutCoroutine.run(Timeout.kt:156)\n\tat kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)\n\tat kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:327)\n\tat app//kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:310)\n\tat kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:168)\n\tat kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0$default(TestBuilders.kt:160)\n\tat kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0$default(Unknown Source)\n\tat com.notessync.app.ui.notes.EditorPeerSaveSafetyTest.new local input during metadata transaction remains draft and cannot overwrite adopted peer on retry(EditorPeerSaveSafetyTest.kt:88)\n\tat java.base@17.0.21.1/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base@17.0.21.1/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base@17.0.21.1/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)\n\tat app//org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat app//org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat app//org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat app//org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat app//org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat app//org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat app//org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat app//org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat app//org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat app//org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base@17.0.21.1/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base@17.0.21.1/java.lang.Thread.run(Thread.java:840)\n"
+    ],
+    "com.notessync.app.ui.notes.NoteEditorHistoryTest": [
+      "System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.\njava.lang.Throwable: Explicit termination method 'close' not called\n\tat dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:221)\n\tat jdk.internal.reflect.GeneratedMethodAccessor3.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector17.open(Unknown Source)\n\tat org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)\n\tat dalvik.system.CloseGuard.open(CloseGuard.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:881)\n\tat android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:865)\n\tat android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:739)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:729)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:355)\n\tat android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:298)\n\tat android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.kt:232)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.kt:177)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.kt:151)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.kt:104)\n\tat androidx.room.RoomDatabase.internalBeginTransaction(RoomDatabase.kt:522)\n\tat androidx.room.RoomDatabase.beginTransaction(RoomDatabase.kt:511)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invokeSuspend(RoomDatabaseExt.kt:60)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:42)\n\tat kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:164)\n\tat kotlinx.coroutines.BuildersKt.withContext(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabaseExt.kt:103)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1.run(RoomDatabaseExt.kt:99)\n\tat androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.kt:36)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nSystem.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.\njava.lang.Throwable: Explicit termination method 'close' not called\n\tat dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:221)\n\tat jdk.internal.reflect.GeneratedMethodAccessor3.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector17.open(Unknown Source)\n\tat org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)\n\tat dalvik.system.CloseGuard.open(CloseGuard.java)\n\tat android.database.sqlite.SQLiteConnection.$$robo$$android_database_sqlite_SQLiteConnection$__constructor__(SQLiteConnection.java:172)\n\tat android.database.sqlite.SQLiteConnection.<init>(SQLiteConnection.java:163)\n\tat android.database.sqlite.SQLiteConnection.$$robo$$android_database_sqlite_SQLiteConnection$open(SQLiteConnection.java:192)\n\tat android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java)\n\tat android.database.sqlite.SQLiteConnectionPool.$$robo$$android_database_sqlite_SQLiteConnectionPool$openConnectionLocked(SQLiteConnectionPool.java:503)\n\tat android.database.sqlite.SQLiteConnectionPool.openConnectionLocked(SQLiteConnectionPool.java)\n\tat android.database.sqlite.SQLiteConnectionPool.$$robo$$android_database_sqlite_SQLiteConnectionPool$open(SQLiteConnectionPool.java:204)\n\tat android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java)\n\tat android.database.sqlite.SQLiteConnectionPool.$$robo$$android_database_sqlite_SQLiteConnectionPool$open(SQLiteConnectionPool.java:196)\n\tat android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:880)\n\tat android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:865)\n\tat android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:739)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:729)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:355)\n\tat android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:298)\n\tat android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.kt:232)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.kt:177)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.kt:151)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.kt:104)\n\tat androidx.room.RoomDatabase.internalBeginTransaction(RoomDatabase.kt:522)\n\tat androidx.room.RoomDatabase.beginTransaction(RoomDatabase.kt:511)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invokeSuspend(RoomDatabaseExt.kt:60)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:42)\n\tat kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:164)\n\tat kotlinx.coroutines.BuildersKt.withContext(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabaseExt.kt:103)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1.run(RoomDatabaseExt.kt:99)\n\tat androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.kt:36)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nSystem.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.\njava.lang.Throwable: Explicit termination method 'close' not called\n\tat dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:221)\n\tat jdk.internal.reflect.GeneratedMethodAccessor3.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector17.open(Unknown Source)\n\tat org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)\n\tat dalvik.system.CloseGuard.open(CloseGuard.java)\n\tat android.database.sqlite.SQLiteConnectionPool.$$robo$$android_database_sqlite_SQLiteConnectionPool$open(SQLiteConnectionPool.java:215)\n\tat android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java)\n\tat android.database.sqlite.SQLiteConnectionPool.$$robo$$android_database_sqlite_SQLiteConnectionPool$open(SQLiteConnectionPool.java:196)\n\tat android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:880)\n\tat android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:865)\n\tat android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:739)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:729)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:355)\n\tat android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:298)\n\tat android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.kt:232)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.kt:177)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.kt:151)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.kt:104)\n\tat androidx.room.RoomDatabase.internalBeginTransaction(RoomDatabase.kt:522)\n\tat androidx.room.RoomDatabase.beginTransaction(RoomDatabase.kt:511)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invokeSuspend(RoomDatabaseExt.kt:60)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:42)\n\tat kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:164)\n\tat kotlinx.coroutines.BuildersKt.withContext(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabaseExt.kt:103)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1.run(RoomDatabaseExt.kt:99)\n\tat androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.kt:36)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\n"
+    ],
+    "com.notessync.app.ui.notes.VoiceEditorTest": [],
+    "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest": [
+      "java.lang.AssertionError: Fresh save guard must reject the stale editor\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest$late protect command cannot unlock a task when its save was denied$1.invokeSuspend(EditorProtectionRegressionTest.kt:55)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest.late protect command cannot unlock a task when its save was denied(EditorProtectionRegressionTest.kt:43)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n"
+    ],
+    "com.notessync.app.ui.notes.audit.EmptyProtectionExitRegressionTest": [],
+    "com.notessync.app.widget.WidgetDayBoundaryTest": []
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {
+    "editor-find-preview/audit-access-book-after.png": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
+    "editor-find-preview/audit-access-book-before.png": "d626380e40c95bb79dd60ef370ce8938518dfdefc1d9070656ec468ad488ec61",
+    "editor-find-preview/audit-access-note-after.png": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
+    "editor-find-preview/audit-access-note-before.png": "69c23498d19bff3583d1076638599fe3e831f1792a6d2b20c762da406a8617d0",
+    "editor-find-preview/audit-access-public-after.png": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
+    "editor-find-preview/audit-access-public-before.png": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
+    "editor-find-preview/find-en-large-320.png": "91c77e71d8996cabd9345fffa89ea8bd7ff5de1144c84b001a99a6b19937c6a3",
+    "editor-find-preview/find-ru-320-ime.png": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c",
+    "editor-preview/quick-transform-editor-320.png": "d0af7127393e028b5136318c7f8a48b4da1653d767afaa320fd2e84f9d10539f",
+    "voice-preview/panel-ime.png": "07cc9bee58e8631ad3f0e56498b5698807947acc5f9c9f801a873220773ce461"
+  },
+  "actual_job": 141537722385,
+  "planned_selector_mismatch": {
+    "not_executed": "com.notessync.app.reminders.audit.AlarmDeliveryContractTest",
+    "reason": "File basename is not concrete JUnit class; actual3classes inherit6cases perAPI",
+    "next_target_must_include": [
+      "AlarmDeliveryApi26Test",
+      "AlarmDeliveryApi28Test",
+      "AlarmDeliveryApi35Test"
+    ]
+  },
+  "actual_tests": 214,
+  "actual_classes": 40,
+  "controls_passed": 212,
+  "causes": {
+    "new_concurrency_case": "Virtual15s test scheduler advanced before realRoom IO entered; keep15s butmeasureonrealDispatchers.Default",
+    "legacy_protection": "Cachedscalaraccess already denies editability; earlyreturn skipsfreshsave/deniedflag. Later credential/grant assertions after this first failedassert did NOTexecute. Sourceearlyreturn performs no credentialwrite; fresh denial must stillrecord."
+  },
+  "verified_at": "2026-11-29T23:48:46.751237+00:00",
+  "actual_signed73_executed": false,
+  "manual_images_reviewed": false
+}

@@ -84,7 +84,9 @@ internal class EditorTaskProtection(context: Context, private val db: AppDatabas
     }
 
     private fun change(password: String, remove: Boolean, onResult: (Boolean) -> Unit) {
-        if (busy || !parent.editable || !parent.task || parent.isProtected != remove) { onResult(false); return }
+        // Cached scalar access can already be revoked. Still enter the existing fresh flush
+        // guard so the request records denial; no credential proof/grant starts before it.
+        if (busy || !scope.isActive || !parent.task || parent.isProtected != remove) { onResult(false); return }
         val token = ++generation
         busy = true
         pending = scope.launch {
