@@ -1,5 +1,7 @@
 """Host-only rejection of stale, missing and non-contrasting preview evidence."""
 import copy
+import json
+from pathlib import Path
 import unittest
 import xml.etree.ElementTree as ET
 import release_launcher_artwork_probe as artwork
@@ -7,6 +9,49 @@ import launcher_artwork_probe as helper
 
 
 class LauncherArtworkGuards(unittest.TestCase):
+    def captured_launcher(self, api):
+        folder=Path(__file__).parent/'fixtures'/'launcher-artwork'
+        fixture=json.loads((folder/f'api{api}.json').read_text())
+        return fixture,ET.parse(folder/f'api{api}.xml').getroot()
+
+    def test_actual_api28_paper_icon_is_rejected_even_when_old_label_gate_passes(self):
+        fixture,root=self.captured_launcher(28);report=fixture['report']
+        self.assertTrue(artwork.launcher_note(root,report['root_package']))
+        self.assertFalse(artwork.valid_launcher_pixels(report,root,report['root_package'],93,2.625))
+        self.assertEqual(0,report['matched_dark_samples'])
+
+    def test_actual_api35_outlined_glass_is_a_positive_pixel_match(self):
+        fixture,root=self.captured_launcher(35);report=fixture['report']
+        self.assertTrue(artwork.valid_launcher_pixels(report,root,report['root_package'],93,2.625))
+        self.assertEqual((24,18),(report['reference_dark_samples'],report['matched_dark_samples']))
+
+    def test_actual_captured_rgb_samples_recompute_error_and_contour_counts(self):
+        for api in [28,35]:
+            fixture,_=self.captured_launcher(api);report=fixture['report'];samples=fixture['rgb_samples']
+            error=sum(sum(abs(row[c]-row[c+3]) for c in range(3)) for row in samples)
+            dark=[row for row in samples if row[0]<125 and row[1]<80 and row[2]<145]
+            matched=sum(row[3]<125 and row[4]<80 and row[5]<145 for row in dark)
+            self.assertEqual((len(samples),error,len(dark),matched),(report['samples'],report['error_sum'],report['reference_dark_samples'],report['matched_dark_samples']))
+
+    def test_launcher_low_rgb_error_without_the_dark_contour_is_not_readiness(self):
+        fixture,root=self.captured_launcher(35);report=fixture['report']
+        report['matched_dark_samples']=0;report['ready']=False
+        self.assertFalse(artwork.valid_launcher_pixels(report,root,report['root_package'],93,2.625))
+        report['ready']=True
+        with self.assertRaises(AssertionError):artwork.valid_launcher_pixels(report,root,report['root_package'],93,2.625)
+
+    def test_launcher_wrong_window_stale_nonce_and_selected_resource_are_fatal(self):
+        fixture,root=self.captured_launcher(35)
+        for key,value in [('root_package','com.notessync.app'),('nonce','f'*32),('resource','com.notessync.app:mipmap/launcher_paper'),('version_code',92)]:
+            report=copy.deepcopy(fixture['report']);report[key]=value
+            with self.assertRaises(AssertionError):artwork.valid_launcher_pixels(report,root,fixture['report']['root_package'],93,2.625)
+
+    def test_launcher_impossible_pixel_counts_and_off_node_region_are_fatal(self):
+        fixture,root=self.captured_launcher(35)
+        for key,value in [('error_sum',-1),('matched_dark_samples',25),('samples',577),('grid',12),('bounds',[0,0,124,124]),('mean_absolute_rgb_error',0),('reference_dark_samples',0)]:
+            report=copy.deepcopy(fixture['report']);report[key]=value
+            with self.assertRaises(AssertionError):artwork.valid_launcher_pixels(report,root,report['root_package'],93,2.625)
+
     def root(self):
         return ET.fromstring('<hierarchy root-package="com.notessync.app" nonce="'+'a'*32+'"><node class="android.widget.ScrollView" bounds="[0,0][360,640]"><node content-desc="Значок: Розовое стекло" checkable="true" checked="true" bounds="[16,100][344,180]"/></node></hierarchy>')
 
