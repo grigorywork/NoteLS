@@ -1,0 +1,83 @@
+{
+  "status": "INDEPENDENT_NATIVE_OBSERVATIONS_NOT_STAGE_PASS",
+  "artifact": 15328691569,
+  "workflow": {
+    "id": 46306741926,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-posted-reminder-native6",
+    "head_sha": "d24cfcb77f4142a0b73a00b075cdb148bc029ac6"
+  },
+  "job": 141483726503,
+  "archive_bytes": 1065872,
+  "archive_sha256": "c86c23e4f5d8fb4822e321c4940c4fcd9fca06038b3e980554f6ac545ad706bc",
+  "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "fixture_source": "81a85a2ebcf36c4ac5b4ec3681a592b7cb5169e5",
+  "source_app_tree_equal_immutable72": true,
+  "actual_signed72_and_private_receiver_verified": true,
+  "root_fixture_delivery_not_external_caller_or_AlarmManager_measurement": true,
+  "explicit_freeze_read_only_no_live_DB_writes_after_seed": true,
+  "api_results": {
+    "28": {
+      "owner_text_after": "POSTED_OWNER_TITLE",
+      "masked_or_cancelled": false,
+      "owner_title_visible_in_after_SystemUI": true,
+      "unrelated_public_and_initial_generic_controls_passed": true,
+      "whole_three_notes_unchanged": true,
+      "public_book_password_PBKDF2_verified": true,
+      "same_frozen_pid": "3213",
+      "frozen_read_count": 3
+    },
+    "35": {
+      "owner_text_after": "POSTED_OWNER_TITLE",
+      "masked_or_cancelled": false,
+      "owner_title_visible_in_after_SystemUI": true,
+      "unrelated_public_and_initial_generic_controls_passed": true,
+      "whole_three_notes_unchanged": true,
+      "public_book_password_PBKDF2_verified": true,
+      "same_frozen_pid": "3051",
+      "frozen_read_count": 2
+    }
+  },
+  "fresh_xml_nonce_count": 8,
+  "original_png_sha256": {
+    "api28/notifications-before.png": "e5b226399ffe0bde57026157209bda8371b856a21f6ba34381e29e02a0c865a1",
+    "api28/protect-dialog.png": "e259f66ec6cccb6abe91c135ae130a08365f9359b19fe4cf230e601d7896c0ac",
+    "api28/protected-menu.png": "ff45db9a794c4518324dbf4dfe6ca8fbe10adbf992ae49d9d5a3e9515e970f67",
+    "api28/notifications-after.png": "0611b5e34a7bbc105715ca7dc2e17bc0fe89f038ab3d763b334024eebe6c1bb3",
+    "api35/notifications-before.png": "6367a9d7a46164bcece8f6e4bf4b5727f0d08ca6e56ce0ba418d28eaafadd152",
+    "api35/protect-dialog.png": "a573007e933f023b406e7d04e4dd65618f1b6955d858dbda02c9fe0d097ce924",
+    "api35/protected-menu.png": "4c9caafc678e5bd83c6523858d13af1efd4135e0c80429fb10adf82205b9629c",
+    "api35/notifications-after.png": "72954c9f28f747757fde0ebb06c9ba2d1171c9eb450a07256255c00b57775b5a"
+  },
+  "manual_originals_viewed": true,
+  "no_physical_phone_claim": true,
+  "manual_review": {
+    "status": "ALL8FRESH_ORIGINAL_PNG_ACTUALLY_VIEWED",
+    "at": "2026-11-29T20:36:58.567731+00:00",
+    "same_archive_sha256": "c86c23e4f5d8fb4822e321c4940c4fcd9fca06038b3e980554f6ac545ad706bc",
+    "original_png_sha256": {
+      "api28/notifications-before.png": "e5b226399ffe0bde57026157209bda8371b856a21f6ba34381e29e02a0c865a1",
+      "api28/protect-dialog.png": "e259f66ec6cccb6abe91c135ae130a08365f9359b19fe4cf230e601d7896c0ac",
+      "api28/protected-menu.png": "ff45db9a794c4518324dbf4dfe6ca8fbe10adbf992ae49d9d5a3e9515e970f67",
+      "api28/notifications-after.png": "0611b5e34a7bbc105715ca7dc2e17bc0fe89f038ab3d763b334024eebe6c1bb3",
+      "api35/notifications-before.png": "6367a9d7a46164bcece8f6e4bf4b5727f0d08ca6e56ce0ba418d28eaafadd152",
+      "api35/protect-dialog.png": "a573007e933f023b406e7d04e4dd65618f1b6955d858dbda02c9fe0d097ce924",
+      "api35/protected-menu.png": "4c9caafc678e5bd83c6523858d13af1efd4135e0c80429fb10adf82205b9629c",
+      "api35/notifications-after.png": "72954c9f28f747757fde0ebb06c9ba2d1171c9eb450a07256255c00b57775b5a"
+    },
+    "notes": {
+      "api28/notifications-before.png": "All3actualordinaryalertsvisible:protectedgeneric/unrelatedpublic/ownerpublic, noverticalclip.",
+      "api28/protect-dialog.png": "Bothpasswordfieldsfilled(masked)/Savevisibleabovekeyboard; nooverlap.",
+      "api28/protected-menu.png": "ActualownerAuditPostedOwnerlockiconandLock/Removeprotectionmenuvisible.",
+      "api28/notifications-after.png": "OwnerpublictitleSTILLVISIBLEbelowgeneric/unrelatedalertsafterbookprotected; unexpectedprivacyretention.",
+      "api35/notifications-before.png": "All3actualSystemUIcardsvisibleowner/unrelated/generic; no privatefixturetitle.",
+      "api35/protect-dialog.png": "Passwordandconfirmationmasked/SavevisibleaboveIME; no unintendedoverlap.",
+      "api35/protected-menu.png": "Actualownerlockiconandprotectedactionsvisible; no unintendedclipping.",
+      "api35/notifications-after.png": "CollapsedNoteLSgroupstillvisiblylistsPOSTED_OWNER_TITLEandunrelated/generic controls; groupcollapseisplatformlayout, privacybugvisible."
+    },
+    "manual_gate": true,
+    "outcome": "Confirmedprivacyobservation_NOTfixedstagepass",
+    "no_physical_phone_or_ordinary_alarm_scheduler_measurement": true
+  }
+}

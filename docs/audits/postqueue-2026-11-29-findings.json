@@ -718,7 +718,7 @@
   },
   {
     "id": "AUD-018",
-    "status": "confirmed_NativeRoom_NotificationManager_API28_35_posted_reminder_retains_title_after_owner_protected",
+    "status": "confirmed_actual_signed72_API28_35_posted_reminder_retains_title_after_owner_protected",
     "risk": "An ordinary reminder delivered while public keeps its title after its notebook is protected, even though fresh alarm metadata already marks it hidden and existing running/subtask cleanup bodies have completed. Existing private-at-delivery alerts and unrelated-owner controls behave correctly.",
     "regression": "app/src/test/java/com/notessync/app/reminders/audit/PostedReminderPrivacyAuditTest.kt",
     "runtime_evidence": {
@@ -750,10 +750,26 @@
       "Preserve all15legacy delivery controls plus exact6cases; future actualSignedAPI28/35 realpublicreminder→bookprotect→freshSystemUI evidence, alongsideALL97freshnativegates."
     ],
     "limits": [
-      "NativeRoom and NotificationManager shadows only, not physical/actualSignedSystemUI measurement. No claimofrecallingtextalreadyseenorsharedoutsideapp.",
+      "Initial21/2 componentproof was NativeRoom/NotificationManagerShadows; native6 nowextendsitwithactualimmutableSigned72/SystemUI/publicbookprotectAPI28/35. DeliveryitselfwasROOTprivateReceiverfixturebroadcast, notexternalcaller/naturallyscheduledalarm. No physicaldevice or recallingtextalreadyseensharedclaim.",
       "First21/6 harnessMainLooper failure retained; correctiononly3root coroutinecontexts, assertions/15sdeadline unchanged."
     ],
-    "updated_at": "2026-11-29T20:13:43.773827+00:00"
+    "updated_at": "2026-11-29T20:36:58.567731+00:00",
+    "native_evidence": {
+      "run": 46306741926,
+      "job": 141483726503,
+      "source": "d24cfcb77f4142a0b73a00b075cdb148bc029ac6",
+      "fixture_source": "81a85a2ebcf36c4ac5b4ec3681a592b7cb5169e5",
+      "artifact": 15328691569,
+      "zip_bytes": 1065872,
+      "sha256": "c86c23e4f5d8fb4822e321c4940c4fcd9fca06038b3e980554f6ac545ad706bc",
+      "actual_same_signed72_API28_35": true,
+      "raw_and_all8_fresh_original_PNG_verified": true,
+      "whole_three_notes_and_unrelated_book_unchanged": true,
+      "public_protectNotebook_action_PBKDF2_verified": true,
+      "root_private_receiver_fixture_delivery_not_external_call_or_scheduler_measurement": true,
+      "frozen_read_SIGSTOP_CONT_explicit": true,
+      "proof": "docs/audits/postqueue-2026-11-29-posted-reminder-native6.json"
+    }
   },
   {
     "id": "AUD-019",
@@ -787,7 +803,8 @@
     ],
     "limits": [
       "Local PIN remains true and whole other fields equal; this test proves dirty-flag erasure, not observed body loss or an actual two-peer session.",
-      "No real network, physical Long.MAX clock, ordinary timestamp collision, unsupported attacker or current-user affected-record claim."
+      "No real network, physical Long.MAX clock, ordinary timestamp collision, unsupported attacker or current-user affected-record claim.",
+      "Automatic sync deliberately captures full snapshots since Long.MIN_VALUE and still includes the MAX row after dirty clears; ordinary manual since belowMAX also includes it. No future-snapshot exclusion or actual two-peer convergence failure was measured."
     ],
     "updated_at": "2026-11-29T20:28:08.920916+00:00"
   }

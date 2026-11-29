@@ -352,3 +352,7 @@ Corrected46304662837/job141477155372 completed21/2/0: all15legacy and4newunrelat
 ### AUD-019 — Saturated accepted sync version erases new local dirty on late ack
 
 NativeRoom28/35 actualimportDTO.MAX → capturesnapshot → publicNoteActions.PIN → oldmarkSynced clearsdirty, whilePINandwholeotherfieldsremain. Actual13/2/0, ordinary/MAX-1fournew+sevenlegacycontrolsPASS; proof`postqueue-2026-11-29-sync-version-red18.json`. No actualtwopeer/network/ordinaryMAXclock/bodylossclaim. Candidatefixnotapplied; preservelegacyquerybudget/concurrency/byteexact.
+
+### AUD-018 extension — actual signed72 SystemUI on Android28/35
+
+Native6 run46306741926/job141483726503 actualsameSigned72/publicProtectNotebook→owneralertstillpublic,unrelated+initialgenericcontrolsPASS. Whole3Notes+unrelatedBookunchanged/actualnewPBKDF2/2qemuroots/8freshXML/all8originalPNGACTUALLYVIEWED. ROOTprivateReceiverfixturebroadcast triggeredinitialdelivery; notexternalreceiverexport/naturalscheduler/physicalphoneclaim. ExplicitSIGSTOP/read-onlyDBWAL/SIGCONTinspectionpauses. Proof`postqueue-2026-11-29-posted-reminder-native6.json`. Extends018, notnewroot/fixedpass.

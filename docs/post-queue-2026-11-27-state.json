@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 8147995,
+    "active_ms": 8688754,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1615,6 +1615,66 @@
           "docs/audits/postqueue-2026-11-29-sync-version-red18.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T20:29:15.950093+00:00",
+        "scope": "Prepare independent immutable-release notification raw evidence verifier with identity and negative controls",
+        "source_head": "81a85a2ebcf36c4ac5b4ec3681a592b7cb5169e5",
+        "end": "2026-11-29T20:31:34.459374+00:00",
+        "active_ms": 138509,
+        "notes": "Preparedindependentnewnative6ZIP/API/jobs/pin/actualprivateReceiver/sourceappTree/wholeNotes+PBKDF2/ROOTargv/allthreadfrozenreads/3alertcontrols/8freshXMLPNG verifier. Actualbaseline72compiledmanifestaccepted/exportedmutationrejected; syntaxonly. NewAndroid6stillpending/no productfix.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/verify_posted_reminder_native6.py",
+          "/workspace/scratch/notels-postqueue-audit/posted-native6-verifier-preparation.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:32:05.746291+00:00",
+        "scope": "Audit shared pending-auth scope lifetimes for bounded revocation design and legitimate draft preservation",
+        "source_head": "81a85a2ebcf36c4ac5b4ec3681a592b7cb5169e5",
+        "end": "2026-11-29T20:33:24.228311+00:00",
+        "active_ms": 78482,
+        "notes": "Reviewedallactualgrantcallers/Diaryscope/render+Voicecallbacks/drafttargetproof; documentedboundedtransient-ticketcandidate/atomicgrant+freshDB/noDBlockinversion andprivacydraftconstraints. No implementation/newruntimefinding; confirmed012002015/018retainedwithlimits.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/auth-privacy-design-scope4.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:33:40.044374+00:00",
+        "scope": "Audit idle execution cancellation and battery-related scheduling across automatic sync backup clocks and notifications",
+        "source_head": "81a85a2ebcf36c4ac5b4ec3681a592b7cb5169e5",
+        "end": "2026-11-29T20:35:27.838073+00:00",
+        "active_ms": 107793,
+        "notes": "Reviewedactualidle/resource/clock/backup/notification/synclifetimes andAOSP35quota. No physicalbattery/newruntimefinding; explicitlyqualified019fullsnapshotsstillincludeMAX. Newalarm501recoveryquota candidateUNCONFIRMED/distinguish8sresume cursor; no productchange.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/idle-scheduling-battery-scope4.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:35:53.331145+00:00",
+        "scope": "Independently verify actual signed72 posted notification owner protection evidence and inspect all fresh originals",
+        "source_head": "81a85a2ebcf36c4ac5b4ec3681a592b7cb5169e5",
+        "end": "2026-11-29T20:36:58.612233+00:00",
+        "active_ms": 65281,
+        "notes": "StrictverifiedactualimmutableSigned72/privateReceiver/realpublicbookprotect/PBKDF2/whole3Notes+unrelatedBook/samePIDfrozenreadonly/3alertscontrols both28+35. OwneroldtitlevisibleinactualSystemUI; ALL8freshoriginalPNGactuallyviewed/hashbound/copiedrepo. ExtendedAUD018notnewroot/fixedpass; ROOTdelivery/nonschedulerqualificationretained.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-posted-reminder-native6.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:38:20.700002+00:00",
+        "scope": "Design actual immutable release alarm recovery capacity diagnostic against canonical platform quota and small controls",
+        "source_head": "81a85a2ebcf36c4ac5b4ec3681a592b7cb5169e5",
+        "end": "2026-11-29T20:40:51.394561+00:00",
+        "active_ms": 150694,
+        "notes": "Preparedimmutable72recovery10+501futurealarms bothAPIs:actualrawquota/UID/alarms/prefs/wholeRows/noOSlimitclockpermissiontimeoutoverride.13hostguardsPASS/YAML9steps/syntaxonly. Outcomeallaccepted/pending/missingunforced; candidateUNCONFIRMED, no product/nativeclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/alarm-capacity-native7-plan.json",
+          "/workspace/scratch/notels-postqueue-audit/audit_alarm_capacity_probe.py",
+          "/workspace/scratch/notels-postqueue-audit/alarm-capacity-platform-source.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1635,7 +1695,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T20:28:08.962854+00:00",
+  "updated_at": "2026-11-29T20:40:51.394561+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
