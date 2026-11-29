@@ -1,0 +1,21 @@
+{
+  "status": "TEST_FIXTURE_COMPILE_FAILURE_NO_TESTS_EXECUTED",
+  "run": 46281109086,
+  "job": 141403251456,
+  "source": "22f1e460e767ae717c081936aca82499b8129f93",
+  "test_source": "0c4096696bb63d332eb52208f5bb64b71b9952ad",
+  "artifact": 15318550629,
+  "zip_bytes": 1666,
+  "sha256": "e59bf95cc1565b050c629489a5b69b4465331c60017e1811d43e506e7c928e72",
+  "actual_trace": "NotebookRevocationEpochAuditTest.kt:43:38 Inapplicable candidate(s): static fun getApplication(): Application!",
+  "failed_task": ":app:compileDebugUnitTestKotlin",
+  "test_reports_present": false,
+  "tests_executed": false,
+  "app_compilation_passed": true,
+  "early_runtime12SHA512_verified": true,
+  "Java35_helpers_step_passed": true,
+  "no_android_sensor_claim": true,
+  "correction": "val app: Application = RuntimeEnvironment.getApplication(); no type arguments on non-generic installed API; all20 selectors/assertions/timeouts unchanged",
+  "production_unchanged": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "verified_at": "2026-11-29T16:00:07.571325+00:00"
+}

@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 3905257,
+    "active_ms": 4043123,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -830,9 +830,60 @@
           "docs/audits/postqueue-2026-11-29-backup-red9.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T15:55:09.133453+00:00",
+        "scope": "Audit actual immutable APK large-note read diagnostic feasibility without rebuilding or weakening app",
+        "source_head": "ccce643479fab9f4d836628676844c05c3d6e98b",
+        "end": "2026-11-29T15:56:45.575197+00:00",
+        "active_ms": 96441,
+        "notes": "Traced actual production public widget link access->editor full-row read and existing immutable72 fixture harness. Prepared scratch-only bounded small/open-vs-exact-crash diagnostic preserving sourceAPK/strict root/noRoot/wholeNote hashes. Syntax only; host tests/workflow/runtime still pending, no actual APK or keyboard-save proof claimed.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/large-open-native-plan.json",
+          "/workspace/scratch/notels-postqueue-audit/audit_large_note_open_probe.py",
+          "app/src/main/java/com/notessync/app/widget/WidgetNoteLinks.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:57:18.892873+00:00",
+        "scope": "Validate prepared immutable APK diagnostic classifiers with deterministic host negative cases",
+        "source_head": "0c4096696bb63d332eb52208f5bb64b71b9952ad",
+        "end": "2026-11-29T15:57:19.125931+00:00",
+        "active_ms": 233,
+        "notes": "Prepared seven host negative guards, but first unittest invocation used an unsupported absolute module path and ran NO tests (ModuleNotFoundError). Syntax check passed only. No Android diagnostic/pass claimed. Correct invocation pending.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/test_audit_large_note_open_probe.py",
+          "/workspace/scratch/notels-postqueue-audit/large-open-native-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:58:29.076885+00:00",
+        "scope": "Audit revision timestamp saturation and acknowledgement consistency without changing product",
+        "source_head": "0c4096696bb63d332eb52208f5bb64b71b9952ad",
+        "end": "2026-11-29T15:59:10.183967+00:00",
+        "active_ms": 41107,
+        "notes": "Reviewed saturated logical timestamps, exact-version acknowledgements and real conflict resolver. Identified unconfirmed MAX imported revision race; documented required two-Room peer convergence control and corrected that timestamp>since can still resend despite dirty=false. No regression dispatched or new confirmed finding.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/timestamp-saturation-audit-plan.json",
+          "app/src/main/java/com/notessync/app/data/local/model/ChangeTimestamp.kt",
+          "app/src/main/java/com/notessync/app/sync/core/ConflictResolver.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T16:00:07.521699+00:00",
+        "scope": "Classify session diagnostic test compile failure and correct fixture API call without weakening assertions",
+        "source_head": "0c4096696bb63d332eb52208f5bb64b71b9952ad",
+        "end": "2026-11-29T16:00:07.607547+00:00",
+        "active_ms": 85,
+        "notes": "Classified actual testcompile-only failure, independently verified runtime-only archive/APIhash/12pins; corrected exactly non-generic Application call in test fixture. No session regression executed or new finding; no assertion/timeout/product changes.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-session-red10-first-compile.json",
+          "app/src/test/java/com/notessync/app/security/biometrics/audit/NotebookRevocationEpochAuditTest.kt"
+        ]
       }
     ],
-    "status": "active_work_in_progress"
+    "status": "paused_between_active_slices"
   },
   "optimization": {
     "target_active_ms": 10800000,
@@ -850,7 +901,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T15:55:09.133453+00:00",
+  "updated_at": "2026-11-29T16:00:07.607547+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

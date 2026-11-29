@@ -40,7 +40,7 @@ class NotebookRevocationEpochAuditTest {
     private lateinit var controller: NotebookBiometricController
     @Before fun before() = runBlocking {
         Dispatchers.setMain(dispatcher)
-        val app = RuntimeEnvironment.getApplication<Application>()
+        val app: Application = RuntimeEnvironment.getApplication()
         AppDatabase.closeInstance(); app.deleteDatabase("notessync.db"); db = AppDatabase.get(app)
         ProtectionSession.lockAll()
         SettingsRepository.get(app).setBackupFrequency(BackupFrequency.MANUAL)
