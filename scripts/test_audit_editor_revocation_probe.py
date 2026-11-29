@@ -24,4 +24,19 @@ class PublicPrivacyEvidenceTest(unittest.TestCase):
             r=self.root();r.set(key,value)
             with self.assertRaises(AssertionError):p.visible(r,p.BODY)
 
+class ActualBadgingEvidenceTest(unittest.TestCase):
+    # Actual first3 aapt2 lines from immutable72APK SHA9447d8c0...; no build or SDK compile.
+    actual="package: name='com.notessync.app' versionCode='95' versionName='1.10.72'\nminSdkVersion:'26'\ntargetSdkVersion:'35'\n"
+    def test_actual_minSdk_field_and_legacy_sdk_spelling_enforce_same26(self):
+        for value in [self.actual,self.actual.replace('minSdkVersion','sdkVersion')]:
+            self.assertEqual(26,p.assert_badging(value)['min_sdk'])
+    def test_wrong_conflicting_missing_or_debuggable_input_fails_closed(self):
+        cases=[self.actual.replace("minSdkVersion:'26'","minSdkVersion:'25'"),
+               self.actual.replace("targetSdkVersion:'35'","targetSdkVersion:'34'"),
+               self.actual+"sdkVersion:'26'\n",self.actual+"application-debuggable\n",
+               self.actual.replace("versionCode='95'","versionCode='94'"),
+               self.actual.replace("minSdkVersion:'26'\n",'')]
+        for value in cases:
+            with self.assertRaises(AssertionError):p.assert_badging(value)
+
 if __name__=='__main__':unittest.main()

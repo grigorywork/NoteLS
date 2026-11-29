@@ -15,6 +15,14 @@ BODY='AUDIT_PRIVATE_BODY_123'
 PASSWORD='AuditPass572' # disposable synthetic fixture, never a user credential
 OUT=Path('privacy-audit')
 
+def assert_badging(raw):
+    assert "package: name='com.notessync.app' versionCode='95' versionName='1.10.72'" in raw
+    assert 'application-debuggable' not in raw
+    minimum=re.findall(r"(?m)^(?:sdkVersion|minSdkVersion):'(\d+)'$",raw)
+    target=re.findall(r"(?m)^targetSdkVersion:'(\d+)'$",raw)
+    assert minimum==['26'] and target==['35'],'Exact immutable72 min26/target35 required'
+    return {'min_sdk':26,'target_sdk':35,'version':'1.10.72','code':95,'non_debuggable':True}
+
 def task_id(raw):
     rows=[line for line in raw.splitlines() if re.search(r'(?:mResumedActivity|topResumedActivity)\s*[:=]',line)
           and re.search(r'\bcom\.notessync\.app/(?:\.MainActivity|com\.notessync\.app\.MainActivity)\s+t\d+\b',line)]

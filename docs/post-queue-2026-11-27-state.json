@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 2652791,
+    "active_ms": 2756598,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -575,6 +575,31 @@
           "docs/audits/postqueue-2026-11-29-calendar-platform-evidence.json",
           "docs/audits/postqueue-2026-11-29.md"
         ]
+      },
+      {
+        "start": "2026-11-29T15:07:10.873736+00:00",
+        "scope": "Prepare global search oversized LIKE-pattern regression with ordinary literal controls and unchanged parent proof",
+        "source_head": "d9ecc64ec7fefeccf3803ef5e28d10aba80865f0",
+        "end": "2026-11-29T15:07:40.804018+00:00",
+        "active_ms": 29930,
+        "notes": "Prepared scratch4NativeRoom globalLIKEboundary/control cases usingactualproductionquery builder withsameSQLiteoptions/parentdateimmutability, literal%,_,backslashpositivecontrols; unconfirmed/nodispatch while nativeprivacy live",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/GlobalSearchPatternAuditTest.kt",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
+      },
+      {
+        "start": "2026-11-29T15:08:43.682143+00:00",
+        "scope": "Diagnose actual native privacy input-check failure against independently verified APK badging",
+        "source_head": "d9ecc64ec7fefeccf3803ef5e28d10aba80865f0",
+        "end": "2026-11-29T15:09:57.559666+00:00",
+        "active_ms": 73877,
+        "notes": "ClassifiedactualinputfailurebeforeAndroid againsttrustedactual72badging minSdkVersion, fixedanchoredsinglemin26/target35parser preservingallguards,7hosttests+actualbaselinebadgingpass/temporaryworkflow syntaxonly; no product result/rebuild/resign",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-privacy-native-first.json",
+          "scripts/test_audit_editor_revocation_probe.py",
+          "/workspace/scratch/notels-postqueue-audit/android-privacy-native2-fixed.yml"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -595,7 +620,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T15:05:33.570120+00:00",
+  "updated_at": "2026-11-29T15:09:57.559666+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

@@ -1,0 +1,21 @@
+{
+  "status": "confirmed_harness_input_parser_failure_NOT_Android_or_product_result",
+  "run": 46276541356,
+  "job": 141388956996,
+  "source": "61d3bd11546729f505b8c95376363cf1749bdce2",
+  "failure": "InlinePython line16 requires sdkVersion:26 but actual official35 aapt2 emits minSdkVersion:26",
+  "host_GHA_guards_passed": 5,
+  "signed_download_API_sha_verified_by_action": "2d9d44ac7baaed1d481fb33811e3b0a406bc197864f854bda5af2bc74a1a41b2",
+  "input_APK_sha_signature_package_version_asserts_completed_before_failure": true,
+  "actual_APK_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+  "actual_badging_sha256": "d72148e3616e3e6b4ab9a655a31dda45194b812b94c48759bef8dd04636b2277",
+  "actual_first3_lines": [
+    "package: name='com.notessync.app' versionCode='95' versionName='1.10.72' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+    "minSdkVersion:'26'",
+    "targetSdkVersion:'35'"
+  ],
+  "emulator_steps_executed": false,
+  "artifact_created": false,
+  "fix": "Exact anchored single minSdkVersion|sdkVersion26 +single target35/parser, no relaxedvalues; preserve alloldguards. Actualfixture7hostpass +syntaxonly nativepending",
+  "verified_at": "2026-11-29T15:09:57.521490+00:00"
+}
