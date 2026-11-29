@@ -1,0 +1,415 @@
+{
+  "status": "ACTIVE_AUDIT_SOURCE_AND_HOST_SEMANTICS_NOT_PRODUCT_IMPLEMENTATION",
+  "at": "2026-11-29T21:21:16.976008+00:00",
+  "source_head": "5f9f201073fa3f5e2c648e64a1cdadbe3923539a",
+  "production_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "audit_active_ms_at_publication": 10009862,
+  "optimization_active_ms": 0,
+  "scopes": {
+    "sync-parser-boundary-scope5.json": {
+      "status": "AUDIT_SOURCE_BOUNDARY_REVIEW_NOT_PRODUCT_FIX_OR_NEW_NETWORK_EXECUTION",
+      "at": "2026-11-29T21:17:02.317981+00:00",
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "sha256": {
+        "app/src/main/java/com/notessync/app/sync/protocol/FrameTransport.kt": "0a6134f79a78d3ad1c12bdb645206b882eb3ad10fadb58f0cd7ddd1fd4d1465e",
+        "app/src/main/java/com/notessync/app/sync/protocol/Messages.kt": "5b2b5fd865651060ee6e241c9bbb458d34dc2c25a264905097b842e0eb3019b9",
+        "app/src/main/java/com/notessync/app/sync/crypto/SessionCrypto.kt": "a4a5275f1313ce5f4d3634911a28929655f4736b33843e439d034a471f9db951",
+        "app/src/main/java/com/notessync/app/sync/core/SyncSession.kt": "bb0f4b8972ebfa1e093ba14b98f59cc40a824827a4897d50657fc3799b8d733a",
+        "app/src/main/java/com/notessync/app/sync/auto/AutomaticEngine.kt": "0868686e42cc819b7ec6abb45d6b76c10343f7f305d574c54a1bf00142f1a56e",
+        "app/src/main/java/com/notessync/app/sync/android/SyncViewModel.kt": "d19cd9ed97e71bb917688069723caba27ab08a810ad5095603728dd4e2958129",
+        "app/src/main/java/com/notessync/app/data/backup/BackupArchive.kt": "9158231862a1349cc113c6696f43dbc220691c6c47bedb98fe1651a0ad8585f2",
+        "app/src/main/java/com/notessync/app/data/backup/BackupManager.kt": "9a5ecaf8432480b3fedb9640322b3bf4a5a691f7b071e28f7ecd36d52a1058a7"
+      },
+      "root_group": "AUD-013 extension keeps20numberedroots",
+      "observed_runtime_proof": "docs/audits/postqueue-2026-11-29-sync-json-red19.json",
+      "source_findings": [
+        "readFrame validates kind and length before payload, receives entire authenticated payload, then decrypts before typed SyncMessage.decode. Strict UTF8 decoder reports malformed bytes. Deep field ordering failure is downstream of those checks, not evidence crypto verification bypassed.",
+        "SyncSession handshake is outside its runAsClient/server Exception try; phase body catches Exception and fails peer normally. StackOverflowError is not caught there. Manual/automatic wrappers close owned socket resources via finally/completion, but no actual coroutine/process outcome is measured by component test. Do not claim a Signed APK process crash or failed cleanup from this source path alone.",
+        "Backup inspect catches CancellationException separately and then Exception; parseManifest calls Json.parseToJsonElement before schema extraction. Existing backup byte/path/decompression limits remain meaningful and must remain after stack-safety correction.",
+        "AES sequence advances only after successful doFinal; synthetic fixture independently decrypts in distinct reader context before production reader parses. Normal directionality/replay/metadata authentication guards retained. No reason to replace crypto or change keys/dependencies/protocol from this finding."
+      ],
+      "acceptance_not_implementation": [
+        "Safe nesting/work boundary must treat strings/escapes/bracket characters correctly and preserve ordinary unknown leading/trailing fields. Strict UTF8/whole frame accounting and cancellation preserved.",
+        "Normal decode failure closes a session; do not continue using a partially consumed unauthenticated/invalid message or turn every VMError into a generic network error.",
+        "Backup preview/actualrestore and typed sync paths both need targeted regressions, then full normal release gates; no standalone helper syntax claim as runtime proof."
+      ],
+      "new_numbered_findings": 0
+    },
+    "entrypoint-modal-grant-scope5.json": {
+      "status": "SOURCE_ONLY_ENTRYPOINT_AND_GRANT_SCOPE_AUDIT_NOT_NEW_RUNTIME_FINDING",
+      "at": "2026-11-29T21:18:27.764265+00:00",
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "hashes": {
+        "app/src/main/AndroidManifest.xml": "82ebe7074975a279f6c7c101831ff0354bbb34fb5e0d6fc2c7b3c606565258bb",
+        "app/src/main/java/com/notessync/app/MainActivity.kt": "c61d4284831e92db623d55dba5c8ec433132a0415ddf267b5fcc0654d24f28d7",
+        "app/src/main/java/com/notessync/app/widget/WidgetNoteLinks.kt": "cd7411f886e2ce0111714683b882aa73c010564657474eaee805a26fd7812c53",
+        "app/src/main/java/com/notessync/app/widget/QuickNoteActivity.kt": "46fdaa5dba4c34ae4cf7d8b5598ccd935d070503d1539e339ef54506ba50d481",
+        "app/src/main/java/com/notessync/app/widget/QuickTaskViewModel.kt": "b6ea31220b6d93fda6218113a185b9bc2495f55ff6632e86c481f6360fc823d1",
+        "app/src/main/java/com/notessync/app/widget/WidgetSettingsActivity.kt": "87dd6c38f08300e60eb3a123e34b85cb790089367a9661f7cfbe6b738cdf8eb3",
+        "app/src/main/java/com/notessync/app/ui/navigation/NavGraph.kt": "d5af9a00c206a584402b5ba14c0a2bce0514a0c28c97eaba9958427f8b83fc23",
+        "app/src/main/java/com/notessync/app/launcher/PlannerShortcut.kt": "398e225d9e907d9ae0fcd3135aef6316c334811dd6258ea1634ed92b54047189",
+        "app/src/main/res/xml/file_paths.xml": "7987eaeb244e9e028257257526f75786a266fcb4f3b9ed32ff9ced504c7051f1",
+        "app/src/main/java/com/notessync/app/ui/editor/EditorDialogs.kt": "5b7a95f8c2021b54420e5aecf46084c39419e0b6a61552b9683d09e1a9c2e0d9",
+        "app/src/main/java/com/notessync/app/ui/notes/EditorMedia.kt": "8cfacab865ce3b0e57a250651b1586cbe67a92f255bc0dc603923a68ca8f71da",
+        "app/src/main/java/com/notessync/app/ui/screens/NoteEditorScreen.kt": "be1fd705a46031ba894ac604540a3592b9ffc6ea7745e50dea89dbd30b0680d4",
+        "app/src/main/java/com/notessync/app/ui/notes/photos/CameraCaptureContract.kt": "23e899426e7e7f2d1385a55f4645bed673deaf6b727fed2dba75bd7eceb2c8c0",
+        "app/src/main/java/com/notessync/app/reminders/BootReceiver.kt": "c96e3102d73e388569616326f01561e9c9d728430600b89e7d91b4b1ffc16f9f"
+      },
+      "source_exported_components": [
+        {
+          "kind": "activity",
+          "name": ".MainActivity",
+          "enabled": null,
+          "permission": null,
+          "actions": []
+        },
+        {
+          "kind": "activity-alias",
+          "name": ".launcher.GlassIcon",
+          "enabled": "true",
+          "permission": null,
+          "actions": [
+            "android.intent.action.MAIN"
+          ]
+        },
+        {
+          "kind": "activity-alias",
+          "name": ".launcher.FrostedIcon",
+          "enabled": "false",
+          "permission": null,
+          "actions": [
+            "android.intent.action.MAIN"
+          ]
+        },
+        {
+          "kind": "activity-alias",
+          "name": ".launcher.PaperIcon",
+          "enabled": "false",
+          "permission": null,
+          "actions": [
+            "android.intent.action.MAIN"
+          ]
+        },
+        {
+          "kind": "receiver",
+          "name": ".reminders.BootReceiver",
+          "enabled": null,
+          "permission": null,
+          "actions": [
+            "android.intent.action.BOOT_COMPLETED",
+            "android.intent.action.MY_PACKAGE_REPLACED"
+          ]
+        },
+        {
+          "kind": "receiver",
+          "name": ".widget.CalendarWidgetProvider",
+          "enabled": null,
+          "permission": null,
+          "actions": [
+            "android.appwidget.action.APPWIDGET_UPDATE"
+          ]
+        },
+        {
+          "kind": "activity",
+          "name": ".widget.QuickNoteActivity",
+          "enabled": null,
+          "permission": null,
+          "actions": []
+        },
+        {
+          "kind": "activity",
+          "name": ".widget.WidgetSettingsActivity",
+          "enabled": null,
+          "permission": null,
+          "actions": []
+        }
+      ],
+      "findings_already_runtime_confirmed": [
+        "AUD002cachedordinaryeditor",
+        "AUD010nonownedwidgetID",
+        "AUD014QuickNoteIntentdefaults"
+      ],
+      "source_qualifications": [
+        "MainActivity reads only recognized widget and planner request shapes; WidgetNoteLinks.canOpen uses currentID+UUID/deletion/purge/note+notebook protection checks. This entry check is not a replacement for actual editor fresh access at render/input/save time, nor evidence of a newly proven bypass.",
+        "Planner action plus fixedURI navigates Calendar; warm editor saveNow Boolean checked before navigation. Retain this refusal behavior when introducing explicit conflict states. No arbitrary incoming route is parsed here.",
+        "QuickTaskViewModel receives Android SavedStateHandle from by-viewModels Activity defaults and stores identity/text/reminder/day in it. Actual untrusted-default injection proof already exists. Future sanitization must distinguish initial caller extras from trusted restoration, preserve bounded day and empty/protected controls and same draft across genuine recreation. Disabling QuickNote export or discarding all saved state is not a validated compatibility solution.",
+        "WidgetSettingsActivity launches settings UI and mutates preferences only through visible UI callbacks in reviewedsource; no new automatic extra-driven write finding asserted. QuickNote.onStop calls calendar selection with external IDs: must be covered by ownership corrections, not only provider onReceive.",
+        "Manifest private Reminder/Subtask/Running receivers and BIND_REMOTEVIEWS service remain separate from exported widget entrypoints. Boot receiver returns for unrecognized actions. No ordinary external delivery of a protected system action or private receiver is claimed.",
+        "FileProvider exported=false has only attachment files and camera cache roots. Original-photo action explicitly grants READ only; camera output grants READ/WRITE on temporary cache token with ClipData and revoked token after capture. No broad external write grant to attachment originals found in these callsites. Prior external viewer may retain intentionally shared bytes; no guarantee of erasing another app memory after lock.",
+        "Photo modal is selected from collected attachment rows; its original-open callback closes over path/mime and does not itself perform a fresh owner/access check. Cachedphoto postrevocation scenario remains source-only scope under AUD002, not another confirmed runtimefinding. Future render gating plus callback revalidation and modal disposal must be tested, without withdrawing intentional external sharing compatibility.",
+        "Audio resolve path already verifies fresh attachment ownership/access/canonicalroot and byte cap. Do not generalize cached title/body proof into a measured continuing-recording or unauthorized-audio claim. Camera import checks freshparent again under mutex/TX after external result, retains staging cleanup/cancellation guards.",
+        "Voice final callback screen-level guard and VM write guard are distinct; future revocation fix must gate both current UI and late events. Existing Find immediate readability/ONSTOP cancellation is a positive retained control, not proof every other editor surface is currently protected."
+      ],
+      "required_future_controls": [
+        "Ordinary protected newdraft, selected book before first commit/drawing, public normaleditor unaffected; cached title/body/table/photo/Voice/input no longer visible or actionable after revoke; no localdraft loss.",
+        "QuickNote ordinary day-widget launch, next/close/save, trusted recreation unchanged; outsideUID known syntheticidentity cannot replace existing row; empty and protected rows preserved.",
+        "Camera ActivityResult/recreation grants token cleanup, audio fresh resolve and explicit authorized external original view continue to work."
+      ],
+      "new_numbered_findings": 0,
+      "no_new_actual_Android_or_file_grant_measurement": true
+    },
+    "sqlite-fragment-semantics-scope5.json": {
+      "status": "HOST_SQLITE_PRIMITIVE_AUDIT_NOT_ANDROID_READER_IMPLEMENTATION_OR_RELEASE_PROOF",
+      "at": "2026-11-29T21:19:44.515634+00:00",
+      "host_SQLite_version": "3.53.1",
+      "fixtures": [
+        {
+          "fixture": 0,
+          "UTF8bytes": 0,
+          "SQLiteTEXTlength": 0,
+          "BLOBlength": 0,
+          "naiveTEXTlengthSubstrLoss": false,
+          "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "recoveredSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "host_fragment_bytes": 65536,
+          "fragment_count": 0
+        },
+        {
+          "fixture": 1,
+          "UTF8bytes": 3,
+          "SQLiteTEXTlength": 3,
+          "BLOBlength": 3,
+          "naiveTEXTlengthSubstrLoss": false,
+          "originalSHA256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "recoveredSHA256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "host_fragment_bytes": 65536,
+          "fragment_count": 1
+        },
+        {
+          "fixture": 2,
+          "UTF8bytes": 9,
+          "SQLiteTEXTlength": 1,
+          "BLOBlength": 9,
+          "naiveTEXTlengthSubstrLoss": true,
+          "originalSHA256": "c0102b672ae76e5ca9545c289e7eb32eb94495983f61c56d603853510132f652",
+          "recoveredSHA256": "c0102b672ae76e5ca9545c289e7eb32eb94495983f61c56d603853510132f652",
+          "host_fragment_bytes": 65536,
+          "fragment_count": 1
+        },
+        {
+          "fixture": 3,
+          "UTF8bytes": 140000,
+          "SQLiteTEXTlength": 3,
+          "BLOBlength": 140000,
+          "naiveTEXTlengthSubstrLoss": true,
+          "originalSHA256": "a87e49dbd5ac0cd42290454ec2cc9c1eb491c68b24a490344d62df5d5b16c397",
+          "recoveredSHA256": "a87e49dbd5ac0cd42290454ec2cc9c1eb491c68b24a490344d62df5d5b16c397",
+          "host_fragment_bytes": 65536,
+          "fragment_count": 3
+        },
+        {
+          "fixture": 4,
+          "UTF8bytes": 160000,
+          "SQLiteTEXTlength": 40000,
+          "BLOBlength": 160000,
+          "naiveTEXTlengthSubstrLoss": false,
+          "originalSHA256": "f348918fa07c28b14c783cf22c23eadfafee86f27c0f40e7d24cb3e7bdf8fb04",
+          "recoveredSHA256": "f348918fa07c28b14c783cf22c23eadfafee86f27c0f40e7d24cb3e7bdf8fb04",
+          "host_fragment_bytes": 65536,
+          "fragment_count": 3
+        },
+        {
+          "fixture": 5,
+          "UTF8bytes": 2097165,
+          "SQLiteTEXTlength": 1048589,
+          "BLOBlength": 2097165,
+          "naiveTEXTlengthSubstrLoss": false,
+          "originalSHA256": "04577f556382d6bdffb4426cbd47cc14fb86a6885396f527a3b4d47ac35472f8",
+          "recoveredSHA256": "04577f556382d6bdffb4426cbd47cc14fb86a6885396f527a3b4d47ac35472f8",
+          "host_fragment_bytes": 65536,
+          "fragment_count": 33
+        }
+      ],
+      "host_fixture_correction": "Initialtiny1bytefragmentsalsoappliedto2MiBvalue causedunnecessarymillionsofscalarSELECTcopies; manuallyinterruptedbeforecompletion. TinyfragmentboundariesretainedonsmallNUL/supplementarycase, largecasesuse64KiB. No production/query/assertionchange or claimofinitialpass.",
+      "UTF8_per_chunk_decode_is_not_safe": true,
+      "whole_byte_reassembly_before_decode_preserves": true,
+      "null_empty_types_distinguished": true,
+      "single_WAL_statement_snapshot_old_parent_and_ink_observed": true,
+      "limits": [
+        "Host SQLite has no Android CursorWindow: large-row direct SELECT success here does not refute actual Android failures.",
+        "Scalar fragment-loop shown here is deliberately not a production algorithm: per-field/per-note SELECT violates existing451-note<=12 budget. No such reader committed.",
+        "OnehostWALstatement is not Room transaction/performance proof, nor proof a generated batch CTE has one join on minSDK26 SQLite. Android SQL compatibility/realquerytrace/cursor row bounds/concurrent writer tests remain required.",
+        "BLOB substr byte offset is1-based; TEXT length stops at NUL. JSON UTF16 offsets and source bytes must not be mixed. Preserve original types/nullability and future raw fields.",
+        "Host cases do not establish accepted global memory maximum, invalid UTF8 restore policy or support for Android SQLite extensions."
+      ],
+      "production_source_sha256": {
+        "app/src/main/java/com/notessync/app/data/local/entity/NoteEntity.kt": "d15e2e35e5a1e5e9198b320f53c71a209edaa40779aa1d7d9a958c8dbfbfc186",
+        "app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt": "3a12ef5dd7145b82ed5e96a6fe33a6e9da7630afd8749c0d5949ca88fe928a1c",
+        "app/src/main/java/com/notessync/app/data/local/dao/SyncSnapshotRows.kt": "06d328740d9b990f6ab9d5e6e496e90ad29f1accaa67d3b108b73e675c7ab96a",
+        "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt": "390ec5bf7da1c34dc9da385074dca55f264cf62f47721f896975643778926d2c",
+        "app/src/main/java/com/notessync/app/data/backup/BackupManager.kt": "9a5ecaf8432480b3fedb9640322b3bf4a5a691f7b071e28f7ecd36d52a1058a7",
+        "app/src/main/java/com/notessync/app/notes/actions/NoteActions.kt": "482b0d1678a1a5ec246822c5ea61dc36715ac38bab20d637b03d2a7772cf2a9f",
+        "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt": "def2253c340b83a494df051199ca755db5f9a6d66470ec255d9e256982c8b533",
+        "app/src/test/java/com/notessync/app/sync/StreamingRoomTest.kt": "2497fa925e15d393ca007d1efdac5b5734d196d17ff1545ac537d84484163101"
+      },
+      "source_coverage_review": [
+        "Full-row getById/getByIds/trash batch calls occur outside initial editor load: metadata actions/PIN/delete/restore and transform/save need readableoldrow recovery too. Existing AUD006root covers acceptedunreadableparent; no additionalnumberedrootfromsourcecalls.",
+        "SyncNoteRow currently embedswholeNoteEntity plus drawing in onecursorrow. Movingdrawingoutalone wouldnotfixoversizeparentopen/metadata/ownrestore; raisingCursorWindow or rejectingnewlargeeditswithoutrecoveringoldcommittedrows doesnotfulfilknownfailurecases.",
+        "CurrentStreamingRoomtestSELECTprefixcounter missesWITH statements. Future diagnostictrace must accountforactualreadstatements, notexploitthatblindspot orraise12cap. Keeponeconsistentparentdrawingcapture/hashoutsideTX/concurrentwriter5s andbatches200.",
+        "Backup stagedRoommigration, foreignkeycheck, quote/diary/subtask/drawing validators andattachmentpathrewrite happenbeforeliveTX. A SQL-sidecopycandidate mustretainthose validations/columnallowlists/FKdeleteinsertorder/atomicrollback/oldattachmentcleanupaftercommit. NoATTACHorfragmentreaderimplementationchosen.",
+        "ReaderbyteassemblymustpreserveTEXTvsBLOBvsNULL andunknownrawJSON; sourceNoteEntity nullablecredential/parent/timefields unchanged. HostNULcounterexampleisSQLiteprimitivebehavior, not anewconfirmedNoteLSNULcorruptionfinding."
+      ]
+    },
+    "confirmed-findings-acceptance-matrix.json": {
+      "status": "AUDIT_ACCEPTANCE_MATRIX_NOT_IMPLEMENTATION_NO_PRODUCT_PATCH",
+      "created_at": "2026-11-29T18:16:27.686157+00:00",
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "groups": [
+        {
+          "findings": [
+            "AUD-002",
+            "AUD-012",
+            "AUD-014",
+            "AUD-018"
+          ],
+          "priority": "access_and_untrusted_input",
+          "acceptance": [
+            "Revocation invalidates already-pending scoped grants even when unlocked sets were empty; unrelated owner locks must not cancel current valid proof. Global/key-specific grant-check and actual grant must be atomic with explicit revocation.",
+            "Avoid indefinitely growing owner-epoch maps; any operation tickets/registry candidate must bound lifetime and dispose on cancellation/completion. No implementation chosen.",
+            "Revoke cached ordinary editor title/body/modals/media/voice/find/input without discarding protected new drafts or late legitimate saved snapshots.",
+            "Untrusted QuickNote Intent draft identity/text must not modify a known existing public note; trusted process-recreated draft continues same identity. Retain empty/protected whole-row controls, normal quick typing+date/reminder/plus/close workflows.",
+            "Publicalready-postedordinaryreminder→ownerprotected mustmask/cancelcurrentactivealertusingboundedowner/dataevents. Unrelatedpublic+initialgenericcontrolsandactualSigned28/35SystemUIproof retained. Rootfixture deliveryisnotnaturalAlarmManagerschedulingmeasurement."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-001",
+            "AUD-006"
+          ],
+          "priority": "large_record_lossless_recovery",
+          "acceptance": [
+            "Preserve old committed field values including multiple moderate fields aggregate, UTF8 supplementary/NUL, tables/format/drawing futurebytes; never truncate or raiseCursorWindow/querybudget as workaround.",
+            "Normal editor open/save, sync capture/apply and own encrypted restore all need coverage; sync-only projection correction insufficient.",
+            "Keep <=12 SELECT fixture including actualWITHqueries, oneconsistentparent-drawingSQL snapshot/hashoutsideTX/5s writer; retain stagedAEAD/schema/FK/diary/quotes/child validation and rollback.",
+            "Resource-limit refusal must be explicit and preserve DB/draft/archive for any value beyond feasible memory; do not promise arbitrarily huge in-memory UI or substitute previewdata for full document.2MiB accepted fixture recovery must actually pass."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-008"
+          ],
+          "priority": "peer_conflict_preservation",
+          "acceptance": [
+            "Metadata-only favorite save preserves peer body/format/tables/parent; concurrent local document edit preserves both or refuses with draft intact under explicit conflict policy.",
+            "Text and range formatting must stay coupled; stale offsets cannot be applied blindly to a different peer body.",
+            "Explicit transform source revision tested at actual write snapshot, no reentrant mutex; capture-ownsave regression retained.",
+            "Postcommit UI baseline only rebased when submitted snapshot still current; timing/subtask/drawing merges and undo remain valid."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-005"
+          ],
+          "priority": "attachment_publication_ownership",
+          "acceptance": [
+            "Check current attachment row plus parent UUID/liveness at final publication boundary under write gate; removed/replaced owner must not publish orphan or overwrite a newer file.",
+            "Retain existing validowner/replacedUUID/Streaming controls; cleanup staged bytes and old files only with current references, rollback leaves original bytes."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-003",
+            "AUD-004"
+          ],
+          "priority": "arithmetic_boundaries",
+          "acceptance": [
+            "Nonnegative duration total never wraps negative; mathematical meanMAX+MAX isMAX, not saturatedsum/2. Compare against exact oracle without claiming physically observed extremes.",
+            "Stopwatch elapsed accumulation and deadline subtraction do not erase old time/wrap past deadline; propagate safe semantics to completion/trash/restore notification display.",
+            "Retain locale/durationformat defaults and native chronometerbounds/clocktext/notifications; no new ticking backgroundjob."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-007",
+            "AUD-010",
+            "AUD-017"
+          ],
+          "priority": "calendar_events_and_ownership",
+          "acceptance": [
+            "Refresh genuine installed calendar widgets on date/time/zone changes and retain only bounded event/config updates; any scheduled midnight wake must be non-wakeup/cancelled when no installed widgets.",
+            "Stale invalid0/nonowned widget IDs may not mutate prefs; preserve genuine host-ID actions and native20events/render/cache/font/span/privacy.",
+            "Prove platform broadcast/scheduled behavior separately; Robolectric is not measured physical midnight or battery.",
+            "Existingreminderpicker mustinitializeitslocalcalendarDateasUTCmidnightrepresentation, keepingseparateclock+timezone semantics. RetainMoscow/+14/-11/UTC andseparateTaskDeadlinepositivecases; actualfinalsave/reschedule/newAPKproofneeded."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-009",
+            "AUD-011"
+          ],
+          "priority": "literal_search_correctness",
+          "acceptance": [
+            "Very long literal global query returns honest results or explicit safe refusal, not SQLitepattern exception or silent truncation; preserve percent/underscore/backslash literal meaning and existing case behavior.",
+            "Distinguish literal userU200B from synthetic paragraph markers; retain actual generated paragraph-anchor positive and originalUTF16/Unicodecase/overlaps/caps/cancel semantics.",
+            "No document/selection/history/date writes and actual automaticIME/glyphscroll/voicehandovers/privacy guards remain."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-013",
+            "AUD-016"
+          ],
+          "priority": "bounded_recursive_input_boundaries",
+          "acceptance": [
+            "Bound nesting/parsework before recursive tree parse or use proven stack-safe parser; do not indiscriminately swallow VMErrors or upgrade dependencies untested.",
+            "Preserve flat own historical manifests and normal unknown fields/AEAD/schema/FK/restore rollback; malformed deep arrays return safe preview error.",
+            "Distinguish actualinspectError from source-only UIprocess outcome; future release UI negative proof needed before claim.",
+            "Differentparsers: backupkotlinxJson tree andAIorg.json requireeachactualboundarysafe-depth/workhandlingbeforetreeparse; preserveall3existingtransports/providers/models/ordinaryoutput/cleanup/defaultoff. OfflinefakesONLY, no paid/providercalls or indiscriminateVMErrorcatch.",
+            "AUD013alsoauthenticatedofflineSyncMessage typeddecoder: leadingdeepunknownarray fails/aftertypepasses. Preserveordinaryunknownfieldorder, strictUTF8/GCMsequence/framebounds; bothbackupandtypedfallbackingressneedactualregressions. Sameparserrootnotadditionalfinding."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-015"
+          ],
+          "priority": "legitimate_draft_parent_readability",
+          "acceptance": [
+            "After an empty new draft selects ordinary/unlockedprotectedbook, firstAdddrawing remains available without requiringdummytext orwrongunfiledinsert.",
+            "Keep parentUUID/freshlocked/deleted/diary/replaced guards, route-initialparent/unparented controls anddrawing-onlysave; reusinggenericreadability forAUD002mustnot hidevalid drafts.",
+            "Future actualSignedAPI28+35 publicnotebookpicker→Adddrawing→finger/stylus/save/reopen must proveparentandvector bytes together; currentproof isNativeRoomVM only."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-019"
+          ],
+          "priority": "accepted_boundary_logical_revision",
+          "acceptance": [
+            "CapturebeforePIN→oldack mustnoterasecurrentnewdirtywhenacceptedversionMAX; preserveexactwholeotherfields/PIN/normal+MAX-1controls. No arbitrarytimestamprewrite/dirtyclear workaround.",
+            "AutomaticMINfullsnapshotsandnormalmanualsincewalltime stillincludeMAXrowdespitedirtyfalse. Do notclaimsilentnext-snapshotexclusion. Actualpeerconvergenceatsaturatedequalversionsisnotyetruntimeproven; futuremeaningfulintegrationmustshowlaterlocaleditcanpropagateorclearrefusalwithoutloss.",
+            "ReviewvalidationandoldcommittedMAXrecordhandlingtogether; unsupportedtimestamprefusalmustpreserveincoming/archive/localdraftbytes."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-020"
+          ],
+          "priority": "platform_alarm_capacity_acknowledgement",
+          "acceptance": [
+            "Actual501acceptedfuturedeadlinesmustremaintrackedwhenplatformrejects500cap; no markingunplacedworkfullyrecovered. Durableboundedqueue/nearestrealboundaryretryacceptable, not501simultaneousOSalarmsrequirement.",
+            "Do notraiseOSquota/dropnotes/addidleloop/service. PreservefullLongID/kind/UUID/expectedAt/smallidentity+bootcontrols; actualoverflowdelivery/recoveryboundaryproofrequiredonnewAPK.",
+            "API28all501+both10controls/wholeRows retained. Current35precleanupactualquota proofvalidbutwholejobfailedlatercleanup; do not pretendstep9success. Cleanuphelperexisting15s/validdump19hostPASS, notthird-nativegreenclaim."
+          ]
+        }
+      ],
+      "global_gates": [
+        "Complete full10800000actualACTIVEms audit before product fix.",
+        "Changed candidate newversion/source→meaningfultarget/lintassemble→normalFULL no--tests→existingautoSignedSecret→strict independentAPK/source/pin/Room/compiledgraphs→freshALL97actual28+35/64freshoriginalmanual plus relevant confirmed defect regressions.",
+        "No old pass reused for changedAPK, no expectedtestcount=pass, no physicalbattery/stylus/framepacing claims."
+      ],
+      "no_product_fix_applied": true,
+      "updated_at": "2026-11-29T21:17:02.317981+00:00",
+      "source_active_review": "Scope4auth/idle/native6/source15"
+    }
+  },
+  "clock_recovery": {
+    "credited_to": "2026-11-29T21:12:18.695748+00:00",
+    "known_verifier_completed": true,
+    "uncredited_after": "2026-11-29T21:12:18.695748+00:00",
+    "recovered_at": "2026-11-29T21:15:51.553530+00:00",
+    "reason": "Context compaction/recovery unknown tail; no automatic credit"
+  },
+  "new_numbered_findings": 0,
+  "confirmed_roots": 20,
+  "latest_user_destination": "FinishauditHERE then3activehfixoptINANOTHERCHAT starting0ms; handoffmutationtoolabsent/recheckaftercompletion"
+}

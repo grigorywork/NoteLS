@@ -537,8 +537,8 @@
   },
   {
     "id": "AUD-013",
-    "status": "confirmed_Robolectric_API28_BackupManager_inspect_bounded_manifest_StackOverflowError",
-    "risk": "A small untrusted backup preview escapes its normal Exception error boundary because bounded bytes do not bound nested JsonArray recursion. UI coordinator also catchesException in source, but actual app process outcome is unmeasured.",
+    "status": "confirmed_kotlinx_recursive_array_tree_reader_backup_preview_and_authenticated_offline_sync_API28_35",
+    "risk": "A small untrusted backup preview escapes its normal Exception error boundary because bounded bytes do not bound nested JsonArray recursion. UI coordinator also catchesException in source, but actual app process outcome is unmeasured. Same recursive parser also fails at an offline authenticated sync frame boundary, depending on unknown-field ordering; authentication and frame byte bounds alone do not bound parse stack work.",
     "regression": "app/src/test/java/com/notessync/app/data/backup/audit/BackupManifestDepthAuditTest.kt",
     "runtime_evidence": {
       "run": 46287689589,
@@ -561,9 +561,36 @@
     "next": [
       "Preserve exact failed preview and ordinarydepth8+all25legacy encrypted/archive controls",
       "Bound parse work/nesting before recursive tree allocation or use a proven stack-safe narrow parser without discarding valid own archives; do not simply mask arbitrary VM errors",
-      "Retain staged authentication/schema/FK/payload validation and restore rollback; after3h audit normal target/full/Signed/independentAPK/fresh native plus relevant backup UI/error evidence"
+      "Retain staged authentication/schema/FK/payload validation and restore rollback; after3h audit normal target/full/Signed/independentAPK/fresh native plus relevant backup UI/error evidence",
+      "Retain all8new API28/35 sync cases and all22legacy controls; deep leading/trailing unknown fields must decode or fail normally, ordinary unknown-field order compatibility remains.",
+      "Apply a bounded stack-safe parse/depth/work policy at every relevant kotlinx ingress, including typed sync fallback, before recursive allocation. Preserve strict UTF8, quoted brackets/escapes, authenticated header/sequence checks, frame size, cancellation and exact ordinary wire semantics; no blanket VMError catch or forced type-first protocol workaround."
     ],
-    "updated_at": "2026-11-29T17:16:07.019530+00:00"
+    "updated_at": "2026-11-29T21:17:02.317981+00:00",
+    "authenticated_sync_extension": {
+      "run": 46310059448,
+      "job": 141494196381,
+      "source": "2fcb7eb903ddd8b93b2316fcae1efeeb7695b6fc",
+      "test_source": "5f9f201073fa3f5e2c648e64a1cdadbe3923539a",
+      "artifact": 15328894574,
+      "zip_bytes": 16526,
+      "sha256": "08a2ee1dd53edf614fa93c4c1c7024fa55eda28238f9f44b0ae1bfec112dc70a",
+      "tests": 30,
+      "failures": 2,
+      "ignored": 0,
+      "legacy_controls_passed": 22,
+      "new_controls_passed": 6,
+      "proof": "docs/audits/postqueue-2026-11-29-sync-json-red19.json",
+      "regression": "app/src/test/java/com/notessync/app/sync/audit/SyncJsonDepthAuditTest.kt",
+      "apis": [
+        28,
+        35
+      ],
+      "payload_bytes": 40152,
+      "nested_array_depth": 20000,
+      "outcome": "Unknown array before type discriminator causes StackOverflowError in JsonTreeReader.readArray; same deep field after type decodes. Ordinary depth3 before/after pass. Exact plaintext decryption assertion before parser passed.",
+      "new_numbered_root": false,
+      "limits": "Offline real FrameTransport + SessionCrypto GCM fixture + typed serializer only; synthetic keys/no sockets/peer account/real network/Signed APK execution. No assertion of unprinted full recursive fallback callchain."
+    }
   },
   {
     "id": "AUD-014",

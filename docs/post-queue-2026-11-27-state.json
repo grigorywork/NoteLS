@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 9385052,
+    "active_ms": 10009862,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1736,6 +1736,66 @@
           "docs/audits/postqueue-2026-11-29-findings.json",
           "/workspace/scratch/notels-postqueue-audit/audit_alarm_capacity_probe.py"
         ]
+      },
+      {
+        "start": "2026-11-29T21:06:05.361084+00:00",
+        "scope": "Audit integrity of all confirmed finding evidence lineage counts and time ledger before handoff",
+        "source_head": "5f9f201073fa3f5e2c648e64a1cdadbe3923539a",
+        "end": "2026-11-29T21:10:36.156294+00:00",
+        "active_ms": 270795,
+        "notes": "Integrityaudit20roots→24uniqueactualartifacts(18JUnit/6native), retainedZIPAPIbytehashes/HTMLclasssums+reportbytes/recorded6runtime12pins revalidated; all67originalPNGentriesdeclared+byteequalRepocopies verified. No newruntime/manualview/JARrehashclaim. Ledgerclosedsum/nonoverlap/caps/destinationopt0verified; strict3PNGschemasrecorded.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/evidence-integrity-inventory.json",
+          "/workspace/scratch/notels-postqueue-audit/audit_evidence_inventory.py"
+        ]
+      },
+      {
+        "start": "2026-11-29T21:11:07.321225+00:00",
+        "scope": "Independently classify actual offline authenticated sync JSON depth diagnostic reports",
+        "source_head": "5f9f201073fa3f5e2c648e64a1cdadbe3923539a",
+        "end": "2026-11-29T21:12:18.695748+00:00",
+        "active_ms": 71374,
+        "notes": "Actual syncJSON30/2 independent verifier completed; subsequent context-compaction/recovery tail conservatively uncredited.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-sync-json-red19.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T21:15:51.593227+00:00",
+        "scope": "Audit sync JSON ingress root grouping, source error boundaries, ordinary controls and preservation constraints",
+        "source_head": "5f9f201073fa3f5e2c648e64a1cdadbe3923539a",
+        "end": "2026-11-29T21:17:07.953740+00:00",
+        "active_ms": 76360,
+        "notes": "ExtendedAUD013withactualauthenticatedsync30/2/28controls; revieweddecrypt/typeordering/strictUTF8/Exception/resourceclosure boundaries and defined preservation matrix. Local25artifact19JUnit6native/67originalPNGintegrity recheck passed, no newruntime claim.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-sync-json-red19.json",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "/workspace/scratch/notels-postqueue-audit/sync-parser-boundary-scope5.json",
+          "/workspace/scratch/notels-postqueue-audit/evidence-integrity-inventory.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T21:17:07.994828+00:00",
+        "scope": "Audit Android exported entry points and scoped grants against cached editor and untrusted QuickNote findings",
+        "source_head": "5f9f201073fa3f5e2c648e64a1cdadbe3923539a",
+        "end": "2026-11-29T21:18:27.803563+00:00",
+        "active_ms": 79808,
+        "notes": "Audited sourceexportedmanifest/Main/widget/planner/QuickNoteSavedState plus photo/camera/audio/Voice callbacks; no newruntime finding. Recorded scoped entrychecks and freshcallback/media/newdraft compatibility acceptance.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/entrypoint-modal-grant-scope5.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T21:18:27.851901+00:00",
+        "scope": "Audit lossless large-record SQLite fragment semantics and query-snapshot acceptance using host-only counterexamples",
+        "source_head": "5f9f201073fa3f5e2c648e64a1cdadbe3923539a",
+        "end": "2026-11-29T21:20:34.324977+00:00",
+        "active_ms": 126473,
+        "notes": "HostSQLite6fixtures confirmNULTEXTlengthlossandwholeUTF8BLOBassembly; oneWALreadstatementoldparent+ink consistent. Reviewedlarge-rowcallers/bulkmetadata/backupstaging/querycounterblindspot; noAndroid/prodreader/newfinding claim. Initialoverlarge1bytehostloopinterrupted/correctedrecorded.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/sqlite-fragment-semantics-scope5.json",
+          "/workspace/scratch/notels-postqueue-audit/audit_sqlite_fragment_semantics.py"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1756,7 +1816,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T21:01:26.040991+00:00",
+  "updated_at": "2026-11-29T21:20:34.324977+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
