@@ -115,6 +115,17 @@ fun NoteEditorScreen(
     val audios = remember(attachments) { attachments.filter { it.mimeType.startsWith("audio/", ignoreCase = true) } }
 
     val settingsState by remember { SettingsRepository.get(context).state }.collectAsStateWithLifecycle()
+    val protection by com.notessync.app.security.ProtectionSession.state.collectAsStateWithLifecycle()
+    var findForeground by remember(viewModel) { mutableStateOf(true) }
+    val findReadable = findForeground && (!ui.find.open || ui.find.owner == viewModel.drawingIdentity) &&
+        viewModel.drawingAllowed(protection)
+    val find = rememberEditorFind(viewModel, ui.find, findReadable,
+        settingsState.completedStyle == com.notessync.app.settings.CompletedStyle.HIDE)
+    LaunchedEffect(findReadable, ui.modalOpen) {
+        if ((!findReadable || ui.modalOpen) && ui.find.open) ui.find.close()
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { findForeground = true }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { findForeground = false; ui.find.close() }
 
     // Этап 32: голосовой ввод.
     var voiceState by remember(viewModel) { mutableStateOf(com.notessync.app.voice.VoiceState.IDLE) }
@@ -201,8 +212,8 @@ fun NoteEditorScreen(
         }
     }
 
-    LaunchedEffect(viewModel.previewMode, viewModel.accessDenied, viewModel.isClosing, ui.modalOpen) {
-        if (viewModel.previewMode || viewModel.accessDenied || viewModel.isClosing || ui.modalOpen) voiceManager.cancel()
+    LaunchedEffect(viewModel.previewMode, viewModel.accessDenied, viewModel.isClosing, ui.modalOpen, ui.find.open) {
+        if (viewModel.previewMode || viewModel.accessDenied || viewModel.isClosing || ui.modalOpen || ui.find.open) voiceManager.cancel()
     }
 
     var audioPermissionPending by remember { mutableStateOf(false) }
@@ -324,6 +335,7 @@ fun NoteEditorScreen(
     }
     BackHandler {
         if (ui.popup != null) ui.dismissMenus()
+        else if (ui.find.open) ui.find.close()
         else if (selectionToolbar.status == androidx.compose.ui.platform.TextToolbarStatus.Shown) selectionToolbar.hide()
         else if (ui.showVoice) { voiceManager.cancel(); ui.showVoice = false }
         else exit()
@@ -350,7 +362,7 @@ fun NoteEditorScreen(
     }
     // Читаем выделение внутри самих topBar/bottomBar: иначе каждый ввод символа
     // пересобирал бы весь экран заметки (важно после этапа 78).
-    fun formattingAllowed(): Boolean = !ui.showVoice && (viewModel.contentField.selection.collapsed ||
+    fun formattingAllowed(): Boolean = !ui.find.open && !ui.showVoice && (viewModel.contentField.selection.collapsed ||
         (selectionToolbar.status != androidx.compose.ui.platform.TextToolbarStatus.Shown &&
             ui.formatPopup?.anchor != com.notessync.app.ui.notes.text.FormatAnchor.CONTEXT))
     fun voiceIdle(): Boolean = voiceState == com.notessync.app.voice.VoiceState.IDLE
@@ -371,12 +383,13 @@ fun NoteEditorScreen(
             Column {
                 val voiceEnabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied &&
                     !viewModel.previewMode && !voiceClosing && !captureState.busy && !audioPlaying
-                EditorTopBar(viewModel, ui, settingsState, onExit = { exit() }, onCalendar = {
+                EditorTopBar(viewModel, ui, settingsState, onExit = { if (ui.find.open) ui.find.close() else exit() }, onCalendar = {
                     voiceManager.cancel()
                     scope.launch { if (viewModel.saveNow(force = true)) onOpenCalendar() }
                 }, voiceEnabled = voiceEnabled, onVoice = { ui.showVoice = true },
                     onFormattingPanelChange = { SettingsRepository.get(context).setFormattingBarPosition(it) },
                     transformIdle = voiceIdle() && !voiceClosing && !captureState.busy && !audioPlaying)
+                if (ui.find.open && findReadable) EditorFindBar(ui.find, find)
                 if (ui.showVoice) EditorVoicePanel(ui, settingsState, SettingsRepository.get(context), voiceState,
                     voicePartial, voiceEnabled, onStart = { startVoiceInput() }, onFinish = { finishVoiceInput() },
                     onCancel = voiceManager::cancel, onClose = { voiceManager.cancel(); ui.showVoice = false })
@@ -412,7 +425,7 @@ fun NoteEditorScreen(
             EditorTaskControls(viewModel, ui, settingsState)
 
             EditorTextFields(viewModel, ui, settingsState, historyKeys, titleFocus, contentFocus, captureState.busy, voiceState, voiceClosing,
-                inputMinHeight, viewportHeight, selectionToolbar)
+                inputMinHeight, viewportHeight, selectionToolbar, find.takeIf { ui.find.open && findReadable })
             EditorSubtasks(viewModel, settingsState)
 
         }

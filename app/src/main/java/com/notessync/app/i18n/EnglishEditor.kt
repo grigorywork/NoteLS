@@ -251,4 +251,11 @@ internal fun MutableMap<String, String>.addEditorEnglish() {
     put("Размеры ячеек", "Cell dimensions")
     put("Разное оформление", "Mixed formatting")
     put("Ещё", "More")
+    put("Найти в тексте", "Find in body text")
+    put("Регистр: да", "Match case: on")
+    put("Регистр: нет", "Match case: off")
+    put("Поиск…", "Searching…")
+    put("Предыдущее совпадение", "Previous match")
+    put("Следующее совпадение", "Next match")
+    put("Закрыть поиск", "Close search")
 }

@@ -71,7 +71,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
     modifier: Modifier, titleFocus: FocusRequester, contentFocus: FocusRequester,
     recordingBusy: Boolean, voiceState: com.notessync.app.voice.VoiceState, voiceClosing: Boolean,
     inputMinHeight: Dp = 160.dp, viewportHeight: Dp = inputMinHeight,
-    selectionToolbar: androidx.compose.ui.platform.TextToolbar? = null) {
+    selectionToolbar: androidx.compose.ui.platform.TextToolbar? = null, find: EditorFindPresentation? = null) {
     val defaultToolbar = androidx.compose.ui.platform.LocalTextToolbar.current
     val drawingSession by com.notessync.app.security.ProtectionSession.state.collectAsState()
     val drawingAllowed = viewModel.drawingAllowed(drawingSession)
@@ -82,6 +82,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
             text = viewModel.contentField.text,
             formatting = viewModel.formatting,
             hideCompleted = settingsState.completedStyle == CompletedStyle.HIDE,
+            find = find,
             onToggleCheckbox = viewModel::toggleCheckboxAtLine,
             modifier = Modifier
                 .fillMaxWidth()
@@ -106,10 +107,18 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
             )
         }
 
-        if (drawingAllowed) EditorDrawing(viewModel.drawing, viewModel.drawingIdentity, !ui.modalOpen,
+        if (drawingAllowed) EditorDrawing(viewModel.drawing, viewModel.drawingIdentity, !ui.modalOpen && !ui.find.open,
             viewModel::appendStroke, viewModel::resizeDrawing, viewModel::clearDrawing, viewModel::removeDrawing)
         val visualTransformation = remember(viewModel.formatting) {
             com.notessync.app.ui.notes.text.FormattedTextTransformation(viewModel.formatting)
+        }
+        val normalHighlight = MaterialTheme.colorScheme.secondaryContainer
+        val currentHighlight = MaterialTheme.colorScheme.tertiaryContainer
+        val highlightedTransformation = remember(visualTransformation, find, normalHighlight, currentHighlight) {
+            androidx.compose.ui.text.input.VisualTransformation { source ->
+                val rendered = visualTransformation.filter(source)
+                androidx.compose.ui.text.input.TransformedText(highlightFind(rendered.text, find, normalHighlight, currentHighlight), rendered.offsetMapping)
+            }
         }
         var editorLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
         val caretVisibility = remember { BringIntoViewRequester() }
@@ -126,6 +135,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                 .originalToTransformed(viewModel.contentField.selection.end)
             layout.getCursorRect(offset.coerceIn(0, layout.layoutInput.text.length)).translate(padStartPx, padTopPx)
         }
+        FindMatchVisibility(editorLayout, find, caretVisibility, padStartPx, padTopPx, viewportHeight)
         // Key by caret geometry, not TextLayoutResult identity: remeasurement must not request another scroll forever.
         LaunchedEffect(cursorBox, viewModel.contentField.selection, viewportHeight, contentFocused, windowFocused) {
             if (contentFocused && windowFocused && cursorBox != null) caretVisibility.bringIntoView(cursorBox)
@@ -142,7 +152,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                 ),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 // Этап 27: маркеры скрыты всегда; стили вводятся кнопками-режимами.
-                visualTransformation = visualTransformation,
+                visualTransformation = highlightedTransformation,
                 onTextLayout = { editorLayout = it },
                 interactionSource = editorInteractionSource,
                 modifier = Modifier.then(modifier).focusRequester(contentFocus)
@@ -193,7 +203,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                         innerTextField = innerTextField,
                         enabled = true,
                         singleLine = false,
-                        visualTransformation = visualTransformation,
+                        visualTransformation = highlightedTransformation,
                         interactionSource = editorInteractionSource,
                         placeholder = {
                             Text(if (viewModel.isTask) uiText("Описание задачи") else uiText("Текст заметки"))
@@ -216,12 +226,14 @@ private fun editorTransformation(): MarkdownVisualTransformation =
     remember { MarkdownVisualTransformation() }
 
 /** Предпросмотр: markdown отрисован стилями; тап по чек-боксу переключает его. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PreviewBlock(
     text: String,
     formatting: com.notessync.app.notes.text.TextFormatting,
     hideCompleted: Boolean,
     onToggleCheckbox: (Int) -> Unit,
+    find: EditorFindPresentation? = null,
     modifier: Modifier = Modifier
 ) {
     val parsed = remember(text, formatting, hideCompleted) { com.notessync.app.ui.notes.text.formattedPreview(text, formatting, hideCompleted) }
@@ -230,9 +242,14 @@ private fun PreviewBlock(
         MarkdownLite.visibleSourceLines(text, hideCompleted)
     }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val visibility = remember { BringIntoViewRequester() }
+    val density = LocalDensity.current
+    val padding = with(density) { 16.dp.toPx() }
+    val highlighted = highlightFind(parsed, find, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.tertiaryContainer)
+    FindMatchVisibility(layout, find, visibility, padding, padding, 0.dp)
 
     ClickableText(
-        text = parsed,
+        text = highlighted,
         style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
         onTextLayout = { layout = it },
         onClick = { offset ->
@@ -244,8 +261,21 @@ private fun PreviewBlock(
                 onToggleCheckbox(sourceLine)
             }
         },
-        modifier = modifier.padding(16.dp)
+        modifier = modifier.bringIntoViewRequester(visibility).padding(16.dp).testTag("editor-preview")
     )
+}
+
+/** Match scrolling keeps query focus/IME and never writes the text field's selection. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FindMatchVisibility(layout: TextLayoutResult?, find: EditorFindPresentation?, requester: BringIntoViewRequester,
+    left: Float, top: Float, viewport: Dp) {
+    val range = find?.selected
+    val rect = if (layout != null && range != null && layout.layoutInput.text.text == find?.output?.text &&
+        range.start in 0 until layout.layoutInput.text.length) layout.getBoundingBox(range.start).translate(left, top) else null
+    LaunchedEffect(rect, find?.output?.input, find?.navigation, viewport) {
+        if (rect != null) requester.bringIntoView(rect)
+    }
 }
 
 /** Шаблоны обратного отсчёта (Этап 30). */

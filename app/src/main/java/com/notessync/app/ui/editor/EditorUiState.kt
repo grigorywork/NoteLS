@@ -10,6 +10,7 @@ internal enum class EditorPopup { INSERT, NOTEBOOK, REMINDER, COUNTDOWN, TASK, M
 
 @Stable
 internal class EditorUiState {
+    val find = EditorFindState()
     val selectionToolbar = EditorSelectionToolbar()
     private var currentPopup by mutableStateOf<EditorPopup?>(null)
     var popup: EditorPopup?

@@ -63,6 +63,10 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                         DropdownMenuItem(text = { Text(uiText("Предпросмотр")) }, leadingIcon = {
                             Icon(if (viewModel.previewMode) Icons.Default.VisibilityOff else Icons.Default.Visibility, null)
                         }, onClick = { viewModel.previewMode = !viewModel.previewMode; ui.dismissMenus() })
+                        DropdownMenuItem(text = { Text(uiText("Найти в тексте")) },
+                            leadingIcon = { Icon(Icons.Default.Search, null) },
+                            enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
+                            onClick = { ui.dismissMenus(); ui.showVoice = false; ui.find.start(viewModel.drawingIdentity) })
                         // Этап 79: одна панель оформления — переключаем её место прямо здесь.
                         val panelOnTop = settings.formattingBarPosition == FormattingBarPosition.TOP
                         DropdownMenuItem(text = { Text(uiText(if (panelOnTop) "Панель снизу" else "Панель сверху")) },
