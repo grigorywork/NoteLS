@@ -1,0 +1,1301 @@
+{
+  "artifact_id": 15306845989,
+  "archive_sha256": "d53092f72f63905e81b8b297a08f0cf01ce82bdd1284b3a5dc7eb46940770787",
+  "archive_bytes": 318951,
+  "workflow_run": {
+    "id": 46251689472,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/editor-find97-target7",
+    "head_sha": "e3facba6247c86ae873e9eb370b054c4ff6a941e"
+  },
+  "tests": 105,
+  "failures": 0,
+  "ignored": 0,
+  "all_target_class_counts_verified": true,
+  "all_10_legacy_voice_case_names_retained": [
+    "pausing the editor cancels microphone and rejects late text without restarting on resume",
+    "permission result after release never starts recording until a fresh gesture",
+    "back stops recognition before saving and disables new voice input while closing",
+    "tap dictation stays visible outside popup inserts once at selection and supports undo",
+    "preview cancels active recognition and rejects direct and late insertion",
+    "closing panel cancels without accepting partial or late final text",
+    "changing editor owner destroys old session and requires a new explicit start",
+    "voice controls and document caret remain visible with long text and simulated keyboard",
+    "held pointer survives phrase commits and a five second silence until physical release",
+    "tap session survives phrase commits and a five second silence until explicit stop"
+  ],
+  "new_case_names": {
+    "NoteTextSearchTest": [
+      "Cyrillic Greek Kelvin and supplementary case retain UTF16 positions",
+      "literal punctuation combining marks and surrogate pairs are not normalized or expanded",
+      "overlapping matches and case sensitivity have exact ranges",
+      "query bound never splits supplementary characters and overflow is rejected",
+      "result cap is honest and exact cap alone is not called truncated",
+      "large adversarial source cancels while scanning instead of waiting for completion",
+      "paragraph formatting anchor matches a source newline without offset expansion"
+    ],
+    "EditorFindRenderingTest": [
+      "highlight preserves formatting and source-line annotations used by preview checkboxes",
+      "stale displayed text is never highlighted and original bold survives the matching layer",
+      "navigation wraps both ways and close forgets private query case and generation"
+    ],
+    "EditorFindUiTest": [
+      "RU320 next previous wrap scroll with IME while exact note dates selection and history stay unchanged",
+      "English large320 case toggle is reachable and query never changes body",
+      "preview searches only visible formatted body and checkbox annotations still target original line",
+      "live protected session revocation removes search query and result controls",
+      "query keyboard waits for host focus and input frame and closing cancels pending show"
+    ],
+    "VoiceEditorTest": [
+      "opening find cancels dictation before effects and switching back clears query"
+    ]
+  },
+  "class_reports": [
+    {
+      "name": "com.notessync.app.i18n.UiCatalogTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.TextFormattingTest",
+      "tests": 14,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.search.NoteTextSearchTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.CompactEditorTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.DrawingUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorDateTextTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorDatesUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindUiTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.motion.MotionUiTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorHistoryActionsTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorScaffoldTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+      "tests": 17,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.VoiceEditorTest",
+      "tests": 11,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audio.AudioEditorUiTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.text.FormattedTextTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    }
+  ],
+  "new_cases_verified": 16,
+  "exact_runtime_prefetch": {
+    "status": "success",
+    "exact_robolectric_version": "4.14.1",
+    "instrumentation_version": 7,
+    "pins_sha256": "d301fb14e28e55d67562bdd9f237960e68022ef520f60875d32c5ea15014a8ff",
+    "artifacts": [
+      {
+        "api": 26,
+        "version": "8.0.0_r4-robolectric-r1-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.pom",
+            "sha512": "2fa6981bde8bb64a7b280e8efa2ef59ff0f4fab3c670593a3b508e29ad55ef0c46b136aa19d2f5f75e76edf2726e8befe2871d075fc3210cbd1cfc6e2804f094",
+            "bytes": 1403,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.jar",
+            "sha512": "c55e2053f3ae35d617ce02b0ecd311c1f72fcd671eaff873fb203e106b2dc444b870677b71be546a062045fc0a473926bb1668bd43f9051176826aab3f732aab",
+            "bytes": 94512384,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 27,
+        "version": "8.1.0-robolectric-4611349-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.pom",
+            "sha512": "d4adc246d19f71dae8a3759a17d47da269094a865376348a91e9f6123ee9f7351273046c8f012b26612667c6409e1690546af0a406e19301bfebea9a18f0c90d",
+            "bytes": 1399,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.jar",
+            "sha512": "f6b923d67e9165f35592f1baa007f9c25906c2b81b1474ec4e20e2886f5e8bfe2893abaf08b35b8c9d480599620998c65177ef5d0e3b1b5bae89b55dad18e79b",
+            "bytes": 96651178,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 28,
+        "version": "9-robolectric-4913185-2-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.pom",
+            "sha512": "0c0048dd6cb9dc1fc81038ae9ef77383c842941e17ca5e961d0f9d3f0dda91c2ce31ca8ca11634e613927dbcc75259e39ed5e39ad5406a0ed4316576e0dc7a77",
+            "bytes": 1389,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.jar",
+            "sha512": "24687b9ea919eb20f5e27e47274f2aa711e98eb332d4769d34044a3b4952a71393831d0a3f61ba726dc8fe220673a76138c11a0716f304999e5b029146fe88eb",
+            "bytes": 106130412,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 30,
+        "version": "11-robolectric-6757853-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.pom",
+            "sha512": "a507fc0fee96fc28e37fc4bdd3140c8d8afcdc8cf562baa5f2879222b0c8ae06862274d0b62a41ed2c8b26095ba392e7c29e3f2e4964093a40fd6bd5fec21075",
+            "bytes": 1390,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.jar",
+            "sha512": "686c3d5faf7772795fc28f356baf9a92dcd89dedc2f7a16720ce4eb8d7b5ee5932500c623c3028355cc13a14c855210bcba796180681a01b0a7f2a276eb5303d",
+            "bytes": 126899852,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 33,
+        "version": "13-robolectric-9030017-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.pom",
+            "sha512": "c9df74b02f9ed13b1797ab0d4e3e8deae2a1d1d40cc4de8f22d318830de438c6bdccf1385b4f76e72585f523af3bfc474de485dd47cd9e3aa4673dc468833a0f",
+            "bytes": 1390,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.jar",
+            "sha512": "0ffcb15c867dcfd87e57b6eef601067de84d23db0e818f8ea8a6035745482a144e91eb65a7f532dd9614ce27eba67204b117b7185058c2aac074dcb26e62acc9",
+            "bytes": 163233590,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 35,
+        "version": "15-robolectric-12650502-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.pom",
+            "sha512": "2fd37e590a1cc4e661975041a53a307f27e01aa56a4f391325d6644a435d46ce194f1ee9f8acaf8dfd164f8a9fe9b86fe2a0045b515964a3e8d7f02042732c3c",
+            "bytes": 1391,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.jar",
+            "sha512": "87bdd0341838f5f630e1ff412ab29cb2f06e0f8cb7751f14679d11b4ee6084873001f8f6a8581ae6e139fa7c9a654b632412827430f984ebecc3c2588674f7e7",
+            "bytes": 199527464,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      }
+    ],
+    "all_sha512_verified": true,
+    "test_assertions_timeouts_and_versions_unchanged": true,
+    "android_tests_executed_by_this_step": false
+  },
+  "lint": {
+    "Fatal": 0,
+    "Error": 0,
+    "Warning": 29,
+    "Information": 3
+  },
+  "screenshots": {
+    "drawing-preview/drawing-en-large-320.png": "dd49b708d5e7f9ce88dfadb275ee7786a7e6ea039e6a544e3a1c0a11cc48a225",
+    "drawing-preview/drawing-gesture-safe-320.png": "34c434cfed3bee773724b7817481ef2ed2c4d5f8353b79e9cf2ae292af7089f5",
+    "drawing-preview/drawing-en-large-controls-320.png": "839f28064fb97f45e4b18fd64a7192700f4bc21e7fc2aa60f18717ecb9490e55",
+    "drawing-preview/drawing-ru-320.png": "00e2b86108ddf2ffe445ddc9e43bd1f043b62ea5bd12f727e0849205436ceb58",
+    "editor-dates-preview/dates-en-large-ime-320.png": "1ecb6163dfb051f7b4370de0c021da53ab487077edf35e9250c20a9cb1064dfa",
+    "editor-dates-preview/dates-ru-320.png": "2c4eecf714744f80505e499807c6948cb7f1a3f860879b8fdee9805e5204416c",
+    "editor-find-preview/find-en-large-320.png": "91c77e71d8996cabd9345fffa89ea8bd7ff5de1144c84b001a99a6b19937c6a3",
+    "editor-find-preview/find-ru-320-ime.png": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c",
+    "editor-preview/note-320.png": "dd7596aec93541b05189e75bd51f331cde9f15e6793bacaf9b36e1019f0c440b",
+    "editor-preview/task-320.png": "fdf2c9e6671413f6c334574698638611a4d664e9c7056e40ec45b7a8afe08396",
+    "editor-preview/task-ime-large-font.png": "5244f83f0a58385f43f567aece1dddd2fddc3ecb3260599a2f894594da0a6c27",
+    "ui-motion-preview/motion-ru-320-system-off.png": "937cfc6a6d16c2b30af50639014602ff263a350d1648176f01c9a8c9dec1a36a",
+    "ui-motion-preview/motion-en-large-320-off.png": "f9104ff6a169470a22767e2a9c7948b9a09a189ef912e4e5beb6b6a02a8a14f5",
+    "voice-preview/panel-ime.png": "2c5214e9e4515894ae03cf4220646c91b6a29f8d46feddaaa0a1823210de0fbb"
+  },
+  "negative_target2": {
+    "status": "failed_NOTready",
+    "run": 46242336772,
+    "job": 141281733448,
+    "source": "4abff32b1b3f60cb5486738c9938c8f5746a2239",
+    "app_source": "da8036b936b19dd7ccba1924f69b110a3f792cda",
+    "artifact_id": 15303225418,
+    "archive_bytes": 258052,
+    "archive_sha256": "a5149dec65033b453f625350c9cc18b4c782beaabdca1509eb25e876c0c448a1",
+    "tests": 90,
+    "failures": 2,
+    "ignored": 0,
+    "all_class_reports": [
+      {
+        "name": "com.notessync.app.i18n.UiCatalogTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.TextFormattingTest",
+        "tests": 14,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.search.NoteTextSearchTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.CompactEditorTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.DrawingUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.EditorDateTextTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.EditorDatesUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.EditorFindUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.motion.MotionUiTest",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+        "tests": 5,
+        "failures": 2,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.EditorHistoryActionsTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.EditorScaffoldTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+        "tests": 17,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.text.FormattedTextTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      }
+    ],
+    "all14new_passed": true,
+    "actual_GHA_host_tests": 113,
+    "actual_GHA_java35_editor_find_helper_compiled": true,
+    "failure": "Legacy dates test fixture resetMain races outstanding coroutine completion at teardown; following case also sees concurrent dispatcher state. Trace reports reader completion and resetMain writer; do not infer a production dates/search failure.",
+    "fix": "Await all registered editor scope Jobs after store.clear before changing protection/database/Main dispatcher; existing lock/replacement case gains deterministic NonCancellable finally barrier and late Main read. All business assertions and15s bounds retained; no app production edits.",
+    "unique_origin_of_every_background_continuation_proven": false,
+    "fresh_repeat_required": true,
+    "created_at": "2026-11-29T08:34:31.053761+00:00"
+  },
+  "prior_cleanup_target3": {
+    "artifact_id": 15303690610,
+    "archive_sha256": "92891c298f8dd8a69bc841124841ee252c789b392cebcfe7b8104d5a06a87c9c",
+    "archive_bytes": 295952,
+    "workflow_run": {
+      "id": 46243281915,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/editor-find97-target3",
+      "head_sha": "35d0cee4c6f2de8417658349f9a8e4ff017cf07a"
+    },
+    "tests": 90,
+    "failures": 0,
+    "ignored": 0,
+    "all_target_class_counts_verified": true,
+    "new_case_names": {
+      "NoteTextSearchTest": [
+        "Cyrillic Greek Kelvin and supplementary case retain UTF16 positions",
+        "literal punctuation combining marks and surrogate pairs are not normalized or expanded",
+        "overlapping matches and case sensitivity have exact ranges",
+        "query bound never splits supplementary characters and overflow is rejected",
+        "result cap is honest and exact cap alone is not called truncated",
+        "large adversarial source cancels while scanning instead of waiting for completion",
+        "paragraph formatting anchor matches a source newline without offset expansion"
+      ],
+      "EditorFindRenderingTest": [
+        "highlight preserves formatting and source-line annotations used by preview checkboxes",
+        "stale displayed text is never highlighted and original bold survives the matching layer",
+        "navigation wraps both ways and close forgets private query case and generation"
+      ],
+      "EditorFindUiTest": [
+        "RU320 next previous wrap scroll with IME while exact note dates selection and history stay unchanged",
+        "English large320 case toggle is reachable and query never changes body",
+        "preview searches only visible formatted body and checkbox annotations still target original line",
+        "live protected session revocation removes search query and result controls"
+      ]
+    },
+    "class_reports": [
+      {
+        "name": "com.notessync.app.i18n.UiCatalogTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.TextFormattingTest",
+        "tests": 14,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.notes.search.NoteTextSearchTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.CompactEditorTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.DrawingUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.EditorDateTextTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.EditorDatesUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.editor.EditorFindUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.motion.MotionUiTest",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.EditorHistoryActionsTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.EditorScaffoldTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+        "tests": 17,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "name": "com.notessync.app.ui.notes.text.FormattedTextTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      }
+    ],
+    "new_cases_verified": 14,
+    "exact_runtime_prefetch": {
+      "status": "success",
+      "exact_robolectric_version": "4.14.1",
+      "instrumentation_version": 7,
+      "pins_sha256": "d301fb14e28e55d67562bdd9f237960e68022ef520f60875d32c5ea15014a8ff",
+      "artifacts": [
+        {
+          "api": 26,
+          "version": "8.0.0_r4-robolectric-r1-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.pom",
+              "sha512": "2fa6981bde8bb64a7b280e8efa2ef59ff0f4fab3c670593a3b508e29ad55ef0c46b136aa19d2f5f75e76edf2726e8befe2871d075fc3210cbd1cfc6e2804f094",
+              "bytes": 1403,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.jar",
+              "sha512": "c55e2053f3ae35d617ce02b0ecd311c1f72fcd671eaff873fb203e106b2dc444b870677b71be546a062045fc0a473926bb1668bd43f9051176826aab3f732aab",
+              "bytes": 94512384,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        },
+        {
+          "api": 27,
+          "version": "8.1.0-robolectric-4611349-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.pom",
+              "sha512": "d4adc246d19f71dae8a3759a17d47da269094a865376348a91e9f6123ee9f7351273046c8f012b26612667c6409e1690546af0a406e19301bfebea9a18f0c90d",
+              "bytes": 1399,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.jar",
+              "sha512": "f6b923d67e9165f35592f1baa007f9c25906c2b81b1474ec4e20e2886f5e8bfe2893abaf08b35b8c9d480599620998c65177ef5d0e3b1b5bae89b55dad18e79b",
+              "bytes": 96651178,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        },
+        {
+          "api": 28,
+          "version": "9-robolectric-4913185-2-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.pom",
+              "sha512": "0c0048dd6cb9dc1fc81038ae9ef77383c842941e17ca5e961d0f9d3f0dda91c2ce31ca8ca11634e613927dbcc75259e39ed5e39ad5406a0ed4316576e0dc7a77",
+              "bytes": 1389,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.jar",
+              "sha512": "24687b9ea919eb20f5e27e47274f2aa711e98eb332d4769d34044a3b4952a71393831d0a3f61ba726dc8fe220673a76138c11a0716f304999e5b029146fe88eb",
+              "bytes": 106130412,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        },
+        {
+          "api": 30,
+          "version": "11-robolectric-6757853-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.pom",
+              "sha512": "a507fc0fee96fc28e37fc4bdd3140c8d8afcdc8cf562baa5f2879222b0c8ae06862274d0b62a41ed2c8b26095ba392e7c29e3f2e4964093a40fd6bd5fec21075",
+              "bytes": 1390,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.jar",
+              "sha512": "686c3d5faf7772795fc28f356baf9a92dcd89dedc2f7a16720ce4eb8d7b5ee5932500c623c3028355cc13a14c855210bcba796180681a01b0a7f2a276eb5303d",
+              "bytes": 126899852,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        },
+        {
+          "api": 33,
+          "version": "13-robolectric-9030017-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.pom",
+              "sha512": "c9df74b02f9ed13b1797ab0d4e3e8deae2a1d1d40cc4de8f22d318830de438c6bdccf1385b4f76e72585f523af3bfc474de485dd47cd9e3aa4673dc468833a0f",
+              "bytes": 1390,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.jar",
+              "sha512": "0ffcb15c867dcfd87e57b6eef601067de84d23db0e818f8ea8a6035745482a144e91eb65a7f532dd9614ce27eba67204b117b7185058c2aac074dcb26e62acc9",
+              "bytes": 163233590,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        },
+        {
+          "api": 35,
+          "version": "15-robolectric-12650502-i7",
+          "files": [
+            {
+              "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.pom",
+              "sha512": "2fd37e590a1cc4e661975041a53a307f27e01aa56a4f391325d6644a435d46ce194f1ee9f8acaf8dfd164f8a9fe9b86fe2a0045b515964a3e8d7f02042732c3c",
+              "bytes": 1391,
+              "origin": "verified-existing-cache"
+            },
+            {
+              "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.jar",
+              "sha512": "87bdd0341838f5f630e1ff412ab29cb2f06e0f8cb7751f14679d11b4ee6084873001f8f6a8581ae6e139fa7c9a654b632412827430f984ebecc3c2588674f7e7",
+              "bytes": 199527464,
+              "origin": "verified-existing-cache"
+            }
+          ]
+        }
+      ],
+      "all_sha512_verified": true,
+      "test_assertions_timeouts_and_versions_unchanged": true,
+      "android_tests_executed_by_this_step": false
+    },
+    "lint": {
+      "Fatal": 0,
+      "Error": 0,
+      "Warning": 29,
+      "Information": 3
+    },
+    "screenshots": {
+      "drawing-preview/drawing-en-large-320.png": "dd49b708d5e7f9ce88dfadb275ee7786a7e6ea039e6a544e3a1c0a11cc48a225",
+      "drawing-preview/drawing-en-large-controls-320.png": "839f28064fb97f45e4b18fd64a7192700f4bc21e7fc2aa60f18717ecb9490e55",
+      "drawing-preview/drawing-gesture-safe-320.png": "34c434cfed3bee773724b7817481ef2ed2c4d5f8353b79e9cf2ae292af7089f5",
+      "drawing-preview/drawing-ru-320.png": "00e2b86108ddf2ffe445ddc9e43bd1f043b62ea5bd12f727e0849205436ceb58",
+      "editor-dates-preview/dates-en-large-ime-320.png": "1ecb6163dfb051f7b4370de0c021da53ab487077edf35e9250c20a9cb1064dfa",
+      "editor-dates-preview/dates-ru-320.png": "2c4eecf714744f80505e499807c6948cb7f1a3f860879b8fdee9805e5204416c",
+      "editor-find-preview/find-en-large-320.png": "91c77e71d8996cabd9345fffa89ea8bd7ff5de1144c84b001a99a6b19937c6a3",
+      "editor-find-preview/find-ru-320-ime.png": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c",
+      "editor-preview/note-320.png": "096bc39011a432a5af123d21caf064f36a71cb6bf536122be97be3fbff355500",
+      "editor-preview/task-320.png": "b974caa9dcf2f414d4ae5f6099bedb34ca700108950257729b4bd24527070667",
+      "editor-preview/task-ime-large-font.png": "90598a6b0fc7e695b3e9b19f99de484c49b67609b63673f21b19c6f20d30610d",
+      "ui-motion-preview/motion-en-large-320-off.png": "f9104ff6a169470a22767e2a9c7948b9a09a189ef912e4e5beb6b6a02a8a14f5",
+      "ui-motion-preview/motion-ru-320-system-off.png": "937cfc6a6d16c2b30af50639014602ff263a350d1648176f01c9a8c9dec1a36a"
+    }
+  },
+  "rejected_auto_ime_native": {
+    "stage": 97,
+    "status": "negative_actual_native_first_NOT_stage_pass",
+    "run_id": 46248094663,
+    "job_id": 141299752796,
+    "artifact": {
+      "id": 15305112334,
+      "name": "release-settings-after-gc-f44641bd286e19bb693ab3d41cb3aa8ba7424f3f",
+      "size_in_bytes": 5248973,
+      "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15305112334",
+      "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15305112334/zip",
+      "expired": false,
+      "created_at": "2026-11-29T09:41:16Z",
+      "expires_at": "2027-02-27T09:34:42Z",
+      "updated_at": "2026-11-29T09:41:16Z",
+      "digest": "sha256:6e1761c33fc5d90fe2d4f9ee321d8c476c2884273441e0a4664a1eedd4306b0e",
+      "workflow_run": {
+        "id": 46248094663,
+        "repository_id": 1453932868,
+        "head_repository_id": 1453932868,
+        "head_branch": "main",
+        "head_sha": "f44641bd286e19bb693ab3d41cb3aa8ba7424f3f"
+      }
+    },
+    "archive_sha256": "6e1761c33fc5d90fe2d4f9ee321d8c476c2884273441e0a4664a1eedd4306b0e",
+    "input": {
+      "signed_run_id": "46247464334",
+      "source": "f44641bd286e19bb693ab3d41cb3aa8ba7424f3f",
+      "apk_sha256": "39a2c8d2566f7944ec42b5eb7e57858c90846b09e2f704329e9eafd83d4835ba",
+      "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+      "non_debuggable": true
+    },
+    "api28_legacy_script_result_statuses": {
+      "result.json": "success",
+      "calendar-typography-api28/calendar-typography-result.json": "success",
+      "editor-dates-api28/dates-result.json": "success",
+      "launcher-api28/launcher-result.json": "success",
+      "launcher-artwork-api28/artwork-result.json": "success",
+      "note-drawing-api28/drawing-result.json": "success",
+      "running-api28/running-result.json": "success",
+      "subtasks-api28/subtask-result.json": "success",
+      "ui-motion-api28/motion-result.json": "success"
+    },
+    "api35": "not_executed",
+    "failure": {
+      "status": "failure",
+      "type": "AssertionError",
+      "message": "INSTRUMENTATION_RESULT: failure=java.lang.IllegalStateException: Query keyboard missing or covers selected glyph\nINSTRUMENTATION_RESULT: status=failure\nINSTRUMENTATION_CODE: 0\n"
+    },
+    "actual_failure_xml_root": {
+      "nonce": "b27ad77581ab4ba3bc17a6f644b8ed39",
+      "captured-uptime": "336929",
+      "root-package": "com.notessync.app",
+      "window-id": "2038"
+    },
+    "focused_query": {
+      "index": "0",
+      "text": "needle",
+      "resource-id": "",
+      "class": "android.widget.EditText",
+      "package": "com.notessync.app",
+      "content-desc": "",
+      "checkable": "false",
+      "checked": "false",
+      "clickable": "true",
+      "enabled": "true",
+      "focusable": "true",
+      "focused": "true",
+      "scrollable": "false",
+      "long-clickable": "true",
+      "password": "false",
+      "selected": "false",
+      "bounds": "[32,242][1048,420]"
+    },
+    "failure_png_sha256": "030b34fc6712c8ea209cb43261c8debac32a7b66c1b7a90227b57143c11bfa64",
+    "original_failure_png_actually_viewed": true,
+    "visual_observation": "Focused needle query/count1of3/first highlighted occurrence visible; actual screenshot has no software keyboard.",
+    "exact_internal_cause": "UNCLASSIFIED; diagnostic IME/window state needed before choosing product or harness correction. Emulator runner reports enable-hw-keyboard=false; do not claim hardware-keyboard cause.",
+    "new_native_release_gates_passed": false,
+    "observed_at": "2026-11-29T09:45:53.673794+00:00"
+  },
+  "actual_same_apk_ime_diagnostic": {
+    "run_id": 46249018965,
+    "job_id": 141302708081,
+    "archive_sha256": "3f9ec15cfbfbbabdd15697a42945d23d069796484bc8b5cafeb0a8205fe63fd3",
+    "artifact": {
+      "id": 15305640246,
+      "name": "release-settings-after-gc-f44641bd286e19bb693ab3d41cb3aa8ba7424f3f",
+      "size_in_bytes": 1089386,
+      "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15305640246",
+      "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15305640246/zip",
+      "expired": false,
+      "created_at": "2026-11-29T09:48:49Z",
+      "expires_at": "2027-02-27T09:46:10Z",
+      "updated_at": "2026-11-29T09:48:49Z",
+      "digest": "sha256:3f9ec15cfbfbbabdd15697a42945d23d069796484bc8b5cafeb0a8205fe63fd3",
+      "workflow_run": {
+        "id": 46249018965,
+        "repository_id": 1453932868,
+        "head_repository_id": 1453932868,
+        "head_branch": "codex/editor-find97-ime-diagnostics",
+        "head_sha": "86cc08a9bd2e8ce51d5c871f4f5e782fcfb254bb"
+      }
+    },
+    "apk_sha256": "39a2c8d2566f7944ec42b5eb7e57858c90846b09e2f704329e9eafd83d4835ba",
+    "status": "observed_auto_IME_request_missing_until_public_query_tap_NOT_stage_pass",
+    "observations": {
+      "status": "diagnostic_observations_only_NOT_stage_pass",
+      "initial_error": "INSTRUMENTATION_RESULT: failure=java.lang.IllegalStateException: Query keyboard missing or covers selected glyph; ime=null glyph=RectF(0.0, 856.0, 31.0, 929.0) focused=true\nINSTRUMENTATION_RESULT: status=failure\nINSTRUMENTATION_CODE: 0\n",
+      "after_tap_error": null,
+      "public_query_tap": [
+        540,
+        331
+      ],
+      "after_tap_capture": {
+        "status": "success",
+        "nonce": "8049050150644eeeae39b4414f43a638",
+        "package": "com.notessync.app",
+        "body_sha256": "416278a8d63787b12f7dde6a9693bce1ada6c617afeff5f8b3f3ad697b74f745",
+        "offset": 0,
+        "literal": "needle",
+        "query": "needle",
+        "query_focused": true,
+        "counter": "1 / 3",
+        "glyph": [
+          0,
+          784,
+          31,
+          857
+        ],
+        "body_bounds": [
+          0,
+          784,
+          1080,
+          962
+        ],
+        "query_bounds": [
+          32,
+          242,
+          1048,
+          420
+        ],
+        "counter_bounds": [
+          189,
+          459,
+          670,
+          508
+        ],
+        "footer_bounds": [
+          42,
+          910,
+          184,
+          959
+        ],
+        "ime_bounds": [
+          0,
+          1019,
+          1080,
+          1894
+        ],
+        "character_location_key": "android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY",
+        "capture_uptime": 86362
+      }
+    },
+    "before_and_after_initial_instrumentation_IME_requested_and_shown": false,
+    "after_public_query_tap_IME_requested_and_shown": true,
+    "actual_keyboard_settings_unchanged": true,
+    "all5_original_diagnostic_png_actually_viewed": true,
+    "screenshots": {
+      "editor-find-api28/find-after-query-tap.png": "cc2bca628b8b1edab29dc406cde01e193bc3e361db169e796c0650c3053a024d",
+      "editor-find-api28/ime-after-initial-capture.png": "5495044e98c08805ce80be69d2a3a07a354285ba2edb52b27bb4c9ab690f63d9",
+      "editor-find-api28/ime-final.png": "8e7bd384b3cc167c85916844eb4d566d09b81421d3e78bfbe23ff4ec9753ae91",
+      "editor-find-api28/ime-initial.png": "478197df92f2b52c9cf3bfffc0d2fe09f2801c602f36b224d4374aa6e6505ef6",
+      "editor-find-api28/ime-query-tapped.png": "6dba1443ed07ab86a8912cf93c83d672eda54ac847837b8a823f9c9fa66620aa"
+    },
+    "interpretation": "Same unmodified signed APK shows a focused search query without a pending/shown IME, before and after initial instrumentation. One public field tap requests and shows IME; strict original glyph/focus/IME capture then succeeds. This confirms automatic entry keyboard behavior needs correction. Internal exact popup/input-connection ordering is source-audit hypothesis, not uniquely isolated Android internals.",
+    "planned_fix": "Keep query focus immediate; request keyboard only after observable query-focus and host-window-focus plus one Compose frame, cancel on close/focus loss. No polling/platform observer, no test-gate weakening.",
+    "checked_at": "2026-11-29T09:52:27.520728+00:00"
+  },
+  "negative_ime_target5": {
+    "stage": 97,
+    "status": "negative_target5_NOTpass",
+    "run_id": 46249688960,
+    "job_id": 141304860024,
+    "artifact": {
+      "id": 15306065386,
+      "name": "verification-reports",
+      "size_in_bytes": 281389,
+      "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15306065386",
+      "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15306065386/zip",
+      "expired": false,
+      "created_at": "2026-11-29T10:01:55Z",
+      "expires_at": "2027-02-27T09:54:35Z",
+      "updated_at": "2026-11-29T10:01:55Z",
+      "digest": "sha256:47b43624cbb668b53218aeb6f045203f55e9c0156110659df037aefe9bacab8f",
+      "workflow_run": {
+        "id": 46249688960,
+        "repository_id": 1453932868,
+        "head_repository_id": 1453932868,
+        "head_branch": "codex/editor-find97-target5",
+        "head_sha": "4f24819f3cded690e0cc76106935d9a73a60cfe1"
+      }
+    },
+    "archive_sha256": "47b43624cbb668b53218aeb6f045203f55e9c0156110659df037aefe9bacab8f",
+    "tests": 105,
+    "failures": 1,
+    "ignored": 0,
+    "classes": [
+      {
+        "class": "com.notessync.app.i18n.UiCatalogTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.notes.TextFormattingTest",
+        "tests": 14,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.CompactEditorTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.DrawingUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.notes.search.NoteTextSearchTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.EditorDateTextTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.EditorDatesUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.EditorFindUiTest",
+        "tests": 5,
+        "failures": 1,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.motion.MotionUiTest",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.EditorHistoryActionsTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.EditorScaffoldTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.VoiceEditorTest",
+        "tests": 11,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+        "tests": 17,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.audio.AudioEditorUiTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.text.FormattedTextTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      }
+    ],
+    "failed_case": "query keyboard waits for host focus and input frame and closing cancels pending show",
+    "actual_failure": "Expected1 keyboard request but observed0 after two manually advanced Compose frames at line192. Earlier no-early-request and query-focus assertions passed; all4 prior FindUi cases/allother100tests passed.",
+    "lint_assemble": "not_completed_due_test_failure",
+    "correction": "TESTONLY await observable first request using suite existing15s virtual-clock bound instead of assuming Android focus/layout callback completed in exactly2 clock frames. Keep windowfalse0, pre-inputframe0, exact-once1, close-cancellation1 assertions. No product change/no larger15s timeout. If product never requestsIME this still fails. Exact focus/frame callback scheduling not uniquely isolated.",
+    "product_source_unchanged_from": "3b8b1846c60bc4e16869dafa823f5757e6dbfd7c",
+    "checked_at": "2026-11-29T10:05:37.521165+00:00"
+  },
+  "negative_ime_target6": {
+    "stage": 97,
+    "status": "negative_target6_NOTpass",
+    "run_id": 46250619784,
+    "job_id": 141307787113,
+    "artifact": {
+      "id": 15306306328,
+      "name": "verification-reports",
+      "size_in_bytes": 281443,
+      "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15306306328",
+      "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15306306328/zip",
+      "expired": false,
+      "created_at": "2026-11-29T10:14:57Z",
+      "expires_at": "2027-02-27T10:06:01Z",
+      "updated_at": "2026-11-29T10:14:57Z",
+      "digest": "sha256:8b83688bf5ebf83b05250eb9ccde914ba7a2530251ed1f03b19da61015898431",
+      "workflow_run": {
+        "id": 46250619784,
+        "repository_id": 1453932868,
+        "head_repository_id": 1453932868,
+        "head_branch": "codex/editor-find97-target6",
+        "head_sha": "6b32cdd64dc078f2d9ead9d8a867c75ea520c55a"
+      }
+    },
+    "archive_sha256": "8b83688bf5ebf83b05250eb9ccde914ba7a2530251ed1f03b19da61015898431",
+    "tests": 105,
+    "failures": 1,
+    "ignored": 0,
+    "classes": [
+      {
+        "class": "com.notessync.app.i18n.UiCatalogTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.notes.TextFormattingTest",
+        "tests": 14,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.notes.search.NoteTextSearchTest",
+        "tests": 7,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.CompactEditorTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.DrawingUiTest",
+        "tests": 4,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.EditorDateTextTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.EditorDatesUiTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.editor.EditorFindUiTest",
+        "tests": 5,
+        "failures": 1,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.motion.MotionUiTest",
+        "tests": 8,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+        "tests": 5,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.EditorHistoryActionsTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.EditorScaffoldTest",
+        "tests": 1,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+        "tests": 17,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.VoiceEditorTest",
+        "tests": 11,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.audio.AudioEditorUiTest",
+        "tests": 3,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.text.FormattedTextTest",
+        "tests": 6,
+        "failures": 0,
+        "ignored": 0
+      },
+      {
+        "class": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+        "tests": 2,
+        "failures": 0,
+        "ignored": 0
+      }
+    ],
+    "failure": "New clock test passed focus/no-early/exact-once request; stdout IME_TEST_READY virtualElapsed=32ms shows=1. assertDoesNotExist at204 still saw query afterclosing with manually driven recomposition. Alloldbusinesscasespassed.",
+    "lint_assemble": "not_completed_due_test_failure",
+    "official_reference": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-test-android/1.7.6/ui-test-android-1.7.6-sources.jar",
+      "source_file": "commonMain/androidx/compose/ui/test/MainTestClock.kt",
+      "jar_sha256": "7550c95032400a2c06672344c56414d5c3855cc09c0d3f40bbbdc854513fcbca",
+      "contract": "State snapshot must be committed before compositions are invalidated. Public Snapshot.sendApplyNotifications invalidates composition before controlled frame; Android queued notifications and layout/draw are platform-driven."
+    },
+    "correction": "TESTONLY Snapshot.sendApplyNotifications onUI before each exactframe +platformidle afterward. Restore original exact positive frame assertion; remove15s positive conditionwait. Preserve early0/exact1/closeabsent/cancel1, no longer timeout or productchange.",
+    "product_unchanged_from": "3b8b1846c60bc4e16869dafa823f5757e6dbfd7c",
+    "checked_at": "2026-11-29T10:18:24.156500+00:00"
+  },
+  "additional_legacy_image_inspection": {
+    "rows": [
+      {
+        "name": "drawing-preview/drawing-en-large-320.png",
+        "sha256": "dd49b708d5e7f9ce88dfadb275ee7786a7e6ea039e6a544e3a1c0a11cc48a225",
+        "byte_equal_target4": true
+      },
+      {
+        "name": "drawing-preview/drawing-gesture-safe-320.png",
+        "sha256": "34c434cfed3bee773724b7817481ef2ed2c4d5f8353b79e9cf2ae292af7089f5",
+        "byte_equal_target4": true
+      },
+      {
+        "name": "drawing-preview/drawing-en-large-controls-320.png",
+        "sha256": "839f28064fb97f45e4b18fd64a7192700f4bc21e7fc2aa60f18717ecb9490e55",
+        "byte_equal_target4": true
+      },
+      {
+        "name": "drawing-preview/drawing-ru-320.png",
+        "sha256": "00e2b86108ddf2ffe445ddc9e43bd1f043b62ea5bd12f727e0849205436ceb58",
+        "byte_equal_target4": true
+      },
+      {
+        "name": "editor-dates-preview/dates-en-large-ime-320.png",
+        "sha256": "1ecb6163dfb051f7b4370de0c021da53ab487077edf35e9250c20a9cb1064dfa",
+        "byte_equal_target4": true
+      },
+      {
+        "name": "editor-dates-preview/dates-ru-320.png",
+        "sha256": "2c4eecf714744f80505e499807c6948cb7f1a3f860879b8fdee9805e5204416c",
+        "byte_equal_target4": true
+      },
+      {
+        "name": "editor-preview/note-320.png",
+        "sha256": "dd7596aec93541b05189e75bd51f331cde9f15e6793bacaf9b36e1019f0c440b",
+        "byte_equal_target4": false,
+        "local_original": "/workspace/scratch/notels-stage97/target7-legacy-note-320.png",
+        "diff_bbox": [
+          81,
+          623,
+          304,
+          632
+        ],
+        "original_actually_viewed": true,
+        "manual_gate_passed": true,
+        "classification": "Only current fixture date/time footer glyphs differ inside recorded bbox; original editor/voice/IME-layout unchanged."
+      },
+      {
+        "name": "editor-preview/task-320.png",
+        "sha256": "fdf2c9e6671413f6c334574698638611a4d664e9c7056e40ec45b7a8afe08396",
+        "byte_equal_target4": false,
+        "local_original": "/workspace/scratch/notels-stage97/target7-legacy-task-320.png",
+        "diff_bbox": [
+          81,
+          623,
+          304,
+          632
+        ],
+        "original_actually_viewed": true,
+        "manual_gate_passed": true,
+        "classification": "Only current fixture date/time footer glyphs differ inside recorded bbox; original editor/voice/IME-layout unchanged."
+      },
+      {
+        "name": "editor-preview/task-ime-large-font.png",
+        "sha256": "5244f83f0a58385f43f567aece1dddd2fddc3ecb3260599a2f894594da0a6c27",
+        "byte_equal_target4": false,
+        "local_original": "/workspace/scratch/notels-stage97/target7-legacy-task-ime-large-font.png",
+        "diff_bbox": [
+          110,
+          356,
+          305,
+          370
+        ],
+        "original_actually_viewed": true,
+        "manual_gate_passed": true,
+        "classification": "Only current fixture date/time footer glyphs differ inside recorded bbox; original editor/voice/IME-layout unchanged."
+      },
+      {
+        "name": "ui-motion-preview/motion-ru-320-system-off.png",
+        "sha256": "937cfc6a6d16c2b30af50639014602ff263a350d1648176f01c9a8c9dec1a36a",
+        "byte_equal_target4": true
+      },
+      {
+        "name": "ui-motion-preview/motion-en-large-320-off.png",
+        "sha256": "f9104ff6a169470a22767e2a9c7948b9a09a189ef912e4e5beb6b6a02a8a14f5",
+        "byte_equal_target4": true
+      },
+      {
+        "name": "voice-preview/panel-ime.png",
+        "sha256": "2c5214e9e4515894ae03cf4220646c91b6a29f8d46feddaaa0a1823210de0fbb",
+        "byte_equal_target4": false,
+        "local_original": "/workspace/scratch/notels-stage97/target7-legacy-panel-ime.png",
+        "diff_bbox": [
+          81,
+          483,
+          304,
+          492
+        ],
+        "original_actually_viewed": true,
+        "manual_gate_passed": true,
+        "classification": "Only current fixture date/time footer glyphs differ inside recorded bbox; original editor/voice/IME-layout unchanged."
+      }
+    ],
+    "archive_sha256": "d53092f72f63905e81b8b297a08f0cf01ce82bdd1284b3a5dc7eb46940770787",
+    "manual_gate_passed": true,
+    "additional_originals_actually_viewed": 4,
+    "byte_equal_prior_target": 8
+  },
+  "run_id": 46251689472,
+  "source_app": "ad0253d2e7ce6698c6b078b39be7d1321288a0c2",
+  "review": {
+    "archive_sha256": "d53092f72f63905e81b8b297a08f0cf01ce82bdd1284b3a5dc7eb46940770787",
+    "screenshots": {
+      "editor-find-preview/find-en-large-320.png": "91c77e71d8996cabd9345fffa89ea8bd7ff5de1144c84b001a99a6b19937c6a3",
+      "editor-find-preview/find-ru-320-ime.png": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c"
+    },
+    "all_images_viewed": true,
+    "manual_gate_passed": true,
+    "findings": [],
+    "reviewed_at": "2026-11-29T10:29:31.851745+00:00",
+    "notes": "Both freshoriginalFindPNGactuallyviewed RU320fakeIME/EN1.6, byteequalpriorreviewed. No unintended verticalclip/overlap; natural top scroll-edge cut. Not actual Android keyboard proof."
+  },
+  "status": "targeted_verified_pending_full_signed_native",
+  "native_helper_java35_compiled_GHA": true,
+  "host_probe_tests": 113
+}
