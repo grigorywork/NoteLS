@@ -233,8 +233,8 @@ private fun PreviewBlock(
     formatting: com.notessync.app.notes.text.TextFormatting,
     hideCompleted: Boolean,
     onToggleCheckbox: (Int) -> Unit,
-    find: EditorFindPresentation? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    find: EditorFindPresentation? = null
 ) {
     val parsed = remember(text, formatting, hideCompleted) { com.notessync.app.ui.notes.text.formattedPreview(text, formatting, hideCompleted) }
     // Соответствие видимых строк строкам исходника (при скрытии выполненных).

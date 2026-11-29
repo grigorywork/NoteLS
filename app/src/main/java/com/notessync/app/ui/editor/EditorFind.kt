@@ -70,19 +70,32 @@ internal fun rememberEditorFind(viewModel: NoteEditorViewModel, state: EditorFin
     hideCompleted: Boolean): EditorFindPresentation {
     val input = if (state.open && readable) EditorFindInput(viewModel.drawingIdentity, state.generation,
         viewModel.contentField.text, viewModel.formatting, viewModel.previewMode, hideCompleted, state.query, state.matchCase) else null
+    // Query/case changes reuse the immutable displayed document. Rendering a large formatted note
+    // belongs to the document key, not to each keystroke of the query.
+    val document = input?.takeIf { it.query.isNotEmpty() }?.copy(query = "", matchCase = false)
+    var rendered by remember(viewModel) { mutableStateOf<Pair<EditorFindInput, String>?>(null) }
     var completed by remember(viewModel) { mutableStateOf<EditorFindOutput?>(null) }
-    LaunchedEffect(input) {
+    LaunchedEffect(document) {
+        rendered = null
+        if (document != null) {
+            rendered = withContext(Dispatchers.Default) {
+                coroutineContext.ensureActive()
+                // Each document job owns its transformation cache; no UI/worker mutable cache sharing.
+                val displayed = if (document.preview) formattedPreview(document.content, document.formatting, document.hideCompleted)
+                    else FormattedTextTransformation(document.formatting).filter(AnnotatedString(document.content)).text
+                coroutineContext.ensureActive()
+                document to displayed.text
+            }
+        }
+    }
+    val displayed = rendered?.takeIf { it.first == document }?.second
+    LaunchedEffect(input, displayed) {
         completed = null
-        if (input != null && input.query.isNotEmpty()) {
+        if (input != null && input.query.isNotEmpty() && displayed != null) {
             completed = withContext(Dispatchers.Default) {
                 val context = coroutineContext
-                context.ensureActive()
-                // Each job owns its transformation cache; never share the text field's mutable cache across threads.
-                val displayed = if (input.preview) formattedPreview(input.content, input.formatting, input.hideCompleted)
-                    else FormattedTextTransformation(input.formatting).filter(AnnotatedString(input.content)).text
-                context.ensureActive()
-                val matches = NoteTextSearch.find(displayed.text, input.query, input.matchCase) { context.ensureActive() }
-                EditorFindOutput(input, displayed.text, matches)
+                val matches = NoteTextSearch.find(displayed, input.query, input.matchCase) { context.ensureActive() }
+                EditorFindOutput(input, displayed, matches)
             }
         }
     }

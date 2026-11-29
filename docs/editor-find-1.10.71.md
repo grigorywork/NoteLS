@@ -1,3 +1,11 @@
+## Первый target прошёл; после source-audit подготовлен повтор
+
+CI46241187024/job141278120265SUCCESS90/0fail/0ignored/all14new/lint0errors30warnings3info/build10m18s наac05d9d4636c59e4537d7e0fbd990a5deecdde84 (diagnosticafc0da927afef1a685d75219034349d2d89028dd). Artifact15302302441 ZIP296482 SHA79a6929418e1dc71f6eeeda9511c53cf147b8c62c8d7fca4cce76fe2be12b10e independentlyAPI/HTML/allclasssum/actual14case names/lintXML/exact12runtimeSHA512 checked. Оба новых originalPNG осмотрены (RU320+fakeIME,EN1.6), manifest hashbound. Это НЕ full/Signed/native97 и НЕ доказательство следующей изменённой версии.
+
+Source-audit нашёл повторное форматирование всего документа на каждый запрос/регистр. Подготовлено разделение document-render и query-matcher effects: immutable document key/cache, отдельный worker cache и немедленный guard старых результатов сохранены. Это вывод по коду, не измерение скорости устройства. Усилена существующая EN NativeCompose проверка заменой запроса NEEDLE после переключения регистра;14 новых cases сохраняются. Единственное новое lint ModifierParameter исправлено перестановкой private PreviewBlock optional modifier без suppression/baseline. Нужен freshtarget90→normalfull1055, обаожидаютсяНЕpass.
+
+Новый actual-release helper на публичном AccessibilityNodeInfo character-location API и UiAutomation prepared: selected glyph/focus/actualIMEwindow + same-nonceXMLPNG,7переходов/регистр/цикл, clear/ONSTOP/samePID/resume/ordinarydeath/exactDBallfields. Python113host checks0fail иPython/YAML/shell syntax пройдены; Java97компиляция/native97 ЕЩЁНЕисполнялись. Нужны ALL96legacy+NEW97 API28+35/19rootstates/64freshoriginalPNG, независимая сверкаraw иручнойосмотр. Ни один syntax/host результат не является Android pass.
+
 # Этап97 — поиск по основному тексту открытой заметки
 
 Кандидат1.10.71/code94/Room21/data2/security3. Реализация и14 новых тестов подготовлены; ни компиляция, ни тесты, ни native97 ещё НЕ подтверждены. Main и installer остаются verified1.10.70/code93. Room/schema/подпись не меняются.

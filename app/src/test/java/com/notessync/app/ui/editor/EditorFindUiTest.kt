@@ -136,6 +136,8 @@ class EditorFindUiTest {
         compose.onNodeWithContentDescription("Next match").assertIsDisplayed().performClick(); count("2 / 2")
         compose.onNodeWithContentDescription("Close search").assertIsDisplayed()
         screenshot("find-en-large-320")
+        compose.onNodeWithTag("editor-find-query").performTextReplacement("NEEDLE"); count("1 / 1")
+        compose.onNodeWithTag("editor-find-query").assertIsFocused()
         compose.runOnIdle { assertEquals("needle lower\nNEEDLE upper\n😀 needle", vm.contentField.text) }
     }
     @Test fun `preview searches only visible formatted body and checkbox annotations still target original line`() {
