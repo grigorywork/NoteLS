@@ -84,7 +84,11 @@ def choose_font(current, target, label):
 
 def tap(label, anchor=None, popup=False):
     for attempt in range(24):
-        root=ui.tree();candidates=paths(root,label)
+        # A windowless instrumentation snapshot is publication/readiness, not a dismissed control.
+        # Reuse the existing15s wait and its narrow NoRoot classifier; other capture failures stay fatal.
+        root=running.wait(ui.tree,'Fresh calendar control hierarchy missing: '+label)
+        assert root.get('root-package')==ui.PACKAGE, 'Wrong calendar control window: '+label
+        candidates=paths(root,label)
         scrolling=scroll_bounds(root,popup)
         if popup:assert popup_visible(root), 'Font popup dismissed before selection: '+label
         anchor_paths=paths(root,anchor) if anchor else []

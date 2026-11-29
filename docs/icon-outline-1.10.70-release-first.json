@@ -1,0 +1,46 @@
+{
+  "stage": 96,
+  "status": "first_native_failed_no_stagepass",
+  "run": 46228373185,
+  "job": 141238407997,
+  "probe_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+  "signed_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+  "signed_run": 46227647769,
+  "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+  "artifact_id": 15296829116,
+  "archive_bytes": 7514555,
+  "archive_sha256": "f3bd592e6383e44d1a043a1006e4706386c915f64c4694e64fc3659692a01adc",
+  "artifact_API_digest_and_bytes_independently_verified": true,
+  "api28_step": "success; new96rawartworkmoduleindependentlypassed48dpdark543/96dpdark2345/default0",
+  "api35_step": "failed before calendar monospace choice; NEW95/96 not executed on35",
+  "actual_error": "No fresh valid non-idle UI hierarchy after5 attempts <- No live active or focused window root; windows=0 activeRoot=null",
+  "source_failure": "calendar tap(current) called ui.tree directly outside existing NoRoot readiness wait; aborts rather than using existing15s readiness loop",
+  "failure_capture": {
+    "fresh_root_package": "com.notessync.app",
+    "current_window": "WidgetSettingsActivity",
+    "controls": [
+      "Текст календарных виджетов",
+      "Стандартный",
+      "Крупный",
+      "Сбросить текст виджетов"
+    ],
+    "no_FATAL_EXCEPTION_in_crash_buffer": true,
+    "before_cleanup_png_sha256": "02ec2f001ba5fce6187734b2ea948ac5df8785629cb961efb836d655e4f6aac3",
+    "original_png_actually_viewed": true
+  },
+  "Android_internal_publication_cause_uniquely_isolated": false,
+  "deterministic_host_regression": {
+    "old_harness_tests": 6,
+    "old_failures": 3,
+    "fix_total_host_tests": 87,
+    "fix_failures": 0,
+    "uses_actual_failed_run_XML": true,
+    "preserved_15s_default": true,
+    "preserved_24_scroll_attempts_350ms": true,
+    "preserved_5_fresh_capture_attempts": true,
+    "identity_privacy_stale_and_foreign_window_fatal": true,
+    "popup_dismissal_fatal": true
+  },
+  "fix_scope": "scripts/actualXMLfixture/negativeproofONLY; no app/test/schema/signature change; sameAPKretry pending",
+  "recorded_at": "2026-11-29T05:32:39.524131+00:00"
+}
