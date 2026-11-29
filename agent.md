@@ -2303,3 +2303,17 @@ Signed 46190753382, артефакт 15281772301. APK SHA256 21704d2a695469f8ff2
 
 После очереди отдельный рефакторинг с проверками, затем3 новых фактических активных часа аудита→3 часа исправлений/оптимизации. Оба0ms, исключатьimplementation/refactoring/CIwait/idle/паузы/overlap. Не останавливаться только ради CIwait. GHAonly/безlocalSDKGradle; подпись/Secret сохранить, без reset/clean/forcepush/дубликатов/externalmessages. Физический телефон/батарея/стилус не измерены. Ниже история.
 
+
+
+2026-11-29T02:35:03.229111+00:00
+## Этап94 закрыт — NoteLS1.10.68/code91
+
+Внутри заметки есть видимое полотно для пальца/стилуса, явный режим рисования/прокрутки, чернила/толщина и регулируемая высота без растяжения штрихов. Незавершённый жест не сохраняется; отменяется при потере доступа/фокуса, preview, смене документа/ширины. Полотно исключает системные горизонтальные Back-области, изменение отступов отменяет pending input, фактические OS regions проверены на APK. Завершённые штрихи участвуют в общей ограниченной истории и атомарной parent/child/date транзакции. Drawing-only заметки сохраняются. Separate note_drawings не расширяет NoteEntity/list/widget загрузки. Room20→21, backup/sync/legacy omission/explicit clear/conflict/purge/access guards проверены. Будущие ограниченные payload read-only/byte-exact. Нет новых фоновых опросов/служб/wakelock.
+
+Runtime/Signed source30967f688cf27abf5ddde221aa816b98e3e96b42. Full46212960903:1025/0fail/0ignored/all22new/lint0errors; API/ZIP/HTML/суммы классов/lintXML/exactRobolectric12SHA512 и4ComposePNG сверены независимо. Signed46214415877/artifact15290748674; APK SHA256a67f8ad9fbb160354138d4d76f2bcbca4783b411b135fd68d0938957e42aae30. ZIP/API/exact3unique/SUMS/README/source/package68code91/nondebug/min26target35/apksigner v2/v3/oneSigner/permanentpin/newDEX/actualRoom21:9entities/26DDL/identity0610c5e174dadda504b83c49ec634110 independentlyverified.
+
+Свежий actualnative46215125991/job141197373492: ALLlegacy settingsARTGC/launcher/running/subtasks/dates/calendar10events/API28+35 плюс новое полотно. Реально введены synthetic finger/stylus MotionEvent с native tool/source и свежими nonce, проверены отмена без DB/date изменений, Undo/Redo, цвет, высота/сохранение координат, reopen/ordinaryprocessdeath/noopdates/parentidentity. Все raw JSON/XML/hostnonces/13rootuid0/Room21 сверены независимо;30 свежих оригинальных PNG осмотрены (16calendar+8drawing+6dates). Это эмуляторы, не измерение физического стилуса/телефона/батареи.
+
+Установочный ZIP: https://github.com/grigorywork/NoteLS/actions/runs/46214415877/artifacts/15290748674
+Доказательства: docs/note-canvas-1.10.68-verification.json. Следующий95: плавные анимации/выключатель/systemreduceMotion, затем96–97. После очереди отдельный рефакторинг с проверками, затем НОВЫЕ3actualactivehoursaudit→3hfixopt, оба0ms; implementation/refactoring/CIwait/idle/паузы/overlap исключены. Каждый этап full→Signed→independentAPK→freshnative→PNG до следующего. GHAonly/no localSDKGradle; подпись/Secret сохранить, без reset/clean/forcepush/дубликатов/externalmessages. Ниже история.
+
