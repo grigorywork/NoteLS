@@ -322,4 +322,40 @@ class VoiceEditorTest {
         continuousDictation(VoiceControl.TAP)
     }
 
+    @Test fun `opening find cancels dictation before effects and switching back clears query`() {
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        SettingsRepository.get(app).setVoiceControl(VoiceControl.TAP)
+        val editor = content()
+        compose.onNodeWithTag("voice-input").performTouchInput { click() }
+        val raw = ShadowSpeechRecognizer.getLatestSpeechRecognizer(); assertNotNull(raw)
+        val recognizer = shadowOf(raw)
+        compose.runOnIdle { recognizer.triggerOnReadyForSpeech(Bundle()) }
+        compose.onNodeWithContentDescription("Действия").performClick()
+        val click = compose.onNodeWithText("Найти в тексте").fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
+        compose.runOnIdle {
+            // Invoke the production click and a late recognizer callback in one UI turn, before effects run.
+            assertTrue(click.invoke())
+            assertTrue("Find must destroy the old recognizer synchronously", recognizer.isDestroyed)
+            recognizer.triggerOnResults(result("Late private phrase"))
+            assertEquals("Original", editor.contentField.text)
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("voice-panel").assertDoesNotExist()
+        compose.onNodeWithTag("editor-find-query").assertIsFocused().performTextInput("Original")
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("1 / 1").fetchSemanticsNodes().isNotEmpty() }
+        compose.runOnIdle { assertEquals("Original", editor.contentField.text); assertFalse(editor.canUndo) }
+        compose.onNodeWithContentDescription("Действия").performClick()
+        compose.onNodeWithText("Голосовой ввод").performClick()
+        compose.onNodeWithTag("editor-find").assertDoesNotExist()
+        compose.onNodeWithTag("voice-panel").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Действия").performClick()
+        compose.onNodeWithText("Найти в тексте").performClick()
+        compose.onNodeWithTag("voice-panel").assertDoesNotExist()
+        compose.onNodeWithTag("editor-find-query").assertIsFocused().assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+        compose.onNodeWithContentDescription("Закрыть поиск").performClick()
+        compose.runOnIdle { assertEquals("Original", editor.contentField.text); assertFalse(editor.canUndo) }
+    }
+
 }

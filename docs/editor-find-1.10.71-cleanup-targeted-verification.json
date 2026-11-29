@@ -1,0 +1,277 @@
+{
+  "artifact_id": 15303690610,
+  "archive_sha256": "92891c298f8dd8a69bc841124841ee252c789b392cebcfe7b8104d5a06a87c9c",
+  "archive_bytes": 295952,
+  "workflow_run": {
+    "id": 46243281915,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/editor-find97-target3",
+    "head_sha": "35d0cee4c6f2de8417658349f9a8e4ff017cf07a"
+  },
+  "tests": 90,
+  "failures": 0,
+  "ignored": 0,
+  "all_target_class_counts_verified": true,
+  "new_case_names": {
+    "NoteTextSearchTest": [
+      "Cyrillic Greek Kelvin and supplementary case retain UTF16 positions",
+      "literal punctuation combining marks and surrogate pairs are not normalized or expanded",
+      "overlapping matches and case sensitivity have exact ranges",
+      "query bound never splits supplementary characters and overflow is rejected",
+      "result cap is honest and exact cap alone is not called truncated",
+      "large adversarial source cancels while scanning instead of waiting for completion",
+      "paragraph formatting anchor matches a source newline without offset expansion"
+    ],
+    "EditorFindRenderingTest": [
+      "highlight preserves formatting and source-line annotations used by preview checkboxes",
+      "stale displayed text is never highlighted and original bold survives the matching layer",
+      "navigation wraps both ways and close forgets private query case and generation"
+    ],
+    "EditorFindUiTest": [
+      "RU320 next previous wrap scroll with IME while exact note dates selection and history stay unchanged",
+      "English large320 case toggle is reachable and query never changes body",
+      "preview searches only visible formatted body and checkbox annotations still target original line",
+      "live protected session revocation removes search query and result controls"
+    ]
+  },
+  "class_reports": [
+    {
+      "name": "com.notessync.app.i18n.UiCatalogTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.TextFormattingTest",
+      "tests": 14,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.search.NoteTextSearchTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.CompactEditorTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.DrawingUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorDateTextTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorDatesUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.motion.MotionUiTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorHistoryActionsTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorScaffoldTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+      "tests": 17,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.text.FormattedTextTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    }
+  ],
+  "new_cases_verified": 14,
+  "exact_runtime_prefetch": {
+    "status": "success",
+    "exact_robolectric_version": "4.14.1",
+    "instrumentation_version": 7,
+    "pins_sha256": "d301fb14e28e55d67562bdd9f237960e68022ef520f60875d32c5ea15014a8ff",
+    "artifacts": [
+      {
+        "api": 26,
+        "version": "8.0.0_r4-robolectric-r1-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.pom",
+            "sha512": "2fa6981bde8bb64a7b280e8efa2ef59ff0f4fab3c670593a3b508e29ad55ef0c46b136aa19d2f5f75e76edf2726e8befe2871d075fc3210cbd1cfc6e2804f094",
+            "bytes": 1403,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.jar",
+            "sha512": "c55e2053f3ae35d617ce02b0ecd311c1f72fcd671eaff873fb203e106b2dc444b870677b71be546a062045fc0a473926bb1668bd43f9051176826aab3f732aab",
+            "bytes": 94512384,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 27,
+        "version": "8.1.0-robolectric-4611349-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.pom",
+            "sha512": "d4adc246d19f71dae8a3759a17d47da269094a865376348a91e9f6123ee9f7351273046c8f012b26612667c6409e1690546af0a406e19301bfebea9a18f0c90d",
+            "bytes": 1399,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.jar",
+            "sha512": "f6b923d67e9165f35592f1baa007f9c25906c2b81b1474ec4e20e2886f5e8bfe2893abaf08b35b8c9d480599620998c65177ef5d0e3b1b5bae89b55dad18e79b",
+            "bytes": 96651178,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 28,
+        "version": "9-robolectric-4913185-2-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.pom",
+            "sha512": "0c0048dd6cb9dc1fc81038ae9ef77383c842941e17ca5e961d0f9d3f0dda91c2ce31ca8ca11634e613927dbcc75259e39ed5e39ad5406a0ed4316576e0dc7a77",
+            "bytes": 1389,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.jar",
+            "sha512": "24687b9ea919eb20f5e27e47274f2aa711e98eb332d4769d34044a3b4952a71393831d0a3f61ba726dc8fe220673a76138c11a0716f304999e5b029146fe88eb",
+            "bytes": 106130412,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 30,
+        "version": "11-robolectric-6757853-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.pom",
+            "sha512": "a507fc0fee96fc28e37fc4bdd3140c8d8afcdc8cf562baa5f2879222b0c8ae06862274d0b62a41ed2c8b26095ba392e7c29e3f2e4964093a40fd6bd5fec21075",
+            "bytes": 1390,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.jar",
+            "sha512": "686c3d5faf7772795fc28f356baf9a92dcd89dedc2f7a16720ce4eb8d7b5ee5932500c623c3028355cc13a14c855210bcba796180681a01b0a7f2a276eb5303d",
+            "bytes": 126899852,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 33,
+        "version": "13-robolectric-9030017-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.pom",
+            "sha512": "c9df74b02f9ed13b1797ab0d4e3e8deae2a1d1d40cc4de8f22d318830de438c6bdccf1385b4f76e72585f523af3bfc474de485dd47cd9e3aa4673dc468833a0f",
+            "bytes": 1390,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.jar",
+            "sha512": "0ffcb15c867dcfd87e57b6eef601067de84d23db0e818f8ea8a6035745482a144e91eb65a7f532dd9614ce27eba67204b117b7185058c2aac074dcb26e62acc9",
+            "bytes": 163233590,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 35,
+        "version": "15-robolectric-12650502-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.pom",
+            "sha512": "2fd37e590a1cc4e661975041a53a307f27e01aa56a4f391325d6644a435d46ce194f1ee9f8acaf8dfd164f8a9fe9b86fe2a0045b515964a3e8d7f02042732c3c",
+            "bytes": 1391,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.jar",
+            "sha512": "87bdd0341838f5f630e1ff412ab29cb2f06e0f8cb7751f14679d11b4ee6084873001f8f6a8581ae6e139fa7c9a654b632412827430f984ebecc3c2588674f7e7",
+            "bytes": 199527464,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      }
+    ],
+    "all_sha512_verified": true,
+    "test_assertions_timeouts_and_versions_unchanged": true,
+    "android_tests_executed_by_this_step": false
+  },
+  "lint": {
+    "Fatal": 0,
+    "Error": 0,
+    "Warning": 29,
+    "Information": 3
+  },
+  "screenshots": {
+    "drawing-preview/drawing-en-large-320.png": "dd49b708d5e7f9ce88dfadb275ee7786a7e6ea039e6a544e3a1c0a11cc48a225",
+    "drawing-preview/drawing-en-large-controls-320.png": "839f28064fb97f45e4b18fd64a7192700f4bc21e7fc2aa60f18717ecb9490e55",
+    "drawing-preview/drawing-gesture-safe-320.png": "34c434cfed3bee773724b7817481ef2ed2c4d5f8353b79e9cf2ae292af7089f5",
+    "drawing-preview/drawing-ru-320.png": "00e2b86108ddf2ffe445ddc9e43bd1f043b62ea5bd12f727e0849205436ceb58",
+    "editor-dates-preview/dates-en-large-ime-320.png": "1ecb6163dfb051f7b4370de0c021da53ab487077edf35e9250c20a9cb1064dfa",
+    "editor-dates-preview/dates-ru-320.png": "2c4eecf714744f80505e499807c6948cb7f1a3f860879b8fdee9805e5204416c",
+    "editor-find-preview/find-en-large-320.png": "91c77e71d8996cabd9345fffa89ea8bd7ff5de1144c84b001a99a6b19937c6a3",
+    "editor-find-preview/find-ru-320-ime.png": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c",
+    "editor-preview/note-320.png": "096bc39011a432a5af123d21caf064f36a71cb6bf536122be97be3fbff355500",
+    "editor-preview/task-320.png": "b974caa9dcf2f414d4ae5f6099bedb34ca700108950257729b4bd24527070667",
+    "editor-preview/task-ime-large-font.png": "90598a6b0fc7e695b3e9b19f99de484c49b67609b63673f21b19c6f20d30610d",
+    "ui-motion-preview/motion-en-large-320-off.png": "f9104ff6a169470a22767e2a9c7948b9a09a189ef912e4e5beb6b6a02a8a14f5",
+    "ui-motion-preview/motion-ru-320-system-off.png": "937cfc6a6d16c2b30af50639014602ff263a350d1648176f01c9a8c9dec1a36a"
+  }
+}

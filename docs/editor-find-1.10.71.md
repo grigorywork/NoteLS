@@ -1,3 +1,11 @@
+## Target3 чистый; последний followup — переключение поиска и диктовки
+
+CI46243281915/job141284675354SUCCESS90/0fail/0ignored/all14new/lint0errors29warnings3info/build10m41s. Artifact15303690610ZIP295952SHA92891c298f8dd8a69bc841124841ee252c789b392cebcfe7b8104d5a06a87c9c independentlyAPI/HTML/all16classsum/actual14names/runtime12SHA512/lintXML checked.2freshoriginalPNG снова осмотрены.113host+Java35helpercompiled ACTUALPASS. Test cleanup join/barrier прошёл, отрицательныйtarget2 сохранён. Это доказательствоC5ca/DA8036, НЕ следующего изменённого source.
+
+Sourceaudit обнаружил неатомарное переключение с диктовки: отмена старого распознавателя откладывалась до Compose effect; обратный переход оставлял поиск открытым. Не заявляем наблюдение этого на APK. Подготовлен synchronous onFind: скрытьvoice/очиститьpendingfocus/cancelrecognizer до открытияfind; onFinal/startVoice отвергают find-open, открытиеvoice закрываетfind. НовыйNativeCompose/Robolectric тест вызывает РЕАЛЬНЫЙ production OnClick и поздний ShadowSpeechRecognizer result в ОДНОМ UI-turn доeffects; проверяет immediate destruction/no text/history change и обратный переход/очисткуquery. Реальное распознавание/сетевые/платные вызовы НЕисполняются.
+
+Теперь15 новых cases, target104(90+11Voice+3Audio) ожидаетсяНЕpass, full1056 ожидаетсяНЕpass. В release native добавлены rawXML обеих сменпанелей без запускамикрофона; общий64PNG/19root count сохраняется. Полный код/тесты/подпись/Native71 ещё не подтверждены.
+
 ## Первый target прошёл; после source-audit подготовлен повтор
 
 CI46241187024/job141278120265SUCCESS90/0fail/0ignored/all14new/lint0errors30warnings3info/build10m18s наac05d9d4636c59e4537d7e0fbd990a5deecdde84 (diagnosticafc0da927afef1a685d75219034349d2d89028dd). Artifact15302302441 ZIP296482 SHA79a6929418e1dc71f6eeeda9511c53cf147b8c62c8d7fca4cce76fe2be12b10e independentlyAPI/HTML/allclasssum/actual14case names/lintXML/exact12runtimeSHA512 checked. Оба новых originalPNG осмотрены (RU320+fakeIME,EN1.6), manifest hashbound. Это НЕ full/Signed/native97 и НЕ доказательство следующей изменённой версии.

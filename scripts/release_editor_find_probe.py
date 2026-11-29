@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import sqlite3
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import release_settings_gc_probe as ui
 import release_running_task_probe as running
@@ -85,6 +86,14 @@ def main():
     ui.tap('Предыдущее совпадение'); capture('find-previous', positions[2], '3 / 3')
     ui.tap('Регистр: нет'); capture('find-case-first', positions[0], '1 / 2')
     ui.tap('Следующее совпадение'); capture('find-case-last', positions[2], '2 / 2')
+    # Opening the voice panel is navigation only: never start a recognizer or request microphone access.
+    ui.tap('Действия'); ui.tap('Голосовой ввод')
+    voice_root = ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, 'Параметры диктовки') is not None and
+        ui.match_path(root, 'Закрыть поиск') is None, description='voice replaces search')
+    (OUT / 'find-to-voice.xml').write_bytes(ET.tostring(voice_root, encoding='utf-8'))
+    open_find()
+    find_root = ui.tree(); assert exact_query_empty(find_root) and ui.match_path(find_root, 'Параметры диктовки') is None
+    (OUT / 'voice-to-find.xml').write_bytes(ET.tostring(find_root, encoding='utf-8'))
     ui.tap('Закрыть поиск')
     running.wait(lambda: ui.match_path(ui.tree(), 'Найти в тексте') is None, 'Search close did not remove its controls')
     open_find(); ui.snapshot('find-cleared'); assert exact_query_empty(ui.tree())
@@ -123,6 +132,7 @@ def main():
         'room_version': 21, 'room_identity': schema['identityHash'], 'actual_android_emulator': True,
         'minified_installed_apk': True, 'body_sha256': body_sha, 'events': events,
         'literal_case_prev_next_wrap': True, 'native_selected_glyph_in_viewport_with_query_focus': True,
+        'actual_find_voice_panel_handover_without_recognizer_start': True,
         'query_clear_on_stop_and_process_death_not_persisted': True, 'exact_document_dates_notebook_identity_unchanged': True,
         'physical_phone': False}
     (OUT / 'find-result.json').write_text(json.dumps(result, indent=2) + '\n'); print(json.dumps(result))

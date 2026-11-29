@@ -154,7 +154,7 @@ fun NoteEditorScreen(
                 }
                 override fun onPartial(text: String) { voicePartial = text }
                 override fun onFinal(text: String) {
-                    if (!voiceClosing && !ui.modalOpen && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                    if (!voiceClosing && !ui.modalOpen && !ui.find.open && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                         viewModel.insertVoiceText(text, voiceStructureAtStart)
                         // A confirmed phrase is not the end of a hold/toggle gesture.
                         // Keep the same panel and pointer target; do not move focus mid-dictation.
@@ -196,7 +196,7 @@ fun NoteEditorScreen(
         if (voiceState == com.notessync.app.voice.VoiceState.IDLE) focusAfterVoice = false
     }
     fun startVoiceInput() {
-        if (!viewModel.isReady || viewModel.isClosing || viewModel.accessDenied || viewModel.previewMode || voiceClosing || captureState.busy || audioPlaying) return
+        if (!viewModel.isReady || viewModel.isClosing || viewModel.accessDenied || viewModel.previewMode || ui.find.open || voiceClosing || captureState.busy || audioPlaying) return
         if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || permissionPending) return
         val engine = currentVoiceEngine.value
         if (!voiceManager.isAvailable(engine)) {
@@ -386,9 +386,14 @@ fun NoteEditorScreen(
                 EditorTopBar(viewModel, ui, settingsState, onExit = { if (ui.find.open) ui.find.close() else exit() }, onCalendar = {
                     voiceManager.cancel()
                     scope.launch { if (viewModel.saveNow(force = true)) onOpenCalendar() }
-                }, voiceEnabled = voiceEnabled, onVoice = { ui.showVoice = true },
+                }, voiceEnabled = voiceEnabled, onVoice = { ui.find.close(); ui.showVoice = true },
                     onFormattingPanelChange = { SettingsRepository.get(context).setFormattingBarPosition(it) },
-                    transformIdle = voiceIdle() && !voiceClosing && !captureState.busy && !audioPlaying)
+                    transformIdle = voiceIdle() && !voiceClosing && !captureState.busy && !audioPlaying,
+                    onFind = {
+                        // Invalidate recognition callbacks in the click itself, before another main-loop callback or frame.
+                        ui.showVoice = false; focusAfterVoice = false; voiceManager.cancel()
+                        ui.find.start(viewModel.drawingIdentity)
+                    })
                 if (ui.find.open && findReadable) EditorFindBar(ui.find, find)
                 if (ui.showVoice) EditorVoicePanel(ui, settingsState, SettingsRepository.get(context), voiceState,
                     voicePartial, voiceEnabled, onStart = { startVoiceInput() }, onFinish = { finishVoiceInput() },

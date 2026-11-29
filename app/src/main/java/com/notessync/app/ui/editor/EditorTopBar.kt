@@ -23,7 +23,8 @@ import androidx.compose.ui.platform.testTag
 @Composable
 internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, settings: SettingsState,
     onExit: () -> Unit, onCalendar: () -> Unit, voiceEnabled: Boolean, onVoice: () -> Unit,
-    onFormattingPanelChange: (FormattingBarPosition) -> Unit, transformIdle: Boolean = true) {
+    onFormattingPanelChange: (FormattingBarPosition) -> Unit, transformIdle: Boolean = true,
+    onFind: () -> Unit = { ui.showVoice = false; ui.find.start(viewModel.drawingIdentity) }) {
     val context = LocalContext.current.applicationContext
     val quickTransform = remember(context) { quickTransformAvailability(context) }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {
@@ -66,7 +67,7 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                         DropdownMenuItem(text = { Text(uiText("Найти в тексте")) },
                             leadingIcon = { Icon(Icons.Default.Search, null) },
                             enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
-                            onClick = { ui.dismissMenus(); ui.showVoice = false; ui.find.start(viewModel.drawingIdentity) })
+                            onClick = { ui.dismissMenus(); onFind() })
                         // Этап 79: одна панель оформления — переключаем её место прямо здесь.
                         val panelOnTop = settings.formattingBarPosition == FormattingBarPosition.TOP
                         DropdownMenuItem(text = { Text(uiText(if (panelOnTop) "Панель снизу" else "Панель сверху")) },

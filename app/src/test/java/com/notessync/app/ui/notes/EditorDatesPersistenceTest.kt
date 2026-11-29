@@ -108,7 +108,7 @@ class EditorDatesPersistenceTest {
                 read.complete(Unit)
             } }
         }
-        entered.await()
+        withTimeout(15_000) { entered.await() }
     }
     @Test fun `notebook deletion and protection revoke ordinary note dates live`() = runBlocking {
         val book = NotebookEntity(name="Book").let { it.copy(id=db.notebookDao().upsert(it)) }
