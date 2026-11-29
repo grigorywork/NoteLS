@@ -315,3 +315,6 @@ AUD006 extension: seeded2105344byte ordinary public record causes actual process
 AUD014: exported QuickNote consumes reserved draft keys from separate foreground ordinary caller normalUID10070/10212. Known synthetic public UUID row is overwritten and converted to task without NoteLS input/save tap. Empty launch and protected-row controls preserve whole current rows; original private text absent. No arbitrary UUID discovery/background launch/private bypass claim. This makes14 numbered findings; AUD006backup+large-open and AUD008favorite are extensions, not extra roots.
 
 Proof [editor-intent-native4](postqueue-2026-11-29-editor-intent-native4.json). Initial independent verifier rejected aapt2 boolean=true rendering; actual typed attribute inspected and strict equivalent boolean parser corrected, no APK/probe/assert/deadline change or CI rerun. Production72 unchanged; no fixes before full3activehours.
+
+
+Task-password diagnostic46293363356/job141441739574 completed25/4/0: all21legacy pass; four newcases time out15s VIRTUAL before realRoom/KDF barrier. No task-policy conclusion, no newfinding. Negativeproof task-password-red13-first.json; correction moves only two15000ms waits to realDefault dispatcher with same positive conditions/assertions, no app changes. Source-review4 bundles7 additional source/host scopes and exact hashes; no extra confirmed defect.

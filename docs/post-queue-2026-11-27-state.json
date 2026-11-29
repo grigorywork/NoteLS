@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 5347429,
+    "active_ms": 5598436,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1087,6 +1087,82 @@
           "/workspace/scratch/notels-postqueue-audit/task-password-red13-plan.json",
           "app/src/main/java/com/notessync/app/security/TaskPasswordController.kt"
         ]
+      },
+      {
+        "start": "2026-11-29T18:07:06.250327+00:00",
+        "scope": "Review all variable-field cursor readers and restore validation paths for lossless large-record recovery",
+        "source_head": "824e483c39fe17769c0bc74a3c580c86b2071c26",
+        "end": "2026-11-29T18:08:04.364351+00:00",
+        "active_ms": 58114,
+        "notes": "Reviewed full variable-field cursor/read and restore dependency scope; proved hostSQLite TEXT length embeddedNUL and fragmentedUTF8 pitfalls using exact roundtrips, no Android/runtime/product fix claim. Recovery requires all moderate fields aggregate, old records, valid nonASCII/NUL, sameSQLsnapshot/querybudget and staged validation rollback.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/row-reader-recovery-inventory.json",
+          "/workspace/scratch/notels-postqueue-audit/row-reader-byte-semantics-host.json",
+          "app/src/main/java/com/notessync/app/data/backup/BackupManager.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:08:13.460467+00:00",
+        "scope": "Audit automatic synchronization lifecycle and bounded resource ownership while diagnostic runs",
+        "source_head": "824e483c39fe17769c0bc74a3c580c86b2071c26",
+        "end": "2026-11-29T18:08:55.735527+00:00",
+        "active_ms": 42275,
+        "notes": "Reviewed foreground-only automatic sync/network callback disposal/coalesced retries/serial transfer ownership/NSD trust boundaries and ordinary ack feedback. No new confirmed defect or measured battery claim; MAX version-collision and equal-version convergence remain unproven rather than assumed data loss.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/automatic-sync-lifecycle-scope2.json",
+          "app/src/main/java/com/notessync/app/sync/auto/AutomaticSyncRuntime.kt",
+          "app/src/main/java/com/notessync/app/sync/core/SyncResources.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:09:46.109272+00:00",
+        "scope": "Audit diagnostic logging and exported file grants for protected data retention",
+        "source_head": "824e483c39fe17769c0bc74a3c580c86b2071c26",
+        "end": "2026-11-29T18:10:16.031416+00:00",
+        "active_ms": 29922,
+        "notes": "Reviewed production logging search, FileProvider roots/read-only original-photo grants, camera token/revoke cleanup, audio fresh identity/path gate and bitmap lifecycle; recorded AUD002 related cached media callback scope as source-only, no new runtime root or retroactive recipient-erasure claim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/media-logging-grants-scope2.json",
+          "app/src/main/java/com/notessync/app/ui/editor/EditorDialogs.kt",
+          "app/src/main/res/xml/file_paths.xml"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:10:32.615907+00:00",
+        "scope": "Audit trash purge and conflict copy preservation across drawings subtasks attachments",
+        "source_head": "824e483c39fe17769c0bc74a3c580c86b2071c26",
+        "end": "2026-11-29T18:11:08.925070+00:00",
+        "active_ms": 36309,
+        "notes": "Reviewed trash/purge/newtombstone child wipe/reference-aware postcommit file cleanup/conflict-copy newUUID bytes+hash and bounded drawing/subtask stores; drawing depth12 precheck distinguishes safe parser from manifestAUD013. No additional confirmed root; primary timer reuse belongs existingAUD004 and lateattachmentraceAUD005 stillrequiresownfix.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/purge-conflict-child-storage-scope2.json",
+          "app/src/main/java/com/notessync/app/notes/actions/NoteActions.kt",
+          "app/src/main/java/com/notessync/app/data/drawing/DrawingStore.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:11:20.907211+00:00",
+        "scope": "Audit ordinary editor save merge baselines and explicit transform revision boundaries",
+        "source_head": "824e483c39fe17769c0bc74a3c580c86b2071c26",
+        "end": "2026-11-29T18:11:58.124897+00:00",
+        "active_ms": 37217,
+        "notes": "Traced existing full committed baseline, timing/child observers, metadata-only no-op path and explicit transform precheck versus later TX. Recorded lossless conflict/format-offset/UIpublication regression requirements for AUD008, without product implementation or new runtime finding.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/editor-peer-merge-scope2.json",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:12:48.021627+00:00",
+        "scope": "Verify actual password revocation regression reports and exact controls",
+        "source_head": "824e483c39fe17769c0bc74a3c580c86b2071c26",
+        "end": "2026-11-29T18:13:35.191809+00:00",
+        "active_ms": 47170,
+        "notes": "Independently verified25/4/0: all4new fail exactvirtual15s before realKDF barrier/policy assertions, all21legacy pass. Preserved negativeproof; changed only2fixtureawait contexts to realDefault15000ms with sameconditions/assertions. No product/policy result claimed; fresh correctedtarget needed.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-task-password-red13-first.json",
+          "/workspace/scratch/notels-postqueue-audit/TaskPasswordRevocationAuditTest.kt"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1107,7 +1183,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T18:05:57.062957+00:00",
+  "updated_at": "2026-11-29T18:13:35.191809+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

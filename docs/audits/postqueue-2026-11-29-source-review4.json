@@ -1,0 +1,264 @@
+{
+  "status": "SOURCE_AND_HOST_AUDIT_COVERAGE_NOT_PRODUCT_FIX_OR_ANDROID_PASS",
+  "created_at": "2026-11-29T18:12:31.522869+00:00",
+  "production_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "scopes": [
+    {
+      "original": "quick-recreation-actions-scope.json",
+      "sha256": "34b66a756df722cf0aed6aaf1d06a87d07f938bbc40a35feb4d68cc0deea2cf3",
+      "bytes": 2930,
+      "content": {
+        "reviewed_at": "2026-11-29T17:29:52.898281+00:00",
+        "status": "SOURCE_REVIEW_NOT_NEW_CONFIRMED_FINDING",
+        "source_hashes": {
+          "app/src/main/java/com/notessync/app/widget/QuickTaskViewModel.kt": "b6ea31220b6d93fda6218113a185b9bc2495f55ff6632e86c481f6360fc823d1",
+          "app/src/main/java/com/notessync/app/widget/QuickTaskStore.kt": "b6158d695af906c053ee36f3f9a1d5d3e34e1064984c8f7e6ed2b8bc755b5e18",
+          "app/src/main/java/com/notessync/app/widget/QuickNoteActivity.kt": "46fdaa5dba4c34ae4cf7d8b5598ccd935d070503d1539e339ef54506ba50d481",
+          "app/src/main/java/com/notessync/app/widget/DayTaskActions.kt": "1fde7f1f0963bc48a8da389faa9be85e607660ac8e06fe5cc0e00fb115088ab0",
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskReceiver.kt": "2fd6cfa6bc8e935b8b151c8a8096a2d6b25c610d1c6d05788f2c9f47bf6fa5b8",
+          "app/src/main/java/com/notessync/app/tasks/running/RunningTaskActions.kt": "3dcc68e9785240cd8b6df7807f1746077b517d5422e46843ed389fb0cb3606be",
+          "app/src/main/java/com/notessync/app/reminders/BootReceiver.kt": "c96e3102d73e388569616326f01561e9c9d728430600b89e7d91b4b1ffc16f9f",
+          "app/src/test/java/com/notessync/app/widget/QuickTaskViewModelTest.kt": "f8ae0e09a7cfb084348e8ae40a56b14773781cd1e91cbafb545410a3ff6fa1ed",
+          "app/src/test/java/com/notessync/app/widget/QuickTaskStoreTest.kt": "f0a793569895a7243a6658afc2d1f3b28628199f38533d2c1eabf3e9f6218c65"
+        },
+        "observations": [
+          "QuickTask restoration intentionally reuses sync identity, serializes overlapping instances through shared writes mutex; existing restore/missing local ID, failure retention, onStop noncancellable tests cover expected persistence. They do not prove external Intent origin separation.",
+          "MAX_TEXT applies to changeText but restored initial text bypasses that callback; no separate oversized external payload run or runtime claim.",
+          "QuickTaskStore protects old note/parent isProtected and deleted/purged note, preserves FK by update; it does not check parent isDiary/isDeleted directly. DayTaskActions likewise checks parent isProtected only. Widget list query separately hides diary parents. These source asymmetries are candidates, not runtime findings.",
+          "Running receiver nonexported, immutable PI, URI validates exact scheme/authority/no query/fragment/5-or-7 segments/valid child ID/positive generation and ID, then fresh row matches in RoomTX. Boot exported receiver rejects unrecognized action; foreground recovery can retry bounded timeout. No new confirmed command replay or identity defect."
+        ],
+        "future_tests_if_prioritized": [
+          "Diary-parent stale quick draft / day completion must not mutate protected diary content; plain/protected parents controls needed.",
+          "If external saved-state injection confirmed, remediate trusted restored state vs public Intent args while retaining ordinary recreation and overlapping instance safeguards."
+        ],
+        "product_changed": false
+      }
+    },
+    {
+      "original": "row-reader-byte-semantics-host.json",
+      "sha256": "cddc8f34bc523a33248eb9c193dba89f3de72fadd11732a1f794af2153076faf",
+      "bytes": 1859,
+      "content": {
+        "status": "HOST_SQLITE_DESIGN_OBSERVATIONS_NOT_ANDROID_OR_PRODUCT_FIX",
+        "sqlite_version": "3.53.1",
+        "reviewed_at": "2026-11-29T18:08:04.330268+00:00",
+        "cases": [
+          {
+            "source_utf8_sha256": "157ced140cee688081b03950c1d1b685790f2454f03ffb8c288e6c96a5aca343",
+            "text_length_SQL": 25,
+            "blob_bytes_SQL": 37,
+            "all_chunks_reassembled_exact": true,
+            "contains_embedded_NUL": false
+          },
+          {
+            "source_utf8_sha256": "49929c7b026fd11a0bef3e43b839c45fb92231b90789f56be4f02a8ea97b64b0",
+            "text_length_SQL": 6,
+            "blob_bytes_SQL": 13,
+            "all_chunks_reassembled_exact": true,
+            "contains_embedded_NUL": true
+          },
+          {
+            "source_utf8_sha256": "640d342bb66cce2d4363ef09e0138ab7b261b1f0782ffec9d270d0b2d7db97bd",
+            "text_length_SQL": 8,
+            "blob_bytes_SQL": 10,
+            "all_chunks_reassembled_exact": true,
+            "contains_embedded_NUL": false
+          },
+          {
+            "source_utf8_sha256": "6402bede9d5072f8ffe4938bd9a81207ef33d0e07b26ed16373f7761c691c772",
+            "text_length_SQL": 19,
+            "blob_bytes_SQL": 21,
+            "all_chunks_reassembled_exact": true,
+            "contains_embedded_NUL": false
+          }
+        ],
+        "supplementary_codepoint_split_requires_whole_field_decode": true,
+        "combined_5_fields_at512KiB_total_bytes": 2621440,
+        "important_limits": [
+          "TEXT length stops at NUL; byte length must use CAST AS BLOB for lossless old data.",
+          "SQL substr(TEXT) indexes Unicode scalars, neither UTF8bytes nor UTF16indices.",
+          "Byte fragments must be joined before UTF8 decode to avoid replacing split multibyte sequences.",
+          "Per-field bounds alone do not bound aggregate CursorWindow row footprint.",
+          "Host SQLite observations do not prove Android CursorWindow or Room generated query; future SDK28/35 exact source and concurrency tests mandatory."
+        ],
+        "production_code_changed": false
+      }
+    },
+    {
+      "original": "row-reader-recovery-inventory.json",
+      "sha256": "f7cde5ce75d575a74f541e19cab3eed755710942aa2aa2ac01d8e530c275999c",
+      "bytes": 3143,
+      "content": {
+        "status": "AUD001_AUD006_RECOVERY_SCOPE_REVIEW_NO_NEW_CONFIRMED_ROOT",
+        "source_hashes": {
+          "app/src/main/java/com/notessync/app/data/local/entity/NoteEntity.kt": "d15e2e35e5a1e5e9198b320f53c71a209edaa40779aa1d7d9a958c8dbfbfc186",
+          "app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt": "3a12ef5dd7145b82ed5e96a6fe33a6e9da7630afd8749c0d5949ca88fe928a1c",
+          "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt": "390ec5bf7da1c34dc9da385074dca55f264cf62f47721f896975643778926d2c",
+          "app/src/main/java/com/notessync/app/data/backup/BackupManager.kt": "9a5ecaf8432480b3fedb9640322b3bf4a5a691f7b071e28f7ecd36d52a1058a7",
+          "app/src/main/java/com/notessync/app/notes/diary/DiarySnapshot.kt": "c0447646871388484b041fa17b1f29a10f526e485bb01edbf528b6bf4a61cd40",
+          "app/src/main/java/com/notessync/app/data/quotes/QuoteSnapshot.kt": "4c886b5a7f36943404f39df28d5ec9ee64054016248fc1cec74da934e694b7ab"
+        },
+        "variable_note_columns": [
+          "syncId",
+          "title",
+          "content",
+          "textFormat",
+          "tablesData",
+          "noteColor",
+          "taskColor",
+          "passwordHash",
+          "passwordSalt"
+        ],
+        "live_important_reads": [
+          "normalNoteDao getById/getBySyncId full rows are shared by editor, sync apply, media and recovery paths; fixing sync projection alone leaves existing oversize records unopenable",
+          "getSyncSnapshotSince joins fullparent plusdrawing and notebookSyncId; one shared transaction captures notebooks/attachments/tags/subtasks then hashes files outside TX",
+          "ordinary lists rawCards are bounded projections; legacy observeAll/rawQuery/getForDayRange definitions have no current app callers found by text search; avoid claiming every UI list loads full documents",
+          "QuickNote observes full rows byday; a separately seeded large dated row could affect this additional surface but not yet executed as UI proof"
+        ],
+        "restore": [
+          "createBackup snapshots DB+WAL under writer TX then checkpoints isolated copy and streams archive; does not cursor-read full note fields, consistent with proven export success",
+          "restore validates staged Room schema/FK/quote/diary/subtask/drawing/count/attachmentpaths before live transaction; preserving these checks mandatory",
+          "copyTable SELECT* requires entire row CursorWindow; SQL-side copying candidate must preserve SQLite types and byte-exact fields/FK order/rollback rather than per-field truncation",
+          "variable strings in other tables also need reader policy, but no runtime giantNotebook/Tag/Attachment case confirmed here"
+        ],
+        "future_required_cases": [
+          "multiple moderate fields whose combined row exceeds2MiB",
+          "nonASCII supplementary characters and embedded NUL",
+          "unsupported future drawing payload rawbytes retained",
+          "already-stored oversize row open/save/backup restore/sync; explicit fresh access/identity and no old body overwrite",
+          "legacy querybudget including count of any WITH SQL asactualquery, oneconsistentjoined snapshot and concurrentwriter/hashoutsideTX guards"
+        ],
+        "host_byte_semantics_evidence": "row-reader-byte-semantics-host.json",
+        "production_code_changed": false
+      }
+    },
+    {
+      "original": "automatic-sync-lifecycle-scope2.json",
+      "sha256": "b30e692a6bbe0fe58252ed4116b21af10829e63da2cec40c075a9c3bef02ff0f",
+      "bytes": 3395,
+      "content": {
+        "status": "SOURCE_AUDIT_NO_NEW_CONFIRMED_DEFECT_NO_PHYSICAL_BATTERY_MEASUREMENT",
+        "reviewed_at": "2026-11-29T18:08:55.700010+00:00",
+        "hashes": {
+          "app/src/main/java/com/notessync/app/sync/auto/AutomaticEngine.kt": "0868686e42cc819b7ec6abb45d6b76c10343f7f305d574c54a1bf00142f1a56e",
+          "app/src/main/java/com/notessync/app/sync/auto/AutomaticSyncRuntime.kt": "3bf7dad264a4cc231a32c5b93238e2e8c81d0f2c94eb8d1e4868e556f1e70a46",
+          "app/src/main/java/com/notessync/app/sync/auto/AndroidAutoNetwork.kt": "6eae5cc9f2584740694a0b89bf1ad409b1de7fc763c41be185d8de196708c0c4",
+          "app/src/main/java/com/notessync/app/sync/auto/WifiNetworks.kt": "aede868c14fe133d926647efb73029eede70d0363309231a3e9e3ff8bfe8de63",
+          "app/src/main/java/com/notessync/app/sync/core/SyncWorkGate.kt": "9e14992a60996dd0db0117d6c6326d846217789c2ce2c8fc8dee1a672ac0c95c",
+          "app/src/main/java/com/notessync/app/sync/core/SyncResources.kt": "a875a5f57b580ac4cebe8446df847817526ce98fd238c41a329e82a47bc2a71f",
+          "app/src/main/java/com/notessync/app/sync/core/SyncSession.kt": "bb0f4b8972ebfa1e093ba14b98f59cc40a824827a4897d50657fc3799b8d733a",
+          "app/src/main/java/com/notessync/app/sync/core/ConflictResolver.kt": "cc140b0cf1cbea56c4ed8f120cd0da04fc8b1482fdb584d55c1a3b72157892e5"
+        },
+        "observed_guards": [
+          "Automatic owner eligibility foreground/settings/peer-ready/WiFi/pause/generation; leaving foreground immediately closes sockets and cancels owner, callbackFlow awaitClose unregisters network/Room callbacks. No new Service/Worker/idle polling found in this path.",
+          "Network discovery accepts only paired IDs, localIPv4/fixedport/version and sameNetwork whenprovided. Bounded8 resolutionqueue/64resolved with5s resolution, closed callback guards. Discovery alone is not trust; handshake storedsecret/revision/expectedpeerID checked before data.",
+          "Incoming invalid handshake socket5s, failures8 then10s backoff, no forever rapid invalid loop; outgoing attempts3 with2s/5s waits triggered byactualevents/coalescedpending.10min current attempt close bound.",
+          "Manual/backup/restore gate has consistent transfer-before-operation ordering; pause leases close idempotently. Closing resource owner interrupts accept/read and closes a late-arriving resource immediately. Existing tests cover these cases, not rerun this slice.",
+          "Changes from child drawings/subtasks occur in atomicparent-date transaction and therefore invalidate observednotes; raw out-of-band SQL child-only mutation is not claimed supported editpath.",
+          "Sync automatic sessions deliberately use Long.MIN_VALUE/full snapshots. Conditional timestamp+dirty acknowledgement avoids ordinary self-feedback writes; oldMAXtimestamp version-collision hypothesis remains unproven, do not claim newdirtyrow absent from future snapshot.",
+          "Equal-version differing-body conflict policy KeepLocal is explicit in resolver; convergence/dataloss behavior under ties not newly tested or reported as confirmed defect. Future fix must not silently replace this policy without integration regression."
+        ],
+        "baseline_existing_test_paths": [
+          "app/src/test/java/com/notessync/app/sync/AutomaticEngineTest.kt",
+          "app/src/test/java/com/notessync/app/sync/SyncResourcesTest.kt",
+          "app/src/test/java/com/notessync/app/sync/SyncAcknowledgementTest.kt"
+        ],
+        "no_product_changes": true,
+        "tests_not_run_this_slice": true
+      }
+    },
+    {
+      "original": "media-logging-grants-scope2.json",
+      "sha256": "79c2ee4930820ce400995d79c6893ae1692d0c738351b3d3fd2cc1d650b733ad",
+      "bytes": 3221,
+      "content": {
+        "status": "SOURCE_REVIEW_AUD002_RELATED_MEDIA_SCOPE_NO_ADDITIONAL_RUNTIME_ROOT",
+        "reviewed_at": "2026-11-29T18:10:15.992945+00:00",
+        "hashes": {
+          "app/src/main/java/com/notessync/app/ui/editor/EditorDialogs.kt": "5b7a95f8c2021b54420e5aecf46084c39419e0b6a61552b9683d09e1a9c2e0d9",
+          "app/src/main/java/com/notessync/app/ui/notes/EditorMedia.kt": "8cfacab865ce3b0e57a250651b1586cbe67a92f255bc0dc603923a68ca8f71da",
+          "app/src/main/java/com/notessync/app/ui/notes/photos/PhotoBitmapLoader.kt": "7fe0e30e477d9f744814d1599fb4fb2a5be7dbda9a241c63dbe0dfed9e68d014",
+          "app/src/main/java/com/notessync/app/data/attachments/CameraCaptureStore.kt": "095156010cbe97c01ebacbfd1867eb02303a98e9d8e04b627964ca76b3e3668f",
+          "app/src/main/res/xml/file_paths.xml": "7987eaeb244e9e028257257526f75786a266fcb4f3b9ed32ff9ced504c7051f1",
+          "app/src/main/res/xml/backup_rules.xml": "8ffa00304882dcfff4b81d0bb2565aebd8624ff2fd7b62f54a8f2c2849dcd85e",
+          "app/src/main/res/xml/data_extraction_rules.xml": "fe213ee98c55da85a53dc3946bf89f78d820c6cf7b12e6d38c4176646fc2db60"
+        },
+        "observations": [
+          "No production Log.*, println or printStackTrace call found in app/src/main/java text search. This is static coverage, not proof of framework/library logs or physical device forensic absence.",
+          "FileProvider exportedfalse, grants explicit, roots attachments/ and cache/camera only. Original-photo viewer supplies read grant only. Camera gets read/write to syntheticUUID.jpg token and revoke+delete in cancellation/finally; no root/sharedpref/key provider roots.",
+          "Original-photo UI callback captures AttachmentEntity/path and creates URI onIO before ACTION_VIEW. There is no explicit fresh access/session/attachment identity check in openAttachment itself. Cached photo modal after lock belongs to already-confirmedAUD002 futurefix scope; this separate viewer launch race has NOT been runtime reproduced.",
+          "Photo loader repeats only STARTED, two concurrent decodes globally, canceled undispatched bitmap recycled, ready bitmap retained in current composition. Therefore preventing stale composition content also matters for ready photos; decodedprivatevisibility not separately measured.",
+          "Audio resolution rereads attachment ownership and fresh NoteAccess plus canonical attachments prefix, bounded file size; audio commit and parent metadata in fresh transaction. No newly confirmed unauthorized audio access.",
+          "OS allowBackupfalse + legacy/cloud/device-transfer exclusions cover full DB/root/files/sharedprefs, with explicit AI/backup/sync key exclusions. Does not substitute for manual encrypted archive or external recipient copying."
+        ],
+        "future_fix_contract": [
+          "AUD002 remediation must invalidate modal/photo/original-file callbacks after session/UUID/parent revocation and preserve genuine authorized drafts.",
+          "Do not promise retroactive erasure of a file explicitly shared to another app before lock; that recipient may legitimately retain its own copy.",
+          "Retain camera process-recreation token and noncancellable cleanup, never grant an unrelated path or silently discard pending user data."
+        ],
+        "runtime_tests_executed_this_slice": false,
+        "product_changed": false
+      }
+    },
+    {
+      "original": "purge-conflict-child-storage-scope2.json",
+      "sha256": "97512d0c2dabb44c2190add763b4a436ff8a2daa5e581fec7493018b56e86d13",
+      "bytes": 2843,
+      "content": {
+        "status": "SOURCE_AUDIT_NO_ADDITIONAL_CONFIRMED_ROOT",
+        "reviewed_at": "2026-11-29T18:11:08.876799+00:00",
+        "hashes": {
+          "app/src/main/java/com/notessync/app/notes/actions/NoteActions.kt": "482b0d1678a1a5ec246822c5ea61dc36715ac38bab20d637b03d2a7772cf2a9f",
+          "app/src/main/java/com/notessync/app/data/drawing/DrawingStore.kt": "99f011dc035b4a17a772c755c85f6b2f11a418bcbe64a7826168281f81b2af90",
+          "app/src/main/java/com/notessync/app/data/subtasks/SubtaskStore.kt": "d7303203fe8e06e4080dea75934902c1279bc6eaa74a46d005d6f8270b238c53",
+          "app/src/main/java/com/notessync/app/notes/drawing/NoteDrawing.kt": "bf66263d724de954c16535f3773fbf43ca487a5042c5b43fd6aac097be6657a6",
+          "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt": "390ec5bf7da1c34dc9da385074dca55f264cf62f47721f896975643778926d2c"
+        },
+        "observations": [
+          "Trash/restore/purge use fresh parent/UUID/access in one TX and bounded400 IDgroups; all-trash uses increasing IDs. Selection state does not supply an old document for write.",
+          "Permanent deletion constructs a new tombstone with onlyidentity/deletion/created/version metadata; wipes protectedbody/format/table/credential fields. DAO update clears drawing/subtask children; explicit attachments/tags cleanup before parent update, files only removed after commit and no canonical reference remains.",
+          "Conflict copy preserves new ownership and generates freshattachmentUUIDs; actual byte copy/size+hash checked and rollback-discard tracks newlywritten files. Existing source tests cover sharedcanonicalfile preservation and rollback, not newly run here.",
+          "Drawing boundeddecode validates byte size and lexical depth12 BEFORE Json tree; therefore boundedmanifest StackOverflow AUD013 must not be falsely generalized to this separate parser. Unknownfuturebounded payload retainedbyteexact/read-only.",
+          "Drawing store counts per-document256KiB/library16MiB/count10000 plus byteCount consistency/FKowner/purge validation before live restore. Subtaskreplace checks changed rows only and count100000 budget.",
+          "Trash paused(note) uses primary TaskTimer helpers: already confirmedAUD004 arithmetic applies to this related source path; no additional runtime case executed or extra numberedroot.",
+          "AUD005 late receiveAttachment publication remains a distinct commit-time owner-race; postcommit reference-aware purge cleanup does not by itself fix publishing a file after its metadata disappears."
+        ],
+        "retained_controls": [
+          "DrawingPersistenceTest trashretain/purge/physicaldelete",
+          "DrawingPersistenceTest invalidbatch and restoreinsert rollback",
+          "NoteActionsTest failedbatch/sharedcanonicalfiles",
+          "SyncFileConflictTest independentcontent+attachment conflict copy"
+        ],
+        "product_changed": false,
+        "runtime_tests_executed_this_slice": false
+      }
+    },
+    {
+      "original": "editor-peer-merge-scope2.json",
+      "sha256": "48e46f3ffa37fce50d401eff8f9600f3662e4e5ab965940f98ca965202f80bba",
+      "bytes": 2508,
+      "content": {
+        "status": "AUD008_FOLLOWUP_SOURCE_ANALYSIS_NOT_IMPLEMENTED",
+        "reviewed_at": "2026-11-29T18:11:58.091130+00:00",
+        "source_sha256": "def2253c340b83a494df051199ca755db5f9a6d66470ec255d9e256982c8b533",
+        "observations": [
+          "lastSavedNote is existing full committed baseline, so no schema migration is needed merely to identify untouched parent fields. Timing observer replaces baseline timing while retaining old document, and child observers have separate committed baselines.",
+          "persistNow reads fresh full note inTX, preserves fresh credentials/pin/created/parent unless explicit destination, merges only external task timing. Ordinary favorite makes no-op comparison false and still emits cached body, matching confirmedred11.",
+          "Unchanged stale document no-op avoids DBbodywrite but caches previous document/timing rather than rebasing UI body to peer text; later metadata-only action may then reproduce same confirmedAUD008 path. This secondary sequence not separately tested.",
+          "Explicit applyTransform checks source before document.replaceRange and later ordinary save. Peer change between check and TX remains the independently proven red7 race. Capture-ownsave serialization fix is separate and must remain.",
+          "Overlapping sed ranges displayed boundaryline twice in console; source has ONE persistNow call in saveDocument. No duplicated-save defect claimed."
+        ],
+        "future_validation_contract": [
+          "For untouched local document fields, metadata-only save must preserve peer committed content/format/tables andnot silently erase parentmove/credentials.",
+          "Body text and range-based formatting are coupled; do not apply old formatting offsets to unrelated fresh peerbody via naive independentfieldmerge.",
+          "Local body edits concurrent with peerbody must retain both meaningful userdata or refuse with draft intact under an explicit conflict policy; no silently overwritten peerbody, no silently dropped localedit.",
+          "Publish baseline and UI document only after acceptedTX, and only if submitted snapshot is still current; a newer user edit while saving must remain pending.",
+          "Retain atomic stroke/subtask3waymerge, unknownfuturetable/drawing rawbytes, timingobserver/cache/undo/sameSaveMutex guards, freshNotebook UUID/current access.",
+          "Any apply source revision precondition must be checked in same atomic write snapshot as body update, with no reentrant saveMutex and no paidAI calls."
+        ],
+        "product_changes": false,
+        "new_runtime_claim": false
+      }
+    }
+  ]
+}

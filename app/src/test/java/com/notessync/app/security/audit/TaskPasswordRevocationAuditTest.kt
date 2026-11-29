@@ -64,13 +64,13 @@ class TaskPasswordRevocationAuditTest {
     private suspend fun pending(revoke: () -> Unit, mustReject: Boolean) {
         val done = CompletableDeferred<Boolean>()
         controller.unlock(note.id, note.syncId, false, PASSWORD) { done.complete(it) }
-        withTimeout(15_000) { gate.entered.await() }
+        withContext(Dispatchers.Default) { withTimeout(15_000) { gate.entered.await() } }
         assertTrue(gate.realKdfFinished)
         assertFalse(done.isCompleted)
         revoke()
         assertFalse(ProtectionSession.isUnlocked(note))
         gate.release.countDown()
-        val accepted = withTimeout(15_000) { done.await() }
+        val accepted = withContext(Dispatchers.Default) { withTimeout(15_000) { done.await() } }
         assertEquals("Authentication must not mutate the whole task", note, db.noteDao().getById(note.id))
         println("TASK_PASSWORD_REVOCATION requiredReject=$mustReject accepted=$accepted unlocked=${ProtectionSession.isUnlocked(note)} actualKdfCompleted=true wholeTaskUnchanged=true")
         if (mustReject) {
