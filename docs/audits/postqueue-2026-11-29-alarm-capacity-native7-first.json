@@ -1,0 +1,30 @@
+{
+  "status": "INDEPENDENT_FAILED_NATIVE_HARNESS_CLASSIFICATION_NOT_PRODUCT_PASS",
+  "run": 46308003170,
+  "job": 141487695631,
+  "source": "cf0c501f0dee15e9cbb0431eae57377e06d0a06c",
+  "artifact": 15328494070,
+  "archive_bytes": 192815,
+  "archive_sha256": "457c72d2f670e635cb90881e5647226f2886dd6f6faa2a171e1d52d6e7785261",
+  "cause": "CurrentMenuisa11ycontent-descriptionicon, oldsnapshotpreconditionrequiresvisibletext. ActualfreshXMLhasMenuDesc/nonzeroboundsandnoMenutext; originalPNGactuallyviewed.",
+  "small_API28_10_alarms_and_recovery_complete_verified": true,
+  "whole_rows_after_not_captured_before_failure": true,
+  "large_501_and_API35_not_executed": true,
+  "actual_quota_defect_unconfirmed": true,
+  "crashbuffer_noFATAL": true,
+  "failure_archive_rawSQLite_allowed_not_success_archive": true,
+  "actual_original_PNG_viewed": true,
+  "original_png_sha256": {
+    "api28/capacity-failure.png": "b5ee1c977504e7b07f0f40ed099b6d6f7c8a4c17bbdb1c80c1cbf9ee7fdac3c4"
+  },
+  "actual_failed_XML_sha256": "18cb508fa38cb074312bf257ec38a7c28f2dd7079baabb796f6d884db8ac2d08",
+  "required_fix": "CallerrecordedsnapshotgateacceptsexacttextORcontentdescMenu withpositivebounds/freshpackage+nonce; keepold15s+5capturebudgets, no sharedhelpersemanticschange/no productchange.",
+  "deterministic_host_regression": {
+    "actual_failed_XML_old_text_predicate": false,
+    "new_exact_a11y_label_package_nonce_bounds_gate": true,
+    "wrong_package_stale_nonce_wrong_label_invisible_bounds_fatal": true,
+    "actual_host_suite": "17/0 including9new+8legacy",
+    "no_shared_helper_or_assertion_timeout_change": true
+  },
+  "fixed_probe_prepared_not_yet_executed": true
+}

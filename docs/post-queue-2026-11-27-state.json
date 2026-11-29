@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 8688754,
+    "active_ms": 8909942,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1675,6 +1675,31 @@
           "/workspace/scratch/notels-postqueue-audit/audit_alarm_capacity_probe.py",
           "/workspace/scratch/notels-postqueue-audit/alarm-capacity-platform-source.json"
         ]
+      },
+      {
+        "start": "2026-11-29T20:45:12.721927+00:00",
+        "scope": "Prepare independent actual alarm capacity evidence verification without forcing quota failure outcome",
+        "source_head": "c0c4c08ff689a8f52932a6d03fd8e2d7318f3c2a",
+        "end": "2026-11-29T20:47:20.949359+00:00",
+        "active_ms": 128227,
+        "notes": "Preparedstrictnative7input/source/jobs/pin/schemafieldsets/wholeRows/UID/rawalarms+quota+recoveryXML/4freshnoncePNG verifierwithunforcedoutcomes. Syntaxonly; identifiedpossibleMenu_textvscontentdesc snapshotprecondition butpriorpopupXMLnoMenu soawaitactualfailurebeforefix. No product/nativepassclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/verify_alarm_capacity_native7.py",
+          "/workspace/scratch/notels-postqueue-audit/alarm-capacity-verifier-preparation.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:48:06.341887+00:00",
+        "scope": "Classify actual first capacity diagnostic failure before changing the harness",
+        "source_head": "c0c4c08ff689a8f52932a6d03fd8e2d7318f3c2a",
+        "end": "2026-11-29T20:49:39.303269+00:00",
+        "active_ms": 92961,
+        "notes": "Independentlyclassifiedactualnative7firstAPI28MenuDesc-onlyXML/PNG/logsnapshotline83;10actualalarms+pendingfalsepass,501/35NOTexecuted. Caller-onlyrecordedXMLa11ygatefixed; actualfailedXMLregression17hosttestsPASS/wrongidentitynoncegeometryfatal/same15s5capturebudget. No productfix/nofinding.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-alarm-capacity-native7-first.json",
+          "scripts/fixtures/alarm-capacity-native7-api28-home.xml",
+          "/workspace/scratch/notels-postqueue-audit/audit_alarm_capacity_probe.py"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1695,7 +1720,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T20:40:51.394561+00:00",
+  "updated_at": "2026-11-29T20:49:39.303269+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

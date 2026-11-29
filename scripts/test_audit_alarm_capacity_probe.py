@@ -1,4 +1,6 @@
-import unittest
+import unittest,xml.etree.ElementTree as ET,tempfile
+from pathlib import Path
+from unittest.mock import patch
 import audit_alarm_capacity_probe as p
 
 
@@ -27,6 +29,37 @@ class DurableRecoveryPrefsEvidenceTest(unittest.TestCase):
                     self.value.replace('<long name="revision" value="1"/>',''),self.value.replace('</map>','<long name="other" value="1"/></map>'),
                     self.value.replace('<long name="cursor"','<int name="cursor"'),self.value.replace('value="true"','value="yes"')]:
             with self.assertRaises(AssertionError):p.prefs(raw)
+
+class ActualHomeCaptureRegressionTest(unittest.TestCase):
+    def root(self):
+        path=Path(__file__).parent/'fixtures/alarm-capacity-native7-api28-home.xml'
+        if not path.exists():path=Path('scripts/fixtures/alarm-capacity-native7-api28-home.xml')
+        return ET.parse(path).getroot()
+    def test_actual_failed_home_has_Menu_description_and_no_visible_text(self):
+        root=self.root()
+        self.assertFalse(any('Меню' in n.get('text','') and p.ui.bounds(n) for n in root.iter()))
+        p.assert_home(root)
+    def test_wrong_package_nonce_label_or_geometry_cannot_be_captured_as_home(self):
+        for kind in ['package','nonce','label','bounds']:
+            root=self.root()
+            if kind=='package':root.set('root-package','other.pkg')
+            elif kind=='nonce':root.set('nonce','')
+            else:
+                menu=next(n for n in root.iter() if n.get('content-desc')=='Меню')
+                if kind=='label':menu.set('content-desc','Other')
+                else:menu.set('bounds','[0,0][0,0]')
+            with self.assertRaises(AssertionError):p.assert_home(root)
+    def test_snapshot_checks_its_recorded_XML_with_no_shared_helper_change(self):
+        root=self.root()
+        with tempfile.TemporaryDirectory() as temp,patch.object(p,'OUT',Path(temp)),patch.object(p.ui,'snapshot') as capture:
+            ET.ElementTree(root).write(Path(temp)/'home.xml')
+            p.snapshot_home('home')
+            capture.assert_called_once_with('home',expected_package=p.ui.PACKAGE)
+    def test_wrong_recorded_XML_is_fatal_even_if_capture_returned(self):
+        root=self.root();root.set('root-package','other.pkg')
+        with tempfile.TemporaryDirectory() as temp,patch.object(p,'OUT',Path(temp)),patch.object(p.ui,'snapshot'):
+            ET.ElementTree(root).write(Path(temp)/'home.xml')
+            with self.assertRaises(AssertionError):p.snapshot_home('home')
 
 
 if __name__=='__main__':unittest.main()

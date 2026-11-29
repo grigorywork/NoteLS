@@ -41,6 +41,17 @@ def whole_rows(connection):
     connection.row_factory=sqlite3.Row
     return {table:[dict(r) for r in connection.execute('SELECT * FROM '+table+' ORDER BY id')] for table in ['notes','notebooks']}
 
+def assert_home(root):
+    assert root.tag=='hierarchy' and root.get('root-package')==ui.PACKAGE
+    assert re.fullmatch('[a-f0-9]{32}',root.get('nonce','')),'Fresh recorded app XML required'
+    assert any((n.get('text')=='Меню' or n.get('content-desc')=='Меню') and ui.bounds(n) for n in root.iter()),'Visible exact Menu accessibility control missing'
+
+def snapshot_home(label):
+    # The actual top-bar Menu is an icon description, not a visible text caption.
+    # Validate the recorded fresh XML after capture, retaining package/nonce/bounds.
+    ui.snapshot(label,expected_package=ui.PACKAGE)
+    assert_home(ET.parse(OUT/(label+'.xml')).getroot())
+
 def seed_recovery(uid):
     remote=f'/data/user/0/{ui.PACKAGE}/shared_prefs';target=remote+'/alarm_recovery.xml'
     initial='<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="pending" value="true"/><long name="cursor" value="0"/><long name="revision" value="1"/></map>'
@@ -80,7 +91,7 @@ def observe(label,count,api,uid,baseline,remote):
     assert {x['at'] for x in rows}<=set(range(base,base+count*60000,60000)) and len({x['at'] for x in rows})==len(rows)
     assert all(x['at']>now+86400000 for x in rows),'Only farfuture fixture alarms allowed'
     if label=='small':assert not current['pending'] and len(rows)==count,'Small positive recovery must actually schedule every reminder'
-    ui.snapshot(label+'-home',expected_package=ui.PACKAGE,required_text='Меню')
+    snapshot_home(label+'-home')
     assert running.process_id()==pid
     ui.adb('shell','am','force-stop',ui.PACKAGE)
     conn,_,_=running.copy_database(OUT/('fixture-final-'+label));after=whole_rows(conn);conn.close()

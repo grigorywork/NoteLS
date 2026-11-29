@@ -1,0 +1,57 @@
+{
+  "status": "PROVEN_NATIVE_HARNESS_CORRECTION_NOT_PRODUCT_FIX",
+  "at": "2026-11-29T20:50:24.606162+00:00",
+  "first_failure": "docs/audits/postqueue-2026-11-29-alarm-capacity-native7-first.json",
+  "corrected_plan": {
+    "status": "CORRECTED_PROVEN_HARNESS_ONLY_NOT_EXECUTED",
+    "at": "2026-11-29T20:40:51.355274+00:00",
+    "scripts": {
+      "scripts/audit_alarm_capacity_probe.py": "audit_alarm_capacity_probe.py",
+      "scripts/test_audit_alarm_capacity_probe.py": "test_audit_alarm_capacity_probe.py"
+    },
+    "workflow": "android-alarm-capacity-native7-fixed.yml",
+    "branch": "codex/postqueue-alarm-capacity-native7-fixed",
+    "counts": [
+      10,
+      501
+    ],
+    "apis": [
+      28,
+      35
+    ],
+    "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+    "signed_run": 46265210835,
+    "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+    "actual_private_delivery_or_root_internal_call": false,
+    "root_persisted_fixture_before_launch": true,
+    "expected_PNG": [
+      "api28/small-home.png",
+      "api28/large-home.png",
+      "api35/small-home.png",
+      "api35/large-home.png"
+    ],
+    "controls": [
+      "10actualfuturealarms allaccepted/recoverypendingfalse/wholeNotesBooksunchanged required bothAPIs.",
+      "501outcomeobservations:allacceptedORmissingwithpendingfalseORpendingtrue afterbounded15s; noneisfalselyrequiredtolooklikequota.",
+      "AOSP35canonicaldefaultquota500/throw sourcealreadydownloaded; API28matchingquotasymbolabsent, nofalseplatformuniformityclaim.",
+      "Readactualplatformmax/rawnativealarmheaders/origWhen/UID/log/actualrecoveryXML; no quota/clock/exactalarmpermission/appdeadlineoverride.",
+      "Explicitlyfarfuture7days+minutealarms cancelledbyforce-stopaftereachfixture, noalarmfire/physicalbattery/ordinaryUI500notecreationclaim.",
+      "Whole501Notes+allBooksrows independentbeforeafter; successZIPnoDB/APK/key; all4freshPNGmanualafterrawverify."
+    ],
+    "host_guards": "17/0 actualfailedXMLa11yregression+alllegacy",
+    "product_changed": false,
+    "first_failed_proof": "docs/audits/postqueue-2026-11-29-alarm-capacity-native7-first.json"
+  },
+  "independent_verifier_preparation": {
+    "status": "VERIFIER_SYNTAX_ONLY_NOT_NEW_NATIVE_PASS",
+    "source_checked_without_settings_quota_clock_permission_mutations": true,
+    "native7_actual_pending": true,
+    "potential_snapshot_precondition_audit": "ui.snapshot required_text matchesonlytext; currentnative7callsMenu labelusuallycontent-desc. Needactualfailureartifactbeforecorrection; doNOTblindrerunweakenlabelgate.",
+    "prior_native6_Menu_nodes": {
+      "28": [],
+      "35": []
+    }
+  },
+  "no_app_test_signature_schema_changes": true,
+  "sameAPK_no_rebuild_resign": true
+}
