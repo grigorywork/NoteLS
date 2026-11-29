@@ -2277,3 +2277,16 @@ Signed 46190753382, артефакт 15281772301. APK SHA256 21704d2a695469f8ff2
 
 После очереди отдельный рефакторинг с проверками, затем3 новых фактических активных часа аудита→3 часа исправлений/оптимизации. Оба0ms, исключатьimplementation/refactoring/CIwait/idle/паузы/overlap. Не останавливаться только ради CIwait. GHAonly/безlocalSDKGradle; подпись/Secret сохранить, без reset/clean/forcepush/дубликатов/externalmessages. Физический телефон/батарея/стилус не измерены. Ниже история.
 
+
+
+2026-11-29T00:36:35.320624+00:00
+## Этап94 готов к полному CI; НЕ закрыт
+
+Кандидат1.10.68/code91/Room21/data2/security3. Полотно внутри заметки, палец/стилус, явный режим рисования/прокрутки, высота без растяжения штрихов. Сохранение по завершённому штриху, ограниченные векторы в отдельной note_drawings, атомарные parent/child/dates/history, backup/sync/legacy/conflict/purge/access guards. Никаких новых фоновых опросов/служб/wakelock.
+
+Целевой CI46206451014 SUCCESS82/0fail/0ignored/all21new/lint0error. API/ZIP/HTML/суммы классов/lintXML/exact6Robolectric12SHA512 независимо сверены; все три свежих NativeCompose PNG осмотрены. Источник app/test/schema: 3f2fc24921f7e398cebae3ca5e64f9a3ce6a9d6b. Схема21 экспортирована реальным Room processor черезGHA:9entities/identity0610c5e174dadda504b83c49ec634110/schemaSHAd659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698. Это не доказательство нового releaseAPK.
+
+Теперь normal FULL1024 ОЖИДАЕТСЯ, НЕpass до отчёта→autoSigned существующимSecret→независимыйAPK/actualRoom21→freshactualnative28+35 ALLlegacy+calendar10events/API+новыйdrawingfinger/syntheticstylus/cancel/resize/undo/reopen/processdeath→осмотр16calendar+8drawingPNG. Только после всего close94→95–97. Пока последний verifiedinstaller1.10.67/code90/Room20;93closed. Main/app/test/docs frozen до всех gates, диагностический --testsworkflow не сливать. Только доказанный harness script-only retry того жеAPK допустим без ослабления проверок/таймаутов.
+
+После очереди отдельный рефакторинг с проверками, затем3 новых фактических активных часа аудита→3 часа исправлений/оптимизации. Оба0ms, исключатьimplementation/refactoring/CIwait/idle/паузы/overlap. Не останавливаться только ради CIwait. GHAonly/безlocalSDKGradle; подпись/Secret сохранить, без reset/clean/forcepush/дубликатов/externalmessages. Физический телефон/батарея/стилус не измерены. Ниже история.
+
