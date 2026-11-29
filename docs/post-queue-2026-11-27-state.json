@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 7507716,
+    "active_ms": 7831346,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1519,6 +1519,66 @@
           "/workspace/scratch/notels-postqueue-audit/PostedReminderPrivacyAuditTest.kt",
           "/workspace/scratch/notels-postqueue-audit/posted-reminder-red17-fixed-plan.json"
         ]
+      },
+      {
+        "start": "2026-11-29T20:08:36.363916+00:00",
+        "scope": "Audit attachment publication acceptance cancellation and actual editor sync-gate reachability limits",
+        "source_head": "9d25d471ab1dd4eae84d3fecd6b86f58db1f29b2",
+        "end": "2026-11-29T20:11:01.578408+00:00",
+        "active_ms": 145214,
+        "notes": "ReviewedVerifiedSinkcleanup/currentowner/offeronce/framehash guarantees andeditorautopause+manualSyncONSTOPgate reachability. PreservedAUD005componentproof withexplicitnoactualUIoverlapclaim; pendingmetadatarevisionwindow remainsunconfirmed. Read17findingacceptance matrixwithoutproductimplementation.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/attachment-publication-followup-scope3.json",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "/workspace/scratch/notels-postqueue-audit/confirmed-findings-acceptance-matrix.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:12:39.271265+00:00",
+        "scope": "Independently classify corrected posted-reminder privacy regression reports and controls",
+        "source_head": "9d25d471ab1dd4eae84d3fecd6b86f58db1f29b2",
+        "end": "2026-11-29T20:13:43.816597+00:00",
+        "active_ms": 64545,
+        "notes": "Verifiedcorrected21/2/0/exact2ownerprivacyasserts/6prints/runtime12pins,19controlsPASS. Productionprotection yieldsfreshhidden=true yetpostedordinaryalerttitle remains; wholeNoteunchangedbeforefailure. AddedAUD018distinctnotificationpublication boundary, NotificationManagerShadowonly/noSignedSystemUIclaim; firstfixturefailure retained.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-posted-reminder-red17-fixed.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:17:28.917560+00:00",
+        "scope": "Recover and independently verify corrected posted-reminder artifact proof before relying on finding",
+        "source_head": "9d25d471ab1dd4eae84d3fecd6b86f58db1f29b2",
+        "end": "2026-11-29T20:17:57.060243+00:00",
+        "active_ms": 28142,
+        "notes": "Recovered missing independent proof: exact4HTMLblocks contain2policytraces+6stdoutrows+separateframeworkstderr. Corrected local verifier, actual21/2/19controls/runtime12pins passed; no duplicatefinding or productchange. Prior shellcontinuation recorded honestly.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/posted-reminder-verifier-recovery.json",
+          "docs/audits/postqueue-2026-11-29-posted-reminder-red17-fixed.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:18:02.555732+00:00",
+        "scope": "Audit deletion trash restoration purge and parent-child file lifecycle across all ordinary user paths",
+        "source_head": "9d25d471ab1dd4eae84d3fecd6b86f58db1f29b2",
+        "end": "2026-11-29T20:18:48.031675+00:00",
+        "active_ms": 45475,
+        "notes": "Reviewedfreshbatchdeletion/tombstones/childcleanup thenfollowedtimestampversion intoack/conflict. Existingguards retained; MAXversion lateackcandidate UNCONFIRMED, ordinarycontrols planned; no product/runtimechange.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/deletion-ack-version-scope4.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:18:56.202061+00:00",
+        "scope": "Draft real Room imported-version late acknowledgement regression with ordinary and near-maximum controls",
+        "source_head": "9d25d471ab1dd4eae84d3fecd6b86f58db1f29b2",
+        "end": "2026-11-29T20:19:36.456849+00:00",
+        "active_ms": 40254,
+        "notes": "Drafted6realNativeRoomcases usingactualimport/PIN/oldack withMAX-1+ordinarycontrols; exactwholeotherfieldsequalitybeforepolicy, plus7legacyStreaming/filecontrols=13expectedNOTpass. No localcompile/productchange.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/SyncSaturatedVersionAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/sync-version-red18-plan.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1539,7 +1599,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T20:06:00.012146+00:00",
+  "updated_at": "2026-11-29T20:19:36.456849+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
@@ -1554,5 +1614,12 @@
     "version": "1.10.72",
     "code": 95,
     "closed_at": "2026-11-29T13:34:36.690500+00:00"
+  },
+  "optimization_destination": "new_chat_after_audit",
+  "handoff_required_after_audit": true,
+  "latest_user_instruction": {
+    "at_recorded_utc": "2026-11-29T20:12:17.908908+00:00",
+    "text": "Работай автономно закончишь аудит переходи в другой чат и там 3 часа оптимизации",
+    "meaning": "Finish actual3h audit here, preserve concretehandoff, then separate3hactivefixopt in anotherchat. Currenttools exposehandoffstatus but nocreate/handoff mutation; recheck attransition. No duplicateexecutor/newautomation."
   }
 }

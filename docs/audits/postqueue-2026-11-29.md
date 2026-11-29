@@ -343,3 +343,8 @@ Native46297840842/job141455762861 onunchangedSigned72 completedbothAPI28/35. Pla
 ## AUD-017 — existing reminder local date shifts in date dialog
 
 46298670834/job141458338664 completed19/3/0: all13legacy andUTC+2separateTaskDeadline controls pass. ActualproductionEditorDialogs/loadedVM/NativeRoom/NativeCompose28: existingJan1 local reminder inMoscow00:30/+14_00:30 forwardsDec31 fromDatePicker Next; -11_23:30 forwardsJan2. Fourexactstdoutrows andthreepolicyasserts independentlyverified withAPI/HTML4classes/runtime12pins. WholeNoteEntityunchangedassertexecutes BEFOREdayfailure. No finalSave/reschedule, signedAPK/physicalDST/screenshot claim. This differsfromAUD007time-eventrefresh. Proof `postqueue-2026-11-29-reminder-timezone-red16.json`. Countnow17, no productfix.
+
+
+## AUD-018 — previously posted ordinary reminder after notebook protection
+
+Corrected46304662837/job141477155372 completed21/2/0: all15legacy and4newunrelated/currentgenericcontrolsPASS. API28+35 realReminderReceiver/protectNotebook/Room andexistingrunning/subtaskrefresh bodies: freshalarmhidden=true butactiveordinaryalertstillSYNTHETIC_POSTED_TITLE; wholeNoteEntityunchangedassertbeforepolicyfailure. Source/publicationboundarydifferentfromAUD002editor/sessioncache. NoactualSignedSystemUI/physicalnotification orrecallingpreviouslyseencontentclaim. API/HTML4classes/runtime12pins/exact2traces/6prints andexact3fixturecontext-onlydiff independentlyverified; first21/6MainLoopernegative retained. Proof `postqueue-2026-11-29-posted-reminder-red17-fixed.json`. Countnow18; no productfix.

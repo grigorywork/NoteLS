@@ -230,6 +230,12 @@
       "new_failures_for_finding": 1,
       "legacy_controls_passed": 13,
       "actual_signed_apk_executed": false
+    },
+    "source_reachability_limits": {
+      "reviewed_at": "2026-11-29T20:09:43.728896+00:00",
+      "confirmed_scope": "NativeRoom storage-component invariant withactualpendingstream/directDAOrowdelete",
+      "not_measured": "ActualSignedAPKordinaryUIremoval overlap. Editorautopause+loadbarrier andmanualSyncONSTOPcancel narrow straightforwardreachability; acceptedNonCancellablewindow isunprovenfollowup.",
+      "evidence": "docs/audits/postqueue-2026-11-29-source-review13.json"
     }
   },
   {
@@ -709,5 +715,44 @@
       "This is a separate UIinitialization root from AUD007 monthly time-event refresh."
     ],
     "updated_at": "2026-11-29T19:11:15.545431+00:00"
+  },
+  {
+    "id": "AUD-018",
+    "status": "confirmed_NativeRoom_NotificationManager_API28_35_posted_reminder_retains_title_after_owner_protected",
+    "risk": "An ordinary reminder delivered while public keeps its title after its notebook is protected, even though fresh alarm metadata already marks it hidden and existing running/subtask cleanup bodies have completed. Existing private-at-delivery alerts and unrelated-owner controls behave correctly.",
+    "regression": "app/src/test/java/com/notessync/app/reminders/audit/PostedReminderPrivacyAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46304662837,
+      "job": 141477155372,
+      "source": "77933e0f1295767dd9768db731f8d125410343b6",
+      "test_source": "9d25d471ab1dd4eae84d3fecd6b86f58db1f29b2",
+      "artifact": 15327707062,
+      "zip_bytes": 14525,
+      "sha256": "5c76eeeb0fd608dee3d7592681d9cb388135770fbc86e8550cbc57dce4db18ce",
+      "tests": 21,
+      "failures": 2,
+      "ignored": 0,
+      "legacy_controls_passed": 15,
+      "new_controls_passed": 4,
+      "apis": [
+        28,
+        35
+      ],
+      "fresh_alarm_hidden_true": true,
+      "actual_NotesViewModel_protectNotebook_and_real_PBKDF2": true,
+      "whole_NoteEntity_unchanged_asserted_before_failure": true,
+      "actual_signed_SystemUI_executed": false,
+      "proof": "docs/audits/postqueue-2026-11-29-posted-reminder-red17-fixed.json"
+    },
+    "scope_distinction": "Distinct ordinary-notification publication/invalidation path and public→protected notebook transition from AUD002 current editor missing session-revocation rendering guard. Same privacy remediation group, separate component trigger/guard needed.",
+    "next": [
+      "Mask or cancel already active ordinary reminder/countdown alerts when current owner privacy/deletion/identity changes, using bounded real events and fresh ownership metadata. No new polling/service/ticker or blanket cancellation of unrelated public alerts.",
+      "Preserve all15legacy delivery controls plus exact6cases; future actualSignedAPI28/35 realpublicreminder→bookprotect→freshSystemUI evidence, alongsideALL97freshnativegates."
+    ],
+    "limits": [
+      "NativeRoom and NotificationManager shadows only, not physical/actualSignedSystemUI measurement. No claimofrecallingtextalreadyseenorsharedoutsideapp.",
+      "First21/6 harnessMainLooper failure retained; correctiononly3root coroutinecontexts, assertions/15sdeadline unchanged."
+    ],
+    "updated_at": "2026-11-29T20:13:43.773827+00:00"
   }
 ]

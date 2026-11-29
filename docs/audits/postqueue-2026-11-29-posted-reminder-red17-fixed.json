@@ -1,0 +1,124 @@
+{
+  "status": "diagnostic_report_verified_NOT_stage_pass",
+  "workflow_run": {
+    "id": 46304662837,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-posted-reminder-red17-fixed",
+    "head_sha": "77933e0f1295767dd9768db731f8d125410343b6"
+  },
+  "artifact_id": 15327707062,
+  "archive_bytes": 14525,
+  "archive_sha256": "5c76eeeb0fd608dee3d7592681d9cb388135770fbc86e8550cbc57dce4db18ce",
+  "tests": 21,
+  "failures": 2,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.reminders.audit.AlarmDeliveryApi35Test",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4058e26dae10994a174685608b1c9b095eb4f5033324abe0f817121139f73d75"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest",
+      "tests": 6,
+      "failures": 2,
+      "ignored": 0,
+      "report_sha256": "d1f09c2d58c9509e3ff531765980fb1c3ae8364752ebbafb95a0c164363b1f2f"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.AlarmDeliveryApi28Test",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0bcce4e3ca77b64dd8c18a4bdc7d911666eca51277debd22018da3c3103df779"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.ReminderFreshStateRegressionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4972a2ceb4c97b7e80bad0ea5a12903318ae09af4b7107113b753414e8492497"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.reminders.audit.AlarmDeliveryApi35Test": [],
+    "com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest": [
+      "posted public reminder masks or clears after production owner protection",
+      "posted public reminder masks or clears after production owner protection[28]"
+    ],
+    "com.notessync.app.reminders.audit.AlarmDeliveryApi28Test": [],
+    "com.notessync.app.reminders.audit.ReminderFreshStateRegressionTest": []
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.reminders.audit.AlarmDeliveryApi35Test": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@8233fdc], context=[android.app.ContextImpl@5f95665d], intentFilter=[android.content.IntentFilter@39260e8c]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@5a01eff7], context=[android.app.ContextImpl@5f95665d], intentFilter=[android.content.IntentFilter@ee263b9]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@1eb96ab2], context=[android.app.ContextImpl@5f95665d], intentFilter=[android.content.IntentFilter@3db2d77]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@35921d11], context=[android.app.ContextImpl@3e0354b2], intentFilter=[android.content.IntentFilter@26700a7f]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@6c55e88a], context=[android.app.ContextImpl@3e0354b2], intentFilter=[android.content.IntentFilter@4a36b91d]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@6f5183e9], context=[android.app.ContextImpl@1797b5b1], intentFilter=[android.content.IntentFilter@b960ae2]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@799f3951], context=[android.app.ContextImpl@1797b5b1], intentFilter=[android.content.IntentFilter@530f21ee]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@6a74cef6], context=[android.app.ContextImpl@56fb6df7], intentFilter=[android.content.IntentFilter@566f12ed]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@4ac79f7a], context=[android.app.ContextImpl@7cbb2dca], intentFilter=[android.content.IntentFilter@62ab1cee]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@3632f981], context=[android.app.ContextImpl@7cbb2dca], intentFilter=[android.content.IntentFilter@134257f0]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest": [
+      "java.lang.AssertionError: An already posted reminder must not retain its title after its owner becomes protected\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest.scenario(PostedReminderPrivacyAuditTest.kt:90)\n\tat com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest.access$scenario(PostedReminderPrivacyAuditTest.kt:32)\n\tat com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest$scenario$1.invokeSuspend(PostedReminderPrivacyAuditTest.kt)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest.posted public reminder masks or clears after production owner protection(PostedReminderPrivacyAuditTest.kt:95)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "java.lang.AssertionError: An already posted reminder must not retain its title after its owner becomes protected\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest.scenario(PostedReminderPrivacyAuditTest.kt:90)\n\tat com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest.access$scenario(PostedReminderPrivacyAuditTest.kt:32)\n\tat com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest$scenario$1.invokeSuspend(PostedReminderPrivacyAuditTest.kt)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest.posted public reminder masks or clears after production owner protection(PostedReminderPrivacyAuditTest.kt:95)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n",
+      "POSTED_REMINDER_PRIVACY api=28 kind=owner-protected hiddenNow=true current=SYNTHETIC_POSTED_TITLE wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=owner-protected hiddenNow=true current=SYNTHETIC_POSTED_TITLE wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=28 kind=already-protected-control hiddenNow=true current=Защищённая запись wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=already-protected-control hiddenNow=true current=Защищённая запись wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=28 kind=unrelated-control hiddenNow=false current=SYNTHETIC_POSTED_TITLE wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=unrelated-control hiddenNow=false current=SYNTHETIC_POSTED_TITLE wholeNoteUnchanged=true\n",
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@1234b0dc], context=[android.app.ContextImpl@406e3a81], intentFilter=[android.content.IntentFilter@15523de1]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@6b7be7e7], context=[android.app.ContextImpl@758869b3], intentFilter=[android.content.IntentFilter@5501f965]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@263918cf], context=[android.app.ContextImpl@57c7affd], intentFilter=[android.content.IntentFilter@2ebc4061]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@1e574cc5], context=[android.app.ContextImpl@62045624], intentFilter=[android.content.IntentFilter@40595d22]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@467dcb67], context=[android.app.ContextImpl@5f8eb7f4], intentFilter=[android.content.IntentFilter@e282d50]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@4300d048], context=[android.app.ContextImpl@766b045c], intentFilter=[android.content.IntentFilter@5ccd4a35]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.AlarmDeliveryApi28Test": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@2753b1aa], context=[android.app.ContextImpl@b44003b], intentFilter=[android.content.IntentFilter@507dd41c]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/timer/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@6220a4f3], context=[android.app.ContextImpl@b44003b], intentFilter=[android.content.IntentFilter@6a24e230]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/timer/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@64015a82], context=[android.app.ContextImpl@b44003b], intentFilter=[android.content.IntentFilter@29f90150]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@7cb37e4a], context=[android.app.ContextImpl@e66a787], intentFilter=[android.content.IntentFilter@1ec895de]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@581dc014], context=[android.app.ContextImpl@e66a787], intentFilter=[android.content.IntentFilter@35bd6b19]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@540b54dd], context=[android.app.ContextImpl@17749e86], intentFilter=[android.content.IntentFilter@437d577]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@42d11554], context=[android.app.ContextImpl@17749e86], intentFilter=[android.content.IntentFilter@71e22326]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@330580a], context=[android.app.ContextImpl@47957898], intentFilter=[android.content.IntentFilter@65ac6096]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@3b465856], context=[android.app.ContextImpl@1edb3919], intentFilter=[android.content.IntentFilter@3bd3588f]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/4294967296 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@d6d7ac5], context=[android.app.ContextImpl@1edb3919], intentFilter=[android.content.IntentFilter@4ab99980]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.ReminderFreshStateRegressionTest": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/timer/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@1c12c33d], context=[android.app.ContextImpl@1b8e6f45], intentFilter=[android.content.IntentFilter@646adb0d]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@466d9c48], context=[android.app.ContextImpl@7db6b328], intentFilter=[android.content.IntentFilter@3c400f9d]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@55257837], context=[android.app.ContextImpl@711075eb], intentFilter=[android.content.IntentFilter@62deb888]]]\n"
+    ]
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {},
+  "verified_at": "2026-11-29T20:17:42.324387+00:00",
+  "classification": {
+    "root": "POSTED_REMINDER_LACKS_OWNER_PRIVACY_REBIND_AFTER_PROTECTION_CHANGE",
+    "actual_components": "Production ReminderReceiver+NotesViewModel.protectNotebook+Room+existingrunning/subtaskcleanup bodies; NotificationManager shadows API28/35, notactualSignedSystemUI.",
+    "legacy_controls_passed": 15,
+    "new_controls_passed": 4,
+    "stdout_rows": [
+      [
+        "28",
+        "owner-protected",
+        "true",
+        "SYNTHETIC_POSTED_TITLE"
+      ],
+      [
+        "35",
+        "owner-protected",
+        "true",
+        "SYNTHETIC_POSTED_TITLE"
+      ],
+      [
+        "28",
+        "already-protected-control",
+        "true",
+        "Защищённая запись"
+      ],
+      [
+        "35",
+        "already-protected-control",
+        "true",
+        "Защищённая запись"
+      ],
+      [
+        "28",
+        "unrelated-control",
+        "false",
+        "SYNTHETIC_POSTED_TITLE"
+      ],
+      [
+        "35",
+        "unrelated-control",
+        "false",
+        "SYNTHETIC_POSTED_TITLE"
+      ]
+    ],
+    "whole_NoteEntity_unchanged_before_policy_failure": true,
+    "fixture_only3root_coroutine_contexts_changed_independently_verified": true,
+    "no_actual_signed_apk_or_physical_notification_claim": true
+  }
+}

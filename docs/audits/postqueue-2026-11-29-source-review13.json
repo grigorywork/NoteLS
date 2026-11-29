@@ -1,0 +1,81 @@
+{
+  "status": "SOURCE_REVIEW_AND_LOCAL_VERIFIER_RECOVERY_NOT_PRODUCT_FIX",
+  "at": "2026-11-29T20:20:04.543497+00:00",
+  "scopes": {
+    "attachment-publication-followup-scope3.json": {
+      "reviewed_at": "2026-11-29T20:09:43.728896+00:00",
+      "files": {
+        "app/src/main/java/com/notessync/app/sync/core/AttachmentTransfer.kt": "f5edc6b3427deb0c9bbbdcde942975b1ab553cd86ee16cec930731c5e49b91d6",
+        "app/src/main/java/com/notessync/app/sync/core/SyncSession.kt": "bb0f4b8972ebfa1e093ba14b98f59cc40a824827a4897d50657fc3799b8d733a",
+        "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt": "390ec5bf7da1c34dc9da385074dca55f264cf62f47721f896975643778926d2c",
+        "app/src/main/java/com/notessync/app/data/local/entity/AttachmentEntity.kt": "3acc87cb0fae6b0c2e35e33ee8ef9900684d14e7b41e04148593487474ac5bda",
+        "app/src/main/java/com/notessync/app/data/local/dao/AttachmentDao.kt": "6cb92582f3e53f52d55cc5476e62abe0edb726c85ed6b83345274c399c1bac5d",
+        "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt": "def2253c340b83a494df051199ca755db5f9a6d66470ec255d9e256982c8b533",
+        "app/src/main/java/com/notessync/app/sync/android/SyncViewModel.kt": "d19cd9ed97e71bb917688069723caba27ab08a810ad5095603728dd4e2958129",
+        "app/src/main/java/com/notessync/app/ui/navigation/NavGraph.kt": "d5af9a00c206a584402b5ba14c0a2bce0514a0c28c97eaba9958427f8b83fc23",
+        "app/src/test/java/com/notessync/app/sync/audit/AttachmentOrphanAuditTest.kt": "3c172302b8900c925c7ddf83665ccf3db6438a8930508ab7cf47539d43f26339",
+        "app/src/test/java/com/notessync/app/sync/StreamingRoomTest.kt": "2497fa925e15d393ca007d1efdac5b5734d196d17ff1545ac537d84484163101"
+      },
+      "observed": [
+        "VerifiedSink enforcesexactbytes/SHA/writebounds/finishingstate/flushbeforepublish, closealwaysclosesstream+deletespending evenwhenpublishdeclinespurged/replacedowner. This refines earlierquestion: declinedpublication doesnot inherentlyleakstaging.",
+        "Roompublishstillpermitsmissingattachmentrow viafallbackcanonicalpath, exactlyconfirmedAUD005componentrepro. ParentUUID/livenesschecked;rowwrongownerrejects. FallbackwriteAttachmentBytes delegatesstreamsameguard.",
+        "Sendingrequests limitedtoofferedUUIDs exactlyonce; sourceFDreadexactsize handleszero/truncation/growth andreceiverhash rejectschangedbytes. Existingolder-metadataStreamingcontrol preventsrequestedstalepayload foralreadynewer localnote; notaproofaboutmetadatachanges afterpendingstreamstarts.",
+        "ActualEditor normallypausesautomatic runtime andwaitsSyncWorkGate forinitialload; manualSync VM registeredonactivitylifecycle cancelsatONSTOP. Therefore straightforwardordinaryeditor-removal-during-autotransfer reachability isNOTdemonstratedbyNativeRoomdirectDAOredcase. TinyacceptedNonCancellablepublicationwindow/multiactivity/manualinterleavings remainSOURCEONLY, notnewactualUIclaim.",
+        "Freshpublicationcatalogrow existence/identity/liveness stillvalidstoragecomponentinvariant; anyfixmustpreserveunchangedliveownerpositive/replacedparent/purge/abort/oldhash/querybudgetcontrols andfile+catalogerrorrecovery. Parentrevision/path/metadata changes whilepending remainunconfirmedfollowups."
+      ],
+      "limits": [
+        "No actualAPKfilepublication/OSsharedfileexposure/backgroundattack oruser-triggeredfiledeletionrace measured.",
+        "No new finding/rootcount, no productchange or runtimepass fromthissourcecheck."
+      ]
+    },
+    "deletion-ack-version-scope4.json": {
+      "status": "SOURCE_AUDIT_NO_ADDITIONAL_CONFIRMED_ROOT",
+      "at": "2026-11-29T20:18:47.996217+00:00",
+      "hashes": {
+        "app/src/main/java/com/notessync/app/notes/actions/NoteActions.kt": "482b0d1678a1a5ec246822c5ea61dc36715ac38bab20d637b03d2a7772cf2a9f",
+        "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt": "390ec5bf7da1c34dc9da385074dca55f264cf62f47721f896975643778926d2c",
+        "app/src/main/java/com/notessync/app/sync/core/ConflictResolver.kt": "cc140b0cf1cbea56c4ed8f120cd0da04fc8b1482fdb584d55c1a3b72157892e5",
+        "app/src/main/java/com/notessync/app/data/local/model/ChangeTimestamp.kt": "79a3df2dddecd452e8d356693697a2277837885d4de2e90c41b659395579ae54",
+        "app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt": "3a12ef5dd7145b82ed5e96a6fe33a6e9da7630afd8749c0d5949ca88fe928a1c"
+      },
+      "observations": [
+        "Freshbounded400selection/UUID/Diary/access guards and tombstonepermanentwiping remain sameas priorpurgescope; no app/testchange/newruntimepass.",
+        "LocalNoteActions maxlogicalversion increment saturates Long.MAX_VALUE, while importedNoteDto accepts fullLong and markVersionSynced compares onlyidentity+updatedAt. PotentiallateackafterrealPINwritemayclearnewdirty atsameMAX; UNCONFIRMED boundary, not ordinaryclock or networkattack claim.",
+        "CurrentConflictResolver <=rejectsequalversions, so saturating metadata mayalso impede peerconvergence. No new finding untilactualNativeRoom regression. Ordinarytimestamps andMAX-1 can servecontrols.",
+        "No needtoalterpurge/querybudget/oneJOIN/hashoutsideTX/5swriter as partofdiagnostic; all productioncode remains72."
+      ],
+      "runtime_executed": false
+    },
+    "posted-reminder-verifier-recovery.json": {
+      "at": "2026-11-29T20:17:57.015590+00:00",
+      "initial_verifier_failure": "Expected3preblocks but actualHTMLhas4: twofailuretraces, stdout6rows, separateframeworkreceiverstderr. Previousshellcontinuedclassification/enddespiteverifierfailure; missingproofidentifiedatresume.",
+      "correction": "Independentlyreadall4blocks; requireexact4, retainexact2traceassertions; classifyandassertframeworkstderrlineprefixes; parse6stdoutrowsfromblock2. No product/test/assertion/runtime change.",
+      "actual_rerun": "PASS21/2/19controls/runtime12pins/exact6prints; canonicalproofnowexists",
+      "no_duplicate_finding": true
+    },
+    "sync-version-red18-plan.json": {
+      "status": "UNCONFIRMED_SCRATCH_DIAGNOSTIC_NOT_COMPILED",
+      "at": "2026-11-29T20:19:36.413990+00:00",
+      "tests": {
+        "app/src/test/java/com/notessync/app/sync/audit/SyncSaturatedVersionAuditTest.kt": "SyncSaturatedVersionAuditTest.kt"
+      },
+      "selectors": [
+        "com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest",
+        "com.notessync.app.sync.SyncFileConflictTest",
+        "com.notessync.app.sync.StreamingRoomTest"
+      ],
+      "expected_tests": 13,
+      "new_cases": 6,
+      "legacy_cases": 7,
+      "possible_failures": 2,
+      "production_unchanged": true,
+      "invariants": [
+        "AcceptedfullLongincomingversion throughactualRoomSyncDataSource.applyChanges; noclockoverride/DAOversionwriteinfixture.",
+        "CaptureoldDTO thenactualNoteActions.PIN(oneTXfreshidentity/access)thenackoldcapture; requirelatelocaleditdirty andwholeotherfieldsunchanged.",
+        "LongMAXcandidate+MAX-1andordinarycontrols SDK28/35; noactualnetwork/ordinaryclock/physicalphoneclaim.",
+        "PreserveStreaming4<=12SELECT/consistentdrawingJOIN/hashoutsideTX/5swriter andSyncFileConflict3. No productfix."
+      ]
+    }
+  },
+  "latest_user_directive": "FinishauditHERE then3activehoursfixoptINANOTHERCHAT,starting0ms; create/handofftoolcurrentlyabsent, recheckatconcretetransition. No fakehandoff/duplicateexecutor/newautomation."
+}
