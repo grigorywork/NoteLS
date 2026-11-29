@@ -17,6 +17,15 @@ class AlarmCapacityEvidenceTest(unittest.TestCase):
         for raw in [self.legacy+self.legacy,self.legacy.replace('app.ALARM','app.OTHER'),self.legacy.replace('RTC_WAKEUP','RTC'),
                     self.legacy.replace(' when 1795958952000',' when missing')]:
             with self.assertRaises(AssertionError):p.active_alarms(raw)
+    def test_cleanup_waits_for_service_publication_using_existing_bounded_wait(self):
+        live='Current Alarm Manager state:\n'+self.modern
+        empty='Current Alarm Manager state:\n  0 pending alarms:\n'
+        with patch.object(p.ui,'adb',side_effect=[live,empty]) as adb:
+            self.assertEqual(empty,p.wait_no_target_alarms());self.assertEqual(2,adb.call_count)
+            self.assertTrue(all(c.args==('shell','dumpsys','alarm') for c in adb.call_args_list))
+    def test_malformed_dump_is_not_zero_alarms(self):
+        with patch.object(p.ui,'adb',return_value='not a native alarm dump'):
+            with self.assertRaises(AssertionError):p.wait_no_target_alarms()
 
 
 class DurableRecoveryPrefsEvidenceTest(unittest.TestCase):

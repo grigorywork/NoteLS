@@ -1,0 +1,234 @@
+{
+  "status": "AUDIT_SOURCE_DESIGN_AND_FAILED_HARNESS_CLASSIFICATION_NOT_PRODUCT_FIX",
+  "at": "2026-11-29T21:03:48.549917+00:00",
+  "scopes": {
+    "editor-merge-exit-recovery-scope4.json": {
+      "status": "AUDIT_DESIGN_CONTRACT_NOT_PRODUCT_IMPLEMENTATION_OR_NEW_RUNTIME_FINDING",
+      "at": "2026-11-29T20:53:55.908227+00:00",
+      "hashes": {
+        "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt": "def2253c340b83a494df051199ca755db5f9a6d66470ec255d9e256982c8b533",
+        "app/src/main/java/com/notessync/app/ui/notes/EditorDocument.kt": "3300517db57d7aa7c96d7f99afb4459bbcedcc04070e112c5e2f3c20dad36bbf",
+        "app/src/main/java/com/notessync/app/ui/tasks/ExternalTaskTiming.kt": "63652a2b4fec232e3c231ecb7b2607beb5ec9a9b4f02d28a0fdf7429a08c341d",
+        "app/src/main/java/com/notessync/app/notes/history/EditorHistory.kt": "c8c377b821500b03b91c8ac96a24600284f262b26d36e0e9b6e8fd7256e1d29c",
+        "app/src/main/java/com/notessync/app/notes/text/TextFormatting.kt": "a58b2c6f159d8de02ac749db3083d0637efff39d4db799dff93c5d9e265e30fe",
+        "app/src/main/java/com/notessync/app/ui/screens/NoteEditorScreen.kt": "be1fd705a46031ba894ac604540a3592b9ffc6ea7745e50dea89dbd30b0680d4",
+        "app/src/main/java/com/notessync/app/notes/NotebookTarget.kt": "82e7d9bffa29eea10e7a748037d617d3be6c9bd7fabad8fbcc2eb27d96251293"
+      },
+      "definitions": {
+        "B": "lastcommitteddocumentbaseline distinctfromUIchangesandtiming-onlybaselineadoption",
+        "L": "submittedUIsnapshot beforeRoom suspension",
+        "R": "freshDBdocumentinactualsamewriteTX",
+        "C": "currentUIwhenTXreturns, mayalreadydifferfromL"
+      },
+      "merge_cases_not_chosen_as_implementation": [
+        "IfLdocument==B andRdocumentchanged: metadata-onlysave mustkeepRbody+coupledformat/tables; titleindependentonlyifexplicitlocalchangeproperlyidentified. Currentfavoriteactualred/nativeproofcoversASCIIplaintext; futureformatted/table casesstillneeded.",
+        "IfRdocument==B andLchanged: saveLnormallyunderfreshidentity/access/notebookguards.",
+        "IfL==R: no needmanufacturenewrevision/dates/history/backup.",
+        "IfbothL/Rchangedanddiffer: preservebothmeaningfulversionsorrefuseexplicitlywithdraftintact. No naiveindependentoldrange-format→newpeerbodymerge; no silentbodyreplace.",
+        "SubmittedsnapshotandpostcommitUIbaselinemustrebaseonlyifCstillmatchesL; a newerkeystroke/stroke/tableeditduringRoom suspensionremainsunsavedfornexttransaction. KeepSubtasks/Drawings3waymerge andactualexternaltimingcontrols."
+      ],
+      "source_contract_cautions": [
+        "flushOnExit currentlyignoresBoolean saveNow resultandreturnsTRUEunlessException; a futureconflictencodedonlyasfalsewouldstillcloseeditoranddiscardunsavedbuffer. Distinguish conflict/storefailurefromintentionalaccess/deletedexit; doNOTblanketblockexitwhenlocked/deleted. No currentnewconflictmechanismimplemented.",
+        "Currentnewparent-ID/SavedState/baselinecachepublishedonlyafterparent+childTX commit; childlimit/SQLfailurekeepsretrydraft. PreserveNonCancellableacceptedcommit+sameSaveMutex/protection.awaitIdle order; transformsourcepreconditionmustbeinactualwriteTX, notprecheckthenlaterseparatesave.",
+        "Currenttitle.trim normalizesbeforewrite; future3waymergemustdistinguishusereditedtitlefromloadedimportedwhitespace andavoidaccidentallydefiningoldnormalizationasnewlocalintent. SOURCEONLYedge/no independenttrimdefectfinding.",
+        "Unsupportedfuturetables/drawingrawbytesareexplicitlypreserved; TextFormattingunknownversioncurrentlydecodestoemptyanditsfuture-editpolicyisnotspecified. DoNOTinventnewconfirmedformatpreservationfindingfromthatfallback.",
+        "Parentremotechangesalreadywinunlessexplicitchoice; Diaryneverpublicfallback. ExplicitdestinationmuststillmatchfreshID+globalUUID/protectionstate; userNotebookretentionanddeletepolicyremain."
+      ],
+      "large_record_interaction": [
+        "AUD001/006readfixneededbeyondsync-onlyprojection: ordinarygetById/editor/listmetadataoperations/ownrestore acceptedrows. Do notaddpernotequeriesorhideWITH fromunchanged<=12SELECT/oneconsistentparentdrawingJOIN/hashoutsideTX/5swriter guards.",
+        "Futurefragmentreader candidate mustassemblewholeUTF8BLOBbytesbeforedecode; SQLiteTEXTlength/substrstop/count semanticsforNUL/differentbytes mean testembeddedNUL/supplementarychars/multiplemoderatefieldsaggregate, notjustASCII2MiB. CandidateNOTimplemented/compiled.",
+        "No projectingseveralbounded512KiBfields+inkintoonecursorrow. Keepmetadatafieldtypes/nullability/originalunknownrawbytes; explicitresourcesaferefusalbeyondfeasiblememorymustnottruncateDB/draft/archive.",
+        "ArchiveSQL-sidecopycandidate stillrequiresbefore-liveAEAD/schema/FK/diary/quotes/subtask/drawingvalidators/columnallowlist/attachmentpathrewrite/rollback. No guessedRoomidentity/migration neededjustforreaderdesign."
+      ],
+      "retained_runtime_evidence": [
+        "AUD008realRoomtransformprecheck/writeinterleaving andplain/taskFavoritepeerRoom+actualSigned72twoOStaskproof",
+        "ExistingcapturedownsaveSaveMutexregressions, DrawingEditor/History/Formatting/Tasktiming/NotebookCreation controls",
+        "No newruntimeexecutedthisslice/no productpatch"
+      ],
+      "new_finding_count": 0
+    },
+    "sync-json-red19-plan.json": {
+      "status": "UNCONFIRMED_SCRATCH_DIAGNOSTIC_NOT_COMPILED",
+      "at": "2026-11-29T20:56:18.745447+00:00",
+      "tests": {
+        "app/src/test/java/com/notessync/app/sync/audit/SyncJsonDepthAuditTest.kt": "SyncJsonDepthAuditTest.kt"
+      },
+      "selectors": [
+        "com.notessync.app.sync.audit.SyncJsonDepthAuditTest",
+        "com.notessync.app.sync.FrameTransportTest",
+        "com.notessync.app.sync.TaskSyncPayloadTest",
+        "com.notessync.app.sync.SessionCryptoTest",
+        "com.notessync.app.sync.SyncSafetyTest"
+      ],
+      "expected_tests": 30,
+      "new_cases": 8,
+      "legacy_cases": 22,
+      "possible_failures": "UNKNOWN inspectactual; leadingpolymorphismfallbackarraycandidate, notassumedall8fail",
+      "scope": [
+        "ActualFrameTransport.readFrame+SessionCrypto authenticated/decrypted payload+SyncMessage typedserializer; validunknownarraybefore/aftertype separately, depth20000vsordinary3, SDK28/35.",
+        "Freshsynthetickeypairs: independentexactpayloaddecryptassert beforeparser meansbadMACfixturecannotbeconfusedwithparsefailure. No sockets/realpeers/accounts/providercalls/signingkeys.",
+        "AcceptnormalboundedparsevalidationrefusalorcorrectHello; failStackOverflowError, ordinaryunknowncompatibilityrequired. Below64KiBvsactual32MiBframecap, no buffer/timeout/dependencychange.",
+        "Officialdeclared1.7.3JsonTreeReaderarraysrecursiveknownfromAUD013; typedpolymorphicfallback/unknownskipbehaviorhere UNCONFIRMEDuntilactualGHA. SeparateinputboundaryfrombackupandAIparsers, doNOTinflatewithoutactualrootclassification."
+      ],
+      "source_hashes": {
+        "app/src/main/java/com/notessync/app/sync/protocol/Messages.kt": "5b2b5fd865651060ee6e241c9bbb458d34dc2c25a264905097b842e0eb3019b9",
+        "app/src/main/java/com/notessync/app/sync/protocol/FrameTransport.kt": "0a6134f79a78d3ad1c12bdb645206b882eb3ad10fadb58f0cd7ddd1fd4d1465e",
+        "app/src/main/java/com/notessync/app/sync/crypto/SessionCrypto.kt": "a4a5275f1313ce5f4d3634911a28929655f4736b33843e439d034a471f9db951"
+      },
+      "product_changed": false
+    },
+    "confirmed-findings-acceptance-matrix.json": {
+      "status": "AUDIT_ACCEPTANCE_MATRIX_NOT_IMPLEMENTATION_NO_PRODUCT_PATCH",
+      "created_at": "2026-11-29T18:16:27.686157+00:00",
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "groups": [
+        {
+          "findings": [
+            "AUD-002",
+            "AUD-012",
+            "AUD-014",
+            "AUD-018"
+          ],
+          "priority": "access_and_untrusted_input",
+          "acceptance": [
+            "Revocation invalidates already-pending scoped grants even when unlocked sets were empty; unrelated owner locks must not cancel current valid proof. Global/key-specific grant-check and actual grant must be atomic with explicit revocation.",
+            "Avoid indefinitely growing owner-epoch maps; any operation tickets/registry candidate must bound lifetime and dispose on cancellation/completion. No implementation chosen.",
+            "Revoke cached ordinary editor title/body/modals/media/voice/find/input without discarding protected new drafts or late legitimate saved snapshots.",
+            "Untrusted QuickNote Intent draft identity/text must not modify a known existing public note; trusted process-recreated draft continues same identity. Retain empty/protected whole-row controls, normal quick typing+date/reminder/plus/close workflows.",
+            "Publicalready-postedordinaryreminder→ownerprotected mustmask/cancelcurrentactivealertusingboundedowner/dataevents. Unrelatedpublic+initialgenericcontrolsandactualSigned28/35SystemUIproof retained. Rootfixture deliveryisnotnaturalAlarmManagerschedulingmeasurement."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-001",
+            "AUD-006"
+          ],
+          "priority": "large_record_lossless_recovery",
+          "acceptance": [
+            "Preserve old committed field values including multiple moderate fields aggregate, UTF8 supplementary/NUL, tables/format/drawing futurebytes; never truncate or raiseCursorWindow/querybudget as workaround.",
+            "Normal editor open/save, sync capture/apply and own encrypted restore all need coverage; sync-only projection correction insufficient.",
+            "Keep <=12 SELECT fixture including actualWITHqueries, oneconsistentparent-drawingSQL snapshot/hashoutsideTX/5s writer; retain stagedAEAD/schema/FK/diary/quotes/child validation and rollback.",
+            "Resource-limit refusal must be explicit and preserve DB/draft/archive for any value beyond feasible memory; do not promise arbitrarily huge in-memory UI or substitute previewdata for full document.2MiB accepted fixture recovery must actually pass."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-008"
+          ],
+          "priority": "peer_conflict_preservation",
+          "acceptance": [
+            "Metadata-only favorite save preserves peer body/format/tables/parent; concurrent local document edit preserves both or refuses with draft intact under explicit conflict policy.",
+            "Text and range formatting must stay coupled; stale offsets cannot be applied blindly to a different peer body.",
+            "Explicit transform source revision tested at actual write snapshot, no reentrant mutex; capture-ownsave regression retained.",
+            "Postcommit UI baseline only rebased when submitted snapshot still current; timing/subtask/drawing merges and undo remain valid."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-005"
+          ],
+          "priority": "attachment_publication_ownership",
+          "acceptance": [
+            "Check current attachment row plus parent UUID/liveness at final publication boundary under write gate; removed/replaced owner must not publish orphan or overwrite a newer file.",
+            "Retain existing validowner/replacedUUID/Streaming controls; cleanup staged bytes and old files only with current references, rollback leaves original bytes."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-003",
+            "AUD-004"
+          ],
+          "priority": "arithmetic_boundaries",
+          "acceptance": [
+            "Nonnegative duration total never wraps negative; mathematical meanMAX+MAX isMAX, not saturatedsum/2. Compare against exact oracle without claiming physically observed extremes.",
+            "Stopwatch elapsed accumulation and deadline subtraction do not erase old time/wrap past deadline; propagate safe semantics to completion/trash/restore notification display.",
+            "Retain locale/durationformat defaults and native chronometerbounds/clocktext/notifications; no new ticking backgroundjob."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-007",
+            "AUD-010",
+            "AUD-017"
+          ],
+          "priority": "calendar_events_and_ownership",
+          "acceptance": [
+            "Refresh genuine installed calendar widgets on date/time/zone changes and retain only bounded event/config updates; any scheduled midnight wake must be non-wakeup/cancelled when no installed widgets.",
+            "Stale invalid0/nonowned widget IDs may not mutate prefs; preserve genuine host-ID actions and native20events/render/cache/font/span/privacy.",
+            "Prove platform broadcast/scheduled behavior separately; Robolectric is not measured physical midnight or battery.",
+            "Existingreminderpicker mustinitializeitslocalcalendarDateasUTCmidnightrepresentation, keepingseparateclock+timezone semantics. RetainMoscow/+14/-11/UTC andseparateTaskDeadlinepositivecases; actualfinalsave/reschedule/newAPKproofneeded."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-009",
+            "AUD-011"
+          ],
+          "priority": "literal_search_correctness",
+          "acceptance": [
+            "Very long literal global query returns honest results or explicit safe refusal, not SQLitepattern exception or silent truncation; preserve percent/underscore/backslash literal meaning and existing case behavior.",
+            "Distinguish literal userU200B from synthetic paragraph markers; retain actual generated paragraph-anchor positive and originalUTF16/Unicodecase/overlaps/caps/cancel semantics.",
+            "No document/selection/history/date writes and actual automaticIME/glyphscroll/voicehandovers/privacy guards remain."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-013",
+            "AUD-016"
+          ],
+          "priority": "bounded_recursive_input_boundaries",
+          "acceptance": [
+            "Bound nesting/parsework before recursive tree parse or use proven stack-safe parser; do not indiscriminately swallow VMErrors or upgrade dependencies untested.",
+            "Preserve flat own historical manifests and normal unknown fields/AEAD/schema/FK/restore rollback; malformed deep arrays return safe preview error.",
+            "Distinguish actualinspectError from source-only UIprocess outcome; future release UI negative proof needed before claim.",
+            "Differentparsers: backupkotlinxJson tree andAIorg.json requireeachactualboundarysafe-depth/workhandlingbeforetreeparse; preserveall3existingtransports/providers/models/ordinaryoutput/cleanup/defaultoff. OfflinefakesONLY, no paid/providercalls or indiscriminateVMErrorcatch."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-015"
+          ],
+          "priority": "legitimate_draft_parent_readability",
+          "acceptance": [
+            "After an empty new draft selects ordinary/unlockedprotectedbook, firstAdddrawing remains available without requiringdummytext orwrongunfiledinsert.",
+            "Keep parentUUID/freshlocked/deleted/diary/replaced guards, route-initialparent/unparented controls anddrawing-onlysave; reusinggenericreadability forAUD002mustnot hidevalid drafts.",
+            "Future actualSignedAPI28+35 publicnotebookpicker→Adddrawing→finger/stylus/save/reopen must proveparentandvector bytes together; currentproof isNativeRoomVM only."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-019"
+          ],
+          "priority": "accepted_boundary_logical_revision",
+          "acceptance": [
+            "CapturebeforePIN→oldack mustnoterasecurrentnewdirtywhenacceptedversionMAX; preserveexactwholeotherfields/PIN/normal+MAX-1controls. No arbitrarytimestamprewrite/dirtyclear workaround.",
+            "AutomaticMINfullsnapshotsandnormalmanualsincewalltime stillincludeMAXrowdespitedirtyfalse. Do notclaimsilentnext-snapshotexclusion. Actualpeerconvergenceatsaturatedequalversionsisnotyetruntimeproven; futuremeaningfulintegrationmustshowlaterlocaleditcanpropagateorclearrefusalwithoutloss.",
+            "ReviewvalidationandoldcommittedMAXrecordhandlingtogether; unsupportedtimestamprefusalmustpreserveincoming/archive/localdraftbytes."
+          ]
+        },
+        {
+          "findings": [
+            "AUD-020"
+          ],
+          "priority": "platform_alarm_capacity_acknowledgement",
+          "acceptance": [
+            "Actual501acceptedfuturedeadlinesmustremaintrackedwhenplatformrejects500cap; no markingunplacedworkfullyrecovered. Durableboundedqueue/nearestrealboundaryretryacceptable, not501simultaneousOSalarmsrequirement.",
+            "Do notraiseOSquota/dropnotes/addidleloop/service. PreservefullLongID/kind/UUID/expectedAt/smallidentity+bootcontrols; actualoverflowdelivery/recoveryboundaryproofrequiredonnewAPK.",
+            "API28all501+both10controls/wholeRows retained. Current35precleanupactualquota proofvalidbutwholejobfailedlatercleanup; do not pretendstep9success. Cleanuphelperexisting15s/validdump19hostPASS, notthird-nativegreenclaim."
+          ]
+        }
+      ],
+      "global_gates": [
+        "Complete full10800000actualACTIVEms audit before product fix.",
+        "Changed candidate newversion/source→meaningfultarget/lintassemble→normalFULL no--tests→existingautoSignedSecret→strict independentAPK/source/pin/Room/compiledgraphs→freshALL97actual28+35/64freshoriginalmanual plus relevant confirmed defect regressions.",
+        "No old pass reused for changedAPK, no expectedtestcount=pass, no physicalbattery/stylus/framepacing claims."
+      ],
+      "no_product_fix_applied": true,
+      "updated_at": "2026-11-29T21:03:48.549917+00:00",
+      "source_active_review": "Scope4auth/idle/native6/source15"
+    }
+  },
+  "AUD020_actual_failed_harness_precleanup_proof": "docs/audits/postqueue-2026-11-29-alarm-capacity-native7-second.json",
+  "no_product_main_schema_signing_change": true,
+  "new_SyncJSON_boundary_UNCONFIRMED_scratch": true
+}

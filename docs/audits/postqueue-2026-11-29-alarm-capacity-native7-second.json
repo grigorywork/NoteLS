@@ -1,0 +1,138 @@
+{
+  "status": "INDEPENDENT_PRE_CLEANUP_OBSERVATIONS_ON_FAILED_HARNESS_NOT_STAGE_PASS",
+  "artifact": 15328899457,
+  "workflow": {
+    "id": 46308801640,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-alarm-capacity-native7-fixed",
+    "head_sha": "4549df6a048ef55ed1c30b60e2e736415f44b887"
+  },
+  "job": 141490214735,
+  "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "fixture_source": "446f194941bf83aa97140e5f76f41a54353d86c5",
+  "archive_bytes": 2180642,
+  "archive_sha256": "8e90cfced9ab474e3a9959925ea3a007b8bfcd607e8404d4b8641be4b8a695de",
+  "actual_immutable_signed72_verified": true,
+  "source_app_tree_equal_verified72": true,
+  "no_quota_clock_permission_app_deadline_override_in_probe_source": true,
+  "both_emulator_steps_success": false,
+  "known_final_cleanup_failure_verified": true,
+  "api_results": {
+    "28": {
+      "uid": 10068,
+      "cases": [
+        {
+          "label": "small",
+          "requested": 10,
+          "actual_scheduled": 10,
+          "recovery": {
+            "cursor": 0,
+            "pending": false,
+            "revision": 1
+          },
+          "platform_max": null,
+          "quota_warnings": 0,
+          "missing_while_marked_complete": false,
+          "whole_note_and_notebook_rows_equal": true,
+          "rows_file_sha256": "5960597cae23238299b5b0885ab57139ce86e1342a16e5bb34c3759824e2dbb2",
+          "classification": "all_requested_alarms_scheduled"
+        },
+        {
+          "label": "large",
+          "requested": 501,
+          "actual_scheduled": 501,
+          "recovery": {
+            "cursor": 0,
+            "pending": false,
+            "revision": 1
+          },
+          "platform_max": null,
+          "quota_warnings": 0,
+          "missing_while_marked_complete": false,
+          "whole_note_and_notebook_rows_equal": true,
+          "rows_file_sha256": "a934ef0e718b00fe4bb061e1772734a0dae30d3801933bbf1930c8acd880e52d",
+          "classification": "all_requested_alarms_scheduled"
+        }
+      ],
+      "after_stop_target_alarm_count": 0,
+      "final_summary_missing_due_to_known_cleanup_assertion": false
+    },
+    "35": {
+      "uid": 10210,
+      "cases": [
+        {
+          "label": "small",
+          "requested": 10,
+          "actual_scheduled": 10,
+          "recovery": {
+            "cursor": 0,
+            "pending": false,
+            "revision": 2
+          },
+          "platform_max": 500,
+          "quota_warnings": 0,
+          "missing_while_marked_complete": false,
+          "whole_note_and_notebook_rows_equal": true,
+          "rows_file_sha256": "37134cb9a864217dea5ac92e6a4dac3bb88b3145788960046d09fdff511586c9",
+          "classification": "all_requested_alarms_scheduled"
+        },
+        {
+          "label": "large",
+          "requested": 501,
+          "actual_scheduled": 500,
+          "recovery": {
+            "cursor": 0,
+            "pending": false,
+            "revision": 2
+          },
+          "platform_max": 500,
+          "quota_warnings": 1,
+          "missing_while_marked_complete": true,
+          "whole_note_and_notebook_rows_equal": true,
+          "rows_file_sha256": "8614f40b23c6c34e272f4d63590cbade10022650709bb4fbf61d3f291fe8a43e",
+          "classification": "quota_rejection_marked_recovered"
+        }
+      ],
+      "after_stop_target_alarm_count": 0,
+      "final_summary_missing_due_to_known_cleanup_assertion": true
+    }
+  },
+  "original_png_sha256": {
+    "api28/small-home.png": "86443d30467a3320be6dacc1527cc996dbba258f96eefca7df7decf0537451f4",
+    "api28/large-home.png": "78c0b1da60c29bd62e0be4f732d5484ac937354199ef3b7052ef5215b1d96f8f",
+    "api35/small-home.png": "630756029d31764e82108a9063129a4e6726a44009b18f269d73453b0ff300f6",
+    "api35/large-home.png": "09e866307fc3268f6349cf646186728f6c513621d469d5b512a6179ffe6fe546",
+    "api35/capacity-failure.png": "3211fac3558c2ecbd4745d9a23da228e68967bfd1545154ffd9a1b15514a4445"
+  },
+  "fresh_xml_nonce_count": 5,
+  "manual_originals_viewed": true,
+  "no_physical_phone_or_battery_claim": true,
+  "manual_review": {
+    "status": "ALL5FRESH_ORIGINAL_PNG_ACTUALLY_VIEWED",
+    "at": "2026-11-29T21:01:26.000557+00:00",
+    "same_archive_sha256": "8e90cfced9ab474e3a9959925ea3a007b8bfcd607e8404d4b8641be4b8a695de",
+    "original_png_sha256": {
+      "api28/small-home.png": "86443d30467a3320be6dacc1527cc996dbba258f96eefca7df7decf0537451f4",
+      "api28/large-home.png": "78c0b1da60c29bd62e0be4f732d5484ac937354199ef3b7052ef5215b1d96f8f",
+      "api35/small-home.png": "630756029d31764e82108a9063129a4e6726a44009b18f269d73453b0ff300f6",
+      "api35/large-home.png": "09e866307fc3268f6349cf646186728f6c513621d469d5b512a6179ffe6fe546",
+      "api35/capacity-failure.png": "3211fac3558c2ecbd4745d9a23da228e68967bfd1545154ffd9a1b15514a4445"
+    },
+    "notes": {
+      "api28/small-home.png": "Actualsmall/501-noteHomefixturevisible, controlsfit; bottomLazylistrowpartiallyoutsideviewportnaturally, no unintendedoverlap/clippinginvisiblecards. ScreenshotdoesnotitselfproveAlarmManagercounts; rawUID/alarm/prefs/wholeRowsdoes.",
+      "api28/large-home.png": "Actualsmall/501-noteHomefixturevisible, controlsfit; bottomLazylistrowpartiallyoutsideviewportnaturally, no unintendedoverlap/clippinginvisiblecards. ScreenshotdoesnotitselfproveAlarmManagercounts; rawUID/alarm/prefs/wholeRowsdoes.",
+      "api35/small-home.png": "Actualsmall/501-noteHomefixturevisible, controlsfit; bottomLazylistrowpartiallyoutsideviewportnaturally, no unintendedoverlap/clippinginvisiblecards. ScreenshotdoesnotitselfproveAlarmManagercounts; rawUID/alarm/prefs/wholeRowsdoes.",
+      "api35/large-home.png": "Actualsmall/501-noteHomefixturevisible, controlsfit; bottomLazylistrowpartiallyoutsideviewportnaturally, no unintendedoverlap/clippinginvisiblecards. ScreenshotdoesnotitselfproveAlarmManagercounts; rawUID/alarm/prefs/wholeRowsdoes.",
+      "api35/capacity-failure.png": "Expectedlauncherafterforce-stop; noappcrashUI;freshfailurealarmdumpalreadyzero."
+    },
+    "manual_gate": true
+  },
+  "harness_failure_classification": {
+    "actual_failure": "Immediatefinalpost-force-stopassertsometargetalarmsstillpresent; laterfailure-handlernativealarmdumpZERO+LauncherPNG/noFATAL. All4precleanupcasesandwholeRowscomplete.",
+    "exact_internal_Android_publication_cause": "not uniquely isolated; observednonempty→laterzero aftersameforceStop, so useexisting15s readiness forzeroratherthanoneimmediateread.",
+    "harness_only_followup": "wait_no_target_alarms reusesrunning.wait same15s andvaliddumpsysheader; no morestop/restart/rebuild/resign.19hostguardsPASS(actualoldshapes+zero-transition/malformedreject).",
+    "third_sameAPK_native_not_dispatched": "Notneededsolelyforgreen: allprecleanupobservationevidencealreadyindependentlyverifiedonexplicitfailedrun; nextproductfixreleasegatesmustactuallyexecutefixedcleanup. No successfulwholeprobeclaim.",
+    "revision_verifier_correction": "Seed1/currentactual35revision2; productionmayresetrecoveryonrealboot/packageevent. Exactbroadcastnotcaptured/triggerunclassified. Independentvalidatornowrequirespositive>=seedandmonotoniccapturedrevision, preservesactualpending/cursor/wholeRows/quotaasserts; no revisionwriteorproductchange."
+  }
+}

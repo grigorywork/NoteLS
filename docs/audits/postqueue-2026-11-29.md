@@ -356,3 +356,7 @@ NativeRoom28/35 actualimportDTO.MAX → capturesnapshot → publicNoteActions.PI
 ### AUD-018 extension — actual signed72 SystemUI on Android28/35
 
 Native6 run46306741926/job141483726503 actualsameSigned72/publicProtectNotebook→owneralertstillpublic,unrelated+initialgenericcontrolsPASS. Whole3Notes+unrelatedBookunchanged/actualnewPBKDF2/2qemuroots/8freshXML/all8originalPNGACTUALLYVIEWED. ROOTprivateReceiverfixturebroadcast triggeredinitialdelivery; notexternalreceiverexport/naturalscheduler/physicalphoneclaim. ExplicitSIGSTOP/read-onlyDBWAL/SIGCONTinspectionpauses. Proof`postqueue-2026-11-29-posted-reminder-native6.json`. Extends018, notnewroot/fixedpass.
+
+### AUD-020 — Actual Android35 alarm quota rejected but recovery acknowledged complete
+
+SameSigned72:501persistedfuture reminders→500actualAlarmManagerentries/platformwarningquota500forUID10210→pending=false/cursor0. Android28all501 andbothsmall10positive; wholeNotes+Booksunchanged. Job46308801640failedONLYlaterimmediatecleanupassert; strictnegativeproofretainsactualfailure, freshcleanupzero/Launcher/noFATAL, ALL5originalPNGviewed. No future7-daydelivery/physical/OEMuniformityclaim. Proof`postqueue-2026-11-29-alarm-capacity-native7-second.json`. Scriptcleanupnowboundedexisting15s/19hostPASS, no thirdretrysolelygreen/no productfix.

@@ -807,5 +807,48 @@
       "Automatic sync deliberately captures full snapshots since Long.MIN_VALUE and still includes the MAX row after dirty clears; ordinary manual since belowMAX also includes it. No future-snapshot exclusion or actual two-peer convergence failure was measured."
     ],
     "updated_at": "2026-11-29T20:28:08.920916+00:00"
+  },
+  {
+    "id": "AUD-020",
+    "status": "confirmed_actual_signed72_API35_alarm_quota_rejection_marked_recovered_API28_positive",
+    "risk": "ActualAndroid35recoveryof501acceptedpersistedfuture remindersinstalls500, logsplatformquota rejectionforactualNoteLSUID, thencommits pending=false/cursor0. Onepersistedfuture reminderhasnoactualalarmatobservationtime. Android28installsall501; both10-remindercontrolscomplete. No natural7-daynotificationdeliverymeasurement.",
+    "regression": "scripts/audit_alarm_capacity_probe.py",
+    "runtime_evidence": {
+      "run": 46308801640,
+      "job": 141490214735,
+      "source": "4549df6a048ef55ed1c30b60e2e736415f44b887",
+      "fixture_source": "446f194941bf83aa97140e5f76f41a54353d86c5",
+      "artifact": 15328899457,
+      "zip_bytes": 2180642,
+      "sha256": "8e90cfced9ab474e3a9959925ea3a007b8bfcd607e8404d4b8641be4b8a695de",
+      "actual_same_signed72": true,
+      "API35_requested": 501,
+      "API35_actual_scheduled": 500,
+      "API35_platform_quota": 500,
+      "API35_actual_UID": 10210,
+      "API35_recovery": {
+        "pending": false,
+        "cursor": 0,
+        "revision": 2
+      },
+      "API28_all501_positive": true,
+      "both_small10_controls_pass": true,
+      "whole_Notes_Notebooks_before_after_equal": true,
+      "all5_fresh_originalPNG_actually_viewed": true,
+      "overall_job": "failure_at_final_cleanup_after_all_observations",
+      "proof": "docs/audits/postqueue-2026-11-29-alarm-capacity-native7-second.json"
+    },
+    "next": [
+      "Handleplatformschedulingfailurewithoutacknowledgingunplacedremindersasfullyrecovered; durablenearest-boundaryqueue orboundedrecoverywithrelevantreal-eventretrymustpreserveallaccepteddeadlines. No quotaoverride/truncatingnotes/newbackgroundpoll/service/wakelock.",
+      "KeepfullLongID+kind+UUID+expectedAtguard/smallidentity&bootcontrols. Queueingmeansall501neednotbeinstalledsimultaneously; futureactualproofmustshowoverflowremainstrackedandbecomesserviceableatthecorrectdeadline, notjustchangealarmcountassert.",
+      "Retainexactrawquota/recovery/wholeRows+API28and10controls; actualchangedAPKFULL/Signed/ALL97+relevantboundedrecoverydeliveryproofrequired."
+    ],
+    "limits": [
+      "ActualAPI35emulatorquota500only; no universalOEM/API28quota claim. Samebinaryimmutable72rootseedbeforelaunchonly; no 501-noteordinaryUIcreation or physicalbattery claim.",
+      "Jobfailedinpost-observationimmediatecleanupassertion; negativeverifierexplicitlyrequiresfailure/log/freshzeroalarm+LauncherXML. ItdoesNOTmarkbothstepssuccessorpretendstagepass.",
+      "Allreminderswere7daysfuture; noactualdeadlinearrival/notificationmissobserved. WholeNotes+Bookslogicalrows, notwholeDBhash.",
+      "Seedrevision1→actual35revision2observed; exactrealbroadcast/resettriggernotuniquelyisolated. No appquota/time/permission/8sdeadlineoverride."
+    ],
+    "updated_at": "2026-11-29T21:01:26.000557+00:00"
   }
 ]

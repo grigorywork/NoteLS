@@ -52,6 +52,14 @@ def snapshot_home(label):
     ui.snapshot(label,expected_package=ui.PACKAGE)
     assert_home(ET.parse(OUT/(label+'.xml')).getroot())
 
+def wait_no_target_alarms():
+    def empty():
+        raw=ui.adb('shell','dumpsys','alarm')
+        assert raw.startswith('Current Alarm Manager state:'),'Malformed alarm dump cannot prove cleanup'
+        return raw if not active_alarms(raw) else None
+    # force-stop removal is published asynchronously by the actual service.
+    return running.wait(empty,'Stopped fixture retained old alarm')
+
 def seed_recovery(uid):
     remote=f'/data/user/0/{ui.PACKAGE}/shared_prefs';target=remote+'/alarm_recovery.xml'
     initial='<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="pending" value="true"/><long name="cursor" value="0"/><long name="revision" value="1"/></map>'
@@ -66,7 +74,7 @@ def seed_recovery(uid):
 
 def observe(label,count,api,uid,baseline,remote):
     ui.adb('shell','am','force-stop',ui.PACKAGE)
-    running.wait(lambda:not active_alarms(ui.adb('shell','dumpsys','alarm')),'Stopped fixture retained old alarm')
+    wait_no_target_alarms()
     folder=OUT/('fixture-'+label);folder.mkdir();target=folder/'notessync.db';shutil.copyfile(baseline,target)
     conn=sqlite3.connect(target);assert conn.execute('SELECT COUNT(*) FROM notes').fetchone()==(0,)
     now=int(ui.adb('shell','date','+%s').strip())*1000;base=now+7*86400000
@@ -124,7 +132,7 @@ def main():
     conn.close()
     values=[observe(label,count,api,uid,baseline,remote) for label,count in [('small',10),('large',501)]]
     shutil.rmtree(OUT/'fixture-baseline')
-    final=ui.adb('shell','dumpsys','alarm');assert not active_alarms(final);(OUT/'after-stop-alarms.txt').write_text(final)
+    final=wait_no_target_alarms();(OUT/'after-stop-alarms.txt').write_text(final)
     (OUT/'capacity-observations.json').write_text(json.dumps({'status':'observations_only_NOT_stage_pass','api':api,'source':SOURCE,'apk_sha256':APK_SHA,
         'cases':values,'persisted_root_fixture_before_launch_only':True,'actual_signed72_AlarmReconciler_and_AlarmManager':True,'farfuture_alarms_cancelled_after_stop':True,
         'physical_phone':False,'battery_measured':False},indent=2))

@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 8909942,
+    "active_ms": 9385052,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1700,6 +1700,42 @@
           "scripts/fixtures/alarm-capacity-native7-api28-home.xml",
           "/workspace/scratch/notels-postqueue-audit/audit_alarm_capacity_probe.py"
         ]
+      },
+      {
+        "start": "2026-11-29T20:52:13.858493+00:00",
+        "scope": "Audit three-way editor merge and exit durability requirements against actual stale metadata and transform proofs",
+        "source_head": "446f194941bf83aa97140e5f76f41a54353d86c5",
+        "end": "2026-11-29T20:53:55.953437+00:00",
+        "active_ms": 102094,
+        "notes": "AuditedB/L/R/Cdocumentmerge+formatcoupling/postcommitUIrebasing/freshparent+childTX andactualexitBooleancontract. DocumentedfutureconflictfalsewouldnotstopflushExit, soexplicitfailuremustpreservedraft; no implementation/newfinding. LosslessUTF8BLOB/NUL/aggregatefields/querybudget/archivevalidationrequirements retained.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/editor-merge-exit-recovery-scope4.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:54:35.018295+00:00",
+        "scope": "Audit sync typed JSON unknown-field depth and collection resource boundaries without any network traffic",
+        "source_head": "446f194941bf83aa97140e5f76f41a54353d86c5",
+        "end": "2026-11-29T20:56:18.780596+00:00",
+        "active_ms": 103762,
+        "notes": "ReviewedtypedSyncMessage/frame32MiBUTF8+cryptoorderandpossiblepolymorphicunknownfallback. Prepared8offlineauthenticatedGCMSDK28/35before/aftertypeDeep+ordinarycases+22legacy=30expectedNOTpass; independentpayloaddecryptassert/no realnetwork/keys. CandidateUNCONFIRMED/scratchonly/no productfix.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/SyncJsonDepthAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/sync-json-red19-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T20:56:56.786236+00:00",
+        "scope": "Inspect corrected capacity native raw outcomes and classify final cleanup failure separately",
+        "source_head": "446f194941bf83aa97140e5f76f41a54353d86c5",
+        "end": "2026-11-29T21:01:26.040991+00:00",
+        "active_ms": 269254,
+        "notes": "Strictnegativeverifiedall4capacitycases/inputpin/source/schemafieldsets/rawUID/quota500warning/actual500of501/pendingfalse/wholeRows. AddedAUD020API35onlywith28+smallpositives; ALL5freshoriginalPNGviewed/hashbound. Overalljobcleanupfailureexplicit/noStagepass. Fixedcleanupboundedexisting15s/19hostPASS,no thirdretrysolelygreen; revision2actualguardcorrectionqualified.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-alarm-capacity-native7-second.json",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "/workspace/scratch/notels-postqueue-audit/audit_alarm_capacity_probe.py"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1720,7 +1756,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T20:49:39.303269+00:00",
+  "updated_at": "2026-11-29T21:01:26.040991+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
