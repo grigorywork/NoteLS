@@ -2400,3 +2400,18 @@ Source:ad0253d2e7ce6698c6b078b39be7d1321288a0c2. Далее normalFULL1057 ОЖ�
 
 Main/app/test/docs frozen через full/Signed/native; diagnostic --testsworkflow НЕсливать. GHAonly/no localSDKGradle; прежниеSecret/pin сохраняются. No reset/clean/forcepush/дубликаты/subagents/externalmessages/physicalclaims. Не endturn только дляCIwait. Ниже история.
 
+
+
+2026-11-29T12:17:04.370037+00:00
+## Этап97 закрыт — NoteLS1.10.71/code94
+
+«Действия → Найти в тексте»: поиск по отображаемому основному тексту открытой заметки, Unicode/регистр, подсветка/счётчик/предыдущий/следующий с циклом. Заголовок/таблицы/подзадачи/вложения не входят; скрытые completed строки предпросмотра не ищутся. Диктовка отменяется синхронно при поиске, обратный переход закрываетfind. Query временный, не SavedState/DB/sync; закрывается при lock/access/identity/closing/ONSTOP. Клавиатура запрашивается послеqueryfocus/hostwindowfocus и одногоframe, запрос отменяется приclose/focusloss; actualnative подтвердил её появление без дополнительногоtap/forceIME. СтарыйF446 full1056/Signed не был выпущен из-за realmissingIME; отрицательные APK/rawdiagnostic и2clockfixture failures сохранены, текущаяцепочка новая. Clockfixture публикуетSnapshotпередточнымикадрами, assertions/timeoutsсохранены. Навигация не меняет selection/typinggroup/history/документ/даты; прокрутка сохраняет queryfocus/IME. Document-render cache не форматирует весь текст при каждом новом запросе/регистре; нет polling/service/newAI.
+
+Runtime/Signed source9ee4be03b25572282f3f851e00ec4195b34acda9. FULL46252600855:1057/0fail/0ignored/all16new/lint0errors; independentlyAPI/HTML/all245classreports/all242legacycounts+newVoicecase/runtime12SHA512/2newNativeComposePNG checked. Target90/0 source-audit followup verified отдельно; первый90/0 сохранён.113host tests иJava35compile не подменяют actualAndroid gates.
+
+Signed46254440501/artifact15308190357, APK SHA256c986ba674d7a6f55484123c7a3dc9fcb26d9655f7f337b76780100fa29b7c37f. IndependentlyZIP/API/exact3/SUMS/README/source/package71code94/nondebug/min26target35/actualapksignerV2V3/oneSigner/permanentpin/newFindDEX/actualRoom21all9entities26DDL/syncJOIN/Motion/allcompiledicon/defaultPlannergraphs verified. Installer:https://github.com/grigorywork/NoteLS/actions/runs/46254440501/artifacts/15308190357
+
+Freshactualnative46259297630/job141335048869: ALL96legacy+NEW97API28+35, public native character-location/selectedglyph bounds + actual queryfocus/IMEwindow, same-nonceXMLPNG,7nav/case/wrap events/API, close/ONSTOP/resume/ordinarydeath, rawDBallfields exact before/after.19actualrootuid0 и64freshoriginalPNG осмотрены. Это эмуляторы; физическая батарея/телефон/стилус/кадры/pinnedshortcutcreation не измерены.
+
+Proof docs/editor-find-1.10.71-verification.json. Очередь87–97 завершена; далее пользовательский РЕФАКТОРИНГ с полными gates, затем НОВЫЕ3actualACTIVEhoursaudit→3hoursfixopt, оба0ms/10800000each. Implementation/refactoring/CIwait/idle/паузы/overlap исключать. GHAonly/no localSDKGradle; permanentSecret/pin сохранять. No reset/clean/forcepush/дубликаты/subagents/externalmessages. Не endturn только дляCIwait. Ниже история.
+
