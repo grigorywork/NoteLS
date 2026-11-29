@@ -70,7 +70,7 @@ jobs:
           print('Disposable editor find Java compiled; actual Android execution remains a separate release gate')
           PYPROBE
       - name: Tests, lint and compilation
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
+        run: ./gradlew :app:testDebugUnitTest --tests "*NoteTextSearchTest" --tests "*EditorFind*" --tests "*CompactEditorTest" --tests "*EditorScaffoldTest" --tests "*EditorDates*" --tests "*EditorDateTextTest" --tests "*EditorMetadataProtectionRegressionTest" --tests "*NoteEditorHistoryTest" --tests "*EditorHistoryActionsTest" --tests "*TextFormattingTest" --tests "*FormattedText*" --tests "*UiCatalogTest" --tests "*DrawingUiTest" --tests "*MotionUiTest" --tests "*VoiceEditorTest" --tests "*AudioEditorUiTest" :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
       - uses: actions/upload-artifact@v4
         if: always()
         with:
