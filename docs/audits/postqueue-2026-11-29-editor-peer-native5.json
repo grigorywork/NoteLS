@@ -1,0 +1,189 @@
+{
+  "status": "independent_raw_observations_verified_NOT_stage_pass",
+  "artifact": 15325160902,
+  "workflow": {
+    "id": 46297840842,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-editor-peer-native5",
+    "head_sha": "3d70fd6c33db8412bd65b4c99eb05ae06e4bb585"
+  },
+  "archive_bytes": 1632382,
+  "archive_sha256": "ff5727defa566e4b272ee3738796334427d3da81da7c16aee0ab8df721a1bb1a",
+  "actual_job": 141455762861,
+  "both_emulator_steps_success": true,
+  "immutable_signed72_verified": true,
+  "explicit_os_freeze_read_no_live_db_writes": true,
+  "api_results": {
+    "28": {
+      "cases": [
+        {
+          "label": "plain-control",
+          "peer": false,
+          "task": false,
+          "pid": "3182",
+          "first_task": 7,
+          "second_task": null,
+          "body_A_visible_after": true,
+          "body_B_visible_after": false
+        },
+        {
+          "label": "plain-peer",
+          "peer": true,
+          "task": false,
+          "pid": "3626",
+          "first_task": 8,
+          "second_task": 9,
+          "body_A_visible_after": true,
+          "body_B_visible_after": false,
+          "peer_body_preserved": false,
+          "returned_old_body_visible": true
+        },
+        {
+          "label": "task-control",
+          "peer": false,
+          "task": true,
+          "pid": "4431",
+          "first_task": 10,
+          "second_task": null,
+          "body_A_visible_after": true,
+          "body_B_visible_after": false
+        },
+        {
+          "label": "task-peer",
+          "peer": true,
+          "task": true,
+          "pid": "4913",
+          "first_task": 11,
+          "second_task": 12,
+          "body_A_visible_after": true,
+          "body_B_visible_after": false,
+          "peer_body_preserved": false,
+          "returned_old_body_visible": true
+        }
+      ],
+      "frozen_read_count": 22
+    },
+    "35": {
+      "cases": [
+        {
+          "label": "plain-control",
+          "peer": false,
+          "task": false,
+          "pid": "3044",
+          "first_task": 9,
+          "second_task": null,
+          "body_A_visible_after": true,
+          "body_B_visible_after": false
+        },
+        {
+          "label": "plain-peer",
+          "peer": true,
+          "task": false,
+          "pid": "4143",
+          "first_task": 10,
+          "second_task": 11,
+          "body_A_visible_after": true,
+          "body_B_visible_after": false,
+          "peer_body_preserved": false,
+          "returned_old_body_visible": true
+        },
+        {
+          "label": "task-control",
+          "peer": false,
+          "task": true,
+          "pid": "5626",
+          "first_task": 12,
+          "second_task": null,
+          "body_A_visible_after": true,
+          "body_B_visible_after": false
+        },
+        {
+          "label": "task-peer",
+          "peer": true,
+          "task": true,
+          "pid": "6264",
+          "first_task": 13,
+          "second_task": 14,
+          "body_A_visible_after": true,
+          "body_B_visible_after": false,
+          "peer_body_preserved": false,
+          "returned_old_body_visible": true
+        }
+      ],
+      "frozen_read_count": 12
+    }
+  },
+  "fresh_xml_nonces": 24,
+  "original_png_sha256": {
+    "api28/plain-control-first.png": "9d2fbe2a93ae7fe545a25c6fe83ed5a462653a18bcd24be4f1229c42045a9b1a",
+    "api28/plain-control-after-favorite.png": "19d74d72d5f8826cb4c54d0a44fd8767d7410eca97970b1d78ed5e62af605bbe",
+    "api28/plain-peer-first.png": "71e2d5ed771ab8d078bb67eee9964630a83c2b4761d39277e9ca0fd8bc338f5c",
+    "api28/plain-peer-after-favorite.png": "b552ffbe3c7ce8f98a6777e306c8c30b8df8352ee6ef657448e1a9f4ff965491",
+    "api28/plain-peer-second-saved.png": "7fc8466f04debe43d6cfcb802ade0c0bd197913a2be383ecbe13be74607f60f9",
+    "api28/plain-peer-returned.png": "8101ec2bb3e2bf023cc345a2d843cc36418a32466c96867d241983024270c910",
+    "api28/task-control-first.png": "c4dda9d4e8be8182b9a62d0994bcb73873b7c5ea092e7fd1b81e6f39f9d6b54e",
+    "api28/task-control-after-favorite.png": "d9f86881bf8a98dd67a731f563342e9b637e83f045967154fa4581067d473d11",
+    "api28/task-peer-first.png": "3485e23d32522d869975b51b2f20aa31dd9b16a7c4a53036566fe6587cd0a7d9",
+    "api28/task-peer-after-favorite.png": "ed2ad6aa969db7da1c93ec62dbadc04673d15209dd1d54d2f02e01cb572cd5eb",
+    "api28/task-peer-second-saved.png": "366df92024bc6bd99c292a39132b73f5731b6eda30c1ebdea0ac0cf2d5d8c9f0",
+    "api28/task-peer-returned.png": "5db07492341647a9004d7d6b75233853b1b805be599fb4bf9fc61f43b265a5b1",
+    "api35/plain-control-first.png": "98a9749c82321bc233ac2fa11bbce4929f59be521aa85baf6917393f70184fec",
+    "api35/plain-control-after-favorite.png": "a612b5381adf1b48a7ac71c114c9b4d258176840d5692bdbf012458036171b48",
+    "api35/plain-peer-first.png": "dc5f63358d7cc794c787212fc47eaafbbdf9f0c59b715d2efbd9b2f3de629388",
+    "api35/plain-peer-after-favorite.png": "792e3a28d34e2421c00112fb8d1e20cb33515e0472c61c7bb25319791229902c",
+    "api35/plain-peer-second-saved.png": "ca45adfe33a1f2d90898a7a8683deb37216b52512b1fbe40a1e6991604959273",
+    "api35/plain-peer-returned.png": "a726ca05312286efa37b078d0cdbfab194b8b65f4d6447476e8b6aca8a9fcd9b",
+    "api35/task-control-first.png": "5e7f21522ffe492d6d1b50cb59c68b0a6400e48a7539bee8ca4dfeaccd126c48",
+    "api35/task-control-after-favorite.png": "3a05342aaf850bf66c64f942a4899318395e42f3dc0cc7b1905c3e9446f89ed7",
+    "api35/task-peer-first.png": "56aa71fa2b14a4ae2b070dd64dc60bdc6e285884b504fc00efdebe0e4871186d",
+    "api35/task-peer-after-favorite.png": "2b7a93ca25d58c6b48573dc20de4b6e6b0b43dd74ce77c81045dcedacc59fc9d",
+    "api35/task-peer-second-saved.png": "10916572cdcd6f862fb2ca1e216317fcf598d4fea5206c2d0d36c2e289568956",
+    "api35/task-peer-returned.png": "2b7a93ca25d58c6b48573dc20de4b6e6b0b43dd74ce77c81045dcedacc59fc9d"
+  },
+  "manual_images_viewed": true,
+  "no_physical_phone_claim": true,
+  "manual_review": {
+    "status": "all24fresh_original_png_actually_viewed",
+    "archive_sha256": "ff5727defa566e4b272ee3738796334427d3da81da7c16aee0ab8df721a1bb1a",
+    "artifact": 15325160902,
+    "images": {
+      "api28/plain-control-first.png": "9d2fbe2a93ae7fe545a25c6fe83ed5a462653a18bcd24be4f1229c42045a9b1a",
+      "api28/plain-control-after-favorite.png": "19d74d72d5f8826cb4c54d0a44fd8767d7410eca97970b1d78ed5e62af605bbe",
+      "api28/plain-peer-first.png": "71e2d5ed771ab8d078bb67eee9964630a83c2b4761d39277e9ca0fd8bc338f5c",
+      "api28/plain-peer-after-favorite.png": "b552ffbe3c7ce8f98a6777e306c8c30b8df8352ee6ef657448e1a9f4ff965491",
+      "api28/plain-peer-second-saved.png": "7fc8466f04debe43d6cfcb802ade0c0bd197913a2be383ecbe13be74607f60f9",
+      "api28/plain-peer-returned.png": "8101ec2bb3e2bf023cc345a2d843cc36418a32466c96867d241983024270c910",
+      "api28/task-control-first.png": "c4dda9d4e8be8182b9a62d0994bcb73873b7c5ea092e7fd1b81e6f39f9d6b54e",
+      "api28/task-control-after-favorite.png": "d9f86881bf8a98dd67a731f563342e9b637e83f045967154fa4581067d473d11",
+      "api28/task-peer-first.png": "3485e23d32522d869975b51b2f20aa31dd9b16a7c4a53036566fe6587cd0a7d9",
+      "api28/task-peer-after-favorite.png": "ed2ad6aa969db7da1c93ec62dbadc04673d15209dd1d54d2f02e01cb572cd5eb",
+      "api28/task-peer-second-saved.png": "366df92024bc6bd99c292a39132b73f5731b6eda30c1ebdea0ac0cf2d5d8c9f0",
+      "api28/task-peer-returned.png": "5db07492341647a9004d7d6b75233853b1b805be599fb4bf9fc61f43b265a5b1",
+      "api35/plain-control-first.png": "98a9749c82321bc233ac2fa11bbce4929f59be521aa85baf6917393f70184fec",
+      "api35/plain-control-after-favorite.png": "a612b5381adf1b48a7ac71c114c9b4d258176840d5692bdbf012458036171b48",
+      "api35/plain-peer-first.png": "dc5f63358d7cc794c787212fc47eaafbbdf9f0c59b715d2efbd9b2f3de629388",
+      "api35/plain-peer-after-favorite.png": "792e3a28d34e2421c00112fb8d1e20cb33515e0472c61c7bb25319791229902c",
+      "api35/plain-peer-second-saved.png": "ca45adfe33a1f2d90898a7a8683deb37216b52512b1fbe40a1e6991604959273",
+      "api35/plain-peer-returned.png": "a726ca05312286efa37b078d0cdbfab194b8b65f4d6447476e8b6aca8a9fcd9b",
+      "api35/task-control-first.png": "5e7f21522ffe492d6d1b50cb59c68b0a6400e48a7539bee8ca4dfeaccd126c48",
+      "api35/task-control-after-favorite.png": "3a05342aaf850bf66c64f942a4899318395e42f3dc0cc7b1905c3e9446f89ed7",
+      "api35/task-peer-first.png": "56aa71fa2b14a4ae2b070dd64dc60bdc6e285884b504fc00efdebe0e4871186d",
+      "api35/task-peer-after-favorite.png": "2b7a93ca25d58c6b48573dc20de4b6e6b0b43dd74ce77c81045dcedacc59fc9d",
+      "api35/task-peer-second-saved.png": "10916572cdcd6f862fb2ca1e216317fcf598d4fea5206c2d0d36c2e289568956",
+      "api35/task-peer-returned.png": "2b7a93ca25d58c6b48573dc20de4b6e6b0b43dd74ce77c81045dcedacc59fc9d"
+    },
+    "api_review": {
+      "28": "All12originals viewed: plain/tasksecondeditor visibly hasPEER_B+softwareIME, returnedfirst andafterfavorite showoldA; single-editorcontrols keepA. Footerchanged metadata matchesreadproof. No unintendedclip/overlap inthese smallfixtureviews.",
+      "35": "All12originals viewed withsameplain/taskpeerB→oldA sequence, controls unchanged. API35gesturebar/IME/endcaret visible; no unintendedverticalclip/overlap. OSfreeze usedonlyforreadduringobservations; notuninterrupteduserperformanceclaim."
+    },
+    "viewed_at": "2026-11-29T19:01:27.367726+00:00",
+    "physical_phone": false
+  },
+  "classification": "AUD008_EXTENSION_ACTUAL_IMMUTABLE_SIGNED72_TWO_PUBLIC_EDITORS_METADATA_SAVE_OVERWRITES_FRESH_SECOND_BODY",
+  "limits": [
+    "Root fixture DB reads explicitly freezeallNoteLSthreads, copyDB/WAL whileStateT andSIGCONTfinally; no runtimeDBwritesoutsidepublicUI afterinitialseed. This isnotuninterruptedphysicaluserflow.",
+    "Actual currentSQLitebody overwritten, notclaimthatallbackups/secondeditorcachedcopiesgloballylost.",
+    "No productfix, no newstagepass, samehistorical72release."
+  ]
+}

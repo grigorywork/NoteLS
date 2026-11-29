@@ -1,0 +1,125 @@
+{
+  "source_head": "8747c8e3451e968e6441d2cef92c92fadf74c283",
+  "reviewed_at": "2026-11-29T19:02:11.291357+00:00",
+  "status": "source_and_diagnostic_design_NOT_product_change",
+  "scopes": {
+    "calendar-day-timezone-scope3.json": {
+      "reviewed_at": "2026-11-29T18:57:00.836478+00:00",
+      "files": {
+        "app/src/main/java/com/notessync/app/ui/calendar/CalendarMath.kt": "0f7ffe1c48dd40d6866bcb37bfb701bb63319cec53eae03c922b172b86f816b5",
+        "app/src/main/java/com/notessync/app/ui/calendar/CalendarViewModel.kt": "6776a296ca0d58667ab7d265b6fa9ce22af477b89256328f2ca196dd9d0eb2d0",
+        "app/src/main/java/com/notessync/app/ui/editor/EditorDialogs.kt": "5b7a95f8c2021b54420e5aecf46084c39419e0b6a61552b9683d09e1a9c2e0d9",
+        "app/src/main/java/com/notessync/app/ui/tasks/TaskDeadlineUi.kt": "7cd9ad36cad2ed40b5f6fc21ab1aadcbbab1ada1c73ed68652981b9807d62acb",
+        "app/src/main/java/com/notessync/app/widget/QuickTaskViewModel.kt": "b6ea31220b6d93fda6218113a185b9bc2495f55ff6632e86c481f6360fc823d1",
+        "app/src/main/java/com/notessync/app/reminders/ReminderTime.kt": "e5991cd4f35c9a32e1a62b96537fd0ffe81f8f572d5902b65c90a2396aad9d0b"
+      },
+      "observed": [
+        "Calendar dates/dayKey use LocalDate.epochDay not fixed24h UTCmillis; sixweek42cells and month-result keyguard preventsoldmonthquery frompresenting newmonth entries. QuickTask savedday validates1900..2100, localtime recombined afterexplicitdaychange.",
+        "TaskDeadline datepicker explicitly converts localDate toUTCmidnight pickerrepresentation, then UTCselectedday+localtime roundtrip; DSTzone rules delegatedjava.time. ReminderTime.combine correctlytreats Materialpickerdate as UTCday thenlocalclock.",
+        "EditorDialogs reminder datepicker initialSelectedDateMillis passes rawabsolute reminderAt (oractualnow+1h), unlikeTaskDeadline normalization. Aroundlocal/UTCdateboundary may preselectadjacentday evenexistingreminder; UNCONFIRMED runtimecandidate, no findingyet.",
+        "Actualcalendarcoldmidnight delivery remainsAUD007; noactualDST/OEM/timezonechange/power measurement fromsourceonlyreview."
+      ],
+      "next_candidate": "NativeCompose actualEditorDialogs existingpersistedreminder →Next withoutdateedit →selectedUTCday mustequal localreminderdate; positiveUTC+TaskDeadlinecontrols. No sourceimplementation."
+    },
+    "notebook-parent-lifecycle-scope3.json": {
+      "reviewed_at": "2026-11-29T18:59:22.390076+00:00",
+      "files": {
+        "app/src/main/java/com/notessync/app/data/local/dao/NotebookDao.kt": "02d86c64b4aad0074c2fe2d13b17e210fd36b4fd8fadbf45fa548246ebf97550",
+        "app/src/main/java/com/notessync/app/ui/notes/NotesViewModel.kt": "cd1a6fa26059df8c31c924119ffd1c4744bc2b2faaeb60608f4ded96a96c12c6",
+        "app/src/main/java/com/notessync/app/notes/NotebookTarget.kt": "82e7d9bffa29eea10e7a748037d617d3be6c9bd7fabad8fbcc2eb27d96251293",
+        "app/src/main/java/com/notessync/app/ui/home/HomeNotebookDialogs.kt": "09938866133a6190a2ab8b7aa20baa2dd33b131b0681af0c6124cc447757a858",
+        "app/src/main/java/com/notessync/app/data/local/dao/TagDao.kt": "fddfc9e86d34c92687c688c0f1724481c11d08cafdd138e9769142b61a047e46",
+        "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt": "390ec5bf7da1c34dc9da385074dca55f264cf62f47721f896975643778926d2c",
+        "app/src/main/java/com/notessync/app/data/local/entity/NoteEntity.kt": "d15e2e35e5a1e5e9198b320f53c71a209edaa40779aa1d7d9a958c8dbfbfc186"
+      },
+      "observed": [
+        "Existing notebook rename/protect/removeProtection usefreshUUID/access checks+UPDATE insideRoomTX; sync existingnotebook alsoUPDATE, INSERTREPLACEonlycreation. No ordinaryrename/sync FKSETNULL orphan claim found. Usernotesremainparentcontract unchanged; oldNotebookCreation10 baseline andnewdrawingcasecontrols retained.",
+        "ExplicitdeleteNotebook intentionallydetachesnotes+softdeletesbook underTX; this isexistingauthorizedbehavior, notunrequestednoteloss/reassignment. Diariesexcluded, targetsameUUID/unlocked guards checked, filtersreset onlyafteraccepteddelete.",
+        "NotebookTarget carriesid+globalUUID+freshbook/session/Diaryguard; chosenemptydraft cachedproofAUD015 needs coherentupdate, notremoveguards.",
+        "Tags useINSERTIGNORE/caseinsensitivenamelookup/revival+crossrefIGNORE, notREPLACEexistingtag row; no renamepathmutation inferred.",
+        "NotebookNameDialog andVMcreateNotebook currentlylackvisiblelengthbound, while DAOobserveAll/getById andtags fullrow. Verylarge-nameCursorWindow possibilityUNCONFIRMED; no test/Androidmeasurement yet, record asAUD006relatedacceptancecandidate, do notcount anewroot."
+      ],
+      "unconfirmed": [
+        "GlobalNotebookID-onlysessiongrant reuse undernormalautoincrement/restore/synclifecycle notdemonstrated asnewbypass; currentSession/authrevocationAUD012/privacyleakAUD002 remainmeasured.",
+        "Huge notebook/tag names andaggregatewideparentrows needfuturelossless/refusal design coverage; no assertionofactual userrecordloss fromthissourcecheck."
+      ]
+    },
+    "reminder-timezone-red16-plan.json": {
+      "status": "SCRATCH_ONLY_UNCONFIRMED_NOT_COMPILED_OR_RUN",
+      "tests": {
+        "app/src/test/java/com/notessync/app/ui/editor/audit/ReminderPickerTimezoneAuditTest.kt": "ReminderPickerTimezoneAuditTest.kt"
+      },
+      "selectors": [
+        "*ReminderPickerTimezoneAuditTest",
+        "*ReminderTimeTest",
+        "*TaskDeadlineUiTest",
+        "*CalendarMathTest"
+      ],
+      "new_cases": 6,
+      "legacy_cases": 13,
+      "expected_tests": 19,
+      "baseline_counts": {
+        "com.notessync.app.reminders.ReminderTimeTest": 5,
+        "com.notessync.app.tasks.TaskDeadlineUiTest": 3,
+        "com.notessync.app.ui.calendar.CalendarMathTest": 5
+      },
+      "hypothesis": "Actual EditorDialogs initialSelectedDateMillis rawabsolute reminderAt canselect adjacentUTCday vs existingreminder localday atlocal/UTCboundary. Sourcecandidate only until actualNativeCompose reports. TaskDeadline conversion differs andprovidespositivecontrols.",
+      "cases": [
+        "Moscow00:30",
+        "GMTplus14_00:30",
+        "GMTminus11_23:30",
+        "UTC12:30control",
+        "TaskDeadlineeastcontrol",
+        "TaskDeadlinewestcontrol"
+      ],
+      "api": 28,
+      "native_graphics_and_room": true,
+      "whole_parent_unchanged_asserted_before_day_policy_assertion": true,
+      "production_changes": false,
+      "actual_signed_apk_executed": false,
+      "prepared_at": "2026-11-29T18:58:11.096618+00:00"
+    },
+    "editor-peer-native5-plan.json": {
+      "status": "SCRATCH_NATIVE_DIAGNOSTIC_NOT_EXECUTED_NOT_STAGE_PASS",
+      "scope": "Extend AUD008 with actual signed72 public two-editor favorite observations; do not force buggy outcome",
+      "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+      "apis": [
+        28,
+        35
+      ],
+      "cases": [
+        "plain_single_control",
+        "plain_two_editor",
+        "task_single_control",
+        "task_two_editor"
+      ],
+      "public_sequence": [
+        "firstpubliceditorA",
+        "secondstandardMainnewOStask/samePID",
+        "secondpublictextappendPEER_B",
+        "readcommittedB",
+        "focusfirstOS task",
+        "publicfavoriteonlyfirst",
+        "readactualafterfavorite"
+      ],
+      "read_inspection": "SIGSTOP allNoteLSthreads verified/procStateT; copyonlysyntheticDB+WALwhilefrozen tohostSQLitequery_only/read exactrow; alwaysSIGCONT samePID finally. No actualDBmutation afterinitialseed exceptrealUI. ExplicitOSreadpause measurement, not purelyuninterrupteduserflow.",
+      "controls": [
+        "samePID/distinctcurrentOStasks/currentpackage/nonces/title/UUID/id/parent/createdAt/task unchanged",
+        "secondB actuallycommittedbeforefavorite; returnitself mustnotwriteB",
+        "singleeditorfavorite preservesbody",
+        "outcome oldA or freshB accepted asobservations, unexpectedthirdvalue fatal"
+      ],
+      "images_per_api": 12,
+      "actual_result_pending": true,
+      "host_tests": 5,
+      "local_sdk_gradle_build": false,
+      "production_changes": false,
+      "prepared_at": "2026-11-29T18:51:59.356913+00:00",
+      "plan_count_correction": "Prepared source emits controls2PNG each +peercases4each=12/API24total; corrected draft10count before actualexecution/resultverification, no probebehavior/assertionchange."
+    }
+  },
+  "native5_proof": "docs/audits/postqueue-2026-11-29-editor-peer-native5.json",
+  "actual_native5_original_images": 24,
+  "negative_download_preparation": "InitialhostdownloadusedJSONfalseasPythonliteral andfailedbeforebyteswritten; correctedjson.loads, entirepreparatoryslice discarded0ms. NoCI/probe/source/assertionchange."
+}

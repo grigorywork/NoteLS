@@ -356,7 +356,7 @@
       "Product implementation only after3actualACTIVEhours audit, followed by normal complete gates",
       "Fix ordinary save untouched-field/peer conflict preservation as well as explicit transform-apply commit identity/revision; do not break task timing, notebook membership, local explicit edits or old positive controls."
     ],
-    "updated_at": "2026-11-29T17:03:37.468177+00:00",
+    "updated_at": "2026-11-29T19:01:27.367726+00:00",
     "ordinary_editor_peer_metadata_evidence": {
       "run": 46286611161,
       "job": 141420575447,
@@ -374,6 +374,33 @@
       "actual_favorite_VM_action": true,
       "local_body_edit_callback_used": false,
       "actual_signed_apk_executed": false
+    },
+    "actual_signed_native_extension": {
+      "run": 46297840842,
+      "job": 141455762861,
+      "source": "3d70fd6c33db8412bd65b4c99eb05ae06e4bb585",
+      "fixture_source": "8747c8e3451e968e6441d2cef92c92fadf74c283",
+      "artifact": 15325160902,
+      "zip_bytes": 1632382,
+      "sha256": "ff5727defa566e4b272ee3738796334427d3da81da7c16aee0ab8df721a1bb1a",
+      "apis": [
+        28,
+        35
+      ],
+      "runtime_source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+      "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+      "plain_and_task_peer_body_overwritten_bothAPIs": true,
+      "all4_single_editor_controls_passed": true,
+      "all24freshoriginalPNG_actually_viewed": true,
+      "fresh_xml_nonce_count": 24,
+      "frozen_read_counts": {
+        "28": 22,
+        "35": 12
+      },
+      "actual_signed_apk_executed": true,
+      "public_second_body_input_then_first_favorite": true,
+      "root_read_freeze_is_explicit": true,
+      "proof": "docs/audits/postqueue-2026-11-29-editor-peer-native5.json"
     }
   },
   {

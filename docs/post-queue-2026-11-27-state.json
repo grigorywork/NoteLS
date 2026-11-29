@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 6734188,
+    "active_ms": 7086641,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1402,6 +1402,64 @@
           "/workspace/scratch/notels-postqueue-audit/editor-peer-native5-plan.json",
           "/workspace/scratch/notels-postqueue-audit/android-editor-peer-native5.yml"
         ]
+      },
+      {
+        "start": "2026-11-29T18:54:27.186294+00:00",
+        "scope": "Audit native two-editor observation evidence invariants and prepare independent raw verifier",
+        "source_head": "8747c8e3451e968e6441d2cef92c92fadf74c283",
+        "end": "2026-11-29T18:55:39.634208+00:00",
+        "active_ms": 72447,
+        "notes": "Prepared independent raw verifier: exactsameAPK/pin/version/jobsteps/root/PID+task/window/nonces, allthreadSIGSTOP evidence andwholeidentity/rowBbeforefavorite/currentrowAorB observations independentlyrecomputed;24freshPNG expected, notdraft10/API. No actualnative result yet.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/verify_editor_peer_native5.py",
+          "/workspace/scratch/notels-postqueue-audit/editor-peer-native5-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:55:58.264063+00:00",
+        "scope": "Audit day keys calendar ranges due dates and timezone conversion across note and widget paths",
+        "source_head": "8747c8e3451e968e6441d2cef92c92fadf74c283",
+        "end": "2026-11-29T18:57:00.881685+00:00",
+        "active_ms": 62617,
+        "notes": "Reviewed LocalDateepochDay/monthkeyguard/QuickTaskdatebounds and actualReminder versusTaskDeadline pickerinitialization. New timezoneboundaryreminder candidate remainsunconfirmed; no sourcefix/nativeDSTclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/calendar-day-timezone-scope3.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:57:00.920200+00:00",
+        "scope": "Draft actual production reminder dialog timezone roundtrip regression with UTC and separate deadline controls",
+        "source_head": "8747c8e3451e968e6441d2cef92c92fadf74c283",
+        "end": "2026-11-29T18:58:11.132662+00:00",
+        "active_ms": 70212,
+        "notes": "Prepared6actualproductionDialogNativeCompose/Room timezone cases withrealpersistedreminder, UTC+separateDeadlinepositivecontrols andwholeparentunchanged-before-policyassert. CandidateUNCONFIRMED/scratchonly/no localcompile or app/testmutation duringliveNative5.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/ReminderPickerTimezoneAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/reminder-timezone-red16-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:58:27.907154+00:00",
+        "scope": "Audit notebook lifecycle mutations and parent ownership preservation across rename color protection sync and deletion",
+        "source_head": "8747c8e3451e968e6441d2cef92c92fadf74c283",
+        "end": "2026-11-29T18:59:22.425981+00:00",
+        "active_ms": 54518,
+        "notes": "Audited ordinarynotebookrename/protect/remove/sync UPDATE vscreationREPLACE, explicitdelete detachment/Diarychecks, globalUUIDparentproof and tagIGNORE. Userparentretention remains; verylarge-namecandidate unconfirmed, no newbugcount.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/notebook-parent-lifecycle-scope3.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T18:59:54.760913+00:00",
+        "scope": "Independently verify actual immutable72 two-editor native raw rows tasks frozen snapshots and original images",
+        "source_head": "8747c8e3451e968e6441d2cef92c92fadf74c283",
+        "end": "2026-11-29T19:01:27.420148+00:00",
+        "active_ms": 92659,
+        "notes": "Strictnative5rawverifiedbothAPI28/35/sameSigned72/wholebodyBbeforefavorite/oldAafter/plain+task/fourcontrols/34frozenreads/24freshXML. ACTUALLYVIEWEDALL24originalPNG/hashbound/copiedproof; extendedAUD008withoutnewroot. No productfix orphysical/uninterruptedclaim.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-editor-peer-native5.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1422,7 +1480,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T18:52:32.019854+00:00",
+  "updated_at": "2026-11-29T19:01:27.420148+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
