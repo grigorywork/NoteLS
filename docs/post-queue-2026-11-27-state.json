@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 4284190,
+    "active_ms": 4569311,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -932,9 +932,85 @@
           "docs/audits/postqueue-2026-11-29-session-red10.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T16:54:11.928593+00:00",
+        "scope": "Audit confirmed session-revocation scope across task password and restore callers",
+        "source_head": "a0df74b240550d3c4e0890acbd28cfc916fb3d6f",
+        "end": "2026-11-29T16:54:56.708044+00:00",
+        "active_ms": 44779,
+        "notes": "Reviewed all Notebook/Task/Diary grant and revocation sites plus identical-row restore and sync locks. AUD012 confirmed notebook proof only; task/password and individual diary entry followups remain source candidates. Documented explicit epoch vs credentials/state equality and unrelated-book controls, no product implementation.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/session-revocation-followup-scope.json",
+          "app/src/main/java/com/notessync/app/security/TaskPasswordController.kt",
+          "app/src/main/java/com/notessync/app/notes/diary/DiaryViewModel.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T16:55:42.251796+00:00",
+        "scope": "Prepare serial immutable72 large-note diagnostic publication and independent raw gates",
+        "source_head": "74279e632beb52297501050854ac8bb6a1982511",
+        "end": "2026-11-29T16:56:57.590458+00:00",
+        "active_ms": 75338,
+        "notes": "Prepared NOTexecuted fresh-lease serial sameAPK publisher and independent raw jobs/source/input/signer/XMLnonce/wholeNotehash/crashPID/PNG verifier. Guards distinguish actualeditor from arbitrary/foreign crash, small control required, no rawDB/outputAPKs. Actual28/35 still pending, no product or stage pass.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/publish_large_open_native4.py",
+          "/workspace/scratch/notels-postqueue-audit/verify_large_open_native4.py",
+          "/workspace/scratch/notels-postqueue-audit/large-open-native-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T16:58:20.420791+00:00",
+        "scope": "Review editor foreground loss exit flush and pending draft lifecycle against confirmed privacy/peer risks",
+        "source_head": "74279e632beb52297501050854ac8bb6a1982511",
+        "end": "2026-11-29T16:58:55.261204+00:00",
+        "active_ms": 34840,
+        "notes": "Reviewed explicit Back flush/audio/protection/tags ordering, SQL failure retained draft and no unauthorized fallback, ON_PAUSE media/Voice and ON_STOP Find cancellation. Documented unmeasured pre-debounce HOME/death tail as candidate only, not falsely covered by commit-before-kill native proofs.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/editor-lifecycle-durability-scope.json",
+          "app/src/main/java/com/notessync/app/ui/screens/NoteEditorScreen.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T16:59:42.079086+00:00",
+        "scope": "Audit malformed rich metadata parser depth and bounded-input behavior",
+        "source_head": "74279e632beb52297501050854ac8bb6a1982511",
+        "end": "2026-11-29T17:00:02.444403+00:00",
+        "active_ms": 20365,
+        "notes": "Reviewed actual1.7.3 dependency, formatting250k and table1m input caps/fallback, drawingdepth12 contrast, and32MiB framed metadata. Kotlin runCatching catchesThrowable so do not infer malformed-format parser crash merely from source catch style. Need inspect exact upstream iterative/deep parser before any diagnostic claim.",
+        "evidence": [
+          "app/build.gradle.kts",
+          "app/src/main/java/com/notessync/app/notes/text/TextFormatting.kt",
+          "app/src/main/java/com/notessync/app/notes/tables/NoteTables.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T17:00:20.713915+00:00",
+        "scope": "Inspect exact official serialization1.7.3 parser recursion and unknown-field skip implementation",
+        "source_head": "74279e632beb52297501050854ac8bb6a1982511",
+        "end": "2026-11-29T17:01:37.004305+00:00",
+        "active_ms": 76290,
+        "notes": "Inspected exact official1.7.3 JsonTreeReader and iterative skipElement: object depth200 stackless but nested arrays recurse. Corrected broad parser-crash inference (format/table runCatching catchesThrowable). Prepared actual BackupManager.inspect deep-array bounded40KiB vsdepth8 control; unconfirmed/scratch-only/no APKclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/manifest-depth-red12-plan.json",
+          "/workspace/scratch/notels-postqueue-audit/BackupManifestDepthAuditTest.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T17:03:03.997696+00:00",
+        "scope": "Verify actual ordinary editor favorite peer-body overwrite regression reports",
+        "source_head": "74279e632beb52297501050854ac8bb6a1982511",
+        "end": "2026-11-29T17:03:37.507026+00:00",
+        "active_ms": 33509,
+        "notes": "Independently verified22/2/0 actualpeerapply->favorite-only save overwrites newer body in plain/task VMs.20controls pass/UUID+createdAt+favorite checks preserved; APIHTMLclass sums/exacttraces/runtime12pins. Expanded AUD008 ordinary-save scope; no AI, real two-device UI or final-copy-loss claim.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-editor-peer-red11.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
-    "status": "active_work_in_progress"
+    "status": "paused_between_active_slices"
   },
   "optimization": {
     "target_active_ms": 10800000,
@@ -952,7 +1028,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T16:54:11.928593+00:00",
+  "updated_at": "2026-11-29T17:03:37.507026+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

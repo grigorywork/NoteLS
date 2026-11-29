@@ -314,7 +314,7 @@
   {
     "id": "AUD-008",
     "status": "confirmed_NativeRoom_API28_transform_apply_stale_read_overwrites_new_peer_revision",
-    "risk": "Transform apply fresh-access check is outside the commit transaction. A real peer update after access read but before resume is overwritten by stale result. Separate apply race from already-fixed capture own-save ordering.",
+    "risk": "Transform apply fresh-access check is outside the commit transaction. A real peer update after access read but before resume is overwritten by stale result. Separate apply race from already-fixed capture own-save ordering. Ordinary favorite-only save also overwrites a newer committed peer body with cached old content for both notes and tasks, without any AI or local body edit.",
     "regression": "app/src/test/java/com/notessync/app/ai/audit/TransformApplyRevisionAuditTest.kt",
     "runtime_evidence": {
       "run": 46275800065,
@@ -335,9 +335,28 @@
     "next": [
       "Reject stale source at actual fresh DB write boundary without discarding peer or local draft/history",
       "Keep old capture mutex/identity/access/limits and all positive/negative controls",
-      "Product implementation only after3actualACTIVEhours audit, followed by normal complete gates"
+      "Product implementation only after3actualACTIVEhours audit, followed by normal complete gates",
+      "Fix ordinary save untouched-field/peer conflict preservation as well as explicit transform-apply commit identity/revision; do not break task timing, notebook membership, local explicit edits or old positive controls."
     ],
-    "updated_at": "2026-11-29T15:05:02.072385+00:00"
+    "updated_at": "2026-11-29T17:03:37.468177+00:00",
+    "ordinary_editor_peer_metadata_evidence": {
+      "run": 46286611161,
+      "job": 141420575447,
+      "source": "f5ad2bd51553d0246ab03583f2bdcd58a0646c00",
+      "artifact": 15320248887,
+      "zip_bytes": 15158,
+      "sha256": "327bfd398314bbf5f0a5c3479250105c8d021fa57c2938352b2ca543b879cc36",
+      "tests": 22,
+      "failures": 2,
+      "ignored": 0,
+      "legacy_controls_passed": 18,
+      "new_controls_passed": 2,
+      "api": 28,
+      "actual_real_peer_DTO_apply": true,
+      "actual_favorite_VM_action": true,
+      "local_body_edit_callback_used": false,
+      "actual_signed_apk_executed": false
+    }
   },
   {
     "id": "AUD-009",

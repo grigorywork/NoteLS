@@ -1,0 +1,62 @@
+{
+  "status": "CANONICAL_DECLARED_DEPENDENCY_SOURCE_INSPECTION_NOT_RUNTIME_PASS",
+  "declared_version": "kotlinx-serialization-json1.7.3",
+  "official_sources": {
+    "JsonTreeReader-1.7.3.kt": {
+      "url": "https://github.com/Kotlin/kotlinx.serialization/blob/v1.7.3/formats/json/commonMain/src/kotlinx/serialization/json/internal/JsonTreeReader.kt",
+      "github_git_blob_sha1": "9cb9bb3c5602485478e391e94966028c9c00a23f",
+      "bytes": 4972,
+      "sha256": "4c4a2c8e79582bfce795f7f163aee04565978ae1d293d942bc954daa78968851",
+      "canonical_github_bytes_verified": true
+    },
+    "AbstractJsonLexer-1.7.3.kt": {
+      "url": "https://github.com/Kotlin/kotlinx.serialization/blob/v1.7.3/formats/json/commonMain/src/kotlinx/serialization/json/internal/lexer/AbstractJsonLexer.kt",
+      "github_git_blob_sha1": "7b740089f3e9fcac16697474e2658a1a1efe673a",
+      "bytes": 27011,
+      "sha256": "eb56e6ead956d73b04a6c71f832ab2b1c66071ec94f6806a4841f71126f5158c",
+      "canonical_github_bytes_verified": true
+    }
+  },
+  "excerpts": {
+    "JsonTreeReader.kt:91-106": [
+      "            TC_BEGIN_OBJ -> {",
+      "                /*",
+      "                 * If the object has the depth of 200 (an arbitrary \"good enough\" constant), it means",
+      "                 * that it's time to switch to stackless recursion to avoid StackOverflowError.",
+      "                 * This case is quite rare and specific, so more complex nestings (e.g. through",
+      "                 * the chain of JsonArray and JsonElement) are not supported.",
+      "                 */",
+      "                val result = if (++stackDepth == 200) {",
+      "                    readDeepRecursive()",
+      "                } else {",
+      "                    readObject()",
+      "                }",
+      "                --stackDepth",
+      "                result",
+      "            }",
+      "            TC_BEGIN_LIST -> readArray()"
+    ],
+    "AbstractJsonLexer.kt:526-541": [
+      "    fun skipElement(allowLenientStrings: Boolean) {",
+      "        val tokenStack = mutableListOf<Byte>()",
+      "        var lastToken = peekNextToken()",
+      "        if (lastToken != TC_BEGIN_LIST && lastToken != TC_BEGIN_OBJ) {",
+      "            consumeStringLenient()",
+      "            return",
+      "        }",
+      "        while (true) {",
+      "            lastToken = peekNextToken()",
+      "            if (lastToken == TC_STRING) {",
+      "                if (allowLenientStrings) consumeStringLenient() else consumeKeyString()",
+      "                continue",
+      "            }",
+      "            when (lastToken) {",
+      "                TC_BEGIN_LIST, TC_BEGIN_OBJ -> {",
+      "                    tokenStack.add(lastToken)"
+    ]
+  },
+  "interpretation": "Tree reader uses stackless object recursion atdepth200 but source explicitly says complex array/object nesting not supported; readArray recursively callsread. Typed decoder unknown-field skipElement is iterative, and formatting/table runCatching catchesThrowable, so do not claim those paths crash. BackupArchive.parseManifest uses Json.parseToJsonElement, and BackupManager.inspect catchesException, notError.",
+  "actual_runtime_resolved_jar_identity_measured": false,
+  "candidate_unconfirmed": true,
+  "license": "Upstream source header Apache2.0 / JetBrains; excerpts for audit evidence only."
+}

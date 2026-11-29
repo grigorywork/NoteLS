@@ -47,3 +47,6 @@ Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3a
 
 
 2026-11-29T16:54:04.779618+00:00 — Session20/2/0 verified AUD012 stale grant survives other controller lock/global lockAll,18controls pass; softwareAEAD/NativeRoom28 NOTactualfingerprint/APKUI. Actual12findings+AUD006ownbackup extension. Source-review scopes/hash retained. Peer favorite22 expected NOTpass prepared; product72/Main unchanged. Auditactive4284190ms/10800000,optimization0; reattachgapclockpaused/notcredited.
+
+
+2026-11-29T17:05:39.129152+00:00 — Peer favorite22/2/0 verified ordinary plain/task editor overwrites committedpeerbody despite no localbodycallback;20controls pass. AUD008 extension/no new rootcount. Candidate manifestpreview27 expected NOTpass, upstreamcanonicalsource proof retained. Auditactive4569311ms/10800000 optimization0; no productfix/Mainchange.
