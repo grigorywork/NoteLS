@@ -69,7 +69,10 @@ def bounds(node):
 
 def find(label, scroll=False):
     for attempt in range(9 if scroll else 1):
-        root = tree(); path = match_path(root, label)
+        # All action callers need the same expected-window readiness as navigation.
+        # Keep the existing15s/NoRoot policy and the original1-or9 control/scroll budget.
+        root = wait_for_root(PACKAGE, lambda root: True, description='control window: '+label)
+        path = match_path(root, label)
         if path:
             node = next((n for n in reversed(path) if n.get("clickable") == "true"), path[-1])
             box = bounds(node)

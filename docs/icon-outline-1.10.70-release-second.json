@@ -1,0 +1,46 @@
+{
+  "stage": 96,
+  "status": "second_native_failed_no_stagepass",
+  "run": 46229633789,
+  "job": 141242335369,
+  "probe_source": "0c685bfe41ed0e60814d213ed397e5628cea405d",
+  "signed_source": "b930a98e20ce4fc02a4face721e870b79623ba38",
+  "signed_run": 46227647769,
+  "apk_sha256": "672f6796f0c898c0fb822df218e64a22a45f36873f4adc20df782c372fd74a7e",
+  "artifact_id": 15297672958,
+  "archive_bytes": 8747618,
+  "archive_sha256": "d92344478b65ed9ea306348740b079f05bb73131f4c750f1ebf1ec01bcb1a170",
+  "artifact_API_digest_and_bytes_independently_verified": true,
+  "api28_step": "success; new96rawartworkmoduleindependentlypassed again",
+  "api35_step": "calendar result success; drawing Undo/Redo sequence failed; later95/96 not executed",
+  "actual_error": "No fresh valid non-idle UI hierarchy after5 attempts <- No live active or focused window root; windows=0 activeRoot=null",
+  "source_failure": "shared find() called tree() directly; all action callers in source are NoteLS-app controls, SystemUI notifications use separate explicit package readiness",
+  "failure_capture": {
+    "fresh_root_package": "com.notessync.app",
+    "controls": [
+      "Полотно рисунка",
+      "Отменить",
+      "Повторить"
+    ],
+    "no_FATAL_EXCEPTION_in_crash_buffer": true,
+    "png_sha256": "634fb6d3ef2fe0a7e102a8414c5c5d5a160e6892d73d81d1a4c0631f11b3675b",
+    "original_png_actually_viewed": true,
+    "exact_which_Undo_or_Redo_capture_not_uniquely_isolated": true
+  },
+  "Android_internal_publication_cause_uniquely_isolated": false,
+  "deterministic_host_regression": {
+    "old_harness_tests": 6,
+    "old_failures": 3,
+    "fix_total_host_tests": 93,
+    "fix_failures": 0,
+    "uses_actual_failed_run_XML": true,
+    "reuses_existing_15s_expected_window_readiness": true,
+    "preserved_find_1_or9_scroll_attempts_350ms": true,
+    "preserved_5_fresh_capture_attempts": true,
+    "identity_privacy_stale_errors_fatal": true,
+    "foreign_window_not_accepted": true,
+    "missing_label_in_ready_root_remains_fatal": true
+  },
+  "fix_scope": "shared GHA find() reuses existing wait_for_root(com.notessync.app) ONLY scripts/fixture/negativeproof; no app/test/schema/signing change; sameAPKthird pending",
+  "recorded_at": "2026-11-29T05:47:49.119278+00:00"
+}
