@@ -119,6 +119,16 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
             if(child!=null)try { launcherEntries(child,home,entries); } finally { child.recycle(); }
         }
     }
+    private long[] launcherScore(android.graphics.Bitmap screen,java.util.List<int[]> samples,int x0,int y0,int side) {
+        long error=0;int matchedDark=0;
+        for(int[] sample:samples) {
+            int c=screen.getPixel(x0+(int)((sample[0]+.5)*side/24),y0+(int)((sample[1]+.5)*side/24));
+            int r=android.graphics.Color.red(c),g=android.graphics.Color.green(c),b=android.graphics.Color.blue(c);
+            error+=Math.abs(r-sample[2])+Math.abs(g-sample[3])+Math.abs(b-sample[4]);
+            if(sample[2]<125 && sample[3]<80 && sample[4]<145 && r<125 && g<80 && b<145)matchedDark++;
+        }
+        return new long[]{error,matchedDark};
+    }
     private void renderLauncher(UiAutomation automation) throws Exception {
         String home=arguments.getString("home", "");
         if(!home.matches("[a-zA-Z0-9_.]+") || home.equals("com.notessync.app"))
@@ -169,17 +179,22 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
                     int x0=(node.left+node.right-side)/2+dx;
                     if(x0<node.left || x0+side>node.right)continue;
                     for(int y0=node.top;y0<=Math.min(node.bottom-side,node.top+node.height()/2);y0+=step) {
-                        long error=0;int matchedDark=0;
-                        for(int[] sample:samples) {
-                            int c=screenshot.getPixel(x0+(int)((sample[0]+.5)*side/24),y0+(int)((sample[1]+.5)*side/24));
-                            int r=android.graphics.Color.red(c),g=android.graphics.Color.green(c),b=android.graphics.Color.blue(c);
-                            error+=Math.abs(r-sample[2])+Math.abs(g-sample[3])+Math.abs(b-sample[4]);
-                            if(sample[2]<125 && sample[3]<80 && sample[4]<145 && r<125 && g<80 && b<145)matchedDark++;
-                        }
-                        if(error<best){best=error;match=new Rect(x0,y0,x0+side,y0+side);bestDark=matchedDark;}
+                        long[] score=launcherScore(screenshot,samples,x0,y0,side);
+                        if(score[0]<best){best=score[0];match=new Rect(x0,y0,x0+side,y0+side);bestDark=(int)score[1];}
                     }
                 }
             if(match==null)throw new IllegalStateException("No bounded launcher icon region");
+            // Launcher normalization uses native pixels, not an integer number of dp.
+            // Refine alignment only; the RGB and contrasting-contour gates stay identical.
+            Rect coarse=new Rect(match);
+            for(int side=Math.max(Math.round(32*density),coarse.width()-step);side<=Math.min(Math.round(64*density),coarse.width()+step);side++)
+                for(int x0=coarse.left-step;x0<=coarse.left+step;x0++)
+                    for(int y0=coarse.top-step;y0<=coarse.top+step;y0++) {
+                        if(x0<node.left || x0+side>node.right || y0<node.top || y0+side>node.bottom ||
+                            y0>node.top+node.height()/2 || Math.abs(x0-(node.left+node.right-side)/2)>2*step)continue;
+                        long[] score=launcherScore(screenshot,samples,x0,y0,side);
+                        if(score[0]<best){best=score[0];match=new Rect(x0,y0,x0+side,y0+side);bestDark=(int)score[1];}
+                    }
             double mean=best/(3.0*samples.size());
             boolean ready=mean<=15 && bestDark*2>=referenceDark;
             File base=getContext().getExternalFilesDir(null);
@@ -199,6 +214,8 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
             report.put("density",density);report.put("reference_pixels",pixels);report.put("grid",24);
             report.put("node",new org.json.JSONArray(new int[]{node.left,node.top,node.right,node.bottom}));
             report.put("bounds",new org.json.JSONArray(new int[]{match.left,match.top,match.right,match.bottom}));
+            report.put("coarse_bounds",new org.json.JSONArray(new int[]{coarse.left,coarse.top,coarse.right,coarse.bottom}));
+            report.put("refinement_radius_px",step);
             report.put("samples",samples.size());report.put("error_sum",best);report.put("mean_absolute_rgb_error",mean);
             report.put("reference_dark_samples",referenceDark);report.put("matched_dark_samples",bestDark);report.put("ready",ready);
             try(FileOutputStream out=new FileOutputStream(new File(base,"launcher-"+nonce+".json"))) { out.write(report.toString().getBytes("UTF-8")); }

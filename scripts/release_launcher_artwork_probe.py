@@ -60,6 +60,11 @@ def valid_launcher_pixels(report, root, home, code, density):
     a,b,c,d=report['node'];x0,y0,x1,y1=report['bounds'];side=x1-x0
     assert a<=x0<x1<=c and b<=y0<y1<=d and side==y1-y0
     assert math.floor(32*density+.5)<=side<=math.floor(64*density+.5)
+    step=max(1,math.floor(2*density+.5));assert report['refinement_radius_px']==step
+    cx,cy,cx1,cy1=report['coarse_bounds'];coarse_side=cx1-cx
+    assert coarse_side==cy1-cy and a<=cx<cx1<=c and b<=cy<cy1<=d
+    assert math.floor(32*density+.5)<=coarse_side<=math.floor(64*density+.5)
+    assert abs(x0-cx)<=step and abs(y0-cy)<=step and abs(side-coarse_side)<=step
     assert 128<=report['samples']<=24*24 and 10<=report['reference_dark_samples']<=report['samples']
     assert 0<=report['matched_dark_samples']<=report['reference_dark_samples']
     assert 0<=report['error_sum']<=report['samples']*3*255

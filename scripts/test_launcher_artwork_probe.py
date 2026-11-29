@@ -25,8 +25,22 @@ class LauncherArtworkGuards(unittest.TestCase):
         self.assertTrue(artwork.valid_launcher_pixels(report,root,report['root_package'],93,2.625))
         self.assertEqual((24,18),(report['reference_dark_samples'],report['matched_dark_samples']))
 
+    def test_actual_nexus_pixels_require_precise_alignment_without_looser_contrast(self):
+        fixture,root=self.captured_launcher('28-nexus-refinement')
+        before=fixture['coarse_report'];after=fixture['report']
+        self.assertFalse(artwork.valid_launcher_pixels(before,root,before['root_package'],93,2.625))
+        self.assertTrue(artwork.valid_launcher_pixels(after,root,after['root_package'],93,2.625))
+        self.assertEqual((7,20),(before['matched_dark_samples'],after['matched_dark_samples']))
+        self.assertEqual(24,after['reference_dark_samples'])
+
+    def test_refinement_stays_inside_its_bounded_native_pixel_neighbourhood(self):
+        fixture,root=self.captured_launcher('28-nexus-refinement')
+        for key,value in [('refinement_radius_px',10),('coarse_bounds',[237,1140,366,1269])]:
+            report=copy.deepcopy(fixture['report']);report[key]=value
+            with self.assertRaises(AssertionError):artwork.valid_launcher_pixels(report,root,report['root_package'],93,2.625)
+
     def test_actual_captured_rgb_samples_recompute_error_and_contour_counts(self):
-        for api in [28,35]:
+        for api in [28,35,'28-nexus-refinement']:
             fixture,_=self.captured_launcher(api);report=fixture['report'];samples=fixture['rgb_samples']
             error=sum(sum(abs(row[c]-row[c+3]) for c in range(3)) for row in samples)
             dark=[row for row in samples if row[0]<125 and row[1]<80 and row[2]<145]
