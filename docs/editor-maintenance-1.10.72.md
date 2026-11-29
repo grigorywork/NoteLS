@@ -1,6 +1,6 @@
 # Рефакторинг редактора — 1.10.72/code95
 
-Статус: реализация применена, target/FULL/Signed/actual native **НЕ подтверждены**; это НЕinstaller. Последний verified71/code94. Room21/data2/security3, signing identity прежние.
+Статус: target46262590658 **153/0fail/0ignored/28classes/lint0errors** независимо подтверждён; FULL/Signed/actual native **НЕ подтверждены**, это НЕinstaller. Последний verified71/code94. Room21/data2/security3, signing identity прежние.
 
 В NoteEditorViewModel три повторяющихся fresh-access проверки task/subtask/drawing observers вынесены в private canReadObservedNote. Вызовы остаются внутри прежних saveMutex/Room TX, в прежней последовательности после protection.awaitIdle и перед payload read. Проверки UUID/session/родителя/удаления/DiaryPrivacy сохранены. Dates observer с narrow projection оставлен отдельно побайтно; никаких новых queries/transactions/cache/observer. Общий UI predicate drawingAllowed → editorReadable, drawingIdentity → editorIdentity: фактические условия не меняются, оба используются рисунком и поиском. Все call sites/test calls переименованы; assertions/timeouts не менялись.
 
