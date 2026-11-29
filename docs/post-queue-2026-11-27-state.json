@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 368622,
+    "active_ms": 491979,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -53,6 +53,56 @@
           "app/src/main/java/com/notessync/app/ui/notes/EditorDocument.kt",
           "app/src/main/java/com/notessync/app/sync/protocol/Messages.kt"
         ]
+      },
+      {
+        "start": "2026-11-29T13:54:19.700320+00:00",
+        "scope": "Backup and sync bounded drawing validation, parent-child transactions and unknown-payload preservation source audit",
+        "source_head": "ad4768f6aa45458aec190012abd7279386cfcd82",
+        "end": "2026-11-29T13:55:03.618535+00:00",
+        "active_ms": 43918,
+        "notes": "Reviewed backup staged validation/transaction/FK order, codec unknown-payload preservation, sync omission/clear/conflict-copy paths, purge and storage budgets against existing integration tests; no additional confirmed defect from source review",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "/workspace/scratch/notels-postqueue-audit/drawing-storage-source-review.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T13:55:12.105110+00:00",
+        "scope": "In-note search Unicode offsets, cancellation/bounds and private-state lifecycle source audit",
+        "source_head": "ad4768f6aa45458aec190012abd7279386cfcd82",
+        "end": "2026-11-29T13:55:43.005250+00:00",
+        "active_ms": 30900,
+        "notes": "Reviewed Unicode KMP offsets/bounds/cancellation, immutable/stale-result guards, selection-free scroll, displayed preview source annotations, lifecycle/access/UUID/IME/voice handover paths against existing integration cases; no new confirmed defect",
+        "evidence": [
+          "app/src/main/java/com/notessync/app/notes/search/NoteTextSearch.kt",
+          "app/src/main/java/com/notessync/app/ui/editor/EditorFind.kt",
+          "app/src/main/java/com/notessync/app/ui/editor/EditorTextFields.kt",
+          "app/src/main/java/com/notessync/app/ui/screens/NoteEditorScreen.kt",
+          "docs/audits/postqueue-2026-11-29.md"
+        ]
+      },
+      {
+        "start": "2026-11-29T13:56:47.346276+00:00",
+        "scope": "Prepare independent diagnostic artifact verification: ZIP API integrity, exact per-SDK cases and failure classification without treating RED as pass",
+        "source_head": "ad4768f6aa45458aec190012abd7279386cfcd82",
+        "end": "2026-11-29T13:57:00.111893+00:00",
+        "active_ms": 12765,
+        "notes": "Prepared independent ZIP/API integrity and HTML class-count/case-name/runtime-pin verifier; preserves RED failures and requires subsequent exact stack-trace classification rather than assuming failure is proof",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/verify_cursor_diagnostic.py"
+        ]
+      },
+      {
+        "start": "2026-11-29T13:57:30.431068+00:00",
+        "scope": "Inspect actual NativeRoom diagnostic reports/controls and exact API28+35 overflow traces",
+        "source_head": "ad4768f6aa45458aec190012abd7279386cfcd82",
+        "end": "2026-11-29T13:58:06.205577+00:00",
+        "active_ms": 35774,
+        "notes": "Independently verified actual10/2/0 artifact and both exact SQLiteBlobTooBigException generatedDAO snapshot traces, all8positive controls including legacy4, actualsize/window/frame stdout; confirmed NativeRoom issue predates refactoring, no actualAPK claim or production change",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-cursor-red1.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -73,7 +123,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T13:49:21.286621+00:00",
+  "updated_at": "2026-11-29T13:58:06.205577+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

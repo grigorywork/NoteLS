@@ -16,4 +16,4 @@ Baseline verified72:1057тестов/245классов/Room21, постоянн�
 
 Сначала actual refs/tree/process/CI/markers, без reset/clean/forcepush/потери чужих данных/дублирующего исполнителя. GitHubtools preferred; repo_api.pyforce=false+freshlease для неподдерживаемых операций. Исполненные save/ready/close helpers не переисполнять. OAIartifactURL5min не коммитить, localAPK не клиентскийdownload. GHAonly/no localSDKGradle; ключ/Secret/pin сохранять. Единственная automation77f6… продолжается, новых/subagents/externalmessages нет. На реальном прерывании checkpoint+обновление существующей automation; не endturn только дляCIwait.
 
-Текущий активный аудит: docs/audits/postqueue-2026-11-29.md; AUD-001 static risk, runtime verification pending. Production verified72 unchanged.
+Текущий активный аудит: docs/audits/postqueue-2026-11-29.md; AUD-001 подтверждён NativeRoom API28+35:10/2/0,8controls pass, cursor-row overflow. ActualAPK ещё не проверен. Proof docs/audits/postqueue-2026-11-29-cursor-red1.json; production verified72 unchanged.

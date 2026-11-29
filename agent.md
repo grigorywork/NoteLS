@@ -24,3 +24,5 @@ Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3a
 
 
 2026-11-29T13:49:21.244790+00:00 — Начат новый active audit после закрытого72. AUD-001: source trace+officialAndroid28/35 CursorWindow2048KiB, новая NativeRoom regression с individually-readable largebody и bounded knownink. Runtime не подтверждён, production не менялся; diagnostic tests not compiled/run. Active slices в ledger, CI/network/idle исключены.
+
+2026-11-29T13:58:29.030214+00:00 — AUD-001 подтверждён NativeRoom API28+35: CI46269620903/job141367359691,10/2/0, две SQLiteBlobTooBigException в getSyncSnapshotSince;8controls/4legacyStreaming pass. Независимые API/HTML/case/runtime pins/trace проверки сохранены. Production72 неизменён, NoteDao exact pre-refactoring71. ActualAPK не проверен, исправления не применены. Audit active491979ms/10800000, optimization0.

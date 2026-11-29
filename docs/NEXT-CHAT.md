@@ -14,4 +14,4 @@ Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3a
 
 Любые обнаруженные product fixes проходят собственные target/FULL/Signed/independentAPK/freshnative gates с прежними подписью/Room/privacy/battery guards. GHAonly/no localSDKGradle, no reset/clean/forcepush/дубли/новые automation/subagents/externalmessages. Не endturn только для CIwait. Пользователь разрешил автономное продолжение; оба новых3h окна не заменять историческими отчётами.
 
-Текущий активный аудит: docs/audits/postqueue-2026-11-29.md; AUD-001 static risk, runtime verification pending. Production verified72 unchanged.
+Текущий активный аудит: docs/audits/postqueue-2026-11-29.md; AUD-001 подтверждён NativeRoom API28+35:10/2/0,8controls pass, cursor-row overflow. ActualAPK ещё не проверен. Proof docs/audits/postqueue-2026-11-29-cursor-red1.json; production verified72 unchanged.
