@@ -117,3 +117,25 @@ CI46271610455/job141373553745 нанеизменённомproduct72:8tests/2fail
 ## AUD-003 focused regression prepared
 
 AnalyticsOverflowAuditTest3 перенесеныизscratch вauditbranch; вместе с неизменёнными AnalyticsMathTest14+AnalyticsSummaryTest5 ожидается22total, НЕpass. Две extreme arithmetic regression и одинordinarycontrol, realproductionmath functions/BigInteger test reference, никакихлинейныхphysicaltime/performanceclaims/измененияproduct. Следующийdiagnosticworkflow selectors толькоэтитрикласса, неMain. AUD002все8rawPNGсохраненыbyteexact docs/design/postqueue-audit-2026-11-29/access-red2.
+
+
+## AUD-004 — primary task timer source arithmetic risk, runtime pending
+
+TaskTimer.elapsedAt вычисляет Long(now-start) иstored+delta доcoerceAtLeast0, в отличие от saturatedRunningClockTime вуведомлениях/подзадачах. TaskCompletion.toggle/NoteActions.paused реально используютего, поэтому validLongMAXstored+1можетпревратитьсяв0 приpause/completion; countdownRemaining(end-now) тоже доcomparison, extreme past/future можетwrap. EditorTaskTiming positive-now duration addition ужеguarded; unusedcountdownStart не объявлен подтверждённымUIдефектом. Подготовлены scratch-only4pureKotlin cases: independentBigInteger reference, expired/future control, realTaskCompletion metadata/body/notebook preservation+elapsed, ordinarycontrol. ПокаНЕcompile/НЕrun, никакогофизическогомиллионолетнеготаймера/доказанноговлияниянаобычныедаты не заявляется.
+
+
+## Media source audit; AUD-005 pending attachment ownership risk
+
+EditorMedia freshowner checks underexisting saveMutex/RoomTX, parentmetadata caches onlyaftercommit, failedfileinsert cleanup, camera token/revoke, audio prepare/cancel/commit/release иdecoderboundedlimit/semaphore2/EXIForientation/cancelledbitmaprecycle просмотрены. Photos copy limit10MiB/privatepending+fsync+rename, audio draft limits10MiB/20min/privateowner; толькоsupported completedattachments входятbackup. Media-specific locks andfreshqueries не подтверждаютcachedbodyissue ширеэкранатекста, отдельного runtimeclaimнет.
+
+AUD-005: receiveAttachment.publish проверяет fresh parentUUID/purge иrow ownershipеслиrowсуществует, ноеслиmetadata row ужеудалён, всёещёrenamepending→finalpath иupdateFile0 игнорируется. Возможныorphanbytes послеmetadata removal/cleanup во времяpending transfer (не UIresurrection). Подготовлены scratch3NativeRoom cases: pending→actualDAOmetadata delete+parentrevision→commit/noorphan; replacedparentUUID negativecontrol; unchangedowner validpayload positivecontrol. ПокаНЕcompile/НЕrun, compatibility oldbytearraycontract отдельноучестьпередfix. Существующиеwrongowner/purge/hash/streaming4asserts сохраняются.
+
+
+## AUD-003 — actual pureKotlin подтверждение
+
+CI46272572921/job141376542700:22/2/0, Math14+Summary5+newordinarycontrol pass. Среднее [LongMAX,LongMAX] actual-1 вместоматематическипредставимогоLongMAX; total[MAX,1] отрицательный (negativeassertfailed преждеpolicyceiling). Exactcase names/traces/всеHTMLclasssums/официальныеruntime12SHA512/API ZIP13091bytes SHA256e2a82cedce676a36ef044f716acd256e4a6a26b183d798610ebc83101f7a6a53 независимо проверены. Lint/assemble послеfailedtestнеисполнялись. Это настоящий запускproduction Kotlinmath, не benchmark/физическиогромныйтаймер; schema/resources/pin/product неизменны. Proof postqueue-2026-11-29-math-red3.json.
+
+
+## AUD004/005 combined diagnostic prepared
+
+Один focused target объединяет TaskTimerOverflowAuditTest4/AttachmentOrphanAuditTest3 + неизменённые TaskTimerTest6/RunningClockTimeTest3/StreamingRoomTest4 =20expected, НЕpass. Разные source риски проверяются независимыми production-function/NativeRoom cases, возможны3timer+1orphan failures; не выдавать ожидаемыечисла заactual. Все прежние SQL/hash/identity/5swriter/limits/assertions сохранены, нетproductfix/versionbump/schemachange. NormalMainworkflow не меняется; --tests толькоdiagnosticbranch.

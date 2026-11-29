@@ -100,7 +100,7 @@
   },
   {
     "id": "AUD-003",
-    "status": "source_arithmetic_risk_NOT_compiled_or_runtime_verified",
+    "status": "confirmed_pure_Kotlin_analytics_elapsed_sum_mean_overflow",
     "source": "12cf2302d4c7d7d9ecdc27771922d62c4c8f4666",
     "observed_source": {
       "AnalyticsMath.averageElapsed": "tracked.sumOf elapsed / tracked.size computes Long sum before division",
@@ -109,12 +109,63 @@
     },
     "risk": "Two individually representable large nonnegative elapsed durations may overflow sum, causing negative/zero displayed totals or an incorrect representable mean. Boundary-data robustness, not a claim of physical multi-million-year timing.",
     "regression": "scratch/notels-postqueue-audit/AnalyticsOverflowAuditTest.kt",
-    "regression_status": "scratch_only3cases_NOT_compiled_NOT_dispatched",
+    "regression_status": "EXECUTED22total_2arithmetic_failures_20controls_passed",
     "next": [
       "Run actual pure Kotlin diagnostic with independent BigInteger mean reference after current live target ends",
       "Retain ordinary1000+3000/negative-ignore control",
       "No product fixes before3activehours audit complete"
     ],
-    "updated_at": "2026-11-29T14:18:30.303152+00:00"
+    "updated_at": "2026-11-29T14:30:03.197529+00:00",
+    "runtime_evidence": {
+      "run": 46272572921,
+      "job": 141376542700,
+      "artifact": 15315056015,
+      "zip_bytes": 13091,
+      "zip_sha256": "e2a82cedce676a36ef044f716acd256e4a6a26b183d798610ebc83101f7a6a53",
+      "tests": 22,
+      "failures": 2,
+      "ignored": 0,
+      "legacy_passed": 19,
+      "new_ordinary_control_passed": true,
+      "mean_expected": 9223372036854775807,
+      "mean_actual": -1
+    }
+  },
+  {
+    "id": "AUD-004",
+    "status": "source_primary_timer_arithmetic_risk_NOT_compiled_or_runtime_verified",
+    "observed_source": {
+      "TaskTimer.elapsedAt": "now-start and stored+delta use Long arithmetic then coerceAtLeast0; wrap can erase accrued duration",
+      "TaskTimer.countdownRemaining": "subtracts end-now before deciding expired, unlike RunningClockTime.remaining",
+      "TaskCompletion.toggle/NoteActions.paused": "real completion/trash paths consume TaskTimer result",
+      "EditorTaskTiming.start/resume": "positive-now deadline addition already checked at UI entry; unreferenced countdownStart not treated as proven product path"
+    },
+    "risk": "Boundary/imported nonnegative elapsed metadata may wrap to zero on ordinary pause/completion; past/future extreme deadline subtraction can reverse expired status. No physical extreme-duration claim.",
+    "regression": "scratch/notels-postqueue-audit/TaskTimerOverflowAuditTest.kt",
+    "regression_status": "scratch_only4cases_NOT_compiled_NOT_dispatched",
+    "next": [
+      "Run production pure timer/completion regression after live math target ends, preserve ordinary controls and RunningClockTime3",
+      "Do not claim countdownStart unused helper is a confirmed UI issue",
+      "Apply any fix only after3activehours audit with full gates"
+    ],
+    "updated_at": "2026-11-29T14:25:30.644864+00:00"
+  },
+  {
+    "id": "AUD-005",
+    "status": "source_pending_attachment_removed_row_orphan_risk_NOT_runtime_verified",
+    "observed_source": {
+      "RoomSyncDataSource.receiveAttachment.publish": "fresh parent UUID/purge and row owner checked, but row==null still chooses attachmentFile and renames verified pending bytes; updateFile0 is ignored",
+      "StreamingRoomTest": "covers wrong owner/purge/hash/oldmetadata atinitialapply, not row removed after stream staged",
+      "EditorMedia.removeAttachment": "deletes row and unreferenced file; late incoming publish could recreate an unreferenced file after cleanup"
+    },
+    "risk": "A supported metadata removal during pending stream may leave orphan bytes in attachments even though row remains removed; deletion/storage ownership issue, not a proven exposure through UI.",
+    "regression": "scratch/notels-postqueue-audit/AttachmentOrphanAuditTest.kt",
+    "regression_status": "scratch_only3cases_NOT_compiled_NOT_dispatched",
+    "next": [
+      "NativeRoom deterministic pendingstream→delete metadata→commit regression with actual source, unchanged parent/staging and original positiveowner controls",
+      "Check compatibility fallback contract before any fix",
+      "No product fixes before3activehours audit complete"
+    ],
+    "updated_at": "2026-11-29T14:28:33.594108+00:00"
   }
 ]

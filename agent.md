@@ -30,3 +30,5 @@ Proof docs/editor-maintenance-1.10.72-verification.json. Далее НОВЫЕ3a
 2026-11-29T14:12:40.932755+00:00 — AUD-001 directAndroidSQLite28+35 confirmed/exactSQL/default2MiB/6controls; separatehelper notNoteLSAPK. AUD-002 sourcegap ordinary protected editor body/title revocation: NativeCompose3 +legacyFind5 regression prepared, notcompiled/run; productunchanged72. Auditactive937067ms/10800000, optimization0.
 
 2026-11-29T14:22:59.007997+00:00 — AUD-002 NativeCompose8/2/0 confirmed ordinaryprotectednote/book cachedbody/title aftersessionrevoke; publicnegativecontrol+Find5pass, parentunchanged, ALL8freshoriginalPNGviewed/hashbound/retained. AUD-003 analytics Long intermediate sum risk:3new+19legacy=22expected diagnostic notyetexecuted. Production72unchanged; auditactive1314714ms/10800000 optimization0.
+
+2026-11-29T14:31:10.350251+00:00 — AUD003 confirmed actualKotlin22/2/0; meanMAX+MAX→-1, nonnegative sum wrapsnegative, Math14+Summary5+ordinarycontrolpass. AUD004primarytimer/AUD005missingattachmentrow risks preparedcombined20diagnosticNOTexecuted. Product72exact; auditactive1604417ms/10800000, optimization0.

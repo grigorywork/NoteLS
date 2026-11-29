@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 1314714,
+    "active_ms": 1604417,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -236,6 +236,44 @@
           "docs/audits/postqueue-2026-11-29-findings.json",
           "/workspace/scratch/notels-postqueue-audit/access-red2-images.json"
         ]
+      },
+      {
+        "start": "2026-11-29T14:24:16.390802+00:00",
+        "scope": "Duration aggregation consumers and primary task timer arithmetic consistency across UI, completion, backup and subtasks audit",
+        "source_head": "75cc55dfc0cb8352dd1f46f78598dfd93fea270a",
+        "end": "2026-11-29T14:25:30.680244+00:00",
+        "active_ms": 74289,
+        "notes": "Compared primary task timer/real completion and trash consumers with saturated notifications/subtasks; identified unconfirmed elapsed/deadline subtraction overflow and prepared scratch-only4 pure production-function regressions with exact BigInteger and ordinary metadata controls, no app/test changes while live CI",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "/workspace/scratch/notels-postqueue-audit/TaskTimerOverflowAuditTest.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:25:47.890694+00:00",
+        "scope": "Photo/audio attachment lifecycle, bounded decoder/copy and fresh owner authorization source audit",
+        "source_head": "75cc55dfc0cb8352dd1f46f78598dfd93fea270a",
+        "end": "2026-11-29T14:28:33.633384+00:00",
+        "active_ms": 165742,
+        "notes": "Audited media fresh identity/mutex/transactions/file cleanup, bounded decoder/audio/camera lifecycle and streaming commit ownership; found unconfirmed missing-row late publication orphan risk and prepared scratch3 NativeRoom ownership controls, no live app/test mutations",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29.md",
+          "docs/audits/postqueue-2026-11-29-findings.json",
+          "/workspace/scratch/notels-postqueue-audit/AttachmentOrphanAuditTest.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T14:29:13.573702+00:00",
+        "scope": "Independently inspect arithmetic diagnostic22 class results and exact intermediate-overflow counterexamples",
+        "source_head": "75cc55dfc0cb8352dd1f46f78598dfd93fea270a",
+        "end": "2026-11-29T14:30:03.245937+00:00",
+        "active_ms": 49672,
+        "notes": "Verified actual22/2/0 pure production analytics diagnostic, exactnegative-total assertion and representable meanLongMAX→-1 counterexample, all20controls including19legacy, APIZIP/classsums/runtime12SHA512; confirmed arithmetic issue without physical timing claim",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-math-red3.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -256,7 +294,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T14:21:46.186876+00:00",
+  "updated_at": "2026-11-29T14:30:03.245937+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
