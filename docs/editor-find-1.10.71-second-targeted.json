@@ -1,0 +1,119 @@
+{
+  "status": "failed_NOTready",
+  "run": 46242336772,
+  "job": 141281733448,
+  "source": "4abff32b1b3f60cb5486738c9938c8f5746a2239",
+  "app_source": "da8036b936b19dd7ccba1924f69b110a3f792cda",
+  "artifact_id": 15303225418,
+  "archive_bytes": 258052,
+  "archive_sha256": "a5149dec65033b453f625350c9cc18b4c782beaabdca1509eb25e876c0c448a1",
+  "tests": 90,
+  "failures": 2,
+  "ignored": 0,
+  "all_class_reports": [
+    {
+      "name": "com.notessync.app.i18n.UiCatalogTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.TextFormattingTest",
+      "tests": 14,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.notes.search.NoteTextSearchTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.CompactEditorTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.DrawingUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorDateTextTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorDatesUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.motion.MotionUiTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+      "tests": 5,
+      "failures": 2,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorHistoryActionsTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorScaffoldTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+      "tests": 17,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.notes.text.FormattedTextTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    }
+  ],
+  "all14new_passed": true,
+  "actual_GHA_host_tests": 113,
+  "actual_GHA_java35_editor_find_helper_compiled": true,
+  "failure": "Legacy dates test fixture resetMain races outstanding coroutine completion at teardown; following case also sees concurrent dispatcher state. Trace reports reader completion and resetMain writer; do not infer a production dates/search failure.",
+  "fix": "Await all registered editor scope Jobs after store.clear before changing protection/database/Main dispatcher; existing lock/replacement case gains deterministic NonCancellable finally barrier and late Main read. All business assertions and15s bounds retained; no app production edits.",
+  "unique_origin_of_every_background_continuation_proven": false,
+  "fresh_repeat_required": true,
+  "created_at": "2026-11-29T08:34:31.053761+00:00"
+}

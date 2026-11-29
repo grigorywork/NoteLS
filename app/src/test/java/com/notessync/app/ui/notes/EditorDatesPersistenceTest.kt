@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
@@ -30,14 +31,29 @@ class EditorDatesPersistenceTest {
     private val app get() = RuntimeEnvironment.getApplication()
     private val db get() = AppDatabase.get(app)
     private val models = ViewModelStore()
+    private val modelJobs = mutableListOf<Job>()
+    private val cleanupReleases = mutableListOf<CompletableDeferred<Unit>>()
+    private val cleanupReads = mutableListOf<CompletableDeferred<Unit>>()
     @Before fun before() {
         Dispatchers.setMain(UnconfinedTestDispatcher()); AppDatabase.closeInstance(); app.deleteDatabase("notessync.db")
         ProtectionSession.lockAll(); SettingsRepository.get(app).setBackupFrequency(BackupFrequency.MANUAL)
     }
-    @After fun after() { models.clear(); ProtectionSession.lockAll(); AppDatabase.closeInstance(); Dispatchers.resetMain() }
+    @After fun after() {
+        models.clear()
+        if (cleanupReleases.isNotEmpty()) {
+            // clear() requests cancellation; it does not join a Room/IO continuation's finally block.
+            assertTrue("The deterministic cleanup barrier must hold a cancelled scope incomplete", modelJobs.any { !it.isCompleted })
+        }
+        cleanupReleases.forEach { it.complete(Unit) }
+        runBlocking { withTimeout(15_000) { modelJobs.joinAll() } }
+        assertTrue("All editor children must finish before the test Main dispatcher is replaced", modelJobs.all { it.isCompleted })
+        assertTrue("Late fixture continuations must have read the still-installed Main dispatcher", cleanupReads.all { it.isCompleted })
+        ProtectionSession.lockAll(); AppDatabase.closeInstance(); Dispatchers.resetMain()
+    }
     private suspend fun waitFor(condition: () -> Boolean) { withTimeout(15_000) { while (!condition()) delay(5) } }
     private suspend fun open(id: Long = -1): NoteEditorViewModel = NoteEditorViewModel(app, SavedStateHandle(mapOf("noteId" to id)))
-        .also { models.put("editor", it); waitFor { it.isReady }; if (id > 0) waitFor { it.editorDates != null } }
+        .also { modelJobs += it.viewModelScope.coroutineContext[Job]!!; models.put("editor", it)
+            waitFor { it.isReady }; if (id > 0) waitFor { it.editorDates != null } }
     private suspend fun insert(note: NoteEntity) = note.copy(id = db.noteDao().upsert(note))
     @Test fun `new dates appear only after child and parent commit and no-op save leaves them unchanged`() = runBlocking {
         val vm = open(); assertNull(vm.editorDates)
@@ -81,6 +97,18 @@ class EditorDatesPersistenceTest {
         ProtectionSession.unlockTask(note.syncId); waitFor { vm.editorDates != null }
         db.noteDao().update(note.copy(syncId="replacement", isProtected=false)); waitFor { vm.editorDates == null }
         assertEquals("Private", vm.contentField.text)
+        // Force the teardown boundary seen in the failed GHA trace without changing the privacy assertions.
+        val entered = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>(); val read = CompletableDeferred<Unit>()
+        cleanupReleases += release; cleanupReads += read
+        vm.viewModelScope.launch(Dispatchers.IO) {
+            try { entered.complete(Unit); awaitCancellation() }
+            finally { withContext(NonCancellable) {
+                release.await()
+                Dispatchers.Main.isDispatchNeeded(kotlin.coroutines.EmptyCoroutineContext)
+                read.complete(Unit)
+            } }
+        }
+        entered.await()
     }
     @Test fun `notebook deletion and protection revoke ordinary note dates live`() = runBlocking {
         val book = NotebookEntity(name="Book").let { it.copy(id=db.notebookDao().upsert(it)) }
