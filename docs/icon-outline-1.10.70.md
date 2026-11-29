@@ -1,3 +1,13 @@
+## Этап96 готов к полному CI; НЕ закрыт
+
+Кандидат1.10.70/code93/Room21/data2/security3. Контрастный статический контур поверх исходной розовой стеклянной галочки; тот же вектор в ограниченной off-main миниатюре. Только Glass alias использует новый foreground. Общий default/application/Planner foreground восстановлен побайтово; другие PNG/aliases/подпись сохраняются. Нет новых анимаций/опросов/служб.
+
+Целевой CI46225554010:54/0fail/0ignored/all4new/lint0errors. ZIP/API/HTML/суммы классов/runtime12SHA512/реальные контурные пиксели и8default-no-contour assertions сверены независимо. Все12 новых/усиленных PNG осмотрены. Source:01b8ba39e5fa5559e9ad7249b3e2b4ecffa1b8c8. Первое JUnit initialization failure и первоначальный shared-foreground scope audit сохранены, проверки не ослаблены.
+
+Теперь normalFULL1041 ОЖИДАЕТСЯНЕpass→autoSigned прежнимSecret→независимыйAPK/Room21/compiled alias-only resource graph→freshactualnative ALL95legacy+NEW96 API28+35→осмотр44 свежих оригинальныхPNG. Только затемclose96→97→рефакторинг→3новых активных часа аудита→3часа исправлений/оптимизации, оба0ms. Installer пока1.10.69/code92.
+
+Main/app/test/docs frozen до всех gates; diagnostic --testsworkflow не сливать. GHAonly/no localSDKGradle; постоянныеSecret/pin сохраняются. No reset/clean/forcepush/дубликаты/subagents/externalmessages. Не останавливаться радиCIwait. Физический телефон/батарея не измерены. Ниже история.
+
 ## Target2 54/0; аудит потребовал отдельного Glass foreground
 
 Все четыре новых NativeGraphics и50 прежних случаев прошли, lint0errors/30warnings/3info. API/ZIP/HTML/суммы классов/runtime12SHA512 и реальные метрики контура независимо проверены. Осмотрены исходная/обведённая512px иконки, три192px миниатюры и EN1.6 settings. Это положительное raster-доказательство, НЕготовность к full: аудит фактического compiled69 resource graph выявил, что старый launcher_glass_foreground используется также стандартными ic_launcher/round и PlannerShortcut. В первоначальном96 общий foreground затрагивал их вид.

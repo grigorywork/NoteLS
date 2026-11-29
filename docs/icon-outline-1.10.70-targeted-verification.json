@@ -1,0 +1,371 @@
+{
+  "artifact_id": 15295163836,
+  "archive_sha256": "caa722fdf716dbad71fb990484453e2a55edd6f87fa14a0437325ddf355e48bf",
+  "archive_bytes": 1198958,
+  "workflow_run": {
+    "id": 46225554010,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/icon-outline96-target3",
+    "head_sha": "bc3d97a304e7bd711cc9236d8cbecb9f32f75b8a"
+  },
+  "tests": 54,
+  "failures": 0,
+  "ignored": 0,
+  "default_application_and_planner_native_masks_unchanged": [
+    [
+      "35",
+      "48",
+      "2131689472",
+      "0"
+    ],
+    [
+      "35",
+      "48",
+      "2131689473",
+      "0"
+    ],
+    [
+      "35",
+      "96",
+      "2131689472",
+      "0"
+    ],
+    [
+      "35",
+      "96",
+      "2131689473",
+      "0"
+    ],
+    [
+      "28",
+      "48",
+      "2131689472",
+      "0"
+    ],
+    [
+      "28",
+      "48",
+      "2131689473",
+      "0"
+    ],
+    [
+      "28",
+      "96",
+      "2131689472",
+      "0"
+    ],
+    [
+      "28",
+      "96",
+      "2131689473",
+      "0"
+    ]
+  ],
+  "contour_native_metrics": {
+    "changed": 63088,
+    "outside": 0,
+    "dark": 59245
+  },
+  "adaptive_native_masks": [
+    [
+      "35",
+      "48",
+      "17"
+    ],
+    [
+      "35",
+      "96",
+      "281"
+    ],
+    [
+      "28",
+      "48",
+      "17"
+    ],
+    [
+      "28",
+      "96",
+      "278"
+    ]
+  ],
+  "painted_preview_frames": [
+    [
+      "launcher-icons-before-stale-callback",
+      "95",
+      "1529"
+    ],
+    [
+      "launcher-icons-after-stale-callback",
+      "95",
+      "1529"
+    ],
+    [
+      "launcher-icons-paper-restored-320",
+      "95",
+      "1529"
+    ],
+    [
+      "launcher-icons-en-large-320",
+      "95",
+      "1529"
+    ],
+    [
+      "launcher-icons-ru-320",
+      "95",
+      "1529"
+    ]
+  ],
+  "new_case_names": {
+    "LauncherArtworkTest": [
+      "compiled contour changes only the checkmark perimeter and preserves the original glass texture",
+      "bounded off-main thumbnails preserve other artwork and reuse the actual contour",
+      "Android28 adaptive launcher keeps the contour inside48 and96 pixel masks",
+      "Android35 adaptive launcher keeps the contour inside48 and96 pixel masks"
+    ]
+  },
+  "class_reports": [
+    {
+      "name": "com.notessync.app.i18n.UiCatalogTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherArtworkTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherIconSelectionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherIconUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherIconsTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.PlannerShortcutTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.launcher.PlannerShortcutUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.settings.CompactSettingsUiTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.settings.MotionPreferencesTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.settings.SettingsGroupsUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.motion.MotionUiTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "com.notessync.app.ui.navigation.PlannerActivityNavigationTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    }
+  ],
+  "new_cases_verified": 4,
+  "exact_runtime_prefetch": {
+    "status": "success",
+    "exact_robolectric_version": "4.14.1",
+    "instrumentation_version": 7,
+    "pins_sha256": "d301fb14e28e55d67562bdd9f237960e68022ef520f60875d32c5ea15014a8ff",
+    "artifacts": [
+      {
+        "api": 26,
+        "version": "8.0.0_r4-robolectric-r1-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.pom",
+            "sha512": "2fa6981bde8bb64a7b280e8efa2ef59ff0f4fab3c670593a3b508e29ad55ef0c46b136aa19d2f5f75e76edf2726e8befe2871d075fc3210cbd1cfc6e2804f094",
+            "bytes": 1403,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.jar",
+            "sha512": "c55e2053f3ae35d617ce02b0ecd311c1f72fcd671eaff873fb203e106b2dc444b870677b71be546a062045fc0a473926bb1668bd43f9051176826aab3f732aab",
+            "bytes": 94512384,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 27,
+        "version": "8.1.0-robolectric-4611349-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.pom",
+            "sha512": "d4adc246d19f71dae8a3759a17d47da269094a865376348a91e9f6123ee9f7351273046c8f012b26612667c6409e1690546af0a406e19301bfebea9a18f0c90d",
+            "bytes": 1399,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/8.1.0-robolectric-4611349-i7/android-all-instrumented-8.1.0-robolectric-4611349-i7.jar",
+            "sha512": "f6b923d67e9165f35592f1baa007f9c25906c2b81b1474ec4e20e2886f5e8bfe2893abaf08b35b8c9d480599620998c65177ef5d0e3b1b5bae89b55dad18e79b",
+            "bytes": 96651178,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 28,
+        "version": "9-robolectric-4913185-2-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.pom",
+            "sha512": "0c0048dd6cb9dc1fc81038ae9ef77383c842941e17ca5e961d0f9d3f0dda91c2ce31ca8ca11634e613927dbcc75259e39ed5e39ad5406a0ed4316576e0dc7a77",
+            "bytes": 1389,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/9-robolectric-4913185-2-i7/android-all-instrumented-9-robolectric-4913185-2-i7.jar",
+            "sha512": "24687b9ea919eb20f5e27e47274f2aa711e98eb332d4769d34044a3b4952a71393831d0a3f61ba726dc8fe220673a76138c11a0716f304999e5b029146fe88eb",
+            "bytes": 106130412,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 30,
+        "version": "11-robolectric-6757853-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.pom",
+            "sha512": "a507fc0fee96fc28e37fc4bdd3140c8d8afcdc8cf562baa5f2879222b0c8ae06862274d0b62a41ed2c8b26095ba392e7c29e3f2e4964093a40fd6bd5fec21075",
+            "bytes": 1390,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/11-robolectric-6757853-i7/android-all-instrumented-11-robolectric-6757853-i7.jar",
+            "sha512": "686c3d5faf7772795fc28f356baf9a92dcd89dedc2f7a16720ce4eb8d7b5ee5932500c623c3028355cc13a14c855210bcba796180681a01b0a7f2a276eb5303d",
+            "bytes": 126899852,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 33,
+        "version": "13-robolectric-9030017-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.pom",
+            "sha512": "c9df74b02f9ed13b1797ab0d4e3e8deae2a1d1d40cc4de8f22d318830de438c6bdccf1385b4f76e72585f523af3bfc474de485dd47cd9e3aa4673dc468833a0f",
+            "bytes": 1390,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/13-robolectric-9030017-i7/android-all-instrumented-13-robolectric-9030017-i7.jar",
+            "sha512": "0ffcb15c867dcfd87e57b6eef601067de84d23db0e818f8ea8a6035745482a144e91eb65a7f532dd9614ce27eba67204b117b7185058c2aac074dcb26e62acc9",
+            "bytes": 163233590,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      },
+      {
+        "api": 35,
+        "version": "15-robolectric-12650502-i7",
+        "files": [
+          {
+            "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.pom",
+            "sha512": "2fd37e590a1cc4e661975041a53a307f27e01aa56a4f391325d6644a435d46ce194f1ee9f8acaf8dfd164f8a9fe9b86fe2a0045b515964a3e8d7f02042732c3c",
+            "bytes": 1391,
+            "origin": "verified-existing-cache"
+          },
+          {
+            "path": "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.jar",
+            "sha512": "87bdd0341838f5f630e1ff412ab29cb2f06e0f8cb7751f14679d11b4ee6084873001f8f6a8581ae6e139fa7c9a654b632412827430f984ebecc3c2588674f7e7",
+            "bytes": 199527464,
+            "origin": "verified-existing-cache"
+          }
+        ]
+      }
+    ],
+    "all_sha512_verified": true,
+    "test_assertions_timeouts_and_versions_unchanged": true,
+    "android_tests_executed_by_this_step": false
+  },
+  "lint": {
+    "Fatal": 0,
+    "Error": 0,
+    "Warning": 29,
+    "Information": 3
+  },
+  "screenshots": {
+    "launcher-outline-preview/adaptive-api28-48.png": "2e3e4f9205e95bb3a850f6eb99177cccc31f07f4fb7a8675b9d8d1f2f1ee761e",
+    "launcher-outline-preview/adaptive-api28-96.png": "be65677ab11bad6d4985b199b59ccb57df47bf7b54e33b594b5d46647e7276a4",
+    "launcher-outline-preview/adaptive-api35-48.png": "7ba223f74f9bf7413d5957fd8b722ede6d568b55b143a3f43386e19362797f19",
+    "launcher-outline-preview/adaptive-api35-96.png": "dee68b756d564ae5dba600b4083f82bf5e1107ee4f3f35bdaa4a2b0bab7bef30",
+    "launcher-outline-preview/glass-original-512.png": "946905407b2bea8edc0756804e3c2d12ab3d63fc6d78ce952de609e8d8118b69",
+    "launcher-outline-preview/glass-outlined-512.png": "dafaa81660bd93a60bb64a924f25db8e90b0960322db21f481e29db98ff4a24e",
+    "launcher-outline-preview/three-thumbnails-192.png": "22abcd358c06c5059c58047f805314aec148c3d4ee6ded09cbc0a3e10e4bbac9",
+    "settings-preview/appearance-chips-320.png": "4995a1b818e7edc4cb01e090c4b5a8c1dc74e1d851f8908f31e7b51e12263e87",
+    "settings-preview/launcher-icons-after-stale-callback.png": "d0d62666cb3dd36de4b0b10a1f13cb6dd2e507ee7a94ae338a4842a26f893c43",
+    "settings-preview/launcher-icons-before-stale-callback.png": "f2d914ec178bc7f627e48f6cf8d54abb81bd84ab566d4c59b0b5968d0a56299a",
+    "settings-preview/launcher-icons-en-large-320.png": "3cb8983cf1db910f7247adfd262cbc0c71c5d650438dcf7b9a3984dc94fd0f69",
+    "settings-preview/launcher-icons-paper-restored-320.png": "f2d914ec178bc7f627e48f6cf8d54abb81bd84ab566d4c59b0b5968d0a56299a",
+    "settings-preview/launcher-icons-ru-320.png": "d6d96b4017613fe6929172c8167f646a9ec45250f8516f5a38491724513a9648",
+    "settings-preview/overview-320.png": "63f3c9861a7b96ae2e16b0e49fd57a970d5316ad64b1124d9d1bb7df092b4f1f",
+    "settings-preview/planner-shortcut-320.png": "5fde2750091fcdc5cd0b1fc6f83b564cb3262cec7cacd93527c97d18e646445d",
+    "settings-preview/voice-chips-320.png": "8824cc6660d60b33ac18b428bf5cce47161c29b5449593f62dd5e593cc2091cc",
+    "ui-motion-preview/motion-en-large-320-off.png": "f9104ff6a169470a22767e2a9c7948b9a09a189ef912e4e5beb6b6a02a8a14f5",
+    "ui-motion-preview/motion-ru-320-system-off.png": "937cfc6a6d16c2b30af50639014602ff263a350d1648176f01c9a8c9dec1a36a"
+  },
+  "run_id": 46225554010,
+  "source_app": "01b8ba39e5fa5559e9ad7249b3e2b4ecffa1b8c8",
+  "review": {
+    "archive_sha256": "caa722fdf716dbad71fb990484453e2a55edd6f87fa14a0437325ddf355e48bf",
+    "artifact_id": 15295163836,
+    "screenshots": {
+      "launcher-outline-preview/adaptive-api28-48.png": "2e3e4f9205e95bb3a850f6eb99177cccc31f07f4fb7a8675b9d8d1f2f1ee761e",
+      "launcher-outline-preview/adaptive-api28-96.png": "be65677ab11bad6d4985b199b59ccb57df47bf7b54e33b594b5d46647e7276a4",
+      "launcher-outline-preview/adaptive-api35-48.png": "7ba223f74f9bf7413d5957fd8b722ede6d568b55b143a3f43386e19362797f19",
+      "launcher-outline-preview/adaptive-api35-96.png": "dee68b756d564ae5dba600b4083f82bf5e1107ee4f3f35bdaa4a2b0bab7bef30",
+      "launcher-outline-preview/glass-original-512.png": "946905407b2bea8edc0756804e3c2d12ab3d63fc6d78ce952de609e8d8118b69",
+      "launcher-outline-preview/glass-outlined-512.png": "dafaa81660bd93a60bb64a924f25db8e90b0960322db21f481e29db98ff4a24e",
+      "launcher-outline-preview/three-thumbnails-192.png": "22abcd358c06c5059c58047f805314aec148c3d4ee6ded09cbc0a3e10e4bbac9",
+      "settings-preview/launcher-icons-after-stale-callback.png": "d0d62666cb3dd36de4b0b10a1f13cb6dd2e507ee7a94ae338a4842a26f893c43",
+      "settings-preview/launcher-icons-before-stale-callback.png": "f2d914ec178bc7f627e48f6cf8d54abb81bd84ab566d4c59b0b5968d0a56299a",
+      "settings-preview/launcher-icons-en-large-320.png": "3cb8983cf1db910f7247adfd262cbc0c71c5d650438dcf7b9a3984dc94fd0f69",
+      "settings-preview/launcher-icons-paper-restored-320.png": "f2d914ec178bc7f627e48f6cf8d54abb81bd84ab566d4c59b0b5968d0a56299a",
+      "settings-preview/launcher-icons-ru-320.png": "d6d96b4017613fe6929172c8167f646a9ec45250f8516f5a38491724513a9648"
+    },
+    "all_images_viewed": true,
+    "reviewed_at": "2026-11-29T04:45:44.200570+00:00",
+    "assessment": "All12 original images viewed: originalglass texture/frame intact; contour visible in48/96 circular masks; unchanged2otherthumbs; RU320/EN1.6 labels/actions contained; stale-callback states painted; no unintendedverticalclip/overlap."
+  },
+  "status": "targeted_verified_pending_full_signed_native"
+}
