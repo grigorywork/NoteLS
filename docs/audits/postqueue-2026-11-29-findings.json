@@ -675,5 +675,39 @@
       "No paid calls, model changes, provider account, actual network response or physical process-crash measurement."
     ],
     "updated_at": "2026-11-29T18:45:26.015151+00:00"
+  },
+  {
+    "id": "AUD-017",
+    "status": "confirmed_NativeCompose_API28_existing_reminder_picker_local_UTC_day_shift",
+    "risk": "Opening an existing reminder forwards the adjacent UTC calendar day when local time crosses the UTC day boundary. Moscow/+14 early reminders shift to previous day, -11 late reminder shifts to next. Only date navigation was executed, not final rescheduling.",
+    "regression": "app/src/test/java/com/notessync/app/ui/editor/audit/ReminderPickerTimezoneAuditTest.kt",
+    "runtime_evidence": {
+      "run": 46298670834,
+      "job": 141458338664,
+      "source": "2217fa6d69ee8fcb277ef6b3f057f7a64a8d18c0",
+      "test_source": "0f528543408511211aff7fb6d8602e563b035836",
+      "artifact": 15325676093,
+      "zip_bytes": 15941,
+      "sha256": "fd498b03844b5ff0c2bab8b4ed0d7c00dd4cbc943170a9a01f6db745c14b0827",
+      "tests": 19,
+      "failures": 3,
+      "ignored": 0,
+      "legacy_controls_passed": 13,
+      "new_controls_passed": 3,
+      "api": 28,
+      "production_EditorDialogs_real_NoteEditorViewModel_and_Room": true,
+      "whole_NoteEntity_unchanged_asserted_before_failure": true,
+      "utc_and_both_separate_TaskDeadline_controls_passed": true,
+      "proof": "docs/audits/postqueue-2026-11-29-reminder-timezone-red16.json"
+    },
+    "next": [
+      "Normalize existing absolute reminder timestamp to its local calendar date represented atUTCmidnight before initializing MaterialDatePicker, preserving separateclock/timezone/DST semantics and actualuserchosen date.",
+      "Retain exactMoscow/east/west/UTC+TaskDeadline controls andReminderTime5/TaskDeadlineUi3/CalendarMath5; later actualSigned28/35 publicreminder reopen→Next→clock/save exactDBdate afterfix, plusALL97gates."
+    ],
+    "limits": [
+      "ActualNativeCompose+NativeRoom onSDK28 only; no signedAPK/dateUI screenshot/final reminder commit/physicalDSTmeasurement.",
+      "This is a separate UIinitialization root from AUD007 monthly time-event refresh."
+    ],
+    "updated_at": "2026-11-29T19:11:15.545431+00:00"
   }
 ]

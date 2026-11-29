@@ -1,0 +1,69 @@
+{
+  "status": "source_and_diagnostic_design_NOT_product_or_Android_pass",
+  "reviewed_at": "2026-11-29T19:14:27.622978+00:00",
+  "source_head": "0f528543408511211aff7fb6d8602e563b035836",
+  "scopes": {
+    "sync-handshake-framing-scope3.json": {
+      "reviewed_at": "2026-11-29T19:10:08.634728+00:00",
+      "files": {
+        "app/src/main/java/com/notessync/app/sync/crypto/PairingHandshake.kt": "7743afb231c4219847de54a200474f4ee3ca07a8696e8ec334ee1c811fa22f95",
+        "app/src/main/java/com/notessync/app/sync/crypto/SessionCrypto.kt": "a4a5275f1313ce5f4d3634911a28929655f4736b33843e439d034a471f9db951",
+        "app/src/main/java/com/notessync/app/sync/crypto/Hkdf.kt": "294a5eb8f53361808d380fe9f64b037ed40ce06f126da57cfa588d00cb2e9c45",
+        "app/src/main/java/com/notessync/app/sync/crypto/PairingSecret.kt": "f4cdb7f33b8daa24824bc9087113dce06edaac1a6f987ef17b0b4880bdb65b66",
+        "app/src/main/java/com/notessync/app/sync/protocol/FrameTransport.kt": "0a6134f79a78d3ad1c12bdb645206b882eb3ad10fadb58f0cd7ddd1fd4d1465e",
+        "app/src/main/java/com/notessync/app/sync/protocol/Messages.kt": "5b2b5fd865651060ee6e241c9bbb458d34dc2c25a264905097b842e0eb3019b9",
+        "app/src/main/java/com/notessync/app/sync/qr/SyncQr.kt": "043eb3c14b8dd981773490f331b0ceeddfe5e7036c065f43316b413d4647dc71",
+        "app/src/main/java/com/notessync/app/sync/trust/AndroidTrustedPeers.kt": "7224a4333d61aa5968b1f9af3ad7d0b017005dd59e1ed54ec953e2283f60ff06",
+        "app/src/main/java/com/notessync/app/sync/trust/TrustedPeers.kt": "170981bee445585c7081dea17e77d28e05189cb677282751e6956431aa205247",
+        "app/src/main/java/com/notessync/app/sync/core/SyncSession.kt": "bb0f4b8972ebfa1e093ba14b98f59cc40a824827a4897d50657fc3799b8d733a",
+        "app/src/main/java/com/notessync/app/sync/core/SyncLimits.kt": "22d8170ef93f48e4e220578ddcc268efb7e7b1cfcceab946e0d8c6db72dc5de7",
+        "app/src/main/java/com/notessync/app/sync/core/SyncWorkGate.kt": "9e14992a60996dd0db0117d6c6326d846217789c2ce2c8fc8dee1a672ac0c95c",
+        "app/src/main/java/com/notessync/app/sync/auto/AutomaticEngine.kt": "0868686e42cc819b7ec6abb45d6b76c10343f7f305d574c54a1bf00142f1a56e",
+        "app/src/main/java/com/notessync/app/sync/android/SyncViewModel.kt": "d19cd9ed97e71bb917688069723caba27ab08a810ad5095603728dd4e2958129",
+        "app/src/main/java/com/notessync/app/sync/android/RoomSyncDataSource.kt": "390ec5bf7da1c34dc9da385074dca55f264cf62f47721f896975643778926d2c"
+      },
+      "scope_correction": "Initialauditslicetitle mentionedTLS/certificates; actualLANprotocol usesmandatorysecurity3 authenticatedP256ECDH/PSK/HKDF/AESGCM, notTLS. No claimofTLSorformalcryptographiccertification.",
+      "observed": [
+        "Handshakeexactmagic/version3/32nonces/128pubkeycap/P256curveparameters/role-separatedPSKtranscriptHMACconstantcompare, ECDH+PSKHKDF anddirectionaltraffic/IVprefix/resumptionlabels. No legacydowngrade inproductioncallpaths.",
+        "Productionmanual/automaticFrameTransportbothreceiveauthenticatedSessionCrypto; nullablecrypto constructor remainsunit-test/corefacility, notobservedplaintextproductionfallback. Wireheader+sequenceAAD, exactreceivecounter, separatedirectionkeys, counterscappedbeforeMAX. Write/encrypt/counter oneorderlock; zeroreadstream fallback readsonebyte, EOF/truncatedframe guarded.",
+        "QR256bitPSK/strictliteralprivateIPv4/fixedport/securityversion/duplicateparam rejection/TTL5min+future60s; decodedclockdifferencecomparisonavoidsnegativeMAXsubtractions. TruststoreAESGCM+AAD/devicekey/32peers/64KiBbounded/strictvalidIDs/revision gated; UIreceivesredactedsummary notserializedcredentials.",
+        "Manualsocketdeadlines andautomaticcurrenttrustrevision checks plusresourceclose/coroutinecancellation; acceptedentitywriteNonCancellable onlyoneRoomTX withcancellationcheckedbeforenext. No claimthatconnectedpairedpeerisimmutable/read-only.",
+        "Framebytes32MiB/chunk256KiB; attachments32MiB/ownerhashchecked. SyncLimits haschild/credentialDiary/attachmentvalidation but no globalnotecount/textfieldbytebudget. TypedJSONallocationbeforeobject-levelvalidation remainsunmeasured; do notinventcountcaps orOOMcrash. AUD001/AUD006 alreadyrequirelarge-parent-safe paths, AUD005latefileownercheck stillneeded."
+      ],
+      "unconfirmed": [
+        "Actualnetwork/realpeer/TLS/hardwarekey/physicalDoS/heapprofile notexecuted inthissourceaudit.",
+        "VerylargeDTOobjectcount/Notebookname/importfield resourcepressure andnon-Diarymalformedpasswordmetadata are source-only robustnessquestions, notnewnumberedfindings."
+      ],
+      "related_notification_followup": "Whilecheckingmetadata/privacyflow, normalpostedReminderReceiver notels:reminder tags have noapparentrebind inRunningTaskNotifications (onlyrunning/subtasktags). Publictitlepostedbeforebookbecomesprotected mayremaininSystemUI. Unconfirmedcacheprivacycandidate relatedAUD002; existingfreshdeliverypositiveguards do notmeasurealreadypostedalert. No actualUI/privacyclaimyet."
+    },
+    "posted-reminder-red17-plan.json": {
+      "status": "SCRATCH_UNCONFIRMED_NOT_COMPILED_OR_RUN",
+      "tests": {
+        "app/src/test/java/com/notessync/app/reminders/audit/PostedReminderPrivacyAuditTest.kt": "PostedReminderPrivacyAuditTest.kt"
+      },
+      "selectors": [
+        "*PostedReminderPrivacyAuditTest",
+        "*AlarmDeliveryApi28Test",
+        "*AlarmDeliveryApi35Test",
+        "*ReminderFreshStateRegressionTest"
+      ],
+      "new_cases": 6,
+      "legacy_cases": 15,
+      "expected_tests": 21,
+      "hypothesis": "Ordinary reminder alreadypostedwhilepublic mightkeepplaintexttitle afterbook becomesprotected; existingfreshdeliveryguards do notmeasurealreadyactivealert. Candidate privacycacheextension, notnumberednewbug untilactualreports.",
+      "production_paths": [
+        "ReminderReceiver via existinggoAsynctesthelper",
+        "NotesViewModel.protectNotebook actualPBKDF2/freshRoomTX",
+        "RunningTaskNotifications.refreshNow andSubtaskAlarms.reconcile bodies explicitlycompleted, no forcedreminderredelivery"
+      ],
+      "controls": [
+        "unrelatedbookmustnotclearpublicalertbothSDK",
+        "alreadyprotectedgenericbothSDK",
+        "old15deliveryregressions"
+      ],
+      "scope": "NativeRoom+NotificationManager shadows API28/35, notactualSignedSystemUI. No newproductionpoll, boundedtest15sDefaultwait only. WholeNoteunchangedassertbeforepolicyfailure.",
+      "prepared_at": "2026-11-29T19:13:33.632711+00:00"
+    }
+  },
+  "reminder_timezone_runtime_proof": "docs/audits/postqueue-2026-11-29-reminder-timezone-red16.json"
+}

@@ -17,7 +17,7 @@
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
-    "active_ms": 7086641,
+    "active_ms": 7368955,
     "started_at": "2026-11-29T13:40:56.009238+00:00",
     "completed_at": null,
     "intervals": [
@@ -1460,6 +1460,41 @@
           "docs/audits/postqueue-2026-11-29-editor-peer-native5.json",
           "docs/audits/postqueue-2026-11-29-findings.json"
         ]
+      },
+      {
+        "start": "2026-11-29T19:07:50.753498+00:00",
+        "scope": "Audit LAN pairing TLS trust handshake bounds certificate identity and cancellation without network activity",
+        "source_head": "0f528543408511211aff7fb6d8602e563b035836",
+        "end": "2026-11-29T19:10:08.677112+00:00",
+        "active_ms": 137923,
+        "notes": "Audited actualcustomECDH/PSK/HKDF/GCMsecurity3(notTLS), directionalframeAAD/counters/order/EOFbounds, mandatoryproductioncrypto, QRtruststorage/revision/cancellation/perentityTX. Nobypassthreat/formalcrypto/physicalDoSclaim. Recordedunconfirmedpost-public reminder cacheprivacyfollowup, no new root.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/sync-handshake-framing-scope3.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T19:10:20.576594+00:00",
+        "scope": "Independently classify actual reminder timezone UI diagnostic reports versus positive controls",
+        "source_head": "0f528543408511211aff7fb6d8602e563b035836",
+        "end": "2026-11-29T19:11:15.581947+00:00",
+        "active_ms": 55005,
+        "notes": "Verifiedactual19/3/0 UIlocalUTCdayfailures Moscow/east/west and16controls; exact4prints/APIHTML4classes/runtime12pins. WholeNoteunchangedassertbeforefailure. AddedAUD017 distinctpickerinitialization, no finalsave/APK/DSTclaim; no productfix.",
+        "evidence": [
+          "docs/audits/postqueue-2026-11-29-reminder-timezone-red16.json",
+          "docs/audits/postqueue-2026-11-29-findings.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T19:12:04.291242+00:00",
+        "scope": "Audit already posted reminder privacy lifecycle and draft production protection-action regression with controls",
+        "source_head": "0f528543408511211aff7fb6d8602e563b035836",
+        "end": "2026-11-29T19:13:33.677737+00:00",
+        "active_ms": 89386,
+        "notes": "Reviewedmissingordinaryposted-reminder rebind versusexistingfreshdelivery/running/subtaskprivacycleanup; prepared6NativeRoomnotification-shadow cases+15legacy=21expected. RealprotectNotebook/PBKDF2/freshhidden-snapshot/wholeNoteunchanged beforepolicyassert; unrelated/currentgeneric controls. CandidateUNCONFIRMED/noSignedSystemUIclaim/no productchange.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/PostedReminderPrivacyAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-audit/posted-reminder-red17-plan.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1480,7 +1515,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T19:01:27.420148+00:00",
+  "updated_at": "2026-11-29T19:13:33.677737+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
