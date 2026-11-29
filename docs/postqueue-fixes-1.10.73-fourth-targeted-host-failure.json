@@ -1,0 +1,33 @@
+{
+  "status": "FAILED_BEFORE_COMPILATION_NO_PRODUCT_TESTS_EXECUTED",
+  "run": 46319023318,
+  "job": 141522571325,
+  "source": "48ef535adce5a12a1cd429fa127359d90b84ec7a",
+  "app_test_source": "4a5a7360ff2e7e0bd6f9c03e7ad02caeafc3e1ea",
+  "expected_tests_not_run": 99,
+  "failed_step": 6,
+  "skipped_java_and_gradle_steps": [
+    7,
+    8
+  ],
+  "actual_host_run_tests": 178,
+  "host_setup_errors": 1,
+  "cause": "HistoricalSQLfixture claimsSOURCEb165 but extractedcurrent@Query preceding nowdefaultgetSyncSnapshotSince. Corrected product reader intentionally changedshape; fixture must pin historical source.",
+  "historical_source_bytes_sha256": "3a12ef5dd7145b82ed5e96a6fe33a6e9da7630afd8749c0d5949ca88fe928a1c",
+  "historical_source_ref": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "product_app_test_diff_in_this_correction": false,
+  "assertions_deadlines_unchanged": true,
+  "historical_native_fixture_not_new_fixed_product_proof": true,
+  "room_artifact": {
+    "id": 15333177852,
+    "bytes": 35708,
+    "sha256": "aec64b9ed8cd77294e4c6d63fb9b88dd7f67fee65c67df493cb2e656c0d7325a",
+    "processor_not_executed_checkout_schema_ONLY": true
+  },
+  "log_sha256": "5d06c846b7c0069c451ccb0a5699dbb87368d9b2a9a7c6a42f99b56046b63438",
+  "host_after_fix_actual_tests": 184,
+  "host_after_fix_errors": 0,
+  "prepare_runtime_host_tests": 3,
+  "fixture_sha256": "35c7675cb19c3b0e1fc1f33b19f9dca4a0125e7bf54e315e5bb5e1e35829b4ec",
+  "fixture_sql_sha256": "72d7402f9e788bcee85f74fe66922402bcb3d8c48a1b77dc3d5880bc8bc36a0a"
+}

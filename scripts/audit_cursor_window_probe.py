@@ -14,6 +14,7 @@ import release_settings_gc_probe as ui
 
 SOURCE = 'b165e4877d49ed883284ace95ceabb3d6ff46974'
 SCHEMA_SHA = 'd659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698'
+NOTE_DAO_SHA = '3a12ef5dd7145b82ed5e96a6fe33a6e9da7630afd8749c0d5949ca88fe928a1c'
 JAVA = r'''
 package com.notessync.fixtureprobe;
 import android.app.Activity;
@@ -138,7 +139,10 @@ def fixture(root):
     assert digest(schema_bytes)==SCHEMA_SHA
     schema=json.loads(schema_bytes)['database']
     assert schema['identityHash']=='0610c5e174dadda504b83c49ec634110'
-    source=(root/'app/src/main/java/com/notessync/app/data/local/dao/NoteDao.kt').read_text()
+    # This fixture documents immutable72 SQL, never the corrected production reader.
+    source_bytes=(root/'scripts/fixtures/cursor-window-note-dao-b165.snapshot.txt').read_bytes()
+    assert digest(source_bytes)==NOTE_DAO_SHA
+    source=source_bytes.decode('utf-8')
     assert source.count('suspend fun getSyncSnapshotSince(')==1
     annotation=source.split('suspend fun getSyncSnapshotSince(',1)[0].rsplit('@Query(',1)[1]
     sql=''.join(json.loads(s) for s in re.findall(r'"(?:\\.|[^"\\])*"',annotation))

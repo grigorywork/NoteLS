@@ -22,6 +22,13 @@ class CursorDiagnosticEvidenceTest(unittest.TestCase):
             'combined':{'outcome':'cursor_row_too_large','exception':'android.database.sqlite.SQLiteBlobTooBigException',
                         'message':'Row too big to fit into CursorWindow requiredPos=0, totalRows=1'}}
 
+    def test_historical_source_is_exactly_pinned_to_the_recorded_original72(self):
+        root=Path(__file__).resolve().parents[1]
+        raw=(root/'scripts/fixtures/cursor-window-note-dao-b165.snapshot.txt').read_bytes()
+        self.assertEqual(probe.SOURCE,'b165e4877d49ed883284ace95ceabb3d6ff46974')
+        self.assertEqual(probe.digest(raw),'3a12ef5dd7145b82ed5e96a6fe33a6e9da7630afd8749c0d5949ca88fe928a1c')
+        self.assertEqual(self.fixture['source'],probe.SOURCE)
+
     def test_authoritative_schema_and_exact_extracted_query_accept_fixture(self):
         with sqlite3.connect(':memory:') as db:
             db.execute('PRAGMA foreign_keys=ON')

@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 2179212,
+    "active_ms": 2234361,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2110,6 +2110,19 @@
           "/workspace/scratch/notels-postqueue-fixes/target4-source-audit.json",
           "docs/postqueue-fixes-1.10.73.md"
         ]
+      },
+      {
+        "start": "2026-11-29T22:43:13.558713+00:00",
+        "scope": "Repair proven historical cursor diagnostic fixture source pin after pre-compilation host failure, preserving every native and product assertion",
+        "source_head": "4a5a7360ff2e7e0bd6f9c03e7ad02caeafc3e1ea",
+        "end": "2026-11-29T22:44:08.707782+00:00",
+        "active_ms": 55149,
+        "notes": "Provedprecompilehostfixturefailure, pinnedexactb165NoteDaoSHA snapshot andretainedidenticalSQL/no productdiff;184host+3runtimeprepunitpass. No runtimeprefetch/Java/Gradle/JUnitexecutedtarget4. Negativeproof+same99 retryplan ready, no oldnativefixture asnewproductproof.",
+        "evidence": [
+          "docs/postqueue-fixes-1.10.73-fourth-targeted-host-failure.json",
+          "scripts/fixtures/cursor-window-note-dao-b165.snapshot.txt",
+          "/workspace/scratch/notels-postqueue-fixes/target4b-plan.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2123,7 +2136,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T22:38:38.585615+00:00",
+  "updated_at": "2026-11-29T22:44:08.707782+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
