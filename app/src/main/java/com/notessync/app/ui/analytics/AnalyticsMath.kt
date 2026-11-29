@@ -1,5 +1,6 @@
 package com.notessync.app.ui.analytics
 
+import java.math.BigInteger
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -113,11 +114,16 @@ object AnalyticsMath {
     fun averageElapsed(points: List<TaskStatPoint>): Long {
         val tracked = points.filter { it.elapsedMillis > 0L }
         if (tracked.isEmpty()) return 0L
-        return tracked.sumOf { it.elapsedMillis } / tracked.size
+        // The mean itself fits Long even when its intermediate sum does not.
+        return tracked.fold(BigInteger.ZERO) { total, point -> total + BigInteger.valueOf(point.elapsedMillis) }
+            .divide(BigInteger.valueOf(tracked.size.toLong())).toLong()
     }
 
     fun totalElapsed(points: List<TaskStatPoint>): Long =
-        points.sumOf { it.elapsedMillis.coerceAtLeast(0L) }
+        points.fold(0L) { total, point ->
+            val value = point.elapsedMillis.coerceAtLeast(0L)
+            if (value > Long.MAX_VALUE - total) Long.MAX_VALUE else total + value
+        }
 
     /** Самая быстрая задача среди имеющих зафиксированное время. */
     fun fastest(points: List<TaskStatPoint>): TaskStatPoint? =

@@ -3,6 +3,7 @@ package com.notessync.app.ui.editor.audit
 import android.app.Application
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -56,7 +57,8 @@ class ReminderPickerTimezoneAuditTest {
         val ui=EditorUiState()
         compose.setContent {
             val scope=rememberCoroutineScope()
-            MaterialTheme {EditorDialogs(vm,ui,SettingsRepository.get(app).state.value,emptyList(),SnackbarHostState(),scope,{})}
+            val settings=SettingsRepository.get(app).state.collectAsState()
+            MaterialTheme {EditorDialogs(vm,ui,settings.value,emptyList(),SnackbarHostState(),scope,{})}
         }
         compose.waitUntil(15_000) {compose.waitForIdle();vm.isReady}
         compose.runOnIdle {assertEquals(at,vm.reminderAt)}

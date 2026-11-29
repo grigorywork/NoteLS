@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 1013024,
+    "active_ms": 1492304,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -1926,6 +1926,104 @@
           "/workspace/scratch/notels-postqueue-fixes/target2-source-audit.json",
           "docs/postqueue-fixes-1.10.73-first-targeted.json"
         ]
+      },
+      {
+        "start": "2026-11-29T22:11:49.384832+00:00",
+        "scope": "Design lossless row-safe note reads and consistent sync snapshots from actual DAO and backup call sites without editing frozen app/test",
+        "source_head": "711d8b51666d93eb222d2f3df7f9c393169117d6",
+        "end": "2026-11-29T22:13:12.176754+00:00",
+        "active_ms": 82791,
+        "notes": "Designed single-query byte-fragment parent/drawing snapshot with all9 variable parent fields +book/ink. HostSQLite5cases343rows exactNUL/Unicode/splitUTF8/max131124rowbytes; oneJOIN retained. First prototype insertplaceholder14vs15 corrected before results. Not Android/Room/product proof; production app/test untouched while target2 live.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/row-fragment-design-host.json",
+          "/workspace/scratch/notels-postqueue-fixes/prototype_row_fragment_sql.py"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:13:22.202288+00:00",
+        "scope": "Integrate fixed privacy editor probe into version73 release harness while retaining every existing native gate",
+        "source_head": "711d8b51666d93eb222d2f3df7f9c393169117d6",
+        "end": "2026-11-29T22:14:21.063016+00:00",
+        "active_ms": 58860,
+        "notes": "Prepared scratch-only native73 privacy fixed-behavior integration retaining ALL97/19roots64images plus2roots6images=70manual. Six actual unsafe72 XML/nonce/badging host guards pass. YAML actual9steps rather than guessed10 corrected localinspection only; no app/test/workflow dispatch or Android73 proof.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/native73-integration-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/verify_native73.py"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:14:29.953090+00:00",
+        "scope": "Prepare overflow-safe duration correction and regression matrix in scratch while target2 freezes app/test",
+        "source_head": "711d8b51666d93eb222d2f3df7f9c393169117d6",
+        "end": "2026-11-29T22:15:26.930228+00:00",
+        "active_ms": 56977,
+        "notes": "Prepared scratch-only overflow fixes: reuse existing saturated RunningClockTime for primary elapsed/countdown; exact BigInteger analytics mean and saturated total. Real8class regression plan derivedfrom unchanged sourcecases, no app/test edits while107target2live. No Kotlin/runtimepassclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/numeric-target-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/AnalyticsMath.corrected.kt",
+          "/workspace/scratch/notels-postqueue-fixes/TaskTimer.corrected.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:16:39.340187+00:00",
+        "scope": "Prepare trusted saved-state and parser depth boundaries against confirmed audit regressions without app/test mutation during live CI",
+        "source_head": "711d8b51666d93eb222d2f3df7f9c393169117d6",
+        "end": "2026-11-29T22:17:54.789088+00:00",
+        "active_ms": 75448,
+        "notes": "Prepared scratch only publicIntent stripping distinct from trustedSavedState and iterative64depth quote/escape preflight for confirmed recursiveJSON boundaries; reviewedactualmanifest/SyncMessage/3AIhandlers/reminderDatePicker, no app/testmutation or compileclaim. Newnative/Activityrestore tests still required.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/boundary-corrective-design.json",
+          "/workspace/scratch/notels-postqueue-fixes/JsonDepth.kt",
+          "/workspace/scratch/notels-postqueue-fixes/QuickNoteActivity.corrected.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:18:10.979095+00:00",
+        "scope": "Design fieldwise stale-editor merge and transform compare-and-apply against actual transactional save paths",
+        "source_head": "711d8b51666d93eb222d2f3df7f9c393169117d6",
+        "end": "2026-11-29T22:19:34.053206+00:00",
+        "active_ms": 83074,
+        "notes": "Designed transactionaltransformdoublecheck BEFOREdocmutation, fieldwiseB/L/R metadata merge andCpostcommit guard; inspected delta history revealing stale offsets need fieldwise invalidation. Explicitconflict must keepdraft and blockexit viaException/typedstatus. No app/test edits whiletarget2live, no fixpassclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/editor-merge-corrective-design.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:20:00.631049+00:00",
+        "scope": "Review saturated sync revision acknowledgment and recovery contract before choosing a durable fix",
+        "source_head": "711d8b51666d93eb222d2f3df7f9c393169117d6",
+        "end": "2026-11-29T22:20:23.638453+00:00",
+        "active_ms": 23007,
+        "notes": "Reviewed version-onlywireACK andlocalMAXalias impossibility; documented conservative ambiguousMAXdirty-preservation option without schema/protocol rewrite or false two-peerconvergenceclaims. ExistingacceptedMAX/wholePINfixture unchanged, ordinary version ack remains. No app/test mutation.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/saturated-ack-corrective-design.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:20:40.826067+00:00",
+        "scope": "Prepare literal long-query SQL search and owned-widget mutation gates from actual query/provider code",
+        "source_head": "711d8b51666d93eb222d2f3df7f9c393169117d6",
+        "end": "2026-11-29T22:21:22.552059+00:00",
+        "active_ms": 41725,
+        "notes": "Prepared scratchonly longliteral bound INSTR/LOWER query andexactinstalledCalendarIDprewriteguard; planned event+boundednonwakeupmidnight coldprocesscoverage. Alloriginal%underscorebackslash/case/noDBwrites/installedmonth controls retained. No app/testmutation duringtarget2.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/query-widget-corrective-design.json",
+          "/workspace/scratch/notels-postqueue-fixes/NotesViewModel.search-corrected.kt",
+          "/workspace/scratch/notels-postqueue-fixes/CalendarWidgetProvider.owner-corrected.kt"
+        ]
+      },
+      {
+        "start": "2026-11-29T22:22:03.807889+00:00",
+        "scope": "Independently verify target2 all107 pass but lint rejection and correct the actual audit fixture StateFlow composition read",
+        "source_head": "711d8b51666d93eb222d2f3df7f9c393169117d6",
+        "end": "2026-11-29T22:23:01.206800+00:00",
+        "active_ms": 57398,
+        "notes": "Independent107/0 all17names/runtime12pins verified butexactlint1/Reminderfixtureline59 failedrun;9freshoriginalPNGviewed/hashbound. FixedfixtureviaobservablecollectAsState SAMEasserts, appliednumericexact/saturation reuse andnewmeaningfulcountdownstartboundarycase. Next154/25expectedNOTpass; no fullSignednativeclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target3-source-audit.json",
+          "docs/postqueue-fixes-1.10.73-second-targeted.json",
+          "/workspace/scratch/notels-postqueue-fixes/target3-plan.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -1939,7 +2037,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T22:11:08.027691+00:00",
+  "updated_at": "2026-11-29T22:23:01.206800+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

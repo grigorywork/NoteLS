@@ -30,6 +30,11 @@ class TaskTimerOverflowAuditTest {
         assertEquals(before.content,after.content);assertEquals(before.createdAt,after.createdAt)
         assertEquals("Completion must not discard the accrued stopwatch",Long.MAX_VALUE,after.taskElapsedMillis)
     }
+    @Test fun `starting a positive countdown cannot wrap its future endpoint into the past`() {
+        assertEquals(Long.MAX_VALUE, TaskTimer.countdownStart(100, Long.MAX_VALUE - 1))
+        assertEquals(-50L, TaskTimer.countdownStart(50, -100))
+        assertNull(TaskTimer.countdownStart(0, Long.MAX_VALUE))
+    }
     @Test fun `ordinary elapsed countdown and completion retain current behavior`() {
         assertEquals(5100L,TaskTimer.elapsedAt(5000,100,200))
         assertEquals(0L,TaskTimer.elapsedAt(-1,null,200))
