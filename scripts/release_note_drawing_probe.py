@@ -81,7 +81,8 @@ def main():
     launch(id,identity,'initial');ui.tap('Вставить');ui.tap('Добавить рисунок')
     running.wait(lambda:ui.match_path(ui.tree(),'Рисовать'),'Inline drawing controls absent')
     ui.tap('Рисовать');box=running.wait(paper,'Visible paper viewport absent')
-    events=[helper.stroke('finger',box,output=OUT/'finger-input.txt')]
+    finger_box=[box[0],box[1],box[0]+(box[2]-box[0])*2//3,box[1]+(box[3]-box[1])*2//3]
+    events=[helper.stroke('finger',finger_box,output=OUT/'finger-input.txt')]
     ui.snapshot('drawing-finger')
     # Undo/redo must affect the same committed stroke, not a duplicate gesture.
     ui.tap('Отменить');ui.tap('Повторить')
@@ -89,7 +90,8 @@ def main():
     assert first['createdAt']==now-172800000 and first['updatedAt']>now-86400000
     assert first['syncId']==identity and first['notebookId']==book and not first['isDeleted']
     launch(id,identity,'stylus');ui.tap('Рисовать');ui.tap('Синие чернила');box=running.wait(paper,'Reopened canvas not visible')
-    events.append(helper.stroke('stylus',box,output=OUT/'stylus-input.txt'))
+    stylus_box=[box[0]+(box[2]-box[0])//3,box[1]+(box[3]-box[1])//5,box[2],box[3]-(box[3]-box[1])//10]
+    events.append(helper.stroke('stylus',stylus_box,output=OUT/'stylus-input.txt'))
     ui.snapshot('drawing-stylus')
     second,second_row=exit_and_read(id,'stylus');second_doc=vectors(second_row,2)
     assert second_doc['strokes'][0]==first_doc['strokes'][0] and second['updatedAt']>first['updatedAt']
