@@ -188,7 +188,13 @@ class EditorFindUiTest {
         compose.runOnIdle { window.focused = true }
         compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
         compose.runOnIdle { assertEquals("Input-session frame has not completed", 0, shows) }
-        compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
+        // Android focus/layout delivery is outside the test clock. Advancing two frames is not
+        // proof that the focused-field effect has started. Await the observable request with the
+        // suite's existing15s bound; all early-show, exact-once and close-cancellation checks stay.
+        val readyStart = compose.mainClock.currentTime
+        compose.mainClock.advanceTimeUntil(15_000) { shows == 1 }
+        compose.waitForIdle()
+        println("IME_TEST_READY virtualElapsed=${compose.mainClock.currentTime - readyStart}ms shows=$shows")
         compose.runOnIdle { assertEquals(1, shows); window.focused = false }
         compose.mainClock.advanceTimeByFrame(); compose.waitForIdle()
         compose.runOnIdle { window.focused = true }

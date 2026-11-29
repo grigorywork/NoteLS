@@ -1,0 +1,145 @@
+{
+  "stage": 97,
+  "status": "negative_target5_NOTpass",
+  "run_id": 46249688960,
+  "job_id": 141304860024,
+  "artifact": {
+    "id": 15306065386,
+    "name": "verification-reports",
+    "size_in_bytes": 281389,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15306065386",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15306065386/zip",
+    "expired": false,
+    "created_at": "2026-11-29T10:01:55Z",
+    "expires_at": "2027-02-27T09:54:35Z",
+    "updated_at": "2026-11-29T10:01:55Z",
+    "digest": "sha256:47b43624cbb668b53218aeb6f045203f55e9c0156110659df037aefe9bacab8f",
+    "workflow_run": {
+      "id": 46249688960,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/editor-find97-target5",
+      "head_sha": "4f24819f3cded690e0cc76106935d9a73a60cfe1"
+    }
+  },
+  "archive_sha256": "47b43624cbb668b53218aeb6f045203f55e9c0156110659df037aefe9bacab8f",
+  "tests": 105,
+  "failures": 1,
+  "ignored": 0,
+  "classes": [
+    {
+      "class": "com.notessync.app.i18n.UiCatalogTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.notes.TextFormattingTest",
+      "tests": 14,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.editor.CompactEditorTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.editor.DrawingUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.notes.search.NoteTextSearchTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.editor.EditorDateTextTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.editor.EditorDatesUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.editor.EditorFindUiTest",
+      "tests": 5,
+      "failures": 1,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.motion.MotionUiTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.notes.EditorHistoryActionsTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.notes.EditorScaffoldTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.notes.VoiceEditorTest",
+      "tests": 11,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+      "tests": 17,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.notes.audio.AudioEditorUiTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "class": "com.notessync.app.ui.notes.text.FormattedTextTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0
+    }
+  ],
+  "failed_case": "query keyboard waits for host focus and input frame and closing cancels pending show",
+  "actual_failure": "Expected1 keyboard request but observed0 after two manually advanced Compose frames at line192. Earlier no-early-request and query-focus assertions passed; all4 prior FindUi cases/allother100tests passed.",
+  "lint_assemble": "not_completed_due_test_failure",
+  "correction": "TESTONLY await observable first request using suite existing15s virtual-clock bound instead of assuming Android focus/layout callback completed in exactly2 clock frames. Keep windowfalse0, pre-inputframe0, exact-once1, close-cancellation1 assertions. No product change/no larger15s timeout. If product never requestsIME this still fails. Exact focus/frame callback scheduling not uniquely isolated.",
+  "product_source_unchanged_from": "3b8b1846c60bc4e16869dafa823f5757e6dbfd7c",
+  "checked_at": "2026-11-29T10:05:37.521165+00:00"
+}
