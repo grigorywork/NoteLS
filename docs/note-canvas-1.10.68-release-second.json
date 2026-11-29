@@ -1,0 +1,346 @@
+{
+  "stage": 94,
+  "run_id": 46210114019,
+  "job_id": 141181707259,
+  "conclusion": "failure",
+  "artifact": {
+    "id": 15289282698,
+    "name": "release-settings-after-gc-4cbabead330731d0b38cc8853279b883f5ce6885",
+    "size_in_bytes": 7639156,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15289282698",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15289282698/zip",
+    "expired": false,
+    "created_at": "2026-11-29T01:24:00Z",
+    "expires_at": "2027-02-27T01:12:56Z",
+    "updated_at": "2026-11-29T01:24:00Z",
+    "digest": "sha256:d801d1472134735058482419d24da39616bcf44ac1febbaae79077108c5908be",
+    "workflow_run": {
+      "id": 46210114019,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "ebc447e0f6eb35fe32ee2dee91292fc212f3ef5b"
+    }
+  },
+  "runtime_source": "4cbabead330731d0b38cc8853279b883f5ce6885",
+  "probe_source": "ebc447e0f6eb35fe32ee2dee91292fc212f3ef5b",
+  "apk_sha256": "213eb53f42cefbfd050ec32c3fb016f6e4c37f854b5618e26fd1c89c070bf500",
+  "API28": "all legacy/calendar10/drawing steps completed",
+  "API35": "legacy/calendar10 completed; first drawing finger navigated to Notes home and Undo absent",
+  "diagnostic_run": 46211353693,
+  "diagnostic_job": 141185577901,
+  "diagnostic_artifact": {
+    "id": 15289414988,
+    "name": "release-settings-after-gc-4cbabead330731d0b38cc8853279b883f5ce6885",
+    "size_in_bytes": 2439247,
+    "url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15289414988",
+    "archive_download_url": "https://api.github.com/repos/grigorywork/NoteLS/actions/artifacts/15289414988/zip",
+    "expired": false,
+    "created_at": "2026-11-29T01:31:57Z",
+    "expires_at": "2027-02-27T01:28:40Z",
+    "updated_at": "2026-11-29T01:31:57Z",
+    "digest": "sha256:be1c281400402b24650e0723ac9592d98ad03752e9e028ff3467387d58792845",
+    "workflow_run": {
+      "id": 46211353693,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "codex/note-canvas94-gesture-diagnostic",
+      "head_sha": "0e783e7719c3751ad340164332e044eb16e30568"
+    }
+  },
+  "diagnostic_status": "observations completed, NOT stage pass",
+  "actual_api": 35,
+  "navigation_mode": 2,
+  "system_back_regions_px": {
+    "left": [
+      0,
+      78
+    ],
+    "right": [
+      1002,
+      1080
+    ]
+  },
+  "actual_canvas_left_px": 42,
+  "actual_near_paper_edge_down_px": [
+    62,
+    1261
+  ],
+  "diagnostic_observations": [
+    {
+      "label": "edge-first",
+      "edge": true,
+      "paper_box": [
+        62,
+        1261,
+        1018,
+        1602
+      ],
+      "event": {
+        "nonce": "4dde1dd6e51b4f009406a7e6dfebdf6e",
+        "tool": "finger",
+        "ending": "up",
+        "coordinates": [
+          62,
+          1261,
+          699,
+          1488
+        ],
+        "source": "UiAutomation.injectInputEvent synthetic emulator",
+        "physical_stylus_measured": false
+      },
+      "observations": [
+        {
+          "root_package": "com.notessync.app",
+          "nonce": "d2927e53b05f41f6b951ced9dc1754b9",
+          "canvas": false,
+          "home": true,
+          "undo_present": false,
+          "undo_enabled": false
+        },
+        {
+          "root_package": "com.notessync.app",
+          "nonce": "7a00d840b2b84404b5bd041e1b8939e2",
+          "canvas": false,
+          "home": true,
+          "undo_present": false,
+          "undo_enabled": false
+        },
+        {
+          "root_package": "com.notessync.app",
+          "nonce": "11a544d9af2e45b4b27e5ece4737c84b",
+          "canvas": false,
+          "home": true,
+          "undo_present": false,
+          "undo_enabled": false
+        }
+      ],
+      "drawing": {
+        "version": 1,
+        "height": 7500,
+        "strokes": []
+      }
+    },
+    {
+      "label": "interior",
+      "edge": false,
+      "paper_box": [
+        62,
+        1261,
+        1018,
+        1602
+      ],
+      "event": {
+        "nonce": "cff8a82ad4544cd5891f81c6a55e1047",
+        "tool": "finger",
+        "ending": "up",
+        "coordinates": [
+          380,
+          1374,
+          699,
+          1488
+        ],
+        "source": "UiAutomation.injectInputEvent synthetic emulator",
+        "physical_stylus_measured": false
+      },
+      "observations": [
+        {
+          "root_package": "com.notessync.app",
+          "nonce": "abb6ac7cfd8f480f9d0ee900289cf29b",
+          "canvas": true,
+          "home": false,
+          "undo_present": true,
+          "undo_enabled": true
+        },
+        {
+          "root_package": "com.notessync.app",
+          "nonce": "dd198d6def144079be1a211231a71533",
+          "canvas": true,
+          "home": false,
+          "undo_present": true,
+          "undo_enabled": true
+        },
+        {
+          "root_package": "com.notessync.app",
+          "nonce": "a7f115330548454c9e855a078665f54d",
+          "canvas": true,
+          "home": false,
+          "undo_present": true,
+          "undo_enabled": true
+        }
+      ],
+      "drawing": {
+        "version": 1,
+        "height": 7500,
+        "strokes": [
+          {
+            "id": "ee73c8ec-529c-4749-ad0c-f3c563b2ee5d",
+            "points": [
+              {
+                "x": 3393,
+                "y": 1335
+              },
+              {
+                "x": 3713,
+                "y": 1449
+              },
+              {
+                "x": 4034,
+                "y": 1564
+              },
+              {
+                "x": 4354,
+                "y": 1678
+              },
+              {
+                "x": 4674,
+                "y": 1793
+              },
+              {
+                "x": 4994,
+                "y": 1907
+              },
+              {
+                "x": 5315,
+                "y": 2022
+              },
+              {
+                "x": 5635,
+                "y": 2136
+              },
+              {
+                "x": 5955,
+                "y": 2251
+              },
+              {
+                "x": 6276,
+                "y": 2365
+              },
+              {
+                "x": 6596,
+                "y": 2479
+              }
+            ],
+            "color": 4280295716,
+            "width": 60
+          }
+        ]
+      }
+    },
+    {
+      "label": "edge-second",
+      "edge": true,
+      "paper_box": [
+        62,
+        1261,
+        1018,
+        1602
+      ],
+      "event": {
+        "nonce": "2ad3ddb978f84cb6aadeaf45e45ece0f",
+        "tool": "finger",
+        "ending": "up",
+        "coordinates": [
+          62,
+          1261,
+          699,
+          1488
+        ],
+        "source": "UiAutomation.injectInputEvent synthetic emulator",
+        "physical_stylus_measured": false
+      },
+      "observations": [
+        {
+          "root_package": "com.notessync.app",
+          "nonce": "4521b2aacd3f4f5e91e1a00b47e2ee65",
+          "canvas": false,
+          "home": true,
+          "undo_present": false,
+          "undo_enabled": false
+        },
+        {
+          "root_package": "com.notessync.app",
+          "nonce": "f98ebc89cd2f498e9fd4d930d41508fc",
+          "canvas": false,
+          "home": true,
+          "undo_present": false,
+          "undo_enabled": false
+        },
+        {
+          "root_package": "com.notessync.app",
+          "nonce": "07b84fa5d60447a9b7c35b4e99a4a5b3",
+          "canvas": false,
+          "home": true,
+          "undo_present": false,
+          "undo_enabled": false
+        }
+      ],
+      "drawing": {
+        "version": 1,
+        "height": 7500,
+        "strokes": [
+          {
+            "id": "ee73c8ec-529c-4749-ad0c-f3c563b2ee5d",
+            "points": [
+              {
+                "x": 3393,
+                "y": 1335
+              },
+              {
+                "x": 3713,
+                "y": 1449
+              },
+              {
+                "x": 4034,
+                "y": 1564
+              },
+              {
+                "x": 4354,
+                "y": 1678
+              },
+              {
+                "x": 4674,
+                "y": 1793
+              },
+              {
+                "x": 4994,
+                "y": 1907
+              },
+              {
+                "x": 5315,
+                "y": 2022
+              },
+              {
+                "x": 5635,
+                "y": 2136
+              },
+              {
+                "x": 5955,
+                "y": 2251
+              },
+              {
+                "x": 6276,
+                "y": 2365
+              },
+              {
+                "x": 6596,
+                "y": 2479
+              }
+            ],
+            "color": 4280295716,
+            "width": 60
+          }
+        ]
+      }
+    }
+  ],
+  "cause": "Actual canvas extends into native system Back region. Same APK and canvas: edge→interior→edge leaves editor twice at x62; interior x380 keeps editor open and persists exactly one stroke. Native window reports systemGestures LEFT0..78 and RIGHT1002..1080.",
+  "diagnostic_before_and_interior_after_PNG_viewed": true,
+  "artifact_bytes_API_digest_independently_verified": true,
+  "fix_plan": "Apply horizontal WindowInsets.systemGestures to actual canvas; cancel pending input if either side changes. Keep near-paper-edge actual release input and assert paper is outside reported OS Back regions.",
+  "requires_new_full_signed_native": true,
+  "native_success_claim": false,
+  "physical_phone": false,
+  "physical_stylus_measured": false,
+  "recorded_at": "2026-11-29T01:37:39.393894+00:00"
+}

@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -37,14 +38,16 @@ class DrawingUiTest {
     private var enabled by mutableStateOf(true)
     private var commits=0
     private var viewportWidth by mutableIntStateOf(320)
+    private var gestureInsets by mutableStateOf(WindowInsets(0,0,0,0))
+    private var contentPaddingPx=0f
     private lateinit var view:View
     @After fun after(){SettingsRepository.get(RuntimeEnvironment.getApplication()).setUiLanguage(UiLanguage.RUSSIAN)}
     private fun content(english:Boolean=false){
         SettingsRepository.get(RuntimeEnvironment.getApplication()).setUiLanguage(if(english)UiLanguage.ENGLISH else UiLanguage.RUSSIAN)
-        compose.setContent{view=LocalView.current;NoteSyncTheme(darkTheme=true,dynamicColor=false,fontScale=if(english)1.6f else 1f){
+        compose.setContent{view=LocalView.current;contentPaddingPx=with(LocalDensity.current){16.dp.toPx()};NoteSyncTheme(darkTheme=true,dynamicColor=false,fontScale=if(english)1.6f else 1f){
             Column(Modifier.requiredSize(viewportWidth.dp,640.dp).testTag("drawing-viewport").verticalScroll(rememberScrollState())){
                 EditorDrawing(state,"identity",enabled,{commits++;state=DrawingState(state.document!!.copy(strokes=state.document!!.strokes+it))},
-                    {state=DrawingState(state.document!!.copy(height=it))},{state=DrawingState(state.document!!.copy(strokes=emptyList()))},{state=DrawingState()})
+                    {state=DrawingState(state.document!!.copy(height=it))},{state=DrawingState(state.document!!.copy(strokes=emptyList()))},{state=DrawingState()},gestureInsets)
             }
         }};compose.waitForIdle()
     }
@@ -91,5 +94,28 @@ class DrawingUiTest {
         compose.runOnIdle{viewportWidth=280};compose.waitForIdle()
         compose.onNodeWithTag("drawing-paper").performTouchInput{up()}
         compose.runOnIdle{assertEquals(1,commits);assertEquals(saved,state.document!!.strokes)}
+    }
+    @Test fun `paper avoids both system Back regions and inset movement cancels pending input without changing saved ink`() {
+        gestureInsets=WindowInsets(32,0,40,0);content()
+        compose.onNodeWithText("Рисовать").performClick()
+        fun assertInsets(left:Int,right:Int) {
+            val viewport=compose.onNodeWithTag("drawing-viewport").fetchSemanticsNode().boundsInRoot
+            val paper=compose.onNodeWithTag("drawing-paper").fetchSemanticsNode().boundsInRoot
+            assertEquals(contentPaddingPx+left,paper.left-viewport.left,1f)
+            assertEquals(contentPaddingPx+right,viewport.right-paper.right,1f)
+        }
+        assertInsets(32,40)
+        compose.onNodeWithTag("drawing-paper").performTouchInput{swipe(Offset(2f,20f),Offset(70f,65f),100)}
+        compose.runOnIdle{assertEquals(1,commits)}
+        val saved=state.document!!.strokes
+        val oldWidth=compose.onNodeWithTag("drawing-paper").fetchSemanticsNode().boundsInRoot.width
+        compose.onNodeWithTag("drawing-paper").performTouchInput{down(Offset(3f,25f));moveTo(Offset(60f,70f))}
+        // The paper moves but keeps the same width: cancellation must also follow inset identity.
+        compose.runOnIdle{gestureInsets=WindowInsets(40,0,32,0)};compose.waitForIdle()
+        assertInsets(40,32)
+        assertEquals(oldWidth,compose.onNodeWithTag("drawing-paper").fetchSemanticsNode().boundsInRoot.width,1f)
+        compose.onNodeWithTag("drawing-paper").performTouchInput{up()}
+        compose.runOnIdle{assertEquals(1,commits);assertEquals(saved,state.document!!.strokes)}
+        screenshot("drawing-gesture-safe-320")
     }
 }

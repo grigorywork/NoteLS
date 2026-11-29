@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -29,7 +31,8 @@ import java.util.UUID
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boolean,
-    onStroke: (InkStroke) -> Unit, onResize: (Int) -> Unit, onClear: () -> Unit, onRemove: () -> Unit) {
+    onStroke: (InkStroke) -> Unit, onResize: (Int) -> Unit, onClear: () -> Unit, onRemove: () -> Unit,
+    gestureInsets: WindowInsets = WindowInsets.systemGestures) {
     if (!state.present) return
     val paper = state.document
     var drawing by remember(identity) { mutableStateOf(false) }
@@ -40,6 +43,11 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
     val focus = LocalFocusManager.current
     val active = enabled && drawing && LocalWindowInfo.current.isWindowFocused && paper != null
     val label = uiText("Полотно рисунка")
+    // A drawing starting in the system's Back region can leave the editor before UP.
+    // Keep the actual paper outside those horizontal regions; do not exclude Back globally.
+    val horizontalGestures = gestureInsets.only(WindowInsetsSides.Horizontal)
+    val gestureLeft = horizontalGestures.getLeft(LocalDensity.current, LocalLayoutDirection.current)
+    val gestureRight = horizontalGestures.getRight(LocalDensity.current, LocalLayoutDirection.current)
     val paths = remember(paper) { paper?.strokes?.map { stroke -> stroke to Path().apply {
         stroke.points.forEachIndexed { index, p -> if (index == 0) moveTo(p.x.toFloat(), p.y.toFloat()) else lineTo(p.x.toFloat(), p.y.toFloat()) }
     } }.orEmpty() }
@@ -68,11 +76,11 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
                     label = { Text(uiText("Толстая линия")) }, modifier = Modifier.heightIn(min = 48.dp))
             }
         }
-        if (paper != null) BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (paper != null) BoxWithConstraints(Modifier.fillMaxWidth().windowInsetsPadding(horizontalGestures)) {
             val canvasHeight = maxWidth * (paper.height.toFloat() / Drawings.WIDTH)
             Canvas(Modifier.fillMaxWidth().height(canvasHeight).border(1.dp, MaterialTheme.colorScheme.outline)
                 .clipToBounds().testTag("drawing-paper").semantics { contentDescription = label }
-                .pointerInput(identity, active, paper, color, width, maxWidth) {
+                .pointerInput(identity, active, paper, color, width, maxWidth, gestureLeft, gestureRight) {
                     if (!active) { pending = emptyList(); return@pointerInput }
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = true)

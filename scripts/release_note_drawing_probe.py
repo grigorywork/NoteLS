@@ -15,6 +15,46 @@ from drawing_input_probe import DrawingInput
 OUT=Path('release-settings-probe/note-drawing')
 
 
+def horizontal_gesture_regions(window, width, sdk, navigation_mode):
+    regions={'left':0,'right':width}
+    found=set()
+    for match in re.finditer(r'type=systemGestures frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\] visible=true[^\n]*sideHint=(LEFT|RIGHT)',window):
+        left,top,right,bottom=map(int,match.groups()[:4]);side=match[5]
+        assert 0<=left<right<=width and top<bottom, 'Invalid native system gesture frame'
+        found.add(side)
+        if side=='LEFT':regions['left']=max(regions['left'],right)
+        else:regions['right']=min(regions['right'],left)
+    if sdk>=29 and navigation_mode=='2':assert found=={'LEFT','RIGHT'}, 'Actual gesture navigation regions missing'
+    assert regions['left']<regions['right']
+    return regions
+
+
+def input_region(label, coordinates, sdk):
+    root=ui.tree();assert root.get('root-package')==ui.PACKAGE
+    path=ui.match_path(root,'Полотно рисунка');assert path, 'Input must start in the current editor canvas'
+    canvas=ui.bounds(path[-1]);assert canvas
+    window=ui.adb('shell','dumpsys','window')
+    (OUT/(label+'-system-window.txt')).write_text(window)
+    screen=ui.adb('shell','wm','size');width,height=map(int,re.findall(r'(\d+)x(\d+)',screen)[-1])
+    mode=ui.adb('shell','settings','get','secure','navigation_mode').strip()
+    regions=horizontal_gesture_regions(window,width,sdk,mode)
+    assert regions['left']<=canvas[0]<canvas[2]<=regions['right'], 'Canvas overlaps native Back gesture regions'
+    assert canvas[0]<=min(coordinates[0],coordinates[2])<max(coordinates[0],coordinates[2])<=canvas[2]
+    assert canvas[1]<=min(coordinates[1],coordinates[3])<max(coordinates[1],coordinates[3])<=canvas[3]
+    record={'canvas':canvas,'coordinates':coordinates,'screen':[width,height],'navigation_mode':mode,
+        'system_gestures':regions,'window_report':label+'-system-window.txt','canvas_outside_system_back':True}
+    (OUT/(label+'-input-region.json')).write_text(json.dumps(record,indent=2)+'\n')
+    return record
+
+
+def stroke(helper, tool, coordinates, label, sdk, ending='up'):
+    region=input_region(label,coordinates,sdk)
+    event=helper.stroke(tool,coordinates,ending=ending,output=OUT/(label+'-input.txt'))
+    running.wait(paper,'Editor canvas disappeared after drawing input')
+    event.update(input_region=region,editor_remained_open=True)
+    return event
+
+
 def paper():
     root=ui.tree()
     if root.get('root-package')!=ui.PACKAGE:return None
@@ -82,7 +122,7 @@ def main():
     running.wait(lambda:ui.match_path(ui.tree(),'Рисовать'),'Inline drawing controls absent')
     ui.tap('Рисовать');box=running.wait(paper,'Visible paper viewport absent')
     finger_box=[box[0],box[1],box[0]+(box[2]-box[0])*2//3,box[1]+(box[3]-box[1])*2//3]
-    events=[helper.stroke('finger',finger_box,output=OUT/'finger-input.txt')]
+    events=[stroke(helper,'finger',finger_box,'finger',sdk)]
     ui.snapshot('drawing-finger')
     # Undo/redo must affect the same committed stroke, not a duplicate gesture.
     ui.tap('Отменить');ui.tap('Повторить')
@@ -91,13 +131,13 @@ def main():
     assert first['syncId']==identity and first['notebookId']==book and not first['isDeleted']
     launch(id,identity,'stylus');ui.tap('Рисовать');ui.tap('Синие чернила');box=running.wait(paper,'Reopened canvas not visible')
     stylus_box=[box[0]+(box[2]-box[0])//3,box[1]+(box[3]-box[1])//5,box[2],box[3]-(box[3]-box[1])//10]
-    events.append(helper.stroke('stylus',stylus_box,output=OUT/'stylus-input.txt'))
+    events.append(stroke(helper,'stylus',stylus_box,'stylus',sdk))
     ui.snapshot('drawing-stylus')
     second,second_row=exit_and_read(id,'stylus');second_doc=vectors(second_row,2)
     assert second_doc['strokes'][0]==first_doc['strokes'][0] and second['updatedAt']>first['updatedAt']
     assert second_doc['strokes'][1]['color']==0xff2457c5, 'Stylus must use the selected native UI ink color'
     launch(id,identity,'cancel');ui.tap('Рисовать');box=running.wait(paper,'Canvas not ready for cancel')
-    events.append(helper.stroke('finger',box,ending='cancel',output=OUT/'cancel-input.txt'))
+    events.append(stroke(helper,'finger',box,'cancel',sdk,ending='cancel'))
     cancelled,cancelled_row=exit_and_read(id,'cancel')
     assert cancelled_row==second_row and cancelled['updatedAt']==second['updatedAt'], 'Cancelled gesture changed DB or date'
     launch(id,identity,'resize');ui.tap('Больше полотна')
@@ -120,6 +160,7 @@ def main():
     result={'status':'success','api':sdk,'apk_sha256':hashlib.sha256(Path(args.apk).read_bytes()).hexdigest(),
         'room_version':21,'room_identity':schema['identityHash'],'actual_android_emulator':True,'minified_installed_apk':True,
         'inline_canvas_visible':True,'synthetic_finger_and_stylus_input':True,'cancel_does_not_persist':True,'undo_redo_single_stroke':True,
+        'canvas_outside_system_back_regions':True,'near_paper_edge_input_keeps_editor_open':True,
         'resize_extends_without_stretch':True,'reopen_and_ordinary_process_death_preserve_vectors':True,'no_op_dates_unchanged':True,
         'parent_identity_notebook_created_preserved':True,'events':events,'drawing_sha256':hashlib.sha256(final_row['data'].encode()).hexdigest(),
         'physical_phone':False,'physical_stylus_measured':False}
