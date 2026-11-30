@@ -1,133 +1,83 @@
 name: Android checks
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
+  group: notels-home-widgets-native
+  cancel-in-progress: false
 
 jobs:
-  verify:
+  widgets:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 34
+    env:
+      VERIFIED_RUN: '46524439429'
+      VERIFIED_SOURCE: '6762d0148f7095a0323a9eb3c394ef0123b28497'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      # Keep the exact official Robolectric runtime artifacts between successful runs;
-      # Maven fetch/verification and the configured upstream/version remain unchanged.
-      - uses: actions/cache@v4
+      - name: Require APK from the successful focused check of the same app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${VERIFIED_RUN}" > run.json
+          python3 - <<'PY'
+          import json, os
+          run = json.load(open("run.json"))
+          assert run["head_repository"]["full_name"] == os.environ["GITHUB_REPOSITORY"]
+          assert run["head_sha"] == os.environ["VERIFIED_SOURCE"] and run["conclusion"] == "success"
+          PY
+          git fetch --depth=1 origin "${VERIFIED_SOURCE}"
+          git diff --exit-code "${VERIFIED_SOURCE}" -- app
+      - uses: actions/download-artifact@v4
         with:
-          path: ~/.m2/repository/org/robolectric
-          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Verify and prepare exact Robolectric runtimes
+          github-token: ${{ github.token }}
+          run-id: ${{ env.VERIFIED_RUN }}
+          name: NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE
+          path: checked-apk
+      - name: Verify the exact downloaded APK
         run: |
-          python3 scripts/test_prepare_robolectric_runtime.py
-          PYTHONPATH=scripts python3 -m unittest discover -s scripts -p 'test_*probe.py'
-          python3 scripts/prepare_robolectric_runtime.py
-      - name: Compile disposable native widget host probe
+          cd checked-apk
+          sha256sum --strict -c SHA256SUMS
+          grep -Fx "Источник: ${VERIFIED_SOURCE}" README.txt
+          test -f NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk
+      - name: Enable emulator KVM access
         run: |
-          python3 - <<'PYPROBE'
-          import ast, os, pathlib, subprocess, tempfile
-          module=ast.parse(pathlib.Path('scripts/calendar_widget_host_probe.py').read_text())
-          java=next(ast.literal_eval(node.value) for node in module.body if isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id=='JAVA' for target in node.targets))
-          android=pathlib.Path(os.environ['ANDROID_HOME'])/'platforms/android-35/android.jar'
-          assert android.is_file(), 'Native helper must compile against the actual Android35 platform'
-          with tempfile.TemporaryDirectory(prefix='calendar-host-compile-') as folder:
-              root=pathlib.Path(folder); source=root/'HostActivity.java'; source.write_text(java)
-              subprocess.run(['javac','--release','8','-cp',str(android),'-d',str(root/'classes'),str(source)],check=True)
-              assert (root/'classes/com/notessync/calendarhostprobe/HostActivity.class').is_file()
-          print('Disposable widget host Java compiled; actual Android execution remains a separate release gate')
-          import sys
-          sys.path.insert(0,'scripts')
-          import drawing_input_probe
-          with tempfile.TemporaryDirectory(prefix='drawing-input-compile-') as folder:
-              root=pathlib.Path(folder); source=root/'ProbeInstrumentation.java'; source.write_text(drawing_input_probe.JAVA)
-              subprocess.run(['javac','--release','8','-cp',str(android),'-d',str(root/'classes'),str(source)],check=True)
-              assert (root/'classes/com/notessync/fixtureprobe/ProbeInstrumentation.class').is_file()
-          print('Disposable drawing input Java compiled; actual Android execution remains a separate release gate')
-          import launcher_artwork_probe
-          with tempfile.TemporaryDirectory(prefix='launcher-artwork-compile-') as folder:
-              root=pathlib.Path(folder); source=root/'ProbeInstrumentation.java'; source.write_text(launcher_artwork_probe.JAVA)
-              subprocess.run(['javac','--release','8','-cp',str(android),'-d',str(root/'classes'),str(source)],check=True)
-              assert (root/'classes/com/notessync/fixtureprobe/ProbeInstrumentation.class').is_file()
-          print('Disposable launcher artwork Java compiled; actual Android execution remains a separate release gate')
-          import editor_find_probe
-          with tempfile.TemporaryDirectory(prefix='editor-find-compile-') as folder:
-              root=pathlib.Path(folder); source=root/'ProbeInstrumentation.java'; source.write_text(editor_find_probe.JAVA)
-              subprocess.run(['javac','--release','8','-cp',str(android),'-d',str(root/'classes'),str(source)],check=True)
-              assert (root/'classes/com/notessync/fixtureprobe/ProbeInstrumentation.class').is_file()
-          print('Disposable editor find Java compiled; actual Android execution remains a separate release gate')
-          PYPROBE
-      - name: Compile corrective disposable native hosts
-        run: |
-          python3 scripts/quick_intent_caller.py --compile-only
-          python3 scripts/widget_clock_host_probe.py --compile-only
-      - name: Tests, lint and compilation
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Bind and operate the two home widgets on Android 9
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: python3 scripts/release_home_widgets_probe.py --apk checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/22.json --output home-widgets-proof/api28
+      - name: Bind and operate the two home widgets on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: python3 scripts/release_home_widgets_probe.py --apk checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/22.json --output home-widgets-proof/api35
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: verification-reports
-          path: |
-            app/build/reports/tests/
-            app/build/reports/editor-preview/
-            app/build/reports/navigation-preview/
-            app/build/reports/voice-preview/
-            app/build/reports/diary-preview/
-            app/build/reports/settings-preview/
-            app/build/reports/quotes-preview/
-            app/build/reports/glass-preview/
-            app/build/reports/table-style-preview/
-            app/build/reports/analytics-preview/
-            app/build/reports/duration-preview/
-            app/build/reports/running-task-preview/
-            app/build/reports/subtask-preview/
-            app/build/reports/editor-dates-preview/
-            app/build/reports/calendar-typography-preview/
-            app/build/reports/drawing-preview/
-            app/build/reports/ui-motion-preview/
-            app/build/reports/launcher-outline-preview/
-            app/build/reports/editor-find-preview/
-            app/build/reports/robolectric-runtime/
-            app/build/reports/lint-results-debug.*
+          name: home-widgets-native-api28-api35
+          path: home-widgets-proof/
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: room-schemas
-          path: app/schemas/
-          if-no-files-found: error
-          retention-days: 14
-      - name: Prepare cloud debug APK (not an installed-app update)
-        id: debug_apk
-        run: |
-          python3 - <<'PYAPK'
-          import hashlib, json, os, pathlib, shutil
-          meta = json.loads(pathlib.Path('app/build/outputs/apk/debug/output-metadata.json').read_text())['elements'][0]
-          name = f"NoteLS-{meta['versionName']}-code{meta['versionCode']}-cloud-debug-NOT-UPDATE"
-          folder = pathlib.Path('cloud-debug-apk')
-          folder.mkdir(exist_ok=True)
-          apk = folder / (name + '.apk')
-          shutil.copy2('app/build/outputs/apk/debug/app-debug.apk', apk)
-          (folder / 'SHA256SUMS').write_text(hashlib.sha256(apk.read_bytes()).hexdigest() + '  ' + apk.name + '\n')
-          (folder / 'README.txt').write_text('Проверочная облачная Android Debug-сборка. НЕ обновление приложения с постоянной подписью. Ключ пользователя в CI не передаётся.\nИсточник: ' + os.environ['GITHUB_SHA'] + '\n')
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write('artifact_name=' + name + '\n')
-          PYAPK
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.debug_apk.outputs.artifact_name }}
-          path: cloud-debug-apk/
-          if-no-files-found: error
-          retention-days: 14

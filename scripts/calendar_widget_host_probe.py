@@ -47,29 +47,24 @@ public class HostActivity extends Activity {
         fixturePosition=intent.getIntExtra("position",-1);fixturePositioned=false;fixtureScrollPosition=-1;
         long request=++generation;
         try {
+            if ("home-button".equals(kind) || "home-notes".equals(kind)) {
+                if(nonce==null || !nonce.matches("[a-f0-9]{32}"))throw new AssertionError("Invalid host nonce");
+                boolean button="home-button".equals(kind);
+                ComponentName component=new ComponentName("com.notessync.app","com.notessync.app.widget."+
+                    (button?"CalendarButtonWidgetProvider":"RecentNotesWidgetProvider"));
+                AppWidgetProviderInfo info=mount(component,button?64:268,button?64:276);
+                if(button && Build.VERSION.SDK_INT>=31 && (info.targetCellWidth!=1 || info.targetCellHeight!=1))
+                    throw new AssertionError("Calendar shortcut widget must target one cell");
+                JSONObject result=new JSONObject();result.put("nonce",nonce);result.put("status","success");
+                result.put("provider",info.provider.flattenToString());result.put("widget_id",widgetId);save(result);
+                return;
+            }
             if (!"month".equals(kind) && !"week".equals(kind)) throw new AssertionError("Invalid kind");
             if(fixturePosition<0 || fixturePosition>=42)throw new AssertionError("Invalid fixture grid position");
             if(!"Typography visible".equals(expected))throw new AssertionError("Invalid expected fixture prefix");
             ComponentName component=new ComponentName("com.notessync.app", "com.notessync.app.widget."+
                 ("month".equals(kind)?"CalendarWidgetProvider":"WeeklyWidgetProvider"));
-            android.content.SharedPreferences prefs=getSharedPreferences("host",0);
-            widgetId=prefs.getInt(kind,-1);
-            AppWidgetManager manager=AppWidgetManager.getInstance(this);
-            if(widgetId<0) {
-                widgetId=host.allocateAppWidgetId();
-                if(!manager.bindAppWidgetIdIfAllowed(widgetId,component)) throw new AssertionError("Native bind permission denied");
-                prefs.edit().putInt(kind,widgetId).commit();
-            }
-            AppWidgetProviderInfo info=manager.getAppWidgetInfo(widgetId);
-            if(info==null || !info.provider.equals(component)) throw new AssertionError("Wrong provider");
-            widget=host.createView(this,widgetId,info);widget.setAppWidget(widgetId,info);
-            widget.updateAppWidgetSize(null,320,520,320,520);
-            float density=getResources().getDisplayMetrics().density;
-            FrameLayout root=new FrameLayout(this);
-            root.setContentDescription("fixture-host:"+nonce);
-            root.setBackgroundColor(0xff202020);
-            root.addView(widget,new FrameLayout.LayoutParams(Math.round(320*density),Math.round(520*density)));
-            setContentView(root);
+            mount(component, 320, 520);
             deadline=SystemClock.uptimeMillis()+15000;
             handler.postDelayed(new Runnable() { public void run() {
                 if(request!=generation) return;
@@ -81,6 +76,27 @@ public class HostActivity extends Activity {
                 } catch(Throwable error) { failure(error); }
             } },200);
         } catch(Throwable error) { failure(error); }
+    }
+    private AppWidgetProviderInfo mount(ComponentName component,int width,int height) {
+        android.content.SharedPreferences prefs=getSharedPreferences("host",0);
+        widgetId=prefs.getInt(kind,-1);
+        AppWidgetManager manager=AppWidgetManager.getInstance(this);
+        if(widgetId<0) {
+            widgetId=host.allocateAppWidgetId();
+            if(!manager.bindAppWidgetIdIfAllowed(widgetId,component)) throw new AssertionError("Native bind permission denied");
+            prefs.edit().putInt(kind,widgetId).commit();
+        }
+        AppWidgetProviderInfo info=manager.getAppWidgetInfo(widgetId);
+        if(info==null || !info.provider.equals(component)) throw new AssertionError("Wrong provider");
+        widget=host.createView(this,widgetId,info);widget.setAppWidget(widgetId,info);
+        widget.updateAppWidgetSize(null,width,height,width,height);
+        float density=getResources().getDisplayMetrics().density;
+        FrameLayout root=new FrameLayout(this);
+        root.setContentDescription("fixture-host:"+nonce);
+        root.setBackgroundColor(0xff202020);
+        root.addView(widget,new FrameLayout.LayoutParams(Math.round(width*density),Math.round(height*density)));
+        setContentView(root);
+        return info;
     }
     private JSONObject capture() throws Exception {
         JSONArray nodes=new JSONArray(); walk(widget,nodes);
