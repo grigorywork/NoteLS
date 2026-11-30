@@ -27,13 +27,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.notessync.app.i18n.uiText
-import com.notessync.app.ui.tasks.taskColorOptions
+import com.notessync.app.ui.tasks.taskColorOption
+import com.notessync.app.ui.tasks.taskColorOptionOrNull
 
 private val boardColors = listOf("slate", "cyan", "blue", "violet", "pink", "mint", "yellow")
-    .map { key -> taskColorOptions.first { it.key == key } }
+    .map(::taskColorOption)
 
 internal fun boardColor(key: String?): Color? =
-    taskColorOptions.firstOrNull { it.key == key }?.accent
+    taskColorOptionOrNull(key)?.accent
 
 @Composable
 internal fun boardTint(key: String?, base: Color, strength: Float = 0.21f): Color =

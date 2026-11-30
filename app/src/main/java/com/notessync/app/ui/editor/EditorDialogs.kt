@@ -50,6 +50,7 @@ import com.notessync.app.ui.notes.photos.PhotoPreviewDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.notessync.app.ui.tasks.taskColorOptions
+import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Calendar
@@ -150,6 +151,9 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, se
     }
 
     if (ui.showColorDialog && !boardCard) {
+        val selected = if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor
+        val extraColor = taskColorOptionOrNull(selected)?.takeUnless { it in taskColorOptions }
+        val options = taskColorOptions + listOfNotNull(extraColor)
         AlertDialog(
             onDismissRequest = { ui.showColorDialog = false },
             title = { Text(if (viewModel.isTask) uiText("Цвет задачи") else uiText("Цвет заметки")) },
@@ -158,9 +162,9 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, se
                     if (!viewModel.isTask) FilterChip(selected = viewModel.noteColor.isEmpty(), onClick = {
                         viewModel.chooseTaskColor(""); ui.showColorDialog = false
                     }, label = { Text(uiText("По теме")) }, modifier = Modifier.padding(end = 8.dp, bottom = 8.dp))
-                    taskColorOptions.forEach { option ->
+                    options.forEach { option ->
                         FilterChip(
-                            selected = (if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor) == option.key,
+                            selected = selected == option.key,
                             onClick = {
                                 viewModel.chooseTaskColor(option.key)
                                 ui.showColorDialog = false

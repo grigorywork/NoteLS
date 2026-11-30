@@ -43,7 +43,7 @@ def center(root, label):
 def menu_from_card(label):
     root = ui.wait_for_control(label)
     path = ui.match_path(root, label)
-    for ancestor in reversed(path[:-1]):
+    for ancestor in reversed(path):
         choices = [node for node in ancestor.iter() if node.get("content-desc") == "Действия с карточкой" and ui.bounds(node)]
         if len(choices) == 1:
             click(choices[0])
@@ -116,7 +116,8 @@ def run(apk, schema, output):
     second = running.insert(conn, "notebooks", {"syncId": new_id(), "name": SECOND})
     note = new_id()
     task = new_id()
-    running.insert(conn, "notes", {"syncId": task, "notebookId": work, "title": TASK, "isTask": 1})
+    running.insert(conn, "notes", {"syncId": task, "notebookId": work, "title": TASK, "isTask": 1,
+                                   "taskDueAt": int(time.time() * 1000) + 86_400_000})
     running.insert(conn, "notes", {"syncId": note, "notebookId": work, "title": NOTE, "content": BODY})
     running.insert(conn, "notes", {"syncId": new_id(), "notebookId": second, "title": SECOND_NOTE})
     running.insert(conn, "notes", {"syncId": new_id(), "notebookId": work, "title": PROTECTED, "isProtected": 1})
