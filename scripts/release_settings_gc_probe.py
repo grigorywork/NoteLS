@@ -173,7 +173,12 @@ def force_gc():
         time.sleep(.2)
     assert "SIGUSR1 forcing GC" in log, "ART did not confirm explicit GC"
     (OUT / "gc.log").write_text("\n".join(l for l in log.splitlines() if "GC" in l or "reacting to signal" in l))
-    tree(); tree()
+    captures = 0
+    def ready_after_gc(root):
+        nonlocal captures
+        captures += 1
+        return captures == 2
+    wait_for_root(PACKAGE, ready_after_gc, description="two live roots after ART GC")
     assert adb("shell", "pidof", "-s", PACKAGE).strip() == pid
 
 def check_change(label, key, value, expected_stale, scroll=False):

@@ -1,0 +1,28 @@
+{
+  "script_only": {
+    "source": "abe852300d3c70781e5e0b3bf77020669b718a58",
+    "same_signed_run": 46378145769,
+    "same_apk_sha256": "2985a72111b379e2bdd6991b37af566aa1c74130fff6c2b1a90920f333124100",
+    "script_path": "scripts/release_settings_gc_probe.py",
+    "old_sha256": "b762584c6c5fab307e69ed3f69d52b9e6055d8a68ce78b0ede1b5bb96b080182",
+    "new_sha256": "79e8710475c05aaa20166853801d3c6f386f78a2c82e4996229c39b6ec446ea0",
+    "old": "    tree(); tree()\n",
+    "replacement": "    captures = 0\n    def ready_after_gc(root):\n        nonlocal captures\n        captures += 1\n        return captures == 2\n    wait_for_root(PACKAGE, ready_after_gc, description=\"two live roots after ART GC\")\n",
+    "single_existing15s_deadline_spans_two_fresh_roots": true,
+    "existing_narrow_NoRoot_classifier_5captures_point2_max4_preserved": true,
+    "ARTsignal_GC_log_and_PID_assertions_byteexact": true,
+    "actual_all_callers": "release_settings_gc_probe appearance and release_ui_motion_probe appearance; no SystemUI notification caller"
+  },
+  "regression_evolution": {
+    "original_source": "abe852300d3c70781e5e0b3bf77020669b718a58",
+    "old_test_sha256": "ad7ddccabb36d7de338862aedeccce0dd20e092b2ca69b5111232fa4567c5afa",
+    "new_test_sha256": "ad637d39484c932d8a0f5e78b57f596f3bb4aba84ddb34ba5d77653550ff64aa",
+    "all_original_lines_in_order": true,
+    "all_original6_readiness_methods_retained": true,
+    "grouped_new_ART_GC_scenarios": "actual second-captureNoRoot; foreignroot; same15sdeadline; stale/privacy/identityfatal; unchangedPIDguard",
+    "host_test_count_not_increased_or_claimed_as_new_tests": true
+  },
+  "no_product_change": true,
+  "unknown_Android_internal_publication_cause": true,
+  "same_immutable_Signed_APK": "2985a72111b379e2bdd6991b37af566aa1c74130fff6c2b1a90920f333124100"
+}

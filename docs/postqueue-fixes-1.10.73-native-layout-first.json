@@ -1,0 +1,40 @@
+{
+  "status": "FAILED_NATIVE_GC_DIRECT_SECOND_CAPTURE_NARROW_NO_ROOT_NOT_STAGE_PASS",
+  "source": "abe852300d3c70781e5e0b3bf77020669b718a58",
+  "signed_run": "46378145769",
+  "apk_sha256": "2985a72111b379e2bdd6991b37af566aa1c74130fff6c2b1a90920f333124100",
+  "run": 46379044962,
+  "job": 141713440484,
+  "artifact": 15359670238,
+  "archive_sha256": "48376e963bef60ad448543c12b2ad51ca5de53d77a13eb4154643a5cc2121d65",
+  "archive_bytes": 10464100,
+  "exact_input_and_API_archive_verified": true,
+  "API28_jobstep_success": true,
+  "API35_failed_at": "release_ui_motion_probe.py155 -> shared force_gc.py176 second directtree",
+  "exact_cause_chain": "No fresh valid non-idle UI hierarchy after5 attempts <- No live active or focused window root; windows=0 activeRoot=null",
+  "actual_ART_SIGUSR1_and_preGC_PID": "16488",
+  "fresh_failure_xml_nonce": "a4282a4d863349b688b116a4b0263904",
+  "failure_png_sha256": "aa51119dd6f4cbc88ded604f4139fa00e60bd3875bae00e4e6c5d469f3fa22d8",
+  "complete_original_failure_png_actually_viewed": true,
+  "observed_UI": "Expected current NoteLS Appearance settings with smooth transitions OFF and correct other controls",
+  "crash_buffer_and_postfailure_PID_independently_recorded": false,
+  "Android_internal_publication_cause_uniquely_isolated": false,
+  "fixture_xml_hashes": {
+    "scripts/fixtures/gc35-before-windowless.xml": "1aa3ce5992a51b7a75509b80fb5760322cbe7c60b91f0dac200c2efb27b3aae4",
+    "scripts/fixtures/gc35-after-windowless.xml": "eaff91931bf98f88a104182f564c39c55753742cdfde06ac273d9523a1bd0187"
+  },
+  "all70_manual_or_primary_pass_claimed": false,
+  "same_APK_script_only_correction_required_no_deadline_change": true,
+  "host_regression": {
+    "actual_same6_methods_old_script_RED": "6/2fail",
+    "candidate_GREEN": "6/0",
+    "all_other_host_methods": "224/0/0",
+    "all_old_methods_assertions_and_deadlines_preserved": true,
+    "one15s_budget_spans_both_captures": true,
+    "raw_logs_sha256": {
+      "gc-readiness-regression-red-final.log": "d37c37edccfc72a36a03b0c37536c41e35f813f9ef272bea2dcb1aa7a7eaa94c",
+      "gc-readiness-regression-green.log": "b52fd2030bf92de4dd39dd804082b2d46694302b3e58cf9795e8231d2f98f7c2",
+      "gc-readiness-all-host.log": "c248c9cf422abdb71c6cd0867749bbe096355274691eb5a830d93ada99f5fde9"
+    }
+  }
+}
