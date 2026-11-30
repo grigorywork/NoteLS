@@ -23,6 +23,26 @@ class AlarmCapacityEvidenceTest(unittest.TestCase):
         with patch.object(p.ui,'adb',side_effect=[live,empty]) as adb:
             self.assertEqual(empty,p.wait_no_target_alarms());self.assertEqual(2,adb.call_count)
             self.assertTrue(all(c.args==('shell','dumpsys','alarm') for c in adb.call_args_list))
+        # The serial corrective run actually inherited nine previous-probe notes
+        # and two notebooks. Isolate before launch; failed/non-emulator clearing
+        # must never become an accepted empty baseline.
+        import release_alarm_recovery_probe as corrective
+        import json
+        for replies,accepted,calls in [(['1','Success\n'],True,2),(['0'],False,1),(['1','Failed'],False,2)]:
+            with tempfile.TemporaryDirectory() as temp,patch.object(corrective,'OUT',Path(temp)),patch.object(corrective.ui,'adb',side_effect=replies) as adb:
+                proof=Path(temp)/'fixture-isolation.json'
+                if accepted:
+                    corrective.isolate_disposable_fixture()
+                    value=json.loads(proof.read_text())
+                    self.assertEqual(value['argv'],['shell','pm','clear',p.ui.PACKAGE])
+                    self.assertEqual(value['result'],'Success')
+                    self.assertTrue(value['before_application_launch'])
+                else:
+                    with self.assertRaises(AssertionError):corrective.isolate_disposable_fixture()
+                    self.assertFalse(proof.exists())
+                self.assertEqual(adb.call_count,calls)
+                self.assertEqual(adb.call_args_list[0].args,('shell','getprop','ro.kernel.qemu'))
+                if calls==2:self.assertEqual(adb.call_args_list[1].args,('shell','pm','clear',p.ui.PACKAGE))
     def test_malformed_dump_is_not_zero_alarms(self):
         with patch.object(p.ui,'adb',return_value='not a native alarm dump'):
             with self.assertRaises(AssertionError):p.wait_no_target_alarms()

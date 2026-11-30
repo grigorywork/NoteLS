@@ -1,0 +1,80 @@
+{
+  "status": "FAILED_CAPACITY_FIXTURE_PRESEED_INHERITED_SYNTHETIC_ROWS_NOT_PRODUCT_ASSERTION",
+  "source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+  "probe_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+  "apk_sha256": "33f5855f9d27f6fba39f6c767975c50d727c2f79b52308af98f02c7fb04c47d6",
+  "signed_run": "46394256051",
+  "run": 46399480031,
+  "job": 141781917256,
+  "artifact": 15369797394,
+  "archive_sha256": "b990f9adde4bc81c14c48f2212c6599ed0a1379ff2abe6e97c6e31352e322a4c",
+  "archive_bytes": 2208807,
+  "exact_input_signature_API_digest_verified": true,
+  "actual_failure": "release_alarm_recovery_probe.observe before reminder insert: expected COUNT(notes)==0; actual9 notes and2 books from preceding serial probes",
+  "actual_baseline_and_small_fixture_equal_sha256": {
+    "capacity/api28/fixture-baseline/notessync.db": "2a6e3afd406fc63bab62b917e202203c6aa0dfb6769a691ad2d0247fc3cfe2f2",
+    "capacity/api28/fixture-small/notessync.db": "2a6e3afd406fc63bab62b917e202203c6aa0dfb6769a691ad2d0247fc3cfe2f2"
+  },
+  "actual_prior_synthetic_note_identities": [
+    [
+      1,
+      "quick-intent-public-28"
+    ],
+    [
+      2,
+      "quick-intent-protected-28"
+    ],
+    [
+      3,
+      "audit-peer-28-plain-control"
+    ],
+    [
+      4,
+      "audit-peer-28-plain-peer"
+    ],
+    [
+      5,
+      "audit-peer-28-task-control"
+    ],
+    [
+      6,
+      "audit-peer-28-task-peer"
+    ],
+    [
+      7,
+      "posted-note-28-owner"
+    ],
+    [
+      8,
+      "posted-note-28-unrelated"
+    ],
+    [
+      9,
+      "posted-note-28-generic"
+    ]
+  ],
+  "actual_prior_synthetic_book_identities": [
+    [
+      1,
+      "posted-book-28"
+    ],
+    [
+      2,
+      "posted-other-28"
+    ]
+  ],
+  "capacity_scheduler_outcome_assertions_executed": false,
+  "API35_executed": false,
+  "widget_executed": false,
+  "partial_large_quick_peer_posted_API28_observations_present_NOT_full_gate": true,
+  "all3_complete_original_png_actually_viewed": true,
+  "viewed_original_sha256": {
+    "capacity/api28/capacity-failure.png": "9b8eda646aff81cf98aa96c3561c43f4ae158892a8c0a86dfcfc0dfa60213e56",
+    "large/api28/small-open.png": "0a6d6f1a8177042c6b0ec38eb633daac0f6da8b498e556dd0cffebecdf0cce12",
+    "large/api28/large-open.png": "62bfc6da7f8ab8552e418e3ac4bfba676c1d639c42036f1ea97ac2d692d64f97"
+  },
+  "viewed_description": "Failure shows expected HOME after explicit force-stop; small/large editor opens with numeric windows/navigation/copy controls, no unintended overlap. Wholecopy samePID/noFATAL/wholeRows evidence present, not full bothAPI verification.",
+  "failure_crash_buffer_contains_helper_cmd_SIGSEGV_not_NoteLS_FATAL": "11-30 10:25:12.620  4799  4800 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x130 in tid 4800 (Binder:4799_1), pid 4799 (cmd)\n",
+  "no_all68_manual_or_stage_pass_claim": true,
+  "saved_at": "2026-11-30T10:29:33.430575+00:00"
+}

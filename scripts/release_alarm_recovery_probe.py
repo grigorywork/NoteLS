@@ -65,6 +65,16 @@ def wait_no_target_alarms():
     # force-stop removal is published asynchronously by the actual service.
     return running.wait(empty,'Stopped fixture retained old alarm')
 
+def isolate_disposable_fixture():
+    # Serial probes leave their own synthetic rows behind. This module requires
+    # the same empty baseline as its standalone positive/quota measurements.
+    assert ui.adb('shell','getprop','ro.kernel.qemu').strip()=='1','Never clear a physical/user device'
+    argv=['shell','pm','clear',ui.PACKAGE]
+    result=ui.adb(*argv)
+    assert result.strip()=='Success','Disposable fixture isolation must actually succeed'
+    (OUT/'fixture-isolation.json').write_text(json.dumps({'qemu':'1','package':ui.PACKAGE,
+        'argv':argv,'result':result.strip(),'before_application_launch':True},indent=2))
+
 def seed_recovery(uid):
     remote=f'/data/user/0/{ui.PACKAGE}/shared_prefs';target=remote+'/alarm_recovery.xml'
     initial='<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="pending" value="true"/><long name="cursor" value="0"/><long name="revision" value="1"/></map>'
@@ -129,6 +139,7 @@ def main():
     assert hashlib.sha256(Path(a.apk).read_bytes()).hexdigest()==APK_SHA
     helper=LiveHierarchy();helper.prepare();ui.tree=helper.tree;ui.root_device()
     ui.adb('install','-r',a.apk);api=int(ui.adb('shell','getprop','ro.build.version.sdk').strip());assert api in [28,35]
+    isolate_disposable_fixture()
     uid_text=ui.adb('shell','cmd','package','list','packages','-U',ui.PACKAGE);(OUT/'target-uid.txt').write_text(uid_text)
     uid=re.findall(r'^package:com\.notessync\.app uid:(\d+)\s*$',uid_text,re.M);assert len(uid)==1 and int(uid[0])>=10000;uid=int(uid[0])
     raw=ui.adb('shell','am','start','-W','-n',ui.PACKAGE+'/.MainActivity');assert 'Status: ok' in raw
@@ -137,6 +148,8 @@ def main():
     ui.adb('shell','am','force-stop',ui.PACKAGE)
     conn,remote,baseline=running.copy_database(OUT/'fixture-baseline')
     assert conn.execute('PRAGMA user_version').fetchone()==(21,) and conn.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone()==('0610c5e174dadda504b83c49ec634110',)
+    assert conn.execute('SELECT COUNT(*) FROM notes').fetchone()==(0,)
+    assert conn.execute('SELECT COUNT(*) FROM notebooks').fetchone()==(0,)
     conn.close()
     values=[observe(label,count,api,uid,baseline,remote) for label,count in [('small',10),('large',501)]]
     shutil.rmtree(OUT/'fixture-baseline')
