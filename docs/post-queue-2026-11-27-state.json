@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 5851187,
+    "active_ms": 6303804,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2560,6 +2560,88 @@
           "app/src/main/java/com/notessync/app/ui/notes/EditorTaskProtection.kt",
           "app/src/main/java/com/notessync/app/ui/notes/NotesViewModel.kt"
         ]
+      },
+      {
+        "start": "2026-11-30T00:39:53.676314+00:00",
+        "scope": "Build a full-suite inventory from actual corrective73 source instead of stale preparation maps, retaining all245 baseline classes and explicit case-name changes",
+        "source_head": "9c4df6284bc05a35268662badc3a9460e404eca1",
+        "end": "2026-11-30T00:41:34.726846+00:00",
+        "active_ms": 101050,
+        "notes": "Actualsourceinventory1223expected/278classes=all1057baseline+166new,33newclasses; only4baselinefileschanged, explicitoneNotesQuerycasenamereplacementretained10cases. Newinventoryreadsactualsource/no stalebatchmap; lockonlyactualreadycommit/appTree. Fullverifiernowbindsalltesthashes/actualAppTree/16stage97names+unchangedtrustedRoom21, removeddeadold153/1057CIdefinition; syntaxonly, noFULLpass orreadylock.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/full-source-inventory.actual-preview.json",
+          "/workspace/scratch/notels-postqueue-fixes/inventory_corrective_source.py",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective73.py"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:43:51.304938+00:00",
+        "scope": "Review QuickNote trusted restoration versus untrusted Intent defaults, allowed day-widget entry and separate-UID corrective probe contracts",
+        "source_head": "9c4df6284bc05a35268662badc3a9460e404eca1",
+        "end": "2026-11-30T00:45:05.004822+00:00",
+        "active_ms": 73699,
+        "notes": "Reviewed sanitizedIntentbeforeViewModel defaults, realSavedStateRegistry preservation, standardexportedActivity andprovider-specificownedwidgetIDs; mapped3actualActivity positivecases/prior188 andfutureseparateUIDprobe withempty-draft+wholeRows controls(noabort falsepass). No newproductchange/defect/signed73claim; initialwrongfilepathreadreturnednoevidence, actualwidgetpathinspected.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/quick-intent-restoration-source-review.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:46:14.766865+00:00",
+        "scope": "Prepare independent fresh Room21 artifact verification for the future full73 source without inventing schema identities or treating it as release APK proof",
+        "source_head": "9c4df6284bc05a35268662badc3a9460e404eca1",
+        "end": "2026-11-30T00:46:40.574607+00:00",
+        "active_ms": 25807,
+        "notes": "PreparedfreshRoomartifactverifier: APIZIPsize/digest/source/repo/jobtestsuccess, uniqueactual21entry byteequaltrustedprocessor-schema SHA/identity,9entities26DDL/childcolumns/FKhostcheck. Syntaxonly/notexecuted onfuturefull. ExplicitlyschemaartifactequalityNOTcompiledAPKproof/newidentityclaim; SignedDEXinspectionremainsseparate.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_room_export.py"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:48:53.735048+00:00",
+        "scope": "Map all20 corrective acceptance scopes to actual development proofs and required final full/native gates without overstating component tests as signed APK evidence",
+        "source_head": "9c4df6284bc05a35268662badc3a9460e404eca1",
+        "end": "2026-11-30T00:50:29.785382+00:00",
+        "active_ms": 96050,
+        "notes": "Mappedall20root scopes toactualdevelopmentproofs vsfuturefull1223/Signed/primary70/critical68. Preservedimportantlimits: componentorphan/noUIoverlap, fakeAI/networknone, MAXdirtyguardnotunmeasuredconvergence, ROOTnotification/coldclocknotnatural/ordinarycaller, partialmanualnotreuse. Newtieorderingiscorrectivefollowup/AUD012setupextensionnotrootinflation. No20resolved/newAPK/nativeclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/corrective-acceptance-matrix.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:53:15.665822+00:00",
+        "scope": "Independently verify actual proper264 success, lint/runtime/source/Room artifact and inspect every fresh target screenshot before normal full readiness",
+        "source_head": "9c4df6284bc05a35268662badc3a9460e404eca1",
+        "end": "2026-11-30T00:54:32.146611+00:00",
+        "active_ms": 76480,
+        "notes": "Independentlyverifiedproper264/0/0/all47/runtime12pins/lint0errors29warnings3info/assemble/205host/newarmedJava35; all9realKDFstdoutoutcomes correct(3globalnoGrant/6positiveprotect+grant). ActualRoom21freshartifactbyteequaltrusted9/26. ALL10freshORIGINALPNG actuallyviewed3+3+3+1 andhashboundreview/no unexpectedclip/privateafterrevoke; blackIMEisfixture/notactualkeyboard, Quickimagebeforepopup onlyassertsproveReady. No full/Signed/native73passyet.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target7.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/target7-reviewed.json",
+          "/workspace/scratch/notels-postqueue-fixes/target7-room.zip.verification.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:55:42.782604+00:00",
+        "scope": "Preserve canonical source/docs freeze during FULL/Signed/native while continuing honest active optimization accounting in a hash-bound scratch ledger journal",
+        "source_head": "9c4df6284bc05a35268662badc3a9460e404eca1",
+        "end": "2026-11-30T00:55:59.186942+00:00",
+        "active_ms": 16404,
+        "notes": "Addedfreeze-aware accounting: whilefutureFull/Signed/native source/docsfrozen, canonicalledgerSHA muststayunchanged andactiveclock appendsonlySCRATCHshadow withunchangedpriorintervalprefix/audit. Nounknown/CI/idlecredit; sameUTC/monotonic/boot/max20min. Nofreezemarkerorshadowinitializedyet. Afterallgates finalcloser mustverify/reconcilejournal beforedocs-onlyclose.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-audit/active_clock.py"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:56:18.887693+00:00",
+        "scope": "Prepare fresh proper264-gated two-parent readiness and locked actual1223 full inventory, preserving main handoffs and immutable source through signing/native",
+        "source_head": "9c4df6284bc05a35268662badc3a9460e404eca1",
+        "end": "2026-11-30T00:57:22.015024+00:00",
+        "active_ms": 63127,
+        "notes": "Preparedfreshreadinesshelper gatedactual264/lint0/205host/Java35/Room/all10manual, preservesMainaf1ancestor/normalworkflow andtestedapp9c4 exact. Docs/images evidencecommit then2-parentReady source, LOCKactual1223/278AppTree beforeforcefalsemainpush, markersbeforerefmutations/noduplicatedispatch. Initializescanonicaldocsfreezehash+scratchclockjournal; noexecyet/Ready/FULLnotclaimed. Static/syntaxonly; requiresfreshleases/nootherCI.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/prepare_ready_corrective73.py",
+          "/workspace/scratch/notels-postqueue-fixes/target7-reviewed.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2573,7 +2655,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T00:36:53.882155+00:00",
+  "updated_at": "2026-11-30T00:57:22.015024+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
@@ -2595,5 +2677,14 @@
     "at_recorded_utc": "2026-11-29T21:27:47.719208+00:00",
     "text": "Ок не переносить. Закончшь тут но работай автономно. Запустишь все без моего вмешательства",
     "meaning": "Finish audit then3activehoursfixopt in THISsamechat autonomously; priorotherchatdirectivecancelled."
+  },
+  "corrective_candidate": {
+    "version": "1.10.73",
+    "code": 96,
+    "Room": 21,
+    "tested_app_source": "9c4df6284bc05a35268662badc3a9460e404eca1",
+    "stage": "normal_full_ready_expected1223_NOTpass",
+    "target_passed": 264,
+    "final_verified_roots": 0
   }
 }
