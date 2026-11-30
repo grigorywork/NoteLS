@@ -5,6 +5,8 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import com.notessync.app.data.backup.EncryptedBackupFixture
 import com.notessync.app.data.board.ObjectBoardStore
+import com.notessync.app.data.local.entity.NoteEntity
+import com.notessync.app.data.local.model.NoteCardEntry
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.data.local.entity.ObjectBoardEntity
@@ -132,6 +134,31 @@ class BoardPersistenceTest {
         ProtectionSession.unlockNotebook(book.id)
         db.notebookDao().update(book.copy(syncId = UUID.randomUUID().toString()))
         assertFalse(enable())
+    }
+
+    @Test
+    fun movesBothKindsOfCardWithoutWritingTaskClocks() = runBlocking {
+        val book = notebook()
+        val task = NoteEntity(notebookId = book.id, title = "Task", isTask = true,
+            taskTimerStartedAt = 7, taskElapsedMillis = 2, taskCountdownMillis = 30, taskCountdownEndAt = 37)
+        val note = NoteEntity(notebookId = book.id, title = "Note")
+        val taskId = db.noteDao().upsert(task)
+        val noteId = db.noteDao().upsert(note)
+        val board = addColumn("На подписи")
+        val target = board.visibleColumns().single().id
+        db.objectBoardDao().put(ObjectBoardEntity(book.id, BoardPayloads.encode(board)))
+        val store = ObjectBoardStore(app, db)
+
+        for ((id, source) in listOf(taskId to task, noteId to note)) {
+            val card = NoteCardEntry(id = id, syncId = source.syncId, isTask = source.isTask)
+            assertTrue(store.edit(book, { true }, card) { fresh, revision ->
+                fresh.putPlacement(BoardPlacement(card.syncId, target, 0, revision))
+            })
+            assertEquals(source.copy(id = id), db.noteDao().getById(id))
+        }
+        val saved = BoardPayloads.decode(db.objectBoardDao().get(book.id)!!.payload) as BoardPayload.Editable
+        assertEquals(target, saved.board.visibleColumnId(task.syncId))
+        assertEquals(target, saved.board.visibleColumnId(note.syncId))
     }
 
     private suspend fun notebook(): NotebookEntity =

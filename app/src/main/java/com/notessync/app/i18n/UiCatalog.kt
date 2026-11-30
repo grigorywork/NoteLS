@@ -16,6 +16,8 @@ object UiCatalog {
             put("Включить доску", "Enable board")
             put("Доска", "Board")
             put("Колонка", "Column")
+            put("Запустить секундомер", "Start stopwatch")
+            put("Приостановить секундомер", "Pause stopwatch")
             put("Без колонки", "Unassigned")
             put("Поиск блокнотов", "Find notebooks")
             put("Новая колонка", "New column")

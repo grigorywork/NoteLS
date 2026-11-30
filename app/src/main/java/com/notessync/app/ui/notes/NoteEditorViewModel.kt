@@ -692,9 +692,9 @@ class NoteEditorViewModel @JvmOverloads constructor(
             } else noteDao.upsert(note).also { insertedParent = true }
             com.notessync.app.data.subtasks.replaceSubtasks(db, writtenId, committedSubtasks)
             com.notessync.app.data.drawing.replaceDrawing(db, writtenId, committedDrawingRaw)
-            if (boardReplica != null && note.isTask && targetBook != null && targetBook.syncId == draftNotebookSyncId &&
+            if (boardReplica != null && targetBook != null && targetBook.syncId == draftNotebookSyncId &&
                 !targetBook.isDiary && targetIdentity?.allows(targetBook, ProtectionSession.state.value) == true) {
-                com.notessync.app.data.board.placeNewTask(db, targetBook.id, note.syncId, columnId, boardReplica)
+                com.notessync.app.data.board.placeNewBoardEntry(db, targetBook.id, note.syncId, columnId, boardReplica)
             }
             committedNote = note.copy(id = writtenId)
             committedAccess = noteDao.getEditorDates(writtenId)

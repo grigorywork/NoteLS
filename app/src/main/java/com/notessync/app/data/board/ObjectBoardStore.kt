@@ -30,12 +30,11 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
             val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction false
             val row = db.objectBoardDao().get(expected.id)
             val access = card?.let { db.noteDao().getAccess(it.id) }
-            val task = card?.let { db.noteDao().getTaskMetadata(it.id) }
             val protection = ProtectionSession.state.value
             if (!active() || !NotebookTarget(expected.id, expected.syncId).allows(owner, protection) ||
                 owner.isProtected != expected.isProtected || owner.passwordHash != expected.passwordHash ||
                 owner.passwordSalt != expected.passwordSalt) return@withTransaction false
-            if (card != null && (task?.isTask != true || access == null || access.notebookId != owner.id || access.notebookDiary ||
+            if (card != null && (access == null || access.notebookId != owner.id || access.notebookDiary ||
                     !access.allowed(card.id, card.syncId, protection))) return@withTransaction false
             val board = if (row == null && enable) ObjectBoard()
                 else (row?.let { BoardPayloads.decode(it.payload) } as? BoardPayload.Editable)?.board
@@ -48,7 +47,7 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
 }
 
 /** Called only while the note insertion and its checked parent are in the same transaction. */
-internal suspend fun placeNewTask(
+internal suspend fun placeNewBoardEntry(
     db: AppDatabase, notebookId: Long, noteId: String, columnId: String, replicaId: String
 ) {
     val raw = db.objectBoardDao().get(notebookId)?.payload ?: return

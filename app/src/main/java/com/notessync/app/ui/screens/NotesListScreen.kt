@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.ViewColumn
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -113,7 +114,7 @@ fun NotesListScreen(
     onOpenAgenda: () -> Unit = onOpenCalendar,
     onOpenDiary: () -> Unit = {},
     onCreateEntry: ((Boolean, NotebookEntity?) -> Unit)? = null,
-    onCreateBoardTask: ((NotebookEntity, String) -> Unit)? = null
+    onCreateBoardEntry: ((NotebookEntity, String, Boolean) -> Unit)? = null
 ) {
     val settingsContext = androidx.compose.ui.platform.LocalContext.current
     val settingsRepository = remember { SettingsRepository.get(settingsContext) }
@@ -302,6 +303,17 @@ fun NotesListScreen(
                         IconButton(onClick = onOpenSync) {
                             Icon(Icons.Default.Sync, contentDescription = uiText("Синхронизация"))
                         }
+                        if (boardOwner != null && selected.isEmpty()) {
+                            IconButton(onClick = {
+                                if (boardActive(boardOwner)) {
+                                    if (boardPayload != null || showBoard) showBoard = !showBoard
+                                    else editBoard(boardOwner, null, enable = true) { board, _ -> board }
+                                }
+                            }) {
+                                Icon(if (showBoard) Icons.AutoMirrored.Filled.ViewList else Icons.Default.ViewColumn,
+                                    uiText(if (showBoard) "Список" else "Доска"))
+                            }
+                        }
                         HomeActionsMenu(sort, viewModel::selectSort, filter, viewModel::selectFilter, onOpenSettings)
                     }
                 )
@@ -359,33 +371,30 @@ fun NotesListScreen(
                     content = {}
                 )
 
-                if (boardOwner != null && selected.isEmpty() && query.isBlank() && boardPayload == null) {
-                    TextButton(onClick = { editBoard(boardOwner, null, enable = true) { board, _ -> board } }) {
-                        Text(uiText("Включить доску"))
-                    }
-                }
-                if (boardOwner != null && (boardPayload != null || showBoard)) {
-                    TextButton(onClick = { if (boardActive(boardOwner)) { selected = emptyMap(); showBoard = !showBoard } }) {
-                        Text(uiText(if (showBoard) "Список" else "Доска"))
-                    }
-                }
                 if (showBoard) {
                     if (boardOwner != null && boardPayload is BoardPayload.Editable) {
                         val owner = boardOwner
-                        val cards = shownNotes.filter { it.notebookId == owner.id &&
-                            (!it.isProtected || it.syncId in boardProtection.taskSyncIds) }
-                        key(owner.syncId, boardProtection) {
+                        key(owner.syncId, boardProtection, query, sort, listSession) {
+                            val cardsFlow = remember {
+                                viewModel.boardCards(owner, query, sort, boardProtection)
+                            }
+                            val boardCards by cardsFlow.collectAsStateWithLifecycle(emptyList())
+                            val cards = visibleNotes(boardCards, notebooks, boardProtection, false)
+                                .filter { it.notebookId == owner.id }
                             ObjectBoardView(boardPayload.board, cards,
                                 edit = { card, change -> editBoard(owner, card, edit = change) },
-                                onCreate = { column ->
+                                onCreate = { column, task ->
                                     if (boardActive(owner)) {
-                                        if (column != null && onCreateBoardTask != null) onCreateBoardTask(owner, column)
-                                        else createEntry(true)
+                                        if (column != null && onCreateBoardEntry != null) onCreateBoardEntry(owner, column, task)
+                                        else createEntry(task)
                                     }
                                 },
-                                onOpen = { if (boardActive(owner) && ProtectionSession.isUnlocked(it)) onOpenEditor(it.id, true) },
+                                onOpen = { if (boardActive(owner) && ProtectionSession.isUnlocked(it)) onOpenEditor(it.id, it.isTask) },
                                 onComplete = { if (boardActive(owner)) viewModel.toggleCompleted(it) },
-                                onTimer = { if (boardActive(owner)) viewModel.toggleTaskTimer(it) })
+                                onTimer = { if (boardActive(owner)) viewModel.toggleTaskTimer(it) },
+                                onCountdown = { card, command ->
+                                    viewModel.editBoardCountdown(owner, card, command) { boardActive(owner) }
+                                })
                         }
                     } else if (boardOwner != null && boardPayload is BoardPayload.Unsupported) {
                         Text(uiText("Для просмотра доски обновите NoteLS"), Modifier.padding(16.dp))

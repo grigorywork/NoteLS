@@ -51,6 +51,14 @@ interface NoteDao {
     @Query("SELECT id, syncId, isTask, isCompleted, taskElapsedMillis, taskTimerStartedAt, taskCountdownMillis, taskCountdownEndAt, taskCompletedAt, reminderAt FROM notes WHERE id = :id")
     suspend fun getTaskMetadata(id: Long): com.notessync.app.data.local.model.TaskMetadataSnapshot?
 
+    @Query(
+        """UPDATE notes SET taskCountdownMillis = :remaining, taskCountdownEndAt = :target,
+           updatedAt = CASE WHEN updatedAt < 9223372036854775807 THEN MAX(updatedAt + 1, :now) ELSE updatedAt END,
+           dirty = 1 WHERE id = :id AND syncId = :syncId AND notebookId = :notebookId
+           AND isTask = 1 AND isCompleted = 0 AND isDeleted = 0 AND isPurged = 0"""
+    )
+    suspend fun setBoardCountdown(id: Long, syncId: String, notebookId: Long, remaining: Long, target: Long?, now: Long): Int
+
     @Query(RUNNING_TASKS_SQL)
     fun observeRunningTasks(now: Long): Flow<List<com.notessync.app.tasks.running.RunningTaskEntry>>
 

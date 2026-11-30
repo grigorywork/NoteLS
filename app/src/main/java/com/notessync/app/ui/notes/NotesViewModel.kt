@@ -23,6 +23,7 @@ import com.notessync.app.security.PasswordProtector
 import com.notessync.app.security.PasswordRecord
 import com.notessync.app.security.ProtectionSession
 import com.notessync.app.security.ProtectionState
+import com.notessync.app.ui.board.BoardCountdown
 import com.notessync.app.ui.tasks.TaskCompletion
 import com.notessync.app.ui.tasks.TaskTimer
 import com.notessync.app.widget.CalendarWidgetProvider
@@ -147,6 +148,10 @@ class NotesViewModel @JvmOverloads constructor(
         else noteDao.observeNextTaskDue(buildNextTaskDueQuery(key.search, key.protection.notebookIds,
             key.protection.taskSyncIds, key.tasks, key.clock, ZoneId.of(key.zone)))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), null)
+
+    internal fun boardCards(owner: NotebookEntity, search: String, sort: NoteSort, session: ProtectionState) =
+        noteDao.rawCards(buildCardQuery(search, NoteFilter.Notebook(owner.id, owner.name), sort,
+            session.notebookIds, session.taskSyncIds))
 
     fun chooseTaskFilters(value: TaskFilters) { _taskFilters.value = value.normalized() }
     fun refreshTaskClock() { _taskClock.value = taskTimeSource() }
@@ -319,6 +324,52 @@ class NotesViewModel @JvmOverloads constructor(
                 val timer = TaskTimer.toggle(fresh.taskElapsedMillis, fresh.taskTimerStartedAt, now)
                 noteDao.update(fresh.copy(taskElapsedMillis = timer.elapsedMillis, taskTimerStartedAt = timer.startedAt, updatedAt = nextChangeTimestamp(fresh.updatedAt, now), dirty = true))
             }
+        }
+    }
+
+    internal fun editBoardCountdown(
+        owner: NotebookEntity,
+        card: NoteCardEntry,
+        command: BoardCountdown,
+        active: () -> Boolean
+    ) {
+        viewModelScope.launch {
+            val changed = db.withTransaction {
+                val fresh = noteDao.getTaskMetadata(card.id) ?: return@withTransaction false
+                val access = noteDao.getAccess(card.id) ?: return@withTransaction false
+                val notebook = notebookDao.getById(owner.id) ?: return@withTransaction false
+                if (!active() || fresh.syncId != card.syncId || access.notebookId != owner.id ||
+                    !fresh.isTask || fresh.isCompleted ||
+                    notebook.isProtected != owner.isProtected || notebook.passwordHash != owner.passwordHash ||
+                    notebook.passwordSalt != owner.passwordSalt ||
+                    !com.notessync.app.notes.NotebookTarget(owner.id, owner.syncId).allows(notebook, ProtectionSession.state.value) ||
+                    !access.allowed(card.id, card.syncId, ProtectionSession.state.value) ||
+                    fresh.taskCountdownEndAt != card.taskCountdownEndAt ||
+                    fresh.taskCountdownMillis != card.taskCountdownMillis) return@withTransaction false
+
+                val now = System.currentTimeMillis()
+                val endAt = fresh.taskCountdownEndAt
+                val (remaining, target) = when (command) {
+                    is BoardCountdown.Start -> {
+                        val duration = command.durationMillis
+                        if (duration <= 0 || duration > Long.MAX_VALUE - now) return@withTransaction false
+                        duration to now + duration
+                    }
+                    BoardCountdown.Toggle -> {
+                        if (endAt != null) TaskTimer.countdownRemaining(fresh.taskCountdownMillis, endAt, now) to null
+                        else {
+                            val duration = fresh.taskCountdownMillis
+                            if (duration <= 0 || duration > Long.MAX_VALUE - now) return@withTransaction false
+                            duration to now + duration
+                        }
+                    }
+                    BoardCountdown.Clear -> 0L to null
+                }
+                if (remaining == fresh.taskCountdownMillis && target == endAt) return@withTransaction false
+                com.notessync.app.reminders.AlarmReconciler.requireRecovery(getApplication())
+                noteDao.setBoardCountdown(card.id, card.syncId, owner.id, remaining, target, now) == 1
+            }
+            if (changed) com.notessync.app.reminders.AlarmReconciler.refreshNotes(getApplication(), db, setOf(card.id))
         }
     }
 
