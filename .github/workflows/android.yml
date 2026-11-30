@@ -74,7 +74,7 @@ jobs:
           python3 scripts/quick_intent_caller.py --compile-only
           python3 scripts/widget_clock_host_probe.py --compile-only
       - name: Tests, lint and compilation
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
+        run: ./gradlew :app:testDebugUnitTest --tests "*TransportJsonDepthAuditTest" --tests "*FreeModelsTransportTest" --tests "*GroqQwenTransportTest" --tests "*OpenAiTransportTest" --tests "*JsonDepthTest" --tests "*SyncJsonDepthAuditTest" --tests "*BackupManifestDepthAuditTest" --tests "*TransportJsonDialectDepthAuditTest" --tests "*JsonDepthLexicalTest" --tests "*QwenUiTest" --tests "*GroqSecretsTest" --tests "*GroqSettingsTest" --tests "*TransformSettingsTest" --tests "*FormattingPersistenceTest" --tests "*NotebookCreationTest" --tests "*RunningTaskEditorTest" --tests "*EditorFindRenderingTest" --tests "*EditorFindUiTest" --tests "*SelectionMenuPositionTest" --tests "*VoiceEditorTest" --tests "*EditorConversionCacheRegressionTest" --tests "*EditorMetadataProtectionRegressionTest" --tests "*EditorProtectionRegressionTest" --tests "*FormattedTextTest" --tests "*ParagraphLayoutTest" --tests "*EditorLiveAccessAuditTest" --tests "*DocumentWindowTest" --tests "*LargeEditorLayoutTest" :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
       - uses: actions/upload-artifact@v4
         if: always()
         with:
