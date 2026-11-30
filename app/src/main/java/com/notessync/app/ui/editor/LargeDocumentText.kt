@@ -104,10 +104,8 @@ internal fun LargeDocumentText(
     val padding = with(density) { 16.dp.toPx() }
     val checkboxWidth = with(density) { 56.dp.toPx() }
     val clipboard = LocalClipboardManager.current
-    val context = LocalContext.current
-    val unavailable: () -> Unit = {
-        android.widget.Toast.makeText(context, uiText("Не удалось скопировать текст. Выделите меньший фрагмент."), android.widget.Toast.LENGTH_LONG).show()
-    }
+    var copyUnavailable by remember(identity) { mutableStateOf(false) }
+    val unavailable: () -> Unit = { copyUnavailable = true }
     val currentUnavailable by rememberUpdatedState(unavailable)
     val currentValue by rememberUpdatedState(value)
     val currentCanRead by rememberUpdatedState(canRead)
@@ -198,6 +196,11 @@ internal fun LargeDocumentText(
                 TextButton(onClick = { move(value.text.length, true) }, enabled = window.end < value.text.length) { Text(uiText("В конец текста")) }
                 TextButton(onClick = { if (canRead()) copyDocumentText(clipboard, AnnotatedString(copyText), unavailable) },
                     modifier = Modifier.testTag("$tag-copy-all")) { Text(uiText("Копировать весь текст")) }
+            }
+            if (copyUnavailable) {
+                Text(uiText("Не удалось скопировать текст. Выделите меньший фрагмент."),
+                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("$tag-copy-error"))
             }
         }
         val fieldModifier = inputModifier.fillMaxWidth().bringIntoViewRequester(requester)

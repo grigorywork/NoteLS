@@ -210,7 +210,10 @@ class LargeEditorLayoutTest {
         compose.onNode(hasText("Копировать весь текст") and hasAnyAncestor(hasTestTag("editor-body-navigation")))
             .performScrollTo().performClick()
         compose.runOnIdle { assertEquals(2, rejectedClipboardAttempts); assertEquals(text, vm.contentField.text) }
-        assertEquals("Не удалось скопировать текст. Выделите меньший фрагмент.", org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+        compose.onNodeWithTag("editor-body-copy-error")
+            .assertTextEquals("Не удалось скопировать текст. Выделите меньший фрагмент.")
+            .assertIsDisplayed()
+        screenshot("clipboard-rejected")
         assertEquals(before, runBlocking { db.noteDao().getById(vm.currentNoteId)!! })
     }
 

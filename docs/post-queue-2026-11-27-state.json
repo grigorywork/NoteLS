@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 13087041,
+    "active_ms": 13885101,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -3531,6 +3531,116 @@
           "/workspace/scratch/notels-postqueue-fixes/target14-reviewed.json",
           "/workspace/scratch/notels-postqueue-fixes/json-layout-resolution.json"
         ]
+      },
+      {
+        "start": "2026-11-30T07:48:51.224946+00:00",
+        "scope": "Audit prepared final layout source/proof/lease binding contracts while full1294 runs; scratch only and no gate execution",
+        "source_head": "abe852300d3c70781e5e0b3bf77020669b718a58",
+        "end": "2026-11-30T07:49:33.602854+00:00",
+        "active_ms": 42377,
+        "notes": "Audited prepared current-layout completion/closer withactual192+20manual source binding, newly required compiledDEXdifferencefrom0706, all33roots/138freshnativeviews+4rawcopy nonces. Explicit old0706 install/bootstrap failures historical; current app/scripts/workflows exact proper source. Canonical hash unchanged; full/native remainpending, no finaleligibility executed.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/layout-final-gate-source-contract-review.json",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_completion_layout.py",
+          "/workspace/scratch/notels-postqueue-fixes/close_corrective73_layout.py"
+        ],
+        "canonical_source_frozen_at": "abe852300d3c70781e5e0b3bf77020669b718a58"
+      },
+      {
+        "start": "2026-11-30T08:01:54.645575+00:00",
+        "scope": "Verify actual normalMain full1294 all282 class/case/source/runtime/lint/Room and review all unmatched fresh originals",
+        "source_head": "abe852300d3c70781e5e0b3bf77020669b718a58",
+        "end": "2026-11-30T08:02:50.504512+00:00",
+        "active_ms": 55858,
+        "notes": "Actualfull1294/0/0/all282 and245baseline1057+18new retained, runtime12pins/allsourcehashes/16FindVoice/lint0/209host/Java35/Room21fresh independently PASS. Full74PNGs=46byteequal72+16reviewedproper14+12unmatchedcompleteoriginals ALLactuallyviewed/classified8dates+calendarweek30Nov+analyticsdate/hourbin+tomorrowheading+asyncquote; no unintended UI regression. Full20scopeHTMLindex actual, not extraexecution.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/full-layout.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/full-layout-room.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/full-layout-image-inspection.json",
+          "/workspace/scratch/notels-postqueue-fixes/full-layout-corrective-coverage.json"
+        ],
+        "canonical_source_frozen_at": "abe852300d3c70781e5e0b3bf77020669b718a58"
+      },
+      {
+        "start": "2026-11-30T08:09:11.902275+00:00",
+        "scope": "Independently inspect fresh Signed layout73 APK source/hash/permanent signer/newDEX/compiledRoom21/resources/scopedManifest and exact13 real signing guard logs",
+        "source_head": "abe852300d3c70781e5e0b3bf77020669b718a58",
+        "end": "2026-11-30T08:09:43.120891+00:00",
+        "active_ms": 31218,
+        "notes": "FreshSignedABE actualindependentZIP/exact3/SUMS/source/package73code96/min26target35/nondebug/apksignerv2v3/oneSigner/permanentpin/newDEX!=72+edb7+Constraints0706; actualRoom21identity9/26/fragmentSQL/typedbackup/JSONmarkers/largeCopyRUEN/scopedcompiledManifest+allGlass/defaultPlannerFrostedPapergraphs verified. SameSignedjob13exactCLI guards/0fail/5.677s actualrawlog verified, no key/bootstrap changes.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/signed-layout.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/signed-layout-signing-guards.json"
+        ],
+        "canonical_source_frozen_at": "abe852300d3c70781e5e0b3bf77020669b718a58"
+      },
+      {
+        "start": "2026-11-30T08:24:21.543356+00:00",
+        "scope": "Classify actual API35 native failure at shared force_gc redundant direct hierarchy read using fresh API-bound raw XML/PNG/PID/GC evidence before any harness change",
+        "source_head": "abe852300d3c70781e5e0b3bf77020669b718a58",
+        "end": "2026-11-30T08:31:07.634183+00:00",
+        "active_ms": 406090,
+        "notes": "ActualAPI35 sharedforce_gc second directcapture NoRoot confirmed byAPIarchive/input/GC/PIDbefore/fresh expectedAppearance XML+fulloriginalfailurePNG viewed. No crashbuffer/postfailurePID claim; internalpublicationcause unknown. Script-only usesONE existing15s wait_for_root budget forTWO fresh expectedapp roots, originalARTsignal/log/PIDassert unchanged. Exactsame6 hostmethods RED6/2(old)→GREEN6/0(new), all224host0skip/0fail. Strictderivebinding andsameAPKretryhelperprepared; no app/test/schema/pin/workflow/deadline change.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/native-layout-first.negative.json",
+          "/workspace/scratch/notels-postqueue-fixes/gc-readiness-script-only-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/gc-readiness-regression-red-final.log",
+          "/workspace/scratch/notels-postqueue-fixes/gc-readiness-regression-green.log",
+          "/workspace/scratch/notels-postqueue-fixes/gc-readiness-all-host.log"
+        ],
+        "canonical_source_frozen_at": "abe852300d3c70781e5e0b3bf77020669b718a58"
+      },
+      {
+        "start": "2026-11-30T09:00:44.261511+00:00",
+        "scope": "Complete remaining22 fresh original primary Android screenshot reviews against already strictverified samearchive/source/APK",
+        "source_head": "499d2ea3a51c555cf5f795e16275b39ab591c247",
+        "end": "2026-11-30T09:02:03.535938+00:00",
+        "active_ms": 79274,
+        "notes": "Completed remaining22 actual full-original primary screenshots; samearchive70/70 manual gate passed. BothAPIs Find actualIME/glyphs/navigation/clear/ONSTOP/reopen and two-taskprivate revocation visually verified; normal scroll cuts qualified.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/native-primary-layout-reviewed.json",
+          "/workspace/scratch/notels-postqueue-fixes/native-layout.zip.verification.json"
+        ],
+        "canonical_source_frozen_at": "abe852300d3c70781e5e0b3bf77020669b718a58"
+      },
+      {
+        "start": "2026-11-30T09:02:50.552564+00:00",
+        "scope": "Review final critical raw-verification contract and docs-only closer bindings while Android runs independently; no product implementation",
+        "source_head": "499d2ea3a51c555cf5f795e16275b39ab591c247",
+        "end": "2026-11-30T09:03:06.625257+00:00",
+        "active_ms": 16072,
+        "notes": "Reviewed independent combined-context binding, real public large-copy input derivation, widget cold-event proof, strictGC workflow carry and final docs-only freshlease/journal publication; no product/harness changes and no nativepass inferred.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/final-layout-critical-contract-review.json"
+        ],
+        "canonical_source_frozen_at": "abe852300d3c70781e5e0b3bf77020669b718a58"
+      },
+      {
+        "start": "2026-11-30T09:05:46.215908+00:00",
+        "scope": "Investigate actual critical API28 large whole-copy postaction failure from API-digest-bound ZIP/rawcrash/activity/UI and exact source; no cause assumed",
+        "source_head": "499d2ea3a51c555cf5f795e16275b39ab591c247",
+        "end": "2026-11-30T09:06:54.900552+00:00",
+        "active_ms": 68684,
+        "notes": "Actual API28 supportedlarge opens; publicwholecopy triggers errorfeedback Toast inflation crash themeattribute0x101009b. Both fresh beforecopyPNG actuallyviewed; rawsource/runtime binding preserves failure and unmeasured originalclipboardexception/afterDB/API35. Need product Composefeedback fix/newchain, not harnessretry.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-layout-first.negative.json",
+          "/workspace/NoteLS/app/src/main/java/com/notessync/app/ui/editor/LargeDocumentText.kt"
+        ],
+        "canonical_source_frozen_at": "abe852300d3c70781e5e0b3bf77020669b718a58"
+      },
+      {
+        "start": "2026-11-30T09:07:22.534094+00:00",
+        "scope": "Implement Compose-only generic clipboard rejection feedback and strengthen actual existing realRoom/Compose failure regression without changing business assertions, cut/data guards or deadlines",
+        "source_head": "499d2ea3a51c555cf5f795e16275b39ab591c247",
+        "end": "2026-11-30T09:09:01.021428+00:00",
+        "active_ms": 98487,
+        "notes": "Replaced errorToast with identity-scoped generic Compose text; same clipboard failure nevercut/data callbacks retained. Existing6-method regression preserves all business asserts/15s and checks visible identicalmessage, adds2fresherror images. Prepared one-use proper192 publisher and strict22image verifier; no Androidpass inferred.",
+        "evidence": [
+          "/workspace/NoteLS/app/src/main/java/com/notessync/app/ui/editor/LargeDocumentText.kt",
+          "/workspace/NoteLS/app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/save_and_target15_copy_feedback.py",
+          "/workspace/scratch/notels-postqueue-fixes/verify_target15.py"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -3544,7 +3654,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T07:37:07.992289+00:00",
+  "updated_at": "2026-11-30T09:09:01.021428+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

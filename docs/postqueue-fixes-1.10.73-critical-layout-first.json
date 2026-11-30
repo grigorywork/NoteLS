@@ -1,0 +1,35 @@
+{
+  "status": "ACTUAL_API28_WHOLE_COPY_REJECTION_FEEDBACK_TOAST_INFLATION_PRODUCT_CRASH_NOT_STAGE_PASS",
+  "source": "abe852300d3c70781e5e0b3bf77020669b718a58",
+  "probe_source": "499d2ea3a51c555cf5f795e16275b39ab591c247",
+  "workflow_run": {
+    "id": 46386831774,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "main",
+    "head_sha": "499d2ea3a51c555cf5f795e16275b39ab591c247"
+  },
+  "job_id": 141739176567,
+  "artifact_id": 15360194691,
+  "archive_bytes": 166988,
+  "archive_sha256": "5c1a4447dd320a39fc6e51e4b5746351b2278eabd7c81366fd2652e30909172c",
+  "apk_sha256": "2985a72111b379e2bdd6991b37af566aa1c74130fff6c2b1a90920f333124100",
+  "failed_step": "API28 whole-copy postaction",
+  "actual_exception": "InflateException android.widget.Toast.makeText caused by UnsupportedOperationException unresolved theme attribute0x101009b",
+  "actual_pid": 3372,
+  "large_editor_before_copy_opened": true,
+  "large_before_copy_crash_buffer_empty": true,
+  "body_original_bytes": 2105344,
+  "all2_fresh_originals_actually_viewed": true,
+  "manual_png_sha256": {
+    "large/api28/small-open.png": "fe6775b663e42fcc520ea66d44ab1b289e79d356c2087c0bc15520aa3886e617",
+    "large/api28/large-open.png": "713369200b3bfe3e4ac4f846da32a5cdede52e13a61e18790151ef939efbb654"
+  },
+  "manual_notes": "Both complete originals viewed. Small32768 andlarge2105344 open bounded2048section with clearRUcounter/navigation/fullcopy/title/body/footer; normal viewport body clipping. Beforecopy only; no aftercopy/wholeDB measured.",
+  "clipboard_setter_original_exception_or_Binder_limit_measured": false,
+  "postcrash_whole_database_measured": false,
+  "api35_and_other5modules_executed": false,
+  "same_audit_root": "AUD-006 layout/clipboard boundary extension, no new auditroot",
+  "job_log_sha256": "54549a2a2b2636cbc141ced27e28784524f257cf700eb4253e2be008ad95e88e",
+  "at": "2026-11-30T09:06:54.851369+00:00"
+}
