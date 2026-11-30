@@ -82,6 +82,9 @@ class NoteEditorViewModel @JvmOverloads constructor(
     var currentNoteId: Long = savedState.get<Long>("noteId") ?: -1L
         private set
     private val expectedNoteSyncId = savedState.get<String>("expectedNoteSyncId").orEmpty()
+    private val navigationNotebook = savedState.get<Long>("notebookId")?.takeIf { it > 0 }?.let {
+        NotebookTarget(it, savedState.get<String>("notebookSyncId").orEmpty())
+    }
 
     private var createdHere: Boolean = savedState["createdHere"] ?: false
     private var deleted = false
@@ -285,10 +288,17 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 noteDao.getById(currentNoteId)?.let { note ->
                     if (expectedNoteSyncId.isNotEmpty() && expectedNoteSyncId != note.syncId) {
                         accessDenied = true
+                        isReady = true
+                        return@load
+                    }
+                    val notebook = note.notebookId?.let { db.notebookDao().getById(it) }
+                    if (expectedNoteSyncId.isNotEmpty() &&
+                        navigationNotebook?.allows(notebook, ProtectionSession.state.value) != true) {
+                        accessDenied = true
+                        isReady = true
                         return@load
                     }
                     lastSavedNote = note
-                    val notebook = note.notebookId?.let { db.notebookDao().getById(it) }
                     isDiaryEntry = notebook?.isDiary == true
                     val notebookLocked = notebook?.let {
                         (it.isDiary && !com.notessync.app.notes.diary.DiaryPrivacy.valid(it)) || (it.isProtected && !ProtectionSession.isUnlocked(it))
@@ -347,10 +357,9 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 }
             }
             if (currentNoteId == -1L) {
-                val parentId = savedState.get<Long>("notebookId")?.takeIf { it > 0 }
-                if (parentId != null) {
-                    val target = NotebookTarget(parentId, savedState.get<String>("notebookSyncId").orEmpty())
-                    val book = db.notebookDao().getById(parentId)
+                val target = navigationNotebook
+                if (target != null) {
+                    val book = db.notebookDao().getById(target.id)
                     if (!target.allows(book, ProtectionSession.state.value)) {
                         accessDenied = true
                         return@load

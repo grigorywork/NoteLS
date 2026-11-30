@@ -45,7 +45,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ViewColumn
-import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckBox
@@ -122,7 +121,7 @@ fun NotesListScreen(
     onOpenDiary: () -> Unit = {},
     onCreateEntry: ((Boolean, NotebookEntity?) -> Unit)? = null,
     onCreateBoardEntry: ((NotebookEntity, String?, Boolean) -> Unit)? = null,
-    onOpenBoardEntry: ((NoteCardEntry) -> Unit)? = null,
+    onOpenBoardEntry: ((NotebookEntity, NoteCardEntry) -> Unit)? = null,
     onExit: (() -> Unit)? = null
 ) {
     val settingsContext = androidx.compose.ui.platform.LocalContext.current
@@ -213,7 +212,7 @@ fun NotesListScreen(
     val readableBoards = boardNotebooks.filter { canReadBoard(it, boardProtection) }
     val boardOwner = creationNotebook?.takeIf { book -> boardStarted && canReadBoard(book, boardProtection) }
     var showBoard by rememberSaveable { mutableStateOf(false) }
-    var comparison by remember { mutableStateOf(emptyList<Long>()) }
+    var comparison by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     LaunchedEffect(filter) {
         if (filter != NoteFilter.All && filter !is NoteFilter.Notebook) {
             showBoard = false
@@ -350,10 +349,9 @@ fun NotesListScreen(
                         IconButton(onClick = onOpenSync) {
                             Icon(Icons.Default.Sync, contentDescription = uiText("Синхронизация"))
                         }
-                        if ((filter == NoteFilter.All || boardOwner != null) && selected.isEmpty()) {
-                            IconButton(onClick = { showBoard = !showBoard; comparison = emptyList() }) {
-                                Icon(if (showBoard) Icons.AutoMirrored.Filled.ViewList else Icons.Default.ViewColumn,
-                                    uiText(if (showBoard) "Режим списка" else "Доска"))
+                        if (!showBoard && (filter == NoteFilter.All || boardOwner != null) && selected.isEmpty()) {
+                            IconButton(onClick = { showBoard = true; comparison = emptyList() }) {
+                                Icon(Icons.Default.ViewColumn, uiText("Доска"))
                             }
                         }
                         HomeActionsMenu(sort, viewModel::selectSort, filter, viewModel::selectFilter, onOpenSettings)
@@ -436,14 +434,14 @@ fun NotesListScreen(
                                         }
                                         NotebookBoardPane(
                                             owner, boardDatabase, boardStore, viewModel, notebooks, boardProtection,
-                                            query, sort, { boardActive(owner) },
+                                            query, sort, taskTime, { boardActive(owner) },
                                             onError = { performBoardAction { false } },
                                             onCreate = { column, task -> openBoardEntry(owner, column, task) },
                                             onOpen = { note ->
                                                 performBoardAction {
                                                     if (!boardActive(owner) || !boardStore.canOpen(owner, note) || !boardActive(owner)) false
                                                     else {
-                                                        if (onOpenBoardEntry != null) onOpenBoardEntry(note)
+                                                        if (onOpenBoardEntry != null) onOpenBoardEntry(owner, note)
                                                         else onOpenEditor(note.id, note.isTask)
                                                         true
                                                     }

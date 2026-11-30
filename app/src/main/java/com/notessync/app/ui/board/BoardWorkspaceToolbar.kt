@@ -6,9 +6,12 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ViewColumn
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,12 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.i18n.uiText
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 internal fun BoardWorkspaceToolbar(
     owner: NotebookEntity?,
     notebooks: List<NotebookEntity>,
@@ -53,9 +58,18 @@ internal fun BoardWorkspaceToolbar(
                 DropdownMenu(picker, { picker = false }) {
                     notebooks.forEach { book ->
                         DropdownMenuItem(text = { Text(book.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            modifier = Modifier.testTag("board-notebook-${book.id}"),
+                            leadingIcon = {
+                                Icon(when {
+                                    book.id == owner?.id -> Icons.Default.Check
+                                    comparisonBooks.none { it.id == book.id } -> Icons.Default.Lock
+                                    else -> Icons.Default.Book
+                                }, null)
+                            },
                             onClick = { picker = false; onPick(book) })
                     }
                     DropdownMenuItem(text = { Text(uiText("Сравнить блокноты")) }, enabled = comparisonBooks.size >= 2,
+                        leadingIcon = { Icon(Icons.Default.ViewColumn, null) },
                         onClick = {
                             picker = false
                             stagedIds = comparison.ifEmpty { listOfNotNull(owner?.id) }
@@ -63,13 +77,24 @@ internal fun BoardWorkspaceToolbar(
                         })
                 }
             }
+            val searchVisible = search || query.isNotEmpty()
             IconButton(onClick = {
-                search = !search
+                search = !searchVisible
                 if (!search) { setQuery(""); keyboard?.hide() }
             }) {
-                Icon(if (search) Icons.Default.Close else Icons.Default.Search, uiText(if (search) "Закрыть поиск" else "Поиск заметок"))
+                Icon(if (searchVisible) Icons.Default.Close else Icons.Default.Search,
+                    uiText(if (searchVisible) "Закрыть поиск" else "Поиск заметок"))
             }
-            TextButton(onClick = onList) { Text(uiText("Список"), maxLines = 1) }
+            SingleChoiceSegmentedButtonRow {
+                SegmentedButton(selected = false, onClick = onList, icon = {},
+                    shape = SegmentedButtonDefaults.itemShape(0, 2)) {
+                    Text(uiText("Список"), maxLines = 1)
+                }
+                SegmentedButton(selected = true, onClick = {}, icon = {},
+                    shape = SegmentedButtonDefaults.itemShape(1, 2)) {
+                    Text(uiText("Доска"), maxLines = 1)
+                }
+            }
             Box {
                 FilledTonalIconButton(enabled = owner != null, onClick = { add = true }) {
                     Icon(Icons.Default.Add, uiText("Добавить"))

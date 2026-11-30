@@ -149,17 +149,12 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, se
         )
     }
 
-    if (ui.showColorDialog) {
+    if (ui.showColorDialog && !boardCard) {
         AlertDialog(
             onDismissRequest = { ui.showColorDialog = false },
             title = { Text(if (viewModel.isTask) uiText("Цвет задачи") else uiText("Цвет заметки")) },
             text = {
-                if (boardCard) com.notessync.app.ui.board.BoardColorChoices(
-                    if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor
-                ) {
-                    viewModel.chooseTaskColor(it)
-                    ui.showColorDialog = false
-                } else FlowRow {
+                FlowRow {
                     if (!viewModel.isTask) FilterChip(selected = viewModel.noteColor.isEmpty(), onClick = {
                         viewModel.chooseTaskColor(""); ui.showColorDialog = false
                     }, label = { Text(uiText("По теме")) }, modifier = Modifier.padding(end = 8.dp, bottom = 8.dp))

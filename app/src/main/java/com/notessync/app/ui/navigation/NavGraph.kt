@@ -155,8 +155,9 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                     navigate(Routes.editor(isTask = task, notebookId = book.id, notebookSyncId = book.syncId,
                         boardColumnId = column.orEmpty(), boardCard = true))
                 },
-                onOpenBoardEntry = { entry ->
-                    navigate(Routes.editor(entry.id, entry.isTask, boardCard = true, expectedNoteSyncId = entry.syncId))
+                onOpenBoardEntry = { book, entry ->
+                    navigate(Routes.editor(entry.id, entry.isTask, notebookId = book.id, notebookSyncId = book.syncId,
+                        boardCard = true, expectedNoteSyncId = entry.syncId))
                 },
                 deletedNoteEvents = backStackEntry.savedStateHandle.getStateFlow<com.notessync.app.data.local.model.NoteIdentity?>("deleted_note_event", null),
                 onDeletedEventHandled = {

@@ -29,8 +29,9 @@ object UiCatalog {
             put("Сравнить блокноты", "Compare notebooks")
             put("Сравнить", "Compare")
             put("Закрыть сравнение", "Close comparison")
-            put("Режим списка", "List view")
             put("Цвет колонки", "Column color")
+            put("Действия с колонкой", "Column actions")
+            put("Действия с карточкой", "Card actions")
             put("Открыть карточку", "Open card")
             put("Дублировать", "Duplicate")
             put("Перенести в…", "Move to…")
@@ -39,6 +40,8 @@ object UiCatalog {
             put("Свернуть инструменты", "Collapse tools")
             put("Дополнительные инструменты", "More tools")
             put("Закрыть карточку", "Close card")
+            put("Серо-синий", "Slate")
+            put("По умолчанию", "Reset to default")
             put("Для просмотра доски обновите NoteLS", "Update NoteLS to view this board")
         }
     }

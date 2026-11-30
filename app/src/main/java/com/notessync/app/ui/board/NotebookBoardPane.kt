@@ -30,6 +30,7 @@ internal fun NotebookBoardPane(
     protection: ProtectionState,
     search: String,
     sort: NoteSort,
+    deadlineNow: Long,
     active: () -> Boolean,
     onError: () -> Unit,
     onCreate: (String?, Boolean) -> Unit,
@@ -66,7 +67,8 @@ internal fun NotebookBoardPane(
                 onCreate = onCreate, onOpen = onOpen, onDuplicate = onDuplicate,
                 onComplete = onComplete, onMoveCompleted = onMoveCompleted,
                 onTimer = { model.toggleBoardTimer(owner, it) { currentActive() } },
-                onCountdown = { card, command -> model.editBoardCountdown(owner, card, command) { currentActive() } })
+                onCountdown = { card, command -> model.editBoardCountdown(owner, card, command) { currentActive() } },
+                deadlineNow = deadlineNow)
         }
         is BoardPayload.Unsupported -> Text(uiText("Для просмотра доски обновите NoteLS"), Modifier.padding(16.dp))
         null -> Unit

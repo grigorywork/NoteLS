@@ -65,13 +65,56 @@ import com.notessync.app.ui.tasks.taskColorOption
 import com.notessync.app.settings.SettingsState
 import androidx.compose.foundation.layout.ColumnScope
 
+@Composable
+internal fun EditorTitleField(viewModel: NoteEditorViewModel, modifier: Modifier,
+    titleFocus: FocusRequester, compact: Boolean = false) {
+    val compactTask = viewModel.isTask
+    val titleBottomPadding = if (compactTask) 4.dp else 12.dp
+    val typography = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium
+    val titleStyle = typography.copy(fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface)
+    val titleRendered = remember(viewModel.titleField.text) {
+        androidx.compose.ui.text.input.TransformedText(AnnotatedString(viewModel.titleField.text), androidx.compose.ui.text.input.OffsetMapping.Identity)
+    }
+    MeasuredDocumentText(titleRendered, titleStyle, normal = {
+    HistoryInput(viewModel::prepareClipboardEdit) {
+        BasicTextField(
+            enabled = viewModel.isReady && !viewModel.isClosing,
+            value = viewModel.titleField, onValueChange = viewModel::onTitleChange,
+            textStyle = titleStyle,
+            singleLine = compact,
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            modifier = Modifier.then(modifier).focusRequester(titleFocus)
+                .onFocusChanged { if (it.isFocused) viewModel.onEditorFocus(EditorField.TITLE) }
+                .fillMaxWidth().padding(if (compact) PaddingValues(0.dp) else
+                    PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = titleBottomPadding))
+                .testTag("editor-title"),
+            decorationBox = { inner -> Box {
+                if (viewModel.titleField.text.isEmpty()) Text(uiText(if (viewModel.isTask) "Название задачи" else "Заголовок"),
+                    style = typography, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                inner()
+            } }
+        )
+    }
+    }, large = { _, fits ->
+        LargeDocumentText(viewModel.editorIdentity + ":title", viewModel.titleField, titleRendered,
+            titleStyle, fits, viewModel.isReady && !viewModel.isClosing, "editor-title", titleFocus,
+            onValueChange = viewModel::onTitleChange, onFocus = { viewModel.onEditorFocus(EditorField.TITLE) },
+            onClipboardEdit = viewModel::prepareClipboardEdit, inputModifier = modifier,
+            topPadding = if (compact) 0.dp else if (compactTask) 12.dp else 16.dp,
+            bottomPadding = if (compact) 0.dp else if (compactTask) titleBottomPadding else 16.dp,
+            canRead = { viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value) })
+    })
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState,
     modifier: Modifier, titleFocus: FocusRequester, contentFocus: FocusRequester,
     recordingBusy: Boolean, voiceState: com.notessync.app.voice.VoiceState, voiceClosing: Boolean,
     inputMinHeight: Dp = 160.dp, viewportHeight: Dp = inputMinHeight,
-    selectionToolbar: androidx.compose.ui.platform.TextToolbar? = null, find: EditorFindPresentation? = null) {
+    selectionToolbar: androidx.compose.ui.platform.TextToolbar? = null, find: EditorFindPresentation? = null,
+    showTitle: Boolean = true) {
     val defaultToolbar = androidx.compose.ui.platform.LocalTextToolbar.current
     val drawingSession by com.notessync.app.security.ProtectionSession.state.collectAsState()
     val drawingAllowed = viewModel.editorReadable(drawingSession)
@@ -91,41 +134,8 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
         )
     } else {
         val compactTask = viewModel.isTask
-        val titleBottomPadding = if (compactTask) 4.dp else 12.dp
         val bodyTopPadding = if (compactTask) 4.dp else 16.dp
-        val titleStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface)
-        val titleRendered = remember(viewModel.titleField.text) {
-            androidx.compose.ui.text.input.TransformedText(AnnotatedString(viewModel.titleField.text), androidx.compose.ui.text.input.OffsetMapping.Identity)
-        }
-        MeasuredDocumentText(titleRendered, titleStyle, normal = {
-        HistoryInput(viewModel::prepareClipboardEdit) {
-            BasicTextField(
-                enabled = viewModel.isReady && !viewModel.isClosing,
-                value = viewModel.titleField, onValueChange = viewModel::onTitleChange,
-                textStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                modifier = Modifier.then(modifier).focusRequester(titleFocus)
-                    .onFocusChanged { if (it.isFocused) viewModel.onEditorFocus(EditorField.TITLE) }
-                    .fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = titleBottomPadding)
-                    .testTag("editor-title"),
-                decorationBox = { inner -> Box {
-                    if (viewModel.titleField.text.isEmpty()) Text(uiText(if (viewModel.isTask) "Название задачи" else "Заголовок"),
-                        style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    inner()
-                } }
-            )
-        }
-        }, large = { _, fits ->
-            LargeDocumentText(viewModel.editorIdentity + ":title", viewModel.titleField, titleRendered,
-                titleStyle, fits, viewModel.isReady && !viewModel.isClosing, "editor-title", titleFocus,
-                onValueChange = viewModel::onTitleChange, onFocus = { viewModel.onEditorFocus(EditorField.TITLE) },
-                onClipboardEdit = viewModel::prepareClipboardEdit, inputModifier = modifier,
-                topPadding = if (compactTask) 12.dp else 16.dp,
-                bottomPadding = if (compactTask) titleBottomPadding else 16.dp,
-                canRead = { viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value) })
-        })
+        if (showTitle) EditorTitleField(viewModel, modifier, titleFocus)
 
         if (drawingAllowed) EditorDrawing(viewModel.drawing, viewModel.editorIdentity, !ui.modalOpen && !ui.find.open,
             viewModel::appendStroke, viewModel::resizeDrawing, viewModel::resizeDrawingWidth, viewModel::clearDrawing, viewModel::removeDrawing)

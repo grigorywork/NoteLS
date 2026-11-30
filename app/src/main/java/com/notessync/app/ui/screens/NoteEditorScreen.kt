@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Star
@@ -376,7 +377,8 @@ fun NoteEditorScreen(
                 TopAppBar(title = { Text(uiText(if (viewModel.isReady) "Запись недоступна" else "Загрузка…"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     navigationIcon = { IconButton(onClick = { exit() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, uiText("Назад"))
+                        Icon(if (boardCard) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
+                            uiText(if (boardCard) "Закрыть карточку" else "Назад"))
                     } })
             }
         }
@@ -426,7 +428,16 @@ fun NoteEditorScreen(
                         // Invalidate recognition callbacks in the click itself, before another main-loop callback or frame.
                         ui.showVoice = false; focusAfterVoice = false; voiceManager.cancel()
                         ui.find.start(viewModel.editorIdentity)
-                    }, boardCard = boardCard)
+                    }, boardCard = boardCard,
+                    titleContent = if (boardCard) {
+                        {
+                            if (viewModel.previewMode) {
+                                Text(viewModel.titleField.text.ifBlank { uiText("Без названия") },
+                                    style = MaterialTheme.typography.titleLarge, maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis)
+                            } else EditorTitleField(viewModel, historyKeys, titleFocus, compact = true)
+                        }
+                    } else null)
                 if (ui.find.open && findReadable) EditorFindBar(ui.find, find)
                 if (ui.showVoice) EditorVoicePanel(ui, settingsState, SettingsRepository.get(context), voiceState,
                     voicePartial, voiceEnabled, onStart = { startVoiceInput() }, onFinish = { finishVoiceInput() },
@@ -473,7 +484,7 @@ fun NoteEditorScreen(
             EditorTaskControls(viewModel, ui, settingsState, showColor = !boardCard)
 
             EditorTextFields(viewModel, ui, settingsState, historyKeys, titleFocus, contentFocus, captureState.busy, voiceState, voiceClosing,
-                inputMinHeight, viewportHeight, selectionToolbar, find.takeIf { ui.find.open && findReadable })
+                inputMinHeight, viewportHeight, selectionToolbar, find.takeIf { ui.find.open && findReadable }, showTitle = !boardCard)
             EditorSubtasks(viewModel, settingsState)
 
         }

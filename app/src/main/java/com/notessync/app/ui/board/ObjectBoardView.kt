@@ -7,8 +7,22 @@ import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.VerticalAlignBottom
+import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.platform.LocalDensity
@@ -18,6 +32,7 @@ import com.notessync.app.ui.notes.noteAccent
 import com.notessync.app.ui.notes.noteCardContainer
 import com.notessync.app.ui.tasks.CountdownIndicator
 import com.notessync.app.ui.tasks.TaskTimerIndicator
+import com.notessync.app.ui.tasks.TaskDeadlineLabel
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -93,7 +108,8 @@ internal fun ObjectBoardView(
     onTimer: (NoteCardEntry) -> Unit,
     onCountdown: (NoteCardEntry, BoardCountdown) -> Unit,
     onDuplicate: (NoteCardEntry) -> Unit = {},
-    onMoveCompleted: (NoteCardEntry, String?) -> Unit = { _, _ -> }
+    onMoveCompleted: (NoteCardEntry, String?) -> Unit = { _, _ -> },
+    deadlineNow: Long = System.currentTimeMillis()
 ) {
     val columns = remember(board) { board.visibleColumns() }
     val (completed, active) = remember(notes) { notes.partition { it.isTask && it.isCompleted } }
@@ -114,7 +130,6 @@ internal fun ObjectBoardView(
     val animate = LocalAppMotion.current.enabled
     var countdownCard by remember { mutableStateOf<Long?>(null) }
     var moveCardId by remember { mutableStateOf<Long?>(null) }
-    var colorColumnId by remember { mutableStateOf<String?>(null) }
     var viewport by remember { mutableStateOf(Rect.Zero) }
     val moveCard by rememberUpdatedState<(NoteCardEntry, String?) -> Unit>({ card, column -> move(card, column, edit) })
     var naming by remember { mutableStateOf(false) }
@@ -130,17 +145,18 @@ internal fun ObjectBoardView(
     val dropCard by rememberUpdatedState<(NoteCardEntry, String?) -> Unit>(::drop)
     val latestCards by rememberUpdatedState(notes)
     val edge = with(density) { 38.dp.toPx() }
+    val scrollDirection = when {
+        dragPoint == null -> 0
+        dragPoint.x < viewport.left + edge && scroll.canScrollBackward -> -1
+        dragPoint.x > viewport.right - edge && scroll.canScrollForward -> 1
+        else -> 0
+    }
     val scrollSpeed = with(density) { 11.dp.toPx() }
-    LaunchedEffect(dragging?.noteId, viewport) {
-        while (dragging != null) {
+    LaunchedEffect(dragging?.noteId, scrollDirection, scrollSpeed) {
+        if (scrollDirection == 0) return@LaunchedEffect
+        while (true) {
             withFrameNanos { }
-            val x = dragging?.point?.x ?: break
-            val speed = when {
-                x < viewport.left + edge -> -scrollSpeed
-                x > viewport.right - edge -> scrollSpeed
-                else -> 0f
-            }
-            if (speed != 0f) scroll.scrollBy(speed)
+            if (scroll.scrollBy(scrollDirection * scrollSpeed) == 0f) break
         }
     }
     Column(Modifier.fillMaxSize()) {
@@ -217,31 +233,31 @@ internal fun ObjectBoardView(
                                             onClick = { addMenu = false; onCreate(columnId, false) })
                                     }
                                 }
-                                if (column != null && !isCompletedColumn) BoardMenu { BoardOption ->
-                                    BoardOption(uiText("Переименовать")) { rename = column; naming = true }
-                                    BoardOption(uiText("Цвет колонки")) { colorColumnId = column.id }
-                                    BoardOption(uiText("В начало")) { edit(null) { fresh, revision ->
-                                        val current = fresh.columns[columnId]?.takeUnless { it.deleted } ?: return@edit fresh
-                                        val minimum = fresh.visibleColumns().firstOrNull()?.position ?: 0L
-                                        fresh.putColumn(current.copy(position = minimum.decrementPosition(), revision = revision))
-                                    } }
-                                    BoardOption(uiText("В конец")) { edit(null) { fresh, revision ->
-                                        val current = fresh.columns[columnId]?.takeUnless { it.deleted } ?: return@edit fresh
-                                        val maximum = fresh.visibleColumns().lastOrNull()?.position ?: 0L
-                                        fresh.putColumn(current.copy(position = maximum.incrementPosition(), revision = revision))
-                                    } }
-                                    BoardOption(uiText("Удалить")) { delete = column }
-                                }
-                                if (column != null && !isCompletedColumn) Box {
-                                    DropdownMenu(colorColumnId == columnId, { colorColumnId = null }) {
-                                        Text(uiText("Цвет колонки"), Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
-                                        BoardColorChoices(column.color.orEmpty()) { key ->
-                                            colorColumnId = null
+                                if (column != null && !isCompletedColumn) {
+                                    var colorOpen by remember { mutableStateOf(false) }
+                                    BoardMenu(uiText("Действия с колонкой"), extraMenu = {
+                                        BoardColorMenu(colorOpen, uiText("Цвет колонки"), column.color.orEmpty(),
+                                            onDismiss = { colorOpen = false }) { key ->
+                                            colorOpen = false
                                             edit(null) { fresh, revision ->
                                                 val target = fresh.columns[column.id]?.takeUnless { it.deleted } ?: return@edit fresh
                                                 fresh.putColumn(target.copy(color = key, revision = revision))
                                             }
                                         }
+                                    }) { option ->
+                                        option(Icons.Default.Edit, uiText("Переименовать")) { rename = column; naming = true }
+                                        option(Icons.Default.Palette, uiText("Цвет колонки")) { colorOpen = true }
+                                        option(Icons.Default.VerticalAlignTop, uiText("В начало")) { edit(null) { fresh, revision ->
+                                            val current = fresh.columns[columnId]?.takeUnless { it.deleted } ?: return@edit fresh
+                                            val minimum = fresh.visibleColumns().firstOrNull()?.position ?: 0L
+                                            fresh.putColumn(current.copy(position = minimum.decrementPosition(), revision = revision))
+                                        } }
+                                        option(Icons.Default.VerticalAlignBottom, uiText("В конец")) { edit(null) { fresh, revision ->
+                                            val current = fresh.columns[columnId]?.takeUnless { it.deleted } ?: return@edit fresh
+                                            val maximum = fresh.visibleColumns().lastOrNull()?.position ?: 0L
+                                            fresh.putColumn(current.copy(position = maximum.incrementPosition(), revision = revision))
+                                        } }
+                                        option(Icons.Default.DeleteOutline, uiText("Удалить")) { delete = column }
                                     }
                                 }
                             }
@@ -274,6 +290,7 @@ internal fun ObjectBoardView(
                                                         Text(note.content, maxLines = 2, overflow = TextOverflow.Ellipsis,
                                                             style = MaterialTheme.typography.bodySmall)
                                                     }
+                                                    if (note.isTask) TaskDeadlineLabel(note.taskDueAt, deadlineNow, note.isCompleted)
                                                     if (note.isTask && (note.taskElapsedMillis > 0 || note.taskTimerStartedAt != null)) {
                                                         TaskTimerIndicator(note.taskElapsedMillis, note.taskTimerStartedAt)
                                                     }
@@ -281,19 +298,21 @@ internal fun ObjectBoardView(
                                                         CountdownIndicator(note.taskCountdownMillis, note.taskCountdownEndAt)
                                                     }
                                                 }
-                                                BoardMenu { option ->
-                                                    option(uiText("Открыть карточку")) { onOpen(note) }
-                                                    option(uiText("Дублировать")) { onDuplicate(note) }
-                                                    option(uiText("Перенести в…")) { moveCardId = note.id }
+                                                BoardMenu(uiText("Действия с карточкой")) { option ->
+                                                    option(Icons.Default.OpenInNew, uiText("Открыть карточку")) { onOpen(note) }
+                                                    option(Icons.Default.ContentCopy, uiText("Дублировать")) { onDuplicate(note) }
+                                                    option(Icons.AutoMirrored.Filled.ArrowForward, uiText("Перенести в…")) { moveCardId = note.id }
                                                     if (note.isTask) {
-                                                        option(uiText(if (note.isCompleted) "Вернуть в работу" else "Отметить выполненной")) {
+                                                        option(if (note.isCompleted) Icons.Default.RestartAlt else Icons.Default.Check,
+                                                            uiText(if (note.isCompleted) "Вернуть в работу" else "Отметить выполненной")) {
                                                             onComplete(note)
                                                         }
                                                     }
                                                     if (note.isTask && !note.isCompleted) {
-                                                        option(uiText(if (note.taskTimerStartedAt == null)
+                                                        option(if (note.taskTimerStartedAt == null) Icons.Default.PlayArrow else Icons.Default.Pause,
+                                                            uiText(if (note.taskTimerStartedAt == null)
                                                             "Запустить секундомер" else "Приостановить секундомер")) { onTimer(note) }
-                                                        option(uiText("Таймер")) { countdownCard = note.id }
+                                                        option(Icons.Default.Timer, uiText("Таймер")) { countdownCard = note.id }
                                                     }
                                                 }
                                             }
@@ -441,14 +460,17 @@ private fun Long.incrementPosition() = if (this == Long.MAX_VALUE) this else thi
 private fun Long.decrementPosition() = if (this == Long.MIN_VALUE) this else this - 1
 
 @Composable
-private fun BoardMenu(content: @Composable (@Composable (String, () -> Unit) -> Unit) -> Unit) {
+private fun BoardMenu(label: String, extraMenu: @Composable () -> Unit = {},
+    content: @Composable (@Composable (ImageVector, String, () -> Unit) -> Unit) -> Unit) {
     var open by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box {
-        IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, uiText("Меню")) }
+        IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, label) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            content { title, action ->
-                DropdownMenuItem(text = { Text(title) }, onClick = { open = false; action() })
+            content { icon, title, action ->
+                DropdownMenuItem(text = { Text(title) }, leadingIcon = { Icon(icon, null) },
+                    onClick = { open = false; action() })
             }
         }
+        extraMenu()
     }
 }

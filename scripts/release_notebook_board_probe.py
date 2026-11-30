@@ -44,7 +44,7 @@ def menu_from_card(label):
     root = ui.wait_for_control(label)
     path = ui.match_path(root, label)
     for ancestor in reversed(path[:-1]):
-        choices = [node for node in ancestor.iter() if node.get("content-desc") == "Меню" and ui.bounds(node)]
+        choices = [node for node in ancestor.iter() if node.get("content-desc") == "Действия с карточкой" and ui.bounds(node)]
         if len(choices) == 1:
             click(choices[0])
             return
@@ -56,7 +56,7 @@ def menu_from_column(label):
     path = ui.match_path(root, label)
     title_box = ui.bounds(path[-1])
     row_y = (title_box[1] + title_box[3]) // 2
-    choices = [node for node in root.iter() if node.get("content-desc") == "Меню"
+    choices = [node for node in root.iter() if node.get("content-desc") == "Действия с колонкой"
                and (box := ui.bounds(node)) and box[0] >= title_box[2] and box[1] <= row_y < box[3]]
     assert choices, "Column action menu missing: " + label
     click(min(choices, key=lambda node: ui.bounds(node)[0]))

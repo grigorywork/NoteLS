@@ -3,12 +3,19 @@ package com.notessync.app.ui.board
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,26 +29,38 @@ import androidx.compose.ui.unit.dp
 import com.notessync.app.i18n.uiText
 import com.notessync.app.ui.tasks.taskColorOptions
 
+private val boardColors = listOf("slate", "cyan", "blue", "violet", "pink", "mint", "yellow")
+    .map { key -> taskColorOptions.first { it.key == key } }
+
+internal fun boardColor(key: String?): Color? =
+    taskColorOptions.firstOrNull { it.key == key }?.accent
+
 @Composable
 internal fun boardTint(key: String?, base: Color, strength: Float = 0.21f): Color =
-    taskColorOptions.firstOrNull { it.key == key }?.accent?.let { lerp(base, it, strength) } ?: base
+    boardColor(key)?.let { lerp(base, it, strength) } ?: base
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun BoardColorChoices(selectedKey: String, onSelect: (String) -> Unit) {
-    val chips = listOf(Triple("", uiText("По теме"), MaterialTheme.colorScheme.onSurfaceVariant)) +
-        taskColorOptions.map { Triple(it.key, it.label, it.completedContainer) }
-    FlowRow(maxItemsInEachRow = 4) {
-        chips.forEach { (key, label, tint) ->
-            val chosen = selectedKey == key
-            IconButton(onClick = { onSelect(key) }, modifier = Modifier.size(48.dp).semantics {
-                contentDescription = label
-                selected = chosen
-            }) {
-                BoardPaintBlob(tint)
-                if (chosen) Icon(Icons.Default.Check, null, Modifier.size(17.dp), tint = Color(0xFF18212C))
+internal fun BoardColorMenu(expanded: Boolean, label: String, selectedKey: String,
+    onDismiss: () -> Unit, onSelect: (String) -> Unit) {
+    DropdownMenu(expanded, onDismissRequest = onDismiss, modifier = Modifier.width(224.dp)) {
+        Text(label, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.titleSmall)
+        FlowRow(Modifier.padding(horizontal = 16.dp), maxItemsInEachRow = 4) {
+            boardColors.forEach { option ->
+                val chosen = selectedKey == option.key
+                IconButton(onClick = { onSelect(option.key) }, modifier = Modifier.size(48.dp).semantics {
+                    contentDescription = option.label
+                    selected = chosen
+                }) {
+                    BoardPaintBlob(option.completedContainer)
+                    if (chosen) Icon(Icons.Default.Check, null, Modifier.size(17.dp), tint = Color(0xFF18212C))
+                }
             }
         }
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+        DropdownMenuItem(text = { Text(uiText("По умолчанию")) },
+            leadingIcon = { Icon(Icons.Default.RestartAlt, null) }, onClick = { onSelect("") })
     }
 }
 

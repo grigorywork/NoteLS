@@ -133,7 +133,7 @@ class NotebookActivityNavigationTest {
         awaitNode(hasContentDescription("Доска"))
         compose.onNodeWithContentDescription("Доска").performClick()
         compose.onNodeWithText("Выбрать блокнот").performClick()
-        compose.onNodeWithText(work.name).performClick()
+        compose.onNodeWithTag("board-notebook-${work.id}").performClick()
         awaitNode(hasText("Карточка доски"))
         compose.onNodeWithText("Карточка доски").performClick()
         awaitNode(hasTestTag("board-editor-card") and hasAnyDescendant(hasTestTag("editor-body")))
@@ -145,7 +145,7 @@ class NotebookActivityNavigationTest {
         compose.onNodeWithContentDescription("Закрыть карточку").performClick()
         awaitNode(hasText("Правка на доске"))
         compose.onNodeWithTag("board-editor-card").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Режим списка").assertExists()
+        compose.onNodeWithText("Список").assertIsDisplayed()
         val saved = runBlocking { AppDatabase.get(app).noteDao().observeAll().first().single { it.title == "Правка на доске" } }
         assertEquals(work.id, saved.notebookId)
         assertEquals("Исходный текст", saved.content)

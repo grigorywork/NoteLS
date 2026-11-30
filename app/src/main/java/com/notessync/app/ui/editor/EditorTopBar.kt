@@ -21,7 +21,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.notessync.app.ui.board.BoardPaintBlob
-import com.notessync.app.ui.tasks.taskColorOptions
+import com.notessync.app.ui.board.BoardColorMenu
+import com.notessync.app.ui.board.boardColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,15 +30,18 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
     onExit: () -> Unit, onCalendar: () -> Unit, voiceEnabled: Boolean, onVoice: () -> Unit,
     onFormattingPanelChange: (FormattingBarPosition) -> Unit, transformIdle: Boolean = true,
     onFind: () -> Unit = { ui.showVoice = false; ui.find.start(viewModel.editorIdentity) },
-    boardCard: Boolean = false) {
+    boardCard: Boolean = false,
+    titleContent: (@Composable () -> Unit)? = null) {
     val context = LocalContext.current.applicationContext
     val quickTransform = remember(context) { quickTransformAvailability(context) }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {
-        TopAppBar(title = { Text(uiText(if (viewModel.isTask) "Задача" else "Заметка"),
-            style = MaterialTheme.typography.titleMedium, maxLines = 1) },
-            navigationIcon = { IconButton(onClick = onExit, modifier = Modifier.size(44.dp)) {
-                Icon(if (boardCard) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
-                    uiText(if (boardCard) "Закрыть карточку" else "Назад"), Modifier.size(20.dp))
+        TopAppBar(title = {
+            if (titleContent != null) titleContent()
+            else Text(uiText(if (viewModel.isTask) "Задача" else "Заметка"),
+                style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        },
+            navigationIcon = { if (!boardCard) IconButton(onClick = onExit, modifier = Modifier.size(44.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, uiText("Назад"), Modifier.size(20.dp))
             } }, actions = {
                 if (settings.aiEnabled && settings.quickTransformButton && quickTransform == QuickTransformAvailability.AVAILABLE) {
                     IconButton(onClick = { ui.dismissMenus(); ui.showVoice = false; ui.showTransform = true },
@@ -56,13 +60,17 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                         Icon(Icons.AutoMirrored.Filled.Redo, uiText("Повторить", context = "history"), Modifier.size(20.dp))
                     }
                 }
-                if (boardCard) {
+                if (boardCard) Box {
                     val key = if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor
                     val paletteLabel = uiText(if (viewModel.isTask) "Цвет задачи" else "Цвет заметки")
                     IconButton(onClick = { ui.dismissMenus(); ui.showColorDialog = true },
                         enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
                         modifier = Modifier.size(44.dp).semantics { contentDescription = paletteLabel }) {
-                        BoardPaintBlob(taskColorOptions.firstOrNull { it.key == key }?.accent ?: MaterialTheme.colorScheme.primary)
+                        BoardPaintBlob(boardColor(key) ?: MaterialTheme.colorScheme.primary)
+                    }
+                    BoardColorMenu(ui.showColorDialog, paletteLabel, key, onDismiss = { ui.showColorDialog = false }) {
+                        viewModel.chooseTaskColor(it)
+                        ui.showColorDialog = false
                     }
                 }
                 Box {
@@ -92,7 +100,7 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                                 onFormattingPanelChange(if (panelOnTop) FormattingBarPosition.BOTTOM else FormattingBarPosition.TOP)
                             })
                         // Task mode and task colour have one visible entry in the editor row.
-                        if (!viewModel.isTask) {
+                        if (!viewModel.isTask && !boardCard) {
                             DropdownMenuItem(text = { Text(uiText("Цвет заметки")) },
                                 leadingIcon = { Icon(Icons.Default.Palette, null) }, onClick = { ui.dismissMenus(); ui.showColorDialog = true })
                         }
@@ -104,6 +112,9 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                             enabled = !viewModel.isPhotoBusy, leadingIcon = { Icon(Icons.Default.Delete, null) },
                             onClick = { ui.dismissMenus(); ui.showDeleteDialog = true })
                     }
+                }
+                if (boardCard) IconButton(onClick = onExit, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Default.Close, uiText("Закрыть карточку"), Modifier.size(20.dp))
                 }
             })
     }
