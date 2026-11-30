@@ -31,6 +31,7 @@ internal fun MutableMap<String, String>.addNavigationEnglish() {
     put("Биометрия недоступна. Проверьте отпечаток в настройках телефона.", "Biometrics are unavailable. Check fingerprint setup in your phone settings.")
     put("Переименовать", "Rename")
     put("Меню", "Menu")
+    put("Нажмите «Назад» ещё раз для выхода", "Press Back again to exit")
     put("Синхронизация", "Sync")
     put("Новая задача", "New task")
     put("Новая заметка", "New note")
