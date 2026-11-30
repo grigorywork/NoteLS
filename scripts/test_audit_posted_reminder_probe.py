@@ -13,6 +13,27 @@ class ActiveNotificationIdentityTest(unittest.TestCase):
     def test_generic_unicode_control_and_unrelated_alert_are_independent(self):
         values=p.records(self.record(text=p.GENERIC)+self.record('notels:reminder:13',p.UNRELATED))
         self.assertEqual({p.GENERIC,p.UNRELATED},{x['text'] for x in values.values()})
+        # Serial fixtures must contain only the declared three reminder controls.
+        # Preserve positive and failure cases for the new emulator-only preparation.
+        import release_posted_reminder_privacy_probe as corrective
+        import tempfile,json
+        from pathlib import Path
+        from unittest.mock import patch
+        for replies,accepted,calls in [(['1','Success\n'],True,2),(['0'],False,1),(['1','Failed'],False,2)]:
+            with tempfile.TemporaryDirectory() as temp,patch.object(corrective,'OUT',Path(temp)),patch.object(corrective.ui,'adb',side_effect=replies) as adb:
+                proof=Path(temp)/'fixture-isolation.json'
+                if accepted:
+                    corrective.isolate_disposable_fixture()
+                    value=json.loads(proof.read_text())
+                    self.assertEqual(value['argv'],['shell','pm','clear',p.ui.PACKAGE])
+                    self.assertEqual(value['result'],'Success')
+                    self.assertTrue(value['before_application_launch'])
+                else:
+                    with self.assertRaises(AssertionError):corrective.isolate_disposable_fixture()
+                    self.assertFalse(proof.exists())
+                self.assertEqual(adb.call_count,calls)
+                self.assertEqual(adb.call_args_list[0].args,('shell','getprop','ro.kernel.qemu'))
+                if calls==2:self.assertEqual(adb.call_args_list[1].args,('shell','pm','clear',p.ui.PACKAGE))
     def test_wrong_package_tag_kind_zero_or_archived_line_cannot_count(self):
         for raw in [self.record(package='other.pkg'),self.record(tag='notels:running:12'),self.record(tag='notels:reminder:0'),
                     'Archive: '+self.record().strip(),self.record(package=p.ui.PACKAGE+'.other')]:

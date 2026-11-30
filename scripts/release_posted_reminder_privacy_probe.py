@@ -99,6 +99,15 @@ def capture_alerts(label,required):
     return records(raw)
 
 
+def isolate_disposable_fixture():
+    assert ui.adb('shell','getprop','ro.kernel.qemu').strip()=='1','Never clear a physical/user device'
+    argv=['shell','pm','clear',ui.PACKAGE]
+    result=ui.adb(*argv)
+    assert result.strip()=='Success','Posted-alert fixture isolation must actually succeed'
+    (OUT/'fixture-isolation.json').write_text(json.dumps({'qemu':'1','package':ui.PACKAGE,
+        'argv':argv,'result':result.strip(),'before_application_launch':True},indent=2))
+
+
 def main():
     global OUT,SOURCE,APK_SHA
     p=argparse.ArgumentParser();p.add_argument('--apk',required=True);p.add_argument('--output',required=True);p.add_argument('--binding',required=True);a=p.parse_args()
@@ -107,6 +116,7 @@ def main():
     assert hashlib.sha256(Path(a.apk).read_bytes()).hexdigest()==APK_SHA
     helper=LiveHierarchy();helper.prepare();ui.tree=helper.tree;ui.root_device()
     ui.adb('install','-r',a.apk);api=int(ui.adb('shell','getprop','ro.build.version.sdk').strip());assert api in [28,35]
+    isolate_disposable_fixture()
     if api>=33:ui.adb('shell','pm','grant',ui.PACKAGE,'android.permission.POST_NOTIFICATIONS')
     launch=ui.adb('shell','am','start','-W','-n',ui.PACKAGE+'/.MainActivity');assert 'Status: ok' in launch
     ui.wait_for_control('Меню')
@@ -115,6 +125,8 @@ def main():
     ui.adb('shell','am','force-stop',ui.PACKAGE)
     conn,remote,target=running.copy_database(OUT/'fixture-input');conn.row_factory=sqlite3.Row
     assert conn.execute('PRAGMA user_version').fetchone()[0]==21
+    assert conn.execute('SELECT COUNT(*) FROM notes').fetchone()[0]==0
+    assert conn.execute('SELECT COUNT(*) FROM notebooks').fetchone()[0]==0
     salt=bytes(range(16));encoded=base64.b64encode(hashlib.pbkdf2_hmac('sha256',PASSWORD.encode(),salt,120000,32)).decode()
     book=running.insert(conn,'notebooks',{'syncId':f'posted-book-{api}','name':BOOK,'createdAt':1000000,'updatedAt':2000000})
     other=running.insert(conn,'notebooks',{'syncId':f'posted-other-{api}','name':OTHER_BOOK,'createdAt':1000000,'updatedAt':2000000})
@@ -125,6 +137,8 @@ def main():
             'notebookId':book_id,'reminderAt':at,'createdAt':1000000,'updatedAt':2000000,'isProtected':int(protected)}
         if protected:values.update(passwordHash=encoded,passwordSalt=base64.b64encode(salt).decode())
         id=running.insert(conn,'notes',values);fixtures.append({'kind':kind,'id':id,'identity':values['syncId'],'at':at,'tag':f'notels:reminder:{id}'})
+    assert conn.execute('SELECT COUNT(*) FROM notes').fetchone()[0]==3
+    assert conn.execute('SELECT COUNT(*) FROM notebooks').fetchone()[0]==2
     replace_database(conn,target,remote);shutil.rmtree(OUT/'fixture-input')
     raw=ui.adb('shell','am','start','-W','-n',ui.PACKAGE+'/.MainActivity');(OUT/'start.txt').write_text(raw);assert 'Status: ok' in raw and 'Error:' not in raw
     ui.wait_for_control('Меню');pid=single_pid(ui.adb('shell','pidof',ui.PACKAGE));before=frozen_rows('before')

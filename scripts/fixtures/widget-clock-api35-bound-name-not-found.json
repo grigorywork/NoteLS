@@ -1,0 +1,1 @@
+{"status":"failure","nonce":"53750b525448492787888aa958a18340","error":"java.lang.IllegalStateException: android.content.pm.PackageManager$NameNotFoundException: com.notessync.app"}

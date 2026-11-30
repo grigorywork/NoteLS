@@ -1,0 +1,65 @@
+{
+  "runtime_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+  "parent": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+  "strict_exact_plan": {
+    "runtime_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+    "parent": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+    "changes": {
+      "scripts/release_posted_reminder_privacy_probe.py": {
+        "old_sha256": "fd44e99c8df386a7f04336bdc1299bddfa10f2b9eaf38a4e161910b63a968589",
+        "new_sha256": "badcb9c10c00227a0f53b2d78f37d2e254d0b8457348375a95d98428a69a0e0c"
+      },
+      "scripts/test_audit_posted_reminder_probe.py": {
+        "old_sha256": "754a9598c842b2b81ca10714861f703fe18cc5fb6e61ae6bc17f1688f8b8e485",
+        "new_sha256": "bd171c0d50d190fd46ef52b1a876cb60e7f5eaf3c2006d6b868e5b0c769b963b"
+      },
+      "scripts/widget_clock_host_probe.py": {
+        "old_sha256": "58bdf2a503095f8c61d303d62ddf4b0ce145efa9bccada2fcb901499e24d749d",
+        "new_sha256": "5a57dc0f44449153546fcb03571ea846b9a4d984fb0bb88ea072c4f6d1d26b77"
+      },
+      "scripts/release_widget_clock_probe.py": {
+        "old_sha256": "2576874e1404a9a6cb44108b01b5a57a11edb0f18b9c205c9606cb33616ca58d",
+        "new_sha256": "63d5a140e0c2e547ebd561c61667bdcbde66cad88d902e17a8d46c5661c92fc8"
+      },
+      "scripts/test_release_widget_clock_probe.py": {
+        "old_sha256": "7d24fe46ae61c769cd5c9997e59f540d72a92b90c96ab3c7e8f1e0edbd01636f",
+        "new_sha256": "dcae108c64afdc91ea62cc2da20f7df58eb71ca42bde4c8df5b128a0853c9d0a"
+      },
+      "scripts/fixtures/widget-clock-api35-bound-name-not-found.json": {
+        "old_sha256": null,
+        "new_sha256": "b36e4d1433c1e6bb724580d09a558ecb802958f13a426f9ecd9b7b5fb9e9552d"
+      }
+    },
+    "posted_plan": "posted-fixture-isolation-script-only-plan.json",
+    "clock_test_addition_exact": "        # Actual Android35 helper failure must remain fatal AND retain its raw\n        # current-nonce report, rather than losing it during helper cleanup.\n        import json,tempfile,subprocess\n        from pathlib import Path\n        from unittest.mock import patch\n        raw=(Path(__file__).parent/'fixtures/widget-clock-api35-bound-name-not-found.json').read_text()\n        failed=json.loads(raw)\n        result=subprocess.CompletedProcess(['adb'],0,raw,'')\n        with tempfile.TemporaryDirectory() as temp,patch.object(p,'OUT',Path(temp)),patch.object(p.subprocess,'run',return_value=result):\n            with self.assertRaises(KeyError):p.receive('bind','bound',failed['nonce'])\n            self.assertEqual((Path(temp)/'bound-raw-report.json').read_text(),raw)\n        # Narrow visibility of the actual widget provider is not a permission\n        # grant or a query-all-packages capability.\n        import widget_clock_host_probe as host\n        import xml.etree.ElementTree as ET\n        root=ET.fromstring(host.MANIFEST)\n        android='{http://schemas.android.com/apk/res/android}'\n        self.assertEqual([node.get(android+'name') for node in root.findall('./queries/package')],['com.notessync.app'])\n        self.assertEqual(len(root.findall('./queries')),1)\n        self.assertEqual(root.findall('./uses-permission'),[])\n        self.assertEqual(root.find('uses-sdk').get(android+'targetSdkVersion'),'35')\n",
+    "clock_query_exact": "<queries><package android:name=\"com.notessync.app\"/></queries>\n",
+    "clock_raw_addition_exact": "        (OUT/(label+'-raw-report.json')).write_text(value.stdout) # Retain the original current report even if strict validation fails.\n",
+    "all_old_methods_actions_assertions_and_deadlines_preserved": true,
+    "no_temp_Menu_trace_Input_read_or_workflow_merged": true,
+    "old_Menu_failure_unique_cause_STILL_UNCLASSIFIED": true,
+    "same_signed_APK_no_app_schema_or_signing_change": true
+  },
+  "posted_fixture_plan": {
+    "runtime_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+    "parent": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+    "script_path": "scripts/release_posted_reminder_privacy_probe.py",
+    "old_script_sha256": "fd44e99c8df386a7f04336bdc1299bddfa10f2b9eaf38a4e161910b63a968589",
+    "new_script_sha256": "badcb9c10c00227a0f53b2d78f37d2e254d0b8457348375a95d98428a69a0e0c",
+    "helper_exact": "def isolate_disposable_fixture():\n    assert ui.adb('shell','getprop','ro.kernel.qemu').strip()=='1','Never clear a physical/user device'\n    argv=['shell','pm','clear',ui.PACKAGE]\n    result=ui.adb(*argv)\n    assert result.strip()=='Success','Posted-alert fixture isolation must actually succeed'\n    (OUT/'fixture-isolation.json').write_text(json.dumps({'qemu':'1','package':ui.PACKAGE,\n        'argv':argv,'result':result.strip(),'before_application_launch':True},indent=2))\n\n\n",
+    "test_path": "scripts/test_audit_posted_reminder_probe.py",
+    "old_test_sha256": "754a9598c842b2b81ca10714861f703fe18cc5fb6e61ae6bc17f1688f8b8e485",
+    "new_test_sha256": "bd171c0d50d190fd46ef52b1a876cb60e7f5eaf3c2006d6b868e5b0c769b963b",
+    "test_addition_exact": "\n        # Serial fixtures must contain only the declared three reminder controls.\n        # Preserve positive and failure cases for the new emulator-only preparation.\n        import release_posted_reminder_privacy_probe as corrective\n        import tempfile,json\n        from pathlib import Path\n        from unittest.mock import patch\n        for replies,accepted,calls in [(['1','Success\\n'],True,2),(['0'],False,1),(['1','Failed'],False,2)]:\n            with tempfile.TemporaryDirectory() as temp,patch.object(corrective,'OUT',Path(temp)),patch.object(corrective.ui,'adb',side_effect=replies) as adb:\n                proof=Path(temp)/'fixture-isolation.json'\n                if accepted:\n                    corrective.isolate_disposable_fixture()\n                    value=json.loads(proof.read_text())\n                    self.assertEqual(value['argv'],['shell','pm','clear',p.ui.PACKAGE])\n                    self.assertEqual(value['result'],'Success')\n                    self.assertTrue(value['before_application_launch'])\n                else:\n                    with self.assertRaises(AssertionError):corrective.isolate_disposable_fixture()\n                    self.assertFalse(proof.exists())\n                self.assertEqual(adb.call_count,calls)\n                self.assertEqual(adb.call_args_list[0].args,('shell','getprop','ro.kernel.qemu'))\n                if calls==2:self.assertEqual(adb.call_args_list[1].args,('shell','pm','clear',p.ui.PACKAGE))",
+    "both_API_actual9_vs_strict3_scope_rejection": "diagnostic2-posted-scope-rejection.json",
+    "all_old_actions_assertions_15s_root_privacy_identity_controls_retained": true,
+    "Menu_original_unique_cause_STILL_UNCLASSIFIED": true,
+    "not_applied_or_executed_yet": true
+  },
+  "all224_host_passed": true,
+  "same_immutable_APK": "33f5855f9d27f6fba39f6c767975c50d727c2f79b52308af98f02c7fb04c47d6",
+  "no_product_or_workflow_change": true,
+  "original9row_Menu_navigation_unique_cause_STILL_UNCLASSIFIED": true,
+  "Menu_actions_assertions_and_15s_unchanged": true,
+  "no_TEMP_Menu_trace_Input_read_or_workflow_merged": true,
+  "only_proven_posted_fixture_count_and_clock_host_visibility_corrections": true
+}

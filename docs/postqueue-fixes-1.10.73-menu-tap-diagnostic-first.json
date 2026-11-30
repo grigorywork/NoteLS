@@ -1,0 +1,38 @@
+{
+  "status": "REPRODUCED_ORIGINAL_MENU_NAVIGATION_WITH_INPUT_EXACT_TRACE_CAUSE_UNCLASSIFIED",
+  "runtime_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+  "probe_source": "2efb7ca3e75b8bb4f9d93dc374982793d87e1d61",
+  "artifact": 15369868930,
+  "run": 46403647201,
+  "job": 141796253004,
+  "archive_sha256": "7088dafec086b7597274ad372e60b3ddbf8248346d05f55e3ed66d7fee1c6fad",
+  "raw_verification_proof_sha256": "826bd48e1dd7dad454451d65c6af647ba851739d21faa80046c5dd8de8120cb6",
+  "actual_trace": {
+    "root_nonce": "316f6b909c4042038b08a90ba6a1e688",
+    "bounds": [
+      12,
+      85,
+      138,
+      211
+    ],
+    "argv": [
+      "shell",
+      "input",
+      "tap",
+      75,
+      148
+    ],
+    "trace_sha256": "aee49bc09bd9bee83a742a88c2a5c011828ca7473f3e7d310d4ec34fe34ffb5e",
+    "XML_sha256": "d5ac6c6df5fa4d6cfa8d4325cd1b60a5d69bdddc4afcc41fdd6b1ee5c30f3f18",
+    "posted_observation_present": false
+  },
+  "actual_InputDispatcher_recentQueue_original_Down_and_Up_75_148": true,
+  "actual_failure_time_focused_NoteLS_unfrozen_no_pending_inputs": true,
+  "input_receiver_state_immediately_BEFORE_tap_unmeasured": true,
+  "original_unique_cause_classified": false,
+  "raw_crash_empty": true,
+  "complete_original_failure_PNG_actually_viewed": true,
+  "failure_png_sha256": "971d2b1a4b3cc9c46f47ba4f768ec0179e00d9e4baf7a93bf0dc00baf5da0395",
+  "observation": "ActualNoteLS list/Menu shown, drawerclosed/Bookabsent; same15s failure, beforeprivacyprotectionoutcomes. No all68manual or releasegatepass.",
+  "at": "2026-11-30T11:02:36.347863+00:00"
+}

@@ -12,6 +12,27 @@ class ClockNativeEvidenceGuardsTest(unittest.TestCase):
         value=self.report('watch');p.report_valid(value,'a'*32,'watch')
         for change in [{'nonce':'b'*32},{'updates':0},{'stale_visible':True},{'title':p.OLD},{'owned_ids':[18]},{'status':'failure'}]:
             with self.assertRaises(AssertionError):p.report_valid(value|change,'a'*32,'watch')
+        # Actual Android35 helper failure must remain fatal AND retain its raw
+        # current-nonce report, rather than losing it during helper cleanup.
+        import json,tempfile,subprocess
+        from pathlib import Path
+        from unittest.mock import patch
+        raw=(Path(__file__).parent/'fixtures/widget-clock-api35-bound-name-not-found.json').read_text()
+        failed=json.loads(raw)
+        result=subprocess.CompletedProcess(['adb'],0,raw,'')
+        with tempfile.TemporaryDirectory() as temp,patch.object(p,'OUT',Path(temp)),patch.object(p.subprocess,'run',return_value=result):
+            with self.assertRaises(KeyError):p.receive('bind','bound',failed['nonce'])
+            self.assertEqual((Path(temp)/'bound-raw-report.json').read_text(),raw)
+        # Narrow visibility of the actual widget provider is not a permission
+        # grant or a query-all-packages capability.
+        import widget_clock_host_probe as host
+        import xml.etree.ElementTree as ET
+        root=ET.fromstring(host.MANIFEST)
+        android='{http://schemas.android.com/apk/res/android}'
+        self.assertEqual([node.get(android+'name') for node in root.findall('./queries/package')],['com.notessync.app'])
+        self.assertEqual(len(root.findall('./queries')),1)
+        self.assertEqual(root.findall('./uses-permission'),[])
+        self.assertEqual(root.find('uses-sdk').get(android+'targetSdkVersion'),'35')
     def test_stale_negative_control_requires_zero_callbacks_and_visible_stale_view(self):
         value=self.report('stale');p.report_valid(value,'a'*32,'stale')
         for change in [{'updates':1},{'stale_visible':False}]:
