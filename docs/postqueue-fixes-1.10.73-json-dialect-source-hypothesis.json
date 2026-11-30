@@ -1,0 +1,33 @@
+{
+  "status": "UNCONFIRMED_SOURCE_COUNTEREXAMPLE_REQUIRES_ACTUAL_GHA_DIAGNOSTIC",
+  "at": "2026-11-30T02:00:53.010711+00:00",
+  "source": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f",
+  "same_audit_root_if_confirmed": "AUD-016",
+  "source_equivalent_host_trace_not_Kotlin_or_Android": {
+    "bytes": 40051,
+    "actual_array_nesting": 20000,
+    "depth_seen_by_source_equivalent_guard": 2,
+    "guard_returns_without_refusal": true
+  },
+  "hypothesis": "Platform org.json accepts single-quoted strings; embedded doublequote characters may mask deep arrays from the doublequote-only preflight while the actual platform parser still recurses. No Android runtime claim yet.",
+  "prepared_test": "TransportJsonDialectDepthAuditTest.kt",
+  "prepared_case_count": 48,
+  "strict_existing12controls_untouched": true,
+  "fake_in_memory_connections_only": true,
+  "no_DNS_TLS_provider_real_key_or_paid_call": true,
+  "product_files_changed": false,
+  "app_test_tree_frozen_unchanged": true,
+  "diagnostic_dispatched": false,
+  "must_serialize_after_current_full_Signed_primary_chain_no_other_live_CI": true,
+  "must_resolve_before_final_close_or_critical_dispatch": true,
+  "expected_total_cases": 96,
+  "existing_controls": 48,
+  "lexical_families": [
+    "single-quoted string",
+    "block comment",
+    "embedded quote in bare literal key",
+    "line comment"
+  ],
+  "supersedes_pre_dispatch_12new_60total_plan": true,
+  "all_family_runtime_outcomes_unconfirmed": true
+}
