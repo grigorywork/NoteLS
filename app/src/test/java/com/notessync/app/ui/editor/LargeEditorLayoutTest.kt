@@ -128,7 +128,14 @@ class LargeEditorLayoutTest {
         val shown = compose.onNodeWithTag("editor-body").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
         compose.onNodeWithTag("editor-body").performTextInputSelection(TextRange(shown.length))
         compose.onNodeWithTag("editor-body").performTextInput("尾😀")
+        try {
         compose.waitUntil(15_000) { vm.contentField.text.endsWith("尾😀") }
+        } catch (failure: Throwable) {
+            println("LARGE_EDIT_DIAGNOSTIC api=${Build.VERSION.SDK_INT} editableLength=${shown.length} originalLength=${vm.contentField.text.length} selection=${vm.contentField.selection} suffixUTF16=${vm.contentField.text.takeLast(32).map { it.code }}")
+            println("LARGE_EDIT_SEMANTICS_AFTER_FAILURE=" + compose.onNodeWithTag("editor-body").printToString().take(6000))
+            screenshot("edit-failure-diagnostic")
+            throw failure
+        }
         compose.runOnIdle { assertEquals(text + "尾😀", vm.contentField.text); assertTrue(vm.canUndo); vm.undo() }
         compose.waitForIdle()
         assertEquals(text, vm.contentField.text); assertEquals(formatting, vm.formatting)
@@ -152,8 +159,14 @@ class LargeEditorLayoutTest {
         val glyph = layout.getBoundingBox(index)
         val node = compose.onNodeWithTag("editor-body").fetchSemanticsNode()
         val top = node.positionInRoot.y + 16 * density + glyph.top
+        try {
         assertTrue(top >= compose.onNodeWithTag("editor-find").fetchSemanticsNode().boundsInRoot.bottom - 2)
         assertTrue(top + glyph.height <= compose.onNodeWithTag("editor-dates").fetchSemanticsNode().boundsInRoot.top + 2)
+        } catch (failure: Throwable) {
+            println("LARGE_FIND_DIAGNOSTIC_AFTER_ASSERT api=${Build.VERSION.SDK_INT} top=$top glyph=$glyph bodyNode=${node.boundsInRoot} layoutHeight=${layout.size.height} density=$density find=${compose.onNodeWithTag("editor-find").fetchSemanticsNode().boundsInRoot} footer=${compose.onNodeWithTag("editor-dates").fetchSemanticsNode().boundsInRoot} selection=${vm.contentField.selection}")
+            screenshot("find-failure-diagnostic")
+            throw failure
+        }
         screenshot("find-final")
         assertEquals(field, vm.contentField); assertEquals(before, runBlocking { db.noteDao().getById(vm.currentNoteId)!! })
         compose.runOnIdle { ProtectionSession.lockAll() }
