@@ -1,15 +1,15 @@
 {
   "status": "INDEPENDENT_PROPER192_LARGE_DOCUMENT_UI_AND_JSON_NOT_RELEASE_PROOF",
   "workflow_run": {
-    "id": 46373508684,
+    "id": 46387921034,
     "repository_id": 1453932868,
     "head_repository_id": 1453932868,
-    "head_branch": "codex/postqueue-fixes73-target14-cleanup",
-    "head_sha": "2a423047346e845ed2153397bbcd63ddc5019a68"
+    "head_branch": "codex/postqueue-fixes73-target15-copy-feedback",
+    "head_sha": "7366d8f3b594c03a9b836c9ddbce83440d7a5740"
   },
-  "artifact_id": 15356805426,
-  "archive_bytes": 538228,
-  "archive_sha256": "2ec9ebf56c9c6e573b98decafb90cc9eaeeb36b58ff6ecd3e446d97be681459c",
+  "artifact_id": 15361579874,
+  "archive_bytes": 569049,
+  "archive_sha256": "229063a570e1415ae192d57459d4e6c84ef9b30238990fb9b60fbbd865a03818",
   "tests": 192,
   "failures": 0,
   "ignored": 0,
@@ -19,203 +19,203 @@
       "tests": 6,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "8c9fa87c95281d03bf7bc6ee64d96c9d5c8938f74b0725b0fa214d8fd7207869"
+      "report_sha256": "0f26eb1666692a77ebc1ddaac861f193dd2fb84d5c8e3d756ecd0914a9e4b0f3"
     },
     {
       "name": "com.notessync.app.ai.GroqQwenTransportTest",
       "tests": 8,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "bf0c59f0e7946c5acc33b83337e70503a32d0eda37bec666608cd96d46f02f40"
+      "report_sha256": "32b189ad6509d3d1c8818b8abd95e0bda56a087d4f69f0267077a7f1b7a7a49b"
     },
     {
       "name": "com.notessync.app.ai.GroqSecretsTest",
       "tests": 3,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "57736bc865a084e9d32c75d004744dc89444786f10f9678ad593da7d788d1df3"
+      "report_sha256": "a901cb9ef7d77680fbfd22fba345bea7da6ebd1a9cf05cad7e1331975cb6d973"
     },
     {
       "name": "com.notessync.app.ai.GroqSettingsTest",
       "tests": 1,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "6a30c36574f88319ce9f6cca2875af9ef520700dea370b1af9ef9e0d6611d8c2"
+      "report_sha256": "ddbb5fcc0c84e155449c415fbb0848ef26987b39c56e6cd4b385509fb9d7381d"
     },
     {
       "name": "com.notessync.app.ai.OpenAiTransportTest",
       "tests": 8,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "648703e7433f79da59b8aa64403e24921441d30a4402ff54160af31c4de5a2d4"
-    },
-    {
-      "name": "com.notessync.app.ai.QwenUiTest",
-      "tests": 4,
-      "failures": 0,
-      "ignored": 0,
-      "report_sha256": "79bcb276f51e5678bf46b307e699f826d284587f82e2f4b84a60740b2fcdcb2b"
+      "report_sha256": "56cb3f1875d61cfc3f2ba19dd66703734680a613bc9ac1ce75571854bc6f3738"
     },
     {
       "name": "com.notessync.app.ai.TransformSettingsTest",
       "tests": 2,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "3e394b9b674a1befc10e319cae1bd9617d7a266475c3879e898d10dd419983fa"
+      "report_sha256": "38a28692231916c1863420299605c99cfbc2dd45816eb27c123c3676786f167b"
     },
     {
       "name": "com.notessync.app.ai.audit.TransportJsonDepthAuditTest",
       "tests": 12,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "fb2ac96e9e5754c5295d95a608107b0555cf5d027fcd79f26a7b70e0be06b1fc"
+      "report_sha256": "94fd4a586e976327c7951e8e2f13501b7e98fea7f2d779cac39df6f019a51255"
+    },
+    {
+      "name": "com.notessync.app.ai.QwenUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6e0308d9bcdfbe669a30256c4fbb7efcf2dc97af3ddc4112c789d185b51fb76c"
     },
     {
       "name": "com.notessync.app.ai.audit.TransportJsonDialectDepthAuditTest",
       "tests": 48,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "2790e198c5d1ee7907a738805be75ffa5d15e096053d46fad06723300de3a77b"
+      "report_sha256": "51c4f4e72b3aae9cb2d2d994e81e31b6c7a5482bedd6cd30098e8f3b09bb790f"
     },
     {
       "name": "com.notessync.app.data.backup.audit.BackupManifestDepthAuditTest",
       "tests": 2,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "9b5dbf0d6e5e10a52cd0df62f80fa98fc239b75b73b74203bc5a0d3644930bab"
+      "report_sha256": "ba49f26046d442a3a2b12d25927f044b629c8ec54b830f6f6ea2b5d579d56bfc"
     },
     {
       "name": "com.notessync.app.data.json.JsonDepthLexicalTest",
       "tests": 4,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "03499e5ce78a05277967e17f1228ce69969f826ee1aab722f292a03425763ca6"
-    },
-    {
-      "name": "com.notessync.app.notes.FormattingPersistenceTest",
-      "tests": 3,
-      "failures": 0,
-      "ignored": 0,
-      "report_sha256": "08666399a67885da09e7d4d89291741b72ae07d007d27a5a7a4be3aaf4bde06c"
+      "report_sha256": "cfb3bb0c518d5707111495ef85853a4a9d1604795be42a2ebc35bf9df797b0d4"
     },
     {
       "name": "com.notessync.app.data.json.JsonDepthTest",
       "tests": 4,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "6c08b3adfb91507eb4a9b08a7e030ff30ea3a65729db0fbe80989328c00e45ce"
+      "report_sha256": "e525010089e51464549c4eb81f946d24672851254384c67cd882ff8feb5a682d"
+    },
+    {
+      "name": "com.notessync.app.notes.FormattingPersistenceTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0857ec22127a280bb88f48f2c753eac5f273f87e3358c9e174a83d1db4ee1649"
     },
     {
       "name": "com.notessync.app.notes.NotebookCreationTest",
       "tests": 10,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "92f4e96e846c6ba7ffdd7afe75b09a2bb3f5d4e439a494d002da677354480687"
+      "report_sha256": "d6c7d6f1133b951a591353f110a09f9893af92bbd07e6e0dcf01b2676bb5b750"
     },
     {
       "name": "com.notessync.app.sync.audit.SyncJsonDepthAuditTest",
       "tests": 8,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "93982ebb6c373095cc22b6be8c82bb1e1994c437fc26c961cfdf6df1272c28d9"
-    },
-    {
-      "name": "com.notessync.app.tasks.running.RunningTaskEditorTest",
-      "tests": 5,
-      "failures": 0,
-      "ignored": 0,
-      "report_sha256": "488d0cf480c14fd4ebe185cb8bce9056180859c74aaff7fe0a596ec2042431ba"
+      "report_sha256": "e23faa9ece2ade230ee38381d079e479afa0d2520253997dde1bf7090f2657e9"
     },
     {
       "name": "com.notessync.app.ui.editor.DocumentWindowTest",
       "tests": 6,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "3d1c85d34a8bd968015d96aeb30e55e405aeff8c75beb9c52781a1033d3ed1b1"
+      "report_sha256": "986a86084e2096c5b4e0463227ebc1739d25bbfdbc714ac5fd0283a56e54d329"
+    },
+    {
+      "name": "com.notessync.app.tasks.running.RunningTaskEditorTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f679aef0dd86d0b835e8a6ab1fbb7d3064cde77d0dc72ffe5418e01becb377ff"
     },
     {
       "name": "com.notessync.app.ui.editor.EditorFindRenderingTest",
       "tests": 3,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "76570bfe202414cf52632ac72be3600ed0097fe4f78c6cc36e559d2a687decb0"
+      "report_sha256": "47cd3c6649970537bed6cb2a7eba39d8ab76f7dae8eb6dd8103b41a2af517d60"
     },
     {
       "name": "com.notessync.app.ui.editor.EditorFindUiTest",
       "tests": 5,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "fbeda158ae055e7ea37576eb5bb0224b718f3e3f65f5b4b49cf7f95d9b9bafe5"
+      "report_sha256": "f408087980ef745a9366128f3e4eac2c0060cd48ddee89c188eb0b74a96c98cc"
     },
     {
       "name": "com.notessync.app.ui.editor.LargeEditorLayoutTest",
       "tests": 12,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "7c49895219148e8ca1bbaed7397363c7a91f15e59478363c9c689b27eb5627a2"
+      "report_sha256": "3be7af74e7590065f1110da9d2d99574a66f9da1c6f7625c0b928be935552b69"
     },
     {
       "name": "com.notessync.app.ui.editor.SelectionMenuPositionTest",
       "tests": 2,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "5412ebd7db52ed36fe456f3b2e9cd569288897b236f49a7ac5948a08e0fbc455"
+      "report_sha256": "dcaf682cf6011c871e936a154e19b3eb7664002f3a40aca50bc26e8e5394c54f"
     },
     {
       "name": "com.notessync.app.ui.editor.audit.EditorLiveAccessAuditTest",
       "tests": 3,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "d15a5e9f10c36a6242b40adffaec82cef60581babdacfd87d965af0a1d764e2d"
+      "report_sha256": "cbb3bb8b32c5c7a0c845e8883a17a1b2f8621d70c40c6f7d8abf01eed17e9817"
     },
     {
       "name": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
       "tests": 5,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "b2243f90eeda65012259a4a4c803b5ff20f0bec22b9dc253a0efda93d27d33ea"
+      "report_sha256": "8a628ec7cf6b9788423f778bb7a40aa79a20b48ea52f13999e19e31b8ff38014"
     },
     {
       "name": "com.notessync.app.ui.notes.VoiceEditorTest",
       "tests": 11,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "5abacea70ad4be1edbe8d0c432cda6ef91640c0931205de207afb94f56ea31e2"
+      "report_sha256": "759700bc39c787a028e4e58fd4c8ff89673d31db735d9711395b35338bba3a9e"
     },
     {
       "name": "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest",
       "tests": 5,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "c72c22a3cb0d9575160a8f94eb3688fa5de578bcd6df9c514eb87152812961e2"
+      "report_sha256": "42db9c1c9e6f45da1b88cef0637044eda618b9173172f83a588992d92ed9cd9c"
     },
     {
       "name": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
       "tests": 2,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "eb956e996eb6644b35660f869806a91c8097db4800825c86fa9dd91a572e7aea"
+      "report_sha256": "f08439674aa316e0c0910921a758b9105b9333ee129b74ad0325485fb83d97a1"
     },
     {
       "name": "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest",
       "tests": 2,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "6735889c3966d66f6fa4162399837c051cec460868b8e8d06c809ba5f634b01b"
+      "report_sha256": "73ac4d3d76694de62d5bcf658639d68cca5af52337d409f9de1e769596f3cb92"
     },
     {
       "name": "com.notessync.app.ui.notes.text.FormattedTextTest",
       "tests": 6,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "94e09f37555805f8aeca7f5aac3308544595ed2478b7018d29900a4444231d9d"
+      "report_sha256": "78201e83406c4ca4514391700a745e43ca603f92bebdbfb5bb3dd5f7f17853bd"
     },
     {
       "name": "com.notessync.app.ui.notes.text.ParagraphLayoutTest",
       "tests": 2,
       "failures": 0,
       "ignored": 0,
-      "report_sha256": "51a3ec898e91f23c387ade93d2aa3054a5f41649e6eb4f2a5972578e07ef9f05"
+      "report_sha256": "86d0080a9e1cf282d33b91e45312e4a01fc0f696286f90a00532b61aedeaeb99"
     }
   ],
   "failed_cases": {
@@ -224,18 +224,18 @@
     "com.notessync.app.ai.GroqSecretsTest": [],
     "com.notessync.app.ai.GroqSettingsTest": [],
     "com.notessync.app.ai.OpenAiTransportTest": [],
-    "com.notessync.app.ai.QwenUiTest": [],
     "com.notessync.app.ai.TransformSettingsTest": [],
     "com.notessync.app.ai.audit.TransportJsonDepthAuditTest": [],
+    "com.notessync.app.ai.QwenUiTest": [],
     "com.notessync.app.ai.audit.TransportJsonDialectDepthAuditTest": [],
     "com.notessync.app.data.backup.audit.BackupManifestDepthAuditTest": [],
     "com.notessync.app.data.json.JsonDepthLexicalTest": [],
-    "com.notessync.app.notes.FormattingPersistenceTest": [],
     "com.notessync.app.data.json.JsonDepthTest": [],
+    "com.notessync.app.notes.FormattingPersistenceTest": [],
     "com.notessync.app.notes.NotebookCreationTest": [],
     "com.notessync.app.sync.audit.SyncJsonDepthAuditTest": [],
-    "com.notessync.app.tasks.running.RunningTaskEditorTest": [],
     "com.notessync.app.ui.editor.DocumentWindowTest": [],
+    "com.notessync.app.tasks.running.RunningTaskEditorTest": [],
     "com.notessync.app.ui.editor.EditorFindRenderingTest": [],
     "com.notessync.app.ui.editor.EditorFindUiTest": [],
     "com.notessync.app.ui.editor.LargeEditorLayoutTest": [],
@@ -255,11 +255,11 @@
     "com.notessync.app.ai.GroqSecretsTest": [],
     "com.notessync.app.ai.GroqSettingsTest": [],
     "com.notessync.app.ai.OpenAiTransportTest": [],
-    "com.notessync.app.ai.QwenUiTest": [],
     "com.notessync.app.ai.TransformSettingsTest": [],
     "com.notessync.app.ai.audit.TransportJsonDepthAuditTest": [
       "TRANSPORT_DEPTH route=groq bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=groq bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=groq bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=groq bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=210 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=210 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=40202 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=40202 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\n"
     ],
+    "com.notessync.app.ai.QwenUiTest": [],
     "com.notessync.app.ai.audit.TransportJsonDialectDepthAuditTest": [
       "TRANSPORT_DIALECT_DEPTH api=28 syntax=block route=responses bytes=218 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=responses bytes=218 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=responses bytes=40210 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=responses bytes=40210 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=groq bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=groq bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=groq bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=groq bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=free bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=free bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=groq bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=groq bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=free bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=free bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=groq bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=groq bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=groq bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=groq bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=groq bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=groq bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=responses bytes=235 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=responses bytes=235 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=groq bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=groq bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=groq bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=groq bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=free bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=free bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=responses bytes=215 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=responses bytes=215 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=free bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=free bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=responses bytes=40227 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=responses bytes=40227 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=responses bytes=217 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=responses bytes=217 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=free bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=free bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=free bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=free bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=free bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=free bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=free bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=free bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=responses bytes=40207 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=responses bytes=40207 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=responses bytes=40209 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=responses bytes=40209 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\n"
     ],
@@ -267,14 +267,14 @@
       "BACKUP_MANIFEST_DEPTH depth=8 manifestBytes=104 archiveBytes=222 errorType=null accepted=true\nBACKUP_MANIFEST_DEPTH depth=20000 manifestBytes=40088 archiveBytes=277 errorType=null accepted=false\n"
     ],
     "com.notessync.app.data.json.JsonDepthLexicalTest": [],
-    "com.notessync.app.notes.FormattingPersistenceTest": [],
     "com.notessync.app.data.json.JsonDepthTest": [],
+    "com.notessync.app.notes.FormattingPersistenceTest": [],
     "com.notessync.app.notes.NotebookCreationTest": [],
     "com.notessync.app.sync.audit.SyncJsonDepthAuditTest": [
       "SYNC_JSON_DEPTH api=28 position=after-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\nSYNC_JSON_DEPTH api=35 position=after-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\nSYNC_JSON_DEPTH api=28 position=after-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=35 position=after-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=28 position=before-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=35 position=before-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=28 position=before-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\nSYNC_JSON_DEPTH api=35 position=before-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\n"
     ],
-    "com.notessync.app.tasks.running.RunningTaskEditorTest": [],
     "com.notessync.app.ui.editor.DocumentWindowTest": [],
+    "com.notessync.app.tasks.running.RunningTaskEditorTest": [],
     "com.notessync.app.ui.editor.EditorFindRenderingTest": [],
     "com.notessync.app.ui.editor.EditorFindUiTest": [],
     "com.notessync.app.ui.editor.LargeEditorLayoutTest": [],
@@ -295,17 +295,19 @@
   "actual_signed_apk_executed": false,
   "screenshots": {
     "editor-find-preview/audit-access-book-after.png": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
-    "editor-find-preview/audit-access-note-before.png": "69c23498d19bff3583d1076638599fe3e831f1792a6d2b20c762da406a8617d0",
     "editor-find-preview/audit-access-book-before.png": "d626380e40c95bb79dd60ef370ce8938518dfdefc1d9070656ec468ad488ec61",
     "editor-find-preview/audit-access-note-after.png": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
+    "editor-find-preview/audit-access-note-before.png": "69c23498d19bff3583d1076638599fe3e831f1792a6d2b20c762da406a8617d0",
     "editor-find-preview/audit-access-public-after.png": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
     "editor-find-preview/audit-access-public-before.png": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
     "editor-find-preview/find-en-large-320.png": "91c77e71d8996cabd9345fffa89ea8bd7ff5de1144c84b001a99a6b19937c6a3",
     "editor-find-preview/find-ru-320-ime.png": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c",
+    "editor-preview/large-clipboard-rejected-api35.png": "86a5cc564a078600a1f76b32b79b591c29e4425df29fffa002be5720eda01dfd",
+    "editor-preview/large-clipboard-rejected-api28.png": "6545d64e4258527e7d87594c2f9e7a5cded4adc0d71c8fcc61943e1e1bf5d265",
     "editor-preview/large-english-title-160-api28.png": "efa336e56908be13fa701d72e95065504630562770cf1f2cac4d2e2a1f46f990",
     "editor-preview/large-english-title-160-api35.png": "e002779569e904ab4fa58085173ea6f457cdc56370cb234b18d65f3bf554c6e6",
-    "editor-preview/large-find-final-api35.png": "61bd2968c49ebd3f61099f628ff6cd81cb610ec1bcb3fa1c87f31c849815b93a",
     "editor-preview/large-find-final-api28.png": "f311b185c3ccb14cb293a137fa2616babd16c4ffd5d90ceec3ab98e6a71d3eb2",
+    "editor-preview/large-find-final-api35.png": "61bd2968c49ebd3f61099f628ff6cd81cb610ec1bcb3fa1c87f31c849815b93a",
     "editor-preview/large-last-api28.png": "3f6b760cb7fc1f9f25c78b14d38529bccde115f5d08854a8811d7510575c2a7f",
     "editor-preview/large-last-api35.png": "a5324ee8a0e94f2366bf403c7522f77f76951fa81a77c44320d3b97e2a694994",
     "editor-preview/large-open-api28.png": "861d98a87cdd7179698e8d1661b372b37da2893cc6832c6b567cf9968f5bcec4",
@@ -313,15 +315,16 @@
     "editor-preview/large-preview-styled-api28.png": "628d27785c9a9d2f6e34f90c8ad233dd7acdcc6222a4b1f8fe3925c0da6d1e08",
     "editor-preview/large-preview-styled-api35.png": "459bd6d4bd1b3fc4b16870e9bbff59e317966de7e5624a43bc0abd39e2aee30f",
     "settings-preview/qwen-settings-320.png": "7987d4228f85ca0117bbf8879da3b31de166314c9fd3a33c2fbeea9eabbfc3b7",
-    "voice-preview/panel-ime.png": "52b34dae6b8c881e6b6271116cf637e407f8b3cd1645551e9e2bb5a7c87708c3"
+    "voice-preview/panel-ime.png": "5007106730c6aa0e154a82d2ad7c7cfa1feddb1cd3c68add64331889206b3793"
   },
+  "actual_Compose_clipboard_failure_feedback_both_APIs_verified": true,
   "all_original_Qwen_assertions_and_default_waits_preserved": true,
   "actual_Qwen4_vault3_settings3_cases_passed": true,
-  "source": "2a423047346e845ed2153397bbcd63ddc5019a68",
-  "test_source": "8e8e3dda273a7382f3c41d84163f3626c94d8455",
-  "job_id": 141695586892,
+  "source": "7366d8f3b594c03a9b836c9ddbce83440d7a5740",
+  "test_source": "983b0a7fffeb68a6b4609fb3192dd59198f3e75c",
+  "job_id": 141742831497,
   "job_conclusion": "success",
-  "actual_production_main_tree": "03079386d0bac5b1e11266c7855a7f20007a3a34",
+  "actual_production_main_tree": "2dfc4ce2bd3b54876e10eb2b03f940e85797b0e3",
   "all48_json_dialect_cases_both_APIs_verified": true,
   "all48_existing_strict_JSON_sync_backup_controls_passed": true,
   "all4_new_lexical_boundary_cases_passed": true,
@@ -923,24 +926,26 @@
   "actual_legitimate_private_whole_copy_then_same_turn_revoked_callback_preserves_public_sentinel_both_APIs": true,
   "actual_platform_setter_failure_does_not_cut_source_both_APIs": true,
   "actual_system_clipboard_Binder_limit_or_contents_measured": false,
-  "verified_at": "2026-11-30T07:35:58.689176+00:00",
+  "verified_at": "2026-11-30T09:23:57.959129+00:00",
   "manual_original_preview": {
-    "test_source": "8e8e3dda273a7382f3c41d84163f3626c94d8455",
-    "archive_sha256": "2ec9ebf56c9c6e573b98decafb90cc9eaeeb36b58ff6ecd3e446d97be681459c",
-    "raw_proof_sha256": "7408d48a626e39592678e2d61d664d7580893e1217fc97c177b5184c8782c272",
+    "test_source": "983b0a7fffeb68a6b4609fb3192dd59198f3e75c",
+    "archive_sha256": "229063a570e1415ae192d57459d4e6c84ef9b30238990fb9b60fbbd865a03818",
+    "raw_proof_sha256": "fef4890a622ee1e09c893df50a703158a7f69e1a18588a3ca1b901796ea47a6c",
     "screenshots": {
       "editor-find-preview/audit-access-book-after.png": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
-      "editor-find-preview/audit-access-note-before.png": "69c23498d19bff3583d1076638599fe3e831f1792a6d2b20c762da406a8617d0",
       "editor-find-preview/audit-access-book-before.png": "d626380e40c95bb79dd60ef370ce8938518dfdefc1d9070656ec468ad488ec61",
       "editor-find-preview/audit-access-note-after.png": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
+      "editor-find-preview/audit-access-note-before.png": "69c23498d19bff3583d1076638599fe3e831f1792a6d2b20c762da406a8617d0",
       "editor-find-preview/audit-access-public-after.png": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
       "editor-find-preview/audit-access-public-before.png": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
       "editor-find-preview/find-en-large-320.png": "91c77e71d8996cabd9345fffa89ea8bd7ff5de1144c84b001a99a6b19937c6a3",
       "editor-find-preview/find-ru-320-ime.png": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c",
+      "editor-preview/large-clipboard-rejected-api35.png": "86a5cc564a078600a1f76b32b79b591c29e4425df29fffa002be5720eda01dfd",
+      "editor-preview/large-clipboard-rejected-api28.png": "6545d64e4258527e7d87594c2f9e7a5cded4adc0d71c8fcc61943e1e1bf5d265",
       "editor-preview/large-english-title-160-api28.png": "efa336e56908be13fa701d72e95065504630562770cf1f2cac4d2e2a1f46f990",
       "editor-preview/large-english-title-160-api35.png": "e002779569e904ab4fa58085173ea6f457cdc56370cb234b18d65f3bf554c6e6",
-      "editor-preview/large-find-final-api35.png": "61bd2968c49ebd3f61099f628ff6cd81cb610ec1bcb3fa1c87f31c849815b93a",
       "editor-preview/large-find-final-api28.png": "f311b185c3ccb14cb293a137fa2616babd16c4ffd5d90ceec3ab98e6a71d3eb2",
+      "editor-preview/large-find-final-api35.png": "61bd2968c49ebd3f61099f628ff6cd81cb610ec1bcb3fa1c87f31c849815b93a",
       "editor-preview/large-last-api28.png": "3f6b760cb7fc1f9f25c78b14d38529bccde115f5d08854a8811d7510575c2a7f",
       "editor-preview/large-last-api35.png": "a5324ee8a0e94f2366bf403c7522f77f76951fa81a77c44320d3b97e2a694994",
       "editor-preview/large-open-api28.png": "861d98a87cdd7179698e8d1661b372b37da2893cc6832c6b567cf9968f5bcec4",
@@ -948,108 +953,116 @@
       "editor-preview/large-preview-styled-api28.png": "628d27785c9a9d2f6e34f90c8ad233dd7acdcc6222a4b1f8fe3925c0da6d1e08",
       "editor-preview/large-preview-styled-api35.png": "459bd6d4bd1b3fc4b16870e9bbff59e317966de7e5624a43bc0abd39e2aee30f",
       "settings-preview/qwen-settings-320.png": "7987d4228f85ca0117bbf8879da3b31de166314c9fd3a33c2fbeea9eabbfc3b7",
-      "voice-preview/panel-ime.png": "52b34dae6b8c881e6b6271116cf637e407f8b3cd1645551e9e2bb5a7c87708c3"
+      "voice-preview/panel-ime.png": "5007106730c6aa0e154a82d2ad7c7cfa1feddb1cd3c68add64331889206b3793"
     },
     "viewed": {
+      "editor-preview/large-clipboard-rejected-api28.png": {
+        "sha256": "6545d64e4258527e7d87594c2f9e7a5cded4adc0d71c8fcc61943e1e1bf5d265",
+        "notes": "All3complete originals actuallyviewed. BothAPI rejection shows identical generic RU red message in editor, full selectedsource remains/no cut, copycontrol/footer clear. Large2MiB opens bounded2048section/navigation with fulltotal2105344. Blacklowerarea ComposeIMEfixture not actualkeyboard; normal scroll edges."
+      },
+      "editor-preview/large-clipboard-rejected-api35.png": {
+        "sha256": "86a5cc564a078600a1f76b32b79b591c29e4425df29fffa002be5720eda01dfd",
+        "notes": "All3complete originals actuallyviewed. BothAPI rejection shows identical generic RU red message in editor, full selectedsource remains/no cut, copycontrol/footer clear. Large2MiB opens bounded2048section/navigation with fulltotal2105344. Blacklowerarea ComposeIMEfixture not actualkeyboard; normal scroll edges."
+      },
       "editor-preview/large-open-api28.png": {
         "sha256": "861d98a87cdd7179698e8d1661b372b37da2893cc6832c6b567cf9968f5bcec4",
-        "notes": "All4complete originals viewed: bounded2MiB body/valid RU numeric first and last UTF16 ranges, available next/back/end/fullcopy controls, disabled edge controls, fixed toolbar/footer; ordinary scroll-edge partial row at footer. Black lower area is Compose IME fixture, not actual Signed keyboard proof."
+        "notes": "All3complete originals actuallyviewed. BothAPI rejection shows identical generic RU red message in editor, full selectedsource remains/no cut, copycontrol/footer clear. Large2MiB opens bounded2048section/navigation with fulltotal2105344. Blacklowerarea ComposeIMEfixture not actualkeyboard; normal scroll edges."
       },
       "editor-preview/large-open-api35.png": {
         "sha256": "2b4296e5301eb67a50d0a55b2d5ce7aefcaa4cf6bc06ead8c57d5e81e54235cb",
-        "notes": "All4complete originals viewed: bounded2MiB body/valid RU numeric first and last UTF16 ranges, available next/back/end/fullcopy controls, disabled edge controls, fixed toolbar/footer; ordinary scroll-edge partial row at footer. Black lower area is Compose IME fixture, not actual Signed keyboard proof."
+        "notes": "All4complete originals viewed. Bothlastsections show2103297–2105344 of2105344/correct disablednext; open35 boundedfirst. Boldlargepreview/160font keeps toolbar/footer readable with ordinary scrollclipped neighboringlines and datewrap. No new overlap/data truncation inferred from viewport."
       },
       "editor-preview/large-last-api28.png": {
         "sha256": "3f6b760cb7fc1f9f25c78b14d38529bccde115f5d08854a8811d7510575c2a7f",
-        "notes": "All4complete originals viewed: bounded2MiB body/valid RU numeric first and last UTF16 ranges, available next/back/end/fullcopy controls, disabled edge controls, fixed toolbar/footer; ordinary scroll-edge partial row at footer. Black lower area is Compose IME fixture, not actual Signed keyboard proof."
+        "notes": "All4complete originals viewed. Bothlastsections show2103297–2105344 of2105344/correct disablednext; open35 boundedfirst. Boldlargepreview/160font keeps toolbar/footer readable with ordinary scrollclipped neighboringlines and datewrap. No new overlap/data truncation inferred from viewport."
       },
       "editor-preview/large-last-api35.png": {
         "sha256": "a5324ee8a0e94f2366bf403c7522f77f76951fa81a77c44320d3b97e2a694994",
-        "notes": "All4complete originals viewed: bounded2MiB body/valid RU numeric first and last UTF16 ranges, available next/back/end/fullcopy controls, disabled edge controls, fixed toolbar/footer; ordinary scroll-edge partial row at footer. Black lower area is Compose IME fixture, not actual Signed keyboard proof."
+        "notes": "All4complete originals viewed. Bothlastsections show2103297–2105344 of2105344/correct disablednext; open35 boundedfirst. Boldlargepreview/160font keeps toolbar/footer readable with ordinary scrollclipped neighboringlines and datewrap. No new overlap/data truncation inferred from viewport."
       },
       "editor-preview/large-preview-styled-api28.png": {
         "sha256": "628d27785c9a9d2f6e34f90c8ad233dd7acdcc6222a4b1f8fe3925c0da6d1e08",
-        "notes": "All4complete originals viewed: bold large-font preview scrolls with normal viewport-edge cuts; footer wraps dates without overlap. Final whole-document needle highlighted fully above footer in bothAPIs, query remains focused, 1/1 and final full-source range valid. No unintended clipping or stale private content; blackIMEfixture not actualkeyboard."
+        "notes": "All4complete originals viewed. Bothlastsections show2103297–2105344 of2105344/correct disablednext; open35 boundedfirst. Boldlargepreview/160font keeps toolbar/footer readable with ordinary scrollclipped neighboringlines and datewrap. No new overlap/data truncation inferred from viewport."
       },
       "editor-preview/large-preview-styled-api35.png": {
         "sha256": "459bd6d4bd1b3fc4b16870e9bbff59e317966de7e5624a43bc0abd39e2aee30f",
-        "notes": "All4complete originals viewed: bold large-font preview scrolls with normal viewport-edge cuts; footer wraps dates without overlap. Final whole-document needle highlighted fully above footer in bothAPIs, query remains focused, 1/1 and final full-source range valid. No unintended clipping or stale private content; blackIMEfixture not actualkeyboard."
+        "notes": "All4complete originals viewed. BothAPI whole-documentFind selectedfinalneedle glyph fullyabovefooter withqueryfocus1of1, global2105356length preserved. Boldpreview35 scrollcutsnormal. ENhugetitle160 usesboundedsection/navigablecontinuation, dates AM/PMwrapintentional; no unintendedoverlap. ComposeblackIMEfixture notactualkeyboard."
       },
       "editor-preview/large-find-final-api28.png": {
         "sha256": "f311b185c3ccb14cb293a137fa2616babd16c4ffd5d90ceec3ab98e6a71d3eb2",
-        "notes": "All4complete originals viewed: bold large-font preview scrolls with normal viewport-edge cuts; footer wraps dates without overlap. Final whole-document needle highlighted fully above footer in bothAPIs, query remains focused, 1/1 and final full-source range valid. No unintended clipping or stale private content; blackIMEfixture not actualkeyboard."
+        "notes": "All4complete originals viewed. BothAPI whole-documentFind selectedfinalneedle glyph fullyabovefooter withqueryfocus1of1, global2105356length preserved. Boldpreview35 scrollcutsnormal. ENhugetitle160 usesboundedsection/navigablecontinuation, dates AM/PMwrapintentional; no unintendedoverlap. ComposeblackIMEfixture notactualkeyboard."
       },
       "editor-preview/large-find-final-api35.png": {
         "sha256": "61bd2968c49ebd3f61099f628ff6cd81cb610ec1bcb3fa1c87f31c849815b93a",
-        "notes": "All4complete originals viewed: bold large-font preview scrolls with normal viewport-edge cuts; footer wraps dates without overlap. Final whole-document needle highlighted fully above footer in bothAPIs, query remains focused, 1/1 and final full-source range valid. No unintended clipping or stale private content; blackIMEfixture not actualkeyboard."
+        "notes": "All4complete originals viewed. BothAPI whole-documentFind selectedfinalneedle glyph fullyabovefooter withqueryfocus1of1, global2105356length preserved. Boldpreview35 scrollcutsnormal. ENhugetitle160 usesboundedsection/navigablecontinuation, dates AM/PMwrapintentional; no unintendedoverlap. ComposeblackIMEfixture notactualkeyboard."
       },
       "editor-preview/large-english-title-160-api28.png": {
         "sha256": "efa336e56908be13fa701d72e95065504630562770cf1f2cac4d2e2a1f46f990",
-        "notes": "All4complete originals viewed: EN160 huge title bounded with correct numeric section/first-next-last-copy controls and normal partial next row at footer; AM/PM date wrapping intentional. Existing ENlarge andRU Find show current query/count/case+nav+close controls and selected needle fully visible, no overlap; scroll-edge top partial row intentional."
+        "notes": "All4complete originals viewed. BothAPI whole-documentFind selectedfinalneedle glyph fullyabovefooter withqueryfocus1of1, global2105356length preserved. Boldpreview35 scrollcutsnormal. ENhugetitle160 usesboundedsection/navigablecontinuation, dates AM/PMwrapintentional; no unintendedoverlap. ComposeblackIMEfixture notactualkeyboard."
       },
       "editor-preview/large-english-title-160-api35.png": {
         "sha256": "e002779569e904ab4fa58085173ea6f457cdc56370cb234b18d65f3bf554c6e6",
-        "notes": "All4complete originals viewed: EN160 huge title bounded with correct numeric section/first-next-last-copy controls and normal partial next row at footer; AM/PM date wrapping intentional. Existing ENlarge andRU Find show current query/count/case+nav+close controls and selected needle fully visible, no overlap; scroll-edge top partial row intentional."
-      },
-      "editor-find-preview/find-en-large-320.png": {
-        "sha256": "91c77e71d8996cabd9345fffa89ea8bd7ff5de1144c84b001a99a6b19937c6a3",
-        "notes": "All4complete originals viewed: EN160 huge title bounded with correct numeric section/first-next-last-copy controls and normal partial next row at footer; AM/PM date wrapping intentional. Existing ENlarge andRU Find show current query/count/case+nav+close controls and selected needle fully visible, no overlap; scroll-edge top partial row intentional."
-      },
-      "editor-find-preview/find-ru-320-ime.png": {
-        "sha256": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c",
-        "notes": "All4complete originals viewed: EN160 huge title bounded with correct numeric section/first-next-last-copy controls and normal partial next row at footer; AM/PM date wrapping intentional. Existing ENlarge andRU Find show current query/count/case+nav+close controls and selected needle fully visible, no overlap; scroll-edge top partial row intentional."
-      },
-      "editor-find-preview/audit-access-note-before.png": {
-        "sha256": "69c23498d19bff3583d1076638599fe3e831f1792a6d2b20c762da406a8617d0",
-        "notes": "All4complete originals viewed: authorized private task/book title/body visible before revoke; after revoke only Record unavailable/back with no cached title/body/media/toolbar. Book destination label and normal protected task controls intact before. No unintended overlap."
-      },
-      "editor-find-preview/audit-access-note-after.png": {
-        "sha256": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
-        "notes": "All4complete originals viewed: authorized private task/book title/body visible before revoke; after revoke only Record unavailable/back with no cached title/body/media/toolbar. Book destination label and normal protected task controls intact before. No unintended overlap."
+        "notes": "All4complete originals viewed. HugeENtitle35/font160 visibleboundedsection, naturalpartialrow/AMPMwrap no newoverlap. Authorizedbook/privatenote titlebodyvisible before; revokedbook after onlyRecordunavailable withoutprivatecontrols/text."
       },
       "editor-find-preview/audit-access-book-before.png": {
         "sha256": "d626380e40c95bb79dd60ef370ce8938518dfdefc1d9070656ec468ad488ec61",
-        "notes": "All4complete originals viewed: authorized private task/book title/body visible before revoke; after revoke only Record unavailable/back with no cached title/body/media/toolbar. Book destination label and normal protected task controls intact before. No unintended overlap."
+        "notes": "All4complete originals viewed. HugeENtitle35/font160 visibleboundedsection, naturalpartialrow/AMPMwrap no newoverlap. Authorizedbook/privatenote titlebodyvisible before; revokedbook after onlyRecordunavailable withoutprivatecontrols/text."
       },
       "editor-find-preview/audit-access-book-after.png": {
         "sha256": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
-        "notes": "All4complete originals viewed: authorized private task/book title/body visible before revoke; after revoke only Record unavailable/back with no cached title/body/media/toolbar. Book destination label and normal protected task controls intact before. No unintended overlap."
+        "notes": "All4complete originals viewed. HugeENtitle35/font160 visibleboundedsection, naturalpartialrow/AMPMwrap no newoverlap. Authorizedbook/privatenote titlebodyvisible before; revokedbook after onlyRecordunavailable withoutprivatecontrols/text."
+      },
+      "editor-find-preview/audit-access-note-before.png": {
+        "sha256": "69c23498d19bff3583d1076638599fe3e831f1792a6d2b20c762da406a8617d0",
+        "notes": "All4complete originals viewed. HugeENtitle35/font160 visibleboundedsection, naturalpartialrow/AMPMwrap no newoverlap. Authorizedbook/privatenote titlebodyvisible before; revokedbook after onlyRecordunavailable withoutprivatecontrols/text."
+      },
+      "editor-find-preview/audit-access-note-after.png": {
+        "sha256": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
+        "notes": "All4complete originals viewed. Revokedprivatenote onlyRecordunavailable; publicnote before/after unchangedvisible title/body/footer. RUFind2of2 selectedlastneedle fullyabovefooter/queryfocused, neighborline scrollcutnormal; blackIMEarea fixture only."
       },
       "editor-find-preview/audit-access-public-before.png": {
         "sha256": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
-        "notes": "All4complete originals viewed: public editor remains visible identically through unrelated revocation; settings before-delete Groq selected/keyblank/save disabled/delete enabled as fixture, no actual provider calls; Voice fake panel and caret above footer with ordinary scroll-edge row. BlackIMEfixture not actual keyboard. No unexpected overlap or stale private content."
+        "notes": "All4complete originals viewed. Revokedprivatenote onlyRecordunavailable; publicnote before/after unchangedvisible title/body/footer. RUFind2of2 selectedlastneedle fullyabovefooter/queryfocused, neighborline scrollcutnormal; blackIMEarea fixture only."
       },
       "editor-find-preview/audit-access-public-after.png": {
         "sha256": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
-        "notes": "All4complete originals viewed: public editor remains visible identically through unrelated revocation; settings before-delete Groq selected/keyblank/save disabled/delete enabled as fixture, no actual provider calls; Voice fake panel and caret above footer with ordinary scroll-edge row. BlackIMEfixture not actual keyboard. No unexpected overlap or stale private content."
+        "notes": "All4complete originals viewed. Revokedprivatenote onlyRecordunavailable; publicnote before/after unchangedvisible title/body/footer. RUFind2of2 selectedlastneedle fullyabovefooter/queryfocused, neighborline scrollcutnormal; blackIMEarea fixture only."
+      },
+      "editor-find-preview/find-ru-320-ime.png": {
+        "sha256": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c",
+        "notes": "All4complete originals viewed. Revokedprivatenote onlyRecordunavailable; publicnote before/after unchangedvisible title/body/footer. RUFind2of2 selectedlastneedle fullyabovefooter/queryfocused, neighborline scrollcutnormal; blackIMEarea fixture only."
+      },
+      "editor-find-preview/find-en-large-320.png": {
+        "sha256": "91c77e71d8996cabd9345fffa89ea8bd7ff5de1144c84b001a99a6b19937c6a3",
+        "notes": "All3complete originals viewed. ENFindlarge2of2 selectedglyph/currentcase clear, intentional footerAMPMwrap no overlap. Qwenbeforedelete selectedGroq/blanknewkey/saveDisabled/deleteEnabled; laterprovider checks are unchanged actualassertions not thispixel. Voicepanel/bodycaret/dates clear; fakeVoice/noAI andblackIMEfixture not actualkeyboard."
       },
       "settings-preview/qwen-settings-320.png": {
         "sha256": "7987d4228f85ca0117bbf8879da3b31de166314c9fd3a33c2fbeea9eabbfc3b7",
-        "notes": "All4complete originals viewed: public editor remains visible identically through unrelated revocation; settings before-delete Groq selected/keyblank/save disabled/delete enabled as fixture, no actual provider calls; Voice fake panel and caret above footer with ordinary scroll-edge row. BlackIMEfixture not actual keyboard. No unexpected overlap or stale private content."
+        "notes": "All3complete originals viewed. ENFindlarge2of2 selectedglyph/currentcase clear, intentional footerAMPMwrap no overlap. Qwenbeforedelete selectedGroq/blanknewkey/saveDisabled/deleteEnabled; laterprovider checks are unchanged actualassertions not thispixel. Voicepanel/bodycaret/dates clear; fakeVoice/noAI andblackIMEfixture not actualkeyboard."
       },
       "voice-preview/panel-ime.png": {
-        "sha256": "52b34dae6b8c881e6b6271116cf637e407f8b3cd1645551e9e2bb5a7c87708c3",
-        "notes": "All4complete originals viewed: public editor remains visible identically through unrelated revocation; settings before-delete Groq selected/keyblank/save disabled/delete enabled as fixture, no actual provider calls; Voice fake panel and caret above footer with ordinary scroll-edge row. BlackIMEfixture not actual keyboard. No unexpected overlap or stale private content."
+        "sha256": "5007106730c6aa0e154a82d2ad7c7cfa1feddb1cd3c68add64331889206b3793",
+        "notes": "All3complete originals viewed. ENFindlarge2of2 selectedglyph/currentcase clear, intentional footerAMPMwrap no overlap. Qwenbeforedelete selectedGroq/blanknewkey/saveDisabled/deleteEnabled; laterprovider checks are unchanged actualassertions not thispixel. Voicepanel/bodycaret/dates clear; fakeVoice/noAI andblackIMEfixture not actualkeyboard."
       }
     },
     "findings": [],
     "all_images_viewed": true,
     "manual_gate_passed": true,
-    "viewed_at": "2026-11-30T07:37:07.906783+00:00"
+    "viewed_at": "2026-11-30T09:25:10.019191+00:00"
   },
   "fresh_Room21": {
     "status": "INDEPENDENT_FRESH_GHA_ROOM21_SOURCE_ARTIFACT_EQUAL_NOT_APK_PROOF",
-    "source": "2a423047346e845ed2153397bbcd63ddc5019a68",
-    "artifact_id": 15356041665,
+    "source": "7366d8f3b594c03a9b836c9ddbce83440d7a5740",
+    "artifact_id": 15363215874,
     "workflow_run": {
-      "id": 46373508684,
+      "id": 46387921034,
       "repository_id": 1453932868,
       "head_repository_id": 1453932868,
-      "head_branch": "codex/postqueue-fixes73-target14-cleanup",
-      "head_sha": "2a423047346e845ed2153397bbcd63ddc5019a68"
+      "head_branch": "codex/postqueue-fixes73-target15-copy-feedback",
+      "head_sha": "7366d8f3b594c03a9b836c9ddbce83440d7a5740"
     },
-    "job_id": 141695586892,
-    "archive_sha256": "18760b6bb0c0fe78b0ea6b0ad3c2a7b4bbedfb2d6ce269d9dcd72598ee2f2b99",
+    "job_id": 141742831497,
+    "archive_sha256": "02247c9ab997271372f95abc44ab50383aaa11563cefc1972a77bab3ca286c0b",
     "archive_bytes": 35708,
     "schema_sha256": "d659439889b91b9830ffa6c62e8d504d6194bd6322636d5d4bde50f8b65b0698",
     "identity": "0610c5e174dadda504b83c49ec634110",
@@ -1058,7 +1071,7 @@
     "fresh_artifact_bytes_equal_committed_trusted_processor_schema": true,
     "new_identity_or_migration_invented": false,
     "actual_compiled_signed_apk_checked_by_this_script": false,
-    "verified_at": "2026-11-30T07:35:58.757332+00:00"
+    "verified_at": "2026-11-30T09:23:48.108470+00:00"
   },
   "same_AUD016_resolution": {
     "status": "RESOLVED_BY_ACTUAL_GHA_WITH_CURRENT_PRODUCTION_SOURCE",
@@ -1098,17 +1111,22 @@
     "actual_failures": 24,
     "actual_old_controls_passed": 48,
     "all_four_lexical_families_confirmed_both_APIs": true,
-    "actual_resolution_proof": "target14.zip.verification.json",
-    "actual_resolution_proof_sha256": "7408d48a626e39592678e2d61d664d7580893e1217fc97c177b5184c8782c272",
+    "actual_resolution_proof": "target15.zip.verification.json",
+    "actual_resolution_proof_sha256": "fef4890a622ee1e09c893df50a703158a7f69e1a18588a3ca1b901796ea47a6c",
     "actual_production_main_tree": "6f59bc0a697aef4d2f2c4c1b8d2cfc703c34979e",
     "actual_resolution_run": 46347139735,
     "prior_resolution_before_layout14": {
       "actual_resolution_proof": "target9.zip.verification.json",
       "actual_resolution_proof_sha256": "f6f50e711ac9bda201520c2e6d71b78ed7a1bc36cb98e10a7afb547614303c99"
     },
-    "current_production_main_tree": "03079386d0bac5b1e11266c7855a7f20007a3a34",
+    "current_production_main_tree": "2dfc4ce2bd3b54876e10eb2b03f940e85797b0e3",
     "layout14_same_parser_all100_JSON_actual_pass": true,
-    "updated_at": "2026-11-30T07:37:07.943036+00:00"
+    "updated_at": "2026-11-30T09:25:10.055299+00:00",
+    "prior_resolution_before_copy15": {
+      "actual_resolution_proof": "target14.zip.verification.json",
+      "actual_resolution_proof_sha256": "7408d48a626e39592678e2d61d664d7580893e1217fc97c177b5184c8782c272"
+    },
+    "copy15_same_parser_all100_JSON_actual_pass": true
   },
   "actual_Signed_large_layout_gate_pending": true,
   "not_installer": true

@@ -1,6 +1,6 @@
 {
   "status": "SOURCE_ACCEPTANCE_MATRIX_FINAL_GATES_PENDING_NOT20_FIXED_PASS",
-  "source": "8e8e3dda273a7382f3c41d84163f3626c94d8455",
+  "source": "983b0a7fffeb68a6b4609fb3192dd59198f3e75c",
   "verified_installer_still": "1.10.72/code95",
   "candidate": "1.10.73/code96/Room21",
   "rows": [
@@ -47,7 +47,7 @@
     {
       "id": "AUD-006",
       "scope": "accepted large parent and own backup restore",
-      "development_evidence": "storage99 NativeRoom/VM/realAEAD oldlarge+NUL+UTF8/type controls; actual0706 Signed2MiB UI Constraints crash; new lossless bounded title/body/preview+globalFind, UTF16 edits/undo/fullcopy+setter-rejection/private-current-reader cases all18 PASS API28/35. Actual fresh Signed largeopen and wholecopy/currentPID/noFATAL/wholeRows still required. Clipboard Binder content/limit not measured.",
+      "development_evidence": "storage99 NativeRoom/VM/realAEAD oldlarge+NUL+UTF8/type controls; actualABE API28 Toast rejectionfeedback crash; Compose-only generic feedback192 controls and22 original views now pass, new Signed wholecopy still required.; actual0706 Signed2MiB UI Constraints crash; new lossless bounded title/body/preview+globalFind, UTF16 edits/undo/fullcopy+setter-rejection/private-current-reader cases all18 PASS API28/35. Actual fresh Signed largeopen and wholecopy/currentPID/noFATAL/wholeRows still required. Clipboard Binder content/limit not measured.",
       "required_final_proofs": "full + criticallarge open2MiB bothAPI",
       "limits": "no keyboard2MiB save or actualAPKpickerrestore claim; no truncation",
       "corrective_status": "source_applied_final_fresh_gates_pending"
@@ -174,7 +174,7 @@
   "all_future138_views_not_claimed": true,
   "new_fragment_tie_regression_is_corrective_followup_not_newauditroot": true,
   "legacyQuickUI_232failure_rootcause_unclassified": true,
-  "updated_at": "2026-11-30T07:37:14.941492+00:00",
+  "updated_at": "2026-11-30T09:25:27.030475+00:00",
   "production_source_unchanged_from": "9c4df6284bc05a35268662badc3a9460e404eca1",
   "proper269_actual_success": true,
   "proper100_actual_success": true,

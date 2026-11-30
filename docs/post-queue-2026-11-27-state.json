@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 13885101,
+    "active_ms": 14076543,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -3641,6 +3641,33 @@
           "/workspace/scratch/notels-postqueue-fixes/save_and_target15_copy_feedback.py",
           "/workspace/scratch/notels-postqueue-fixes/verify_target15.py"
         ]
+      },
+      {
+        "start": "2026-11-30T09:09:47.120238+00:00",
+        "scope": "Prepare new-source copy15 gate verifiers/readiness with immutable baseline paths retained and provenGC now in signed source; no Androidpass assumed",
+        "source_head": "983b0a7fffeb68a6b4609fb3192dd59198f3e75c",
+        "end": "2026-11-30T09:11:29.577693+00:00",
+        "active_ms": 102457,
+        "notes": "Prepared separate copy15 proper/full/Signed/native/critical/final helpers with exact1294/282/283sourcehash inventory,192/22proper, newDEX vs actualABEToastcrash, and provenGC already in signedsource requiring no new scriptcarry. Sourcepreflight caught/corrected stale archivedjournal basename before execution; immutable72 paths retained.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/copy15-gate-preparation-source-review.json",
+          "/workspace/scratch/notels-postqueue-fixes/strict_gc_readiness_binding_copy15.py",
+          "/workspace/scratch/notels-postqueue-fixes/prepare_ready_corrective73_copy15.py"
+        ]
+      },
+      {
+        "start": "2026-11-30T09:23:41.255113+00:00",
+        "scope": "Independently verify actual proper192 reports/runtimepins/lint/source and freshRoom; actuallyview all22 freshoriginals including both clipboard errorfeedback screens",
+        "source_head": "983b0a7fffeb68a6b4609fb3192dd59198f3e75c",
+        "end": "2026-11-30T09:25:10.240406+00:00",
+        "active_ms": 88985,
+        "notes": "Strictactual192/0/all29/runtime12SHA512/lint0/209host/source/Room21passed; ALL22freshoriginals actuallyviewed/hashbound incl2genericComposefailuremessages/retainedsource,12large,6privacy,2Find/Qwen/Voice. Localwrongcwd verifierpreflight preserved then sameasserts rerun correctrepo; actualJSON100 rebound currentmainTREE.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target15.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/target15-room.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/target15-reviewed.json",
+          "/workspace/scratch/notels-postqueue-fixes/target15-local-verifier-cwd-preflight.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -3654,7 +3681,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T09:09:01.021428+00:00",
+  "updated_at": "2026-11-30T09:25:10.240406+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
@@ -3681,7 +3708,7 @@
     "version": "1.10.73",
     "code": 96,
     "Room": 21,
-    "tested_app_source": "8e8e3dda273a7382f3c41d84163f3626c94d8455",
+    "tested_app_source": "983b0a7fffeb68a6b4609fb3192dd59198f3e75c",
     "stage": "normal_full1294_ready_expected_NOTpass",
     "target_passed": 192,
     "final_verified_roots": 0
