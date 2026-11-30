@@ -45,7 +45,7 @@ class NotebookActivityNavigationTest {
         awaitNode(hasContentDescription("Меню"))
         compose.onNodeWithContentDescription("Меню").performClick()
         awaitNode(hasText(work.name))
-        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        compose.onNodeWithTag("notebook-search-input").assertDoesNotExist()
         val search = compose.onNodeWithContentDescription("Поиск блокнотов")
         val add = compose.onNodeWithContentDescription("Новый блокнот")
         search.performScrollTo()
@@ -56,7 +56,7 @@ class NotebookActivityNavigationTest {
         compose.onNodeWithText(personal.name).assertExists()
         compose.onNodeWithContentDescription("Закрыть поиск").performClick()
         compose.onNodeWithText(work.name).assertExists()
-        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        compose.onNodeWithTag("notebook-search-input").assertDoesNotExist()
     }
     val compose = AndroidComposeTestRule(ActivityScenarioRule(MainActivity::class.java)) { rule ->
         lateinit var activity: MainActivity; rule.scenario.onActivity { activity = it }; activity

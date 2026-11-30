@@ -45,14 +45,14 @@ def main():
     global OUT
     OUT = Path(args.output); OUT.mkdir(parents=True, exist_ok=True); ui.OUT = OUT
     schema = json.loads(Path(args.schema_json).read_text())['database']
-    assert schema['version'] == 21
+    assert schema['version'] == 22
     helper = EditorFind(); helper.prepare(); ui.tree = helper.tree
     ui.root_device(); ui.adb('install', '-r', args.apk)
     sdk = int(ui.adb('shell', 'getprop', 'ro.build.version.sdk').strip())
     ui.adb('shell', 'am', 'start', '-W', '-n', ui.PACKAGE + '/.MainActivity')
     ui.adb('shell', 'am', 'force-stop', ui.PACKAGE)
     connection, remote, target = running.copy_database(OUT / 'fixture-input')
-    assert connection.execute('PRAGMA user_version').fetchone() == (21,)
+    assert connection.execute('PRAGMA user_version').fetchone() == (schema['version'],)
     assert connection.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone() == (schema['identityHash'],)
     book = running.insert(connection, 'notebooks', {'syncId': f'find-book-{sdk}', 'name': 'Find fixture notebook'})
     body = fixture_body(); identity = f'find-note-{sdk}'
@@ -135,7 +135,7 @@ def main():
     (OUT / 'find-database.json').write_text(json.dumps({'before': before, 'after': final}, ensure_ascii=False, indent=2) + '\n')
     for folder in OUT.glob('fixture-*'): shutil.rmtree(folder)
     result = {'status': 'success', 'api': sdk, 'apk_sha256': hashlib.sha256(Path(args.apk).read_bytes()).hexdigest(),
-        'room_version': 21, 'room_identity': schema['identityHash'], 'actual_android_emulator': True,
+        'room_version': schema['version'], 'room_identity': schema['identityHash'], 'actual_android_emulator': True,
         'minified_installed_apk': True, 'body_sha256': body_sha, 'events': events,
         'literal_case_prev_next_wrap': True, 'native_selected_glyph_in_viewport_with_query_focus': True,
         'actual_find_voice_panel_handover_without_recognizer_start': True,
