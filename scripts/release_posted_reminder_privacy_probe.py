@@ -15,7 +15,7 @@ import release_running_task_probe as running
 from release_subtasks_probe import replace_database
 from live_hierarchy_probe import LiveHierarchy
 from audit_editor_revocation_probe import visible
-from corrective_release_binding import bind
+from corrective_release_binding import bind, read_binding, require_schema
 from posted_menu_input_readiness import open_menu
 SOURCE=APK_SHA=None
 from audit_editor_peer_probe import frozen_threads,single_pid
@@ -81,8 +81,7 @@ def frozen_rows(label):
         conn=sqlite3.connect(folder/'notessync.db');conn.row_factory=sqlite3.Row
         try:
             conn.execute('PRAGMA query_only=ON')
-            assert conn.execute('PRAGMA user_version').fetchone()[0]==21
-            assert conn.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone()[0]=='0610c5e174dadda504b83c49ec634110'
+            require_schema(conn)
             rows={table:[dict(r) for r in conn.execute('SELECT * FROM '+table+' ORDER BY id')] for table in ['notes','notebooks']}
         finally:conn.close()
     finally:
@@ -125,7 +124,7 @@ def main():
     running.wait(lambda:subprocess.run(['adb','shell','test','-s',remote],capture_output=True,timeout=15).returncode==0,'Initial Room database missing')
     ui.adb('shell','am','force-stop',ui.PACKAGE)
     conn,remote,target=running.copy_database(OUT/'fixture-input');conn.row_factory=sqlite3.Row
-    assert conn.execute('PRAGMA user_version').fetchone()[0]==21
+    require_schema(conn, read_binding(a.binding)['room'])
     assert conn.execute('SELECT COUNT(*) FROM notes').fetchone()[0]==0
     assert conn.execute('SELECT COUNT(*) FROM notebooks').fetchone()[0]==0
     salt=bytes(range(16));encoded=base64.b64encode(hashlib.pbkdf2_hmac('sha256',PASSWORD.encode(),salt,120000,32)).decode()

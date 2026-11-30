@@ -10,7 +10,7 @@ import release_running_task_probe as running
 from release_subtasks_probe import replace_database
 from live_hierarchy_probe import LiveHierarchy
 from audit_editor_revocation_probe import new_task_flags,task_id,visible
-from corrective_release_binding import bind
+from corrective_release_binding import bind, read_binding, require_schema
 SOURCE=APK_SHA=None
 OUT=Path('peer-audit')
 
@@ -57,8 +57,7 @@ def read_live(label,id):
         conn=sqlite3.connect(folder/'notessync.db');conn.row_factory=sqlite3.Row
         try:
             conn.execute('PRAGMA query_only=ON')
-            assert conn.execute('PRAGMA user_version').fetchone()[0]==21
-            assert conn.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone()[0]=='0610c5e174dadda504b83c49ec634110'
+            require_schema(conn)
             row=conn.execute('SELECT * FROM notes WHERE id=?',(id,)).fetchone();assert row is not None
             value=dict(row)
         finally:conn.close()
@@ -183,8 +182,7 @@ def main():
     raw=ui.adb('shell','am','start','-W','-n',ui.PACKAGE+'/.MainActivity');assert 'Status: ok' in raw
     ui.adb('shell','am','force-stop',ui.PACKAGE)
     conn,remote,target=running.copy_database(OUT/'fixture-input')
-    assert conn.execute('PRAGMA user_version').fetchone()==(21,)
-    assert conn.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone()==('0610c5e174dadda504b83c49ec634110',)
+    require_schema(conn, read_binding(a.binding)['room'])
     cases=[]
     for task in [False,True]:
         for peer in [False,True]:

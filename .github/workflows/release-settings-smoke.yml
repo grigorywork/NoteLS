@@ -115,7 +115,9 @@ jobs:
             if [ '${{ steps.input.outputs.version_code }}' -ge 92 ]; then python3 scripts/release_ui_motion_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/ui-motion-api28; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 93 ]; then python3 scripts/release_launcher_artwork_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-artwork-api28; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 94 ]; then python3 scripts/release_editor_find_probe.py --apk '${{ steps.input.outputs.apk_path }}' --schema-json release-settings-probe/room-schema.json --output release-settings-probe/editor-find-api28; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 96 ]; then python3 scripts/release_editor_access_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/editor-access-api28 --source "$EXPECTED_SOURCE" --apk-sha256 '${{ steps.input.outputs.apk_sha256 }}' --signed-run "$SIGNED_RUN_ID"; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 96 ]; then python3 scripts/release_editor_access_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/editor-access-api28 --source "$EXPECTED_SOURCE" --apk-sha256 '${{ steps.input.outputs.apk_sha256 }}' --signed-run "$SIGNED_RUN_ID" --room-version '${{ steps.input.outputs.room_version }}'; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 97 ]; then python3 scripts/release_home_widgets_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/home-widgets-api28 --schema-json release-settings-probe/room-schema.json; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 97 ]; then python3 scripts/release_notebook_board_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/notebook-board-api28 --schema-json release-settings-probe/room-schema.json; fi
       - name: Verify launcher choices on Android 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -136,7 +138,10 @@ jobs:
             if [ '${{ steps.input.outputs.version_code }}' -ge 92 ]; then python3 scripts/release_ui_motion_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/ui-motion-api35; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 93 ]; then python3 scripts/release_launcher_artwork_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-artwork-api35; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 94 ]; then python3 scripts/release_editor_find_probe.py --apk '${{ steps.input.outputs.apk_path }}' --schema-json release-settings-probe/room-schema.json --output release-settings-probe/editor-find-api35; fi
-            if [ '${{ steps.input.outputs.version_code }}' -ge 96 ]; then python3 scripts/release_editor_access_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/editor-access-api35 --source "$EXPECTED_SOURCE" --apk-sha256 '${{ steps.input.outputs.apk_sha256 }}' --signed-run "$SIGNED_RUN_ID"; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 96 ]; then python3 scripts/release_editor_access_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/editor-access-api35 --source "$EXPECTED_SOURCE" --apk-sha256 '${{ steps.input.outputs.apk_sha256 }}' --signed-run "$SIGNED_RUN_ID" --room-version '${{ steps.input.outputs.room_version }}'; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 97 ]; then python3 scripts/release_home_widgets_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/home-widgets-api35 --schema-json release-settings-probe/room-schema.json; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 97 ]; then python3 scripts/release_notebook_board_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/notebook-board-api35 --schema-json release-settings-probe/room-schema.json; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 97 ]; then python3 scripts/release_home_system_back_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/home-system-back-api35; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

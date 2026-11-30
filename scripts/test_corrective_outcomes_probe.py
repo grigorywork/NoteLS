@@ -2,7 +2,7 @@ import json,hashlib,tempfile,unittest
 from pathlib import Path
 from copy import deepcopy
 import corrective_outcomes as p
-from corrective_release_binding import bind,PIN
+from corrective_release_binding import assert_badging, bind, PIN
 S=Path(__file__).parent
 class ActualUnsafeReleaseRejectionTest(unittest.TestCase):
     def fixture(self,name):
@@ -34,3 +34,10 @@ class ActualUnsafeReleaseRejectionTest(unittest.TestCase):
             for mutation in [{'version':'1.10.72'},{'code':95},{'certificate_sha256':'0'*64},{'apk_sha256':'0'*64},{'source':'invalid'},{'signed_run_id':'0'}]:
                 binding.write_text(json.dumps(value|mutation))
                 with self.assertRaises(AssertionError):bind(apk,binding)
+            newer = value | {'version': '1.10.74', 'code': 97, 'room': 22}
+            binding.write_text(json.dumps(newer))
+            self.assertEqual((newer['source'], newer['apk_sha256']), bind(apk, binding))
+            badging = "package: name='com.notessync.app' versionCode='97' versionName='1.10.74'\nsdkVersion:'26'\ntargetSdkVersion:'35'\n"
+            self.assertEqual(22, assert_badging(badging)['room'])
+            binding.write_text(json.dumps(newer | {'room': 21}))
+            with self.assertRaises(AssertionError): bind(apk, binding)

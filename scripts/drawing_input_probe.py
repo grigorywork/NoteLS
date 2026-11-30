@@ -1,4 +1,4 @@
-"""Disposable UiAutomation finger/stylus injector. Compile and execute ONLY on GHA emulators."""
+"""Disposable UiAutomation pointer injector. Compile and execute ONLY on GHA emulators."""
 import json
 import uuid
 import live_hierarchy_probe as live
@@ -25,24 +25,30 @@ JAVA = live.JAVA.replace('private String nonce;', '''private String nonce;
         if (Math.min(x1,x2)<0 || Math.min(y1,y2)<0 || Math.max(x1,x2)>=screenWidth || Math.max(y1,y2)>=screenHeight)
             throw new IllegalArgumentException("Stroke must stay inside display bounds");
         boolean stylus = "stylus".equals(arguments.getString("tool"));
-        if (!stylus && !"finger".equals(arguments.getString("tool"))) throw new IllegalArgumentException("Unsupported tool");
+        boolean mouse = "mouse".equals(arguments.getString("tool"));
+        if (!stylus && !mouse && !"finger".equals(arguments.getString("tool"))) throw new IllegalArgumentException("Unsupported tool");
         boolean cancel = "cancel".equals(arguments.getString("ending"));
         if (!cancel && !"up".equals(arguments.getString("ending"))) throw new IllegalArgumentException("Unsupported ending");
+        int hold = Integer.parseInt(arguments.getString("hold", "0"));
+        if (hold < 0 || hold > 1500) throw new IllegalArgumentException("Input hold outside fixture range");
         long down = SystemClock.uptimeMillis();
         android.view.MotionEvent.PointerProperties properties = new android.view.MotionEvent.PointerProperties();
-        properties.id=0; properties.toolType=stylus ? android.view.MotionEvent.TOOL_TYPE_STYLUS : android.view.MotionEvent.TOOL_TYPE_FINGER;
-        int source=stylus ? android.view.InputDevice.SOURCE_STYLUS : android.view.InputDevice.SOURCE_TOUCHSCREEN;
+        properties.id=0; properties.toolType=stylus ? android.view.MotionEvent.TOOL_TYPE_STYLUS :
+            mouse ? android.view.MotionEvent.TOOL_TYPE_MOUSE : android.view.MotionEvent.TOOL_TYPE_FINGER;
+        int source=stylus ? android.view.InputDevice.SOURCE_STYLUS :
+            mouse ? android.view.InputDevice.SOURCE_MOUSE : android.view.InputDevice.SOURCE_TOUCHSCREEN;
         for (int index=0;index<=10;index++) {
             android.view.MotionEvent.PointerCoords coords=new android.view.MotionEvent.PointerCoords();
             coords.x=x1+(x2-x1)*index/10f; coords.y=y1+(y2-y1)*index/10f; coords.pressure=1f; coords.size=0.1f;
             int action=index==0 ? android.view.MotionEvent.ACTION_DOWN :
                 index==10 ? (cancel ? android.view.MotionEvent.ACTION_CANCEL : android.view.MotionEvent.ACTION_UP) : android.view.MotionEvent.ACTION_MOVE;
+            int buttons = mouse && index < 10 ? android.view.MotionEvent.BUTTON_PRIMARY : 0;
             android.view.MotionEvent event=android.view.MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,1,
-                new android.view.MotionEvent.PointerProperties[]{properties},new android.view.MotionEvent.PointerCoords[]{coords},0,0,1f,1f,0,0,source,0);
+                new android.view.MotionEvent.PointerProperties[]{properties},new android.view.MotionEvent.PointerCoords[]{coords},0,buttons,1f,1f,0,0,source,0);
             if (event.getToolType(0)!=properties.toolType || event.getSource()!=source) throw new IllegalStateException("Native motion event tool/source mismatch");
             try { if (!automation.injectInputEvent(event,true)) throw new IllegalStateException("Input injection rejected"); }
             finally { event.recycle(); }
-            if(index<10)SystemClock.sleep(16);
+            if(index<10)SystemClock.sleep(index == 0 ? 16 + hold : 16);
         }
     }
     private AccessibilityNodeInfo liveRoot''')
@@ -59,11 +65,18 @@ class DrawingInput(live.LiveHierarchy):
             live.JAVA=original
 
     def stroke(self, tool, box, ending='up', output=None):
-        assert self.prepared and tool in ('finger','stylus') and ending in ('up','cancel')
-        assert len(box)==4 and box[2]>box[0] and box[3]>box[1]
-        x1,y1,x2,y2=box
+        assert self.prepared and tool in ('finger', 'stylus') and ending in ('up', 'cancel')
+        assert len(box) == 4 and box[2] > box[0] and box[3] > box[1]
+        return self._inject(tool, box, ending, output, hold=0)
+
+    def drag(self, tool, box, hold=0):
+        assert self.prepared and tool in ('finger', 'mouse')
+        assert len(box) == 4 and box[:2] != box[2:] and 0 <= hold <= 1500
+        return self._inject(tool, box, 'up', None, hold)
+
+    def _inject(self, tool, box, ending, output, hold):
         nonce=uuid.uuid4().hex
-        args=['-e','nonce',nonce,'-e','operation','stroke','-e','tool',tool,'-e','ending',ending]
+        args=['-e','nonce',nonce,'-e','operation','stroke','-e','tool',tool,'-e','ending',ending,'-e','hold',str(hold)]
         for key,value in zip(('x1','y1','x2','y2'),box):args+=['-e',key,str(value)]
         result=ui.adb('shell','am','instrument','-w',*args,live.PACKAGE+'/.ProbeInstrumentation')
         if output is not None: output.write_text(result)

@@ -6,6 +6,7 @@ import release_settings_gc_probe as ui
 import release_running_task_probe as running
 from release_subtasks_probe import replace_database
 from live_hierarchy_probe import LiveHierarchy
+from corrective_release_binding import assert_badging, require_schema
 
 APK_SHA=None
 SOURCE=None
@@ -18,14 +19,6 @@ OUT=Path('editor-access-release')
 def new_task_flags():
     # Public Intent flags; Android28 parseCommandArgs supports -f, not --activity-new-task.
     return ('-f',hex(0x10000000 | 0x08000000))
-
-def assert_badging(raw):
-    assert "package: name='com.notessync.app' versionCode='96' versionName='1.10.73'" in raw
-    assert 'application-debuggable' not in raw
-    minimum=re.findall(r"(?m)^(?:sdkVersion|minSdkVersion):'(\d+)'$",raw)
-    target=re.findall(r"(?m)^targetSdkVersion:'(\d+)'$",raw)
-    assert minimum==['26'] and target==['35'],'Exact candidate73 min26/target35 required'
-    return {'min_sdk':26,'target_sdk':35,'version':'1.10.73','code':96,'non_debuggable':True}
 
 def task_id(raw):
     rows=[line for line in raw.splitlines() if re.search(r'(?:mResumedActivity|topResumedActivity)\s*[:=]',line)
@@ -49,6 +42,7 @@ def main():
     global OUT, SOURCE, APK_SHA
     p=argparse.ArgumentParser();p.add_argument('--apk',required=True);p.add_argument('--output',required=True)
     p.add_argument('--source',required=True);p.add_argument('--apk-sha256',required=True);p.add_argument('--signed-run',required=True)
+    p.add_argument('--room-version', type=int, default=21)
     a=p.parse_args();assert re.fullmatch('[a-f0-9]{40}',a.source) and re.fullmatch('[a-f0-9]{64}',a.apk_sha256) and re.fullmatch('[0-9]+',a.signed_run)
     SOURCE=a.source;APK_SHA=a.apk_sha256;OUT=Path(a.output);OUT.mkdir(parents=True,exist_ok=True);ui.OUT=OUT
     assert hashlib.sha256(Path(a.apk).read_bytes()).hexdigest()==APK_SHA
@@ -58,8 +52,7 @@ def main():
     launch=ui.adb('shell','am','start','-W','-n',ui.PACKAGE+'/.MainActivity');assert 'Status: ok' in launch
     ui.adb('shell','am','force-stop',ui.PACKAGE)
     conn,remote,target=running.copy_database(OUT/'fixture-input');conn.row_factory=sqlite3.Row
-    assert conn.execute('PRAGMA user_version').fetchone()[0]==21
-    assert conn.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone()[0]=='0610c5e174dadda504b83c49ec634110'
+    require_schema(conn, a.room_version)
     salt=bytes(range(16));encoded=base64.b64encode(hashlib.pbkdf2_hmac('sha256',PASSWORD.encode(),salt,120000,32)).decode()
     book=running.insert(conn,'notebooks',{'syncId':f'privacy-book-{api}','name':BOOK,'isProtected':1,
         'passwordHash':encoded,'passwordSalt':base64.b64encode(salt).decode(),'createdAt':1000000,'updatedAt':2000000})

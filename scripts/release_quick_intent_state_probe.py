@@ -10,7 +10,7 @@ import release_settings_gc_probe as ui
 import release_running_task_probe as running
 from release_subtasks_probe import replace_database
 from live_hierarchy_probe import LiveHierarchy
-from corrective_release_binding import bind
+from corrective_release_binding import bind, read_binding, require_schema
 SOURCE=APK_SHA=None
 from quick_intent_caller import CallerFixture,PACKAGE as CALLER
 OUT=Path('quick-intent-audit')
@@ -72,8 +72,7 @@ def main():
     ui.adb('shell','am','start','-W','-n',ui.PACKAGE+'/.MainActivity');ui.wait_for_control('Меню')
     ui.adb('shell','am','force-stop',ui.PACKAGE)
     conn,remote,target=running.copy_database(OUT/'fixture-seed');conn.row_factory=sqlite3.Row
-    assert conn.execute('PRAGMA user_version').fetchone()[0]==21
-    assert conn.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone()[0]=='0610c5e174dadda504b83c49ec634110'
+    require_schema(conn, read_binding(a.binding)['room'])
     salt=bytes(range(16));secret=base64.b64encode(hashlib.pbkdf2_hmac('sha256',b'SyntheticOnly572',salt,120000,32)).decode()
     ids={}
     for kind in ['public','protected']:

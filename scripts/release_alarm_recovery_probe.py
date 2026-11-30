@@ -15,7 +15,7 @@ import release_settings_gc_probe as ui
 import release_running_task_probe as running
 from release_subtasks_probe import replace_database
 from live_hierarchy_probe import LiveHierarchy
-from corrective_release_binding import bind
+from corrective_release_binding import bind, read_binding, require_schema
 SOURCE=APK_SHA=None
 
 OUT=Path('alarm-capacity-audit')
@@ -150,7 +150,7 @@ def main():
     running.wait(lambda:subprocess.run(['adb','shell','test','-s',remote],capture_output=True,timeout=15).returncode==0,'Room missing')
     ui.adb('shell','am','force-stop',ui.PACKAGE)
     conn,remote,baseline=running.copy_database(OUT/'fixture-baseline')
-    assert conn.execute('PRAGMA user_version').fetchone()==(21,) and conn.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone()==('0610c5e174dadda504b83c49ec634110',)
+    require_schema(conn, read_binding(a.binding)['room'])
     assert conn.execute('SELECT COUNT(*) FROM notes').fetchone()==(0,)
     assert conn.execute('SELECT COUNT(*) FROM notebooks').fetchone()==(0,)
     conn.close()

@@ -31,7 +31,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Host guards and signed73 source identity
+      - name: Host guards and exact signed source identity
         run: |
           PYTHONPATH=scripts python3 - <<'PYHOST'
           import pathlib,unittest
@@ -79,7 +79,7 @@ jobs:
           python3 - <<'PY'
           import pathlib,hashlib,subprocess,re,json,os,sys
           sys.path.insert(0,'scripts')
-          from corrective_release_binding import assert_badging
+          from corrective_release_binding import assert_badging, SCHEMA_HASHES
           out=pathlib.Path('release-critical-probe');out.mkdir(exist_ok=True)
           folder=pathlib.Path('release-apk');files=list(folder.iterdir());apks=list(folder.glob('*.apk'))
           assert len(files)==3 and len(apks)==1 and {p.name for p in files}=={apks[0].name,'README.txt','SHA256SUMS'}
@@ -97,11 +97,20 @@ jobs:
           (out/'badging.txt').write_text(badging)
           (out/'manifest.txt').write_text(subprocess.check_output([str(tools/'aapt2'),'dump','xmltree',str(apk),'--file','AndroidManifest.xml'],text=True))
           (out/'apksigner.txt').write_text(signed)
-          assert_badging(badging)
+          profile = assert_badging(badging)
+          source = os.environ['EXPECTED_SOURCE']
+          gradle = subprocess.check_output(['git', 'show', source + ':app/build.gradle.kts'], text=True)
+          assert re.findall(r'(?m)^\s*versionCode\s*=\s*(\d+)\s*$', gradle) == [str(profile['code'])]
+          assert re.findall(r'(?m)^\s*versionName\s*=\s*"([^"]+)"\s*$', gradle) == [profile['version']]
+          room = profile['room']
+          schema = subprocess.check_output(['git', 'show', source + f':app/schemas/com.notessync.app.data.local.AppDatabase/{room}.json'])
+          schema_info = json.loads(schema)['database']
+          assert schema_info['version'] == room and schema_info['identityHash'] == SCHEMA_HASHES[room]
           out=pathlib.Path('release-critical-probe');out.mkdir(exist_ok=True)
+          (out/'room-schema.json').write_bytes(schema)
           (out/'input.json').write_text(json.dumps({'source':os.environ['EXPECTED_SOURCE'],'signed_run':os.environ['SIGNED_RUN_ID'],
               'signed_run_id':os.environ['SIGNED_RUN_ID'],'apk_sha256':digest,'certificate':pin,'certificate_sha256':pin,
-              'non_debuggable':True,'version':'1.10.73','code':96,'room':21,
+              **profile,
               'status':'independent_input_verified_NOT_runtime_pass'},indent=2))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('apk_path='+str(apk)+'\n')
           PY
