@@ -1,0 +1,122 @@
+{
+  "status": "OBSERVATIONS_ONLY_EXACT_ADOPTED_PEER_CAPTURE_AND_GENUINE_STALE_REFUSAL_NOT_STAGE_PASS",
+  "workflow_run": {
+    "id": 46335341727,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-fixes73-protection-peer-diagnostic",
+    "head_sha": "99b361fcab34e69322b23a25d3af7d459d492a15"
+  },
+  "artifact_id": 15339384337,
+  "archive_bytes": 23105,
+  "archive_sha256": "748d6d4589a50c5d9f661319e7148b9d5cfd35bcd9eb05f106564fbf2eb6bff7",
+  "tests": 35,
+  "failures": 1,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.ai.EditorTransformTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e7f1da2b9f85401c7b31ee97f0113afeb39c1a4a81b98ffdd32412658cdc8348"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformCaptureSaveRaceTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "fbee2e07c246865ab39b8af4047fec0e9c34d6e4846fad8199cffe201adefccd"
+    },
+    {
+      "name": "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "59c4f4b40ac645db3dc7444bf307c3db7ff4a82aedcd769d29493c3ce2729591"
+    },
+    {
+      "name": "com.notessync.app.notes.audit.EditorPeerMetadataAuditTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "7bdb43dff1824d9a0e8c26468e39906be145cb73951b68a48272a5fdc29c7e59"
+    },
+    {
+      "name": "com.notessync.app.security.audit.CredentialSetupRevocationTest",
+      "tests": 9,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "aa8605a25c0b1cbd43aef8dd9096db90d5a3dfefbb82d561baa6981c6cc4aeb6"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorPeerSaveSafetyTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2919dea1b08328d990dd9377839a3766bcdc9b12897682520a76fc6c55bf33ce"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest",
+      "tests": 4,
+      "failures": 1,
+      "ignored": 0,
+      "report_sha256": "38e32e28659537f08354aea2793df5020e2cdef3d0eb1aa5ba128232faf21ae8"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorProtectionPeerCaptureDiagnosticsTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b5234c51a8a32d31e6ea5f4de72b687172838d904cf85b0d0f4e0934b61e7d03"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.ai.EditorTransformTest": [],
+    "com.notessync.app.ai.TransformCaptureSaveRaceTest": [],
+    "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest": [],
+    "com.notessync.app.notes.audit.EditorPeerMetadataAuditTest": [],
+    "com.notessync.app.security.audit.CredentialSetupRevocationTest": [],
+    "com.notessync.app.ui.notes.EditorPeerSaveSafetyTest": [],
+    "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest": [
+      "own protection command cannot bless a stale peer document for transformation"
+    ],
+    "com.notessync.app.ui.notes.audit.EditorProtectionPeerCaptureDiagnosticsTest": []
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.ai.EditorTransformTest": [],
+    "com.notessync.app.ai.TransformCaptureSaveRaceTest": [
+      "Own save completed during held capture read: null\n"
+    ],
+    "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest": [
+      "AUDIT_TRANSFORM_APPLY accepted=false peerPreserved=true body=Newer peer body\n"
+    ],
+    "com.notessync.app.notes.audit.EditorPeerMetadataAuditTest": [
+      "EDITOR_PEER_METADATA task=true peerEdit=false favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\nEDITOR_PEER_METADATA task=true peerEdit=true favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\nEDITOR_PEER_METADATA task=false peerEdit=true favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\nEDITOR_PEER_METADATA task=false peerEdit=false favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\n"
+    ],
+    "com.notessync.app.security.audit.CredentialSetupRevocationTest": [
+      "CREDENTIAL_SETUP_REVOKE kind=book revoke=global actualKdf=true protected=false granted=false unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=book revoke=none actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=editor revoke=global actualKdf=true protected=false granted=false unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=list revoke=none actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=list revoke=other actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=editor revoke=none actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=book revoke=other actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=list revoke=global actualKdf=true protected=false granted=false unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=editor revoke=other actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\n"
+    ],
+    "com.notessync.app.ui.notes.EditorPeerSaveSafetyTest": [],
+    "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest": [
+      "java.lang.AssertionError: New credentials must not make an unchanged stale document current\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest$own protection command cannot bless a stale peer document for transformation$1.invokeSuspend(EditorConversionCacheRegressionTest.kt:53)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest.own protection command cannot bless a stale peer document for transformation(EditorConversionCacheRegressionTest.kt:46)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n"
+    ],
+    "com.notessync.app.ui.notes.audit.EditorProtectionPeerCaptureDiagnosticsTest": [
+      "PROTECTION_PEER_DIAGNOSTIC api=28 staleVisibleRefused=true wholePeerRowUnchanged=true\nPROTECTION_PEER_DIAGNOSTIC api=35 staleVisibleRefused=true wholePeerRowUnchanged=true\nPROTECTION_PEER_DIAGNOSTIC api=28 visiblePeer=true capturedPeer=true wholeCommittedRowUnchanged=true\nPROTECTION_PEER_DIAGNOSTIC api=35 visiblePeer=true capturedPeer=true wholeCommittedRowUnchanged=true\n"
+    ]
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {},
+  "source": "99b361fcab34e69322b23a25d3af7d459d492a15",
+  "unchanged_product_source": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+  "job_id": 141574298367,
+  "job_conclusion": "failure",
+  "original_legacy_assertions_unchanged": true,
+  "exact_peer_visible_and_captured_both_APIs": true,
+  "genuinely_stale_after_protection_refused_without_whole_row_write_both_APIs": true,
+  "actual_all4_observations_independently_verified": true,
+  "diagnostic_workflow_never_merge": true,
+  "verified_at": "2026-11-30T01:37:27.405066+00:00"
+}

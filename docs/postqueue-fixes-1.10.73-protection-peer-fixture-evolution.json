@@ -1,0 +1,15 @@
+{
+  "status": "APPLIED_AFTER_ACTUAL35_OBSERVATIONS",
+  "original_sha256": "a95cdbe62d0d2b7cc07cf4b49f4b1f57778b3401654d03e86abba3e5947ccd81",
+  "candidate_sha256": "6695d89650ef66e581ed1fa4b019606bb2a09b5da96974bd8171517c1e5a39f1",
+  "all_original_assertions_retained": true,
+  "existing_stale_test_now_establishes_peer_after_completed_flush": true,
+  "new_positive_case_binds_visible_and_captured_exact_peer_and_whole_row_noop": true,
+  "expected_existing_class_tests": 5,
+  "expected_future_full_if_applied": 1224,
+  "production_files_changed": 0,
+  "actual_diagnostic_result_not_yet_known": true,
+  "diagnostic_run": 46335341727,
+  "no_product_source_change": true,
+  "new_positive_case_actual_proper_target_pending": true
+}

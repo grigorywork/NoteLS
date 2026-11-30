@@ -49,9 +49,29 @@ class EditorConversionCacheRegressionTest {
         val peer = note.copy(content = "New peer body", updatedAt = note.updatedAt + 1); db.noteDao().update(peer)
         vm.protectTask("PUBLIC OWNER PASSWORD"); assertTrue(vm.saveNow(force = true))
         val current = db.noteDao().getById(1)!!; assertTrue(current.isProtected); assertEquals(peer.content, current.content)
+        // The metadata flush now deliberately adopts the committed peer body into the visible editor.
+        // Establish a genuinely stale document AFTER that completed flush; credentials alone cannot bless it.
+        assertEquals(peer.content, vm.contentField.text)
+        val laterPeer = current.copy(content = "Later peer body after protection", updatedAt = current.updatedAt + 1)
+        db.noteDao().update(laterPeer)
         val error = runCatching { vm.captureTransformSource() }.exceptionOrNull()
         assertTrue("New credentials must not make an unchanged stale document current", error is TransformException)
         assertEquals(TransformProblem.STALE, (error as TransformException).problem)
+        assertEquals("Refused stale capture must leave the whole peer row intact", laterPeer, db.noteDao().getById(1))
+        assertEquals(peer.content, vm.contentField.text)
+    }
+    @Test fun `own protection may capture peer body only after that exact body is adopted visibly`() = runBlocking {
+        val note = NoteEntity(id = 1, title = "Before", content = "Old editor body", isTask = true)
+        db.noteDao().upsert(note); val vm = open(note)
+        val peer = note.copy(content = "New peer body", updatedAt = note.updatedAt + 1)
+        db.noteDao().update(peer)
+        vm.protectTask("PUBLIC OWNER PASSWORD"); assertTrue(vm.saveNow(force = true))
+        val current = db.noteDao().getById(1)!!
+        assertTrue(current.isProtected); assertEquals(peer.content, current.content)
+        assertEquals(peer.content, vm.contentField.text)
+        val capture = vm.captureTransformSource()
+        assertEquals(peer.content, capture.body); assertEquals(peer.content, capture.text)
+        assertEquals("Capturing the visibly adopted peer document is a whole-row no-op", current, db.noteDao().getById(1))
     }
     @Test fun `local text typed during an accepted conversion still saves`() = runBlocking {
         val note = NoteEntity(id = 1, title = "Owner", content = "Before", isTask = true); db.noteDao().upsert(note)

@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 6303804,
+    "active_ms": 7345629,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2642,6 +2642,205 @@
           "/workspace/scratch/notels-postqueue-fixes/prepare_ready_corrective73.py",
           "/workspace/scratch/notels-postqueue-fixes/target7-reviewed.json"
         ]
+      },
+      {
+        "start": "2026-11-30T00:59:39.304765+00:00",
+        "scope": "Prepare original full-suite screenshot comparison and manual classification against verified72 and reviewed proper264 while canonical source/docs stay frozen",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:00:53.019099+00:00",
+        "active_ms": 73714,
+        "notes": "Preparedfull-image comparator against hashboundverified72/all58classified andfreshproper264/all10viewed. ExtractsORIGINALbytes; unmatchedPNG requireactualview+notes/rejectfinding beforefinish, perRGBAbandbboxonlymetric(notautoassessment), no changedimage/collage output. Notinitialized beforeactualfull1223success; syntaxonly. Firstfrozenjournal slice testsappend-onlyaccounting withoutcanonicaldocswrite.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/review_corrective_full_images.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:05:16.465306+00:00",
+        "scope": "Inspect critical signed73 raw proof bindings and ensure component, frozen-read, ordinary caller, alarm and cold-event evidence cannot be replaced by success booleans",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:07:18.590966+00:00",
+        "active_ms": 122125,
+        "notes": "Auditedcriticalrawbindings/wholeRows/args/PIDtasks/frozenreads; caughtpreparedUNEXECUTEDquickadapter readinglargefilesfromquicksubtree(oldcombinedfixtureassumption). Correctedown12quicknonces; separatelyverifiedlarge4 andglobal68uniqueallremainstrict. Strengthenedlargeexactlaunchargs againstmeasuredrowID/UUID/bodyhash. Noapp/scripts/docs changeswhilefreeze; syntax/sourceauditonly, notAndroidproof orweakenedactualgate.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-raw-verifier-scope-review.json",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_quick.py",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_large.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:09:05.251397+00:00",
+        "scope": "Prepare one serialized critical native dispatch only after full/Signed and independently reviewed primary70 same-source/same-APK success",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:09:36.926499+00:00",
+        "active_ms": 31675,
+        "notes": "Preparedsinglecriticaldispatch onlyAFTERactualnormalFULL1223/SignedpinRoom21/newDEX/primaryraw21roots70imagesANDall70manualsamearchive/proofSHA. FreshnoLiveCI/currentMainlease/sourcefreezehash/existingcriticalruns guard, before+afterdispatchmarkers. Syntaxonly/notexecuted/noactualSigned/nativeyet; autochainsmustbeobservedfirst.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/dispatch_corrective_native.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:12:55.750483+00:00",
+        "scope": "Check prepared critical quota/posted evidence schemas against actual workflow and probe outputs to catch harness adapter errors before immutable APK tests",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:14:34.260269+00:00",
+        "active_ms": 98509,
+        "notes": "Checkedquota/postedschema/contracts againstnewworkflow andscriptoutputs: rawdeadline/count/pending/UID/wholefields/cleanupstrict; failedcorrectiverunsnotaccepted,28all501positiveallowed. Boundnonwakeupwidgetalarm cannotmixquotafixture(onlylastmoduleinstallswidget). PostedrawSystemUI/realPBKDF2/unrelatedalerts andROOTqualificationretained. Preparedmetadata typo/docstringonlycorrected; noapp/scripts/docs mutation orruntimepass.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-capacity-posted-contract-review.json",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_capacity.py",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_posted.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:17:28.902756+00:00",
+        "scope": "Prepare and run read-only integrity checks for audit and frozen optimization active-time journals, with minimum completion explicitly blocked until actual3hours",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:18:08.413168+00:00",
+        "active_ms": 39510,
+        "notes": "Read-onlyclockintegrityactualPASS:147auditintervals10805756,65optimization6629827closedbeforecurrentslice, exactsums/nonoverlap/canonicalprefix/auditunchanged/max20min. --require-minimum explicitlyREJECTED currentunder3h andcreatednofinalmarker; openTailexcluded,0newtimeinferred. Canonical6303804frozen/SCRATCHjournalcontinues; noCI/idlecredit.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/active-time-integrity-progress.json",
+          "/workspace/scratch/notels-postqueue-fixes/active-time-minimum-blocked-as-required.json",
+          "/workspace/scratch/notels-postqueue-fixes/validate_active_time.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:18:57.415806+00:00",
+        "scope": "Bind independent normal full artifact verification to completed successful actual job metadata, preserving all1223/278/source/runtime/lint checks",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:19:13.941412+00:00",
+        "active_ms": 16525,
+        "notes": "PreparedFULLci nowrequiresindependentlyfetched --jobs completedSUCCESS/sameartifactrun andruntime/helper/testlintassemblesteps; allactual1223/278/lockedAppTree/testhashes/16names/normalNOselectors/pins/lint0retained. Purelocalverification(nohiddennetworktiming). Syntaxonly/notexecutedonfullartifactyet; no source/scripts/docschangeinfreeze.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective73.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:20:16.197259+00:00",
+        "scope": "Prepare a read-only final eligibility guard requiring both actual minimum hours and every new full/Signed/Room/native/manual proof on the identical candidate source/APK",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:21:00.896773+00:00",
+        "active_ms": 44699,
+        "notes": "Preparedread-onlyfinaleligibility: minimumreal3h+3h/samefreezejournalSHA, normal1223/278/lint0/16names/runtimepins/fullallimages, freshRoom21, Signedpin/v2v3/newDEX/privateReceiver, alllegacy+privacy21roots70 andcritical12roots68/all138manualsameSource/APK/rawproofSHA. Missinggatesblock; notexecuted/no finalmarker/no journalreconcile orinstallerclaim. Finalactualfreshmain/noLive checksstillrequiredatdocs-onlycommit.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_completion.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:24:04.106178+00:00",
+        "scope": "Review corrective final publication design and immutable proof/source binding before preparing docs-only closer",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:25:57.122786+00:00",
+        "active_ms": 113016,
+        "notes": "Prepared docs-only final publication with mandatory actual raw/manual/time gates, staging outside freeze, fresh leases, archive-bound original images, and exact journal-prefix reconciliation; syntax only, NOT executed",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/close_corrective73.py",
+          "/workspace/scratch/notels-postqueue-fixes/close-preparation-source-review.json"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:26:13.740808+00:00",
+        "scope": "Independently review corrective APK/full/final proof contracts and construct fail-closed publication rejection checks",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:28:07.585146+00:00",
+        "active_ms": 113844,
+        "notes": "Resolved all20 final scopes to actual locked committed classes/methods, including existing baseline and three inherited AlarmDelivery API classes; prepared actual HTML/hash indexing, not an execution/pass claim",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/corrective_full_coverage.py",
+          "/workspace/scratch/notels-postqueue-fixes/full-coverage-source-review.json",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_completion.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:28:42.246558+00:00",
+        "scope": "Diagnose actual first full1223 failure from independently downloaded immutable reports and original test source",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:30:41.108513+00:00",
+        "active_ms": 118861,
+        "notes": "Independently verified first FULL1223/1/0/all278/runtime12pins with1222 controls. Failed legacy stale expectation follows deliberate peer-content adoption path; prepared branch-only35-case exact visible/capture/no-op vs truly-stale diagnostic, preserving original assertion/source/timeouts",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/full-first.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/EditorProtectionPeerCaptureDiagnosticsTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/publish_protection_peer_diagnostic.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:31:36.715961+00:00",
+        "scope": "Prepare independent35-case observation verifier and stronger real-stale fixture/positive adopted-peer coverage without changing current live test source",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:32:34.515228+00:00",
+        "active_ms": 57799,
+        "notes": "Prepared independent35-case actual-report verifier requiring4 exact API28/35 observations; drafted test-only evolution retaining every original stale assertion with a genuinely later peer and adding exact visible/captured/no-op positive case. Live source unchanged until actual diagnostic result",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_protection_peer_diagnostic.py",
+          "/workspace/scratch/notels-postqueue-fixes/EditorConversionCacheRegressionTest.corrective.kt",
+          "/workspace/scratch/notels-postqueue-fixes/protection-peer-fixture-evolution.prepared.json"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:33:30.346258+00:00",
+        "scope": "Prepare replay-safe test-only fixture evolution and fresh269-case gate contingent on actual diagnostic; reconcile failed-source frozen journal only after completed CI",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:34:35.478580+00:00",
+        "active_ms": 65132,
+        "notes": "Prepared but did not execute replay-safe test-only269 gate, conditional on actual35 observations; all original4 stale/protection assertions remain, positive exact-body control added; failed-source journal reconciliation staged outside canonical until completed CI/feature commit",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/save_and_target8_fixture.py",
+          "/workspace/scratch/notels-postqueue-fixes/EditorConversionCacheRegressionTest.corrective.kt"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:34:44.615241+00:00",
+        "scope": "Review actual cold widget/alarm critical probe callback ordering, process/root/nonce evidence and independent verifier before first release execution",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:35:36.022319+00:00",
+        "active_ms": 51407,
+        "notes": "Reviewed all cold widget host callback/generation/nonce/PID ordering and real OS capacity publication contracts plus independent parsers; shared input aliases verified and future measured-scope qualifications recorded. No source/harness/gate change or runtime pass claimed",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-cold-capacity-source-contract-review.json",
+          "scripts/release_widget_clock_probe.py",
+          "scripts/release_alarm_recovery_probe.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:36:00.732881+00:00",
+        "scope": "Prepare strict proper269 all48 report verification retaining actual9 credential outcomes and whole-row stale/adopted-peer assertions after diagnostic",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:36:58.456395+00:00",
+        "active_ms": 57723,
+        "notes": "Prepared strict proper269/48 verifier with all original/source method and stale/current exact-body assertions, all9 realJCA setup stdout, fresh helper compilation and same10 original images. Corrected prepared stdout casing against actual existing source/prior raw output; no new run/pass assumed",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_target8.py",
+          "/workspace/scratch/notels-postqueue-fixes/target7.zip.verification.json"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
+      },
+      {
+        "start": "2026-11-30T01:37:20.924766+00:00",
+        "scope": "Independently verify actual35 diagnostic HTML/4 exact NativeRoom observations and determine whether legacy stale premise is invalid after visible peer adoption",
+        "source_head": "eeba7fe7d4eb42001e3f6f755174dc1150df2987",
+        "end": "2026-11-30T01:37:58.211247+00:00",
+        "active_ms": 37286,
+        "notes": "Verified actual35/1/0 all8/source/runtime12pins and4 exact NativeRoom28/35 observations: visible/capturepeerB whole-row no-op, truly later peer stale whole-row refusal. Original fixture no longer stale after intentional merge; no product defect. Stronger candidate retains every old source line/order plus real-stale premise and independent positive control",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/protection-peer-diagnostic.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/protection-peer-diagnostic-classification.json",
+          "/workspace/scratch/notels-postqueue-fixes/save_and_target8_fixture.py"
+        ],
+        "canonical_source_frozen_at": "eeba7fe7d4eb42001e3f6f755174dc1150df2987"
       }
     ],
     "status": "paused_between_active_slices"
@@ -2655,7 +2854,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T00:57:22.015024+00:00",
+  "updated_at": "2026-11-30T01:37:58.211247+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
