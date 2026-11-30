@@ -93,7 +93,14 @@ class QwenUiTest {
         compose.waitUntil { !app.getSharedPreferences(AndroidTransformSecrets.GROQ_PREFS, 0).contains("encrypted") }
         assertEquals("fixture-openai-key", open.read()); assertNull(groq.read())
         compose.onNodeWithTag("settings-choice-ai-provider").performScrollTo().performClick()
-        compose.onNodeWithText("OpenAI").performClick()
+        try {
+            compose.onNodeWithText("OpenAI").performClick()
+        } catch (failure: Throwable) {
+            println("QWEN_ORIGINAL_FAILURE provider=${settings.state.value.aiProvider} groqPrefAbsent=${!app.getSharedPreferences(AndroidTransformSecrets.GROQ_PREFS, 0).contains("encrypted")}")
+            val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true)
+            roots.fetchSemanticsNodes().indices.forEach { index -> println(roots[index].printToString()) }
+            throw failure
+        }
         compose.onNodeWithText("Модель OpenAI").performScrollTo().assertTextContains("fixture-openai-model")
         compose.onNodeWithText("Сохранить ключ").performScrollTo().assertIsNotEnabled()
         assertEquals("fixture-openai-key", open.read()); assertEquals(AiProvider.OPENAI, settings.state.value.aiProvider)
