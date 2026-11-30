@@ -35,11 +35,11 @@ import com.notessync.app.data.local.entity.NotebookEntity
 internal fun EditorBottomBar(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState,
     notebooks: List<NotebookEntity>, recordingBusy: Boolean, voiceClosing: Boolean,
     onRecordAudio: () -> Unit, onGallery: () -> Unit, onCamera: () -> Unit, onReminder: () -> Unit,
-    voiceIdle: Boolean = true, showFormatting: Boolean = true, panelOnTop: Boolean = false) {
+    voiceIdle: Boolean = true, showFormatting: Boolean = true, panelOnTop: Boolean = false, showDates: Boolean) {
     Column(androidx.compose.ui.Modifier.navigationBarsPadding()) {
         if (!panelOnTop) EditorFormattingPanel(viewModel, ui, settingsState, notebooks, "formatting-panel-bottom",
             showFormatting, recordingBusy, voiceClosing, onRecordAudio, onGallery, onCamera, onReminder, voiceIdle)
-        if (viewModel.isReady && !viewModel.accessDenied) {
+        if (showDates && viewModel.isReady && !viewModel.accessDenied) {
             val dates = viewModel.editorDates
             EditorDatesFooter(dates?.createdAt, dates?.updatedAt)
         }

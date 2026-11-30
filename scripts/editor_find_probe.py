@@ -19,7 +19,8 @@ JAVA = live.JAVA.replace('private String nonce;', 'private String nonce; private
         StringBuilder result=new StringBuilder();for(byte b:bytes)result.append(String.format(java.util.Locale.US,"%02x",b&255));
         return result.toString();
     }
-    private AccessibilityNodeInfo bodyNode, queryNode, counterNode, footerNode;
+    private AccessibilityNodeInfo bodyNode, queryNode, counterNode;
+    private boolean datesVisible;
     private void inspectFind(AccessibilityNodeInfo node,String bodySha,String query,String counter) throws Exception {
         if(node.isVisibleToUser() && "com.notessync.app".contentEquals(node.getPackageName())) {
             String value=text(node.getText());
@@ -35,7 +36,7 @@ JAVA = live.JAVA.replace('private String nonce;', 'private String nonce; private
                 if(counterNode!=null)throw new IllegalStateException("Duplicate match count");
                 counterNode=AccessibilityNodeInfo.obtain(node);
             }
-            if(value.equals("Создано"))footerNode=AccessibilityNodeInfo.obtain(node);
+            if(value.equals("Создано") || value.equals("Изменено"))datesVisible=true;
         }
         for(int i=0;i<node.getChildCount();i++) {
             AccessibilityNodeInfo child=node.getChild(i);
@@ -55,8 +56,8 @@ JAVA = live.JAVA.replace('private String nonce;', 'private String nonce; private
         try {
             if(!"com.notessync.app".contentEquals(root.getPackageName()))throw new IllegalStateException("Wrong current window");
             inspectFind(root,bodySha,query,counter);
-            if(bodyNode==null || queryNode==null || counterNode==null || footerNode==null)
-                throw new IllegalStateException("Actual body/focused query/match count/footer missing");
+            if(bodyNode==null || queryNode==null || counterNode==null)
+                throw new IllegalStateException("Actual body, focused query or match count missing");
             String body=text(bodyNode.getText());
             if(offset<0 || offset+query.length()>body.length() || !body.regionMatches(true,offset,query,0,query.length()))
                 throw new IllegalStateException("Requested fixture is not an actual literal occurrence");
@@ -70,11 +71,11 @@ JAVA = live.JAVA.replace('private String nonce;', 'private String nonce; private
             if(locations==null || locations.length!=1 || !(locations[0] instanceof android.graphics.RectF))
                 throw new IllegalStateException("Selected fixture glyph is not visible");
             android.graphics.RectF glyph=(android.graphics.RectF)locations[0];
-            Rect bodyBounds=new Rect(),queryBounds=new Rect(),counterBounds=new Rect(),footerBounds=new Rect();
+            Rect bodyBounds=new Rect(),queryBounds=new Rect(),counterBounds=new Rect();
             bodyNode.getBoundsInScreen(bodyBounds);queryNode.getBoundsInScreen(queryBounds);
-            counterNode.getBoundsInScreen(counterBounds);footerNode.getBoundsInScreen(footerBounds);
+            counterNode.getBoundsInScreen(counterBounds);
             if(glyph.isEmpty() || !new android.graphics.RectF(bodyBounds).contains(glyph) ||
-                glyph.top<Math.max(queryBounds.bottom,counterBounds.bottom) || glyph.bottom>footerBounds.top)
+                glyph.top<Math.max(queryBounds.bottom,counterBounds.bottom))
                 throw new IllegalStateException("Selected glyph outside current editor viewport");
             if(!queryNode.refresh() || !queryNode.isFocused() || !query.equals(text(queryNode.getText())))
                 throw new IllegalStateException("Search navigation stole query focus");
@@ -87,6 +88,7 @@ JAVA = live.JAVA.replace('private String nonce;', 'private String nonce; private
                 }
             } finally { for(AccessibilityWindowInfo window:windows)window.recycle(); }
             if(imeBounds==null || glyph.bottom>imeBounds.top)throw new IllegalStateException("Query keyboard missing or covers selected glyph");
+            if(datesVisible)throw new IllegalStateException("Dates still visible with query keyboard open");
             screenshot=automation.takeScreenshot();
             if(screenshot==null)throw new IllegalStateException("No current screenshot");
             File base=getContext().getExternalFilesDir(null);
@@ -107,13 +109,13 @@ JAVA = live.JAVA.replace('private String nonce;', 'private String nonce; private
             report.put("query",query);report.put("query_focused",true);report.put("counter",counter);
             report.put("glyph",box(glyph));report.put("body_bounds",box(new android.graphics.RectF(bodyBounds)));
             report.put("query_bounds",box(new android.graphics.RectF(queryBounds)));report.put("counter_bounds",box(new android.graphics.RectF(counterBounds)));
-            report.put("footer_bounds",box(new android.graphics.RectF(footerBounds)));
+            report.put("dates_visible",datesVisible);
             report.put("ime_bounds",box(new android.graphics.RectF(imeBounds)));
             report.put("character_location_key",key);report.put("capture_uptime",SystemClock.uptimeMillis());
             try(FileOutputStream stream=new FileOutputStream(new File(base,prefix+".json"))){stream.write(report.toString().getBytes("UTF-8"));}
         } finally {
             root.recycle();if(bodyNode!=null)bodyNode.recycle();if(queryNode!=null)queryNode.recycle();
-            if(counterNode!=null)counterNode.recycle();if(footerNode!=null)footerNode.recycle();if(screenshot!=null)screenshot.recycle();
+            if(counterNode!=null)counterNode.recycle();if(screenshot!=null)screenshot.recycle();
         }
     }
     private AccessibilityNodeInfo liveRoot''')
@@ -126,13 +128,14 @@ def verify_capture(report, nonce, body_sha, offset, counter):
     assert report['literal'].lower() == 'needle'
     assert report['character_location_key'] == 'android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY'
     glyph = report['glyph']; body = report['body_bounds']; query = report['query_bounds']
-    count = report['counter_bounds']; footer = report['footer_bounds']; ime = report['ime_bounds']
-    for box in [glyph, body, query, count, footer, ime]:
+    count = report['counter_bounds']; ime = report['ime_bounds']
+    assert report['dates_visible'] is False
+    for box in [glyph, body, query, count, ime]:
         assert len(box) == 4 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in box)
         import math
         assert all(math.isfinite(v) for v in box) and box[0] < box[2] and box[1] < box[3]
     assert body[0] <= glyph[0] < glyph[2] <= body[2] and body[1] <= glyph[1] < glyph[3] <= body[3]
-    assert glyph[1] >= max(query[3], count[3]) and glyph[3] <= min(footer[1], ime[1])
+    assert glyph[1] >= max(query[3], count[3]) and glyph[3] <= ime[1]
 
 
 class EditorFind(live.LiveHierarchy):

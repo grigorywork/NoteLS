@@ -169,6 +169,9 @@ class CompactEditorTest {
     @Test fun `format size icon opens readable choices`() {
         val vm = editor(task = false)
         compose.onNodeWithContentDescription("Оформление текста").performClick()
+        for (duplicated in listOf("Цвет текста", "Подложка", "Выравнивание", "Вид списка")) {
+            compose.onNode(hasContentDescription(duplicated) and hasAnyAncestor(isPopup())).assertDoesNotExist()
+        }
         compose.onNodeWithContentDescription("Размер").performClick()
         compose.onNodeWithText("24").performScrollTo().performClick()
         compose.runOnIdle { assertEquals("24", vm.activeFormatting[com.notessync.app.notes.text.FormatKind.SIZE]) }
