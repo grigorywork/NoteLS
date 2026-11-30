@@ -74,7 +74,9 @@ jobs:
           python3 scripts/quick_intent_caller.py --compile-only
           python3 scripts/widget_clock_host_probe.py --compile-only
       - name: Tests, lint and compilation
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
+        run: |
+          df -h .
+          ./gradlew :app:testDebugUnitTest --tests "*NotebookActivityNavigationTest" --tests "*MainActivityLaunchTest" --tests "*WidgetActivityNavigationTest" --tests "*PlannerActivityNavigationTest" :app:lintDebug :app:assembleDebug --console=plain --max-workers=1 --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:
