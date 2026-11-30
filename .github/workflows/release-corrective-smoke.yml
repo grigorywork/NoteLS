@@ -33,7 +33,17 @@ jobs:
           java-version: '17'
       - name: Host guards and signed73 source identity
         run: |
-          PYTHONPATH=scripts python3 -m unittest discover -s scripts -p "test_*.py"
+          PYTHONPATH=scripts python3 - <<'PYHOST'
+          import pathlib,unittest
+          loader=unittest.TestLoader();suite=unittest.TestSuite()
+          # This module requires release APK/metadata CLI arguments and is executed
+          # by the same successful Signed run; its13 actual results are bound below.
+          for path in sorted(pathlib.Path('scripts').glob('test_*.py')):
+              if path.name=='test_sign_apk.py':continue
+              suite.addTests(loader.loadTestsFromName(path.stem))
+          result=unittest.TextTestRunner(verbosity=1).run(suite)
+          assert result.testsRun==224 and not result.skipped and result.wasSuccessful()
+          PYHOST
           python3 scripts/quick_intent_caller.py --compile-only
           python3 scripts/widget_clock_host_probe.py --compile-only
           python3 - <<'PY'
@@ -44,6 +54,18 @@ jobs:
           subprocess.run(['git','fetch','--depth=1','origin',os.environ['EXPECTED_SOURCE']],check=True)
           assert not subprocess.check_output(['git','diff',os.environ['EXPECTED_SOURCE'],os.environ['GITHUB_SHA'],'--','app','.github/signing-certificate.sha256']),'Probe must contain the exact Signed app/test tree'
           assert run['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']
+          jobs=json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['SIGNED_RUN_ID']+'/jobs']))['jobs']
+          release=[job for job in jobs if job['name']=='release'];assert len(release)==1
+          release=release[0];assert release['status']=='completed' and release['conclusion']=='success'
+          guards=[step for step in release['steps'] if step['name']=='Verify signing guards with disposable test keys']
+          assert len(guards)==1 and guards[0]['conclusion']=='success' and guards[0]['status']=='completed'
+          logs=subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/jobs/'+str(release['id'])+'/logs'],text=True)
+          import ast,re
+          tree=ast.parse(open('scripts/test_sign_apk.py').read())
+          names=[node.name for cls in tree.body if isinstance(cls,ast.ClassDef) and cls.name=='SigningContract' for node in cls.body if isinstance(node,ast.FunctionDef) and node.name.startswith('test_')]
+          assert len(names)==13 and 'Ran 13 tests in ' in logs and re.search(r'(?m)^.*Z OK\s*$',logs)
+          for name in names:assert re.search(r'(?m)^.*Z '+re.escape(name)+r' \(__main__\.SigningContract\.'+re.escape(name)+r'\) \.\.\. ok\s*$',logs),name
+          print('Existing same-source Signed CLI contracts:13/0; no release rebuild/resign')
           PY
       - uses: actions/download-artifact@v4
         with:
