@@ -107,6 +107,14 @@ def main():
     ui.tap('Dates body original'); ui.adb('shell','input','keyevent','KEYCODE_MOVE_END')
     ui.adb('shell','input','text','%sSaved')
     running.wait(lambda:ui.match_path(ui.tree(),'Dates body original Saved'),'Real body edit was not entered')
+    def dates_hidden_by_keyboard():
+        raw=ui.adb('shell','dumpsys','input_method')
+        visibility=re.findall(r'(?:mInputShown|mIsInputViewShown)=(true|false)',raw)
+        root=ui.tree()
+        return 'true' in visibility and not any(ui.match_path(root,label) for label in ('Создано','Изменено'))
+    running.wait(dates_hidden_by_keyboard,'Dates did not hide with the native keyboard open')
+    ui.snapshot('dates-hidden-by-keyboard')
+    ui.adb('shell','input','keyevent','KEYCODE_BACK')
     def changed_footer():
         value=visible_footer()
         return value if value and value['modified']!=before['modified'] and value['created']==before['created'] else None
@@ -146,6 +154,7 @@ def main():
     result={'status':'success','api':sdk,'apk_sha256':hashlib.sha256(Path(args.apk).read_bytes()).hexdigest(),
         'room_version':schema['version'],'room_identity':schema['identityHash'],'minified_installed_apk':True,
         'actual_android_emulator':True,'actual_footer_left_right':True,'actual_text_edit_autosave':True,
+        'dates_hidden_while_keyboard_open':True,
         'visible_date_matches_committed_database':True,'created_preserved':True,'no_op_dates_unchanged':True,
         'reopen_process_death_preserves_dates':True,'notebook_document_identity_preserved':True,
         'background_home_confirmed':True,'dead_process_record_absent':True,'launch_status_ok_after_death':True,'physical_phone':False}

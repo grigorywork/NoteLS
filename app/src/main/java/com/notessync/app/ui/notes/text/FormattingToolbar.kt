@@ -159,12 +159,14 @@ internal fun FormattingPopup(popup: FormatPopup?, anchor: FormatAnchor, onPopup:
                     if (advanced && !cellMode) Row(Modifier.padding(horizontal = 8.dp)) {
                         IconButton(onClick = { open(FormatMenu.FONT) }) { Icon(Icons.Default.FontDownload, uiText("Шрифт")) }
                         IconButton(onClick = { open(FormatMenu.SIZE) }) { Icon(Icons.Default.FormatSize, uiText("Размер")) }
-                        IconButton(onClick = { open(FormatMenu.COLOR) }, modifier = Modifier.testTag("format-menu-color")) {
-                            Icon(Icons.Default.FormatColorText, uiText("Цвет текста"))
-                        }
-                        IconButton(onClick = { open(FormatMenu.HIGHLIGHT) }) { Icon(Icons.Default.BorderColor, uiText("Подложка")) }
-                        IconButton(onClick = { open(FormatMenu.ALIGN) }) {
-                            Icon(alignmentIcon(active[FormatKind.ALIGN] ?: "START"), uiText("Выравнивание"))
+                        if (anchor != FormatAnchor.FONT) {
+                            IconButton(onClick = { open(FormatMenu.COLOR) }, modifier = Modifier.testTag("format-menu-color")) {
+                                Icon(Icons.Default.FormatColorText, uiText("Цвет текста"))
+                            }
+                            IconButton(onClick = { open(FormatMenu.HIGHLIGHT) }) { Icon(Icons.Default.BorderColor, uiText("Подложка")) }
+                            IconButton(onClick = { open(FormatMenu.ALIGN) }) {
+                                Icon(alignmentIcon(active[FormatKind.ALIGN] ?: "START"), uiText("Выравнивание"))
+                            }
                         }
                     }
                     if (advanced && cellMode) {
@@ -177,7 +179,7 @@ internal fun FormattingPopup(popup: FormatPopup?, anchor: FormatAnchor, onPopup:
                     if (!cellMode) Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         (1..3).forEach { level -> TextButton(onClick = { close { actions.heading(level) } }) { Text("H$level") } }
                     }
-                    if (!cellMode) IconButton(onClick = { open(FormatMenu.LIST) }, modifier = Modifier.padding(start = 8.dp)) {
+                    if (!cellMode && anchor != FormatAnchor.FONT) IconButton(onClick = { open(FormatMenu.LIST) }, modifier = Modifier.padding(start = 8.dp)) {
                         Icon(Icons.AutoMirrored.Filled.FormatListBulleted, uiText("Вид списка"))
                     }
                     if (advanced) Row(Modifier.padding(horizontal = 8.dp)) {

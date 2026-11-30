@@ -83,6 +83,8 @@ internal fun LargeDocumentText(
     copyText: String = value.text,
     inputModifier: Modifier = Modifier,
     selectionToolbar: TextToolbar? = null,
+    topPadding: Dp = 16.dp,
+    bottomPadding: Dp = 16.dp,
     canRead: () -> Boolean
 ) {
     var anchor by remember(identity) { mutableIntStateOf(0) }
@@ -101,7 +103,9 @@ internal fun LargeDocumentText(
     val requester = remember(identity) { BringIntoViewRequester() }
     var layout by remember(identity) { mutableStateOf<TextLayoutResult?>(null) }
     val density = LocalDensity.current
-    val padding = with(density) { 16.dp.toPx() }
+    val horizontalPaddingPx = with(density) { 16.dp.toPx() }
+    val topPaddingPx = with(density) { topPadding.toPx() }
+    val fieldPadding = PaddingValues(start = 16.dp, top = topPadding, end = 16.dp, bottom = bottomPadding)
     val checkboxWidth = with(density) { 56.dp.toPx() }
     val clipboard = LocalClipboardManager.current
     var copyUnavailable by remember(identity) { mutableStateOf(false) }
@@ -170,12 +174,12 @@ internal fun LargeDocumentText(
     val selected = find?.selected?.takeIf { find.output?.text == rendered.text.text }
     val matchOffset = selected?.start?.minus(transformedStart)
     val matchRect = layout?.takeIf { it.layoutInput.text.text == highlighted.text }?.let { result ->
-        matchOffset?.takeIf { it in 0 until highlighted.length }?.let { result.getBoundingBox(it).translate(padding, padding) }
+        matchOffset?.takeIf { it in 0 until highlighted.length }?.let { result.getBoundingBox(it).translate(horizontalPaddingPx, topPaddingPx) }
     }
     LaunchedEffect(matchRect, find?.navigation) { if (matchRect != null) requester.bringIntoView(matchRect) }
     val caret = layout?.takeIf { it.layoutInput.text.text == highlighted.text }?.let {
         it.getCursorRect(shown.offsetMapping.originalToTransformed(local.selection.end).coerceIn(0, highlighted.length))
-            .translate(padding, padding)
+            .translate(horizontalPaddingPx, topPaddingPx)
     }
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(caret, focused, windowFocused) {
@@ -234,12 +238,12 @@ internal fun LargeDocumentText(
                                 }
                             }
                         }
-                        .pointerInput(window, rendered, layout) {
+                        .pointerInput(window, rendered, layout, horizontalPaddingPx, topPaddingPx) {
                             if (onCheckbox == null) return@pointerInput
                             awaitEachGesture {
                                 val down = awaitFirstDown(false, PointerEventPass.Initial)
                                 val measured = layout ?: return@awaitEachGesture
-                                val position = Offset(down.position.x - padding, down.position.y - padding)
+                                val position = Offset(down.position.x - horizontalPaddingPx, down.position.y - topPaddingPx)
                                 val displayed = measured.getOffsetForPosition(position)
                                 val raw = window.start + shown.offsetMapping.transformedToOriginal(displayed)
                                 val lineStart = value.text.lastIndexOf('\n', raw - 1).let { if (it < 0) 0 else it + 1 }
@@ -251,10 +255,10 @@ internal fun LargeDocumentText(
                                     onCheckbox(value.text.substring(0, lineStart).count { it == '\n' })
                                 }
                             }
-                        }, decorationBox = { inner -> Box(Modifier.padding(16.dp)) { inner() } })
+                        }, decorationBox = { inner -> Box(Modifier.padding(fieldPadding)) { inner() } })
             }
         } else {
-            ClickableText(highlighted, style = style, onTextLayout = { layout = it }, modifier = fieldModifier.padding(16.dp),
+            ClickableText(highlighted, style = style, onTextLayout = { layout = it }, modifier = fieldModifier.padding(fieldPadding),
                 onClick = { offset ->
                     val originalOffset = transformedStart + offset
                     rendered.text.getStringAnnotations(SOURCE_LINE_ANNOTATION, originalOffset, originalOffset)

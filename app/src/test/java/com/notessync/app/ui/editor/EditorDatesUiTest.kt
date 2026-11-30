@@ -97,10 +97,29 @@ class EditorDatesUiTest {
         val footer=compose.onNodeWithTag("editor-dates").fetchSemanticsNode().boundsInRoot
         assertTrue(toolbar.bottom <= footer.top+1f); screenshot("dates-ru-320")
     }
-    @Test fun `dates stay at bottom with top formatting large English font and fake keyboard`() {
+    @Test fun `top formatting stays in place and hides dates until the keyboard closes`() {
         editor(english=true, top=true)
-        compose.runOnIdle { keyboard.intValue=(240*density).toInt() }; compose.waitForIdle()
-        geometry(); compose.onNodeWithText("Created").assertIsDisplayed(); compose.onNodeWithText("Modified").assertIsDisplayed()
-        compose.onNodeWithTag("formatting-panel-top").assertIsDisplayed(); screenshot("dates-en-large-ime-320")
+        geometry()
+        compose.runOnIdle { keyboard.intValue=(240*density).toInt() }
+        compose.onNodeWithTag("editor-dates").assertDoesNotExist()
+        compose.onNodeWithTag("formatting-panel-top").assertIsDisplayed()
+        compose.onNodeWithTag("formatting-panel-bottom").assertDoesNotExist()
+        screenshot("dates-en-large-ime-320")
+        compose.runOnIdle { keyboard.intValue=0 }
+        geometry()
+        compose.onNodeWithText("Created").assertIsDisplayed()
+        compose.onNodeWithText("Modified").assertIsDisplayed()
+    }
+
+    @Test fun `bottom formatting sits above the keyboard by itself`() {
+        editor()
+        compose.runOnIdle { keyboard.intValue=(240*density).toInt() }
+        compose.onNodeWithTag("editor-dates").assertDoesNotExist()
+        val toolbar=compose.onNodeWithTag("formatting-panel-bottom").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val viewport=compose.onNodeWithTag("dates-viewport").fetchSemanticsNode().boundsInRoot
+        assertTrue(toolbar.bottom <= viewport.bottom-keyboard.intValue+1f)
+        compose.onNodeWithTag("editor-body").assertIsDisplayed()
+        compose.runOnIdle { keyboard.intValue=0 }
+        geometry()
     }
 }

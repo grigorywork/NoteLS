@@ -12,18 +12,18 @@ def report():
         'character_location_key': 'android.view.accessibility.extra.DATA_TEXT_CHARACTER_LOCATION_KEY',
         'glyph': [20, 210, 40, 230], 'body_bounds': [10, 200, 400, 600],
         'query_bounds': [10, 20, 400, 90], 'counter_bounds': [100, 95, 180, 150],
-        'footer_bounds': [10, 610, 400, 660], 'ime_bounds': [0, 670, 420, 900]}
+        'dates_visible': False, 'ime_bounds': [0, 670, 420, 900]}
 
 
 class EditorFindProbeTest(unittest.TestCase):
     def check(self, value): verify_capture(value, 'a' * 32, 'b' * 64, 12, '2 / 3')
     def test_actual_native_contract_requires_focused_query_and_valid_character_location(self):
         self.check(report())
-        for field, value in [('query_focused', False), ('character_location_key', 'untrusted'),
+        for field, value in [('query_focused', False), ('dates_visible', True), ('character_location_key', 'untrusted'),
                              ('nonce', 'c' * 32), ('body_sha256', 'd' * 64), ('offset', 13)]:
             bad = report(); bad[field] = value
             with self.subTest(field=field), self.assertRaises(AssertionError): self.check(bad)
-    def test_selected_glyph_must_fit_body_below_search_and_above_footer_and_keyboard(self):
+    def test_selected_glyph_must_fit_body_below_search_and_above_keyboard_without_dates(self):
         for bounds in [[20, 100, 40, 120], [20, 590, 40, 620], [0, 210, 40, 230], [20, 210, 20, 230]]:
             bad = report(); bad['glyph'] = bounds
             with self.subTest(bounds=bounds), self.assertRaises(AssertionError): self.check(bad)

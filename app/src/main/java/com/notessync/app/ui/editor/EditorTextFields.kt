@@ -90,6 +90,9 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                 .heightIn(min = inputMinHeight)
         )
     } else {
+        val compactTask = viewModel.isTask
+        val titleBottomPadding = if (compactTask) 4.dp else 12.dp
+        val bodyTopPadding = if (compactTask) 4.dp else 16.dp
         val titleStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface)
         val titleRendered = remember(viewModel.titleField.text) {
@@ -105,7 +108,8 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 modifier = Modifier.then(modifier).focusRequester(titleFocus)
                     .onFocusChanged { if (it.isFocused) viewModel.onEditorFocus(EditorField.TITLE) }
-                    .fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).testTag("editor-title"),
+                    .fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = titleBottomPadding)
+                    .testTag("editor-title"),
                 decorationBox = { inner -> Box {
                     if (viewModel.titleField.text.isEmpty()) Text(uiText(if (viewModel.isTask) "Название задачи" else "Заголовок"),
                         style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -118,6 +122,8 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                 titleStyle, fits, viewModel.isReady && !viewModel.isClosing, "editor-title", titleFocus,
                 onValueChange = viewModel::onTitleChange, onFocus = { viewModel.onEditorFocus(EditorField.TITLE) },
                 onClipboardEdit = viewModel::prepareClipboardEdit, inputModifier = modifier,
+                topPadding = if (compactTask) 12.dp else 16.dp,
+                bottomPadding = if (compactTask) titleBottomPadding else 16.dp,
                 canRead = { viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value) })
         })
 
@@ -140,7 +146,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
         val density = LocalDensity.current
         // Отступ текста задан явно в contentPadding DecorationBox ниже.
         val padStartPx = with(density) { 16.dp.toPx() }
-        val padTopPx = with(density) { 16.dp.toPx() }
+        val padTopPx = with(density) { bodyTopPadding.toPx() }
         val glyphZonePx = with(density) { 56.dp.toPx() }
         val editorInteractionSource = remember { MutableInteractionSource() }
         val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
@@ -184,7 +190,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                     .fillMaxWidth().testTag("editor-body")
                     .heightIn(min = inputMinHeight)
                     // Тап по квадратику чекбокса переключает его, не двигая курсор.
-                    .pointerInput(visualTransformation) {
+                    .pointerInput(visualTransformation, padStartPx, padTopPx) {
                         awaitEachGesture {
                             val down = awaitFirstDown(
                                 requireUnconsumed = false,
@@ -229,7 +235,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                             Text(if (viewModel.isTask) uiText("Описание задачи") else uiText("Текст заметки"))
                         },
                         colors = borderlessColors(),
-                        contentPadding = PaddingValues(16.dp)
+                        contentPadding = PaddingValues(start = 16.dp, top = bodyTopPadding, end = 16.dp, bottom = 16.dp)
                     )
                 }
             )
@@ -242,6 +248,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                 onFocus = { viewModel.onEditorFocus(EditorField.CONTENT) },
                 onClipboardEdit = viewModel::prepareClipboardEdit, onCheckbox = viewModel::toggleCheckboxAtLine,
                 inputModifier = modifier, selectionToolbar = selectionToolbar ?: defaultToolbar,
+                topPadding = bodyTopPadding,
                 canRead = { viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value) })
         })
     }

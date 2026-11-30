@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -432,7 +433,8 @@ fun NoteEditorScreen(
             EditorBottomBar(viewModel, ui, settingsState, notebooks, captureState.busy, voiceClosing,
                 onRecordAudio = onRecordAudioAction, onGallery = onGalleryAction, onCamera = onCameraAction,
                 onReminder = onReminderAction, voiceIdle = voiceIdle(),
-                showFormatting = formattingAllowed(), panelOnTop = formattingOnTop)
+                showFormatting = formattingAllowed(), panelOnTop = formattingOnTop,
+                showDates = imeInsets.getBottom(LocalDensity.current) == 0)
         }
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {

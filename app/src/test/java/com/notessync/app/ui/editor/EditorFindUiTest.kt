@@ -111,9 +111,12 @@ class EditorFindUiTest {
         val top = node.positionInRoot.y + 16 * density + glyph.top
         val bottom = node.positionInRoot.y + 16 * density + glyph.bottom
         val bar = compose.onNodeWithTag("editor-find").fetchSemanticsNode().boundsInRoot
-        val footer = compose.onNodeWithTag("editor-dates").fetchSemanticsNode().boundsInRoot
+        val lowerEdge = if (ime > 0) {
+            compose.onNodeWithTag("editor-dates").assertDoesNotExist()
+            compose.onNodeWithTag("find-viewport").fetchSemanticsNode().boundsInRoot.bottom - ime
+        } else compose.onNodeWithTag("editor-dates").fetchSemanticsNode().boundsInRoot.top
         assertTrue("selected glyph top=$top below search=${bar.bottom}", top >= bar.bottom - 2)
-        assertTrue("selected glyph bottom=$bottom above footer=${footer.top}", bottom <= footer.top + 2)
+        assertTrue("selected glyph bottom=$bottom inside viewport=$lowerEdge", bottom <= lowerEdge + 2)
         compose.onNodeWithTag("editor-find-query").assertIsFocused()
     }
     @Test fun `RU320 next previous wrap scroll with IME while exact note dates selection and history stay unchanged`() {

@@ -164,9 +164,11 @@ class LargeEditorLayoutTest {
         val layout = bodyLayout(); val index = layout.layoutInput.text.text.indexOf("needle")
         val glyph = layout.getBoundingBox(index)
         val node = compose.onNodeWithTag("editor-body").fetchSemanticsNode()
-        val top = node.positionInRoot.y + 16 * density + glyph.top
+        val top = node.positionInRoot.y + 4 * density + glyph.top
         assertTrue(top >= compose.onNodeWithTag("editor-find").fetchSemanticsNode().boundsInRoot.bottom - 2)
-        assertTrue(top + glyph.height <= compose.onNodeWithTag("editor-dates").fetchSemanticsNode().boundsInRoot.top + 2)
+        compose.onNodeWithTag("editor-dates").assertDoesNotExist()
+        val viewport = compose.onNodeWithTag("large-viewport").fetchSemanticsNode().boundsInRoot
+        assertTrue(top + glyph.height <= viewport.bottom - (180 * density).toInt() + 2)
         screenshot("find-final")
         assertEquals(field, vm.contentField); assertEquals(before, runBlocking { db.noteDao().getById(vm.currentNoteId)!! })
         compose.runOnIdle { ProtectionSession.lockAll() }
