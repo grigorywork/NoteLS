@@ -27,6 +27,12 @@ def exact_query_empty(root):
     return len(focused) == 1 and focused[0].get('text', '') == '' and ui.match_path(root, '0 / 0') is not None
 
 
+def fresh_find_root():
+    root = running.wait(ui.tree, "Find hierarchy unavailable")
+    assert root.get("root-package") == ui.PACKAGE
+    return root
+
+
 def open_find():
     ui.tap('Действия'); ui.tap('Найти в тексте')
     running.wait(lambda: exact_query_empty(ui.tree()), 'Transient search did not open with a fresh empty focused query')
@@ -92,11 +98,11 @@ def main():
         ui.match_path(root, 'Закрыть поиск') is None, description='voice replaces search')
     (OUT / 'find-to-voice.xml').write_bytes(ET.tostring(voice_root, encoding='utf-8'))
     open_find()
-    find_root = ui.tree(); assert exact_query_empty(find_root) and ui.match_path(find_root, 'Параметры диктовки') is None
+    find_root = fresh_find_root(); assert exact_query_empty(find_root) and ui.match_path(find_root, 'Параметры диктовки') is None
     (OUT / 'voice-to-find.xml').write_bytes(ET.tostring(find_root, encoding='utf-8'))
     ui.tap('Закрыть поиск')
     running.wait(lambda: ui.match_path(ui.tree(), 'Найти в тексте') is None, 'Search close did not remove its controls')
-    open_find(); ui.snapshot('find-cleared'); assert exact_query_empty(ui.tree())
+    open_find(); ui.snapshot('find-cleared'); assert exact_query_empty(fresh_find_root())
     ui.tap('Закрыть поиск')
     resolved = ui.adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME')
     home = re.findall(r'([\w.]+)/[\w.$]+', resolved)[-1]
@@ -106,7 +112,7 @@ def main():
     running.wait(lambda: dates.home_visible(home), 'HOME not focused before ordinary process death')
     dates.open_parent(note_id, identity, 'foreground-after-stop')
     running.wait(dates.visible_footer, 'Search fixture did not resume after ON_STOP')
-    root = ui.tree(); assert ui.match_path(root, 'Закрыть поиск') is None, 'ON_STOP retained the transient search'
+    root = fresh_find_root(); assert ui.match_path(root, 'Закрыть поиск') is None, 'ON_STOP retained the transient search'
     ui.snapshot('find-after-stop')
     open_find(); ui.adb('shell', 'input', 'text', 'needle'); ui.wait_for_control('1 / 3')
     ui.adb('shell', 'input', 'keyevent', 'HOME')
@@ -119,7 +125,7 @@ def main():
     dates.open_parent(note_id, identity, 'reopen')
     running.wait(dates.visible_footer, 'Search fixture did not reopen')
     assert running.process_id() != pid and re.fullmatch(r'\d+', running.process_id())
-    root = ui.tree(); assert root.get('root-package') == ui.PACKAGE
+    root = fresh_find_root(); assert root.get('root-package') == ui.PACKAGE
     assert ui.match_path(root, 'Найти в тексте') is None and ui.match_path(root, 'Закрыть поиск') is None
     ui.snapshot('find-reopened')
     ui.tap('Назад'); ui.wait_for_control('Новая заметка'); ui.adb('shell', 'am', 'force-stop', ui.PACKAGE)

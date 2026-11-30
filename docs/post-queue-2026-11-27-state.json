@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 7829351,
+    "active_ms": 8946538,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2919,6 +2919,107 @@
           "/workspace/scratch/notels-postqueue-fixes/fixture8-context-paths-verification.json",
           "/workspace/scratch/notels-postqueue-fixes/prepare_ready_corrective73_fixture8.py"
         ]
+      },
+      {
+        "start": "2026-11-30T01:53:56.212567+00:00",
+        "scope": "Review final peer-save commit/adoption and history-rebase safety under concurrent input, protection commands and SQL rollback against real covered contracts",
+        "source_head": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f",
+        "end": "2026-11-30T01:55:20.982224+00:00",
+        "active_ms": 84769,
+        "notes": "Reviewed exact B/L/R commit and postcommit publication, new-input submitted-baseline retention, body/style/tables conflict/draft/exit safety, independent-history rebase and SQL rollback; protected metadata revision can only bless exact matching cached document. Actual proper269 covers5PeerSave+2History and transform barriers; Signed DB+visible proof still pending",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/peer-history-postcommit-source-review.json",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt",
+          "app/src/main/java/com/notessync/app/notes/history/EditorHistory.kt"
+        ],
+        "canonical_source_frozen_at": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f"
+      },
+      {
+        "start": "2026-11-30T01:56:13.246700+00:00",
+        "scope": "Review bounded authentication ticket lifecycle, queued credential setup and existing grants across owner/global revocation, plus legitimate protected draft readability",
+        "source_head": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f",
+        "end": "2026-11-30T01:57:44.289371+00:00",
+        "active_ms": 91042,
+        "notes": "Reviewed bounded128 auth attempt object lifecycle, atomic consume vs empty-state revocation, canceled-before-launch cleanup and postcommit currentowner credential grant, plus newdraft exactparent/live-session readability and closing-vs-lock privacy. Qualified already-linearized writes vs access regrant; actual proper269 auth/draft/Notebook controls retained, physicalsensor/frameproof not claimed",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/authentication-draft-final-source-review.json",
+          "app/src/main/java/com/notessync/app/security/ProtectionSession.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt"
+        ],
+        "canonical_source_frozen_at": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f"
+      },
+      {
+        "start": "2026-11-30T01:57:58.847058+00:00",
+        "scope": "Review bounded JSON preflight, duration arithmetic, reminder day representation and conservative saturated-version ACK contracts before independent release verification",
+        "source_head": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f",
+        "end": "2026-11-30T02:03:51.860203+00:00",
+        "active_ms": 353013,
+        "notes": "Reviewed exact duration sum/mean, reminder localday representation and production version-qualified ACK paths. Found concrete UNCONFIRMED source counterexample: single-quoted platform JSON may mask20000 arrays from doublequote-only depthguard; hostequivalent sees2 within40051bytes. Prepared12offlinecases+48oldcontrols and strict whole-autochain serialization; final/critical blocked until actualcurrent-source resolution, no newfinding/productpatch/GHA launched",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/pending-json-dialect-regression.json",
+          "/workspace/scratch/notels-postqueue-fixes/TransportJsonDialectDepthAuditTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/json-dialect-diagnostic-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/publish_json_dialect_diagnostic.py",
+          "/workspace/scratch/notels-postqueue-fixes/corrective_risk_guard.py"
+        ],
+        "canonical_source_frozen_at": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f"
+      },
+      {
+        "start": "2026-11-30T02:07:38.475404+00:00",
+        "scope": "Prepare independent60-case JSON dialect observation classifier, exact API-route-depth stdout binding and actual-current production-tree resolution without forcing failures",
+        "source_head": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f",
+        "end": "2026-11-30T02:11:52.870102+00:00",
+        "active_ms": 254394,
+        "notes": "Prepared independent JSON dialect actual report/API-route-depth classifier, expanded BEFORE ANY DISPATCH to96/8:48new separate4-family cases +48strict controls. Source-equivalent host traces all4 lexical families hide20000 arrays underdepth2; platform outcome remainsUNCONFIRMED. Serialized publisher/risk guard requires actual full chain terminal/current source resolution, no forcedfailure or product/testtree mutation",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_json_dialect_diagnostic.py",
+          "/workspace/scratch/notels-postqueue-fixes/json-dialect-pre-dispatch-expansion.json",
+          "/workspace/scratch/notels-postqueue-fixes/json-dialect-four-family-source-traces.json",
+          "/workspace/scratch/notels-postqueue-fixes/publish_json_dialect_diagnostic.py"
+        ],
+        "canonical_source_frozen_at": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f"
+      },
+      {
+        "start": "2026-11-30T03:20:03.985221+00:00",
+        "scope": "Verify actual96 JSON dialect diagnostic against all48 strict controls; inspect actual platform traces and determine minimal lexical boundary correction without real AI/network calls",
+        "source_head": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f",
+        "end": "2026-11-30T03:20:13.862147+00:00",
+        "active_ms": 9876,
+        "notes": "Inspected doublequote-only preflight and48 new dialect fixtures; independent diagnostic verification halted before classification because API-created diagnostic commit is not in local object database. No failure count inferred.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_json_dialect_diagnostic.py",
+          "/workspace/NoteLS/app/src/main/java/com/notessync/app/data/json/JsonDepth.kt"
+        ],
+        "canonical_source_frozen_at": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f"
+      },
+      {
+        "start": "2026-11-30T03:20:21.889486+00:00",
+        "scope": "Classify actual96 JSON dialect report and inspect platform failure families, strict controls and source binding",
+        "source_head": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f",
+        "end": "2026-11-30T03:23:48.857397+00:00",
+        "active_ms": 206967,
+        "notes": "Independently verified96/24 VM errors: all4 dialect families×3 existing routes×28/35 deep fail with StackOverflow, all24 shallow+48strict controls pass. Drafted standard-token linear preflight and4 meaningful lexical cases. ActualAPI35 find-cleared XML/PNG proves empty focused query+IME after snapshot; exact redundant direct-read NoRoot cause narrowed,4 host readiness guards pass on candidate; no product changes yet.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/json-dialect96.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/JsonDepth.dialect-fixed.kt",
+          "/workspace/scratch/notels-postqueue-fixes/JsonDepthLexicalTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/find-readiness-correction-prepared.json"
+        ],
+        "canonical_source_frozen_at": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f"
+      },
+      {
+        "start": "2026-11-30T03:24:24.326611+00:00",
+        "scope": "Apply confirmed AUD016 strict lexical preflight and retained48 dialect+4 positive/negative regressions; prove original native direct-read readiness fix with unchanged assertions/deadlines",
+        "source_head": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f",
+        "end": "2026-11-30T03:26:21.452785+00:00",
+        "active_ms": 117126,
+        "notes": "Applied single-product-file strict lexical preflight: standardquotedstrings+exactprimitives/iterative numbers/no recursive lexer. Retained48 actual failing dialect cases unchanged and added4 valid/invalid lexical boundary tests. Four redundantnativeFind reads reuse original15s/narrowNoRoot; exactmatch/package/IME assertions preserved. Actual209 hosttests pass; original direct-read adapter RED3/4 vs candidateGREEN4/4. Freshproper100 publisher prepared, not executed.",
+        "evidence": [
+          "/workspace/NoteLS/app/src/main/java/com/notessync/app/data/json/JsonDepth.kt",
+          "/workspace/NoteLS/app/src/test/java/com/notessync/app/data/json/JsonDepthLexicalTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/find-readiness-green.log",
+          "/workspace/scratch/notels-postqueue-fixes/save_and_target9_dialect.py"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2932,7 +3033,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T01:51:57.357541+00:00",
+  "updated_at": "2026-11-30T03:26:21.452785+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

@@ -1,0 +1,31 @@
+{
+  "status": "SOURCE_APPLIED_NOT_COMPILED_NOT_FIXED_PASS",
+  "parent": "edb7a7da38ba0e0676d3d61ba0a9332c37ee945f",
+  "actual_negative": {
+    "run": 46345459979,
+    "job": 141606592786,
+    "tests": 96,
+    "failures": 24,
+    "controls_passed": 72,
+    "artifact": 15344286202,
+    "sha256": "be0a58524dbbf286107dc9d3b506bfe2b4b1e721819f79a3a0faa58e35d866ba"
+  },
+  "same_root": "AUD-016",
+  "new_independent_roots": 0,
+  "paths": {
+    "app/src/main/java/com/notessync/app/data/json/JsonDepth.kt": "c20c1fd30f1f658d5896a6b6bd1a97ce1758e1cd240bf0e3d563da2f40e060c7",
+    "app/src/test/java/com/notessync/app/data/json/JsonDepthLexicalTest.kt": "758ebfd38b419074019c49952da02f8c3c57d4a146b503cc1ed843e13bfbf480",
+    "app/src/test/java/com/notessync/app/ai/audit/TransportJsonDialectDepthAuditTest.kt": "3624df142d38862d8e57ccb98d3b56ef50f2d9dad61f2b21242a998c45acbd6a",
+    "scripts/release_editor_find_probe.py": "d238380fb5d40f93e700df35454e24841fb0110357cdefcb35448866c13e2908",
+    "scripts/test_editor_find_readiness_probe.py": "f03bd7207d7c3261c50c49629b8147d9c2be414752efb776abba66eebc84c06c"
+  },
+  "product_scope": "JsonDepth only: standard quoted strings and primitive tokens; reject permissive lexemes before recursive parser, retain originaldepth64/bytecaps/cleanup. No VMError masking/network/model/key changes.",
+  "native_scope": "Only four redundant direct hierarchy reads now use existing15s running.wait narrow NoRoot readiness; exact assertions/package and original automaticIME/input sequence unchanged.",
+  "host_tests_actual": 209,
+  "old_failing_48_dialect_cases_unchanged": true,
+  "new_lexical_cases": 4,
+  "proper_expected": 100,
+  "full_expected": 1276,
+  "full_classes_expected": 280,
+  "at": "2026-11-30T03:26:30.928627+00:00"
+}
