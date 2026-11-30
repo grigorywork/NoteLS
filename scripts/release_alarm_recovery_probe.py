@@ -72,8 +72,11 @@ def isolate_disposable_fixture():
     argv=['shell','pm','clear',ui.PACKAGE]
     result=ui.adb(*argv)
     assert result.strip()=='Success','Disposable fixture isolation must actually succeed'
+    collapse=['shell','cmd','statusbar','collapse']
+    collapsed=ui.adb(*collapse) # The preceding posted-alert probe leaves SystemUI open.
     (OUT/'fixture-isolation.json').write_text(json.dumps({'qemu':'1','package':ui.PACKAGE,
-        'argv':argv,'result':result.strip(),'before_application_launch':True},indent=2))
+        'argv':argv,'result':result.strip(),'collapse_argv':collapse,'collapse_result':collapsed,
+        'before_application_launch':True},indent=2))
 
 def seed_recovery(uid):
     remote=f'/data/user/0/{ui.PACKAGE}/shared_prefs';target=remote+'/alarm_recovery.xml'
