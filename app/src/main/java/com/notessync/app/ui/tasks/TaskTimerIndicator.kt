@@ -53,7 +53,8 @@ fun TaskTimerIndicator(
     animateIcon: Boolean = false,
     active: Boolean = true,
     compact: Boolean = false,
-    icon: ImageVector = Icons.Default.Schedule
+    icon: ImageVector = Icons.Default.Schedule,
+    trackedTime: Boolean = false
 ) {
     var now by remember(startedAt) { mutableLongStateOf(System.currentTimeMillis()) }
     val running = startedAt != null
@@ -71,7 +72,8 @@ fun TaskTimerIndicator(
             infiniteRepeatable(tween(60_000, easing = LinearEasing)), label = "stopwatch-hand")
     } else remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val color = if (contentColor == Color.Unspecified) LocalContentColor.current else contentColor
-    val durationStyle = LocalTaskDurationStyle.current
+    val preferredDurationStyle = LocalTaskDurationStyle.current
+    val durationStyle = if (trackedTime) preferredDurationStyle.copy(automaticUnits = true) else preferredDurationStyle
     val elapsed = TaskTimer.elapsedAt(elapsedMillis, startedAt, now)
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Icon(

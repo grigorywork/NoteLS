@@ -51,9 +51,7 @@ internal fun FormattingToolbar(
                     verticalAlignment = Alignment.CenterVertically) {
                     FormatTool(Modifier.weight(1f), FormatAnchor.FONT, FormatMenu.FULL, popup, onPopup,
                         uiText("Оформление текста"), enabled, active, advanced, activeList, actions) {
-                        Text("Aa", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                        if (MaterialTheme.typography.labelSmall.fontSize.value <= 13f)
-                            Text(active[FormatKind.SIZE] ?: "18", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Icon(Icons.Default.TextFields, null, Modifier.size(20.dp))
                     }
                     if (advanced) {
                         FormatTool(Modifier.weight(1f), FormatAnchor.COLOR, FormatMenu.COLOR, popup, onPopup,
@@ -157,7 +155,16 @@ internal fun FormattingPopup(popup: FormatPopup?, anchor: FormatAnchor, onPopup:
                                 }
                             }
                     }
-                    if (advanced) {
+                    if (advanced && !cellMode) Row(Modifier.padding(horizontal = 8.dp)) {
+                        IconButton(onClick = { open(FormatMenu.FONT) }) { Icon(Icons.Default.FontDownload, uiText("Шрифт")) }
+                        IconButton(onClick = { open(FormatMenu.SIZE) }) { Icon(Icons.Default.FormatSize, uiText("Размер")) }
+                        IconButton(onClick = { open(FormatMenu.COLOR) }) { Icon(Icons.Default.FormatColorText, uiText("Цвет текста")) }
+                        IconButton(onClick = { open(FormatMenu.HIGHLIGHT) }) { Icon(Icons.Default.BorderColor, uiText("Подложка")) }
+                        IconButton(onClick = { open(FormatMenu.ALIGN) }) {
+                            Icon(alignmentIcon(active[FormatKind.ALIGN] ?: "START"), uiText("Выравнивание"))
+                        }
+                    }
+                    if (advanced && cellMode) {
                         DropdownMenuItem(text = { Text(uiText("Размер") + ": " + (if (FormatKind.SIZE in mixedKinds) uiText("Разное оформление") else active[FormatKind.SIZE] ?: uiText("По теме"))) }, onClick = { open(FormatMenu.SIZE) })
                         DropdownMenuItem(text = { Text(uiText("Шрифт") + ": " + (if (FormatKind.FONT in mixedKinds) uiText("Разное оформление") else AppFont.entries.firstOrNull { it.name == active[FormatKind.FONT] }?.label ?: uiText("По теме"))) }, onClick = { open(FormatMenu.FONT) })
                         DropdownMenuItem(text = { Text(uiText("Цвет текста")) }, onClick = { open(FormatMenu.COLOR) })
@@ -167,11 +174,15 @@ internal fun FormattingPopup(popup: FormatPopup?, anchor: FormatAnchor, onPopup:
                     if (!cellMode) Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         (1..3).forEach { level -> TextButton(onClick = { close { actions.heading(level) } }) { Text("H$level") } }
                     }
-                    if (!cellMode) DropdownMenuItem(text = { Text(uiText("Вид списка")) }, onClick = { open(FormatMenu.LIST) })
+                    if (!cellMode) IconButton(onClick = { open(FormatMenu.LIST) }, modifier = Modifier.padding(start = 8.dp)) {
+                        Icon(Icons.AutoMirrored.Filled.FormatListBulleted, uiText("Вид списка"))
+                    }
                     if (advanced) Row(Modifier.padding(horizontal = 8.dp)) {
                         IconButton(onClick = { actions.indent(-1) }) { Icon(Icons.AutoMirrored.Filled.FormatIndentDecrease, uiText("Уменьшить отступ")) }
                         IconButton(onClick = { actions.indent(1) }) { Icon(Icons.AutoMirrored.Filled.FormatIndentIncrease, uiText("Увеличить отступ")) }
-                        if (!cellMode) TextButton(onClick = { close(actions.selectAll) }) { Text(uiText("Весь текст")) }
+                        if (!cellMode) IconButton(onClick = { close(actions.selectAll) }) {
+                            Icon(Icons.Default.SelectAll, uiText("Весь текст"))
+                        }
                     }
                     if (onReset != null) DropdownMenuItem(text = { Text(uiText("Сбросить оформление")) },
                         onClick = { close(onReset) })

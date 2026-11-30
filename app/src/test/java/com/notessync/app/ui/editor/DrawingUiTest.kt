@@ -56,7 +56,7 @@ class DrawingUiTest {
             val canvas=Canvas(bitmap);canvas.translate(-bounds.left,-bounds.top);view.draw(canvas)
             File("build/reports/drawing-preview/$name.png").apply{parentFile.mkdirs()}.outputStream().use{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)};bitmap.recycle()}}
     @Test fun `finger gesture commits once on up cancellation never persists and resize preserves ink in RU320`() {
-        content();compose.onNodeWithText("Рисовать").performClick()
+        content();compose.onNodeWithContentDescription("Рисовать").performClick()
         compose.onNodeWithTag("drawing-paper").performTouchInput{down(Offset(20f,20f));moveTo(Offset(80f,90f))}
         compose.runOnIdle{assertEquals(0,commits)}
         compose.onNodeWithTag("drawing-paper").performTouchInput{up()}
@@ -64,16 +64,16 @@ class DrawingUiTest {
         val points=state.document!!.strokes.single().points
         compose.onNodeWithTag("drawing-paper").performTouchInput{down(Offset(30f,30f));moveTo(Offset(90f,100f));cancel()}
         compose.runOnIdle{assertEquals(1,commits)}
-        compose.onNodeWithText("Больше полотна").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Больше полотна").performScrollTo().performClick()
         compose.runOnIdle{assertEquals(10_000,state.document!!.height);assertEquals(points,state.document!!.strokes.single().points)}
         compose.onNodeWithText("Рисунок").performScrollTo().assertIsDisplayed()
         screenshot("drawing-ru-320")
     }
     @Test fun `large English controls scroll at320 and revoked access cancels pending gesture`() {
-        content(true);compose.onNodeWithText("Draw").performClick()
+        content(true);compose.onNodeWithContentDescription("Draw").performClick()
         compose.onNodeWithText("Drawing").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Drawing enabled").assertIsDisplayed()
-        compose.onNodeWithText("Remove canvas").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Drawing enabled").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Remove canvas").assertIsDisplayed()
         screenshot("drawing-en-large-controls-320")
         compose.onNodeWithTag("drawing-paper").performScrollTo().performTouchInput{down(Offset(20f,20f));moveTo(Offset(40f,60f))}
         compose.runOnIdle{enabled=false};compose.waitForIdle()
@@ -83,10 +83,10 @@ class DrawingUiTest {
     }
     @Test fun `viewport width change cancels pending stroke and irregular peer height stays within bounds`() {
         state=DrawingState(InkDocument(height=24_000));content()
-        compose.onNodeWithText("Больше полотна").performClick()
+        compose.onNodeWithContentDescription("Больше полотна").performClick()
         compose.runOnIdle{assertEquals(Drawings.MAX_HEIGHT,state.document!!.height)}
         compose.runOnIdle{state=DrawingState(InkDocument())}
-        compose.onNodeWithText("Рисовать").performClick()
+        compose.onNodeWithContentDescription("Рисовать").performClick()
         compose.onNodeWithTag("drawing-paper").performScrollTo().performTouchInput{swipe(Offset(20f,20f),Offset(90f,100f),100)}
         compose.runOnIdle{assertEquals(1,commits);assertEquals(1,state.document!!.strokes.size)}
         val saved=state.document!!.strokes
@@ -97,7 +97,7 @@ class DrawingUiTest {
     }
     @Test fun `paper avoids both system Back regions and inset movement cancels pending input without changing saved ink`() {
         gestureInsets=WindowInsets(32,0,40,0);content()
-        compose.onNodeWithText("Рисовать").performClick()
+        compose.onNodeWithContentDescription("Рисовать").performClick()
         fun assertInsets(left:Int,right:Int) {
             val viewport=compose.onNodeWithTag("drawing-viewport").fetchSemanticsNode().boundsInRoot
             val paper=compose.onNodeWithTag("drawing-paper").fetchSemanticsNode().boundsInRoot

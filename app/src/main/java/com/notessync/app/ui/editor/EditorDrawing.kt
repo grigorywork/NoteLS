@@ -5,6 +5,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.LineWeight
+import androidx.compose.material.icons.filled.RemoveCircleOutline
+import androidx.compose.material.icons.filled.UnfoldLess
+import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -56,24 +64,39 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
         if (paper == null) Text(uiText("Рисунок создан в новой версии. Данные сохранены без изменений."))
         if (enabled) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (paper != null) {
-                FilterChip(selected = drawing, onClick = { drawing = !drawing; focus.clearFocus() },
-                    label = { Text(uiText(if (drawing) "Рисование включено" else "Рисовать")) }, modifier = Modifier.heightIn(min = 48.dp))
-                TextButton(onClick = { onResize((paper.height - 2_500).coerceAtLeast(paper.minimumHeight)) },
-                    enabled = paper.height > paper.minimumHeight, modifier = Modifier.heightIn(min = 48.dp)) { Text(uiText("Меньше полотна")) }
-                TextButton(onClick = { onResize((paper.height + 2_500).coerceAtMost(Drawings.MAX_HEIGHT)) },
-                    enabled = paper.height < Drawings.MAX_HEIGHT, modifier = Modifier.heightIn(min = 48.dp)) { Text(uiText("Больше полотна")) }
-                TextButton(onClick = onClear, enabled = paper.strokes.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp)) { Text(uiText("Очистить рисунок")) }
+                FilledIconToggleButton(checked = drawing,
+                    onCheckedChange = { drawing = it; focus.clearFocus() }, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.Edit, uiText(if (drawing) "Рисование включено" else "Рисовать"))
+                }
+                IconButton(onClick = { onResize((paper.height - 2_500).coerceAtLeast(paper.minimumHeight)) },
+                    enabled = paper.height > paper.minimumHeight, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.UnfoldLess, uiText("Меньше полотна"))
+                }
+                IconButton(onClick = { onResize((paper.height + 2_500).coerceAtMost(Drawings.MAX_HEIGHT)) },
+                    enabled = paper.height < Drawings.MAX_HEIGHT, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.UnfoldMore, uiText("Больше полотна"))
+                }
+                IconButton(onClick = onClear, enabled = paper.strokes.isNotEmpty(), modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.DeleteOutline, uiText("Очистить рисунок"))
+                }
             }
-            TextButton(onClick = onRemove, modifier = Modifier.heightIn(min = 48.dp)) { Text(uiText("Убрать полотно")) }
+            IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Default.RemoveCircleOutline, uiText("Убрать полотно"))
+            }
         }
         if (enabled && drawing && paper != null) {
             Text(uiText("Для прокрутки выключите рисование."), style = MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(0xff202124L to "Чёрные чернила", 0xff2457c5L to "Синие чернила", 0xffb3261eL to "Красные чернила").forEach { (ink, name) ->
-                    FilterChip(selected = color == ink, onClick = { color = ink }, label = { Text(uiText(name)) }, modifier = Modifier.heightIn(min = 48.dp))
+                    FilledTonalIconToggleButton(checked = color == ink, onCheckedChange = { color = ink },
+                        modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Circle, uiText(name), Modifier.size(20.dp), tint = Color(ink))
+                    }
                 }
-                FilterChip(selected = width == 120, onClick = { width = if (width == 60) 120 else 60 },
-                    label = { Text(uiText("Толстая линия")) }, modifier = Modifier.heightIn(min = 48.dp))
+                FilledTonalIconToggleButton(checked = width == 120, onCheckedChange = { width = if (it) 120 else 60 },
+                    modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.LineWeight, uiText("Толстая линия"))
+                }
             }
         }
         if (paper != null) BoxWithConstraints(Modifier.fillMaxWidth().windowInsetsPadding(horizontalGestures)) {

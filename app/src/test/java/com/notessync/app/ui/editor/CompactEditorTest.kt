@@ -53,9 +53,9 @@ class CompactEditorTest {
         SettingsRepository.get(app).apply { setUiLanguage(UiLanguage.RUSSIAN); setBackupFrequency(BackupFrequency.MANUAL); setEditorHistory(true) }
     }
     @After fun after() { store.clear(); AppDatabase.closeInstance() }
-    private fun editor(task: Boolean = true, text: String = "1. Первая\n2. Вторая") : NoteEditorViewModel {
+    private fun editor(task: Boolean = true, text: String = "1. Первая\n2. Вторая", elapsedMillis: Long = 0L) : NoteEditorViewModel {
         val id = runBlocking { AppDatabase.get(app).noteDao().upsert(NoteEntity(title = "План на день", content = text, isTask = task,
-            taskCountdownMillis = if (task) 25 * 60_000 else 0)) }
+            taskCountdownMillis = if (task) 25 * 60_000 else 0, taskElapsedMillis = elapsedMillis)) }
         val vm = NoteEditorViewModel(app, SavedStateHandle(mapOf("noteId" to id))).also { store.put("editor", it) }
         compose.setContent {
             density = LocalDensity.current.density
@@ -153,6 +153,27 @@ class CompactEditorTest {
         compose.waitForIdle(); assertNull(vm.activeFormatting[com.notessync.app.notes.text.FormatKind.ALIGN])
         saveScreenshot("note-320")
     }
+    @Test fun `tracked task time keeps compact hours with minutes-only preference`() {
+        val settings = SettingsRepository.get(app)
+        val previous = settings.state.value.automaticDurationUnits
+        settings.setAutomaticDurationUnits(false)
+        try {
+            editor(elapsedMillis = 3_600_000L)
+            compose.onNodeWithText("1ч00м").assertIsDisplayed()
+            compose.onNodeWithText("60:00").assertDoesNotExist()
+        } finally {
+            settings.setAutomaticDurationUnits(previous)
+        }
+    }
+
+    @Test fun `format size icon opens readable choices`() {
+        val vm = editor(task = false)
+        compose.onNodeWithContentDescription("Оформление текста").performClick()
+        compose.onNodeWithContentDescription("Размер").performClick()
+        compose.onNodeWithText("24").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals("24", vm.activeFormatting[com.notessync.app.notes.text.FormatKind.SIZE]) }
+    }
+
     // API28's native Magnifier requires a device SurfaceSession root absent in Robolectric.
     // Exercise the real selection gesture on supported API27, which has no platform magnifier.
     @Config(sdk = [27])
@@ -165,7 +186,7 @@ class CompactEditorTest {
         assertFalse(vm.contentField.selection.collapsed)
         compose.onNodeWithContentDescription("Таблица").assertDoesNotExist()
         compose.onNodeWithContentDescription("Оформление выделения").performClick()
-        compose.onNodeWithText("Цвет текста").performClick()
+        compose.onNode(hasContentDescription("Цвет текста") and hasAnyAncestor(isPopup())).performClick()
         compose.onNodeWithText("Красный").assertIsDisplayed()
         compose.onNodeWithContentDescription("Таблица").assertDoesNotExist()
         compose.onNodeWithText("Красный").performClick()

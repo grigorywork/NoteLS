@@ -50,7 +50,7 @@ internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiStat
             IconButton(onClick = viewModel::toggleTaskTimer,
                 enabled = enabled && (!viewModel.isCompleted || viewModel.taskTimerStartedAt != null),
                 modifier = Modifier.weight(1f).heightIn(min = 44.dp).testTag("editor-stopwatch")) {
-                TaskTimerIndicator(viewModel.taskElapsedMillis, viewModel.taskTimerStartedAt, compact = true,
+                TaskTimerIndicator(viewModel.taskElapsedMillis, viewModel.taskTimerStartedAt, compact = true, trackedTime = true,
                     icon = if (viewModel.taskTimerStartedAt != null) Icons.Default.Pause else Icons.Default.PlayArrow,
                     contentColor = MaterialTheme.colorScheme.primary)
             }
