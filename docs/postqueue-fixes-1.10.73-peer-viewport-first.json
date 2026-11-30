@@ -1,0 +1,27 @@
+{
+  "status": "INDEPENDENT_CRITICAL_VERIFIER_REJECTED_FINAL_TITLE_OUTSIDE_IME_VIEWPORT_NOT_RELEASE_PASS",
+  "runtime_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+  "probe_source": "e887467edb5af0bbb332269a5399acfe69f8644c",
+  "run": 46411359841,
+  "job": 141822828744,
+  "artifact": 15375711583,
+  "archive_sha256": "70408f35306f97cee6c80169740bb6b460466206865d95ac63f33b6cdb9aba52",
+  "API_job_success_does_not_replace_independent_verification": true,
+  "failing_assertion": "contains(first,old) and contains(final,'Peer_'+label)",
+  "actual_API28_plain_and_task_peer_final_title_absent_bodyB_visible_with_keyboard": true,
+  "actual_API35_peer_title_only20px_semantics_and_offscreen_pixels": true,
+  "whole_row_bodyB_and_title_already_passed_before_visibility_assertion": true,
+  "complete_originals_actually_viewed": {
+    "peer/api28/plain-peer-after-favorite.png": "c733040018133e26347d1850efb0d0fa0f922483004678d1836573fa2ed2752b",
+    "peer/api28/task-peer-after-favorite.png": "593c2256d302bdf28de5d9fcc59168ee6fa092dbc5e83eafd48a487b2294272b",
+    "peer/api35/plain-peer-after-favorite.png": "5711d3064f00032a37e726524750e751ce9ba57502c870567410825ddf63dde9"
+  },
+  "all68_manual_claim": false,
+  "scratch_posted_caller_arity_fix": {
+    "old": "posted(path,metadata,probe,jobs)",
+    "new": "posted(path,metadata,probe,probe,jobs)",
+    "original_strict_callee_unchanged": true
+  },
+  "prepared_correction": "After favorite measured outcome only: actual native keyboard visibility, one Back if shown, one bounded downward swipe, same snapshot deadline and ALL original strict visibility/whole-row assertions; add whole-row NOOP after viewport preparation.",
+  "at": "2026-11-30T11:52:02.809875+00:00"
+}

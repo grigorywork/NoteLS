@@ -91,6 +91,29 @@ def favorite():
     ui.wait_for_root(ui.PACKAGE,lambda r:ui.match_path(r,'Избранное') is None,description='favorite menu dismissed')
 
 
+def prepare_final_snapshot(label,root,pid,body):
+    """Only after the favorite outcome: restore the public viewport for unchanged title/body assertions."""
+    (OUT/(label+'-final-before-viewport.xml')).write_text(__import__('xml.etree.ElementTree',fromlist=['tostring']).tostring(root,encoding='unicode'))
+    raw=ui.adb('shell','dumpsys','input_method')
+    (OUT/(label+'-final-input-method.txt')).write_text(raw)
+    target=next(n for n in root.iter() if n.get('text')==body)
+    m=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',target.get('bounds',''));assert m
+    left,top,right,bottom=map(int,m.groups());assert right>left and bottom-top>=120
+    matches=re.findall(r'(?:mInputShown|mIsInputViewShown)=(true|false)',raw)
+    assert matches,'Require actual native keyboard visibility before any Back action'
+    shown='true' in matches
+    actions=[]
+    if shown:
+        argv=['shell','input','keyevent','KEYCODE_BACK'];result=ui.adb(*argv);actions.append({'argv':argv,'result':result})
+    x=(left+right)//2;start=top+(bottom-top)//4;end=top+3*(bottom-top)//4
+    argv=['shell','input','swipe',x,start,x,end,250]
+    result=ui.adb(*argv);actions.append({'argv':argv,'result':result})
+    assert single_pid(ui.adb('shell','pidof',ui.PACKAGE))==pid
+    (OUT/(label+'-final-viewport.json')).write_text(json.dumps({'only_after_favorite_commit':True,
+        'pid':pid,'root_nonce':root.get('nonce'),'body_bounds':[left,top,right,bottom],
+        'keyboard_shown':shown,'actions':actions,'no_document_input_or_timeout_change':True},indent=2))
+
+
 def invariant(before,after):
     allowed={'content','isFavorite','updatedAt','dirty'}
     assert {k:v for k,v in before.items() if k not in allowed}=={k:v for k,v in after.items() if k not in allowed},'Unrelated fixture identity/metadata changed'
@@ -136,9 +159,12 @@ def observe_case(case):
     invariant(before,after)
     if not case['peer']:assert after['content']==old,'Single-editor control changed body'
     else:assert after['content'] in [old,expected],'Unexpected third body, not a classified observation'
-    ui.wait_for_root(ui.PACKAGE,lambda root:visible(root,expected if case['peer'] else old),description='committed peer body visible after favorite')
+    final_root=ui.wait_for_root(ui.PACKAGE,lambda root:visible(root,expected if case['peer'] else old),description='committed peer body visible after favorite')
+    if case['peer']:
+        prepare_final_snapshot(label,final_root,pid,expected)
     ui.snapshot(label+'-after-favorite',expected_package=ui.PACKAGE,required_text=expected if case['peer'] else old)
     final_task,final_pid=task_evidence(label+'-after');assert final_task==first and final_pid==pid
+    assert read_live(label+'-snapshot-ready',id)==after,'Viewport preparation must not change any whole-row field'
     return {'label':label,'id':id,'identity':identity,'peer':case['peer'],'task':case['task'],
         'first_task':first,'second_task':second,'pid':pid,'before':before,'peer_saved':peer,'after_favorite':after,
         'expected_peer_body':expected if case['peer'] else old,'peer_body_preserved':not case['peer'] or after['content']==expected,

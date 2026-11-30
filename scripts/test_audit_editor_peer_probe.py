@@ -37,6 +37,36 @@ class MetadataObservationGuardsTest(unittest.TestCase):
     def base(self):return {'id':7,'syncId':'synthetic','notebookId':3,'title':'title','content':'A','isTask':1,'createdAt':100,'updatedAt':200,'dirty':0,'isFavorite':0,'isDeleted':0,'isPurged':0}
     def test_expected_metadata_and_body_observations_allowed(self):
         old=self.base();p.invariant(old,old|{'content':'A PEER_B','updatedAt':201,'dirty':1,'isFavorite':1})
+        # Actual failed final snapshot: body B is visible while the title is above the IME viewport.
+        # Exercise only the post-commit capture preparation; every original invariant remains above.
+        import release_editor_peer_save_probe as corrective
+        import json,xml.etree.ElementTree as ET
+        root=ET.fromstring((Path(__file__).parent/'fixtures/peer-api28-final-keyboard-body.xml').read_text())
+        body='Original_plain_peer PEER_B'
+        for shown in [True,False]:
+            calls=[]
+            def adb(*args):
+                calls.append(args)
+                if args==('shell','dumpsys','input_method'):return 'mInputShown='+str(shown).lower()
+                if args==('shell','pidof',corrective.ui.PACKAGE):return '3372'
+                if args==('shell','input','keyevent','KEYCODE_BACK'):return ''
+                if args==('shell','input','swipe',540,343,540,553,250):return ''
+                self.fail('Unexpected snapshot-preparation command '+str(args))
+            with tempfile.TemporaryDirectory() as folder,patch.object(corrective,'OUT',Path(folder)),patch.object(corrective.ui,'adb',side_effect=adb):
+                corrective.prepare_final_snapshot('case',root,'3372',body)
+                proof=json.loads((Path(folder)/'case-final-viewport.json').read_text())
+            self.assertEqual(shown,proof['keyboard_shown'])
+            self.assertEqual(int(shown),sum(x[:3]==('shell','input','keyevent') for x in calls))
+            self.assertEqual(1,sum(x[:3]==('shell','input','swipe') for x in calls))
+            self.assertEqual([0,238,1080,658],proof['body_bounds'])
+            self.assertFalse(any('text' in x or 'push' in x for x in calls))
+        for raw,pid in [('unrecognized-native-state','3372'),('mInputShown=true','9999')]:
+            def invalid(*args):
+                if args==('shell','dumpsys','input_method'):return raw
+                if args==('shell','pidof',corrective.ui.PACKAGE):return '3372'
+                return ''
+            with tempfile.TemporaryDirectory() as folder,patch.object(corrective,'OUT',Path(folder)),patch.object(corrective.ui,'adb',side_effect=invalid):
+                with self.assertRaises(AssertionError):corrective.prepare_final_snapshot('bad',root,pid,body)
     def test_wrong_identity_owner_title_deleted_and_earlier_revision_rejected(self):
         old=self.base()
         for values in [{'syncId':'other'},{'id':8},{'notebookId':None},{'title':'other'},{'isTask':0},{'createdAt':101},{'isDeleted':1},{'isPurged':1},{'updatedAt':199}]:

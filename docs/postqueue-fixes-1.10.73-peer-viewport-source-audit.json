@@ -1,0 +1,63 @@
+{
+  "runtime_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+  "parent": "e887467edb5af0bbb332269a5399acfe69f8644c",
+  "exact_plan": {
+    "parent": "e887467edb5af0bbb332269a5399acfe69f8644c",
+    "old_probe_sha256": "cac44d3a7c80b17370915aa35f4b0dce94f9fede591c5d794f57522b5017ed09",
+    "new_probe_sha256": "638b84953cf109661bee992bdcf7c330d56258cb3067d763741e56b56a74a278",
+    "helper_exact": "def prepare_final_snapshot(label,root,pid,body):\n    \"\"\"Only after the favorite outcome: restore the public viewport for unchanged title/body assertions.\"\"\"\n    (OUT/(label+'-final-before-viewport.xml')).write_text(__import__('xml.etree.ElementTree',fromlist=['tostring']).tostring(root,encoding='unicode'))\n    raw=ui.adb('shell','dumpsys','input_method')\n    (OUT/(label+'-final-input-method.txt')).write_text(raw)\n    target=next(n for n in root.iter() if n.get('text')==body)\n    m=re.fullmatch(r'\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]',target.get('bounds',''));assert m\n    left,top,right,bottom=map(int,m.groups());assert right>left and bottom-top>=120\n    matches=re.findall(r'(?:mInputShown|mIsInputViewShown)=(true|false)',raw)\n    assert matches,'Require actual native keyboard visibility before any Back action'\n    shown='true' in matches\n    actions=[]\n    if shown:\n        argv=['shell','input','keyevent','KEYCODE_BACK'];result=ui.adb(*argv);actions.append({'argv':argv,'result':result})\n    x=(left+right)//2;start=top+(bottom-top)//4;end=top+3*(bottom-top)//4\n    argv=['shell','input','swipe',x,start,x,end,250]\n    result=ui.adb(*argv);actions.append({'argv':argv,'result':result})\n    assert single_pid(ui.adb('shell','pidof',ui.PACKAGE))==pid\n    (OUT/(label+'-final-viewport.json')).write_text(json.dumps({'only_after_favorite_commit':True,\n        'pid':pid,'root_nonce':root.get('nonce'),'body_bounds':[left,top,right,bottom],\n        'keyboard_shown':shown,'actions':actions,'no_document_input_or_timeout_change':True},indent=2))\n\n\n",
+    "old_wait_exact": "    ui.wait_for_root(ui.PACKAGE,lambda root:visible(root,expected if case['peer'] else old),description='committed peer body visible after favorite')\n",
+    "new_wait_exact": "    final_root=ui.wait_for_root(ui.PACKAGE,lambda root:visible(root,expected if case['peer'] else old),description='committed peer body visible after favorite')\n    if case['peer']:\n        prepare_final_snapshot(label,final_root,pid,expected)\n",
+    "whole_row_assert_addition": "    assert read_live(label+'-snapshot-ready',id)==after,'Viewport preparation must not change any whole-row field'\n",
+    "negative": {
+      "status": "INDEPENDENT_CRITICAL_VERIFIER_REJECTED_FINAL_TITLE_OUTSIDE_IME_VIEWPORT_NOT_RELEASE_PASS",
+      "runtime_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+      "probe_source": "e887467edb5af0bbb332269a5399acfe69f8644c",
+      "run": 46411359841,
+      "job": 141822828744,
+      "artifact": 15375711583,
+      "archive_sha256": "70408f35306f97cee6c80169740bb6b460466206865d95ac63f33b6cdb9aba52",
+      "API_job_success_does_not_replace_independent_verification": true,
+      "failing_assertion": "contains(first,old) and contains(final,'Peer_'+label)",
+      "actual_API28_plain_and_task_peer_final_title_absent_bodyB_visible_with_keyboard": true,
+      "actual_API35_peer_title_only20px_semantics_and_offscreen_pixels": true,
+      "whole_row_bodyB_and_title_already_passed_before_visibility_assertion": true,
+      "complete_originals_actually_viewed": {
+        "peer/api28/plain-peer-after-favorite.png": "c733040018133e26347d1850efb0d0fa0f922483004678d1836573fa2ed2752b",
+        "peer/api28/task-peer-after-favorite.png": "593c2256d302bdf28de5d9fcc59168ee6fa092dbc5e83eafd48a487b2294272b",
+        "peer/api35/plain-peer-after-favorite.png": "5711d3064f00032a37e726524750e751ce9ba57502c870567410825ddf63dde9"
+      },
+      "all68_manual_claim": false,
+      "scratch_posted_caller_arity_fix": {
+        "old": "posted(path,metadata,probe,jobs)",
+        "new": "posted(path,metadata,probe,probe,jobs)",
+        "original_strict_callee_unchanged": true
+      },
+      "prepared_correction": "After favorite measured outcome only: actual native keyboard visibility, one Back if shown, one bounded downward swipe, same snapshot deadline and ALL original strict visibility/whole-row assertions; add whole-row NOOP after viewport preparation.",
+      "at": "2026-11-30T11:52:02.809875+00:00"
+    },
+    "test_addition_exact": "        # Actual failed final snapshot: body B is visible while the title is above the IME viewport.\n        # Exercise only the post-commit capture preparation; every original invariant remains above.\n        import release_editor_peer_save_probe as corrective\n        import json,xml.etree.ElementTree as ET\n        root=ET.fromstring((Path(__file__).parent/'fixtures/peer-api28-final-keyboard-body.xml').read_text())\n        body='Original_plain_peer PEER_B'\n        for shown in [True,False]:\n            calls=[]\n            def adb(*args):\n                calls.append(args)\n                if args==('shell','dumpsys','input_method'):return 'mInputShown='+str(shown).lower()\n                if args==('shell','pidof',corrective.ui.PACKAGE):return '3372'\n                if args==('shell','input','keyevent','KEYCODE_BACK'):return ''\n                if args==('shell','input','swipe',540,343,540,553,250):return ''\n                self.fail('Unexpected snapshot-preparation command '+str(args))\n            with tempfile.TemporaryDirectory() as folder,patch.object(corrective,'OUT',Path(folder)),patch.object(corrective.ui,'adb',side_effect=adb):\n                corrective.prepare_final_snapshot('case',root,'3372',body)\n                proof=json.loads((Path(folder)/'case-final-viewport.json').read_text())\n            self.assertEqual(shown,proof['keyboard_shown'])\n            self.assertEqual(int(shown),sum(x[:3]==('shell','input','keyevent') for x in calls))\n            self.assertEqual(1,sum(x[:3]==('shell','input','swipe') for x in calls))\n            self.assertEqual([0,238,1080,658],proof['body_bounds'])\n            self.assertFalse(any('text' in x or 'push' in x for x in calls))\n        for raw,pid in [('unrecognized-native-state','3372'),('mInputShown=true','9999')]:\n            def invalid(*args):\n                if args==('shell','dumpsys','input_method'):return raw\n                if args==('shell','pidof',corrective.ui.PACKAGE):return '3372'\n                return ''\n            with tempfile.TemporaryDirectory() as folder,patch.object(corrective,'OUT',Path(folder)),patch.object(corrective.ui,'adb',side_effect=invalid):\n                with self.assertRaises(AssertionError):corrective.prepare_final_snapshot('bad',root,pid,body)\n",
+    "changes": {
+      "scripts/release_editor_peer_save_probe.py": {
+        "old_sha256": "cac44d3a7c80b17370915aa35f4b0dce94f9fede591c5d794f57522b5017ed09",
+        "new_sha256": "0afc4e4d47b9713f9e6e2333e623fa7b000e15bf6b83200764a93da524f1abb8"
+      },
+      "scripts/test_audit_editor_peer_probe.py": {
+        "old_sha256": "b12afc0d11558f3639c81ff8bf9a6467b6cb1efccb2acf333322336afcb6077b",
+        "new_sha256": "d9d22121f4d3a214205fbc8664a8c0168d93bd3e0ac2f696cf845c4d762d8691"
+      },
+      "scripts/fixtures/peer-api28-final-keyboard-body.xml": {
+        "old_sha256": null,
+        "new_sha256": "fb3b5a353893e99ee1bb1450f12932e92e689b73ef8dfd2e231f48825fe35bc6"
+      }
+    }
+  },
+  "all224_host_passed": true,
+  "same_immutable_APK": "33f5855f9d27f6fba39f6c767975c50d727c2f79b52308af98f02c7fb04c47d6",
+  "no_product_or_workflow_change": true,
+  "all_original_peer_visible_title_body_and_whole_row_assertions_retained": true,
+  "only_post_commit_public_viewport_preparation": true,
+  "one_Back_only_if_native_IME_shown_then_one_downward_swipe": true,
+  "extra_whole_row_NOOP_assertion_after_capture": true,
+  "same_existing_UI_and_report_deadlines": true
+}
