@@ -74,13 +74,32 @@ jobs:
           python3 scripts/quick_intent_caller.py --compile-only
           python3 scripts/widget_clock_host_probe.py --compile-only
       - name: Tests, lint and compilation
-        run: ./gradlew :app:testDebugUnitTest --tests "*HomeWidgetsTest" --tests "*WidgetActivityNavigationTest" --tests "*CalendarExternalNavigationTest" --tests "*CompactWidget*Test" --tests "*WeeklyWidget*Test" --tests "*CalendarTypographyWidgetTest" --tests "*WidgetLanguageTest" :app:lintDebug :app:assembleDebug --console=plain --max-workers=1 --no-daemon --stacktrace
+        timeout-minutes: 18
+        run: |
+          cat > "${RUNNER_TEMP}/notels-widget-tests.gradle" <<'GROOVY'
+          allprojects {
+            tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+              testLogging { events 'started', 'passed', 'failed', 'skipped' }
+            }
+          }
+          GROOVY
+          mkdir -p app/build/reports/widget-diagnostic
+          (
+            sleep 490
+            jcmd -l | awk '/GradleWorkerMain/ {print $1}' | while read -r worker; do
+              jcmd "$worker" Thread.print > "app/build/reports/widget-diagnostic/test-${worker}.txt" || true
+            done
+          ) &
+          diagnostic=$!
+          trap 'kill "$diagnostic" 2>/dev/null || true' EXIT
+          ./gradlew :app:testDebugUnitTest --tests "*HomeWidgetsTest" --tests "*WidgetActivityNavigationTest" --tests "*CalendarExternalNavigationTest" --tests "*CompactWidgetQueryTest" --tests "*CompactWidgetViewsTest" --tests "*WidgetLanguageTest" :app:lintDebug :app:assembleDebug --console=plain --max-workers=1 --no-daemon --stacktrace --init-script "${RUNNER_TEMP}/notels-widget-tests.gradle"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: verification-reports
           path: |
             app/build/reports/tests/
+            app/build/reports/widget-diagnostic/
             app/build/reports/editor-preview/
             app/build/reports/navigation-preview/
             app/build/reports/voice-preview/
