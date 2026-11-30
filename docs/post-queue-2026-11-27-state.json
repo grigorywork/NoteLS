@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 12554398,
+    "active_ms": 12700928,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -3442,6 +3442,31 @@
           "/workspace/scratch/notels-postqueue-fixes/verify_corrective_large_layout.py",
           "/workspace/NoteLS/app/src/main/java/com/notessync/app/ui/editor/LargeDocumentText.kt"
         ]
+      },
+      {
+        "start": "2026-11-30T06:58:58.594518+00:00",
+        "scope": "Classify actual test API compile boundary and use exact supported public SetSelection semantics; add fresh synchronous large-copy access guard and same-lock-turn real UI/Room regression, retain all185 assertions and deadlines",
+        "source_head": "38f5ba11ac87c529fe593a4f88fd2ad6872dfc4c",
+        "end": "2026-11-30T06:59:58.018871+00:00",
+        "active_ms": 59424,
+        "notes": "Drafted actual compiler-error/runtime verification and exact public SetSelection/source-access corrections. Localpreflight wrongly required completelyclean tree although active_clock intentionally modified onlyledger, so it stopped BEFORE any app/test/proof writes. Source app/scripts verified byteequal38f5; no layout13 applied, no newAndroidpass. Corrected thisslice prose/evidence immediately; actual59424ms draft/review/preflight work retained, no addedtime.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/layout13-local-preflight-failure.json",
+          "/workspace/scratch/notels-postqueue-fixes/target12-first-compile.log",
+          "/workspace/scratch/notels-postqueue-fixes/pending-large-copy-session-boundary.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T07:01:58.637363+00:00",
+        "scope": "Apply exact supported public visible SetSelection fixture API and owner-fresh clipboard guard after verified terminal test compile failure, with legitimate-grant positive and sameUIturnrevocation sentinel regression",
+        "source_head": "38f5ba11ac87c529fe593a4f88fd2ad6872dfc4c",
+        "end": "2026-11-30T07:03:25.744109+00:00",
+        "active_ms": 87106,
+        "notes": "Sourceguarded applySUCCESS after correctedledger-onlypreflight. Actualcompiler185negative/runtime6SDK12SHA512 verified andrecorded; public SetSelection(start,end,false) callback exactsource-compatible, allold185 assertions/15s retained. Mandatorylive reader passedtoall3largeTitle/Body/Previewcopy paths; copy/cut/keyboardreadcurrentVMowner/protectionvalue, no newquery/observer. Added actualproduction privateEditor/Room/defaultRoboClipboard regression: legitimategrant wholecopypositive then SAMEUIturnlock/capturedcallback preservespublicsentinel/fullrow/UIhides, bothAPIs. Source/tests only,187/1294 expectedNOTpass/noSignedprivateclipboardclaim. App/scripts/schema/pin/normalworkflow unaffectedoutside3reviewedpaths.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/layout13-source-audit.json",
+          "/workspace/scratch/notels-postqueue-fixes/target12-first-compile.negative.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -3455,7 +3480,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T06:46:20.346958+00:00",
+  "updated_at": "2026-11-30T07:03:25.744109+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

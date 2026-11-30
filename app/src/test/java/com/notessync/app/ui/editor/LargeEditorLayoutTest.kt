@@ -139,7 +139,7 @@ class LargeEditorLayoutTest {
         lastBodySection()
         assertTrue(bodyLayout().layoutInput.text.spanStyles.any { it.item.fontWeight == androidx.compose.ui.text.font.FontWeight.Bold })
         val shown = compose.onNodeWithTag("editor-body").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
-        compose.onNodeWithTag("editor-body").performTextInputSelection(TextRange(shown.length), relativeToOriginalText = false)
+        compose.onNodeWithTag("editor-body").performSemanticsAction(SemanticsActions.SetSelection) { it(shown.length, shown.length, false) }
         compose.onNodeWithTag("editor-body").performTextInput("尾😀")
         compose.waitUntil(15_000) { vm.contentField.text.endsWith("尾😀") }
         compose.runOnIdle { assertEquals(text + "尾😀", vm.contentField.text); assertTrue(vm.canUndo); vm.undo() }
@@ -211,6 +211,28 @@ class LargeEditorLayoutTest {
             .performScrollTo().performClick()
         compose.runOnIdle { assertEquals(2, rejectedClipboardAttempts); assertEquals(text, vm.contentField.text) }
         assertEquals("Не удалось скопировать текст. Выделите меньший фрагмент.", org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+        assertEquals(before, runBlocking { db.noteDao().getById(vm.currentNoteId)!! })
+    }
+
+    @Test fun `queued whole document copy checks fresh protection in the lock turn before UI effects`() {
+        val text = "private fixture " + "B".repeat(50000)
+        val vm = editor(text, protected = true)
+        val before = runBlocking { db.noteDao().getById(vm.currentNoteId)!! }
+        val sentinel = androidx.compose.ui.text.AnnotatedString("public clipboard sentinel")
+        compose.runOnIdle { clipboard.setText(sentinel) }
+        val queuedCopy = compose.onNodeWithTag("editor-body-copy-all").fetchSemanticsNode()
+            .config[SemanticsActions.OnClick].action!!
+        compose.runOnIdle {
+            queuedCopy.invoke()
+            assertEquals("A legitimate current private grant must allow the full explicit copy", text, clipboard.getText()?.text)
+            clipboard.setText(sentinel)
+            ProtectionSession.lockAll()
+            queuedCopy.invoke()
+            assertEquals("A previously captured UI callback must not emit revoked private text", sentinel, clipboard.getText())
+            assertEquals(text, vm.contentField.text)
+        }
+        compose.onNodeWithTag("editor-body").assertDoesNotExist()
+        compose.onNodeWithTag("editor-body-copy-all").assertDoesNotExist()
         assertEquals(before, runBlocking { db.noteDao().getById(vm.currentNoteId)!! })
     }
 

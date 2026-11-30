@@ -84,6 +84,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
             hideCompleted = settingsState.completedStyle == CompletedStyle.HIDE,
             find = find,
             onToggleCheckbox = viewModel::toggleCheckboxAtLine,
+            canRead = { viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value) },
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = inputMinHeight)
@@ -116,7 +117,8 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
             LargeDocumentText(viewModel.editorIdentity + ":title", viewModel.titleField, titleRendered,
                 titleStyle, fits, viewModel.isReady && !viewModel.isClosing, "editor-title", titleFocus,
                 onValueChange = viewModel::onTitleChange, onFocus = { viewModel.onEditorFocus(EditorField.TITLE) },
-                onClipboardEdit = viewModel::prepareClipboardEdit, inputModifier = modifier)
+                onClipboardEdit = viewModel::prepareClipboardEdit, inputModifier = modifier,
+                canRead = { viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value) })
         })
 
         if (drawingAllowed) EditorDrawing(viewModel.drawing, viewModel.editorIdentity, !ui.modalOpen && !ui.find.open,
@@ -239,7 +241,8 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                 inputMinHeight, find, viewModel::onContentChange,
                 onFocus = { viewModel.onEditorFocus(EditorField.CONTENT) },
                 onClipboardEdit = viewModel::prepareClipboardEdit, onCheckbox = viewModel::toggleCheckboxAtLine,
-                inputModifier = modifier, selectionToolbar = selectionToolbar ?: defaultToolbar)
+                inputModifier = modifier, selectionToolbar = selectionToolbar ?: defaultToolbar,
+                canRead = { viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value) })
         })
     }
 }
@@ -259,6 +262,7 @@ private fun PreviewBlock(
     formatting: com.notessync.app.notes.text.TextFormatting,
     hideCompleted: Boolean,
     onToggleCheckbox: (Int) -> Unit,
+    canRead: () -> Boolean,
     modifier: Modifier = Modifier,
     find: EditorFindPresentation? = null
 ) {
@@ -296,7 +300,7 @@ private fun PreviewBlock(
     )
     }, large = { _, fits ->
         LargeDocumentText("preview", androidx.compose.ui.text.input.TextFieldValue(parsed.text), previewRendered,
-            previewStyle, fits, true, "editor-preview", find = find, onCheckbox = onToggleCheckbox, copyText = text)
+            previewStyle, fits, true, "editor-preview", find = find, onCheckbox = onToggleCheckbox, copyText = text, canRead = canRead)
     })
 }
 

@@ -1,0 +1,20 @@
+{
+  "status": "TEST_COMPILE_API_MISMATCH_NO_ANDROID_TESTS_EXECUTED",
+  "run": 46368994055,
+  "job": 141681217026,
+  "source": "dcb7d809f048a1022407f0dc35b47fc10fc3395e",
+  "test_source": "38f5ba11ac87c529fe593a4f88fd2ad6872dfc4c",
+  "artifact_id": 15352929820,
+  "archive_sha256": "b6f6bc79f686fdee00277e8fae92fd33f62b58c7272214e88be170ffd871ea37",
+  "archive_bytes": 1666,
+  "actual_errors": [
+    "2026-11-30T06:51:42.3494768Z e: file:///home/runner/work/NoteLS/NoteLS/app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt:142:97 No parameter with name 'relativeToOriginalText' found."
+  ],
+  "product_Kotlin_and_Java_compiled": true,
+  "android_tests_executed": false,
+  "lint_assemble_completed": false,
+  "GHA209_host_and_Java35_passed": true,
+  "runtime6SDK12SHA512_verified": true,
+  "fixture_correction": "Use exact existing public SemanticsActions.SetSelection(start,end,false) shown in official1.7.6 CoreTextField; convenience test method has no named relativeToOriginalText parameter in this version. Same visible endpoint/append/undo assertions/15sbudget.",
+  "at": "2026-11-30T07:01:58.734573+00:00"
+}

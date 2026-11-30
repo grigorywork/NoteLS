@@ -82,7 +82,8 @@ internal fun LargeDocumentText(
     onCheckbox: ((Int) -> Unit)? = null,
     copyText: String = value.text,
     inputModifier: Modifier = Modifier,
-    selectionToolbar: TextToolbar? = null
+    selectionToolbar: TextToolbar? = null,
+    canRead: () -> Boolean
 ) {
     var anchor by remember(identity) { mutableIntStateOf(0) }
     var backwards by remember(identity) { mutableStateOf(false) }
@@ -109,6 +110,7 @@ internal fun LargeDocumentText(
     }
     val currentUnavailable by rememberUpdatedState(unavailable)
     val currentValue by rememberUpdatedState(value)
+    val currentCanRead by rememberUpdatedState(canRead)
     val currentChange by rememberUpdatedState(onValueChange)
     val currentWindow by rememberUpdatedState(window)
     val currentClipboardEdit by rememberUpdatedState(onClipboardEdit)
@@ -126,6 +128,7 @@ internal fun LargeDocumentText(
                     } else full.selection
                 }
                 fun copy(): Boolean {
+                    if (!currentCanRead()) return false
                     val range = selected()
                     return copyDocumentText(clipboard, AnnotatedString(currentValue.text.substring(range.min, range.max)), currentUnavailable)
                 }
@@ -148,7 +151,7 @@ internal fun LargeDocumentText(
                         }
                         parentToolbar.hide()
                     } },
-                    onSelectAllRequested?.let { { currentChange?.invoke(currentValue.copy(selection = TextRange(0, currentValue.text.length))) } })
+                    onSelectAllRequested?.let { { if (currentCanRead()) currentChange?.invoke(currentValue.copy(selection = TextRange(0, currentValue.text.length))) } })
             }
         }
     }
@@ -193,7 +196,8 @@ internal fun LargeDocumentText(
             }
             FlowRow(Modifier.fillMaxWidth()) {
                 TextButton(onClick = { move(value.text.length, true) }, enabled = window.end < value.text.length) { Text(uiText("В конец текста")) }
-                TextButton(onClick = { copyDocumentText(clipboard, AnnotatedString(copyText), unavailable) }) { Text(uiText("Копировать весь текст")) }
+                TextButton(onClick = { if (canRead()) copyDocumentText(clipboard, AnnotatedString(copyText), unavailable) },
+                    modifier = Modifier.testTag("$tag-copy-all")) { Text(uiText("Копировать весь текст")) }
             }
         }
         val fieldModifier = inputModifier.fillMaxWidth().bringIntoViewRequester(requester)
@@ -207,6 +211,7 @@ internal fun LargeDocumentText(
                         .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                         .onPreviewKeyEvent { event ->
                             if (!enabled || !event.isCtrlPressed || event.type != KeyEventType.KeyDown) false
+                            else if (!canRead()) true
                             else {
                                 val selectedRange = if (value.selection.collapsed && value.selection.end !in window.start..window.end)
                                     TextRange(window.start + local.selection.start, window.start + local.selection.end) else value.selection

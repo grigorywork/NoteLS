@@ -1,0 +1,32 @@
+{
+  "status": "SOURCE_APPLIED_NOT_COMPILED_NOT_RECORDED_AS_PRIVACY_FINDING",
+  "parent": "38f5ba11ac87c529fe593a4f88fd2ad6872dfc4c",
+  "at": "2026-11-30T07:01:58.745508+00:00",
+  "changes": {
+    "app/src/main/java/com/notessync/app/ui/editor/LargeDocumentText.kt": {
+      "before_sha256": "5277b608086931f1d500435364e551c8023dac03219380c22ea84521298edaa1",
+      "after_sha256": "1b880eb9ec6f1f937b2dcc56c40884b9e8192ea81063ef5bc9ede84975febf08"
+    },
+    "app/src/main/java/com/notessync/app/ui/editor/EditorTextFields.kt": {
+      "before_sha256": "b6b29b1afc17b9dfcefcc419b913cfff95f2b1e11c4545e26ac635dda2cc7753",
+      "after_sha256": "7bf26e986bd10ffc64284e749efccbc3953d15554c7d2a668fd1346ea62c6a4f"
+    },
+    "app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt": {
+      "before_sha256": "da736223a45862546b3459331fac2c0aa0d37a21fadbee9f404146f59ab9bfdc",
+      "after_sha256": "c2a9b6b196a432684f7e50d7845f383322a0db01b6d12ac43f74b77c04bde1db"
+    }
+  },
+  "actual_test_compile_negative": 46368994055,
+  "source_scope": "Fresh synchronous editorReadable(ProtectionSession.state.value) required for new large title/body/preview external copy/cut/keyboard actions; callback checks live model owner/session, not captured UI bool. No new query/observer/background job.",
+  "meaningful_new_test": "Actual production private editor/NativeRoom/defaultRoboClipboard; legitimate grant explicit full-copy positive, capture publicCopyAll callback then revoke/invoke in sameUIturn beforeeffects; sentinel clipboard and whole row preserved. SDK28+35/component only, no Signed private clipboard claim.",
+  "existing_scope": "AUD-002/006 new large-editor callback protection, no new audit root",
+  "fixture_compatible_API": "Public SemanticsActions.SetSelection with false visible coordinates; same endpoint, old assertions and15s unchanged.",
+  "proper_expected_tests": 187,
+  "proper_expected_classes": 28,
+  "full_expected_tests": 1294,
+  "full_expected_classes": 282,
+  "actual_test_or_native_pass": false,
+  "first_local_preflight_failed_before_any_mutation_preserved": "layout13-local-preflight-failure.json",
+  "new_regression_includes_legitimate_private_copy_positive_then_same_turn_lock_and_old_callback_negative": true,
+  "required_reader_passed_all3_large_field_paths": true
+}
