@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 12141499,
+    "active_ms": 12554398,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -3403,6 +3403,45 @@
           "/workspace/scratch/notels-postqueue-fixes/target11-first-compile.negative.json",
           "/workspace/NoteLS/app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt"
         ]
+      },
+      {
+        "start": "2026-11-30T06:26:28.402088+00:00",
+        "scope": "Independently classify actual183/4 huge-editor failures from full reports and raw images, preserve179controls and exact before-correction assertions; choose verified glyph/IME edit fixes without timeout changes",
+        "source_head": "fdccc313a49d52c18badd634ebe9d51232c09230",
+        "end": "2026-11-30T06:29:23.031606+00:00",
+        "active_ms": 174629,
+        "notes": "Independently verified actual183/4/0/all28 runtime12SHA512,179controls: all169old+6core+4newUI pass. BOTHAPIs2MiB open/navigation/RoboClipboard fullcopy/wholeRow/history NOOP and large title/preview passed. BOTH append/Findbottom fail before laterundo/privacy/row assertions; no pass claims for those. ACTUALLYVIEWED6 fresh Large originals; rejected literal %d section labels, exact UiCatalog supports %s only. Official CoreTextField confirms EditableText transformed and relativeOriginal selection source hypothesis; captured actual suffix/geometry still needed. Prepared test-only after-failure diagnostics preserving every old assertion/action/15s deadline. Prepared clipboard setter-failure guard/control and stable-window memoization outside repo only; actualBinder rejection/loop not claimed.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target11b-first-runtime.negative.json",
+          "/workspace/scratch/notels-postqueue-fixes/LargeEditorLayoutTest.boundary-diagnostic.kt",
+          "/workspace/scratch/notels-postqueue-fixes/pending-layout-clipboard-boundary.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T06:41:20.049177+00:00",
+        "scope": "Verify actual unchanged-assertion19 boundary diagnostics and fresh failure originals, identify exact source-vs-visible selection and glyph/footer geometry before applying corrective layout and clipboard guards",
+        "source_head": "fdccc313a49d52c18badd634ebe9d51232c09230",
+        "end": "2026-11-30T06:43:44.620123+00:00",
+        "active_ms": 144570,
+        "notes": "Actual unchanged19/4 diagnostic confirms bothAPI exact suffix **la尾😀st** after visible2044 offset interpreted as original raw2048; test endpoint premise invalid, explicit relativeToOriginalText=false preserves all append/undo assertions. Actual Find body semantics origin(16,468), glyphphysical468..492 abovefooter504; old-style assertion adds16 twice. ACTUALLYVIEWED4 fresh diagnostic originals: queryfocused/highlight fullyvisible, middle insertion matchesrawUTF16. Preparedproduct DecorationBox padding to expose same outer semantics as normalfield, keep exact glyph/assertions; %s label fix actualUiCatalog onlysupports%s. No infinite-loop/actualhiddenmatch/Binderlimit claim. All15diagnostic controls passed; failedlaterprivacy/undo stillnotexecuted.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/layout-boundary-diagnostic.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/LargeDocumentText.clipboard-candidate.kt",
+          "/workspace/scratch/notels-postqueue-fixes/LargeEditorLayoutTest.clipboard-candidate.kt"
+        ]
+      },
+      {
+        "start": "2026-11-30T06:44:46.646127+00:00",
+        "scope": "Apply measured boundary corrections after actual19 diagnostics: normal outer text semantics via DecorationBox, explicit visible-end selection fixture, valid section labels and safe whole-document clipboard/no-cut-on-rejection plus actual native copy action proof",
+        "source_head": "fdccc313a49d52c18badd634ebe9d51232c09230",
+        "end": "2026-11-30T06:46:20.346958+00:00",
+        "active_ms": 93700,
+        "notes": "Applied exact measured fixes and explicit fixture endpoint correction afteractual19 diagnostics. Large field padding nowinsideDecorationBox matchesnormal semantics; %s validRU/ENlabel+positiveassert, transformedwindowmemoized, platform Clipboard setter RuntimeException yieldsgenericfeedback and rejectedcopy nevercuts; addedactualUIRoom+failingclipboardcontrol bothAPIs, oldassertions/deadlines retained. NativeLargeprobe addsonepublicwhole-copy action withrawtapargv/before-afterXML/noFATAL/samePID/wholeRows andsame4PNGs/2roots. Actual8host outcome guards passed; Python/verifier syntaxonly, current185/1292 NOTexecuted. Independentrawcopy verifier preservesalllegacy68PNGs/12roots plus4freshXMLnonces. No Bindercontents/loop/physicalclaims.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/layout12-source-audit.json",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_large_layout.py",
+          "/workspace/NoteLS/app/src/main/java/com/notessync/app/ui/editor/LargeDocumentText.kt"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -3416,7 +3455,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T06:12:29.472844+00:00",
+  "updated_at": "2026-11-30T06:46:20.346958+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

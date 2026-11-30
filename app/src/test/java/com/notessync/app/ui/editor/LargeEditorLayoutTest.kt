@@ -54,6 +54,7 @@ class LargeEditorLayoutTest {
     private val store = ViewModelStore()
     private val db get() = AppDatabase.get(app)
     private lateinit var clipboard: ClipboardManager
+    private var rejectedClipboardAttempts = 0
     private var density = 1f
     private lateinit var view: View
     @Before fun before() {
@@ -64,7 +65,7 @@ class LargeEditorLayoutTest {
     }
     @After fun after() { store.clear(); ProtectionSession.lockAll(); AppDatabase.closeInstance() }
     private fun editor(body: String, title: String = "Large layout", protected: Boolean = false,
-        formatting: TextFormatting = TextFormatting(), largeFont: Boolean = false, english: Boolean = false): NoteEditorViewModel {
+        formatting: TextFormatting = TextFormatting(), largeFont: Boolean = false, english: Boolean = false, rejectClipboard: Boolean = false): NoteEditorViewModel {
         if (english) SettingsRepository.get(app).setUiLanguage(UiLanguage.ENGLISH)
         val note = NoteEntity(title = title, content = body, isTask = protected, isProtected = protected,
             textFormat = formatting.encode(), createdAt = 1000000, updatedAt = 2000000)
@@ -73,10 +74,21 @@ class LargeEditorLayoutTest {
         val vm = NoteEditorViewModel(app, SavedStateHandle(mapOf("noteId" to id))).also { store.put("large", it) }
         compose.setContent {
             clipboard = LocalClipboardManager.current; density = LocalDensity.current.density; view = LocalView.current
+            val platformClipboard = clipboard
+            val documentClipboard = remember(platformClipboard, rejectClipboard) {
+                if (!rejectClipboard) platformClipboard else object : ClipboardManager by platformClipboard {
+                    override fun setText(annotatedString: androidx.compose.ui.text.AnnotatedString) {
+                        rejectedClipboardAttempts++
+                        throw IllegalStateException("Disposable fixture rejected platform clipboard transaction")
+                    }
+                }
+            }
+            CompositionLocalProvider(LocalClipboardManager provides documentClipboard) {
             NoteSyncTheme(darkTheme = false, dynamicColor = false, fontScale = if (largeFont) 1.6f else 1f) {
                 Box(Modifier.requiredSize(320.dp, 720.dp).testTag("large-viewport")) {
                     NoteEditorScreen({}, {}, vm, imeInsets = WindowInsets(bottom = (180 * density).toInt()))
                 }
+            }
             }
         }
         compose.waitUntil(15_000) { compose.waitForIdle(); vm.isReady && vm.editorReadable(ProtectionSession.state.value) }
@@ -109,6 +121,7 @@ class LargeEditorLayoutTest {
         val field = vm.contentField; val undo = vm.canUndo; val redo = vm.canRedo
         assertTrue(bodyLayout().layoutInput.text.length <= 2048)
         assertTrue(bodyLayout().size.height < 16001)
+        compose.onNodeWithTag("editor-body-section").assertTextEquals("Часть текста: 1–2048 из 2105344")
         screenshot("open")
         lastBodySection()
         screenshot("last")
@@ -126,7 +139,7 @@ class LargeEditorLayoutTest {
         lastBodySection()
         assertTrue(bodyLayout().layoutInput.text.spanStyles.any { it.item.fontWeight == androidx.compose.ui.text.font.FontWeight.Bold })
         val shown = compose.onNodeWithTag("editor-body").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
-        compose.onNodeWithTag("editor-body").performTextInputSelection(TextRange(shown.length))
+        compose.onNodeWithTag("editor-body").performTextInputSelection(TextRange(shown.length), relativeToOriginalText = false)
         compose.onNodeWithTag("editor-body").performTextInput("尾😀")
         compose.waitUntil(15_000) { vm.contentField.text.endsWith("尾😀") }
         compose.runOnIdle { assertEquals(text + "尾😀", vm.contentField.text); assertTrue(vm.canUndo); vm.undo() }
@@ -177,4 +190,28 @@ class LargeEditorLayoutTest {
         assertEquals(title, vm.titleField.text); assertEquals(body, vm.contentField.text)
         assertEquals(before, runBlocking { db.noteDao().getById(vm.currentNoteId)!! })
     }
+    @Test fun `platform clipboard rejection reports failure and never deletes a whole selected large document`() {
+        val text = "B".repeat(50000) + "😀tail"
+        val vm = editor(text, rejectClipboard = true)
+        val before = runBlocking { db.noteDao().getById(vm.currentNoteId)!! }
+        compose.onNodeWithTag("editor-body").performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+        compose.onNodeWithTag("editor-body").performKeyInput {
+            keyDown(androidx.compose.ui.input.key.Key.CtrlLeft)
+            pressKey(androidx.compose.ui.input.key.Key.A)
+            keyUp(androidx.compose.ui.input.key.Key.CtrlLeft)
+        }
+        compose.runOnIdle { assertEquals(TextRange(0, text.length), vm.contentField.selection) }
+        compose.onNodeWithTag("editor-body").performKeyInput {
+            keyDown(androidx.compose.ui.input.key.Key.CtrlLeft)
+            pressKey(androidx.compose.ui.input.key.Key.X)
+            keyUp(androidx.compose.ui.input.key.Key.CtrlLeft)
+        }
+        compose.runOnIdle { assertEquals(1, rejectedClipboardAttempts); assertEquals(text, vm.contentField.text); assertFalse(vm.canUndo) }
+        compose.onNode(hasText("Копировать весь текст") and hasAnyAncestor(hasTestTag("editor-body-navigation")))
+            .performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(2, rejectedClipboardAttempts); assertEquals(text, vm.contentField.text) }
+        assertEquals("Не удалось скопировать текст. Выделите меньший фрагмент.", org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+        assertEquals(before, runBlocking { db.noteDao().getById(vm.currentNoteId)!! })
+    }
+
 }

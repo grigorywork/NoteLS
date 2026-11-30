@@ -259,8 +259,9 @@ internal fun MutableMap<String, String>.addEditorEnglish() {
     put("Предыдущее совпадение", "Previous match")
     put("Следующее совпадение", "Next match")
     put("Закрыть поиск", "Close search")
-    put("Часть текста: %1\$d–%2\$d из %3\$d", "Text section: %1\$d–%2\$d of %3\$d")
+    put("Часть текста: %1\$s–%2\$s из %3\$s", "Text section: %1\$s–%2\$s of %3\$s")
     put("В начало текста", "First section")
     put("В конец текста", "Last section")
     put("Копировать весь текст", "Copy entire text")
+    put("Не удалось скопировать текст. Выделите меньший фрагмент.", "Could not copy the text. Select a smaller section.")
 }

@@ -29,6 +29,10 @@ import androidx.compose.ui.unit.*
 import com.notessync.app.i18n.uiText
 import com.notessync.app.ui.notes.text.SOURCE_LINE_ANNOTATION
 
+/** A rejected platform clipboard transaction must never become an editor crash or a cut. */
+internal fun copyDocumentText(clipboard: ClipboardManager, text: AnnotatedString, unavailable: () -> Unit): Boolean =
+    try { clipboard.setText(text); true } catch (_: RuntimeException) { unavailable(); false }
+
 private const val SAFE_LAYOUT_HEIGHT = 16000
 private const val MEASURE_LINES = 512
 
@@ -87,7 +91,7 @@ internal fun LargeDocumentText(
         documentWindow(value.text, anchor.coerceIn(0, value.text.length), backwards) { fits(it.rendered(rendered).text) }
     }
     val local = window.local(value)
-    val shown = window.rendered(rendered)
+    val shown = remember(window, rendered) { window.rendered(rendered) }
     val transformedStart = rendered.offsetMapping.originalToTransformed(window.start)
     val highlighted = highlightFind(rendered.text, find, MaterialTheme.colorScheme.secondaryContainer,
         MaterialTheme.colorScheme.tertiaryContainer).subSequence(transformedStart,
@@ -99,6 +103,11 @@ internal fun LargeDocumentText(
     val padding = with(density) { 16.dp.toPx() }
     val checkboxWidth = with(density) { 56.dp.toPx() }
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    val unavailable: () -> Unit = {
+        android.widget.Toast.makeText(context, uiText("Не удалось скопировать текст. Выделите меньший фрагмент."), android.widget.Toast.LENGTH_LONG).show()
+    }
+    val currentUnavailable by rememberUpdatedState(unavailable)
     val currentValue by rememberUpdatedState(value)
     val currentChange by rememberUpdatedState(onValueChange)
     val currentWindow by rememberUpdatedState(window)
@@ -116,9 +125,9 @@ internal fun LargeDocumentText(
                         TextRange(part.start + localRange.start, part.start + localRange.end)
                     } else full.selection
                 }
-                fun copy() {
+                fun copy(): Boolean {
                     val range = selected()
-                    clipboard.setText(AnnotatedString(currentValue.text.substring(range.min, range.max)))
+                    return copyDocumentText(clipboard, AnnotatedString(currentValue.text.substring(range.min, range.max)), currentUnavailable)
                 }
                 parentToolbar.showMenu(rect,
                     onCopyRequested?.let { { copy(); parentToolbar.hide() } },
@@ -132,9 +141,11 @@ internal fun LargeDocumentText(
                         }
                     } },
                     onCutRequested?.let { {
-                        copy(); currentClipboardEdit()
-                        val old = currentValue; val range = selected()
-                        currentChange?.invoke(TextFieldValue(old.text.removeRange(range.min, range.max), TextRange(range.min)))
+                        if (copy()) {
+                            currentClipboardEdit()
+                            val old = currentValue; val range = selected()
+                            currentChange?.invoke(TextFieldValue(old.text.removeRange(range.min, range.max), TextRange(range.min)))
+                        }
                         parentToolbar.hide()
                     } },
                     onSelectAllRequested?.let { { currentChange?.invoke(currentValue.copy(selection = TextRange(0, currentValue.text.length))) } })
@@ -173,8 +184,8 @@ internal fun LargeDocumentText(
     fun move(position: Int, reverse: Boolean = false) { anchor = documentBoundary(value.text, position, reverse); backwards = reverse }
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp).testTag("$tag-navigation")) {
-            Text(uiText("Часть текста: %1\$d–%2\$d из %3\$d", window.start + 1, window.end, value.text.length),
-                style = MaterialTheme.typography.labelSmall)
+            Text(uiText("Часть текста: %1\$s–%2\$s из %3\$s", window.start + 1, window.end, value.text.length),
+                style = MaterialTheme.typography.labelSmall, modifier = Modifier.testTag("$tag-section"))
             FlowRow(Modifier.fillMaxWidth()) {
                 TextButton(onClick = { move(0) }, enabled = window.start > 0) { Text(uiText("В начало текста")) }
                 TextButton(onClick = { move(window.start, true) }, enabled = window.start > 0) { Text(uiText("Назад")) }
@@ -182,7 +193,7 @@ internal fun LargeDocumentText(
             }
             FlowRow(Modifier.fillMaxWidth()) {
                 TextButton(onClick = { move(value.text.length, true) }, enabled = window.end < value.text.length) { Text(uiText("В конец текста")) }
-                TextButton(onClick = { clipboard.setText(AnnotatedString(copyText)) }) { Text(uiText("Копировать весь текст")) }
+                TextButton(onClick = { copyDocumentText(clipboard, AnnotatedString(copyText), unavailable) }) { Text(uiText("Копировать весь текст")) }
             }
         }
         val fieldModifier = inputModifier.fillMaxWidth().bringIntoViewRequester(requester)
@@ -202,10 +213,12 @@ internal fun LargeDocumentText(
                                 when (event.key) {
                                     Key.A -> { onValueChange(value.copy(selection = TextRange(0, value.text.length))); true }
                                     Key.C -> if (selectedRange.collapsed) false else {
-                                        clipboard.setText(AnnotatedString(value.text.substring(selectedRange.min, selectedRange.max))); true }
+                                        copyDocumentText(clipboard, AnnotatedString(value.text.substring(selectedRange.min, selectedRange.max)), unavailable); true }
                                     Key.X -> if (selectedRange.collapsed) false else {
-                                        clipboard.setText(AnnotatedString(value.text.substring(selectedRange.min, selectedRange.max)))
-                                        onClipboardEdit(); onValueChange(TextFieldValue(value.text.removeRange(selectedRange.min, selectedRange.max), TextRange(selectedRange.min))); true }
+                                        if (copyDocumentText(clipboard, AnnotatedString(value.text.substring(selectedRange.min, selectedRange.max)), unavailable)) {
+                                            onClipboardEdit(); onValueChange(TextFieldValue(value.text.removeRange(selectedRange.min, selectedRange.max), TextRange(selectedRange.min)))
+                                        }
+                                        true }
                                     Key.V -> clipboard.getText()?.let { pasted ->
                                         onClipboardEdit(); onValueChange(TextFieldValue(value.text.replaceRange(selectedRange.min, selectedRange.max, pasted.text), TextRange(selectedRange.min + pasted.length))); true
                                     } ?: false
@@ -230,7 +243,7 @@ internal fun LargeDocumentText(
                                     onCheckbox(value.text.substring(0, lineStart).count { it == '\n' })
                                 }
                             }
-                        }.padding(16.dp))
+                        }, decorationBox = { inner -> Box(Modifier.padding(16.dp)) { inner() } })
             }
         } else {
             ClickableText(highlighted, style = style, onTextLayout = { layout = it }, modifier = fieldModifier.padding(16.dp),

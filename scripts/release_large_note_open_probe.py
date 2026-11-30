@@ -93,6 +93,23 @@ def main():
         return None
     observation=running.wait(outcome,'No independently classifiable large-note outcome within existing15s')
     assert observation['outcome']=='actual_editor_open','A supported large note must open without a cursor crash'
+    # The large-document whole-copy action can be rejected by the OS clipboard service.
+    # Both success and a clearly handled rejection must leave this editor/process/data intact.
+    import xml.etree.ElementTree as ET
+    copy_label='Копировать весь текст'
+    copy_pid=running.process_id();assert copy_pid==observation['pid']
+    copy_before,_,copy_bounds=ui.find(copy_label)
+    (OUT/'large-copy-before.xml').write_bytes(ET.tostring(copy_before,encoding='utf-8'))
+    copy_args=['shell','input','tap',str((copy_bounds[0]+copy_bounds[2])//2),str((copy_bounds[1]+copy_bounds[3])//2)]
+    ui.adb(*copy_args)
+    copy_root=ui.wait_for_root(ui.PACKAGE,lambda r:visible_title(r,large['title']),description='large editor after whole-copy action')
+    (OUT/'large-copy-root.xml').write_bytes(ET.tostring(copy_root,encoding='utf-8'))
+    copy_crash=ui.adb('shell','logcat','-b','crash','-d');(OUT/'large-copy-crash.txt').write_text(copy_crash)
+    assert 'FATAL EXCEPTION:' not in copy_crash,'Clipboard service rejection must never crash the editor'
+    assert running.process_id()==copy_pid,'Whole-copy action must keep the original editor process'
+    copy_proof={'label':copy_label,'root_nonce':copy_root.get('nonce'),'pid_before':copy_pid,'pid_after':running.process_id(),
+        'actual_public_button_action':True,'tap_argv':['adb']+copy_args,'target_bounds':list(copy_bounds),'before_root_nonce':copy_before.get('nonce'),'full_clipboard_contents_NOT_measured':True,'whole_rows_verified_separately_after_force_stop':True}
+    (OUT/'large-copy.json').write_text(json.dumps(copy_proof,indent=2))
     (OUT/'large-activity.txt').write_text(ui.adb('shell','dumpsys','activity','activities'))
     (OUT/'large-processes.txt').write_text(ui.adb('shell','dumpsys','activity','processes'))
     if observation['outcome']=='actual_cursor_crash':
@@ -106,7 +123,7 @@ def main():
     result={'status':'actual_corrective_probe_success_NOT_full_release_gate','source':SOURCE,'apk_sha256':APK_SHA,'api':api,
         'small_control_opened':True,'small_body_bytes':SMALL,'small_pid':small_pid,'large_body_bytes':LARGE,
         'public_widget_editor_intent':True,'whole_notes_rows_unchanged':True,'no_drawings':True,
-        'actual_keyboard_save_measured':False,'physical_phone':False,**observation}
+        'large_whole_copy_button_keeps_process_and_editor':True,'clipboard_contents_measured':False,'actual_keyboard_save_measured':False,'physical_phone':False,**observation}
     require_corrective_outcome(result)
     (OUT/'large-note-observations.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
 

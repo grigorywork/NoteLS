@@ -1,0 +1,46 @@
+{
+  "status": "BOUNDARY_PRODUCT_AND_FIXTURE_APPLIED_NOT_COMPILED_NOT_RELEASE_PASS",
+  "at": "2026-11-30T06:44:46.848178+00:00",
+  "parent": "fdccc313a49d52c18badd634ebe9d51232c09230",
+  "actual_diagnostic": {
+    "run": 46366824561,
+    "tests": 19,
+    "failures": 4,
+    "archive_sha256": "63ca96f97e08a5740e98f49c3f645466dbd912a0443397326e0dadab547ed0dc",
+    "proof_sha256": "1df7b3ab9de4e616e72c7ba561ece4040fe5bf485bbb4d233db672ee2223c92c"
+  },
+  "changes": {
+    "app/src/main/java/com/notessync/app/ui/editor/LargeDocumentText.kt": {
+      "before_sha256": "0a124067820fe58d5eadcee404180b83cf16f6689768e43b0695c0cb91dac391",
+      "after_sha256": "5277b608086931f1d500435364e551c8023dac03219380c22ea84521298edaa1"
+    },
+    "app/src/main/java/com/notessync/app/i18n/EnglishEditor.kt": {
+      "before_sha256": "936297b7e562f8b788b0bb50e56209736cf039d48e857dc7a23b9e4e7b5f3b14",
+      "after_sha256": "7fdf5a3dd7040270e268fd1d76ffc67f5294467afa228e04edaaef4a05aec331"
+    },
+    "app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt": {
+      "before_sha256": "6e7f36f6a0fb56df08919073c208d44ec8339332c924364cb834fd3f305be880",
+      "after_sha256": "da736223a45862546b3459331fac2c0aa0d37a21fadbee9f404146f59ab9bfdc"
+    },
+    "scripts/release_large_note_open_probe.py": {
+      "before_sha256": "3722ef9874cefc5d377bac664cfb4376471415d3b62241ee385f2921f7677ea5",
+      "after_sha256": "a6d3905c584e5f4823c9f81a51e157e895d63257da26bcb12f6070f71fa17b8b"
+    }
+  },
+  "counter_cause": "UiCatalog accepts numbered%s only; both RU/EN keys/call now%s; explicit positive section counter assertion added.",
+  "geometry_cause": "NativeGraphics and numeric diagnostics confirm physical glyph468..492 abovefooter504, but semantics origin already16/468 caused old assertion doublepadding. Large editable field now uses same DecorationBox padding model as normal editor; exact glyph assertions retained.",
+  "fixture_cause": "Actual suffix**la尾😀st**/visible2044 vsraw2048 confirms original test endpoint coordinate mismatch. Explicit relativeToOriginalText=false maps visible endpoint to original; no assertion/deadline weakening.",
+  "clipboard_guard": "Only platform setter RuntimeException contained with generic localized failure feedback; never cut/delete on rejected copy. All original full data preserved; new actualproductionEditor+Room+rejectingclipboardfacade control bothAPIs, not actual Binder proof.",
+  "transformed_window_memoized": "Immutable full transform +window range key only; no diagnosed loop claim.",
+  "native_addition": "ONE ordinary whole-copy public button action in actual2MiB module with raw before/afterXML/nonces/tapargv/samePID/crashbuffer/wholeRows assertions.4oldPNGs/2rootstates retained/no old assertion or deadline changes. Actual platform contents not measured.",
+  "expected_proper_tests": 185,
+  "expected_proper_classes": 28,
+  "expected_new_full_tests": 1292,
+  "expected_full_classes": 282,
+  "all169_preexisting_selected_source_assertions_retained": true,
+  "no_schema_signing_model_or_background_loop_change": true,
+  "meaningful_host8_actual_pass": true,
+  "raw_large_copy_verifier_prepared_not_executed": "verify_corrective_large_layout.py",
+  "combined_raw_verifier_preserves68PNG12roots_plus4freshcopyXMLnonces": true,
+  "full_source1292_expected_NOTpass": true
+}
