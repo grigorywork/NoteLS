@@ -58,6 +58,41 @@ class OwnerScopedActionTest(unittest.TestCase):
         root=self.root();self.assertEqual([20,10,50,50],p.owner_action(root,p.BOOK));self.assertEqual([90,10,120,50],p.owner_action(root,p.OTHER_BOOK))
     def test_accessibility_description_inside_clickable_owner_button(self):
         self.assertEqual([20,10,50,50],p.owner_action(self.root(True),p.BOOK))
+        # Native input-window evidence is stronger than app accessibility alone
+        # immediately after collapsing SystemUI. Reuse the actual28/35 dumps.
+        import posted_menu_input_readiness as readiness
+        import tempfile,json
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import Mock,call
+        folder=Path(__file__).parent/'fixtures'
+        raw28=(folder/'posted-menu-input-api28.txt').read_text()
+        raw35=(folder/'posted-menu-input-api35.txt').read_text()
+        for raw,pid in [(raw28,7583),(raw35,9190)]:
+            self.assertEqual(readiness.input_receiver(raw,75,148,pid)['owner_pid'],pid)
+            self.assertIsNone(readiness.input_receiver(raw.replace('com.notessync.app/com.notessync.app.MainActivity','other.pkg/other.pkg.MainActivity'),75,148,pid))
+            with self.assertRaises(AssertionError):readiness.input_receiver(raw,75,148,999)
+        self.assertIsNone(readiness.input_receiver(raw28.replace('DispatchFrozen: 0','DispatchFrozen: 1'),75,148,7583))
+        self.assertIsNone(readiness.input_receiver(raw35.replace('DispatchFrozen: false','DispatchFrozen: true'),75,148,9190))
+        # An expanded foreign system input region above the focused app must
+        # block the tap, even when accessibility already exposes the app Menu.
+        blocked=raw28.replace('touchableRegion=[0,0][1080,63]','touchableRegion=[0,0][1080,1920]')
+        self.assertNotEqual(blocked,raw28)
+        self.assertIsNone(readiness.input_receiver(blocked,75,148,7583))
+        with self.assertRaises(AssertionError):readiness.input_receiver('not native input',75,148,7583)
+        root=ET.parse(folder/'posted-menu-input-api28.xml').getroot()
+        def wait(package,accepts,seconds,description):
+            self.assertEqual((package,seconds),(p.ui.PACKAGE,15))
+            self.assertTrue(accepts(root));return root
+        ui=SimpleNamespace(match_path=p.ui.match_path,bounds=p.ui.bounds,wait_for_root=Mock(side_effect=wait),adb=Mock(side_effect=[raw28,'']))
+        with tempfile.TemporaryDirectory() as temp:
+            readiness.open_menu(ui,Path(temp),'7583')
+            self.assertEqual(ui.adb.call_args_list,[call('shell','dumpsys','input'),call('shell','input','tap',75,148)])
+            self.assertEqual(ui.wait_for_root.call_count,1)
+            report=json.loads((Path(temp)/'menu-input-ready.json').read_text())
+            self.assertEqual(report['touch_injections'],1)
+            self.assertEqual(report['root_nonce'],root.get('nonce'))
+            self.assertEqual(report['receiver']['owner_pid'],7583)
     def test_wrong_root_or_stale_capture_is_fatal(self):
         for key,value in [('root-package','other.pkg'),('nonce','')]:
             root=self.root();root.set(key,value)

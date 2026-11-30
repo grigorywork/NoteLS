@@ -1,0 +1,48 @@
+{
+  "runtime_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+  "parent": "7d4df7448bac0baec8559298dd1b3b29a0cc20b5",
+  "exact_plan": {
+    "runtime_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+    "parent": "7d4df7448bac0baec8559298dd1b3b29a0cc20b5",
+    "changes": {
+      "scripts/fixtures/posted-menu-input-api28.txt": {
+        "old_sha256": null,
+        "new_sha256": "23d9370b4f2ad971780f98ae983f050eb1b58861b08ab67fdce7d88ce289196e"
+      },
+      "scripts/fixtures/posted-menu-input-api28.xml": {
+        "old_sha256": null,
+        "new_sha256": "6019366b8b438e6fb89c4d94d0c37d9b3f3c2c4e82fa1557fef1eaebb50d68c9"
+      },
+      "scripts/fixtures/posted-menu-input-api35.txt": {
+        "old_sha256": null,
+        "new_sha256": "5c85915a24f4dd518142628efe7671ed0c66f0ea35d87777c916343b709d0059"
+      },
+      "scripts/posted_menu_input_readiness.py": {
+        "old_sha256": null,
+        "new_sha256": "d03123f26f8bba19410a95075ca7939326878c6bacc59807d74071af477cd0bf"
+      },
+      "scripts/release_posted_reminder_privacy_probe.py": {
+        "old_sha256": "badcb9c10c00227a0f53b2d78f37d2e254d0b8457348375a95d98428a69a0e0c",
+        "new_sha256": "a43d323cbf62fe65b3ac742139a8bcb72b877a20b2aacee17b3ca7ce31fc2d9d"
+      },
+      "scripts/test_audit_posted_reminder_probe.py": {
+        "old_sha256": "bd171c0d50d190fd46ef52b1a876cb60e7f5eaf3c2006d6b868e5b0c769b963b",
+        "new_sha256": "4fa70d12defed44172a9a9da70b876e24c6b78d62a1c6bef0e1bea5d906dd477"
+      }
+    },
+    "test_addition_exact": "        # Native input-window evidence is stronger than app accessibility alone\n        # immediately after collapsing SystemUI. Reuse the actual28/35 dumps.\n        import posted_menu_input_readiness as readiness\n        import tempfile,json\n        from pathlib import Path\n        from types import SimpleNamespace\n        from unittest.mock import Mock,call\n        folder=Path(__file__).parent/'fixtures'\n        raw28=(folder/'posted-menu-input-api28.txt').read_text()\n        raw35=(folder/'posted-menu-input-api35.txt').read_text()\n        for raw,pid in [(raw28,7583),(raw35,9190)]:\n            self.assertEqual(readiness.input_receiver(raw,75,148,pid)['owner_pid'],pid)\n            self.assertIsNone(readiness.input_receiver(raw.replace('com.notessync.app/com.notessync.app.MainActivity','other.pkg/other.pkg.MainActivity'),75,148,pid))\n            with self.assertRaises(AssertionError):readiness.input_receiver(raw,75,148,999)\n        self.assertIsNone(readiness.input_receiver(raw28.replace('DispatchFrozen: 0','DispatchFrozen: 1'),75,148,7583))\n        self.assertIsNone(readiness.input_receiver(raw35.replace('DispatchFrozen: false','DispatchFrozen: true'),75,148,9190))\n        # An expanded foreign system input region above the focused app must\n        # block the tap, even when accessibility already exposes the app Menu.\n        blocked=raw28.replace('touchableRegion=[0,0][1080,63]','touchableRegion=[0,0][1080,1920]')\n        self.assertNotEqual(blocked,raw28)\n        self.assertIsNone(readiness.input_receiver(blocked,75,148,7583))\n        with self.assertRaises(AssertionError):readiness.input_receiver('not native input',75,148,7583)\n        root=ET.parse(folder/'posted-menu-input-api28.xml').getroot()\n        def wait(package,accepts,seconds,description):\n            self.assertEqual((package,seconds),(p.ui.PACKAGE,15))\n            self.assertTrue(accepts(root));return root\n        ui=SimpleNamespace(match_path=p.ui.match_path,bounds=p.ui.bounds,wait_for_root=Mock(side_effect=wait),adb=Mock(side_effect=[raw28,'']))\n        with tempfile.TemporaryDirectory() as temp:\n            readiness.open_menu(ui,Path(temp),'7583')\n            self.assertEqual(ui.adb.call_args_list,[call('shell','dumpsys','input'),call('shell','input','tap',75,148)])\n            self.assertEqual(ui.wait_for_root.call_count,1)\n            report=json.loads((Path(temp)/'menu-input-ready.json').read_text())\n            self.assertEqual(report['touch_injections'],1)\n            self.assertEqual(report['root_nonce'],root.get('nonce'))\n            self.assertEqual(report['receiver']['owner_pid'],7583)\n",
+    "same_original_public_Menu_tap_coordinates_and_single_injection": true,
+    "readiness_budget15s_replaces_original15s_Menu_wait_not_added": true,
+    "old_tap_find_additional15s_not_used_so_no_budget_increase": true,
+    "all_book_password_PBKDF2_privacy_whole_rows_assertions_literal_unchanged": true,
+    "original_Menu_failure_unique_internal_cause_STILL_UNCLASSIFIED": true,
+    "actual_before_Input28_35_fixtures_API_archive": "menu-input-diagnostic2.zip",
+    "no_product_or_primary_runtime_harness_change": true
+  },
+  "all224_host_passed": true,
+  "same_immutable_APK": "33f5855f9d27f6fba39f6c767975c50d727c2f79b52308af98f02c7fb04c47d6",
+  "no_product_or_workflow_change": true,
+  "old_Menu_unique_internal_cause_STILL_UNCLASSIFIED": true,
+  "stronger_native_input_receiver_precondition_not_an_extra_UI_retry": true,
+  "original_Book_password_PBKDF2_privacy_whole_rows_assertions_and_deadlines_unchanged": true
+}

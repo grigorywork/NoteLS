@@ -16,6 +16,7 @@ from release_subtasks_probe import replace_database
 from live_hierarchy_probe import LiveHierarchy
 from audit_editor_revocation_probe import visible
 from corrective_release_binding import bind
+from posted_menu_input_readiness import open_menu
 SOURCE=APK_SHA=None
 from audit_editor_peer_probe import frozen_threads,single_pid
 
@@ -154,7 +155,7 @@ def main():
     running.wait(lambda:all(records(running.notification_dump()).get(k,{}).get('text')==v for k,v in expected.items()),'Original actual reminder publication missing')
     initial=capture_alerts('notifications-before',OWNER)
     assert {k:initial[k]['text'] for k in expected}==expected and PRIVATE not in running.notification_dump()
-    ui.adb('shell','cmd','statusbar','collapse');ui.wait_for_control('Меню');ui.tap('Меню')
+    ui.adb('shell','cmd','statusbar','collapse');open_menu(ui,OUT,pid)
     root=ui.wait_for_control(BOOK);box=owner_action(root,BOOK);ui.adb('shell','input','tap',(box[0]+box[2])//2,(box[1]+box[3])//2)
     ui.wait_for_control('Защитить паролем');ui.tap('Защитить паролем')
     ui.wait_for_control('Пароль блокнота');ui.tap('Пароль');ui.adb('shell','input','text',PASSWORD)
