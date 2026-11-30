@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 12808754,
+    "active_ms": 13087041,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -3480,6 +3480,57 @@
           "/workspace/scratch/notels-postqueue-fixes/notebook-cleanup14-source-audit.json",
           "/workspace/scratch/notels-postqueue-fixes/save_and_target14_cleanup.py"
         ]
+      },
+      {
+        "start": "2026-11-30T07:25:03.771758+00:00",
+        "scope": "Prepare fresh 1294 readiness and strict current-source final gate contracts while focused192 runs; source frozen, scratch only",
+        "source_head": "8e8e3dda273a7382f3c41d84163f3626c94d8455",
+        "end": "2026-11-30T07:27:11.663134+00:00",
+        "active_ms": 127891,
+        "notes": "Prepared fresh1294 readiness from actual target192 contract: strict oldsource hash evolution onlyNotebookcleanup, all20manual/Room/currentJSONrisk required, failedshadow exactarchive rotation, normalworkflow noSelectors, mainlease; prepared dynamicfullimage/coverage/dispatch/completion helpers preserve raw138views+4copyXML. Read-only classes shape assumption corrected before any execution/markers.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/prepare_ready_corrective73_layout.py",
+          "/workspace/scratch/notels-postqueue-fixes/inventory_corrective_layout.py",
+          "/workspace/scratch/notels-postqueue-fixes/layout-ready-local-shape-preflight.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T07:27:54.236227+00:00",
+        "scope": "Review current prepared 1294 final-verifier context and preserve rejected0706 failures with source-bound layout gating",
+        "source_head": "8e8e3dda273a7382f3c41d84163f3626c94d8455",
+        "end": "2026-11-30T07:29:00.116184+00:00",
+        "active_ms": 65879,
+        "notes": "Prepared source-bound layout close/eligibility contracts preserving all old failed0706 bootstrap/install evidence as history, current1294/282 and18newcases/fullcopy4nonces/fresh138manual/newDEX requirements. Read-only immutable72 baseline/context verification passed6helpers; no final markers or actual APK claims.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/close_corrective73_layout.py",
+          "/workspace/scratch/notels-postqueue-fixes/layout-context-paths-verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/manual_corrective_native_review_layout.py"
+        ]
+      },
+      {
+        "start": "2026-11-30T07:35:25.599393+00:00",
+        "scope": "Independently verify actual proper192 target API/HTML/source/runtime/lint/Room and inspect all20 fresh original screenshots before ready1294",
+        "source_head": "8e8e3dda273a7382f3c41d84163f3626c94d8455",
+        "end": "2026-11-30T07:35:40.524845+00:00",
+        "active_ms": 14925,
+        "notes": "First strict read-only target/Room checks stopped before proof because API-created diagnostic commit not in local git objects; review init also correctly stopped missing proof. Preserve negative; fetch exact commit read-only then unchanged verifiers, no assertions weakened.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target14-local-source-fetch-preflight-failure.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T07:35:58.399810+00:00",
+        "scope": "Run unchanged strict target192 and Room verifiers after exact read-only source fetch; inspect20 same-archive originals",
+        "source_head": "8e8e3dda273a7382f3c41d84163f3626c94d8455",
+        "end": "2026-11-30T07:37:07.992289+00:00",
+        "active_ms": 69592,
+        "notes": "Actualproper192/0/all29 and all runtime12pins/lint0/209host/Room21 schema9/26 independently verified. ALL20freshcomplete original PNG actually viewed/hashbound manualPASS:10large+6access+2Find+Qwen+Voice. Numeric ranges/copy/nav/largeEN160/footer/searchglyph/privacy correct, normal scrollcuts/AMPMwrap qualified. CurrentMainTREE JSON100 actual risk resolution updated, noAI.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target14.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/target14-room.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/target14-reviewed.json",
+          "/workspace/scratch/notels-postqueue-fixes/json-layout-resolution.json"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -3493,7 +3544,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T07:24:10.329543+00:00",
+  "updated_at": "2026-11-30T07:37:07.992289+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
@@ -3520,9 +3571,9 @@
     "version": "1.10.73",
     "code": 96,
     "Room": 21,
-    "tested_app_source": "d58a7cdb7ee8abf6316d5921625cbe2b1b950447",
-    "stage": "normal_full1276_ready_expected_NOTpass",
-    "target_passed": 110,
+    "tested_app_source": "8e8e3dda273a7382f3c41d84163f3626c94d8455",
+    "stage": "normal_full1294_ready_expected_NOTpass",
+    "target_passed": 192,
     "final_verified_roots": 0
   }
 }

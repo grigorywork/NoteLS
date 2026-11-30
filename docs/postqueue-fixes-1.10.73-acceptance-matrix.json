@@ -1,6 +1,6 @@
 {
   "status": "SOURCE_ACCEPTANCE_MATRIX_FINAL_GATES_PENDING_NOT20_FIXED_PASS",
-  "source": "d58a7cdb7ee8abf6316d5921625cbe2b1b950447",
+  "source": "8e8e3dda273a7382f3c41d84163f3626c94d8455",
   "verified_installer_still": "1.10.72/code95",
   "candidate": "1.10.73/code96/Room21",
   "rows": [
@@ -47,7 +47,7 @@
     {
       "id": "AUD-006",
       "scope": "accepted large parent and own backup restore",
-      "development_evidence": "storage99 NativeRoom/VM/realAEAD oldlarge+NUL+UTF8/type controls",
+      "development_evidence": "storage99 NativeRoom/VM/realAEAD oldlarge+NUL+UTF8/type controls; actual0706 Signed2MiB UI Constraints crash; new lossless bounded title/body/preview+globalFind, UTF16 edits/undo/fullcopy+setter-rejection/private-current-reader cases all18 PASS API28/35. Actual fresh Signed largeopen and wholecopy/currentPID/noFATAL/wholeRows still required. Clipboard Binder content/limit not measured.",
       "required_final_proofs": "full + criticallarge open2MiB bothAPI",
       "limits": "no keyboard2MiB save or actualAPKpickerrestore claim; no truncation",
       "corrective_status": "source_applied_final_fresh_gates_pending"
@@ -165,8 +165,8 @@
       "corrective_status": "source_applied_final_fresh_gates_pending"
     }
   ],
-  "normal_full_expected_tests": 1276,
-  "normal_full_expected_classes": 280,
+  "normal_full_expected_tests": 1294,
+  "normal_full_expected_classes": 282,
   "normal_full_executed": false,
   "fresh_signed73_executed": false,
   "native_future_primary_originals": 70,
@@ -174,9 +174,10 @@
   "all_future138_views_not_claimed": true,
   "new_fragment_tie_regression_is_corrective_followup_not_newauditroot": true,
   "legacyQuickUI_232failure_rootcause_unclassified": true,
-  "updated_at": "2026-11-30T04:23:55.191275+00:00",
+  "updated_at": "2026-11-30T07:37:14.941492+00:00",
   "production_source_unchanged_from": "9c4df6284bc05a35268662badc3a9460e404eca1",
   "proper269_actual_success": true,
   "proper100_actual_success": true,
-  "proper110_actual_success": true
+  "proper110_actual_success": true,
+  "proper192_actual_success": true
 }
