@@ -201,14 +201,6 @@ internal fun ObjectBoardView(
                                                         } finally { dragging = null }
                                                     }
                                                 }
-                                        ) { change, delta ->
-                                                            change.consume()
-                                                            dragPoint = dragPoint?.plus(delta)
-                                                        }
-                                                    } finally {
-                                                        dragPoint = null
-                                                    }
-                                                }
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 if (note.isTask) {
