@@ -91,13 +91,15 @@ def exit_and_read(id,label):
     return note,drawing
 
 
-def vectors(row,expected):
+def vectors(row,expected,width=10_000):
     assert row is not None and row['byteCount']==len(row['data'].encode()), 'Missing or mis-sized drawing payload'
-    value=json.loads(row['data']);assert value['version']==1 and len(value['strokes'])==expected,value
+    value=json.loads(row['data'])
+    assert value['version']==(1 if width==10_000 else 2) and len(value['strokes'])==expected,value
+    assert value.get('width',10_000)==width,value
     assert len({stroke['id'] for stroke in value['strokes']})==expected
     for stroke in value['strokes']:
         assert 1<=len(stroke['points'])<=2048 and 10<=stroke['width']<=300
-        assert all(0<=p['x']<=10000 and 0<=p['y']<=value['height'] for p in stroke['points'])
+        assert all(0<=p['x']<=width and 0<=p['y']<=value['height'] for p in stroke['points'])
     return value
 
 
@@ -106,13 +108,14 @@ def main():
     args=parser.parse_args()
     global OUT
     OUT=Path(args.output);OUT.mkdir(parents=True,exist_ok=True);ui.OUT=OUT
-    schema=json.loads(Path(args.schema_json).read_text())['database'];assert schema['version']==21
+    schema=json.loads(Path(args.schema_json).read_text())['database']
+    assert schema['version']==22
     helper=DrawingInput();helper.prepare();ui.tree=helper.tree
     ui.root_device();ui.adb('install','-r',args.apk)
     sdk=int(ui.adb('shell','getprop','ro.build.version.sdk').strip())
     ui.adb('shell','am','start','-W','-n',ui.PACKAGE+'/.MainActivity');ui.adb('shell','am','force-stop',ui.PACKAGE)
     connection,remote,target=running.copy_database(OUT/'fixture-input')
-    assert connection.execute('PRAGMA user_version').fetchone()==(21,)
+    assert connection.execute('PRAGMA user_version').fetchone()==(schema['version'],)
     assert connection.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone()==(schema['identityHash'],)
     now=int(ui.adb('shell','date','+%s').strip())*1000
     book=running.insert(connection,'notebooks',{'syncId':f'ink-book-{sdk}','name':'Drawing fixture notebook'})
@@ -131,13 +134,16 @@ def main():
     first,first_row=exit_and_read(id,'finger');first_doc=vectors(first_row,1)
     assert first['createdAt']==now-172800000 and first['updatedAt']>now-86400000
     assert first['syncId']==identity and first['notebookId']==book and not first['isDeleted']
-    launch(id,identity,'stylus');ui.tap('Рисовать');ui.tap('Цвет чернил');ui.tap('Синие чернила');box=running.wait(paper,'Reopened canvas not visible')
+    launch(id,identity,'stylus');ui.tap('Рисовать');ui.tap('Цвет чернил');ui.tap('Синие чернила')
+    ui.tap('Толщина линии');ui.tap('Толстая линия')
+    box=running.wait(paper,'Reopened canvas not visible')
     stylus_box=[box[0]+(box[2]-box[0])//3,box[1]+(box[3]-box[1])//5,box[2],box[3]-(box[3]-box[1])//10]
     events.append(stroke(helper,'stylus',stylus_box,'stylus',sdk))
     ui.snapshot('drawing-stylus')
     second,second_row=exit_and_read(id,'stylus');second_doc=vectors(second_row,2)
     assert second_doc['strokes'][0]==first_doc['strokes'][0] and second['updatedAt']>first['updatedAt']
     assert second_doc['strokes'][1]['color']==0xff2457c5, 'Stylus must use the selected native UI ink color'
+    assert second_doc['strokes'][1]['width']==120, 'Stylus must use the selected native UI line thickness'
     launch(id,identity,'cancel');ui.tap('Рисовать');box=running.wait(paper,'Canvas not ready for cancel')
     events.append(stroke(helper,'finger',box,'cancel',sdk,ending='cancel'))
     cancelled,cancelled_row=exit_and_read(id,'cancel')
@@ -146,6 +152,10 @@ def main():
     ui.snapshot('drawing-taller')
     resized,resized_row=exit_and_read(id,'resize');resized_doc=vectors(resized_row,2)
     assert resized_doc['height']==second_doc['height']+2500 and resized_doc['strokes']==second_doc['strokes']
+    launch(id,identity,'resize-width');ui.tap('Размер полотна');ui.tap('Шире полотно')
+    ui.snapshot('drawing-wider')
+    widened,widened_row=exit_and_read(id,'resize-width');widened_doc=vectors(widened_row,2,width=12_500)
+    assert widened_doc['height']==resized_doc['height'] and widened_doc['strokes']==resized_doc['strokes']
     launch(id,identity,'process-before')
     resolved=ui.adb('shell','cmd','package','resolve-activity','--brief','-a','android.intent.action.MAIN','-c','android.intent.category.HOME')
     home=re.findall(r'([\w.]+)/[\w.$]+',resolved)[-1]
@@ -156,14 +166,15 @@ def main():
     running.wait(lambda:dates.home_visible(home),'HOME not restored after death')
     launch(id,identity,'process-reopen');assert running.process_id()!=pid
     running.wait(paper,'Canvas missing after ordinary process death');ui.snapshot('drawing-reopened')
-    final,final_row=exit_and_read(id,'final');assert final_row==resized_row and final['updatedAt']==resized['updatedAt']
+    final,final_row=exit_and_read(id,'final');assert final_row==widened_row and final['updatedAt']==widened['updatedAt']
     assert final['createdAt']==first['createdAt'] and final['syncId']==identity and final['notebookId']==book
     for folder in OUT.glob('fixture-*'):shutil.rmtree(folder)
     result={'status':'success','api':sdk,'apk_sha256':hashlib.sha256(Path(args.apk).read_bytes()).hexdigest(),
-        'room_version':21,'room_identity':schema['identityHash'],'actual_android_emulator':True,'minified_installed_apk':True,
+        'room_version':schema['version'],'room_identity':schema['identityHash'],'actual_android_emulator':True,'minified_installed_apk':True,
         'inline_canvas_visible':True,'synthetic_finger_and_stylus_input':True,'cancel_does_not_persist':True,'undo_redo_single_stroke':True,
         'canvas_outside_system_back_regions':True,'near_paper_edge_input_keeps_editor_open':True,
         'resize_extends_without_stretch':True,'reopen_and_ordinary_process_death_preserve_vectors':True,'no_op_dates_unchanged':True,
+        'selected_line_thickness_persisted':True,'horizontal_resize_preserved_ink':True,
         'parent_identity_notebook_created_preserved':True,'events':events,'drawing_sha256':hashlib.sha256(final_row['data'].encode()).hexdigest(),
         'physical_phone':False,'physical_stylus_measured':False}
     (OUT/'drawing-result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
