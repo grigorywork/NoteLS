@@ -7,7 +7,7 @@
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
   "branch": "codex/object-boards-1.10.74",
   "last_verified_installer": "1.10.73",
-  "board_scope": "one board per explicitly selected notebook/work object",
+  "board_scope": "alternate layout of one ordinary notebook, with tasks and notes grouped into user-defined columns",
   "windows_portability_required": true,
   "future_PC_phone_sync_required": true,
   "minimal_text_existing_style_required": true,
@@ -16,13 +16,13 @@
   "designs_generated": 5,
   "live_CI": {
     "kind": "focused",
-    "run_id": 46435669102,
-    "product_commit": "1acdbec",
-    "target_branch": "codex/object-boards-74-target2"
+    "run_id": 46444389629,
+    "product_commit": "a03c1f6",
+    "target_branch": "codex/object-boards-74-target3"
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-11-30T14:09:54.910942+00:00",
+  "updated_at": "2026-11-30T14:56:07.310771+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -33,5 +33,10 @@
     "run_id": 46435044921,
     "conclusion": "cancelled",
     "reason": "Notebook filter requires a name; compare the selected notebook by ID."
+  },
+  "last_completed_focused_run": {
+    "run_id": 46435669102,
+    "product_commit": "1acdbec",
+    "conclusion": "success"
   }
 }
