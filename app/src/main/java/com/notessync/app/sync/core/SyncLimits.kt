@@ -16,6 +16,10 @@ internal object SyncLimits {
         for (book in set.notebooks) if (book.isDiary == true) {
             require(!book.deleted && book.isProtected && com.notessync.app.notes.diary.DiaryPrivacy.validCredentials(book.passwordHash, book.passwordSalt)) { "Invalid diary metadata" }
         }
+        for (book in set.notebooks) book.boardPayload?.let {
+            require(!book.deleted && book.isDiary != true) { "Invalid board owner" }
+            com.notessync.app.notes.board.BoardPayloads.decode(it)
+        }
         for (note in set.notes) if (note.diary == true) require(!note.notebookSyncId.isNullOrBlank()) { "Missing diary parent" }
         for (note in set.notes) note.subtasks?.let { com.notessync.app.notes.subtasks.Subtasks.checked(it) }
         for (note in set.notes) note.drawingData?.let { com.notessync.app.notes.drawing.Drawings.decode(it) }

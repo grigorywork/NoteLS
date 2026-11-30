@@ -39,12 +39,13 @@ object Routes {
     const val DIARY = "diary"
     const val AGENDA = "agenda" // Legacy in-app route; no Daily Planner menu item.
     const val QUOTES = "quotes"
-    const val EDITOR = "editor?noteId={noteId}&isTask={isTask}&dayKey={dayKey}&notebookId={notebookId}&notebookSyncId={notebookSyncId}"
+    const val EDITOR = "editor?noteId={noteId}&isTask={isTask}&dayKey={dayKey}&notebookId={notebookId}&notebookSyncId={notebookSyncId}&boardColumnId={boardColumnId}"
 
     fun editor(noteId: Long = -1L, isTask: Boolean = false, dayKey: Long = -1L,
-        notebookId: Long = -1L, notebookSyncId: String = "") =
+        notebookId: Long = -1L, notebookSyncId: String = "", boardColumnId: String = "") =
         "editor?noteId=$noteId&isTask=$isTask&dayKey=$dayKey" +
-            if (notebookId > 0) "&notebookId=$notebookId&notebookSyncId=${android.net.Uri.encode(notebookSyncId)}" else ""
+            (if (notebookId > 0) "&notebookId=$notebookId&notebookSyncId=${android.net.Uri.encode(notebookSyncId)}" else "") +
+            (if (boardColumnId.isNotEmpty()) "&boardColumnId=${android.net.Uri.encode(boardColumnId)}" else "")
 }
 
 @Composable
@@ -114,6 +115,9 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                     navigate(Routes.editor(isTask = isTask, notebookId = book?.id ?: -1L,
                         notebookSyncId = book?.syncId.orEmpty()))
                 },
+                onCreateBoardTask = { book, column ->
+                    navigate(Routes.editor(isTask = true, notebookId = book.id, notebookSyncId = book.syncId, boardColumnId = column))
+                },
                 deletedNoteEvents = backStackEntry.savedStateHandle.getStateFlow<com.notessync.app.data.local.model.NoteIdentity?>("deleted_note_event", null),
                 onDeletedEventHandled = {
                     backStackEntry.savedStateHandle["deleted_note_event"] = null
@@ -127,7 +131,8 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                 navArgument("isTask") { type = NavType.BoolType; defaultValue = false },
                 navArgument("dayKey") { type = NavType.LongType; defaultValue = -1L },
                 navArgument("notebookId") { type = NavType.LongType; defaultValue = -1L },
-                navArgument("notebookSyncId") { type = NavType.StringType; defaultValue = "" }
+                navArgument("notebookSyncId") { type = NavType.StringType; defaultValue = "" },
+                navArgument("boardColumnId") { type = NavType.StringType; defaultValue = "" }
             )
         ) {
             NoteEditorScreen(

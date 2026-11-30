@@ -13,6 +13,16 @@ object UiCatalog {
             addBackupSecurityEnglish()
             addFreeModelsEnglish()
             addDiaryEnglish()
+            put("Включить доску", "Enable board")
+            put("Доска", "Board")
+            put("Колонка", "Column")
+            put("Без колонки", "Unassigned")
+            put("Новая колонка", "New column")
+            put("Удалить колонку?", "Delete column?")
+            put("Задачи останутся без колонки.", "Tasks will move to Unassigned.")
+            put("В начало", "Move to top")
+            put("В конец", "Move to bottom")
+            put("Для просмотра доски обновите NoteLS", "Update NoteLS to view this board")
         }
     }
 

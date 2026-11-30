@@ -1,6 +1,16 @@
 package com.notessync.app.ui.screens
 
 import com.notessync.app.ui.home.*
+import com.notessync.app.data.board.ObjectBoardStore
+import com.notessync.app.data.local.AppDatabase
+import com.notessync.app.data.local.entity.NotebookEntity
+import com.notessync.app.notes.board.BoardPayload
+import com.notessync.app.notes.board.BoardPayloads
+import com.notessync.app.ui.board.BoardEdit
+import com.notessync.app.ui.board.ObjectBoardView
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
+import kotlinx.coroutines.flow.flowOf
 import com.notessync.app.i18n.uiText
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.DisposableEffect
@@ -102,7 +112,8 @@ fun NotesListScreen(
     viewModel: NotesViewModel = viewModel(),
     onOpenAgenda: () -> Unit = onOpenCalendar,
     onOpenDiary: () -> Unit = {},
-    onCreateEntry: ((Boolean, com.notessync.app.data.local.entity.NotebookEntity?) -> Unit)? = null
+    onCreateEntry: ((Boolean, NotebookEntity?) -> Unit)? = null,
+    onCreateBoardTask: ((NotebookEntity, String) -> Unit)? = null
 ) {
     val settingsContext = androidx.compose.ui.platform.LocalContext.current
     val settingsRepository = remember { SettingsRepository.get(settingsContext) }
@@ -170,6 +181,49 @@ fun NotesListScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val notebookUi = remember { HomeNotebookState() }
+
+    val boardDatabase = remember(settingsContext) { AppDatabase.get(settingsContext) }
+    val boardStore = remember(boardDatabase, settingsContext) { ObjectBoardStore(settingsContext, boardDatabase) }
+    val boardProtection by ProtectionSession.state.collectAsState()
+    var boardStarted by remember(biometricLifecycle) {
+        mutableStateOf(biometricLifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+    }
+    DisposableEffect(biometricLifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) boardStarted = false
+            if (event == Lifecycle.Event.ON_START) boardStarted = true
+        }
+        biometricLifecycle.addObserver(observer)
+        onDispose { biometricLifecycle.removeObserver(observer); boardStarted = false }
+    }
+    val boardOwner = creationNotebook?.takeIf {
+        boardStarted && creationTarget?.allows(it, boardProtection) == true
+    }
+    val boardFlow = remember(boardOwner?.id, boardOwner?.syncId) {
+        boardOwner?.let { boardDatabase.objectBoardDao().observe(it.id) } ?: flowOf(null)
+    }
+    val boardRow by key(boardOwner?.id, boardOwner?.syncId) {
+        boardFlow.collectAsStateWithLifecycle(initialValue = null)
+    }
+    val boardPayload = remember(boardRow, boardOwner?.syncId) {
+        boardRow?.takeIf { it.notebookId == boardOwner?.id }?.let { BoardPayloads.decode(it.payload) }
+    }
+    var showBoard by remember(creationTarget) { mutableStateOf(false) }
+    fun boardActive(owner: NotebookEntity): Boolean =
+        boardStarted && viewModel.filter.value == NoteFilter.Notebook(owner.id) &&
+            com.notessync.app.notes.NotebookTarget(owner.id, owner.syncId).allows(owner, ProtectionSession.state.value)
+    fun editBoard(owner: NotebookEntity, card: NoteCardEntry?, enable: Boolean = false, edit: BoardEdit) {
+        scope.launch {
+            try {
+                if (boardStore.edit(owner, { boardActive(owner) }, card, enable, edit) && enable && boardActive(owner)) {
+                    showBoard = true
+                }
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                snackbarHostState.showSnackbar(uiText("Не удалось выполнить действие. Повторите."))
+            }
+        }
+    }
 
     var selected by remember { mutableStateOf(emptyMap<Long, String>()) }
     var pendingPurge by remember { mutableStateOf(false) }
@@ -253,7 +307,7 @@ fun NotesListScreen(
                 )
             },
             floatingActionButton = {
-                if (filter != NoteFilter.Trash && filter != NoteFilter.Completed && selected.isEmpty() && creationAvailable) Column(horizontalAlignment = Alignment.End) {
+                if (!showBoard && filter != NoteFilter.Trash && filter != NoteFilter.Completed && selected.isEmpty() && creationAvailable) Column(horizontalAlignment = Alignment.End) {
                     SmallFloatingActionButton(
                         onClick = { createEntry(true) },
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -304,6 +358,40 @@ fun NotesListScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     content = {}
                 )
+
+                if (boardOwner != null && selected.isEmpty() && query.isBlank() && boardPayload == null) {
+                    TextButton(onClick = { editBoard(boardOwner, null, enable = true) { board, _ -> board } }) {
+                        Text(uiText("Включить доску"))
+                    }
+                }
+                if (boardOwner != null && (boardPayload != null || showBoard)) {
+                    TextButton(onClick = { if (boardActive(boardOwner)) { selected = emptyMap(); showBoard = !showBoard } }) {
+                        Text(uiText(if (showBoard) "Список" else "Доска"))
+                    }
+                }
+                if (showBoard) {
+                    if (boardOwner != null && boardPayload is BoardPayload.Editable) {
+                        val owner = boardOwner
+                        val cards = shownNotes.filter { it.notebookId == owner.id &&
+                            (!it.isProtected || it.syncId in boardProtection.taskSyncIds) }
+                        key(owner.syncId, boardProtection) {
+                            ObjectBoardView(boardPayload.board, cards,
+                                edit = { card, change -> editBoard(owner, card, edit = change) },
+                                onCreate = { column ->
+                                    if (boardActive(owner)) {
+                                        if (column != null && onCreateBoardTask != null) onCreateBoardTask(owner, column)
+                                        else createEntry(true)
+                                    }
+                                },
+                                onOpen = { if (boardActive(owner) && ProtectionSession.isUnlocked(it)) onOpenEditor(it.id, true) },
+                                onComplete = { if (boardActive(owner)) viewModel.toggleCompleted(it) },
+                                onTimer = { if (boardActive(owner)) viewModel.toggleTaskTimer(it) })
+                        }
+                    } else if (boardOwner != null && boardPayload is BoardPayload.Unsupported) {
+                        Text(uiText("Для просмотра доски обновите NoteLS"), Modifier.padding(16.dp))
+                    }
+                    return@Column
+                }
 
                 if (selected.isNotEmpty()) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(uiText("Выбрано: %1\$s", (selected.size)), modifier = Modifier.padding(12.dp))

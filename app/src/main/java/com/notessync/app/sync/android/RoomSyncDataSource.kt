@@ -28,6 +28,8 @@ import com.notessync.app.sync.core.SyncLimits
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.NoteDto
+import com.notessync.app.data.local.entity.ObjectBoardEntity
+import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.sync.protocol.NotebookDto
 import com.notessync.app.sync.core.StreamingSyncDataSource
 import com.notessync.app.sync.core.SyncAttachmentSource
@@ -83,11 +85,13 @@ class RoomSyncDataSource(
         data class Captured(val note: NoteEntity, val notebook: String?, val tags: List<String>, val files: List<AttachmentEntity>, val diary: Boolean, val subtasks: List<com.notessync.app.notes.subtasks.Subtask>, val drawing: String)
         // One consistent SQL snapshot; no file open/hash is performed while holding this transaction.
         val snapshot = db.withTransaction {
-            val notebooks = db.notebookDao().getChangedSince(since).toMutableList()
+            val notebooks = db.notebookDao().getSyncSnapshotSince(since).mapTo(mutableListOf()) {
+                it.notebook.toDto(it.boardPayload)
+            }
             val rows = db.noteDao().getSyncSnapshotSince(since)
-            val capturedBooks = notebooks.mapTo(hashSetOf()) { it.id }
-            for (ids in rows.filter { it.linkedNotebookDiary }.mapNotNull { it.note.notebookId }.distinct().filter { it !in capturedBooks }.chunked(200)) {
-                notebooks.addAll(db.notebookDao().getByIds(ids))
+            val capturedBooks = notebooks.mapTo(hashSetOf()) { it.syncId }
+            for (ids in rows.filter { it.linkedNotebookDiary && it.linkedNotebookSyncId !in capturedBooks }.mapNotNull { it.note.notebookId }.distinct().chunked(200)) {
+                notebooks.addAll(db.notebookDao().getByIds(ids).map { it.toDto() })
             }
             val notes = ArrayList<Captured>(rows.size)
             for (group in rows.chunked(200)) {
@@ -99,7 +103,7 @@ class RoomSyncDataSource(
                     tags[row.note.id].orEmpty().map { it.name }, files[row.note.id].orEmpty(), row.linkedNotebookDiary, children[row.note.id].orEmpty().map { it.item() },
                     if (row.note.isPurged) "" else row.linkedDrawingData))
             }
-            notebooks.map { it.toDto() } to notes
+            notebooks to notes
         }
         val notes = ArrayList<NoteDto>(snapshot.second.size)
         for (row in snapshot.second) {
@@ -121,6 +125,8 @@ class RoomSyncDataSource(
         try {
             for (dto in changes.notebooks) syncTransaction {
                 val local = db.notebookDao().getBySyncId(dto.syncId)
+                var owner = local
+                var notebookChanged = false
                 if (local == null || dto.updatedAt > local.updatedAt) {
                     val diary = local?.isDiary == true || dto.isDiary == true
                     val validPassword = dto.isProtected && com.notessync.app.notes.diary.DiaryPrivacy.validCredentials(dto.passwordHash, dto.passwordSalt)
@@ -143,8 +149,20 @@ class RoomSyncDataSource(
                         db.notebookDao().update(entity); entity.id
                     }
                     if (entity.isDeleted) db.noteDao().detachDeletedNotebook(storedId)
-                    appliedNotebooks++
+                    if (diary && local?.isDiary == false) db.objectBoardDao().delete(storedId)
+                    owner = entity.copy(id = storedId)
+                    notebookChanged = true
                 }
+                val boardPayload = dto.boardPayload
+                if (owner != null && !owner.isDiary && !owner.isDeleted && boardPayload != null) {
+                    val previous = db.objectBoardDao().get(owner.id)?.payload
+                    val merged = if (previous == null) boardPayload else BoardPayloads.merge(previous, boardPayload)
+                    if (merged != previous) {
+                        db.objectBoardDao().put(ObjectBoardEntity(owner.id, merged))
+                        notebookChanged = true
+                    }
+                }
+                if (notebookChanged) appliedNotebooks++
             }
 
             for (incoming in changes.notes) {
@@ -418,7 +436,7 @@ class RoomSyncDataSource(
         return File(attachmentsDir, syncId)
     }
 
-    private fun NotebookEntity.toDto() = NotebookDto(
+    private fun NotebookEntity.toDto(boardPayload: String? = null) = NotebookDto(
         syncId = syncId,
         name = name,
         deleted = isDeleted,
@@ -426,7 +444,8 @@ class RoomSyncDataSource(
         isProtected = isProtected,
         passwordHash = passwordHash,
         passwordSalt = passwordSalt,
-        isDiary = if (isDiary) true else null
+        isDiary = if (isDiary) true else null,
+        boardPayload = boardPayload
     )
 
     private fun NoteEntity.toDto(

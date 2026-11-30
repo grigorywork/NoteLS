@@ -17,7 +17,9 @@ data class NotebookDto(
     val isProtected: Boolean = false,
     val passwordHash: String? = null,
     val passwordSalt: String? = null,
-    val isDiary: Boolean? = null
+    val isDiary: Boolean? = null,
+    // Absent on a legacy peer. The inner versioned payload is forwarded verbatim when unsupported.
+    val boardPayload: String? = null
 )
 
 @Serializable

@@ -617,6 +617,11 @@ class NoteEditorViewModel @JvmOverloads constructor(
         var committedNote: NoteEntity? = null
         var committedAccess: com.notessync.app.data.local.model.EditorDatesSnapshot? = null
         var insertedParent = false
+        val columnId = savedState.get<String>("boardColumnId").orEmpty()
+        val draftNotebookSyncId = savedState.get<String>("notebookSyncId")
+        val boardReplica = if (!exists && columnId.isNotEmpty()) {
+            withContext(Dispatchers.IO) { com.notessync.app.sync.auto.SyncIdentity.id(app) }
+        } else null
         val didWrite = db.withTransaction {
             val fresh = if (exists) noteDao.getById(currentNoteId) else null
             if (exists && (fresh == null || fresh.isDeleted || fresh.isPurged || fresh.syncId != syncId)) { deleted = true; return@withTransaction false }
@@ -687,6 +692,10 @@ class NoteEditorViewModel @JvmOverloads constructor(
             } else noteDao.upsert(note).also { insertedParent = true }
             com.notessync.app.data.subtasks.replaceSubtasks(db, writtenId, committedSubtasks)
             com.notessync.app.data.drawing.replaceDrawing(db, writtenId, committedDrawingRaw)
+            if (boardReplica != null && note.isTask && targetBook != null && targetBook.syncId == draftNotebookSyncId &&
+                !targetBook.isDiary && targetIdentity?.allows(targetBook, ProtectionSession.state.value) == true) {
+                com.notessync.app.data.board.placeNewTask(db, targetBook.id, note.syncId, columnId, boardReplica)
+            }
             committedNote = note.copy(id = writtenId)
             committedAccess = noteDao.getEditorDates(writtenId)
             true
