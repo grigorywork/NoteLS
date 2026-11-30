@@ -1,0 +1,15 @@
+{
+  "status": "GH_RAW_LOG_ESCAPE_CAPTURE_REQUIRED_BEFORE_APK_OR_ANDROID",
+  "run": 46360624601,
+  "job": 141654730565,
+  "probe_source": "60520d302b3a96eba3642728e879ab6eea932f2a",
+  "actual_host_tests": 224,
+  "actual_host_failures": 0,
+  "Java35_helpers_compiled": true,
+  "signed_metadata_source_identity_passed": true,
+  "failure": "gh api refuses raw Signed job log terminal escapes, before Python regex checks. Add indicated capture-only flag; never print or execute log content.",
+  "android28_and35_not_executed": true,
+  "log_sha256": "e98e6b218e2628b18a15513b008c799ad7ef9c9e5230536820ac34cc6d81c20c",
+  "new_workflow_sha256": "cd0cd4705e1583473077588c5cb862303de6872e238afdbe0ddc0c0edac05290",
+  "no_assertion_or_deadline_or_APK_change": true
+}

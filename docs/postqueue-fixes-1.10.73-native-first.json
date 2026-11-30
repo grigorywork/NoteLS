@@ -1,0 +1,27 @@
+{
+  "status": "FAILED_NATIVE_SETUP_INSTALL_TIMEOUT_NOT_STAGE_PASS",
+  "source": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+  "signed_run": 46355835161,
+  "apk_sha256": "af520d0d9a7a2145c976397a4a61bdf0f6931b16bb6029831fe9e83193386d87",
+  "run": 46356686292,
+  "job": 141642334798,
+  "artifact": 15347829915,
+  "archive_bytes": 5301752,
+  "archive_sha256": "21dcf562e607f2d50e3ebf3fae479d36a0ca941d62654980c0f3cbf29fed1ef4",
+  "exact_failure": {
+    "status": "failure",
+    "type": "TimeoutExpired",
+    "message": "Command '['adb', 'install', '-r', 'release-apk/NoteLS-1.10.73-code96-permanent-signature.apk']' timed out after 40 seconds"
+  },
+  "API28_find_inputs_not_yet_executed": true,
+  "API35_skipped": true,
+  "raw_failure_XML_nonce": "2790898afd4447de920fd5e8062ddcf6",
+  "raw_failure_package": "com.notessync.app",
+  "raw_crash_buffer_empty": true,
+  "fresh_failure_original_actually_viewed": true,
+  "fresh_failure_png_sha256": "d764786344040b9dfe274a0607b119f8ac0ddae12b2606baf570283d9e416b10",
+  "log_sha256": "f54041f90145fb1e024a575b4ef86feaa0ea2a2b8790f92592510ea70fed78e9",
+  "classification": "Bounded adb install operation exceeded existing40s before Find fixture/input. Android package-manager/transport internal cause not uniquely isolated; no product assertion failed at this point. Focused one unchanged workflow retry on same existing signed APK is justified; no rebuild/resign/timeout/assertion/script change.",
+  "old_partial_modules_not_substituted_for_final_current_both_API_success": true,
+  "at": "2026-11-30T05:08:52.583180+00:00"
+}

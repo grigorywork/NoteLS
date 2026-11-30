@@ -1,0 +1,12 @@
+{
+  "status": "CRITICAL_BOOTSTRAP_DISCOVERY_ERROR_BEFORE_ANY_APK_DOWNLOAD_OR_ANDROID_PROBE",
+  "run": 46360110894,
+  "job": 141653120750,
+  "source": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+  "exact_failure": "NameError ARGS in CLI-only test_sign_apk.SigningContract setUpClass under generic unittest discovery",
+  "actual_other_host_tests": 224,
+  "android28_and35_not_executed": true,
+  "artifact_absent_no_probe_output": true,
+  "log_sha256": "9c95173e511f221306f7f4147f987165685ea6f57d93311fc646d2430be5119c",
+  "limits": "No product assertion failure. Correct test bootstrap must retain all224 other host tests and bind existing actual13 signingCLI guards on SAME successful Signed source; no app/probe/assertion/deadline change."
+}

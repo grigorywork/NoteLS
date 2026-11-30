@@ -1,0 +1,97 @@
+{
+  "prior_negative_source": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+  "current_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+  "new_signed_APK": "33f5855f9d27f6fba39f6c767975c50d727c2f79b52308af98f02c7fb04c47d6",
+  "actual_API28_35_no_crash_whole_row_and_copy_raw_proof": {
+    "status": "INDEPENDENT_OBSERVATIONS_NOT_STAGE_PASS",
+    "artifact": 15376985035,
+    "workflow": {
+      "id": 46413725867,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "addce23bba7ffa5517a6e8a5b27d0cf9b0c66ad5"
+    },
+    "job": 141830979840,
+    "archive_sha256": "db5a451c74268c296d9b6430e2ed342751c6c96d84474a91d8e5d607a128f845",
+    "actual_signed73_bound": true,
+    "both_steps_completed": true,
+    "api_results": {
+      "28": {
+        "outcome": "actual_editor_open",
+        "whole_notes_logical_hash_unchanged": true,
+        "small_control_actual_open": true,
+        "crash_pid": null
+      },
+      "35": {
+        "outcome": "actual_editor_open",
+        "whole_notes_logical_hash_unchanged": true,
+        "small_control_actual_open": true,
+        "crash_pid": null
+      }
+    },
+    "four_fresh_png_sha256": {
+      "api28/small-open.png": "9705bbfae25ebf3bd0337c454edc3e6061c281e06bfd253f9d54129f392afa8e",
+      "api28/large-open.png": "b33feb38cc87247d500c05e38ab8c2c03173df633f2b3c97513ccc5c7064de42",
+      "api35/small-open.png": "1629fdfa74e426d0665890ab32d89e9edf8490e9c7375f44d4e8a5f0d49c8a54",
+      "api35/large-open.png": "40da451c13d04a62d5c26ebfe7e750abdca5e601ddcdfaf4774b93f229c33811"
+    },
+    "manual_originals_viewed": false,
+    "physical_or_keyboard_save_claim": false,
+    "actual_large_whole_copy_public_action_without_crash_both_APIs": true,
+    "large_whole_copy_raw_actions": {
+      "28": {
+        "pid": "3260",
+        "tap_argv": [
+          "adb",
+          "shell",
+          "input",
+          "tap",
+          "572",
+          "747"
+        ],
+        "target_bounds": [
+          342,
+          685,
+          803,
+          810
+        ],
+        "fresh_before_nonce": "f4970f384a174a18a9c450bf2aa95ae0",
+        "fresh_after_nonce": "1055f994928e4fb588a4786578683795",
+        "no_fatal_and_same_editor_process": true,
+        "whole_notes_unchanged": true,
+        "clipboard_contents_measured": false
+      },
+      "35": {
+        "pid": "3786",
+        "tap_argv": [
+          "adb",
+          "shell",
+          "input",
+          "tap",
+          "573",
+          "747"
+        ],
+        "target_bounds": [
+          343,
+          685,
+          803,
+          810
+        ],
+        "fresh_before_nonce": "39bdc234691847fc81a0d94d012cc800",
+        "fresh_after_nonce": "8142faade4f64138a3a39d75c716fd94",
+        "no_fatal_and_same_editor_process": true,
+        "whole_notes_unchanged": true,
+        "clipboard_contents_measured": false
+      }
+    },
+    "additional_before_after_copy_nonces": [
+      "f4970f384a174a18a9c450bf2aa95ae0",
+      "1055f994928e4fb588a4786578683795",
+      "39bdc234691847fc81a0d94d012cc800",
+      "8142faade4f64138a3a39d75c716fd94"
+    ],
+    "clipboard_contents_measured": false
+  },
+  "clipboard_contents_measured": false
+}

@@ -147,3 +147,13 @@ Auditcheckpoint 2026-11-29T20:20:04.543497+00:00:18confirmed, active7831346/1080
 
 
 АКТУАЛЬНО2026-11-30T09:25:27.030475+00:00: properTARGET15 ACTUAL192/0/0/all29/lint0/GHA209host/Java35/Room21trusted. All18losslessLargeUI/UTF16/clipboard/privacy+100JSON+Notebook10+Datescleanup5 PASS; ALL22freshORIGINALPNG viewed/hashbound including both Compose clipboard rejection messages. PriorABE Toastcrash retained as negative; current feedback has no platformToast. Notebook fixture cleanup joinscancelledRoomVMjobs BEFOREresetMain; all10businessbodies byteexact, no productchange for fixture. NewnormalMainFULL1294/282 EXPECTEDNOTpass; prior07061276/Signed/primary70 remainhistory afteractualcriticallargeConstraintscrash. FreshSigned/API28+35 ALL97+privacy70 andcritical68manual stillrequired. FulltextDB/Find/edit/history/clipboardcurrentaccess preserved, clipboardBindercontents NOTmeasured. Main/app/test/docsFROZEN; Optimization14076543minimumMET, lastinstaller72. FinishHEREautonomous.
+
+
+## Исправления и оптимизация завершены — 1.10.73/code96/Room21
+
+Этапы87–97, рефакторинг, новый аудит и исправления закрыты. Проверены20областей исправлений с ограничениями измеренного scope в acceptance matrix. Runtime `232c27fd7862bd9adbd913364d252519e9a09f0e`; FULL46390506607:1294/0/0/282классов/lint0. Новый Signed46394256051/artifact15365709533: постояннаяподпись, Room21, новыйDEX и compiledresources независимо проверены. Свежие primary+critical Android28/35:33qemu+uid0roots, все138оригинальныхPNG осмотрены и привязаны к тем же архивам. APK SHA256 `33f5855f9d27f6fba39f6c767975c50d727c2f79b52308af98f02c7fb04c47d6`.
+
+Аудит: 10805756actualACTIVEms; исправления/оптимизация: 16254287actualACTIVEms. ОжиданияCI/сети/idle/неизвестные хвосты не засчитаны. Scratch журнал согласован с сохранённым canonical prefix только после всех проверок.
+
+Installer: https://github.com/grigorywork/NoteLS/actions/runs/46394256051/artifacts/15365709533
+Proof: docs/postqueue-fixes-1.10.73-verification.json. Полная история аудита/negativeproofs сохранена. Это эмуляторы; физический телефон, батарея, framepacing, физическийстилус и естественнаяполночь не измерены. LegacyQuickUILoading unique cause остаётся неклассифицированной; свежие proper192 и FULL1294 сохранили исходные assertions/deadlines; прежние269случаев включены в полный прогон.

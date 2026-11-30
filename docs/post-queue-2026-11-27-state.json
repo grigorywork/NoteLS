@@ -13,7 +13,7 @@
     96,
     97
   ],
-  "phase": "optimization",
+  "phase": "completed",
   "current_stage": 97,
   "audit": {
     "target_active_ms": 10800000,
@@ -1871,9 +1871,9 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 14076543,
+    "active_ms": 16254287,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
-    "completed_at": null,
+    "completed_at": "2026-11-30T12:10:54.159552+00:00",
     "intervals": [
       {
         "start": "2026-11-29T21:43:39.924801+00:00",
@@ -3668,9 +3668,283 @@
           "/workspace/scratch/notels-postqueue-fixes/target15-reviewed.json",
           "/workspace/scratch/notels-postqueue-fixes/target15-local-verifier-cwd-preflight.json"
         ]
+      },
+      {
+        "start": "2026-11-30T09:29:33.595861+00:00",
+        "scope": "Preflight current copy15 immutable baseline references and strengthen compiled feedback marker verification in scratch only during frozen full",
+        "source_head": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+        "end": "2026-11-30T09:29:56.161555+00:00",
+        "active_ms": 22565,
+        "notes": "Read-only checked actual72 baseline ZIP/Signed/manual hashes and6 currenthelper path contexts; exacthistoricalGC implementation alreadyembeddedcurrent232c source/no app/scripts/workflow carry. Added mandatory compiled -copy-error branch marker to newAPK verifier, preserving all existing markers/gates; source/test unchanged.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/copy15-context-paths-verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/copy15-current-source-GC-binding-preflight.json",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective73_copy15.py"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T09:50:45.318215+00:00",
+        "scope": "Independently verify actual new full1294/282/source/runtime/lint/freshRoom and classify all currentfullPNG; view every unmatched original",
+        "source_head": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+        "end": "2026-11-30T09:51:50.123078+00:00",
+        "active_ms": 64804,
+        "notes": "IndependentactualnormalFULL1294/0/0/282/all245baseline1057/16FindVoice/runtime12pins/lint0/209host/freshRoom21passed.76images classified46exactreviewed72+18proper15bytes+ALL12unmatchedcompletefreshoriginals actuallyviewed dates/calendar/hourbin/agenda/quote; normal viewportcuts/ellipsis qualified. All20fullreport coverage indexed not extraexecution.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/full-copy15.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/full-copy15-room.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/full-copy15-image-inspection.json",
+          "/workspace/scratch/notels-postqueue-fixes/full-copy15-corrective-coverage.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T09:58:23.194561+00:00",
+        "scope": "Independently inspect new signed232c APK actualsignature/pin/newDEX/Room21/resources/compiledComposefeedback and bind sameSigned13CLIguards rawlogs",
+        "source_head": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+        "end": "2026-11-30T09:58:50.015717+00:00",
+        "active_ms": 26821,
+        "notes": "ActualnewSignedartifact exact3/SUMS/READMEsource232c/package73code96/nondebug/min26target35/apksignerV2V3/1signer/permanentpin/newDEXdiff72+edb7+Constraints0706+ToastABE/Room21identity9/26/compiled-copy-error+rowSQL+typedbackup+JSON/resources/scopedmanifest/privateDayRXpassed. SameSigned13exactCLI AST/logcases0fail verified; no key/bootstrap requested.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/signed-copy15.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/signed-copy15-signing-guards.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T10:22:01.230836+00:00",
+        "scope": "Complete remaining14 current primary originals actual manual review; fresh API35 Find and API28/35 revocation privacy screens",
+        "source_head": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+        "end": "2026-11-30T10:22:47.265057+00:00",
+        "active_ms": 46034,
+        "notes": "Completed remaining14 actualoriginalviews and finished all70 hashbound current primary manual review. Earlier56views retained but interrupted entiretime discarded0.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/native-primary-copy15-reviewed.json",
+          "/workspace/scratch/notels-postqueue-audit/primary-copy15-compaction-interval-discarded.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T10:23:28.978268+00:00",
+        "scope": "Review current copy15 final completion/close source contracts; correct only stale dynamic manual proof paths and honest22-view label before execution",
+        "source_head": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+        "end": "2026-11-30T10:24:00.392421+00:00",
+        "active_ms": 31414,
+        "notes": "Source-reviewed copy15 final gates; fixed only2 stale dynamic manual proof names plus20to22 view label, all source/hash/138views assertions unchanged. Initial evidence serializer viewedKeyError corrected to actualassessments, no gate execution.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/copy15-final-helper-dynamic-path-preflight.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T10:27:26.485429+00:00",
+        "scope": "Diagnose actual critical-copy15 capacity preseed failure using original API artifact/input/fixtureDB and unchanged serial module source; preserve every outcome and deadline",
+        "source_head": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+        "end": "2026-11-30T10:30:32.192942+00:00",
+        "active_ms": 185707,
+        "notes": "Confirmed actual9notes2books serialfixture contamination from API-boundoriginalDBs; exactcapacity2file-isolation correction only, all224hostpassed, same11methods alloldassertions/timeouts exact; threefailureoriginals actuallyviewed. Independentcurrentcriticalbinding/rawisolationguards prepared; no product change.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-copy15-first.negative.json",
+          "/workspace/scratch/notels-postqueue-fixes/capacity-isolation-script-only-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/capacity-isolation-all224-host.log",
+          "/workspace/scratch/notels-postqueue-fixes/strict_capacity_isolation_binding_copy15.py"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T10:40:04.181836+00:00",
+        "scope": "Diagnose retry Android35 capacity prelaunch SystemUI-shade obstruction using actual fresh XML/PNG/emptycrash and original posted probe final state; preserve app outcomes and15s wait",
+        "source_head": "90139e244e595554ce4a0dd945382d40ba9cd184",
+        "end": "2026-11-30T10:41:51.787610+00:00",
+        "active_ms": 107605,
+        "notes": "Actual35freshnonce SystemUI failurePNG/XML and emptycrash show previouspostedshade; collapseONLYbeforetestedfirstlaunch added to qemuonlyfixtureprep. Same15s Menu wait/outcomes/actions allretained. All224hostgreen, exact2filederivebinding, rawbothAPIisolationproof mandatory. Noappchange.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-copy15-second.negative.json",
+          "/workspace/scratch/notels-postqueue-fixes/capacity-isolation-script-only-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/capacity-shade-all224-host.log"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T10:48:40.155499+00:00",
+        "scope": "Analyze third actual posted-navigation failure without classifying cause; prepare input-exact Menu tap trace and failure-only Window/Input diagnostics on temporary sameAPK branch, all15s guards retained",
+        "source_head": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+        "end": "2026-11-30T10:49:34.892811+00:00",
+        "active_ms": 54737,
+        "notes": "Retained thirdnavigationfailure unknowncause with actualPNG/XML/emptycrash. Prepared temporary input-exact Menu tap trace: originalfind+samecoordinateADB once, hostfileonly beforetap, failure-only Window/Input dumps; all oldactions/asserts/15s exact, no new productfix or blindretry.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-copy15-third.negative.json",
+          "/workspace/scratch/notels-postqueue-fixes/posted-menu-tap-diagnostic-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/release_posted_reminder_menu_trace_diagnostic.py"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T10:51:50.701421+00:00",
+        "scope": "Prepare independent sameAPK input-exact Menu diagnostic verifier: actualsource/digest/jobs/oldtap coordinate/nonce/trace and unchanged posted controls; no releasepass or uniquecause assumed",
+        "source_head": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+        "end": "2026-11-30T10:52:42.834471+00:00",
+        "active_ms": 52133,
+        "notes": "Prepared strict actualartifact/source/jobs input-exactdiagnosticverifier; beforetapnonce/geometry/oneADB matchesoldtap, same15s/alloldlines, tempworkflowonlyifbranch, successusesUNCHANGEDrawpostedverifier withoriginalAPIarchive; neverreleasepass or uniqueoriginalcauseclaim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_posted_menu_tap_diagnostic.py",
+          "/workspace/scratch/notels-postqueue-fixes/posted-menu-tap-diagnostic-plan.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T10:54:26.380547+00:00",
+        "scope": "Review actual input-exact diagnostic replay: tap75,148 inside Menu clickablebounds; inspect Window/Input blocker vs app navigation without cause assumptions or extra retries",
+        "source_head": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+        "end": "2026-11-30T10:56:38.071906+00:00",
+        "active_ms": 131691,
+        "notes": "Actualdiagnosticreproduced identicalMenu failure with exact75,148 tap inside12,85..138,211; InputDispatcherRecentQueue confirmsDown/Up, failuretimefocusapp/emptyqueues/noFATAL, but targetATinjectionunmeasured. SourceNavigation/Drawer reviewed no confirmedcause. Prepared one missing BEFOREtap nativeInput read onTEMPbranch, no touch/retry/deadlinechange; measurementtimingqualified.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/menu-tap-diagnostic.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/menu-input-diagnostic2-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/menu-tap-diagnostic-inspection/failure-input.txt"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T10:58:48.938391+00:00",
+        "scope": "Prepare separate diagnostic2 source/input verifier retaining first immutableproof: exactone nativeInput read and rawvisible/touchableregion vs original75,148 without asserting a blocker or uniquecause",
+        "source_head": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+        "end": "2026-11-30T10:58:49.249936+00:00",
+        "active_ms": 311,
+        "notes": "Prepared diagnostic2 independentexactsource delta+nativeInput beforetap parser/FocusWindow/actualvisibleTouchableRegion plus timingqualification; no assumedblocker or releasestatus, olddiagnosticproof untouched.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_menu_input_diagnostic2.py",
+          "/workspace/scratch/notels-postqueue-fixes/menu-input-diagnostic2-plan.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T11:07:12.845719+00:00",
+        "scope": "Diagnose actualAPI35 clockhost failure report lost at modeKeyError; prepare rawcurrentnonce report capture BEFORE unchangedvalidation/cleanup, no assertion/deadline/permission change",
+        "source_head": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+        "end": "2026-11-30T11:08:13.853603+00:00",
+        "active_ms": 61007,
+        "notes": "Actualdiag2 BOTHpostedoutcomes and API35quota500/501pendingtrue observed; UIuniqueinputcause stillunclassified, before28Inputfocusapp/nointerceptor and35modernshape rawpreserved. Terminal35widgethostreportmodeKeyError loses underlyingnativefailurebeforeuninstall. Preparedonehostwrite beforeUNCHANGEDvalidation/cleanup to preserve actualcurrentnonceJSON, no host/action/policy/deadlinechange.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/menu-input-diagnostic2.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/widget-raw-diagnostic3-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/release_widget_clock_raw_report_diagnostic3.py"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T11:10:17.350422+00:00",
+        "scope": "Independently verify BOTH actual posted privacy module controls in diag2 while preserving actual later widget failure/job metadata; unchangedrawguards and originalAPIarchive only",
+        "source_head": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+        "end": "2026-11-30T11:12:27.085790+00:00",
+        "active_ms": 129735,
+        "notes": "IndependentpartialrawverifiercorrectlyREJECTEDbothposted9rows vsrequired3; preservednegative withoutrelaxingcount. Source-onlypostedemptyfixture candidate preparedOUTSIDErepo (no liveMainmutation), sameoldMenuinputs/15s/allwholeRows/privacycontrols. Sourcewidgetmanifestmissingqueries remainsHYPOTHESIS awaitingrawcurrentnoncefailure.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/diagnostic2-posted-scope-rejection.json",
+          "/workspace/scratch/notels-postqueue-fixes/posted-fixture-isolation-script-only-plan.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T11:12:55.715297+00:00",
+        "scope": "Correct scratch-only posted fixture preflight to target Main seeding PRAGMA, not identical frozen-read PRAGMA; preserve live source and exactoldasserts",
+        "source_head": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+        "end": "2026-11-30T11:13:26.508720+00:00",
+        "active_ms": 30793,
+        "notes": "Scratchcandidateguardcount correctlystoppedbeforewrite; nowtargetonlyMain seedblock, frozen_rows identical. Twooutside-repo candidates prepared after correction, no Main/app/script/test mutationwhilecurrentdiagnosticlive.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/posted-fixture-candidate-preflight-correction.json",
+          "/workspace/scratch/notels-postqueue-fixes/posted-fixture-isolation-script-only-plan.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T11:18:31.395693+00:00",
+        "scope": "Apply only proven critical-fixture corrections after terminalCI: posted empty3row baseline, clockhost onepackage visibility, rawfailure preservation; all original224 methods/actions/deadlines intact",
+        "source_head": "5e4511ce832d1500b327b1db27798b7ee3065ca4",
+        "end": "2026-11-30T11:22:58.902530+00:00",
+        "active_ms": 267506,
+        "notes": "ProvenhostNameNotFound+installedNoteLS/currentnonce/rawcrashempty independentlybound; narrowqueriesonepackage + preservefailedrawreport/no Java/action/deadlinechanges. Appliedpostedfreshdeclared3controls/strictemptybaseline andoldMenuinputs unchanged; 224existinghostmethodsallgreen. Exact8filecritical-onlycarry binding prepared, alloldrawguards/3notes retained; noTempMenutrace/Inputread/workflowmerged, unique9rowMenucauseUNCLASSIFIED.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/widget-raw-diagnostic3.negative.json",
+          "/workspace/scratch/notels-postqueue-fixes/critical-preparation-source-plan-copy15.json",
+          "/workspace/scratch/notels-postqueue-fixes/critical-preparation-all224-host.log",
+          "/workspace/scratch/notels-postqueue-fixes/strict_critical_preparation_binding_copy15.py"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T11:31:41.787353+00:00",
+        "scope": "Retain current3row original Menu failure causeunclassified; strengthen only critical inputreceiver readiness using actual28/35 InputDispatcher evidence within existing15s, oneoriginaltap/no retry or timeoutincrease",
+        "source_head": "7d4df7448bac0baec8559298dd1b3b29a0cc20b5",
+        "end": "2026-11-30T11:35:57.986620+00:00",
+        "active_ms": 256199,
+        "notes": "Preservedactual3rowMenu failure (alsoisolateddata; causeunclassified) with completefailurePNG. Addedcritical-onlynativeInputReceiver readiness fromactual28/35focus/touchregion evidence underSAME15s, oneidenticalMenu tap/noextraUI/sleep/retry. Oldprivacy/PBKDF2/wholeRows assertions unchanged; actualforeignoverlay/wrongPID/frozen/malformed andexactone-tapbudget controls inexisting9methods; all224hostgreen.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-copy15-preparation-first.negative.json",
+          "/workspace/NoteLS/scripts/posted_menu_input_readiness.py",
+          "/workspace/scratch/notels-postqueue-fixes/posted-input-readiness-source-plan-copy15.json",
+          "/workspace/scratch/notels-postqueue-fixes/posted-input-readiness-all224-host.log"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T11:36:04.420927+00:00",
+        "scope": "Bind exactcurrentcritical Menu input gate carry and nativebeforetap rawverification; require2extra nonces/realinputreceiver/currentPID while all138manual/4copyXML/oldprivacyasserts remain mandatory",
+        "source_head": "7d4df7448bac0baec8559298dd1b3b29a0cc20b5",
+        "end": "2026-11-30T11:38:10.882180+00:00",
+        "active_ms": 126461,
+        "notes": "Boundexactcritical-onlyreadinesscarry: same15s/oneoriginalcoordinateMenu input, native28/35actualfocus/receiver/point/PIDrawverification plus2newsetupnonces; ALLold3notes/PBKDF2/privacy assertions/138manual/4copyXML stillmandatory. CurrentnormalMenu failure preservedCAUSEUNCLASSIFIED, no productfix/rebuild/extraUIretry.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/strict_posted_input_binding_copy15.py",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_posted_copy15.py",
+          "/workspace/scratch/notels-postqueue-fixes/posted-input-readiness-source-plan-copy15.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T11:49:21.581236+00:00",
+        "scope": "Independent current critical artifact raw verification and manual original PNG review",
+        "source_head": "e887467edb5af0bbb332269a5399acfe69f8644c",
+        "end": "2026-11-30T11:54:51.304966+00:00",
+        "active_ms": 329723,
+        "notes": "Actual independent critical artifact rejected offscreen peer title; viewed3 original failed frames, kept all strict assertions, prepared post-commit viewport-only correction plus native/whole-row guards; all224 host cases passed",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-copy15-peer-viewport-first.negative.json",
+          "/workspace/scratch/notels-postqueue-fixes/peer-viewport-script-only-plan-copy15.json",
+          "/workspace/scratch/notels-postqueue-fixes/peer-viewport-all224-host.log"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T12:00:15.813044+00:00",
+        "scope": "Prepare accurate final docs-only checkpoint and handoff closure fields",
+        "source_head": "addce23bba7ffa5517a6e8a5b27d0cf9b0c66ad5",
+        "end": "2026-11-30T12:00:31.572227+00:00",
+        "active_ms": 15759,
+        "notes": "Prepared docs-only final checkpoint clearing obsolete live labels and recording exact completed current proofs; adds final closure to original request document, all final gate guards unchanged",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/copy15-final-checkpoint-closure-preparation.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
+      },
+      {
+        "start": "2026-11-30T12:06:27.953359+00:00",
+        "scope": "Independent final critical raw verification and all68 fresh original native PNG review",
+        "source_head": "addce23bba7ffa5517a6e8a5b27d0cf9b0c66ad5",
+        "end": "2026-11-30T12:10:24.692560+00:00",
+        "active_ms": 236739,
+        "notes": "Independent current raw critical verification PASS12roots/6modules/bothAPIs/68freshPNG+4copy+2Menu+4peerXML; ACTUALLY viewed and hashmarked ALL68 COMPLETE originals; finished immutable manual manifest with explicit fixture/statusbar/scroll/IME and physical-measurement qualifications",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-copy15.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/native-critical-copy15-reviewed.json",
+          "/workspace/scratch/notels-postqueue-fixes/native-critical-copy15-15376985035-review-progress.json"
+        ],
+        "canonical_source_frozen_at": "232c27fd7862bd9adbd913364d252519e9a09f0e"
       }
     ],
-    "status": "paused_between_active_slices"
+    "status": "completed_actual_active_time_verified_corrections"
   },
   "exclude": [
     "pauses",
@@ -3681,7 +3955,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T09:25:10.240406+00:00",
+  "updated_at": "2026-11-30T12:10:54.159552+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [
@@ -3705,12 +3979,12 @@
     "meaning": "Finish audit then3activehoursfixopt in THISsamechat autonomously; priorotherchatdirectivecancelled."
   },
   "corrective_candidate": {
+    "status": "closed_verified",
     "version": "1.10.73",
     "code": 96,
     "Room": 21,
-    "tested_app_source": "983b0a7fffeb68a6b4609fb3192dd59198f3e75c",
-    "stage": "normal_full1294_ready_expected_NOTpass",
-    "target_passed": 192,
-    "final_verified_roots": 0
+    "runtime_source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+    "final_verified_roots": 20,
+    "proof": "docs/postqueue-fixes-1.10.73-verification.json"
   }
 }
