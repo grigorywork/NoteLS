@@ -200,7 +200,7 @@ fun NotesListScreen(
         boardStarted && creationTarget?.allows(it, boardProtection) == true
     }
     val boardFlow = remember(boardOwner?.id, boardOwner?.syncId) {
-        boardOwner?.let { boardDatabase.objectBoardDao().observe(it.id) } ?: flowOf(null)
+        boardOwner?.let { boardDatabase.objectBoardDao().observe(it.id, it.syncId) } ?: flowOf(null)
     }
     val boardRow by key(boardOwner?.id, boardOwner?.syncId) {
         boardFlow.collectAsStateWithLifecycle(initialValue = null)
@@ -208,9 +208,9 @@ fun NotesListScreen(
     val boardPayload = remember(boardRow, boardOwner?.syncId) {
         boardRow?.takeIf { it.notebookId == boardOwner?.id }?.let { BoardPayloads.decode(it.payload) }
     }
-    var showBoard by remember(creationTarget) { mutableStateOf(false) }
+    var showBoard by rememberSaveable(creationTarget?.syncId) { mutableStateOf(false) }
     fun boardActive(owner: NotebookEntity): Boolean =
-        boardStarted && viewModel.filter.value == NoteFilter.Notebook(owner.id) &&
+        boardStarted && (viewModel.filter.value as? NoteFilter.Notebook)?.id == owner.id &&
             com.notessync.app.notes.NotebookTarget(owner.id, owner.syncId).allows(owner, ProtectionSession.state.value)
     fun editBoard(owner: NotebookEntity, card: NoteCardEntry?, enable: Boolean = false, edit: BoardEdit) {
         scope.launch {

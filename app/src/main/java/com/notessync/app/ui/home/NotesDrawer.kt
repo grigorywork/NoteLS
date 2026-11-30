@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedTextField
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.map
 import com.notessync.app.data.local.AppDatabase
@@ -162,7 +163,16 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                 Icon(Icons.Default.Add, contentDescription = uiText("Новый блокнот"))
             }
         }
-        notebooks.filterNot { it.isDiary }.forEach { notebook ->
+        var notebookSearch by remember(drawerState.isOpen) { mutableStateOf("") }
+        val ordinaryNotebooks = notebooks.filterNot { it.isDiary }
+        if (ordinaryNotebooks.size > 1) OutlinedTextField(
+            value = notebookSearch,
+            onValueChange = { notebookSearch = it },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            singleLine = true,
+            label = { Text(uiText("Поиск блокнотов")) }
+        )
+        ordinaryNotebooks.filter { it.name.contains(notebookSearch.trim(), ignoreCase = true) }.forEach { notebook ->
             var menuOpen by remember(notebook.id) { mutableStateOf(false) }
             val biometricTag = remember(notebook) { NotebookBiometricBinding.from(notebook)?.credentialTag }
             val biometricEnrolled = biometricTag != null && biometricBindings[notebook.syncId] == biometricTag

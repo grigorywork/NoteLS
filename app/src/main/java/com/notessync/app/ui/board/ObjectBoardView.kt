@@ -1,5 +1,6 @@
 package com.notessync.app.ui.board
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +67,16 @@ internal fun ObjectBoardView(
     onTimer: (NoteCardEntry) -> Unit
 ) {
     val columns = remember(board) { board.visibleColumns() }
-    val cards = remember(notes) { notes.filter { it.isTask }.associateBy { it.syncId } }
+    val cards = remember(notes, board) {
+        notes.filter { it.isTask }.groupBy { board.visibleColumnId(it.syncId) }
+            .mapValues { (columnId, members) ->
+                val indexed = members.associateBy { it.syncId }
+                board.orderedNoteIds(indexed.keys, columnId).mapNotNull(indexed::get)
+            }
+    }
+    val columnBounds = remember { mutableMapOf<String?, Rect>() }
+    var dragPoint by remember { mutableStateOf<Offset?>(null) }
+    val moveCard by rememberUpdatedState<(NoteCardEntry, String?) -> Unit>({ card, column -> move(card, column, edit) })
     var naming by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf<BoardColumn?>(null) }
     var delete by remember { mutableStateOf<BoardColumn?>(null) }
@@ -76,13 +93,17 @@ internal fun ObjectBoardView(
             ) {
                 items(listOf(null) + columns, key = { it?.id ?: "unassigned" }) { column ->
                     val columnId = column?.id
-                    val orderedCards = remember(board, cards, columnId) {
-                        board.orderedNoteIds(cards.keys, columnId).mapNotNull(cards::get)
+                    val orderedCards = cards[columnId].orEmpty()
+                    DisposableEffect(columnId) {
+                        onDispose { columnBounds.remove(columnId) }
                     }
                     Surface(
-                        modifier = Modifier.width(columnWidth).fillMaxHeight(),
+                        modifier = Modifier.width(columnWidth).fillMaxHeight().onGloballyPositioned {
+                            columnBounds[columnId] = it.boundsInRoot()
+                        },
                         shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = if (dragPoint?.let { columnBounds[columnId]?.contains(it) } == true)
+                            MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Column(Modifier.padding(8.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -109,7 +130,35 @@ internal fun ObjectBoardView(
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 items(orderedCards, key = { it.id }) { note ->
                                     key(note.syncId) {
-                                        Card(onClick = { onOpen(note) }) {
+                                        var origin by remember { mutableStateOf(Offset.Zero) }
+                                        val latestNote by rememberUpdatedState(note)
+                                        Card(
+                                            onClick = { onOpen(note) },
+                                            modifier = Modifier.onGloballyPositioned { origin = it.localToRoot(Offset.Zero) }
+                                                .pointerInput(note.syncId, columnId) {
+                                                    try {
+                                                        detectDragGesturesAfterLongPress(
+                                                            onDragStart = { dragPoint = origin + it },
+                                                            onDragCancel = { dragPoint = null },
+                                                            onDragEnd = {
+                                                                val point = dragPoint
+                                                                dragPoint = null
+                                                                if (point != null) {
+                                                                    val destination = columnBounds.entries.firstOrNull { point in it.value }
+                                                                    if (destination != null && destination.key != columnId) {
+                                                                        moveCard(latestNote, destination.key)
+                                                                    }
+                                                                }
+                                                            }
+                                                        ) { change, delta ->
+                                                            change.consume()
+                                                            dragPoint = dragPoint?.plus(delta)
+                                                        }
+                                                    } finally {
+                                                        dragPoint = null
+                                                    }
+                                                }
+                                        ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Checkbox(checked = note.isCompleted, onCheckedChange = { onComplete(note) })
                                                 Text(note.title.ifBlank { uiText("Без названия") }, Modifier.weight(1f),

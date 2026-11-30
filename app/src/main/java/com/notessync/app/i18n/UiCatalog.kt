@@ -17,6 +17,7 @@ object UiCatalog {
             put("Доска", "Board")
             put("Колонка", "Column")
             put("Без колонки", "Unassigned")
+            put("Поиск блокнотов", "Find notebooks")
             put("Новая колонка", "New column")
             put("Удалить колонку?", "Delete column?")
             put("Задачи останутся без колонки.", "Tasks will move to Unassigned.")

@@ -57,7 +57,7 @@ class DrawingPersistenceTest {
             values.put("createdAt",123L);old.insertOrThrow("notes",null,values);old.version=20
         }
         val note=db.noteDao().getById(7)!!
-        assertEquals(21,db.openHelper.readableDatabase.version);assertEquals("Unchanged 😀",note.content)
+        assertEquals(AppDatabase.VERSION,db.openHelper.readableDatabase.version);assertEquals("Unchanged 😀",note.content)
         assertEquals("future tables",note.tablesData);assertEquals(123L,note.createdAt);assertEquals(0L,db.drawingDao().count())
     }
     @Test fun `encrypted backup restores vectors and rejects malformed archive before changing live rows`()=runBlocking{
