@@ -143,6 +143,7 @@ class NotebookActivityNavigationTest {
         compose.onNodeWithTag("board-editor-tools-toggle").performClick()
         compose.onNodeWithTag("editor-title").performTextReplacement("Правка на доске")
         compose.onNodeWithContentDescription("Закрыть карточку").performClick()
+        await { compose.onAllNodesWithTag("board-editor-card").fetchSemanticsNodes().isEmpty() }
         awaitNode(hasText("Правка на доске"))
         compose.onNodeWithTag("board-editor-card").assertDoesNotExist()
         compose.onNodeWithText("Список").assertIsDisplayed()
