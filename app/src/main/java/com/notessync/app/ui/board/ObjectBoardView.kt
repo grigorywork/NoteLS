@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -190,6 +191,7 @@ internal fun ObjectBoardView(
                                                                 change.consume()
                                                             }
                                                             if (released) {
+                                                                currentEvent.changes.filter { it.changedToUp() }.forEach { it.consume() }
                                                                 val point = dragging?.point
                                                                 val destination = point?.let { position ->
                                                                     columnBounds.entries.firstOrNull { position in it.value }

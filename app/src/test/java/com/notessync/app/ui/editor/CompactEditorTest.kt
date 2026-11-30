@@ -186,7 +186,7 @@ class CompactEditorTest {
         assertFalse(vm.contentField.selection.collapsed)
         compose.onNodeWithContentDescription("Таблица").assertDoesNotExist()
         compose.onNodeWithContentDescription("Оформление выделения").performClick()
-        compose.onNode(hasContentDescription("Цвет текста") and hasAnyAncestor(isPopup())).performClick()
+        compose.onNodeWithTag("format-menu-color").performClick()
         compose.onNodeWithText("Красный").assertIsDisplayed()
         compose.onNodeWithContentDescription("Таблица").assertDoesNotExist()
         compose.onNodeWithText("Красный").performClick()

@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -158,7 +159,9 @@ internal fun FormattingPopup(popup: FormatPopup?, anchor: FormatAnchor, onPopup:
                     if (advanced && !cellMode) Row(Modifier.padding(horizontal = 8.dp)) {
                         IconButton(onClick = { open(FormatMenu.FONT) }) { Icon(Icons.Default.FontDownload, uiText("Шрифт")) }
                         IconButton(onClick = { open(FormatMenu.SIZE) }) { Icon(Icons.Default.FormatSize, uiText("Размер")) }
-                        IconButton(onClick = { open(FormatMenu.COLOR) }) { Icon(Icons.Default.FormatColorText, uiText("Цвет текста")) }
+                        IconButton(onClick = { open(FormatMenu.COLOR) }, modifier = Modifier.testTag("format-menu-color")) {
+                            Icon(Icons.Default.FormatColorText, uiText("Цвет текста"))
+                        }
                         IconButton(onClick = { open(FormatMenu.HIGHLIGHT) }) { Icon(Icons.Default.BorderColor, uiText("Подложка")) }
                         IconButton(onClick = { open(FormatMenu.ALIGN) }) {
                             Icon(alignmentIcon(active[FormatKind.ALIGN] ?: "START"), uiText("Выравнивание"))

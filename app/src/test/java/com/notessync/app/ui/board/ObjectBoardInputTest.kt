@@ -1,0 +1,102 @@
+package com.notessync.app.ui.board
+
+import android.app.Application
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import com.notessync.app.data.local.model.NoteCardEntry
+import com.notessync.app.notes.board.BoardColumn
+import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.ObjectBoard
+import com.notessync.app.ui.theme.NoteSyncTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28], application = Application::class, qualifiers = "ru-w800dp-h740dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ObjectBoardInputTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val replica = "10000000-0000-0000-0000-000000000001"
+    private val destination = "10000000-0000-0000-0000-000000000002"
+    private val card = NoteCardEntry(
+        id = 1, syncId = "10000000-0000-0000-0000-000000000003", title = "Подготовить акт",
+        isTask = true
+    )
+    private var board by mutableStateOf(ObjectBoard().putColumn(
+        BoardColumn(destination, "На подписи", 0, BoardRevision(1, replica))
+    ))
+    private var moves = 0
+    private var opens = 0
+
+    private fun display(): Pair<Offset, Offset> {
+        compose.setContent {
+            NoteSyncTheme(darkTheme = false, dynamicColor = false) {
+                Box(Modifier.requiredSize(720.dp, 500.dp).testTag("board-test-surface")) {
+                    ObjectBoardView(board, listOf(card),
+                        edit = { _, command -> board = command(board, board.nextRevision(replica)); moves++ },
+                        onCreate = { _, _ -> }, onOpen = { opens++ }, onComplete = {}, onTimer = {},
+                        onCountdown = { _, _ -> })
+                }
+            }
+        }
+        val viewport = compose.onNodeWithTag("board-test-surface").fetchSemanticsNode().boundsInRoot
+        val start = compose.onNodeWithText("Подготовить акт").fetchSemanticsNode().boundsInRoot.center
+        val endX = compose.onNodeWithText("На подписи").fetchSemanticsNode().boundsInRoot.center.x
+        return (start - viewport.topLeft) to (Offset(endX, start.y) - viewport.topLeft)
+    }
+
+    @Test
+    fun fingerMovesOnceOnRelease() {
+        val (start, end) = display()
+        val surface = compose.onNodeWithTag("board-test-surface")
+        surface.performTouchInput { down(start); advanceEventTime(650) }
+        compose.mainClock.advanceTimeBy(650)
+        surface.performTouchInput { moveTo(end) }
+        compose.runOnIdle {
+            assertEquals(0, moves)
+            assertNull(board.visibleColumnId(card.syncId))
+        }
+        surface.performTouchInput { up() }
+        assertMoved()
+    }
+
+    @Test
+    fun mouseMovesWithoutWaitingForLongPress() {
+        val (start, end) = display()
+        compose.onNodeWithTag("board-test-surface").performMouseInput {
+            moveTo(start)
+            press()
+            moveTo(start + Offset(45f, 0f))
+            moveTo(end)
+            release()
+        }
+        assertMoved()
+    }
+
+    private fun assertMoved() {
+        compose.runOnIdle {
+            assertEquals(0, opens)
+            assertEquals(1, moves)
+            assertEquals(destination, board.visibleColumnId(card.syncId))
+        }
+    }
+}
