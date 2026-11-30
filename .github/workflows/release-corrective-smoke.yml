@@ -59,7 +59,7 @@ jobs:
           release=release[0];assert release['status']=='completed' and release['conclusion']=='success'
           guards=[step for step in release['steps'] if step['name']=='Verify signing guards with disposable test keys']
           assert len(guards)==1 and guards[0]['conclusion']=='success' and guards[0]['status']=='completed'
-          logs=subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/jobs/'+str(release['id'])+'/logs'],text=True)
+          logs=subprocess.check_output(['gh','api','--allow-escape-sequences','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/jobs/'+str(release['id'])+'/logs'],text=True)
           import ast,re
           tree=ast.parse(open('scripts/test_sign_apk.py').read())
           names=[node.name for cls in tree.body if isinstance(cls,ast.ClassDef) and cls.name=='SigningContract' for node in cls.body if isinstance(node,ast.FunctionDef) and node.name.startswith('test_')]
