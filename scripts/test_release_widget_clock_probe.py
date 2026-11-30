@@ -1,0 +1,34 @@
+import unittest,datetime,copy
+from zoneinfo import ZoneInfo
+import release_widget_clock_probe as p
+class ClockNativeEvidenceGuardsTest(unittest.TestCase):
+    def report(self,mode):
+        now=1795996800000
+        date=datetime.datetime.fromtimestamp(now/1000,ZoneInfo('UTC')).date()+datetime.timedelta(days=1)
+        return {'nonce':'a'*32,'mode':mode,'status':'success','host_pid':1234,'native_now':now,'zone':'UTC',
+            'next_midnight':int(datetime.datetime.combine(date,datetime.time(),ZoneInfo('UTC')).timestamp()*1000),
+            'widget_id':17,'owned_ids':[17],'updates':0 if mode=='stale' else 1,'stale_visible':mode=='stale','title':'Month'}
+    def test_counter_and_source_nonce_are_required_not_only_status(self):
+        value=self.report('watch');p.report_valid(value,'a'*32,'watch')
+        for change in [{'nonce':'b'*32},{'updates':0},{'stale_visible':True},{'title':p.OLD},{'owned_ids':[18]},{'status':'failure'}]:
+            with self.assertRaises(AssertionError):p.report_valid(value|change,'a'*32,'watch')
+    def test_stale_negative_control_requires_zero_callbacks_and_visible_stale_view(self):
+        value=self.report('stale');p.report_valid(value,'a'*32,'stale')
+        for change in [{'updates':1},{'stale_visible':False}]:
+            with self.assertRaises(AssertionError):p.report_valid(value|change,'a'*32,'stale')
+    def test_native_next_midnight_is_recomputed_independently(self):
+        value=self.report('bind')
+        with self.assertRaises(AssertionError):p.report_valid(value|{'next_midnight':value['next_midnight']+1},'a'*32,'bind')
+    def test_public_delete_requires_no_remaining_host_ids(self):
+        value=self.report('delete')|{'widget_id':-1,'owned_ids':[]};p.report_valid(value,'a'*32,'delete')
+        with self.assertRaises(AssertionError):p.report_valid(value|{'owned_ids':[17]},'a'*32,'delete')
+    def test_rtc_nonwakeup_epoch_from_supported_native_dump_shapes(self):
+        legacy='Current Alarm Manager state:\n    RTC #0: Alarm{abc type 1 when 1795996800000 com.notessync.app}\n      tag=*alarm*:'+p.ACTION+'\n'
+        modern=legacy.replace('when 1795996800000','origWhen 1795996800000 whenElapsed 1234')
+        self.assertEqual([1795996800000],p.boundary_alarms(legacy));self.assertEqual([1795996800000],p.boundary_alarms(modern))
+        for raw in [legacy.replace('RTC #','RTC_WAKEUP #').replace('type 1','type 0'),legacy+legacy]:
+            with self.assertRaises(AssertionError):p.boundary_alarms(raw)
+    def test_wrong_package_action_and_non_native_text_cannot_be_boundary(self):
+        raw='Current Alarm Manager state:\n    RTC #0: Alarm{abc type 1 when 1795996800000 other.package}\n      tag=*alarm*:'+p.ACTION+'\n'
+        self.assertEqual([],p.boundary_alarms(raw))
+        with self.assertRaises(AssertionError):p.boundary_alarms('no service dump')

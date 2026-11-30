@@ -397,6 +397,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                     if (signal == null) return@collectLatest
                     protection.awaitIdle()
                     saveMutex.withLock {
+                        System.err.println("CAPTURE_DIAG lock_acquired L399 thread=" + Thread.currentThread().name)
                         if (!isReady || isClosing || deleted || accessDenied || !isTask) return@withLock
                         val id = currentNoteId
                         val fresh = db.withTransaction {
@@ -427,6 +428,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             }.distinctUntilChanged().collectLatest {
                 protection.awaitIdle()
                 saveMutex.withLock {
+                    System.err.println("CAPTURE_DIAG lock_acquired L429 thread=" + Thread.currentThread().name)
                     if (!isReady || isClosing || deleted || accessDenied || currentNoteId <= 0) return@withLock
                     val committed = db.withTransaction {
                         if (!canReadObservedNote(currentNoteId)) return@withTransaction null
@@ -447,6 +449,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             val dates = _noteIdFlow.flatMapLatest { id -> if (id > 0) noteDao.observeEditorDates(id) else flowOf(null) }
             combine(dates, ProtectionSession.state) { row, _ -> row }.collectLatest {
                 saveMutex.withLock {
+                    System.err.println("CAPTURE_DIAG lock_acquired L449 thread=" + Thread.currentThread().name)
                     if (!isReady || accessDenied || deleted || currentNoteId <= 0) {
                         committedDates = null
                         return@withLock
@@ -478,6 +481,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             combine(rows, ProtectionSession.state) { row, _ -> row }.collectLatest {
                 protection.awaitIdle()
                 saveMutex.withLock {
+                    System.err.println("CAPTURE_DIAG lock_acquired L480 thread=" + Thread.currentThread().name)
                     if (!isReady || isClosing || deleted || accessDenied || currentNoteId <= 0) return@withLock
                     val raw = db.withTransaction {
                         if (!canReadObservedNote(currentNoteId)) return@withTransaction null
@@ -543,6 +547,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
         return saveDocument(force)
     }
     private suspend fun saveDocument(force: Boolean): Boolean = saveMutex.withLock {
+        System.err.println("CAPTURE_DIAG lock_acquired L545 thread=" + Thread.currentThread().name)
         if (!loaded || accessDenied || deleted) return@withLock false
         // An insert and its returned ID/cache update must finish together even if the caller exits.
         withContext(NonCancellable) { persistNow(force) }
@@ -553,6 +558,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
         if (deleted) return false
         if (!force && !exists && title.isBlank() && contentField.text.isBlank() && !hasTables && !hasSubtasks && !hasDrawing) return true
 
+        System.err.println("CAPTURE_DIAG persist L556 thread=" + Thread.currentThread().name)
         val now = System.currentTimeMillis()
         val previous = lastSavedNote
         val submittedTitle = title
@@ -603,6 +609,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
         val chosenTarget = notebookTarget
         val choiceDirty = notebookChoiceDirty
         val choiceVersion = notebookChoiceVersion
+        System.err.println("CAPTURE_DIAG persist L606 thread=" + Thread.currentThread().name)
         val encodedTables = withContext(Dispatchers.Default) {
             if (previous != null && tablesSnapshot == NoteTables.decode(previous.tablesData) &&
                 (tablesSnapshot != null || unknownSnapshot == previous.tablesData)) previous.tablesData
@@ -617,10 +624,13 @@ class NoteEditorViewModel @JvmOverloads constructor(
         var committedNote: NoteEntity? = null
         var committedAccess: com.notessync.app.data.local.model.EditorDatesSnapshot? = null
         var insertedParent = false
+        System.err.println("CAPTURE_DIAG persist L620 thread=" + Thread.currentThread().name)
         val didWrite = db.withTransaction {
+            System.err.println("CAPTURE_DIAG persist L621 thread=" + Thread.currentThread().name)
             val fresh = if (exists) noteDao.getById(currentNoteId) else null
             if (exists && (fresh == null || fresh.isDeleted || fresh.isPurged || fresh.syncId != syncId)) { deleted = true; return@withTransaction false }
             if (fresh != null && !NoteActions(app, db).canAccess(fresh)) { accessDenied = true; return@withTransaction false }
+            System.err.println("CAPTURE_DIAG persist L624 thread=" + Thread.currentThread().name)
             val freshBook = fresh?.notebookId?.let { db.notebookDao().getById(it) }
             val privateParent = freshBook?.takeIf { it.isDiary }
             // An external move/deletion wins over stale editor metadata, unless the user chose a destination.
@@ -652,10 +662,12 @@ class NoteEditorViewModel @JvmOverloads constructor(
             val merged = mergeEditorNote(local, previous, fresh)
             val note = if (fresh == null) merged else merged.copy(createdAt = fresh.createdAt, isProtected = fresh.isProtected,
                 passwordHash = fresh.passwordHash, passwordSalt = fresh.passwordSalt, updatedAt = nextChangeTimestamp(fresh.updatedAt, now))
+            System.err.println("CAPTURE_DIAG persist L655 thread=" + Thread.currentThread().name)
             val freshSubtasks = if (exists) db.subtaskDao().get(currentNoteId).map { it.item() } else emptyList()
             val mergedSubtasks = com.notessync.app.notes.subtasks.Subtasks.merge(submittedSubtasks, lastSavedSubtasks, freshSubtasks)
                 .let { rows -> if (note.isTask && note.isCompleted) rows.map { it.paused(now) } else rows }
             val subtaskChanges = mergedSubtasks != freshSubtasks
+            System.err.println("CAPTURE_DIAG persist L659 thread=" + Thread.currentThread().name)
             val freshDrawingRaw = if (exists) db.drawingDao().get(currentNoteId)?.data.orEmpty() else ""
             val freshDrawing = if (freshDrawingRaw == lastSavedDrawingRaw) lastSavedDrawing else
                 withContext(Dispatchers.Default) { Drawings.decode(freshDrawingRaw) }
@@ -668,7 +680,9 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 (freshSubtasks.isNotEmpty() && note.isTask && note.isCompleted && fresh?.isCompleted != true)
             committedSubtasks = mergedSubtasks
             committedAccess = fresh?.let { noteDao.getEditorDates(it.id) }
+            System.err.println("CAPTURE_DIAG persist L671 thread=" + Thread.currentThread().name)
             committedFormat = withContext(Dispatchers.Default) { TextFormatting.decode(note.textFormat, note.content.length) }
+            System.err.println("CAPTURE_DIAG persist L672 thread=" + Thread.currentThread().name)
             committedTables = withContext(Dispatchers.Default) { NoteTables.decode(note.tablesData) }
             committedUnknownTables = if (committedTables == null) note.tablesData else ""
             if (!subtaskChanges && !drawingChanges && fresh != null && note.copy(updatedAt = fresh.updatedAt, dirty = fresh.dirty) == fresh) {
@@ -681,16 +695,20 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 (fresh?.reminderAt != null || fresh?.taskCountdownEndAt != null || note.reminderAt != null || note.taskCountdownEndAt != null)) {
                 com.notessync.app.reminders.AlarmReconciler.requireRecovery(app)
             }
+            System.err.println("CAPTURE_DIAG persist L684 thread=" + Thread.currentThread().name)
             val writtenId = if (exists) {
                 noteDao.update(note)
                 currentNoteId
             } else noteDao.upsert(note).also { insertedParent = true }
             com.notessync.app.data.subtasks.replaceSubtasks(db, writtenId, committedSubtasks)
             com.notessync.app.data.drawing.replaceDrawing(db, writtenId, committedDrawingRaw)
+            System.err.println("CAPTURE_DIAG persist L690 thread=" + Thread.currentThread().name)
             committedNote = note.copy(id = writtenId)
+            System.err.println("CAPTURE_DIAG persist L691 thread=" + Thread.currentThread().name)
             committedAccess = noteDao.getEditorDates(writtenId)
             true
         }
+        System.err.println("CAPTURE_DIAG persist L694 thread=" + Thread.currentThread().name)
         // Publish identity/SavedState/cache only after parent AND child transaction commits.
         // A child capacity/SQL/commit failure must leave a new editor retryable with its draft intact.
         if (accepted) committedNote?.let { committed ->
@@ -727,6 +745,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             try { document.drawing = Drawings.merge(drawing, submittedDrawing, committedDrawing) }
             catch (_: DrawingException) { message = EditorMessage.DRAWING_CHANGED }
         }
+        System.err.println("CAPTURE_DIAG persist L730 thread=" + Thread.currentThread().name)
         if (accepted) lastSavedNote?.let { isProtected = it.isProtected; passwordHash = it.passwordHash; passwordSalt = it.passwordSalt }
         // A notification command may have changed timing while this editor was open.
         // Do not clobber a newer UI gesture that arrived while the transaction was saving.
@@ -746,6 +765,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             notebookChoiceDirty = false
             if (acceptedNotebook?.isDiary == true) isDiaryEntry = true
         }
+        System.err.println("CAPTURE_DIAG persist L749 thread=" + Thread.currentThread().name)
         if (!didWrite) return accepted
         // Observers must not see the new ID before the insert transaction commits.
         _noteIdFlow.value = currentNoteId
@@ -850,26 +870,35 @@ class NoteEditorViewModel @JvmOverloads constructor(
     suspend fun captureTransformSource(): com.notessync.app.ai.EditorTransformSource {
         // A local save publishes its DB revision and cache while holding this same mutex.
         // Reading before that publication can falsely report STALE for our own editor write.
+        System.err.println("CAPTURE_DIAG capture L853 thread=" + Thread.currentThread().name)
         protection.awaitIdle()
         return saveMutex.withLock {
+            System.err.println("CAPTURE_DIAG lock_acquired L854 thread=" + Thread.currentThread().name)
+            System.err.println("CAPTURE_DIAG capture L855 thread=" + Thread.currentThread().name)
             if (!loaded || isClosing || accessDenied || deleted) throw com.notessync.app.ai.TransformException(com.notessync.app.ai.TransformProblem.ACCESS)
+            System.err.println("CAPTURE_DIAG capture L856 thread=" + Thread.currentThread().name)
             val preview = contentField.text
             val selection = contentField.selection
             val length = if (selection.collapsed) preview.length else selection.max - selection.min
             if (length > com.notessync.app.ai.TransformLimits.INPUT) throw com.notessync.app.ai.TransformException(com.notessync.app.ai.TransformProblem.TOO_LARGE)
             com.notessync.app.ai.TransformLimits.input(if (selection.collapsed) preview else preview.substring(selection.min, selection.max))
+            System.err.println("CAPTURE_DIAG capture L861 thread=" + Thread.currentThread().name)
             val settings = SettingsRepository.get(app).state.value
             if (!settings.aiEnabled) throw com.notessync.app.ai.TransformException(com.notessync.app.ai.TransformProblem.DISABLED)
             if (exists) {
+                System.err.println("CAPTURE_DIAG capture L864 thread=" + Thread.currentThread().name)
                 val access = noteDao.getTransformAccess(currentNoteId)
                 if (access == null || access.syncId != syncId || !access.allowed(ProtectionSession.state.value)) throw com.notessync.app.ai.TransformException(com.notessync.app.ai.TransformProblem.ACCESS)
                 if (lastSavedNote?.updatedAt != access.updatedAt) throw com.notessync.app.ai.TransformException(com.notessync.app.ai.TransformProblem.STALE)
             }
+            System.err.println("CAPTURE_DIAG capture L868 thread=" + Thread.currentThread().name)
             withContext(NonCancellable) { persistNow(force = true) }
+            System.err.println("CAPTURE_DIAG capture L869 thread=" + Thread.currentThread().name)
             val access = noteDao.getTransformAccess(currentNoteId)
                 ?: throw com.notessync.app.ai.TransformException(com.notessync.app.ai.TransformProblem.ACCESS)
             if (!access.allowed(ProtectionSession.state.value) || access.syncId != syncId) throw com.notessync.app.ai.TransformException(com.notessync.app.ai.TransformProblem.ACCESS)
             if (lastSavedNote?.updatedAt != access.updatedAt || lastSavedNote?.content != contentField.text) throw com.notessync.app.ai.TransformException(com.notessync.app.ai.TransformProblem.STALE)
+            System.err.println("CAPTURE_DIAG capture L873 thread=" + Thread.currentThread().name)
             val body = contentField.text
             var start = if (contentField.selection.collapsed) 0 else contentField.selection.min.coerceIn(0, body.length)
             var end = if (contentField.selection.collapsed) body.length else contentField.selection.max.coerceIn(start, body.length)
@@ -893,6 +922,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
         protection.awaitIdle()
         return try {
             saveMutex.withLock {
+                System.err.println("CAPTURE_DIAG lock_acquired L895 thread=" + Thread.currentThread().name)
                 if (!loaded || isClosing || accessDenied || deleted) return@withLock false
                 // The same source/access check is repeated inside the actual parent/child transaction,
                 // before any text/history change. SQL failure leaves the complete local draft intact.
@@ -1090,6 +1120,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     // ---------- Удаление / выход ----------
 
     suspend fun discardIfEmptyOnExit() = saveMutex.withLock {
+        System.err.println("CAPTURE_DIAG lock_acquired L1092 thread=" + Thread.currentThread().name)
         if (loaded && createdHere && !deleted && !accessDenied && title.isBlank() && contentField.text.isBlank() && !hasTables && !hasSubtasks && !hasDrawing && reminderAt == null && taskDueAt == null && exists) {
             withContext(NonCancellable) {
                 db.withTransaction {
@@ -1106,6 +1137,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     }
 
     suspend fun deleteNow(): Long = saveMutex.withLock {
+        System.err.println("CAPTURE_DIAG lock_acquired L1108 thread=" + Thread.currentThread().name)
         withContext(NonCancellable) {
             val current = if (exists) accessibleParent() else null
             val deletedId = if (current == null) -1L else {
@@ -1124,6 +1156,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
 
     override fun onCleared() {
         com.notessync.app.sync.core.SyncWorkGate.releaseAfter(automaticPause) { saveMutex.withLock { } }
+            System.err.println("CAPTURE_DIAG lock_acquired L1126 thread=" + Thread.currentThread().name)
         media.close()
         document.releaseHistory()
         super.onCleared()

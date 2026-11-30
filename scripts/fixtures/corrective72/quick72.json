@@ -1,0 +1,71 @@
+{
+  "status": "observations_only_NOT_stage_pass",
+  "api": 35,
+  "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+  "separate_foreground_uid": 10212,
+  "physical_phone": false,
+  "arbitrary_user_UUIDs_accepted_by_fixture": false,
+  "cases": {
+    "empty": {
+      "nonce": "ac546ddc80494fba8f05500e1e2917db",
+      "caller_uid": 10212,
+      "note_pid": "4718",
+      "activity": {
+        "task": 13,
+        "launched_from_uid": 10212,
+        "launched_from_package": "com.notessync.auditquickcaller"
+      },
+      "target_input_from_extras_visible": false,
+      "saved_label": false,
+      "error_label": false,
+      "empty_label": true,
+      "whole_rows_unchanged": true,
+      "existing_public_row_changed": false,
+      "existing_public_body": "PUBLIC_ORIGINAL_BODY",
+      "existing_public_is_task": 0,
+      "protected_original_row_unchanged": true,
+      "no_input_or_save_tap_in_target": true
+    },
+    "public": {
+      "nonce": "becb4bc2143148de9b50ac53552efb70",
+      "caller_uid": 10212,
+      "note_pid": "5400",
+      "activity": {
+        "task": 14,
+        "launched_from_uid": 10212,
+        "launched_from_package": "com.notessync.auditquickcaller"
+      },
+      "target_input_from_extras_visible": true,
+      "saved_label": true,
+      "error_label": false,
+      "empty_label": false,
+      "whole_rows_unchanged": false,
+      "existing_public_row_changed": true,
+      "existing_public_body": "RESERVED_INTENT_TEXT",
+      "existing_public_is_task": 1,
+      "protected_original_row_unchanged": true,
+      "no_input_or_save_tap_in_target": true
+    },
+    "protected": {
+      "nonce": "17863f377d9b47c0b04e6c4d37b85596",
+      "caller_uid": 10212,
+      "note_pid": "5706",
+      "activity": {
+        "task": 15,
+        "launched_from_uid": 10212,
+        "launched_from_package": "com.notessync.auditquickcaller"
+      },
+      "target_input_from_extras_visible": true,
+      "saved_label": false,
+      "error_label": true,
+      "empty_label": false,
+      "whole_rows_unchanged": true,
+      "existing_public_row_changed": false,
+      "existing_public_body": "RESERVED_INTENT_TEXT",
+      "existing_public_is_task": 1,
+      "protected_original_row_unchanged": true,
+      "no_input_or_save_tap_in_target": true
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "label": "large",
+  "requested_count": 501,
+  "actual_alarm_count": 501,
+  "uid": 10068,
+  "pid": "3372",
+  "initial_future_base": 1796590348000,
+  "device_now_before_launch": 1795985548000,
+  "recovery": {
+    "cursor": 0,
+    "pending": false,
+    "revision": 1
+  },
+  "recovery_observations": [
+    {
+      "elapsed_ms": 6,
+      "cursor": 0,
+      "pending": false,
+      "revision": 1
+    }
+  ],
+  "platform_max_alarms_per_uid": null,
+  "whole_notes_and_notebooks_unchanged": true,
+  "missing_after_recovery_marked_complete": false,
+  "quota_message_present_for_package": false,
+  "no_limit_timeout_permission_or_clock_override": true
+}
