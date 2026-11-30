@@ -1,0 +1,2698 @@
+{
+  "status": "INDEPENDENT_FULL1276_SINGLE_LEGACY_QWEN_UI_FAILURE_NOT_PASS",
+  "workflow_run": {
+    "id": 46348196382,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "main",
+    "head_sha": "53befffee0b0343e81b004cd51c80a195eee061d"
+  },
+  "artifact_id": 15345957575,
+  "archive_bytes": 2751051,
+  "archive_sha256": "9430db090d9ee61d5ddcd7862bcca8d0ff4ac12ebb27fdbed7cf459ea7ec4c19",
+  "tests": 1276,
+  "failures": 1,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.ai.EditorTransformTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f6b6fb377a4231a139e31dd5398439d6ff8f852bbce66f9e1522b7079c929bf2"
+    },
+    {
+      "name": "com.notessync.app.ai.FreeModelsSettingsTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0edd682587389637c65ca3104b8a6af3bd4766c7044937170737063b167fe7f3"
+    },
+    {
+      "name": "com.notessync.app.ai.FreeModelsSecretsTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c917c9ca3388dd7d23c01d532a53d5e5dce5f0f45d491df89146e84efa84af6c"
+    },
+    {
+      "name": "com.notessync.app.ai.FreeModelsTransportTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "fea314f5c894739c7309dfd827052816aec1e77c19e687aa09e5d9f49a9d0881"
+    },
+    {
+      "name": "com.notessync.app.ai.FreeModelsUiTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f6f4799772702a2da3c47b7237c9cd00b7ff48e8e9e3f9d9913cfddedf77282e"
+    },
+    {
+      "name": "com.notessync.app.ai.GroqSecretsTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2d9f05b4b8d6bd73c6021d346731978cb094113869d65d23145b4f0e740c7545"
+    },
+    {
+      "name": "com.notessync.app.ai.GroqQwenTransportTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0772feb1b641891949f867195e960bac167d7df9b949154803eae5348dae7f1c"
+    },
+    {
+      "name": "com.notessync.app.ai.GroqSettingsTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c86196bfd607c01326956b6e5c5766462d7f1ccbb4fbd8b661dc8aaa9a1c4465"
+    },
+    {
+      "name": "com.notessync.app.ai.GroqSessionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "269f33a17d178706737bc637bc8cd7ce04c29563762030b96321809442574b5a"
+    },
+    {
+      "name": "com.notessync.app.ai.OpenAiTransportTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f5d9a58dddd522e6d8bf8e50ff26e620f97f8b72f306e393c5046fb007b40060"
+    },
+    {
+      "name": "com.notessync.app.ai.QuickTransformAvailabilityTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "446dffa09534a67cac1ea27dd456917d117f60f058e3465f61e31d756787893e"
+    },
+    {
+      "name": "com.notessync.app.ai.QuickTransformEditorUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0d72cfa7f7be1c5d101e959237f15479bebed4b10d2d65da44b559c23b29af3b"
+    },
+    {
+      "name": "com.notessync.app.ai.QwenUiTest",
+      "tests": 4,
+      "failures": 1,
+      "ignored": 0,
+      "report_sha256": "272ddc8d86e979cf3c223149aebc0f216d2f05a4761935ba006dbd8c5bc232bf"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformCaptureSaveRaceTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "469782f34118040e1b10c3b4f55e3f36f12111f66c39b53a88318100107da0f4"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformSecretsTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9a606d5e346f594ffd19be1f1155b58c5b51038daa1744299f99a43cfeee42bd"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformSessionTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "bc775339599de7864617209704d833e2e26cfba042319716fafb6f6d566518fc"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformSettingsTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "15e3db045e6a9ef04475fa9336a23ebf43f2fb8a0f0b06e25c552ab4c9bce0c1"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "cd67d820a6937cd762d6a0bea124f8bb52369375c44dedf0662e7eb32435f7b9"
+    },
+    {
+      "name": "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "bcd14bbb8206800d49c11e0a0fea43ede7616d991552b3f9c04e9b5dc564cadf"
+    },
+    {
+      "name": "com.notessync.app.ai.audit.TransportJsonDepthAuditTest",
+      "tests": 12,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "28ed0cea7b7d48f78fe4d47d4a78b803fbc0e42bf8ac483e94d25a3c46e99c9a"
+    },
+    {
+      "name": "com.notessync.app.ai.audit.TransportJsonDialectDepthAuditTest",
+      "tests": 48,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e5acfd22f1efe69f337bffe71136f900bf00aa8f0f22bcf872306d394bb2b613"
+    },
+    {
+      "name": "com.notessync.app.audio.AndroidAudioCaptureTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "5e578571f2e858467d2048b8d12c3c31b246626767283aebd0f4e81a832f8482"
+    },
+    {
+      "name": "com.notessync.app.audio.AudioCaptureTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "44d0688e9d0c6fa6b1410710385fef792de2cea55d2017c49c67859cacd81722"
+    },
+    {
+      "name": "com.notessync.app.audio.AudioEditorPersistenceTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "caf3996a951b3afd3af1c81154a3e5eb49fd86f0e2cff3fd7dd1cc15f44813f3"
+    },
+    {
+      "name": "com.notessync.app.audio.AudioExchangeTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9b894f72defcda7b9774bba5456b9f45fc1cc8da919cc218fc3a6ad16182098a"
+    },
+    {
+      "name": "com.notessync.app.audio.AudioFilesTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "927fcdc822f64a9fa92e629ff92c7f0c6e433ca067255834f63b6b82a2a0727e"
+    },
+    {
+      "name": "com.notessync.app.audio.AudioPlaybackTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "26e41f0716ac1b258accd96fd3c06a141818d39bfb4a88ebffcea029525c0950"
+    },
+    {
+      "name": "com.notessync.app.data.attachments.CameraCaptureTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "04e684aeabd0fbcb0954861a7f2141bc72349df527402470d085dc0a3c2aef54"
+    },
+    {
+      "name": "com.notessync.app.data.backup.BackupArchiveTest",
+      "tests": 11,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ebbe72e66a10d875738d9c618ee9548054e5d3bbed858eab42bf46689197dd74"
+    },
+    {
+      "name": "com.notessync.app.data.backup.BackupManagerIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8191d54d3b85382342c7420056f523649549c45e9e88cc2b50d60559097553d9"
+    },
+    {
+      "name": "com.notessync.app.data.attachments.PhotoFileWriterTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c152af3c4905cfad236f6be0e2847135ebf84f0338940dde70c9db6555f6b3ff"
+    },
+    {
+      "name": "com.notessync.app.data.backup.BackupPolicyTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "bc67fb4ff8b4829536ad4de15107e0f490935bd8bc243ee8eeb088cf9262feeb"
+    },
+    {
+      "name": "com.notessync.app.data.backup.EncryptedBackupIntegrationTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "06523a49801a848e920e5b921648a2d721f9b36d196ad271def893bc3a257fe1"
+    },
+    {
+      "name": "com.notessync.app.data.backup.audit.BackupAfterNoteQueueRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "1082397ce8d785b4ea525a1875022d884e4d283aecaca58b3c417f14923e8663"
+    },
+    {
+      "name": "com.notessync.app.data.backup.audit.BackupConcurrentAttachmentRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9cb65e09c45468a06f3e2e92147477bf44ee4ef66bb5bd0b12e89bfc7726a7ca"
+    },
+    {
+      "name": "com.notessync.app.data.backup.audit.BackupDirectoryBudgetRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6a3c84baaa89f6ec5578bcbfd503caa25fcac9674507734f90ca7381bb2d050e"
+    },
+    {
+      "name": "com.notessync.app.data.backup.audit.BackupManifestDepthAuditTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "fee4f25b457d33a7f3de55a357a199ba94af3ccb5d3002d8134bc9c4f88949aa"
+    },
+    {
+      "name": "com.notessync.app.data.backup.audit.BackupMetadataRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "07e17381b34d871ad3a2264674245c38117424ba7815e536ce292414c51f2920"
+    },
+    {
+      "name": "com.notessync.app.data.backup.audit.BackupLargeRowAuditTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9381b7de17e9a9833ef4a6cb75e5bcbaef399c58cee137ef2ccda0c4df752f9a"
+    },
+    {
+      "name": "com.notessync.app.data.backup.crypto.BackupBiometricVaultTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4d4169bf32835da190378150f36c3765ac902afcc0822915d5856e98e7488d48"
+    },
+    {
+      "name": "com.notessync.app.data.backup.crypto.EncryptedBackupStreamsTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0d9008e6a3ab70f477dac085c0e0e08bd42b2a05b66a27827accc3cfe6fbc306"
+    },
+    {
+      "name": "com.notessync.app.data.backup.crypto.audit.BackupKeyRotationRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "a7a8d57874dbadc900add29adc289ffedfe0a8c5cd0a33e41a2d02e8da41b2f1"
+    },
+    {
+      "name": "com.notessync.app.data.json.JsonDepthLexicalTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "87f1564028d0bff7f9f1f05c2bbad995c1c9532416240fa0b2ee2a7663169374"
+    },
+    {
+      "name": "com.notessync.app.data.json.JsonDepthTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b8360f606fd902cd1fcebaaa1e84e6f6fcddccf28c338e6a482b7cc8b80e1404"
+    },
+    {
+      "name": "com.notessync.app.data.local.audit.LegacyMigrationRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "734f9f97f0664f5793bdb8f2ffb673e71bea04a967ce116fa4604eb515517297"
+    },
+    {
+      "name": "com.notessync.app.data.local.audit.NoteFragmentOrderingTest",
+      "tests": 12,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b9b9bde4c38e8d03a1b7f2871558600d5b465834b0040b81cc5d5810b7367924"
+    },
+    {
+      "name": "com.notessync.app.data.local.audit.LargeRowRecoveryTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "7b3ede85cecb9e604d5f01576a37efb9d88fc3f6c8fad09cc4868b3ff53b402f"
+    },
+    {
+      "name": "com.notessync.app.data.quotes.QuoteImportTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "7ac805eb0e7144fd2a59e2a5258312fba60ee5f3055827bdd4837c2bd3284937"
+    },
+    {
+      "name": "com.notessync.app.data.quotes.QuoteLibraryTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "119f99bba90074004859c34a03771d7e18f797e85245ffc4466a502baea21658"
+    },
+    {
+      "name": "com.notessync.app.data.quotes.QuotesBackupTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "88c1cce8ce09bca8bafc09765986f94fe763533db8a52e690988075e70743f09"
+    },
+    {
+      "name": "com.notessync.app.i18n.LanguageUiTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d6960c9129843f7e213449b40fddb3ec5929e9388c39bdba669bed1c8f22fecb"
+    },
+    {
+      "name": "com.notessync.app.i18n.UiCatalogTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e3a2534f8013f8c608444b6d0bfb70327eb2adcc332ef214b9d4653e576e5df9"
+    },
+    {
+      "name": "com.notessync.app.i18n.WidgetLanguageTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "1f7b475c282eeb13a023dfd6ed292735d6c60682a2e5ebc839863097d72f09e6"
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherArtworkTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "bc255d4bba2850bf6268d91d43d7f8cab23ea4385e8c5b960b6d10eb51b87e8f"
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherIconSelectionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "cbec6b3aa155abd363db5ccd15b4be11baa817fac7a223454d3367e57e1b5230"
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherIconUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "526aac873a703838a8847836fb8fdbb0e0fd720971b5eecbd1e9cfd383ef33fd"
+    },
+    {
+      "name": "com.notessync.app.launcher.LauncherIconsTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8fa1ed2f423f3975b8a73de7cc66222da84f9064712c8f125c6b9c080ac590e1"
+    },
+    {
+      "name": "com.notessync.app.launcher.PlannerShortcutTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c844ea03d90eb65c7b3d734a6101eccfb22340732c1b62f74b8cdd0d09178030"
+    },
+    {
+      "name": "com.notessync.app.launcher.PlannerShortcutUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d2d23406006644238123c78f6a0a12468b81cc7b600418f20ceb4791b7769eb7"
+    },
+    {
+      "name": "com.notessync.app.notes.FormattingPersistenceTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6c6dd36ea48495d93c2bb5172e0b50a637e99c1afd22990f513dd6c2047c0f1b"
+    },
+    {
+      "name": "com.notessync.app.notes.FirstPhotoQueryTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "732ba79278dfb66a14dd87757edbbdbe277aa7bce6e9b2e0363717bd93c76b93"
+    },
+    {
+      "name": "com.notessync.app.notes.MarkdownEditTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "98ad968e46ced674cc2dd37bc1729d00a63c4ab2e16e5797090fccdc651bf060"
+    },
+    {
+      "name": "com.notessync.app.notes.MarkdownLiteTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "36d3b2a578ba42546cb883d1930543d77feb285ae156841edbd2303144a201a5"
+    },
+    {
+      "name": "com.notessync.app.notes.NavigationDataTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "a5ae2d35005bd2a5df0c7d14c8a007f42833a4d8c874b289c19a452c77cd92b2"
+    },
+    {
+      "name": "com.notessync.app.notes.NotePreviewTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "abe7221d4f294746134b9d04b0972010f89023496a939f8f3f693ad2573e6ba2"
+    },
+    {
+      "name": "com.notessync.app.notes.NoteVisibilityTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "824486d8c5d334adefd4dd7dd378c669b9030db081ae487c1b2f8374833928f5"
+    },
+    {
+      "name": "com.notessync.app.notes.NotebookCreationTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9ff2874369d305f4c1d340b0e1136da243df36f7373c570009b91649bde1db87"
+    },
+    {
+      "name": "com.notessync.app.notes.NotesQueryTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "92e8cea1328ec75c1aab50671141f8285263e05c95e9273749856196050ee24f"
+    },
+    {
+      "name": "com.notessync.app.notes.TextFormattingTest",
+      "tests": 14,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "7aaecb218ce3fbcc7fdbcb0a2e37f93a7963ab2f04be90927a01cc9257f377ca"
+    },
+    {
+      "name": "com.notessync.app.notes.actions.NoteActionsTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "5547aa239a9fecda8ad34ed00421f80da1bbeece2adc65d2fd22b8b00cb934c1"
+    },
+    {
+      "name": "com.notessync.app.notes.audit.EditorLargeSaveAuditTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "39dc8b0d3f38ef5787c574d339e7a7e4ac8fa4bd3bcc2892ebfdf7f5f619fbbf"
+    },
+    {
+      "name": "com.notessync.app.notes.audit.EditorPeerMetadataAuditTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b81ad14ae781969c72944956cbcb371d0446cb56f003a4075a5de67d8e65c298"
+    },
+    {
+      "name": "com.notessync.app.notes.audit.GlobalSearchPatternAuditTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "907007c4af1f26c7810f4d32c87c58cca2c1b9d85a6e83f007f3fe9fee9a4301"
+    },
+    {
+      "name": "com.notessync.app.notes.audit.HomeQueryProjectionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "276df3389a813c91de2dcbe5e06cbea8993f2fa6355b7d25eaaf8646c55ef618"
+    },
+    {
+      "name": "com.notessync.app.notes.audit.NotePreviewFormattingRegressionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c371f39a857c3198f236e896842a4751c7f4822d00fe1a4f56943ecfd5226119"
+    },
+    {
+      "name": "com.notessync.app.notes.audit.StaleCardActionsRegressionTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "37660dcdb10fd0c75734630db2d17eabfa3f3aa7d5f73d74025cdb26123dbc5f"
+    },
+    {
+      "name": "com.notessync.app.notes.diary.DiaryActivityUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "041ca9fd314921b0db172d069786e378051eaaa08285ce69792ee61e2a3aeb98"
+    },
+    {
+      "name": "com.notessync.app.notes.diary.DiaryScreenUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "956fa55ec7cd36546c7461da1389f638f4bf0226bf31f5110dcbdae37ab3acc0"
+    },
+    {
+      "name": "com.notessync.app.notes.diary.PrivateDiaryPersistenceTest",
+      "tests": 17,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "214e17cffd28a25897fd4c6de15777cf530c48aad11fa9d7f4101d1fa03c6966"
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.DrawingEditorTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "40f11a2fd96b0fb4aa4326ecdff0ded18910557dda5bcffc54d0fff8042c2ca2"
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.DrawingHistoryTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "37bd3bdff3251303e3b367205ed75f8913a361cf7ede7548d8bed042fa6f6849"
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.DrawingPersistenceTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "aa48fdb5610fa50e1e26db42a53156d7832558c6d276057035d04faa5a0ea9ff"
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.NoteDrawingTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8c9fc56b14c463499ec861079d849f2db4ed956939c526bf4fc46799ece9a56b"
+    },
+    {
+      "name": "com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "47b7cfa261457403bb0eedbcdf7edf3d72ca47e4483274b576755fb222f39cf2"
+    },
+    {
+      "name": "com.notessync.app.notes.history.EditorHistoryExternalMergeTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c0cfbdb22b3119444cf3838ae448ecf57846a6c4686e82e73b3720dc8628adb3"
+    },
+    {
+      "name": "com.notessync.app.notes.history.EditorHistoryTest",
+      "tests": 13,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "86dbbea79a6108cb4d69bfdef2b83ef9f66062ae548de83ee7b57bd2a0f2c995"
+    },
+    {
+      "name": "com.notessync.app.notes.photos.PhotoAuthorizationTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "fdbe1fbd6f501a700f892ba7c74237485797d6a72f0a4a7ca93be498aa191ca1"
+    },
+    {
+      "name": "com.notessync.app.notes.photos.PhotoDisplaySizeTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "11ee9920a7d5702f8091c55e7fb3f35317698da382bbf73678593862e24319ea"
+    },
+    {
+      "name": "com.notessync.app.notes.search.NoteTextSearchTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8a1e777720d077e0f445f5140e8daa265a98bc572180a6e30203ea9c57e71e5a"
+    },
+    {
+      "name": "com.notessync.app.notes.photos.PhotoPersistenceTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b9b75f3c598bcc79329c12ec49e2318e0eca112742ab729d1665933145edc333"
+    },
+    {
+      "name": "com.notessync.app.notes.subtasks.SubtaskEditorTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9c8821ce53c3280cc2f61283eb8126776ee5c67cfae847cc02c6019518a424f6"
+    },
+    {
+      "name": "com.notessync.app.notes.subtasks.SubtaskEditorUiTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "072e51d9ba2763f3463652089dfc3acb8ce0c356651f46ed49b076d65b6cd184"
+    },
+    {
+      "name": "com.notessync.app.notes.subtasks.SubtaskHistoryTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4c2a93e50b1a0323d3917ea4fe31cd501ca5b14955a2ec62d3d0c0f54ec1842a"
+    },
+    {
+      "name": "com.notessync.app.notes.subtasks.SubtaskNotificationsTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6f07db5e53f688cbcc4581351fc27a33e97b198a656a121bc1480cb3a95c9eaf"
+    },
+    {
+      "name": "com.notessync.app.notes.subtasks.SubtaskPersistenceTest",
+      "tests": 9,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "dba208c486c2836d696c61785eac4664e58bb1289016086c3d57daf17405cb97"
+    },
+    {
+      "name": "com.notessync.app.notes.subtasks.SubtasksTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "76b7f4705fb59835ed2f817266e0bcaf789528323f55fdf9db52226a17b5cfd9"
+    },
+    {
+      "name": "com.notessync.app.notes.tables.NoteTablesTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "23cbfa11e4d47ca6b0fd6a76426d793d801a7650b5448f3e8f82484dc4cfc767"
+    },
+    {
+      "name": "com.notessync.app.notes.tables.TableStyleHistoryTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c7a9795ec0ddf01143e65d334242208416d4cb50344d1eaeb654ca1811fc4bbf"
+    },
+    {
+      "name": "com.notessync.app.notes.tables.TableStylesTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f80bf47768f39bdf22611cdbe78ea9b0d1de7a50bdd79f88ba90e0117d8f430b"
+    },
+    {
+      "name": "com.notessync.app.notes.tables.TablesPersistenceTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "1a4d396af54d837b1bc7715e9b663cf9414de6ae7ee2e047102a5aa850db965b"
+    },
+    {
+      "name": "com.notessync.app.reminders.ReminderTimeTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2e8b09f9e570171a626371adc7f9ea10616e072f7f479970f98db44da5228a98"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.AlarmDeliveryApi26Test",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ca0210757336d24fddf6f4843972d23677ea6f5889d0e27f00ceb7772bdd69c3"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.AlarmDeliveryApi28Test",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d055e05c38c737a2afec67d93454a357febc4cce512543b11214d085c816d09f"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.AlarmDeliveryApi35Test",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "a7a83128f50e14bd08f55b4040971fdded070e09892e3c680f2643eb243a0830"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.AlarmIdentityRegressionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "05785843c4020e4ce8a569b8ab3514fdac49e103d598565326fbce2ce465af63"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.BootCountdownRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "da095d564dde5c6bf33b2e243e3a437ca77a6f43f70ea491fa35ae306e0c6f56"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.AlarmPublicationRecoveryTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8ad75c462477ff4ed0d7602a5a5e7f6daaf4b15643221a43c7d4e8d8471a6355"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e353c8276b5d045b7b66fabd779a2c8f6529d0b0ce4ba05999cf9f30b01c1f30"
+    },
+    {
+      "name": "com.notessync.app.reminders.audit.ReminderFreshStateRegressionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2786e0345bc698a11d6657875dfe5991ae3a8543b4e166ac4d054fdd9c430f91"
+    },
+    {
+      "name": "com.notessync.app.security.ListTaskProtectionTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ed33b5fdf441180783e3ee7c97579d6a8cb83d52134f31f2a9854aabc03808d3"
+    },
+    {
+      "name": "com.notessync.app.security.PasswordProtectorTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "87e2ae20da4cf586e47a1dc9a8f7d7e2e2423c47b6fe83e2e2859dd72a76ce41"
+    },
+    {
+      "name": "com.notessync.app.security.audit.CredentialSetupRevocationTest",
+      "tests": 9,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9a95930bd024f42f408ec546263a287b9ffcd32f3ca35eb806d0580f8427284e"
+    },
+    {
+      "name": "com.notessync.app.security.audit.LegacyTaskIdentityRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "48fd4b9a6594cb784ab549b873d19afe7bc4aa943417197e6d7888f4aecd6885"
+    },
+    {
+      "name": "com.notessync.app.security.audit.TaskPasswordRevocationAuditTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d750fb2c4c9a2de734fca4c161b276c699cbea67beb8fee05049d6b6277151c4"
+    },
+    {
+      "name": "com.notessync.app.security.audit.TaskStalePasswordRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d1daa34d223214dce62adc5fa24fc4a2c068eeafae1c468fff7552ff83751122"
+    },
+    {
+      "name": "com.notessync.app.security.biometrics.NotebookBiometricControllerTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6a0dfe7860676575d06407bc38ae9f8c212650755b4a8e9782cabfb95e20ecc0"
+    },
+    {
+      "name": "com.notessync.app.security.biometrics.audit.NotebookRevocationEpochAuditTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "bf96fb03ed417efdc416036f5f72c6095c3a5b6cef64c92c8e734a65594107b5"
+    },
+    {
+      "name": "com.notessync.app.security.biometrics.NotebookBiometricKeySpecTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "52c4cf2bb2214b4a05e9d2d26211427a7e93b526a0518fc9726fa021fe917aba"
+    },
+    {
+      "name": "com.notessync.app.settings.CalendarTypographyCalendarUiTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "10a41dbd4d893f2029b9a650d4b7210f3c65931d5892a9d96b59efcd32165b72"
+    },
+    {
+      "name": "com.notessync.app.settings.CalendarTypographyPreferencesTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9a41b90f1a8fbc1399a87688db35c8144794d3111c975db86e07c8a8541fd8f5"
+    },
+    {
+      "name": "com.notessync.app.settings.CalendarTypographyUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8751ac86ed62d13442678751464b96495be04f93fed763298132e74271e5d6b7"
+    },
+    {
+      "name": "com.notessync.app.settings.CompactSettingsUiTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "55c6f81171cd00e40fe424856d0aef4eca19252129a86f55ac531016f6798a3f"
+    },
+    {
+      "name": "com.notessync.app.settings.GlassPreferencesTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "974fb4128c95bd140db10b46c01145bfa82db568b36c4fa3635e4b5044c8b1b8"
+    },
+    {
+      "name": "com.notessync.app.settings.GlassSettingsUiTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d0ab141b7ef1a54e62a3eae06acb53d018c9f245347cfced8002dd7365657e19"
+    },
+    {
+      "name": "com.notessync.app.settings.MotionPreferencesTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2aa00fb9f0168f8ef7d25d9173941deb150ebe2893a48a16f87379460ca5ed99"
+    },
+    {
+      "name": "com.notessync.app.settings.SettingsGroupsUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "04220a68ffa215c4655ef7ced3f23e78aceec763a209af4b442007fdc0875671"
+    },
+    {
+      "name": "com.notessync.app.settings.TaskDurationPreferencesTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8a1d3908ea691ea36e0728f3c70dc73bc4fec2cb2b0796ae0bf3e22d4be1fb19"
+    },
+    {
+      "name": "com.notessync.app.settings.TaskDurationUiTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "19dc337ecffa72c4242e83aae9d0d52e6776206eaf1ed7a9577a3d540ceb6cc4"
+    },
+    {
+      "name": "com.notessync.app.sync.AutoSyncUiTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "93d3c747309946e186f542fcd752deddac1895ca299568607484c58434a91f87"
+    },
+    {
+      "name": "com.notessync.app.sync.AutomaticEngineTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "39b3c82aaad734720a168bebf943ab77e2518d2576dd74d30978d17d1f0d6ec2"
+    },
+    {
+      "name": "com.notessync.app.sync.ConflictResolverTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "a6d7a66834fca754bb7a7c937749fbe04cb16555ec656f870a89f8bf04867683"
+    },
+    {
+      "name": "com.notessync.app.sync.EditorSyncPauseTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ce77c410f66ff83660c8573097f011a1895c01f22b88d49a0c95f94b38bde129"
+    },
+    {
+      "name": "com.notessync.app.sync.HashingLimitTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "a023f44827046a25b5a3f2c197ab1c0c6013886d13987f9b56ea53a44d9ddc37"
+    },
+    {
+      "name": "com.notessync.app.sync.FrameTransportTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "01b0a707448f1a5da1d30278bd4341ddb5ba02bc36d141a3fed0fc467b8b83c2"
+    },
+    {
+      "name": "com.notessync.app.sync.PairingHandshakeTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "60444662ca2f21ddbe9ecb120c430dd30108d109a378d398209555cc0b17bd7d"
+    },
+    {
+      "name": "com.notessync.app.sync.SessionCryptoTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d4378bee9966796a44f5d1fb52418acbfbfcd846651d4c4d22d663603a303907"
+    },
+    {
+      "name": "com.notessync.app.sync.StreamingRoomTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "cc2d91fd2191e2da07b917d055d814327c4b895e001b6516feb623f2b528329d"
+    },
+    {
+      "name": "com.notessync.app.sync.StreamingSessionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "50b7def3e78995000b0683ca6acfd33a238a606114c170a20cc67b7fcc04754c"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncAcknowledgementTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c751303ee36c380bc2f29a1f8c65efd5c24b5ce7fa6768f9c947aca0caa8a58f"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncControllerTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "06b7b66b8cbeb95e96faa0d8ec8c8c078132bd2eba086d609b32f49a49181d62"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncFileConflictTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "eed34046685bb9222a7dfffa96be2d2c02a84eddf7abf169cabbd93a1b129ac1"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncQrTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d00c9fff505f4bc185e4526ff3a70d4c30a29cf6d6459da0631d97ce3753fb68"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncResourcesTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "28fb2d5c5722c4d6391894e36bf3cc7f9343135ddf0d3504bee8ed40bc9c2f04"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncRoomSafetyTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4cd3da7c6a8aa3e48bb70b8fb23b7d8530aef0061a82869f898446d0e1a1eab7"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncSafetyTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "89a26cd605756ae18f79a4afd01a72031acac3513964ac236fac2f39e4eda199"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "169106c1c193deb30e6c7a56f25af9f59f80e59cc2409cefa81a5298cc7eb1e6"
+    },
+    {
+      "name": "com.notessync.app.sync.SyncSessionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b3e87ce2561115492bc40f36229d067bacda83764cc0209456236289e0a1ab9b"
+    },
+    {
+      "name": "com.notessync.app.sync.TaskSyncPayloadTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0b16ab7cce71ae85238dcaa3fa74a8ea087f1bf2439eb43485d03988d090c328"
+    },
+    {
+      "name": "com.notessync.app.sync.TrustStoreTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e60691f3d0b7e442cb4a1a969eb3e7b25a79dfe3a1e04b0ca878e00eaf5b01cd"
+    },
+    {
+      "name": "com.notessync.app.sync.WifiLinkTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4398932f15bf8ecad9770a7155f134a4aab40f81f7eddcefebd6ac7afc266213"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.AttachmentOrphanAuditTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4fc08994240ce1cdcabeb981ba64c917743e130a0e8806133eb5621c3f756ba5"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.DeletedNotebookRelationsRegressionTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "63b3878a2356987812bad95c5ff7bf6df9be1be1a9a3c14e0ee5c23f6c51443a"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncAlarmCommitSafetyTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "64bb9084a6f340122b3cd1aea9d5355db88da50d9aa8e07698159759ca13e890"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncAcknowledgementSafetyTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "dcb862ed91825d2757c53221f99783f9360dd25aebef88409d943534a0c16100"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncCursorWindowAuditTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "68bea2a817fcd03161e95c4d5c97b8dd155092ec7824589975a7c14d025fbbc9"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncAlarmRegressionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "aee0c6212803a821f0b1a65373630b458f694228fe19408fe691a8422d316819"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncJsonDepthAuditTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c42955ad3bddf983331b1574f0f052794c70c58c442278a18b8addc2a1dfa1cf"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "46e4db95173728342e46b13e0ef085af92c0d65e97119b9692cdb5a7b9894050"
+    },
+    {
+      "name": "com.notessync.app.tasks.TaskDeadlineClockTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f6fbe0e7dee3876348714db8c220ffe66043d64474b05c22d5215b3349ffff68"
+    },
+    {
+      "name": "com.notessync.app.tasks.TaskDeadlineCacheTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "127d769eb4a3a6654d091e04bfd261bba0dbf61906361fff0eb679c305ffd701"
+    },
+    {
+      "name": "com.notessync.app.tasks.TaskDeadlineConflictTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2c025dfc69b3dcaa161604e36866c88ff2bd4abbddb37b9aa3fd8d5f9e0fbbf8"
+    },
+    {
+      "name": "com.notessync.app.tasks.TaskDeadlineEditorTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "5215f0a53cc5cbe88916aa2f9b4aa65b8e31f0c64c93be6fd5bbc81415f6004a"
+    },
+    {
+      "name": "com.notessync.app.tasks.TaskDeadlinePersistenceTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0391136a0167206de9524be395cfa52b1dc40dd9ad9c4ff15c8fba9ff880abf3"
+    },
+    {
+      "name": "com.notessync.app.tasks.TaskDeadlineQueryTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "574e32ef18bbb7b3bce58f5b3bbe4c837d8eeb8f4df9c7bc7dd86c5241c598db"
+    },
+    {
+      "name": "com.notessync.app.tasks.TaskDeadlineUiTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "5f97eb7b761c98af1942ae2d59b72d94b401874efeee5c4f7ceb46f241a79db1"
+    },
+    {
+      "name": "com.notessync.app.tasks.TaskDeadlineListUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0f3d61ad51f3d93a5ddae8ec904f44e3650882583a4578ab27384756f26a4881"
+    },
+    {
+      "name": "com.notessync.app.tasks.running.RunningClockTimeTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "43ad36b70cd411c80de795d7dd65860c7142c12bd62c7c5c65739bd596782c5f"
+    },
+    {
+      "name": "com.notessync.app.tasks.running.RunningTaskEditorTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "95a8ffda531310b0ea1b42935f952de83b5a226350fb3853663036604db64ddd"
+    },
+    {
+      "name": "com.notessync.app.tasks.running.RunningTaskNotificationsTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b1cb2cfa93c0c1f43fdd4b5d94e7e0384c02eaa25eaef30096eccfb81dea49ac"
+    },
+    {
+      "name": "com.notessync.app.tasks.running.RunningTaskPreferencesTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f2719e0028046685e0f3e51e3d4c3e440fcbae5055715ddf0a3d73674faf8710"
+    },
+    {
+      "name": "com.notessync.app.tasks.running.RunningTaskQueryActionsTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8761e96d0242726c85ad2cb06e2b273b81a2e72829b2f630b8cab3add9cf0545"
+    },
+    {
+      "name": "com.notessync.app.tasks.running.RunningTaskSettingsUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0206e45dba9b2097ad0197b25a28b7ad3959e736a356d947460c851186e9c0e5"
+    },
+    {
+      "name": "com.notessync.app.ui.analytics.AnalyticsMathTest",
+      "tests": 14,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "5a0218583419a58f2a81c275960f6d501e2da5020037b745d9040ad58242bfc7"
+    },
+    {
+      "name": "com.notessync.app.ui.analytics.AnalyticsPeriodsProjectionTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2b8c64425970f75e4c6b27a3ec036090d4c9e0dfc50a6d4855aba0ed90802f78"
+    },
+    {
+      "name": "com.notessync.app.ui.analytics.AnalyticsPeriodsTest",
+      "tests": 9,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "05343808ce2fb916a13d8da1cffd1bb17fc577fe772dfbb7e2d0732f322bcd7d"
+    },
+    {
+      "name": "com.notessync.app.ui.analytics.AnalyticsPeriodsUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "a11c8fbfd0293c5c3409b216092cd0680429896f4ece841c44ee41717d153f58"
+    },
+    {
+      "name": "com.notessync.app.ui.analytics.AnalyticsProjectionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4c3a63039270847780b088970e6976f74a569ae63b1e57e8713d72af89abaa67"
+    },
+    {
+      "name": "com.notessync.app.ui.analytics.AnalyticsSummaryTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "14d5486b75e857872c9f8cecf64af81f6bbf3dcb97220d67f63312499470057e"
+    },
+    {
+      "name": "com.notessync.app.ui.analytics.audit.AnalyticsOverflowAuditTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "bde371d5df0f48aaaed4feb486e64cc6d7c55bbabb55f2b3cb5a92a6ed606a67"
+    },
+    {
+      "name": "com.notessync.app.ui.analytics.AnalyticsUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8143ae5f758af736221731c4a0a67186404ad73cf06e86be16e03062ac5c6ea6"
+    },
+    {
+      "name": "com.notessync.app.ui.backup.BackupCoordinatorTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c6034c538d24b4b25eeca4c217b97388a25a16b2cce82b4843c90a3bf924109d"
+    },
+    {
+      "name": "com.notessync.app.ui.calendar.CalendarMathTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4ff439c59f24e86fe6e3c6ad7aa6175d025c59bb616d33ad81b3c08d52e91759"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.CompactEditorTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "92ce07758511e1ad7caac7fbb1903bcbc10f277c2e84fd27745c36f07153a603"
+    },
+    {
+      "name": "com.notessync.app.ui.backup.BackupPasswordUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "46945175540c0b584fdf83160ccb728218193b2d2a719856cd36a942475d461e"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.DrawingUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2256f1078c9d0ca0d3176ed0e12f020cd418115c0ab8c3f49407adefe7514020"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorDateTextTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "db6581af20fc65aae5ce3c79d7c13d1b2a2e5d3ef8af98701ce8d2ff78450c61"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorDatesUiTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "33cae6f46017a1598ec2c45e893d7370b29425858969ddfa5bbcb4b2a6b497c3"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "08760df4f37819d9e04f6add3cff17492555a1cbe74a089f4f13bb8cdc09ad3c"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindUiTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "49267b0eef159d95650fdd75be9a34bf80cfca9edbba5b298c11c1188903c809"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.FormattingPanelPositionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c945617a01592df21abca42560997d731ec60f33a8a5c403aeab09912bfc5fe9"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.SelectionMenuPositionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "72e0854999a40d2cd4c1c1300bbf380826668eb88916d5763b846cafa60a732c"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.TableDialogBaselineTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8e871df43d8710b4ed04a7ebd648dabfb12ee50e6d9eeba818ebe8d03a86d69c"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.TaskEntryDedupTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "88d80f609ee89cfa67c7c825b5bd286850192f4fdcbd9eda8bd91d80efc899f9"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.audit.FindLiteralInvisibleAuditTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "41f601345b4d398a0d41c2b96ebd844d876e9cad7157c453e2f2bae8c239b6f5"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.audit.ReminderPickerTimezoneAuditTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "eb6e684776e455a821f1857d7af87c18a2aa325b8178bc5f59d8f579bef649b0"
+    },
+    {
+      "name": "com.notessync.app.ui.motion.MotionUiTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4a2ef60d1d8fb4864806a492e48f35e32bd7872d9db7ebd16a5bcf5bad63be06"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.audit.EditorLiveAccessAuditTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8519a20379f72f12bf45de2b9b0925d981676b93f2745bb9b81cbed966f12d35"
+    },
+    {
+      "name": "com.notessync.app.ui.navigation.MainActivityLaunchTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "060aa8a8b2654a044f20ca942ea9840f2b678c34a7c3b1677dc79b46d635f3e6"
+    },
+    {
+      "name": "com.notessync.app.ui.navigation.PlannerActivityNavigationTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b09f9e66534575a0425c557b4f27cdd4c213b2b60809a08447981c4fead7fe74"
+    },
+    {
+      "name": "com.notessync.app.ui.navigation.NotebookActivityNavigationTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "bbd2434a08416b65852a342dd9edff05734672e3911cf6605cd41d0d3d490caf"
+    },
+    {
+      "name": "com.notessync.app.ui.navigation.WidgetActivityNavigationTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c0adb22d64fb6b566a27bb5468ae64f6c0429980cb60f4344a19a27471b994e6"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.CameraEditorTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "19374363e85445ab88acf1df05fc72c599d0fd428ca2d5f064c5af67fcbc9a2f"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorDatesPersistenceTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4199a90cad4233c369ee322d9b4b8aff40f956d46ae999350b215d50e393c224"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorHistoryActionsTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c455844b2916c7c1a1aa4aa2318aad32ada035bcd22fe24bd35a076b658a9637"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorPeerSaveSafetyTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8ea6275652f40b1f2c6bc4fb93199a2125bac77bda519a5c266a75c5f81ee9d8"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorPendingCommandsTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "40b324b597a206559a67379ddff47fd5ce6f4aa1c8e3d925f2a37d9ef2baaafb"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.EditorScaffoldTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9550478eb7a048aba83f62790974dd0334df45a1747b85f69834547b794dbd25"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.HomeActionsTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8f47e3be68f51e8213a4a6ffb7abc48e27ec665235cbbab309fc5e48922511aa"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.NavigationSectionsUiTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0cad1890235344fa54affe780e4dd6722808db8c20fde614e7b0b410183fc5e7"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.NotesCardsLayoutTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "82af16fac3d2f3a8e104d6cb66f68c4d00bc57d7c6b52837e9d5a64927122794"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.NoteEditorHistoryTest",
+      "tests": 17,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "1b331b260528ada0d39d7c9aa09a20607f376d81d65d8e1fdb22d8b41745c3bc"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.PhotoAttachmentGridTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "488a0bdfd61f597a74512adef6796075351f506245bc4347b315ff986160bab2"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.VoiceEditorTest",
+      "tests": 11,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2fb593c0c0c6a606499a718b13992d569f26dc9742d5358d5755df2e8ca288e5"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.VoiceInputButtonTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "09050618f6c1a4cc9649792272c50933f6c49467db6c3bb216b6fbdba2987b7d"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audio.AudioEditorUiTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "df9874ce4a538679e74022bf15548ec20917f91b788a6c2ef3b000235467f884"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorAlarmCancellationRegressionTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "579d36dac117e189b7f0b8ee7d284e5aed2cc7d9f04fb8a8b0a2e82171c96fe4"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorAlarmFreshBindingRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "02fae8c406333936ada699f690ad45c09c9406063c6ddb955228021d67265faf"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorAlarmLifetimeRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "7fd72df6385f82b713c6a04e1517e704f263b86a9fedc8e1be86ae6fcc6d3610"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "001df085564f304c34072b044120c4e1bc3b223bad7f888a7dd728b3ffba3080"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorMediaOwnershipRegressionTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "5ff0d6fe826d27bdfa6eac999f373951e35aa57d47fb76c5a11d518b9a6343c4"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "caa123d29ee4ac6b2bee612ca9730e155839b460a9f9ca24acb0ae630df0499b"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "87dbed13fafffdd7903386b0f1082c24805ff0a0b0c00cd4af3c00e0bbf978f7"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorTagOwnershipRegressionTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f52734319f7e4be306484331d330b4fa5e8295d156755b5f457c66ae3a9b9858"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EmptyProtectionExitRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0dedc6c00268d6660a07934d3bbf56ced40e885e22083cc91a30ff3519d3006e"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EmptyTimerTaskRegressionTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "64193ccd05276b49885253a474b4dca5edc5f8ba10408614b8390abb23d84e5c"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.LocalChangeVersionRegressionTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "74a89ae74c4e320a57d6cd252547e5de7ab98cd7bbb5f4539680815fa5e77d65"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.md.CyrillicListsTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "108f699214df5d2702da6e83e461a3cee955137a46d10da4721aefe6a83f969d"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.md.MarkdownStage25Test",
+      "tests": 18,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "424cd292fcb005886aee26313dcda7adaba451fd3b6d8c537b21651b5f5d7783"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.md.MarkdownStage27Test",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "014a9a8ce20350e325c747049d73fbf3595a705cadb35f5c0107bc811174d637"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.md.MarkdownVisualTransformationTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "21d6624e92369bf95755ed3a2051773b1a707204fa36feeaa59bb0923861d3a3"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.photos.PhotoBitmapLoaderTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d77b5075c61f5680e0cb87ea5952ea5622e7454c2aff9d913337d815294a7a6d"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.photos.PhotoPreviewTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b743518d90dc47be3b0097d717ec82506e6fece127d5684a3f1834ca8a3e5864"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.md.ParagraphEditTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c2755030e51ef25212f1c82a33a64ceb95161aceec94e6fba9fb5bedb8fb8ee3"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.tables.TableEditorTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "65d1a8078385c9d5a919ea849cc8fae9e6e9b01dbd3c2c6c3b14ce7f8448ae34"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.text.FormattedTextTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "621a9f4665b140d2c103a6afac445a241cd4214c48f287dc317acb0b05939b04"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.tables.TableStylesUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "49d4ed142f80aab0c15c2980ed2c0855df57102fb6067495fb26e962e4d05d1f"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.text.ParagraphLayoutTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4a18ce8dd86bdcd01b7a343f759deb910804e10df2e6f8423dd239d56f04e903"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.text.TableCellRenderingTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8091a22b4369ad0652fb9dcb996f20f74d39e3e0342f83dbdf1e331089b42847"
+    },
+    {
+      "name": "com.notessync.app.ui.quotes.QuoteLibraryUiTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8061874d28bbc4d05e6c16d09e79002e33cb99cb841e074ce9bb60d57680f111"
+    },
+    {
+      "name": "com.notessync.app.ui.quotes.QuotesDataTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6877fd3bb8327d9d79cc4d0fa0c35fcd690339e1f76ef7b0183d8f72c38ad316"
+    },
+    {
+      "name": "com.notessync.app.ui.quotes.DrawerQuoteTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b499a543a3e9f156bf8fcad5a0db5c3cdf88f0dc051cf977eaad575bc0c0c894"
+    },
+    {
+      "name": "com.notessync.app.ui.tasks.CountdownTargetTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "498d8bf2fe4412719d18bfef06af0d06f37eef828fcdb43f6ccbe0c776baae6a"
+    },
+    {
+      "name": "com.notessync.app.ui.tasks.TaskCompletionTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "362b61b38cde79c561ad82ec734a450915a2f2abfb16b9fc2d791100c9cb314c"
+    },
+    {
+      "name": "com.notessync.app.ui.tasks.TaskDurationTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "da9315016826fad95914fc3263adc661e7d0578e7cae456c94b85b172fb25ab3"
+    },
+    {
+      "name": "com.notessync.app.ui.tasks.TaskPaletteAccentTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ac152c04fc4158fbc6b151f841b5700050b025943ab2b4e09107c983220f61a2"
+    },
+    {
+      "name": "com.notessync.app.ui.tasks.TaskTimerCountdownTest",
+      "tests": 7,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8c2aa8d8e5d79d02747a108ba857ed9cce56f6262e289d121717b0939c76e4ad"
+    },
+    {
+      "name": "com.notessync.app.ui.tasks.TaskTimerTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "153b558c72fcbdb27634fc183a1b36f5db80443173428c4ce6bbfe4ec936e208"
+    },
+    {
+      "name": "com.notessync.app.ui.tasks.VisibleClockTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "48d412b2091f2a998c216cad7af87c6dd122505cd971f0fc07a53f13258ecd6b"
+    },
+    {
+      "name": "com.notessync.app.ui.tasks.TaskTimerFormatCompatibilityTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "07d20d3cd94b42108c1d117b9c575bc357e741bb091c23afc526681f6f9fdf1e"
+    },
+    {
+      "name": "com.notessync.app.ui.theme.AccentSchemeTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "161e631c9c09089590db715fbd86bdfe12f10c8eb6a12651335934c20c1e4c35"
+    },
+    {
+      "name": "com.notessync.app.ui.tasks.audit.TaskTimerOverflowAuditTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c06c7d6042b0f75fdbcb96a14457091a2ff46eabb9cf08b0ad779f5431a78393"
+    },
+    {
+      "name": "com.notessync.app.ui.theme.GlassAppearanceTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2701ab66510f19e2dd4aeb3d1d627103d127d4a5b83034076d1568d75aada23e"
+    },
+    {
+      "name": "com.notessync.app.ui.theme.GlassThemeTest",
+      "tests": 9,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "f0dbfe49f99dd5252018072403c3bb9d92f64be9dc3af2cd8148481d24bbcc5f"
+    },
+    {
+      "name": "com.notessync.app.ui.theme.TypographyFontTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "99ab666980575a3ce6056a56a2e45b4e2efc05a4621a1e4d7b3b82776af211de"
+    },
+    {
+      "name": "com.notessync.app.voice.AndroidVoiceRecognizerTest",
+      "tests": 12,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "97bc53595da1fb79842fe91091fa329c5ee8138e878bc40a83e4d8d7dd7e794e"
+    },
+    {
+      "name": "com.notessync.app.voice.TextStructurerTest",
+      "tests": 9,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "5c8d8ab09c0967223b6ab85257cf3fac51a6f2935ced0fe505f5ca5ab0a194a3"
+    },
+    {
+      "name": "com.notessync.app.voice.VoiceContinuityRegressionTest",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "fc57cc8ef72d7e5bdebea6ff8169362c104c5a5f370c2cf0d25d6dcf3773fadd"
+    },
+    {
+      "name": "com.notessync.app.voice.VoiceSessionTest",
+      "tests": 9,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9a9fc47c3147e10853d6d7491c806161b6a90704d66fd1b86ff80f2f56dfa2a3"
+    },
+    {
+      "name": "com.notessync.app.voice.VoiceSettingsTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2ab023e9c6d06f1e91dc21faf63a2dfbbf86e056a5163b92ae623e596533810e"
+    },
+    {
+      "name": "com.notessync.app.widget.CalendarTypographyLayoutTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ff0419dcd4454b24be38fe64de6796a7bb4a71b1d050545d69456aec8bc20c23"
+    },
+    {
+      "name": "com.notessync.app.widget.CompactWidgetQueryTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0f7013f0624de86956f864f95cf636c0e98c296c7bfe3df71b008aaa6665a1c4"
+    },
+    {
+      "name": "com.notessync.app.widget.CalendarTypographyWidgetTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9aa371f55d4bebd8e80b791a8cf6d714848a8486247a4c036fb1d322d05f62f3"
+    },
+    {
+      "name": "com.notessync.app.widget.CompactWidgetUpdatesTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "cd8b203d0acdb4a45c2b7b678d4a3674001c6463df5a0058bb4378ad868dcbef"
+    },
+    {
+      "name": "com.notessync.app.widget.CompactWidgetViewsTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d273b34c48a8a8aa9edfe9bd0aa1adefc4a860e91c4281f50e504a8e4b0f87ba"
+    },
+    {
+      "name": "com.notessync.app.widget.DayTaskActionsTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4a0e10e0fd661176fb57d5daffd0c8128d0c32ee703d2058c49fb99a86c43943"
+    },
+    {
+      "name": "com.notessync.app.widget.QuickNoteIntentStateTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "80f0ba909a55ac738907a49b1ee8a9ede2077d6a2d476c3f7430b2a92879034e"
+    },
+    {
+      "name": "com.notessync.app.widget.QuickTaskStoreTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "1370f883b064327701832dc228bcbf9f93fe372c2837a9a2e53a803b47d266b3"
+    },
+    {
+      "name": "com.notessync.app.widget.QuickTaskUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b2b6ab9c3e8242689f78bd41cd26e788b3d83fb03a0d42fd2c3394cd3f9dc55d"
+    },
+    {
+      "name": "com.notessync.app.widget.QuickTaskViewModelTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "2d59585c7f9150c0a33b7e39b784a01a23bf1e0127980adacd091ee3bde1b809"
+    },
+    {
+      "name": "com.notessync.app.widget.WeeklyWidgetDatesTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b10d9aac17761acdc402f236b51d5d1ce1eed4a6cf85a44541fe6e573cccd9a9"
+    },
+    {
+      "name": "com.notessync.app.widget.WeeklyWidgetQueryTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d0f268e9405f53870e4efd9e39c30d97e5af6263874da5330d93c9d4cb791134"
+    },
+    {
+      "name": "com.notessync.app.widget.WeeklyWidgetViewsTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d2a3369446d91cbf99eb973add7389a3539d2e5301d064cd315c8b419ac4f61b"
+    },
+    {
+      "name": "com.notessync.app.widget.WidgetCompletedStyleTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b73c77b2a71bf44588c421abf65aa023c818f6d67fb8ac298aff3830edcdc31e"
+    },
+    {
+      "name": "com.notessync.app.widget.WeeklyWidgetUpdatesTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "7cd4a5f5c9823fa256530a577a20279422037c5f6a6a842ac7e48aaf4905f18d"
+    },
+    {
+      "name": "com.notessync.app.widget.WidgetDayBoundaryTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "8a6a72eec36f1295653bcdd185063a26168dcd30400fd0bfde18b28964e83307"
+    },
+    {
+      "name": "com.notessync.app.widget.WidgetDayPreviewTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4c947fdb239093a0d23a68b5e3204d1c3b49efbe75470994b2615ff6776d38bd"
+    },
+    {
+      "name": "com.notessync.app.widget.WidgetDayPreviewColorTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e98e559092df1b2133180881f331880d9b54b8fd8762706dd3c510482631dfa0"
+    },
+    {
+      "name": "com.notessync.app.widget.audit.CalendarIntentOwnerAuditTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "39784aad3088b8c3b1d6619b69ad69fc33ccbe5c1cb2b96fe956cf76d9e32390"
+    },
+    {
+      "name": "com.notessync.app.widget.audit.CalendarTimeEventAuditTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "4e945ac5adb17da9700303dc0dae6c59855aa0538df67b0bea816a82db34a1d8"
+    },
+    {
+      "name": "com.notessync.app.widget.audit.DayReopenAlarmRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "37a18eadc930fdbfa6f12256b2bad12714ccbdb4858ed09060b24b6168245bd6"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.ai.EditorTransformTest": [],
+    "com.notessync.app.ai.FreeModelsSettingsTest": [],
+    "com.notessync.app.ai.FreeModelsSecretsTest": [],
+    "com.notessync.app.ai.FreeModelsTransportTest": [],
+    "com.notessync.app.ai.FreeModelsUiTest": [],
+    "com.notessync.app.ai.GroqSecretsTest": [],
+    "com.notessync.app.ai.GroqQwenTransportTest": [],
+    "com.notessync.app.ai.GroqSettingsTest": [],
+    "com.notessync.app.ai.GroqSessionTest": [],
+    "com.notessync.app.ai.OpenAiTransportTest": [],
+    "com.notessync.app.ai.QuickTransformAvailabilityTest": [],
+    "com.notessync.app.ai.QuickTransformEditorUiTest": [],
+    "com.notessync.app.ai.QwenUiTest": [
+      "provider switching clears unsubmitted key retains OpenAI model and deleting Groq leaves OpenAI vault intact"
+    ],
+    "com.notessync.app.ai.TransformCaptureSaveRaceTest": [],
+    "com.notessync.app.ai.TransformSecretsTest": [],
+    "com.notessync.app.ai.TransformSessionTest": [],
+    "com.notessync.app.ai.TransformSettingsTest": [],
+    "com.notessync.app.ai.TransformUiTest": [],
+    "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest": [],
+    "com.notessync.app.ai.audit.TransportJsonDepthAuditTest": [],
+    "com.notessync.app.ai.audit.TransportJsonDialectDepthAuditTest": [],
+    "com.notessync.app.audio.AndroidAudioCaptureTest": [],
+    "com.notessync.app.audio.AudioCaptureTest": [],
+    "com.notessync.app.audio.AudioEditorPersistenceTest": [],
+    "com.notessync.app.audio.AudioExchangeTest": [],
+    "com.notessync.app.audio.AudioFilesTest": [],
+    "com.notessync.app.audio.AudioPlaybackTest": [],
+    "com.notessync.app.data.attachments.CameraCaptureTest": [],
+    "com.notessync.app.data.backup.BackupArchiveTest": [],
+    "com.notessync.app.data.backup.BackupManagerIntegrationTest": [],
+    "com.notessync.app.data.attachments.PhotoFileWriterTest": [],
+    "com.notessync.app.data.backup.BackupPolicyTest": [],
+    "com.notessync.app.data.backup.EncryptedBackupIntegrationTest": [],
+    "com.notessync.app.data.backup.audit.BackupAfterNoteQueueRegressionTest": [],
+    "com.notessync.app.data.backup.audit.BackupConcurrentAttachmentRegressionTest": [],
+    "com.notessync.app.data.backup.audit.BackupDirectoryBudgetRegressionTest": [],
+    "com.notessync.app.data.backup.audit.BackupManifestDepthAuditTest": [],
+    "com.notessync.app.data.backup.audit.BackupMetadataRegressionTest": [],
+    "com.notessync.app.data.backup.audit.BackupLargeRowAuditTest": [],
+    "com.notessync.app.data.backup.crypto.BackupBiometricVaultTest": [],
+    "com.notessync.app.data.backup.crypto.EncryptedBackupStreamsTest": [],
+    "com.notessync.app.data.backup.crypto.audit.BackupKeyRotationRegressionTest": [],
+    "com.notessync.app.data.json.JsonDepthLexicalTest": [],
+    "com.notessync.app.data.json.JsonDepthTest": [],
+    "com.notessync.app.data.local.audit.LegacyMigrationRegressionTest": [],
+    "com.notessync.app.data.local.audit.NoteFragmentOrderingTest": [],
+    "com.notessync.app.data.local.audit.LargeRowRecoveryTest": [],
+    "com.notessync.app.data.quotes.QuoteImportTest": [],
+    "com.notessync.app.data.quotes.QuoteLibraryTest": [],
+    "com.notessync.app.data.quotes.QuotesBackupTest": [],
+    "com.notessync.app.i18n.LanguageUiTest": [],
+    "com.notessync.app.i18n.UiCatalogTest": [],
+    "com.notessync.app.i18n.WidgetLanguageTest": [],
+    "com.notessync.app.launcher.LauncherArtworkTest": [],
+    "com.notessync.app.launcher.LauncherIconSelectionTest": [],
+    "com.notessync.app.launcher.LauncherIconUiTest": [],
+    "com.notessync.app.launcher.LauncherIconsTest": [],
+    "com.notessync.app.launcher.PlannerShortcutTest": [],
+    "com.notessync.app.launcher.PlannerShortcutUiTest": [],
+    "com.notessync.app.notes.FormattingPersistenceTest": [],
+    "com.notessync.app.notes.FirstPhotoQueryTest": [],
+    "com.notessync.app.notes.MarkdownEditTest": [],
+    "com.notessync.app.notes.MarkdownLiteTest": [],
+    "com.notessync.app.notes.NavigationDataTest": [],
+    "com.notessync.app.notes.NotePreviewTest": [],
+    "com.notessync.app.notes.NoteVisibilityTest": [],
+    "com.notessync.app.notes.NotebookCreationTest": [],
+    "com.notessync.app.notes.NotesQueryTest": [],
+    "com.notessync.app.notes.TextFormattingTest": [],
+    "com.notessync.app.notes.actions.NoteActionsTest": [],
+    "com.notessync.app.notes.audit.EditorLargeSaveAuditTest": [],
+    "com.notessync.app.notes.audit.EditorPeerMetadataAuditTest": [],
+    "com.notessync.app.notes.audit.GlobalSearchPatternAuditTest": [],
+    "com.notessync.app.notes.audit.HomeQueryProjectionTest": [],
+    "com.notessync.app.notes.audit.NotePreviewFormattingRegressionTest": [],
+    "com.notessync.app.notes.audit.StaleCardActionsRegressionTest": [],
+    "com.notessync.app.notes.diary.DiaryActivityUiTest": [],
+    "com.notessync.app.notes.diary.DiaryScreenUiTest": [],
+    "com.notessync.app.notes.diary.PrivateDiaryPersistenceTest": [],
+    "com.notessync.app.notes.drawing.DrawingEditorTest": [],
+    "com.notessync.app.notes.drawing.DrawingHistoryTest": [],
+    "com.notessync.app.notes.drawing.DrawingPersistenceTest": [],
+    "com.notessync.app.notes.drawing.NoteDrawingTest": [],
+    "com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest": [],
+    "com.notessync.app.notes.history.EditorHistoryExternalMergeTest": [],
+    "com.notessync.app.notes.history.EditorHistoryTest": [],
+    "com.notessync.app.notes.photos.PhotoAuthorizationTest": [],
+    "com.notessync.app.notes.photos.PhotoDisplaySizeTest": [],
+    "com.notessync.app.notes.search.NoteTextSearchTest": [],
+    "com.notessync.app.notes.photos.PhotoPersistenceTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskEditorTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskEditorUiTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskHistoryTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskNotificationsTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskPersistenceTest": [],
+    "com.notessync.app.notes.subtasks.SubtasksTest": [],
+    "com.notessync.app.notes.tables.NoteTablesTest": [],
+    "com.notessync.app.notes.tables.TableStyleHistoryTest": [],
+    "com.notessync.app.notes.tables.TableStylesTest": [],
+    "com.notessync.app.notes.tables.TablesPersistenceTest": [],
+    "com.notessync.app.reminders.ReminderTimeTest": [],
+    "com.notessync.app.reminders.audit.AlarmDeliveryApi26Test": [],
+    "com.notessync.app.reminders.audit.AlarmDeliveryApi28Test": [],
+    "com.notessync.app.reminders.audit.AlarmDeliveryApi35Test": [],
+    "com.notessync.app.reminders.audit.AlarmIdentityRegressionTest": [],
+    "com.notessync.app.reminders.audit.BootCountdownRegressionTest": [],
+    "com.notessync.app.reminders.audit.AlarmPublicationRecoveryTest": [],
+    "com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest": [],
+    "com.notessync.app.reminders.audit.ReminderFreshStateRegressionTest": [],
+    "com.notessync.app.security.ListTaskProtectionTest": [],
+    "com.notessync.app.security.PasswordProtectorTest": [],
+    "com.notessync.app.security.audit.CredentialSetupRevocationTest": [],
+    "com.notessync.app.security.audit.LegacyTaskIdentityRegressionTest": [],
+    "com.notessync.app.security.audit.TaskPasswordRevocationAuditTest": [],
+    "com.notessync.app.security.audit.TaskStalePasswordRegressionTest": [],
+    "com.notessync.app.security.biometrics.NotebookBiometricControllerTest": [],
+    "com.notessync.app.security.biometrics.audit.NotebookRevocationEpochAuditTest": [],
+    "com.notessync.app.security.biometrics.NotebookBiometricKeySpecTest": [],
+    "com.notessync.app.settings.CalendarTypographyCalendarUiTest": [],
+    "com.notessync.app.settings.CalendarTypographyPreferencesTest": [],
+    "com.notessync.app.settings.CalendarTypographyUiTest": [],
+    "com.notessync.app.settings.CompactSettingsUiTest": [],
+    "com.notessync.app.settings.GlassPreferencesTest": [],
+    "com.notessync.app.settings.GlassSettingsUiTest": [],
+    "com.notessync.app.settings.MotionPreferencesTest": [],
+    "com.notessync.app.settings.SettingsGroupsUiTest": [],
+    "com.notessync.app.settings.TaskDurationPreferencesTest": [],
+    "com.notessync.app.settings.TaskDurationUiTest": [],
+    "com.notessync.app.sync.AutoSyncUiTest": [],
+    "com.notessync.app.sync.AutomaticEngineTest": [],
+    "com.notessync.app.sync.ConflictResolverTest": [],
+    "com.notessync.app.sync.EditorSyncPauseTest": [],
+    "com.notessync.app.sync.HashingLimitTest": [],
+    "com.notessync.app.sync.FrameTransportTest": [],
+    "com.notessync.app.sync.PairingHandshakeTest": [],
+    "com.notessync.app.sync.SessionCryptoTest": [],
+    "com.notessync.app.sync.StreamingRoomTest": [],
+    "com.notessync.app.sync.StreamingSessionTest": [],
+    "com.notessync.app.sync.SyncAcknowledgementTest": [],
+    "com.notessync.app.sync.SyncControllerTest": [],
+    "com.notessync.app.sync.SyncFileConflictTest": [],
+    "com.notessync.app.sync.SyncQrTest": [],
+    "com.notessync.app.sync.SyncResourcesTest": [],
+    "com.notessync.app.sync.SyncRoomSafetyTest": [],
+    "com.notessync.app.sync.SyncSafetyTest": [],
+    "com.notessync.app.sync.SyncUiTest": [],
+    "com.notessync.app.sync.SyncSessionTest": [],
+    "com.notessync.app.sync.TaskSyncPayloadTest": [],
+    "com.notessync.app.sync.TrustStoreTest": [],
+    "com.notessync.app.sync.WifiLinkTest": [],
+    "com.notessync.app.sync.audit.AttachmentOrphanAuditTest": [],
+    "com.notessync.app.sync.audit.DeletedNotebookRelationsRegressionTest": [],
+    "com.notessync.app.sync.audit.SyncAlarmCommitSafetyTest": [],
+    "com.notessync.app.sync.audit.SyncAcknowledgementSafetyTest": [],
+    "com.notessync.app.sync.audit.SyncCursorWindowAuditTest": [],
+    "com.notessync.app.sync.audit.SyncAlarmRegressionTest": [],
+    "com.notessync.app.sync.audit.SyncJsonDepthAuditTest": [],
+    "com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest": [],
+    "com.notessync.app.tasks.TaskDeadlineClockTest": [],
+    "com.notessync.app.tasks.TaskDeadlineCacheTest": [],
+    "com.notessync.app.tasks.TaskDeadlineConflictTest": [],
+    "com.notessync.app.tasks.TaskDeadlineEditorTest": [],
+    "com.notessync.app.tasks.TaskDeadlinePersistenceTest": [],
+    "com.notessync.app.tasks.TaskDeadlineQueryTest": [],
+    "com.notessync.app.tasks.TaskDeadlineUiTest": [],
+    "com.notessync.app.tasks.TaskDeadlineListUiTest": [],
+    "com.notessync.app.tasks.running.RunningClockTimeTest": [],
+    "com.notessync.app.tasks.running.RunningTaskEditorTest": [],
+    "com.notessync.app.tasks.running.RunningTaskNotificationsTest": [],
+    "com.notessync.app.tasks.running.RunningTaskPreferencesTest": [],
+    "com.notessync.app.tasks.running.RunningTaskQueryActionsTest": [],
+    "com.notessync.app.tasks.running.RunningTaskSettingsUiTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsMathTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsPeriodsProjectionTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsPeriodsTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsPeriodsUiTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsProjectionTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsSummaryTest": [],
+    "com.notessync.app.ui.analytics.audit.AnalyticsOverflowAuditTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsUiTest": [],
+    "com.notessync.app.ui.backup.BackupCoordinatorTest": [],
+    "com.notessync.app.ui.calendar.CalendarMathTest": [],
+    "com.notessync.app.ui.editor.CompactEditorTest": [],
+    "com.notessync.app.ui.backup.BackupPasswordUiTest": [],
+    "com.notessync.app.ui.editor.DrawingUiTest": [],
+    "com.notessync.app.ui.editor.EditorDateTextTest": [],
+    "com.notessync.app.ui.editor.EditorDatesUiTest": [],
+    "com.notessync.app.ui.editor.EditorFindRenderingTest": [],
+    "com.notessync.app.ui.editor.EditorFindUiTest": [],
+    "com.notessync.app.ui.editor.FormattingPanelPositionTest": [],
+    "com.notessync.app.ui.editor.SelectionMenuPositionTest": [],
+    "com.notessync.app.ui.editor.TableDialogBaselineTest": [],
+    "com.notessync.app.ui.editor.TaskEntryDedupTest": [],
+    "com.notessync.app.ui.editor.audit.FindLiteralInvisibleAuditTest": [],
+    "com.notessync.app.ui.editor.audit.ReminderPickerTimezoneAuditTest": [],
+    "com.notessync.app.ui.motion.MotionUiTest": [],
+    "com.notessync.app.ui.editor.audit.EditorLiveAccessAuditTest": [],
+    "com.notessync.app.ui.navigation.MainActivityLaunchTest": [],
+    "com.notessync.app.ui.navigation.PlannerActivityNavigationTest": [],
+    "com.notessync.app.ui.navigation.NotebookActivityNavigationTest": [],
+    "com.notessync.app.ui.navigation.WidgetActivityNavigationTest": [],
+    "com.notessync.app.ui.notes.CameraEditorTest": [],
+    "com.notessync.app.ui.notes.EditorDatesPersistenceTest": [],
+    "com.notessync.app.ui.notes.EditorHistoryActionsTest": [],
+    "com.notessync.app.ui.notes.EditorPeerSaveSafetyTest": [],
+    "com.notessync.app.ui.notes.EditorPendingCommandsTest": [],
+    "com.notessync.app.ui.notes.EditorScaffoldTest": [],
+    "com.notessync.app.ui.notes.HomeActionsTest": [],
+    "com.notessync.app.ui.notes.NavigationSectionsUiTest": [],
+    "com.notessync.app.ui.notes.NotesCardsLayoutTest": [],
+    "com.notessync.app.ui.notes.NoteEditorHistoryTest": [],
+    "com.notessync.app.ui.notes.PhotoAttachmentGridTest": [],
+    "com.notessync.app.ui.notes.VoiceEditorTest": [],
+    "com.notessync.app.ui.notes.VoiceInputButtonTest": [],
+    "com.notessync.app.ui.notes.audio.AudioEditorUiTest": [],
+    "com.notessync.app.ui.notes.audit.EditorAlarmCancellationRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorAlarmFreshBindingRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorAlarmLifetimeRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorMediaOwnershipRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorTagOwnershipRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EmptyProtectionExitRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EmptyTimerTaskRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.LocalChangeVersionRegressionTest": [],
+    "com.notessync.app.ui.notes.md.CyrillicListsTest": [],
+    "com.notessync.app.ui.notes.md.MarkdownStage25Test": [],
+    "com.notessync.app.ui.notes.md.MarkdownStage27Test": [],
+    "com.notessync.app.ui.notes.md.MarkdownVisualTransformationTest": [],
+    "com.notessync.app.ui.notes.photos.PhotoBitmapLoaderTest": [],
+    "com.notessync.app.ui.notes.photos.PhotoPreviewTest": [],
+    "com.notessync.app.ui.notes.md.ParagraphEditTest": [],
+    "com.notessync.app.ui.notes.tables.TableEditorTest": [],
+    "com.notessync.app.ui.notes.text.FormattedTextTest": [],
+    "com.notessync.app.ui.notes.tables.TableStylesUiTest": [],
+    "com.notessync.app.ui.notes.text.ParagraphLayoutTest": [],
+    "com.notessync.app.ui.notes.text.TableCellRenderingTest": [],
+    "com.notessync.app.ui.quotes.QuoteLibraryUiTest": [],
+    "com.notessync.app.ui.quotes.QuotesDataTest": [],
+    "com.notessync.app.ui.quotes.DrawerQuoteTest": [],
+    "com.notessync.app.ui.tasks.CountdownTargetTest": [],
+    "com.notessync.app.ui.tasks.TaskCompletionTest": [],
+    "com.notessync.app.ui.tasks.TaskDurationTest": [],
+    "com.notessync.app.ui.tasks.TaskPaletteAccentTest": [],
+    "com.notessync.app.ui.tasks.TaskTimerCountdownTest": [],
+    "com.notessync.app.ui.tasks.TaskTimerTest": [],
+    "com.notessync.app.ui.tasks.VisibleClockTest": [],
+    "com.notessync.app.ui.tasks.TaskTimerFormatCompatibilityTest": [],
+    "com.notessync.app.ui.theme.AccentSchemeTest": [],
+    "com.notessync.app.ui.tasks.audit.TaskTimerOverflowAuditTest": [],
+    "com.notessync.app.ui.theme.GlassAppearanceTest": [],
+    "com.notessync.app.ui.theme.GlassThemeTest": [],
+    "com.notessync.app.ui.theme.TypographyFontTest": [],
+    "com.notessync.app.voice.AndroidVoiceRecognizerTest": [],
+    "com.notessync.app.voice.TextStructurerTest": [],
+    "com.notessync.app.voice.VoiceContinuityRegressionTest": [],
+    "com.notessync.app.voice.VoiceSessionTest": [],
+    "com.notessync.app.voice.VoiceSettingsTest": [],
+    "com.notessync.app.widget.CalendarTypographyLayoutTest": [],
+    "com.notessync.app.widget.CompactWidgetQueryTest": [],
+    "com.notessync.app.widget.CalendarTypographyWidgetTest": [],
+    "com.notessync.app.widget.CompactWidgetUpdatesTest": [],
+    "com.notessync.app.widget.CompactWidgetViewsTest": [],
+    "com.notessync.app.widget.DayTaskActionsTest": [],
+    "com.notessync.app.widget.QuickNoteIntentStateTest": [],
+    "com.notessync.app.widget.QuickTaskStoreTest": [],
+    "com.notessync.app.widget.QuickTaskUiTest": [],
+    "com.notessync.app.widget.QuickTaskViewModelTest": [],
+    "com.notessync.app.widget.WeeklyWidgetDatesTest": [],
+    "com.notessync.app.widget.WeeklyWidgetQueryTest": [],
+    "com.notessync.app.widget.WeeklyWidgetViewsTest": [],
+    "com.notessync.app.widget.WidgetCompletedStyleTest": [],
+    "com.notessync.app.widget.WeeklyWidgetUpdatesTest": [],
+    "com.notessync.app.widget.WidgetDayBoundaryTest": [],
+    "com.notessync.app.widget.WidgetDayPreviewTest": [],
+    "com.notessync.app.widget.WidgetDayPreviewColorTest": [],
+    "com.notessync.app.widget.audit.CalendarIntentOwnerAuditTest": [],
+    "com.notessync.app.widget.audit.CalendarTimeEventAuditTest": [],
+    "com.notessync.app.widget.audit.DayReopenAlarmRegressionTest": []
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.ai.EditorTransformTest": [],
+    "com.notessync.app.ai.FreeModelsSettingsTest": [],
+    "com.notessync.app.ai.FreeModelsSecretsTest": [],
+    "com.notessync.app.ai.FreeModelsTransportTest": [],
+    "com.notessync.app.ai.FreeModelsUiTest": [],
+    "com.notessync.app.ai.GroqSecretsTest": [],
+    "com.notessync.app.ai.GroqQwenTransportTest": [],
+    "com.notessync.app.ai.GroqSettingsTest": [],
+    "com.notessync.app.ai.GroqSessionTest": [],
+    "com.notessync.app.ai.OpenAiTransportTest": [],
+    "com.notessync.app.ai.QuickTransformAvailabilityTest": [],
+    "com.notessync.app.ai.QuickTransformEditorUiTest": [],
+    "com.notessync.app.ai.QwenUiTest": [
+      "java.lang.AssertionError: Failed to inject touch input.\nReason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'OpenAI' (ignoreCase: false))\n\n\tat androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)\n\tat androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)\n\tat androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)\n\tat androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)\n\tat androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)\n\tat androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)\n\tat com.notessync.app.ai.QwenUiTest$provider switching clears unsubmitted key retains OpenAI model and deleting Groq leaves OpenAI vault intact$1.invokeSuspend(QwenUiTest.kt:96)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat com.notessync.app.ai.QwenUiTest.provider switching clears unsubmitted key retains OpenAI model and deleting Groq leaves OpenAI vault intact(QwenUiTest.kt:66)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)\n\tat org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)\n\tat androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt:52)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)\n\tat androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)\n\tat androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n"
+    ],
+    "com.notessync.app.ai.TransformCaptureSaveRaceTest": [
+      "Own save completed during held capture read: null\n"
+    ],
+    "com.notessync.app.ai.TransformSecretsTest": [],
+    "com.notessync.app.ai.TransformSessionTest": [],
+    "com.notessync.app.ai.TransformSettingsTest": [],
+    "com.notessync.app.ai.TransformUiTest": [],
+    "com.notessync.app.ai.audit.TransformApplyRevisionAuditTest": [
+      "AUDIT_TRANSFORM_APPLY accepted=false peerPreserved=true body=Newer peer body\n"
+    ],
+    "com.notessync.app.ai.audit.TransportJsonDepthAuditTest": [
+      "TRANSPORT_DEPTH route=groq bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=groq bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=groq bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=groq bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=210 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=210 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=40202 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=40202 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\n"
+    ],
+    "com.notessync.app.ai.audit.TransportJsonDialectDepthAuditTest": [
+      "TRANSPORT_DIALECT_DEPTH api=28 syntax=block route=responses bytes=218 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=responses bytes=218 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=responses bytes=40210 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=responses bytes=40210 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=groq bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=groq bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=groq bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=groq bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=free bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=free bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=groq bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=groq bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=free bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=free bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=groq bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=groq bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=groq bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=groq bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=groq bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=groq bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=responses bytes=235 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=responses bytes=235 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=groq bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=groq bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=groq bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=groq bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=free bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=free bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=responses bytes=215 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=responses bytes=215 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=free bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=free bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=responses bytes=40227 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=responses bytes=40227 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=responses bytes=217 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=responses bytes=217 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=free bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=free bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=free bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=free bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=free bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=free bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=free bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=free bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=responses bytes=40207 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=responses bytes=40207 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=responses bytes=40209 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=responses bytes=40209 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\n"
+    ],
+    "com.notessync.app.audio.AndroidAudioCaptureTest": [],
+    "com.notessync.app.audio.AudioCaptureTest": [],
+    "com.notessync.app.audio.AudioEditorPersistenceTest": [],
+    "com.notessync.app.audio.AudioExchangeTest": [],
+    "com.notessync.app.audio.AudioFilesTest": [],
+    "com.notessync.app.audio.AudioPlaybackTest": [],
+    "com.notessync.app.data.attachments.CameraCaptureTest": [],
+    "com.notessync.app.data.backup.BackupArchiveTest": [],
+    "com.notessync.app.data.backup.BackupManagerIntegrationTest": [],
+    "com.notessync.app.data.attachments.PhotoFileWriterTest": [],
+    "com.notessync.app.data.backup.BackupPolicyTest": [],
+    "com.notessync.app.data.backup.EncryptedBackupIntegrationTest": [],
+    "com.notessync.app.data.backup.audit.BackupAfterNoteQueueRegressionTest": [],
+    "com.notessync.app.data.backup.audit.BackupConcurrentAttachmentRegressionTest": [],
+    "com.notessync.app.data.backup.audit.BackupDirectoryBudgetRegressionTest": [],
+    "com.notessync.app.data.backup.audit.BackupManifestDepthAuditTest": [
+      "BACKUP_MANIFEST_DEPTH depth=8 manifestBytes=104 archiveBytes=222 errorType=null accepted=true\nBACKUP_MANIFEST_DEPTH depth=20000 manifestBytes=40088 archiveBytes=277 errorType=null accepted=false\n"
+    ],
+    "com.notessync.app.data.backup.audit.BackupMetadataRegressionTest": [],
+    "com.notessync.app.data.backup.audit.BackupLargeRowAuditTest": [
+      "BACKUP_LARGE_ROW api=28 bodyBytes=2105344 windowKiB=2048 encrypted=true restored=true error=null\nBACKUP_LARGE_ROW api=35 bodyBytes=2105344 windowKiB=2048 encrypted=true restored=true error=null\nBACKUP_LARGE_ROW api=28 bodyBytes=524288 windowKiB=2048 encrypted=true restored=true error=null\nBACKUP_LARGE_ROW api=35 bodyBytes=524288 windowKiB=2048 encrypted=true restored=true error=null\n"
+    ],
+    "com.notessync.app.data.backup.crypto.BackupBiometricVaultTest": [],
+    "com.notessync.app.data.backup.crypto.EncryptedBackupStreamsTest": [],
+    "com.notessync.app.data.backup.crypto.audit.BackupKeyRotationRegressionTest": [],
+    "com.notessync.app.data.json.JsonDepthLexicalTest": [],
+    "com.notessync.app.data.json.JsonDepthTest": [],
+    "com.notessync.app.data.local.audit.LegacyMigrationRegressionTest": [],
+    "com.notessync.app.data.local.audit.NoteFragmentOrderingTest": [],
+    "com.notessync.app.data.local.audit.LargeRowRecoveryTest": [
+      "LARGE_ROW_RECOVERY api=28 aggregateBytes=2334401 all30FieldsExact=true NUL=true supplementaryBoundary=true\nLARGE_ROW_RECOVERY api=35 aggregateBytes=2334401 all30FieldsExact=true NUL=true supplementaryBoundary=true\nLARGE_ROW_SYNC api=28 bodyBytes=2105344 unknownDrawingExact=true allParentFieldsExact=true\nLARGE_ROW_SYNC api=35 bodyBytes=2105344 unknownDrawingExact=true allParentFieldsExact=true\nLARGE_ROW_BACKUP api=28 bytes=2170000 SQLtypesExact=true wholeTextHashExact=true NUL=true\nLARGE_ROW_BACKUP api=35 bytes=2170000 SQLtypesExact=true wholeTextHashExact=true NUL=true\n"
+    ],
+    "com.notessync.app.data.quotes.QuoteImportTest": [],
+    "com.notessync.app.data.quotes.QuoteLibraryTest": [],
+    "com.notessync.app.data.quotes.QuotesBackupTest": [],
+    "com.notessync.app.i18n.LanguageUiTest": [],
+    "com.notessync.app.i18n.UiCatalogTest": [],
+    "com.notessync.app.i18n.WidgetLanguageTest": [],
+    "com.notessync.app.launcher.LauncherArtworkTest": [
+      "ICON_ADAPTIVE api=35 size=48 dark=17\nICON_DEFAULT api=35 size=48 resource=2131689472 dark=0\nICON_DEFAULT api=35 size=48 resource=2131689473 dark=0\nICON_ADAPTIVE api=35 size=96 dark=281\nICON_DEFAULT api=35 size=96 resource=2131689472 dark=0\nICON_DEFAULT api=35 size=96 resource=2131689473 dark=0\nICON_ADAPTIVE api=28 size=48 dark=17\nICON_DEFAULT api=28 size=48 resource=2131689472 dark=0\nICON_DEFAULT api=28 size=48 resource=2131689473 dark=0\nICON_ADAPTIVE api=28 size=96 dark=278\nICON_DEFAULT api=28 size=96 resource=2131689472 dark=0\nICON_DEFAULT api=28 size=96 resource=2131689473 dark=0\nICON_CONTOUR changed=63088 outside=0 dark=59245\n"
+    ],
+    "com.notessync.app.launcher.LauncherIconSelectionTest": [],
+    "com.notessync.app.launcher.LauncherIconUiTest": [
+      "ICON_PREVIEW_PAINT name=launcher-icons-before-stale-callback dark=95 pink=1529\nICON_PREVIEW_PAINT name=launcher-icons-after-stale-callback dark=95 pink=1529\nICON_PREVIEW_PAINT name=launcher-icons-paper-restored-320 dark=95 pink=1529\nICON_PREVIEW_PAINT name=launcher-icons-en-large-320 dark=95 pink=1529\nICON_PREVIEW_PAINT name=launcher-icons-ru-320 dark=95 pink=1529\n"
+    ],
+    "com.notessync.app.launcher.LauncherIconsTest": [],
+    "com.notessync.app.launcher.PlannerShortcutTest": [],
+    "com.notessync.app.launcher.PlannerShortcutUiTest": [],
+    "com.notessync.app.notes.FormattingPersistenceTest": [],
+    "com.notessync.app.notes.FirstPhotoQueryTest": [],
+    "com.notessync.app.notes.MarkdownEditTest": [],
+    "com.notessync.app.notes.MarkdownLiteTest": [],
+    "com.notessync.app.notes.NavigationDataTest": [],
+    "com.notessync.app.notes.NotePreviewTest": [],
+    "com.notessync.app.notes.NoteVisibilityTest": [],
+    "com.notessync.app.notes.NotebookCreationTest": [],
+    "com.notessync.app.notes.NotesQueryTest": [],
+    "com.notessync.app.notes.TextFormattingTest": [],
+    "com.notessync.app.notes.actions.NoteActionsTest": [],
+    "com.notessync.app.notes.audit.EditorLargeSaveAuditTest": [
+      "LARGE_EDITOR_SAVE api=28 windowKiB=2048 bytes=2105344 accepted=true id=1 message=HISTORY_LIMIT\nLARGE_EDITOR_SAVE api=35 windowKiB=2048 bytes=2105344 accepted=true id=1 message=HISTORY_LIMIT\nLARGE_EDITOR_SAVE api=28 windowKiB=2048 bytes=524288 accepted=true id=1 message=null\nLARGE_EDITOR_SAVE api=35 windowKiB=2048 bytes=524288 accepted=true id=1 message=null\n"
+    ],
+    "com.notessync.app.notes.audit.EditorPeerMetadataAuditTest": [
+      "EDITOR_PEER_METADATA task=true peerEdit=false favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\nEDITOR_PEER_METADATA task=true peerEdit=true favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\nEDITOR_PEER_METADATA task=false peerEdit=true favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\nEDITOR_PEER_METADATA task=false peerEdit=false favorite=true retainedPeerBody=true localBodyWasUntouched=true createdPreserved=true identityPreserved=true\n"
+    ],
+    "com.notessync.app.notes.audit.GlobalSearchPatternAuditTest": [
+      "AUDIT_GLOBAL_PATTERN api=28 queryChars=50001 options=[]\nAUDIT_GLOBAL_PATTERN api=35 queryChars=50001 options=[]\n"
+    ],
+    "com.notessync.app.notes.audit.HomeQueryProjectionTest": [],
+    "com.notessync.app.notes.audit.NotePreviewFormattingRegressionTest": [],
+    "com.notessync.app.notes.audit.StaleCardActionsRegressionTest": [],
+    "com.notessync.app.notes.diary.DiaryActivityUiTest": [],
+    "com.notessync.app.notes.diary.DiaryScreenUiTest": [],
+    "com.notessync.app.notes.diary.PrivateDiaryPersistenceTest": [],
+    "com.notessync.app.notes.drawing.DrawingEditorTest": [],
+    "com.notessync.app.notes.drawing.DrawingHistoryTest": [],
+    "com.notessync.app.notes.drawing.DrawingPersistenceTest": [],
+    "com.notessync.app.notes.drawing.NoteDrawingTest": [],
+    "com.notessync.app.notes.drawing.audit.DraftNotebookDrawingAuditTest": [
+      "DRAFT_CHOSEN_DRAWING parent=1 protected=false readable=true drawingPresent=true titleEmpty=true bodyEmpty=true\nDRAFT_CHOSEN_DRAWING parent=1 protected=true readable=true drawingPresent=true titleEmpty=true bodyEmpty=true\nDRAFT_CHOSEN_DRAWING parent=1 protected=true readable=true drawingPresent=true titleEmpty=true bodyEmpty=true\nDRAFT_CHOSEN_DRAWING parent=null protected=null readable=true drawingPresent=true titleEmpty=true bodyEmpty=true\n"
+    ],
+    "com.notessync.app.notes.history.EditorHistoryExternalMergeTest": [],
+    "com.notessync.app.notes.history.EditorHistoryTest": [],
+    "com.notessync.app.notes.photos.PhotoAuthorizationTest": [],
+    "com.notessync.app.notes.photos.PhotoDisplaySizeTest": [],
+    "com.notessync.app.notes.search.NoteTextSearchTest": [],
+    "com.notessync.app.notes.photos.PhotoPersistenceTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskEditorTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskEditorUiTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskHistoryTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskNotificationsTest": [],
+    "com.notessync.app.notes.subtasks.SubtaskPersistenceTest": [],
+    "com.notessync.app.notes.subtasks.SubtasksTest": [],
+    "com.notessync.app.notes.tables.NoteTablesTest": [],
+    "com.notessync.app.notes.tables.TableStyleHistoryTest": [],
+    "com.notessync.app.notes.tables.TableStylesTest": [],
+    "com.notessync.app.notes.tables.TablesPersistenceTest": [],
+    "com.notessync.app.reminders.ReminderTimeTest": [],
+    "com.notessync.app.reminders.audit.AlarmDeliveryApi26Test": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@1e3a5bdf], context=[android.app.ContextImpl@5c669f3], intentFilter=[android.content.IntentFilter@479958]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/timer/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@3cc654c7], context=[android.app.ContextImpl@5c669f3], intentFilter=[android.content.IntentFilter@4c299858]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/timer/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@68d61be6], context=[android.app.ContextImpl@5c669f3], intentFilter=[android.content.IntentFilter@683da5fc]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@626a56f2], context=[android.app.ContextImpl@56517a42], intentFilter=[android.content.IntentFilter@3a455027]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@111f794], context=[android.app.ContextImpl@56517a42], intentFilter=[android.content.IntentFilter@484153f9]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@1d219d95], context=[android.app.ContextImpl@37cc5b43], intentFilter=[android.content.IntentFilter@1aa215dc]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@764631f5], context=[android.app.ContextImpl@37cc5b43], intentFilter=[android.content.IntentFilter@23057a3d]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@13f8f8f5], context=[android.app.ContextImpl@2bab7ba0], intentFilter=[android.content.IntentFilter@7e47cf58]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@67a8b824], context=[android.app.ContextImpl@271fa26b], intentFilter=[android.content.IntentFilter@31ca2446]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/4294967296 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@73693d8e], context=[android.app.ContextImpl@271fa26b], intentFilter=[android.content.IntentFilter@29bfc572]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.AlarmDeliveryApi28Test": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@52a8ba1b], context=[android.app.ContextImpl@10e1fb8c], intentFilter=[android.content.IntentFilter@791a7684]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/timer/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@5f090078], context=[android.app.ContextImpl@10e1fb8c], intentFilter=[android.content.IntentFilter@299be974]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/timer/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@5a1d62cf], context=[android.app.ContextImpl@10e1fb8c], intentFilter=[android.content.IntentFilter@2cbbf0b1]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@2944dd5], context=[android.app.ContextImpl@3c73e52f], intentFilter=[android.content.IntentFilter@73e47976]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@2a7c4329], context=[android.app.ContextImpl@3c73e52f], intentFilter=[android.content.IntentFilter@50944ab7]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@546d1b0d], context=[android.app.ContextImpl@44f04196], intentFilter=[android.content.IntentFilter@54437309]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@5a5cf2b7], context=[android.app.ContextImpl@44f04196], intentFilter=[android.content.IntentFilter@1ce6f49b]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@1c75ad7], context=[android.app.ContextImpl@56e04717], intentFilter=[android.content.IntentFilter@47399513]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@521315d1], context=[android.app.ContextImpl@1c9b4399], intentFilter=[android.content.IntentFilter@854120c]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/4294967296 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@58f61654], context=[android.app.ContextImpl@1c9b4399], intentFilter=[android.content.IntentFilter@1e370158]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.AlarmDeliveryApi35Test": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@253c7b41], context=[android.app.ContextImpl@f9de691], intentFilter=[android.content.IntentFilter@1980d4ca]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@3327c1b7], context=[android.app.ContextImpl@f9de691], intentFilter=[android.content.IntentFilter@4548665]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@2e7f2bf4], context=[android.app.ContextImpl@f9de691], intentFilter=[android.content.IntentFilter@eb8e7f0]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@4e3ba410], context=[android.app.ContextImpl@ae270c3], intentFilter=[android.content.IntentFilter@480bb990]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@7263b730], context=[android.app.ContextImpl@ae270c3], intentFilter=[android.content.IntentFilter@3ccd3591]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@5ead0484], context=[android.app.ContextImpl@3c439cb], intentFilter=[android.content.IntentFilter@4c66e6d5]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@755eecd0], context=[android.app.ContextImpl@3c439cb], intentFilter=[android.content.IntentFilter@57f699d1]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@4972de60], context=[android.app.ContextImpl@3d479c32], intentFilter=[android.content.IntentFilter@77baa5f0]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@2a618396], context=[android.app.ContextImpl@696d3c70], intentFilter=[android.content.IntentFilter@7d82580a]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@594f8ae8], context=[android.app.ContextImpl@696d3c70], intentFilter=[android.content.IntentFilter@5941a30d]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.AlarmIdentityRegressionTest": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@4d40d2b8], context=[android.app.ContextImpl@add609c], intentFilter=[android.content.IntentFilter@5d7885d9]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/4294967296 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@51aa0fc], context=[android.app.ContextImpl@add609c], intentFilter=[android.content.IntentFilter@5d0c2b1f]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.BootCountdownRegressionTest": [
+      "Intent = Intent { act=android.intent.action.BOOT_COMPLETED }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.BootReceiver@1a189081], context=[android.app.ContextImpl@5bd7abab], intentFilter=[android.content.IntentFilter@773785f9]], Wrapper[receiver=[com.notessync.app.reminders.BootReceiver@2790458], context=[android.app.ContextImpl@5bd7abab], intentFilter=[android.content.IntentFilter@5cbb100e]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.AlarmPublicationRecoveryTest": [],
+    "com.notessync.app.reminders.audit.PostedReminderPrivacyAuditTest": [
+      "POSTED_REMINDER_PRIVACY api=28 kind=owner-protected hiddenNow=true current=null wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=owner-protected hiddenNow=true current=null wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=28 kind=already-protected-control hiddenNow=true current=Защищённая запись wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=already-protected-control hiddenNow=true current=Защищённая запись wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=28 kind=unrelated-control hiddenNow=false current=SYNTHETIC_POSTED_TITLE wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=unrelated-control hiddenNow=false current=SYNTHETIC_POSTED_TITLE wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=28 kind=owner-protected-disabled-counter hiddenNow=true current=null wholeNoteUnchanged=true\nPOSTED_REMINDER_PRIVACY api=35 kind=owner-protected-disabled-counter hiddenNow=true current=null wholeNoteUnchanged=true\n",
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@501a5345], context=[android.app.ContextImpl@7cc31f7e], intentFilter=[android.content.IntentFilter@2062d486]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/2 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@6be4c38e], context=[android.app.ContextImpl@7cc31f7e], intentFilter=[android.content.IntentFilter@3b60cc04]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@6d689c76], context=[android.app.ContextImpl@5ee0b1b3], intentFilter=[android.content.IntentFilter@4c433efe]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@21d88393], context=[android.app.ContextImpl@5ee0b1b3], intentFilter=[android.content.IntentFilter@68bc8c27]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@4186fef5], context=[android.app.ContextImpl@5461f7c2], intentFilter=[android.content.IntentFilter@7800a69d]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@25f91952], context=[android.app.ContextImpl@66628adf], intentFilter=[android.content.IntentFilter@2cd8e627]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@51b2c0e1], context=[android.app.ContextImpl@234ea9c8], intentFilter=[android.content.IntentFilter@43a3c6ad]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@2e1395b7], context=[android.app.ContextImpl@61b137de], intentFilter=[android.content.IntentFilter@56421007]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@4eaa58d2], context=[android.app.ContextImpl@593b5327], intentFilter=[android.content.IntentFilter@797ba318]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@61aff913], context=[android.app.ContextImpl@40455724], intentFilter=[android.content.IntentFilter@3d05d3d0]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@5c4a5de9], context=[android.app.ContextImpl@7f817179], intentFilter=[android.content.IntentFilter@77f1e434]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/... (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@73ccc6d7], context=[android.app.ContextImpl@7cb466b9], intentFilter=[android.content.IntentFilter@76d7679]]]\n"
+    ],
+    "com.notessync.app.reminders.audit.ReminderFreshStateRegressionTest": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/timer/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@5bc1ebee], context=[android.app.ContextImpl@6535cdd8], intentFilter=[android.content.IntentFilter@75647a67]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@384900e7], context=[android.app.ContextImpl@7167060b], intentFilter=[android.content.IntentFilter@3fa47844]]]\nIntent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@7064ab73], context=[android.app.ContextImpl@3fced4e8], intentFilter=[android.content.IntentFilter@696264ae]]]\n"
+    ],
+    "com.notessync.app.security.ListTaskProtectionTest": [],
+    "com.notessync.app.security.PasswordProtectorTest": [],
+    "com.notessync.app.security.audit.CredentialSetupRevocationTest": [
+      "CREDENTIAL_SETUP_REVOKE kind=book revoke=global actualKdf=true protected=false granted=false unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=book revoke=none actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=editor revoke=global actualKdf=true protected=false granted=false unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=list revoke=none actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=list revoke=other actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=editor revoke=none actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=book revoke=other actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=list revoke=global actualKdf=true protected=false granted=false unrelatedWholeOwnerUnchanged=true\nCREDENTIAL_SETUP_REVOKE kind=editor revoke=other actualKdf=true protected=true granted=true unrelatedWholeOwnerUnchanged=true\n"
+    ],
+    "com.notessync.app.security.audit.LegacyTaskIdentityRegressionTest": [],
+    "com.notessync.app.security.audit.TaskPasswordRevocationAuditTest": [
+      "TASK_PASSWORD_REVOCATION requiredReject=true accepted=false unlocked=false actualKdfCompleted=true wholeTaskUnchanged=true\nTASK_PASSWORD_REVOCATION requiredReject=true accepted=false unlocked=false actualKdfCompleted=true wholeTaskUnchanged=true\nTASK_PASSWORD_REVOCATION requiredReject=false accepted=true unlocked=true actualKdfCompleted=true wholeTaskUnchanged=true\nTASK_PASSWORD_REVOCATION requiredReject=false accepted=true unlocked=true actualKdfCompleted=true wholeTaskUnchanged=true\n"
+    ],
+    "com.notessync.app.security.audit.TaskStalePasswordRegressionTest": [],
+    "com.notessync.app.security.biometrics.NotebookBiometricControllerTest": [],
+    "com.notessync.app.security.biometrics.audit.NotebookRevocationEpochAuditTest": [
+      "NOTEBOOK_REVOKE_EPOCH rejectedRequired=true accepted=false unlocked=false wholeBookUnchanged=true\nNOTEBOOK_REVOKE_EPOCH rejectedRequired=false accepted=true unlocked=true wholeBookUnchanged=true\nNOTEBOOK_REVOKE_EPOCH rejectedRequired=false accepted=true unlocked=true wholeBookUnchanged=true\nNOTEBOOK_REVOKE_EPOCH rejectedRequired=false accepted=true unlocked=true wholeBookUnchanged=true\nNOTEBOOK_REVOKE_EPOCH rejectedRequired=true accepted=false unlocked=false wholeBookUnchanged=true\n"
+    ],
+    "com.notessync.app.security.biometrics.NotebookBiometricKeySpecTest": [],
+    "com.notessync.app.settings.CalendarTypographyCalendarUiTest": [],
+    "com.notessync.app.settings.CalendarTypographyPreferencesTest": [],
+    "com.notessync.app.settings.CalendarTypographyUiTest": [],
+    "com.notessync.app.settings.CompactSettingsUiTest": [],
+    "com.notessync.app.settings.GlassPreferencesTest": [],
+    "com.notessync.app.settings.GlassSettingsUiTest": [],
+    "com.notessync.app.settings.MotionPreferencesTest": [],
+    "com.notessync.app.settings.SettingsGroupsUiTest": [],
+    "com.notessync.app.settings.TaskDurationPreferencesTest": [],
+    "com.notessync.app.settings.TaskDurationUiTest": [],
+    "com.notessync.app.sync.AutoSyncUiTest": [],
+    "com.notessync.app.sync.AutomaticEngineTest": [],
+    "com.notessync.app.sync.ConflictResolverTest": [],
+    "com.notessync.app.sync.EditorSyncPauseTest": [],
+    "com.notessync.app.sync.HashingLimitTest": [],
+    "com.notessync.app.sync.FrameTransportTest": [],
+    "com.notessync.app.sync.PairingHandshakeTest": [],
+    "com.notessync.app.sync.SessionCryptoTest": [],
+    "com.notessync.app.sync.StreamingRoomTest": [],
+    "com.notessync.app.sync.StreamingSessionTest": [],
+    "com.notessync.app.sync.SyncAcknowledgementTest": [],
+    "com.notessync.app.sync.SyncControllerTest": [],
+    "com.notessync.app.sync.SyncFileConflictTest": [],
+    "com.notessync.app.sync.SyncQrTest": [],
+    "com.notessync.app.sync.SyncResourcesTest": [],
+    "com.notessync.app.sync.SyncRoomSafetyTest": [],
+    "com.notessync.app.sync.SyncSafetyTest": [],
+    "com.notessync.app.sync.SyncUiTest": [],
+    "com.notessync.app.sync.SyncSessionTest": [],
+    "com.notessync.app.sync.TaskSyncPayloadTest": [],
+    "com.notessync.app.sync.TrustStoreTest": [],
+    "com.notessync.app.sync.WifiLinkTest": [],
+    "com.notessync.app.sync.audit.AttachmentOrphanAuditTest": [
+      "AUDIT_ATTACHMENT_OWNER rowExists=false finalExists=false pendingFiles=0\n"
+    ],
+    "com.notessync.app.sync.audit.DeletedNotebookRelationsRegressionTest": [],
+    "com.notessync.app.sync.audit.SyncAlarmCommitSafetyTest": [],
+    "com.notessync.app.sync.audit.SyncAcknowledgementSafetyTest": [],
+    "com.notessync.app.sync.audit.SyncCursorWindowAuditTest": [
+      "AUDIT_CURSOR_ROW sdk=28 configuredWindowKb=2048 bodyUtf8=2031616 inkUtf8=201576 frameBytes=2268485\nAUDIT_CURSOR_ROW sdk=35 configuredWindowKb=2048 bodyUtf8=2031616 inkUtf8=201576 frameBytes=2268485\nAUDIT_CURSOR_ROW sdk=28 configuredWindowKb=2048 bodyUtf8=2031616 inkUtf8=0 frameBytes=2032343\nAUDIT_CURSOR_ROW sdk=35 configuredWindowKb=2048 bodyUtf8=2031616 inkUtf8=0 frameBytes=2032343\nAUDIT_CURSOR_ROW sdk=28 configuredWindowKb=2048 bodyUtf8=2031616 inkUtf8=201576 frameBytes=2268485\nAUDIT_CURSOR_ROW sdk=35 configuredWindowKb=2048 bodyUtf8=2031616 inkUtf8=201576 frameBytes=2268485\n"
+    ],
+    "com.notessync.app.sync.audit.SyncAlarmRegressionTest": [],
+    "com.notessync.app.sync.audit.SyncJsonDepthAuditTest": [
+      "SYNC_JSON_DEPTH api=28 position=after-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\nSYNC_JSON_DEPTH api=35 position=after-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\nSYNC_JSON_DEPTH api=28 position=after-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=35 position=after-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=28 position=before-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=35 position=before-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=28 position=before-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\nSYNC_JSON_DEPTH api=35 position=before-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\n"
+    ],
+    "com.notessync.app.sync.audit.SyncSaturatedVersionAuditTest": [
+      "SATURATED_VERSION api=28 case=maximum sent=9223372036854775807 current=9223372036854775807 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=35 case=maximum sent=9223372036854775807 current=9223372036854775807 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=28 case=ordinary sent=1000 current=1796010770100 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=35 case=ordinary sent=1000 current=1796010770170 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=28 case=one-remaining sent=9223372036854775806 current=9223372036854775807 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\nSATURATED_VERSION api=35 case=one-remaining sent=9223372036854775806 current=9223372036854775807 dirtyAfterOldAck=true pinned=true wholeOtherFieldsUnchanged=true\n"
+    ],
+    "com.notessync.app.tasks.TaskDeadlineClockTest": [],
+    "com.notessync.app.tasks.TaskDeadlineCacheTest": [],
+    "com.notessync.app.tasks.TaskDeadlineConflictTest": [],
+    "com.notessync.app.tasks.TaskDeadlineEditorTest": [],
+    "com.notessync.app.tasks.TaskDeadlinePersistenceTest": [],
+    "com.notessync.app.tasks.TaskDeadlineQueryTest": [],
+    "com.notessync.app.tasks.TaskDeadlineUiTest": [],
+    "com.notessync.app.tasks.TaskDeadlineListUiTest": [],
+    "com.notessync.app.tasks.running.RunningClockTimeTest": [],
+    "com.notessync.app.tasks.running.RunningTaskEditorTest": [],
+    "com.notessync.app.tasks.running.RunningTaskNotificationsTest": [],
+    "com.notessync.app.tasks.running.RunningTaskPreferencesTest": [],
+    "com.notessync.app.tasks.running.RunningTaskQueryActionsTest": [
+      "Intent = Intent { act=com.notessync.app.ALARM dat=notels://alarm/reminder/1 (has extras) }; Matching wrappers: [Wrapper[receiver=[com.notessync.app.reminders.ReminderReceiver@52d98f0d], context=[android.app.ContextImpl@3adf298], intentFilter=[android.content.IntentFilter@568d092e]]]\n"
+    ],
+    "com.notessync.app.tasks.running.RunningTaskSettingsUiTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsMathTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsPeriodsProjectionTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsPeriodsTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsPeriodsUiTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsProjectionTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsSummaryTest": [],
+    "com.notessync.app.ui.analytics.audit.AnalyticsOverflowAuditTest": [],
+    "com.notessync.app.ui.analytics.AnalyticsUiTest": [],
+    "com.notessync.app.ui.backup.BackupCoordinatorTest": [],
+    "com.notessync.app.ui.calendar.CalendarMathTest": [],
+    "com.notessync.app.ui.editor.CompactEditorTest": [],
+    "com.notessync.app.ui.backup.BackupPasswordUiTest": [],
+    "com.notessync.app.ui.editor.DrawingUiTest": [],
+    "com.notessync.app.ui.editor.EditorDateTextTest": [],
+    "com.notessync.app.ui.editor.EditorDatesUiTest": [],
+    "com.notessync.app.ui.editor.EditorFindRenderingTest": [],
+    "com.notessync.app.ui.editor.EditorFindUiTest": [],
+    "com.notessync.app.ui.editor.FormattingPanelPositionTest": [],
+    "com.notessync.app.ui.editor.SelectionMenuPositionTest": [],
+    "com.notessync.app.ui.editor.TableDialogBaselineTest": [],
+    "com.notessync.app.ui.editor.TaskEntryDedupTest": [],
+    "com.notessync.app.ui.editor.audit.FindLiteralInvisibleAuditTest": [
+      "AUDIT_LITERAL_U200B query=newline expectedOne=true actualRanges=[TextMatch(start=4, end=7)]\nAUDIT_LITERAL_U200B query=literal expectedOne=true actualRanges=[TextMatch(start=0, end=3)]\n"
+    ],
+    "com.notessync.app.ui.editor.audit.ReminderPickerTimezoneAuditTest": [
+      "REMINDER_PICKER zone=GMT+03:00 localDay=2027-01-01 actualSelectedDay=2027-01-01 at=1798752600000 vmExact=true\nREMINDER_PICKER zone=GMT-11:00 localDay=2027-01-01 actualSelectedDay=2027-01-01 at=1798885800000 vmExact=true\nREMINDER_PICKER zone=UTC localDay=2027-01-01 actualSelectedDay=2027-01-01 at=1798806600000 vmExact=true\nREMINDER_PICKER zone=GMT+14:00 localDay=2027-01-01 actualSelectedDay=2027-01-01 at=1798713000000 vmExact=true\n"
+    ],
+    "com.notessync.app.ui.motion.MotionUiTest": [
+      "MOTION_NAV32 current=quotes disposed=true\nPrinting with useUnmergedTree = 'true'\nNode #10 at (l=0.0, t=0.0, r=360.0, b=800.0)px\n |-Node #16 at (l=0.0, t=0.0, r=116.0, b=16.0)px\n   Text = '[PUBLIC_CURRENT]'\n   Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]\nMOTION_NATIVE_GREEN first=230 middle=251 last=255\n"
+    ],
+    "com.notessync.app.ui.editor.audit.EditorLiveAccessAuditTest": [
+      "AUDIT_LIVE_ACCESS kind=public readable=true bodyNodes=1 titleNodes=1 editorPresent=true accessDenied=false\nAUDIT_LIVE_ACCESS kind=note readable=false bodyNodes=0 titleNodes=0 editorPresent=true accessDenied=false\nAUDIT_LIVE_ACCESS kind=book readable=false bodyNodes=0 titleNodes=0 editorPresent=true accessDenied=false\n"
+    ],
+    "com.notessync.app.ui.navigation.MainActivityLaunchTest": [],
+    "com.notessync.app.ui.navigation.PlannerActivityNavigationTest": [],
+    "com.notessync.app.ui.navigation.NotebookActivityNavigationTest": [],
+    "com.notessync.app.ui.navigation.WidgetActivityNavigationTest": [],
+    "com.notessync.app.ui.notes.CameraEditorTest": [],
+    "com.notessync.app.ui.notes.EditorDatesPersistenceTest": [],
+    "com.notessync.app.ui.notes.EditorHistoryActionsTest": [],
+    "com.notessync.app.ui.notes.EditorPeerSaveSafetyTest": [],
+    "com.notessync.app.ui.notes.EditorPendingCommandsTest": [],
+    "com.notessync.app.ui.notes.EditorScaffoldTest": [],
+    "com.notessync.app.ui.notes.HomeActionsTest": [],
+    "com.notessync.app.ui.notes.NavigationSectionsUiTest": [],
+    "com.notessync.app.ui.notes.NotesCardsLayoutTest": [],
+    "com.notessync.app.ui.notes.NoteEditorHistoryTest": [
+      "System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.\njava.lang.Throwable: Explicit termination method 'close' not called\n\tat dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:221)\n\tat jdk.internal.reflect.GeneratedMethodAccessor3.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector17.open(Unknown Source)\n\tat org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)\n\tat dalvik.system.CloseGuard.open(CloseGuard.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:881)\n\tat android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:865)\n\tat android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:739)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:729)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:355)\n\tat android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:298)\n\tat android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.kt:232)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.kt:177)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.kt:151)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.kt:104)\n\tat androidx.room.RoomDatabase.internalBeginTransaction(RoomDatabase.kt:522)\n\tat androidx.room.RoomDatabase.beginTransaction(RoomDatabase.kt:511)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invokeSuspend(RoomDatabaseExt.kt:60)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:42)\n\tat kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:164)\n\tat kotlinx.coroutines.BuildersKt.withContext(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabaseExt.kt:103)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1.run(RoomDatabaseExt.kt:99)\n\tat androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.kt:36)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nSystem.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.\njava.lang.Throwable: Explicit termination method 'close' not called\n\tat dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:221)\n\tat jdk.internal.reflect.GeneratedMethodAccessor3.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector17.open(Unknown Source)\n\tat org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)\n\tat dalvik.system.CloseGuard.open(CloseGuard.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:881)\n\tat android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:865)\n\tat android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:739)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:729)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:355)\n\tat android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:298)\n\tat android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.kt:232)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.kt:177)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.kt:151)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.kt:104)\n\tat androidx.room.RoomDatabase.internalBeginTransaction(RoomDatabase.kt:522)\n\tat androidx.room.RoomDatabase.beginTransaction(RoomDatabase.kt:511)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invokeSuspend(RoomDatabaseExt.kt:60)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:42)\n\tat kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:164)\n\tat kotlinx.coroutines.BuildersKt.withContext(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabaseExt.kt:103)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1.run(RoomDatabaseExt.kt:99)\n\tat androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.kt:36)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nSystem.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.\njava.lang.Throwable: Explicit termination method 'close' not called\n\tat dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:221)\n\tat jdk.internal.reflect.GeneratedMethodAccessor3.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector17.open(Unknown Source)\n\tat org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)\n\tat dalvik.system.CloseGuard.open(CloseGuard.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:881)\n\tat android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:865)\n\tat android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:739)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:729)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:355)\n\tat android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:298)\n\tat android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.kt:232)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.kt:177)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.kt:151)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.kt:104)\n\tat androidx.room.RoomDatabase.internalBeginTransaction(RoomDatabase.kt:522)\n\tat androidx.room.RoomDatabase.beginTransaction(RoomDatabase.kt:511)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invokeSuspend(RoomDatabaseExt.kt:60)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:42)\n\tat kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:164)\n\tat kotlinx.coroutines.BuildersKt.withContext(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabaseExt.kt:103)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1.run(RoomDatabaseExt.kt:99)\n\tat androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.kt:36)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nSystem.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.\njava.lang.Throwable: Explicit termination method 'close' not called\n\tat dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:221)\n\tat jdk.internal.reflect.GeneratedMethodAccessor3.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector17.open(Unknown Source)\n\tat org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)\n\tat dalvik.system.CloseGuard.open(CloseGuard.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:881)\n\tat android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:865)\n\tat android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:739)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:729)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:355)\n\tat android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:298)\n\tat android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.kt:232)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.kt:177)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.kt:151)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.kt:104)\n\tat androidx.room.RoomDatabase.internalBeginTransaction(RoomDatabase.kt:522)\n\tat androidx.room.RoomDatabase.beginTransaction(RoomDatabase.kt:511)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invokeSuspend(RoomDatabaseExt.kt:60)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invoke(RoomDatabaseExt.kt)\n\tat kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:42)\n\tat kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:164)\n\tat kotlinx.coroutines.BuildersKt.withContext(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabaseExt.kt:103)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1.run(RoomDatabaseExt.kt:99)\n\tat androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.kt:36)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\n"
+    ],
+    "com.notessync.app.ui.notes.PhotoAttachmentGridTest": [],
+    "com.notessync.app.ui.notes.VoiceEditorTest": [],
+    "com.notessync.app.ui.notes.VoiceInputButtonTest": [],
+    "com.notessync.app.ui.notes.audio.AudioEditorUiTest": [],
+    "com.notessync.app.ui.notes.audit.EditorAlarmCancellationRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorAlarmFreshBindingRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorAlarmLifetimeRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorMediaOwnershipRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorTagOwnershipRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EmptyProtectionExitRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EmptyTimerTaskRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.LocalChangeVersionRegressionTest": [],
+    "com.notessync.app.ui.notes.md.CyrillicListsTest": [],
+    "com.notessync.app.ui.notes.md.MarkdownStage25Test": [],
+    "com.notessync.app.ui.notes.md.MarkdownStage27Test": [],
+    "com.notessync.app.ui.notes.md.MarkdownVisualTransformationTest": [],
+    "com.notessync.app.ui.notes.photos.PhotoBitmapLoaderTest": [],
+    "com.notessync.app.ui.notes.photos.PhotoPreviewTest": [],
+    "com.notessync.app.ui.notes.md.ParagraphEditTest": [],
+    "com.notessync.app.ui.notes.tables.TableEditorTest": [],
+    "com.notessync.app.ui.notes.text.FormattedTextTest": [],
+    "com.notessync.app.ui.notes.tables.TableStylesUiTest": [],
+    "com.notessync.app.ui.notes.text.ParagraphLayoutTest": [],
+    "com.notessync.app.ui.notes.text.TableCellRenderingTest": [],
+    "com.notessync.app.ui.quotes.QuoteLibraryUiTest": [],
+    "com.notessync.app.ui.quotes.QuotesDataTest": [],
+    "com.notessync.app.ui.quotes.DrawerQuoteTest": [],
+    "com.notessync.app.ui.tasks.CountdownTargetTest": [],
+    "com.notessync.app.ui.tasks.TaskCompletionTest": [],
+    "com.notessync.app.ui.tasks.TaskDurationTest": [],
+    "com.notessync.app.ui.tasks.TaskPaletteAccentTest": [],
+    "com.notessync.app.ui.tasks.TaskTimerCountdownTest": [],
+    "com.notessync.app.ui.tasks.TaskTimerTest": [],
+    "com.notessync.app.ui.tasks.VisibleClockTest": [],
+    "com.notessync.app.ui.tasks.TaskTimerFormatCompatibilityTest": [],
+    "com.notessync.app.ui.theme.AccentSchemeTest": [],
+    "com.notessync.app.ui.tasks.audit.TaskTimerOverflowAuditTest": [],
+    "com.notessync.app.ui.theme.GlassAppearanceTest": [],
+    "com.notessync.app.ui.theme.GlassThemeTest": [],
+    "com.notessync.app.ui.theme.TypographyFontTest": [],
+    "com.notessync.app.voice.AndroidVoiceRecognizerTest": [],
+    "com.notessync.app.voice.TextStructurerTest": [],
+    "com.notessync.app.voice.VoiceContinuityRegressionTest": [],
+    "com.notessync.app.voice.VoiceSessionTest": [],
+    "com.notessync.app.voice.VoiceSettingsTest": [],
+    "com.notessync.app.widget.CalendarTypographyLayoutTest": [
+      "NATIVE_ROW_FIT maxLines=1 actualHeight=34 available=65 text=› вс, 01.11 · ☑ 😀 Кириллица\nNATIVE_ROW_FIT maxLines=1 actualHeight=30 available=65 text=пн, 02.11 · Пока нет записей\nNATIVE_ROW_FIT maxLines=1 actualHeight=30 available=65 text=вт, 03.11 · Пока нет записей\nNATIVE_ROW_FIT maxLines=1 actualHeight=30 available=65 text=ср, 04.11 · Пока нет записей\nNATIVE_ROW_FIT maxLines=1 actualHeight=30 available=65 text=чт, 05.11 · Пока нет записей\nNATIVE_ROW_FIT maxLines=1 actualHeight=30 available=65 text=пт, 06.11 · Пока нет записей\nNATIVE_ROW_FIT maxLines=1 actualHeight=30 available=66 text=сб, 07.11 · Пока нет записей\n"
+    ],
+    "com.notessync.app.widget.CompactWidgetQueryTest": [],
+    "com.notessync.app.widget.CalendarTypographyWidgetTest": [],
+    "com.notessync.app.widget.CompactWidgetUpdatesTest": [],
+    "com.notessync.app.widget.CompactWidgetViewsTest": [],
+    "com.notessync.app.widget.DayTaskActionsTest": [],
+    "com.notessync.app.widget.QuickNoteIntentStateTest": [],
+    "com.notessync.app.widget.QuickTaskStoreTest": [],
+    "com.notessync.app.widget.QuickTaskUiTest": [],
+    "com.notessync.app.widget.QuickTaskViewModelTest": [],
+    "com.notessync.app.widget.WeeklyWidgetDatesTest": [],
+    "com.notessync.app.widget.WeeklyWidgetQueryTest": [],
+    "com.notessync.app.widget.WeeklyWidgetViewsTest": [],
+    "com.notessync.app.widget.WidgetCompletedStyleTest": [],
+    "com.notessync.app.widget.WeeklyWidgetUpdatesTest": [],
+    "com.notessync.app.widget.WidgetDayBoundaryTest": [],
+    "com.notessync.app.widget.WidgetDayPreviewTest": [],
+    "com.notessync.app.widget.WidgetDayPreviewColorTest": [],
+    "com.notessync.app.widget.audit.CalendarIntentOwnerAuditTest": [
+      "AUDIT_MONTH_OWNER uninstalled_id=909909 prefsChanged=false error=null\nAUDIT_MONTH_OWNER missing_id prefsChanged=false\n"
+    ],
+    "com.notessync.app.widget.audit.CalendarTimeEventAuditTest": [
+      "CALENDAR_TIME_EVENT action=android.appwidget.action.APPWIDGET_UPDATE id=1 expectedRefresh=true refreshed=true\nCALENDAR_TIME_EVENT action=android.intent.action.DATE_CHANGED id=1 expectedRefresh=true refreshed=true\nCALENDAR_TIME_EVENT action=android.intent.action.TIMEZONE_CHANGED id=1 expectedRefresh=true refreshed=true\nCALENDAR_TIME_EVENT action=com.notessync.audit.UNRELATED id=1 expectedRefresh=false refreshed=false\nCALENDAR_TIME_EVENT action=android.intent.action.TIME_SET id=1 expectedRefresh=true refreshed=true\n"
+    ],
+    "com.notessync.app.widget.audit.DayReopenAlarmRegressionTest": []
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {
+    "analytics-preview/overdue-320.png": "34b6e61f2aae4a8f1c31c6c1f7377912fc39a185d2b76633ad2a2979f70b1988",
+    "analytics-preview/overdue-large-en-320.png": "1b765f93a96330efca63ad69ec9317a08ad893090dfc4f5d1ab340f6157e8592",
+    "analytics-preview/periods-320.png": "a799ae5fa84d245a954a0423b97e1e8e15bdc682f5851129f12b997fa093cbd2",
+    "calendar-typography-preview/calendar-ru-320.png": "d0e8537a4e51bad32012bd330fa676661da751d7d14c467c40a7b1be84e6ad57",
+    "calendar-typography-preview/calendar-screen-serif-large-320.png": "db7b2c9a51475a370f507679a2652e55d18db2ac91869ca3651d474d15ffcb88",
+    "calendar-typography-preview/widgets-en-large-320.png": "823d581181b890f492ac2f0a066a81452ff17c3e6efca91aea698cb6565b13a8",
+    "diary-preview/password-320.png": "7def7b2781785a7416cd970c0e7264f33bd0a722653752f0fc64331e0fbc80bc",
+    "drawing-preview/drawing-en-large-320.png": "dd49b708d5e7f9ce88dfadb275ee7786a7e6ea039e6a544e3a1c0a11cc48a225",
+    "drawing-preview/drawing-en-large-controls-320.png": "839f28064fb97f45e4b18fd64a7192700f4bc21e7fc2aa60f18717ecb9490e55",
+    "drawing-preview/drawing-gesture-safe-320.png": "34c434cfed3bee773724b7817481ef2ed2c4d5f8353b79e9cf2ae292af7089f5",
+    "drawing-preview/drawing-ru-320.png": "00e2b86108ddf2ffe445ddc9e43bd1f043b62ea5bd12f727e0849205436ceb58",
+    "duration-preview/analytics-minutes-320.png": "ba2c2a3056ca0952bb54c83fbb97e87c4ed7fac8fd49286a2521826ef127593b",
+    "duration-preview/settings-en-large-320.png": "117294dfdb2afaf49ba2e39dc174215347e79c87a6056327f2a4b5873c155795",
+    "duration-preview/settings-ru-320.png": "52fcb273d33931726233c171dc46886db1217b2ac5d078e352aa16d5042a80f6",
+    "editor-dates-preview/dates-en-large-ime-320.png": "1ecb6163dfb051f7b4370de0c021da53ab487077edf35e9250c20a9cb1064dfa",
+    "editor-dates-preview/dates-ru-320.png": "2c4eecf714744f80505e499807c6948cb7f1a3f860879b8fdee9805e5204416c",
+    "editor-find-preview/audit-access-book-after.png": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
+    "editor-find-preview/audit-access-book-before.png": "d626380e40c95bb79dd60ef370ce8938518dfdefc1d9070656ec468ad488ec61",
+    "editor-find-preview/audit-access-note-after.png": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
+    "editor-find-preview/audit-access-note-before.png": "69c23498d19bff3583d1076638599fe3e831f1792a6d2b20c762da406a8617d0",
+    "editor-find-preview/audit-access-public-after.png": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
+    "editor-find-preview/audit-access-public-before.png": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
+    "editor-find-preview/find-en-large-320.png": "b24139b29bca511ea1e19592e2189dfbed5af4f49231b45738e13b1fa3e5db97",
+    "editor-find-preview/find-ru-320-ime.png": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c",
+    "editor-preview/note-320.png": "49a6dabf360bbac1a583a939ca3fdc515790b1836b959aea207045ad22dc65f3",
+    "editor-preview/quick-transform-editor-320.png": "d64316f71e05442ed25bb26c4af7a4e86b473e62afeeafc72399024f161881db",
+    "editor-preview/task-320.png": "72b37371e44b5f9e20699e940bf4d8c34ab3a711f18fb9db403ec9b2846d19b5",
+    "editor-preview/task-ime-large-font.png": "264a383d6df6169ec686bf81d4f217f72424732ea999729ae7c44bfe8f7bb318",
+    "glass-preview/dark-large-320.png": "216a071134ac6575053ea5296ae45e52540c2f84d46cdf09f1d1bb2c0a59b5a8",
+    "glass-preview/light-draft-320.png": "f7d0afb656b7fee1bcfd1b2b2ec06b0b4ae5ca91cdce2734f135a4873f80e96a",
+    "launcher-outline-preview/adaptive-api28-48.png": "2e3e4f9205e95bb3a850f6eb99177cccc31f07f4fb7a8675b9d8d1f2f1ee761e",
+    "launcher-outline-preview/adaptive-api28-96.png": "be65677ab11bad6d4985b199b59ccb57df47bf7b54e33b594b5d46647e7276a4",
+    "launcher-outline-preview/adaptive-api35-48.png": "7ba223f74f9bf7413d5957fd8b722ede6d568b55b143a3f43386e19362797f19",
+    "launcher-outline-preview/adaptive-api35-96.png": "dee68b756d564ae5dba600b4083f82bf5e1107ee4f3f35bdaa4a2b0bab7bef30",
+    "launcher-outline-preview/glass-outlined-512.png": "dafaa81660bd93a60bb64a924f25db8e90b0960322db21f481e29db98ff4a24e",
+    "launcher-outline-preview/glass-original-512.png": "946905407b2bea8edc0756804e3c2d12ab3d63fc6d78ce952de609e8d8118b69",
+    "launcher-outline-preview/three-thumbnails-192.png": "22abcd358c06c5059c58047f805314aec148c3d4ee6ded09cbc0a3e10e4bbac9",
+    "navigation-preview/completed.png": "cb3a70a19c594a659aca4eb090da9b8f09d15bfbff76a8156d5de31fa7477790",
+    "navigation-preview/agenda.png": "76198e5d814d5b4a5482a0c301e0f2f3b148033530c3cc9b7cdfb352f00b43c3",
+    "navigation-preview/drawer.png": "57f673580a83ed1f35a565e049ec647cdf1e8ae8e9eafa2bbf58ce5235405c66",
+    "quotes-preview/drawer-large-font-320.png": "77a83a28bd382bda01f197bd183b4c14b45186848b32bfc651f46d61f2a18596",
+    "quotes-preview/library-320.png": "089bfe89f1ff55a48fd97feeee03feada3b52bc40385d77b9fd1052756592dc6",
+    "quotes-preview/drawer-320.png": "36b34e6e68371f72bbbbc23d5be65ee4e07ecc09ca2c8f86f5497e89d1eab7ba",
+    "running-task-preview/settings-ru-320.png": "f77945975d571db37c478ed8897f2ae32d35c62a15e921557ab05aa33710124a",
+    "running-task-preview/settings-en-large-320.png": "5cd59a143f0d550cad3a2523e1a59016cfcabd0b69cd70aa3ee990e11258ede5",
+    "settings-preview/appearance-chips-320.png": "4995a1b818e7edc4cb01e090c4b5a8c1dc74e1d851f8908f31e7b51e12263e87",
+    "settings-preview/appearance-chips-glass-large-en-320.png": "094c8a80e9b95b534b4c7a0f763f208b1d13317912865cbcebfc7cc68b56849b",
+    "settings-preview/free-model-nemotron-320.png": "1cd7072ea13137e5f0aad1cb84a40f3107b308da52868a80cc646e92dab9845b",
+    "settings-preview/launcher-icons-after-stale-callback.png": "d0d62666cb3dd36de4b0b10a1f13cb6dd2e507ee7a94ae338a4842a26f893c43",
+    "settings-preview/launcher-icons-before-stale-callback.png": "f2d914ec178bc7f627e48f6cf8d54abb81bd84ab566d4c59b0b5968d0a56299a",
+    "settings-preview/launcher-icons-en-large-320.png": "3cb8983cf1db910f7247adfd262cbc0c71c5d650438dcf7b9a3984dc94fd0f69",
+    "settings-preview/launcher-icons-paper-restored-320.png": "f2d914ec178bc7f627e48f6cf8d54abb81bd84ab566d4c59b0b5968d0a56299a",
+    "settings-preview/launcher-icons-ru-320.png": "d6d96b4017613fe6929172c8167f646a9ec45250f8516f5a38491724513a9648",
+    "settings-preview/overview-320.png": "63f3c9861a7b96ae2e16b0e49fd57a970d5316ad64b1124d9d1bb7df092b4f1f",
+    "settings-preview/planner-shortcut-320.png": "5fde2750091fcdc5cd0b1fc6f83b564cb3262cec7cacd93527c97d18e646445d",
+    "settings-preview/voice-chips-320.png": "8824cc6660d60b33ac18b428bf5cce47161c29b5449593f62dd5e593cc2091cc",
+    "settings-preview/qwen-settings-320.png": "7987d4228f85ca0117bbf8879da3b31de166314c9fd3a33c2fbeea9eabbfc3b7",
+    "subtask-preview/inline-en-large-ime-320.png": "c70141b4df34bf62fc1227c23d9125353325436383bb2e33dc34e1815b527526",
+    "subtask-preview/inline-ru-320.png": "2ed59c5e60a4ff3b9ff8dfc068dbde17f4204ac533c10c68aa27f34e48446db7",
+    "table-style-preview/cell-320.png": "26e4255bc71ca1310d358dab64d0e5dfc80ae07c7306fc25055d4cf949192949",
+    "table-style-preview/large-ime-320.png": "c1eafc126dec99ca71c5d5abf9e5a23f4fef51dfad43320ef09b7d4023e8ac1b",
+    "ui-motion-preview/motion-en-large-320-off.png": "f9104ff6a169470a22767e2a9c7948b9a09a189ef912e4e5beb6b6a02a8a14f5",
+    "ui-motion-preview/motion-ru-320-system-off.png": "937cfc6a6d16c2b30af50639014602ff263a350d1648176f01c9a8c9dec1a36a",
+    "voice-preview/panel-ime.png": "50d708e311b110e19e295ce387fae619656afd368041d117988546f58b077b4a"
+  },
+  "source": "53befffee0b0343e81b004cd51c80a195eee061d",
+  "job_id": 141615382106,
+  "job_conclusion": "failure",
+  "all280_class_counts_and_actual_new_method_names_verified": true,
+  "controls_passed": 1275,
+  "all52_new_lexical_dialect_cases_passed": true,
+  "original_failing_assertions_changed": false,
+  "classification": "Missingprovideroptionafterdelete; exactUIbusy/IOcompletionreadinessUNCLASSIFIEDuntilactualdiagnostic",
+  "actual_diagnostic_pending": true,
+  "verified_at": "2026-11-30T04:03:52.402763+00:00"
+}

@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 9407650,
+    "active_ms": 10213545,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -3091,6 +3091,119 @@
           "/workspace/scratch/notels-postqueue-fixes/target9.zip.verification.json",
           "/workspace/scratch/notels-postqueue-fixes/target9-room.zip.verification.json"
         ]
+      },
+      {
+        "start": "2026-11-30T03:37:52.172759+00:00",
+        "scope": "Review session revocation tickets, editor cached content/media/Voice and legitimate drafts against actual corrective source and original audit constraints while normalfull1276 runs",
+        "source_head": "53befffee0b0343e81b004cd51c80a195eee061d",
+        "end": "2026-11-30T03:38:54.956255+00:00",
+        "active_ms": 62783,
+        "notes": "InspectedactualProtectionSession/biometriccontroller/NotesVM/taskprotection/editorVM/wholeprivatecomposition/media/lateVoice guards. Membershipticketsinvalidateglobalempty-stateproof; owner-scopedcleanup/freshcommitgrants; legitimateassignedprotectednewdraftandclosingUI preserved. No newdefectproven; actualnew73two-task/nativecurrentAPKstillpending, no sensor/frameclaims.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/dialect9-session-editor-source-review.json"
+        ],
+        "canonical_source_frozen_at": "53befffee0b0343e81b004cd51c80a195eee061d"
+      },
+      {
+        "start": "2026-11-30T03:41:28.372817+00:00",
+        "scope": "Reviewactual editor threewaymerge/history-rebase/transform transaction and laterinput adoption against confirmed two-task data-loss bug and currentsource tests",
+        "source_head": "53befffee0b0343e81b004cd51c80a195eee061d",
+        "end": "2026-11-30T03:42:33.063159+00:00",
+        "active_ms": 64690,
+        "notes": "Inspectedactualthreewaymerge/saveTX/postcommitadoption/historyEntry.apply andtransformbarrier againsttests5+2. Freshparent/PIN/credentials andrawformat no-op retained; laterinput baseline remainsL; independentundo usescurrentformat; generatedUIhistoryAFTERSQLcommit. Nativeactualtwo-taskDB+visiblebodyB stillcriticalpending; no newconfirmeddefect.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/dialect9-merge-history-source-review.json"
+        ],
+        "canonical_source_frozen_at": "53befffee0b0343e81b004cd51c80a195eee061d"
+      },
+      {
+        "start": "2026-11-30T03:43:04.398558+00:00",
+        "scope": "Reviewactual widget day-boundary/owned-ID/alarm-recovery/posted-alert privacy and their independent raw Android proof contracts, preserving no-polling and original OS/deadline limits",
+        "source_head": "53befffee0b0343e81b004cd51c80a195eee061d",
+        "end": "2026-11-30T03:43:55.591596+00:00",
+        "active_ms": 51193,
+        "notes": "ReadactualdayBoundary/privateRX/CalendarownedID/Reconciler/ReminderAlerts/RunningprivacyJob. OneRTCnonwakeup/installedwidgets/event-only8s; schedulefailurebeforecursor/pendingack; freshUUIDpostedcleanupBEFOREdisabledcounterreturn andexistingprivacyflow. NativeclockcoldPID/OSquota/privateSystemUIproof remainsrequired/notinferred; no newconfirmeddefect.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/dialect9-widget-alarm-source-review.json"
+        ],
+        "canonical_source_frozen_at": "53befffee0b0343e81b004cd51c80a195eee061d"
+      },
+      {
+        "start": "2026-11-30T03:44:24.634800+00:00",
+        "scope": "Reviewcurrent Unicode search/literalanchor provenance and QuickNote trusted-state boundary againstexact corrective scope and nativeproof requirements",
+        "source_head": "53befffee0b0343e81b004cd51c80a195eee061d",
+        "end": "2026-11-30T03:45:51.888480+00:00",
+        "active_ms": 87253,
+        "notes": "ReadactualQuickActivitybeforeSupertypedextras/QuickVMRegistry/store andFindUnicodeKMP/explicitnewlineannotations/previewmapping/currentresultguards/boundINSTR SQL. GenuineRegistry/currentdraft preserved, nodefault-Intentreservedstate; allnativeUID/wholeRows/automaticIMEproofstillspecificfuturegate. No newconfirmeddefect/noAI.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/dialect9-search-quick-source-review.json"
+        ],
+        "canonical_source_frozen_at": "53befffee0b0343e81b004cd51c80a195eee061d"
+      },
+      {
+        "start": "2026-11-30T03:46:43.455167+00:00",
+        "scope": "Reviewactual arithmetic saturation, local reminder day normalization, MAX-version acknowledgement and attachment publication controls againstexact20 corrective acceptance limits",
+        "source_head": "53befffee0b0343e81b004cd51c80a195eee061d",
+        "end": "2026-11-30T03:47:55.998557+00:00",
+        "active_ms": 72543,
+        "notes": "ReviewedactualBigIntegermean/saturatedtotal/primaryRunningClockTime/countdown andinitiallocaldatepolicy; notes+booksMAXqualifiedACKonlyproductioncalls, no feedbackloop/sameMAXconvergenceclaim; verifiedsinkhash+cleanupandfreshmetadata-beforepublish no orphanfallback. Sourceonly, full1276/currentnativepending, no newconfirmeddefect.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/dialect9-boundary-math-sync-source-review.json"
+        ],
+        "canonical_source_frozen_at": "53befffee0b0343e81b004cd51c80a195eee061d"
+      },
+      {
+        "start": "2026-11-30T04:02:22.102593+00:00",
+        "scope": "Independently classify actualfailedfull1276 artifact/all280 reports/source/runtime and exactfailure trace; no blindrerun or weakened assertions",
+        "source_head": "53befffee0b0343e81b004cd51c80a195eee061d",
+        "end": "2026-11-30T04:07:22.100859+00:00",
+        "active_ms": 299998,
+        "notes": "ActualFULL1276/1/all280/source/newmethodnames/runtime12pins independentproof:1275controls inclall52JSONpassed, legacyQwenmissingOpenAIat96. OriginalPNGbeforedeleteviewedshowscorrectGroqsettings; nofailuretree yet. ActualsourceSharedPrefsclear precedes asyncUIbusyfalse andDropdown disabledwhilebusy: prepared2 deterministiccomponentcontrols plusunchanged4original+6settings/vaultcontrols, observations only, no productpatch/originalfailureuniquecauseclaim. Sameexistingdefaultwaitbudget/no network.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/full-dialect9-first.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/QwenClearReadinessDiagnosticTest.kt",
+          "/workspace/scratch/notels-postqueue-fixes/publish_qwen_readiness_diagnostic.py"
+        ],
+        "canonical_source_frozen_at": "53befffee0b0343e81b004cd51c80a195eee061d"
+      },
+      {
+        "start": "2026-11-30T04:08:33.516530+00:00",
+        "scope": "Prepare source-bound12-case Qwen readiness observation verifier and minimal same-deadline fixture correction, conditional on actualdiagnostic; no frozenrepo edits",
+        "source_head": "53befffee0b0343e81b004cd51c80a195eee061d",
+        "end": "2026-11-30T04:09:55.710426+00:00",
+        "active_ms": 82193,
+        "notes": "Preparedindependent12observationclassifier source/runtime/all5classes/2controlledcases/3stdoutphases/4PNGs, keepsoriginalfailureuniquecauseUNCLASSIFIED. Preparednotappliedminimaltest-onlyQwenwaitpredicate strengthenssameexistingprefabsencewaitwithactualproviderEnabled; alloldassertions/inputactions/defaultdeadline/waitcount unchanged. No frozenrepo edits/noAI.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_qwen_readiness_diagnostic.py",
+          "/workspace/scratch/notels-postqueue-fixes/qwen-readiness-fixture-evolution.prepared.json",
+          "/workspace/scratch/notels-postqueue-fixes/QwenUiTest.readiness-fixed.kt"
+        ],
+        "canonical_source_frozen_at": "53befffee0b0343e81b004cd51c80a195eee061d"
+      },
+      {
+        "start": "2026-11-30T04:12:52.153724+00:00",
+        "scope": "Prepare guarded test-onlyfixture10 save/proper110/next1276 source gate, retaining allQwen assertions and unchangedwaitdeadline conditional on actual12+4originalviews",
+        "source_head": "53befffee0b0343e81b004cd51c80a195eee061d",
+        "end": "2026-11-30T04:13:40.733383+00:00",
+        "active_ms": 48579,
+        "notes": "Preparedguardedfreshfixture10 publisher: requiresactual12+4manual/source/noLive/freshleases; stagesonlytest-positive-wait/docs/closedjournaloutsidefrozenrepo, preservesoldfreeze/journalbytehashbeforeexactreconciliation; Mainunchanged. Expectedproper110/13 andnewfull1276/280freshinventory, no diagnostictests/logs/selectorsmerged. Notexecuted/notappliedwithoutactualevidence.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/save_and_target10_qwen_fixture.py"
+        ],
+        "canonical_source_frozen_at": "53befffee0b0343e81b004cd51c80a195eee061d"
+      },
+      {
+        "start": "2026-11-30T04:14:03.390929+00:00",
+        "scope": "Independently verifyactual12Qwen controlledUI/prefs/keys outcomes and inspectall4freshoriginaldiagnosticPNGs before anytestfixturechange",
+        "source_head": "53befffee0b0343e81b004cd51c80a195eee061d",
+        "end": "2026-11-30T04:14:40.054737+00:00",
+        "active_ms": 36663,
+        "notes": "Actual12/0/0/all5/APIHTML/source/runtime12pins verified. Controlledpausedprefabsent+providerdisabled/oldclickignored thenreleased+ordinaryreadyOpenAI/model/keypreserved; original4passedfocused NOTuniqueoriginalfullcauseproof. ALL4freshoriginalPNG ACTUALLYVIEWED/hashbound; pauseddisabledlabelandnormalreleasedUI correct, injectedGroqcaptionqualified. Same-deadlinepredicatefixnowauthorizedbyevidence/noassertweakening.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/qwen-readiness.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/qwen-readiness-reviewed.json"
+        ],
+        "canonical_source_frozen_at": "53befffee0b0343e81b004cd51c80a195eee061d"
       }
     ],
     "status": "paused_between_active_slices"
@@ -3104,7 +3217,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T03:36:37.166998+00:00",
+  "updated_at": "2026-11-30T04:14:40.054737+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

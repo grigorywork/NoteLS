@@ -90,7 +90,10 @@ class QwenUiTest {
             bitmap.recycle()
         }
         compose.onNodeWithText("Удалить ключ").performScrollTo().performClick()
-        compose.waitUntil { !app.getSharedPreferences(AndroidTransformSecrets.GROQ_PREFS, 0).contains("encrypted") }
+        compose.waitUntil {
+            !app.getSharedPreferences(AndroidTransformSecrets.GROQ_PREFS, 0).contains("encrypted") &&
+                !compose.onNodeWithTag("settings-choice-ai-provider").fetchSemanticsNode().config.contains(SemanticsProperties.Disabled)
+        }
         assertEquals("fixture-openai-key", open.read()); assertNull(groq.read())
         compose.onNodeWithTag("settings-choice-ai-provider").performScrollTo().performClick()
         compose.onNodeWithText("OpenAI").performClick()

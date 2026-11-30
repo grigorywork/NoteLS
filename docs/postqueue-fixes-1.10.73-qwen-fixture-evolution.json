@@ -1,0 +1,18 @@
+{
+  "status": "APPLIED_AFTER_ACTUAL_CONTROLLED12_OBSERVATIONS",
+  "parent": "53befffee0b0343e81b004cd51c80a195eee061d",
+  "path": "app/src/test/java/com/notessync/app/ai/QwenUiTest.kt",
+  "before_sha256": "a8616f6cf703abf932beb06fcdc1057e5b51d8cf276b5263839841bfa1ee0045",
+  "candidate_sha256": "d9686556514d09cc9e30e7b5ef3550798eeeaa48f05de3e8a19a5a8fa23e380a",
+  "all_old_assertions_literal_unchanged": true,
+  "all_old_public_touch_input_actions_unchanged": true,
+  "existing_default_wait_budget_and_wait_count_unchanged": true,
+  "no_new_model_or_key_or_network": true,
+  "no_production_source_change": true,
+  "full_test_count_expected_unchanged1276": true,
+  "original_failure_unique_internal_cause_NOT_claimed": true,
+  "diagnostic_run": 46351254338,
+  "original_full_failure_unique_cause_classified": false,
+  "all_original_assertions_and_public_touch_actions_unchanged": true,
+  "same_existing_wait_count_and_default_deadline": true
+}

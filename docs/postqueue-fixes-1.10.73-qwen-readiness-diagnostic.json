@@ -1,0 +1,115 @@
+{
+  "status": "INDEPENDENT_CONTROLLED_PREF_ABSENCE_PRECEDES_UI_READY_OBSERVATIONS_NOT_RELEASE_PASS",
+  "workflow_run": {
+    "id": 46351254338,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-fixes73-qwen-readiness-diagnostic",
+    "head_sha": "a8585dd782d9d425da07a3f8960f97439d46782b"
+  },
+  "artifact_id": 15346786257,
+  "archive_bytes": 203093,
+  "archive_sha256": "3e86508731ba4348647a15abd60d99adacf73bdbd91c2ff01a9c1c334f093771",
+  "tests": 12,
+  "failures": 0,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.ai.GroqSettingsTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6f98cd4b9d21edd3b4ff9d71eff8deb3dc7b1ad2694f2e941a4d0647894efaa0"
+    },
+    {
+      "name": "com.notessync.app.ai.GroqSecretsTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "09e76be2fca3b31e745300b0bf85e725ea7e639c20f9f8f9a811f619b5cf1829"
+    },
+    {
+      "name": "com.notessync.app.ai.QwenClearReadinessDiagnosticTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "89db1e9cdcaf446d5ba198e41691f0d63cecbf13b140fa4ec9958513b57868dd"
+    },
+    {
+      "name": "com.notessync.app.ai.QwenUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b04433700adac77d46081f1ebce186c29c029e4bdc0241c725984343b7727524"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformSettingsTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "b0f86777d599f5eecfb97aa5d08cd2f7de061424ef48c9a3121210b7d5fdae03"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.ai.GroqSettingsTest": [],
+    "com.notessync.app.ai.GroqSecretsTest": [],
+    "com.notessync.app.ai.QwenClearReadinessDiagnosticTest": [],
+    "com.notessync.app.ai.QwenUiTest": [],
+    "com.notessync.app.ai.TransformSettingsTest": []
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.ai.GroqSettingsTest": [],
+    "com.notessync.app.ai.GroqSecretsTest": [],
+    "com.notessync.app.ai.QwenClearReadinessDiagnosticTest": [
+      "QWEN_CLEAR_OBSERVATION phase=paused prefAbsent=true providerEnabled=false optionVisible=false noNetwork=true\nQWEN_CLEAR_OBSERVATION phase=released prefAbsent=true providerEnabled=true provider=OPENAI openAiWholeKeyUnchanged=true groqKeyAbsent=true noNetwork=true\nQWEN_CLEAR_OBSERVATION phase=ordinary prefAbsent=true providerEnabled=true provider=OPENAI openAiWholeKeyUnchanged=true groqKeyAbsent=true noNetwork=true\n"
+    ],
+    "com.notessync.app.ai.QwenUiTest": [],
+    "com.notessync.app.ai.TransformSettingsTest": []
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {
+    "qwen-readiness-preview/qwen-clear-ordinary.png": "c8b100693723a3ac7828ae785b1ab5db7057f0e3d4b5fc652d1a0134c9ad774e",
+    "qwen-readiness-preview/qwen-clear-paused.png": "61b5b2759ef701b97d5ed5a22470c84c13822616c115b90dc8136d0bc31d0069",
+    "qwen-readiness-preview/qwen-clear-released.png": "c8b100693723a3ac7828ae785b1ab5db7057f0e3d4b5fc652d1a0134c9ad774e",
+    "settings-preview/qwen-settings-320.png": "7987d4228f85ca0117bbf8879da3b31de166314c9fd3a33c2fbeea9eabbfc3b7"
+  },
+  "source": "a8585dd782d9d425da07a3f8960f97439d46782b",
+  "unchanged_product_source": "53befffee0b0343e81b004cd51c80a195eee061d",
+  "job_id": 141625074035,
+  "job_conclusion": "success",
+  "actual_pref_absent_while_provider_disabled_and_original_touch_ignored": true,
+  "actual_release_and_ordinary_ready_switch_preserves_OpenAI_key_and_model": true,
+  "actual_original_Qwen_failures": 0,
+  "original_full_failure_unique_cause_classified": false,
+  "all_original_Qwen_assertions_and_default_waits_preserved": true,
+  "no_real_network_AI_or_account_key": true,
+  "real_production_component_and_software_AES_store": true,
+  "actual_signed_APK_tested": false,
+  "diagnostic_workflow_never_merge": true,
+  "manual_images_reviewed": false,
+  "verified_at": "2026-11-30T04:14:03.597839+00:00",
+  "manual_originals": {
+    "source": "a8585dd782d9d425da07a3f8960f97439d46782b",
+    "unchanged_product_source": "53befffee0b0343e81b004cd51c80a195eee061d",
+    "archive_sha256": "3e86508731ba4348647a15abd60d99adacf73bdbd91c2ff01a9c1c334f093771",
+    "raw_proof_sha256": "c45e18f1730041b5f9c8fc896557836ec22c9b72b178242bc6114ff79527782e",
+    "screenshots": {
+      "qwen-readiness-preview/qwen-clear-ordinary.png": "c8b100693723a3ac7828ae785b1ab5db7057f0e3d4b5fc652d1a0134c9ad774e",
+      "qwen-readiness-preview/qwen-clear-paused.png": "61b5b2759ef701b97d5ed5a22470c84c13822616c115b90dc8136d0bc31d0069",
+      "qwen-readiness-preview/qwen-clear-released.png": "c8b100693723a3ac7828ae785b1ab5db7057f0e3d4b5fc652d1a0134c9ad774e",
+      "settings-preview/qwen-settings-320.png": "7987d4228f85ca0117bbf8879da3b31de166314c9fd3a33c2fbeea9eabbfc3b7"
+    },
+    "all_images_viewed": true,
+    "manual_gate_passed": true,
+    "findings": [],
+    "assessments": {
+      "qwen-readiness-preview/qwen-clear-ordinary.png": "Actuallyviewedcompleteoriginal: OpenAIselected/model_fixture_visible/enabledproviderafterreleasedorordinaryclear. FixedGroqstoreinjectedonlyfortiming means OpenAIkeycaptionnotsetupisfixturecontext, not multi-vaultUIclaim; independentOpenAIkeyreadassertunchanged.",
+      "qwen-readiness-preview/qwen-clear-paused.png": "Actuallyviewedcompleteoriginal: controlledpausedrealproductionsection provider/toggle/key/deletearevisiblydisabledwhileoldSavedcaptionstillpresent; no optionpopup. Prefabsenceindependentlyassertedbeforemarker. No productbugclaim.",
+      "qwen-readiness-preview/qwen-clear-released.png": "Actuallyviewedcompleteoriginal: OpenAIselected/model_fixture_visible/enabledproviderafterreleasedorordinaryclear. FixedGroqstoreinjectedonlyfortiming means OpenAIkeycaptionnotsetupisfixturecontext, not multi-vaultUIclaim; independentOpenAIkeyreadassertunchanged.",
+      "settings-preview/qwen-settings-320.png": "Actuallyviewedcompleteoriginalbeforedelete: correctGroqselected/blanknewkey/save-disabled/delete-enabled/sourceproductionsection320; no overlap/privateplaintextkey. Original4casespassedfocused; exactoriginalfullcauseunclassified."
+    },
+    "at": "2026-11-30T04:14:40.016811+00:00"
+  }
+}
