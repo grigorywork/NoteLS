@@ -33,7 +33,8 @@ internal object NoteFragments {
         val sql = "WITH RECURSIVE selected AS ($selected), numbered AS (SELECT selected.*,$pieces AS fragmentCount FROM selected), " +
             "series(fragmentIndex) AS (SELECT 0 UNION ALL SELECT fragmentIndex+1 FROM series " +
             "WHERE fragmentIndex+1<(SELECT MAX(fragmentCount) FROM numbered)) " +
-            "SELECT $projection FROM numbered CROSS JOIN series WHERE fragmentIndex<fragmentCount ORDER BY $order,fragmentIndex"
+            // Business sort keys can tie. Keep every note's parts adjacent before assembly.
+            "SELECT $projection FROM numbered CROSS JOIN series WHERE fragmentIndex<fragmentCount ORDER BY $order,id,fragmentIndex"
         return SimpleSQLiteQuery(sql, args)
     }
 

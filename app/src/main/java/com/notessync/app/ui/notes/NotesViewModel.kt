@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import com.notessync.app.ui.tasks.*
 import java.time.ZoneId
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 enum class NoteSort { BY_DATE, BY_NAME, BY_DUE }
@@ -192,16 +193,32 @@ class NotesViewModel @JvmOverloads constructor(
 
     fun protectNotebook(notebook: NotebookEntity, password: String) {
         biometrics.cancel()
+        if (!viewModelScope.isActive) return
+        val authorization = ProtectionSession.notebookAuthentication(notebook.id)
+        if (!authorization.isCurrent()) return
         viewModelScope.launch {
-            val record = withContext(Dispatchers.Default) { PasswordProtector.create(password) }
-            db.withTransaction {
-                val fresh = notebookDao.getById(notebook.id) ?: return@withTransaction
-                if (fresh.isDiary || fresh.isDeleted || fresh.isProtected || fresh.syncId != notebook.syncId) return@withTransaction
-                notebookDao.update(fresh.copy(isProtected = true, passwordHash = record.hash, passwordSalt = record.salt,
-                    updatedAt = nextChangeTimestamp(fresh.updatedAt), dirty = true))
-                ProtectionSession.unlockNotebook(fresh.id)
+            try {
+                val record = withContext(Dispatchers.Default) { PasswordProtector.create(password) }
+                val committed = db.withTransaction {
+                    val fresh = notebookDao.getById(notebook.id) ?: return@withTransaction false
+                    if (!authorization.isCurrent() || fresh.isDiary || fresh.isDeleted || fresh.isProtected ||
+                        fresh.syncId != notebook.syncId) return@withTransaction false
+                    notebookDao.update(fresh.copy(isProtected = true, passwordHash = record.hash, passwordSalt = record.salt,
+                        updatedAt = nextChangeTimestamp(fresh.updatedAt), dirty = true))
+                    true
+                }
+                // Publish access only after the credential write commits, with a fresh owner check.
+                if (committed && authorization.isCurrent()) db.withTransaction {
+                    val fresh = notebookDao.getById(notebook.id)
+                    if (fresh != null && fresh.syncId == notebook.syncId && !fresh.isDiary && !fresh.isDeleted &&
+                        fresh.isProtected && fresh.passwordHash == record.hash && fresh.passwordSalt == record.salt) {
+                        withContext(Dispatchers.Main.immediate) { authorization.complete() }
+                    }
+                }
+            } finally {
+                authorization.close()
             }
-        }
+        }.invokeOnCompletion { authorization.close() }
     }
 
     fun unlockNotebook(notebook: NotebookEntity, password: String, onResult: (Boolean) -> Unit) {

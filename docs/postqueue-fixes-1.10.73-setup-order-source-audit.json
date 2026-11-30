@@ -1,0 +1,23 @@
+{
+  "status": "SOURCE_CORRECTIONS_APPLIED_NOT_COMPILED_OR_FIXED_PASS",
+  "parent": "42fa82a328fb3501e3bc949ba22313968e50efd4",
+  "app_test_baseline_before_changes": "4e7541511da168af6e193155b87b78b9c620ea58",
+  "production_files": {
+    "app/src/main/java/com/notessync/app/data/local/dao/NoteFragments.kt": "a7368a3e892c388cae07a199ce2174d1fc71d5fb372a65422d78223947732e84",
+    "app/src/main/java/com/notessync/app/security/ListTaskProtection.kt": "308b189a1b4a150ba42aa7a16bf9af769e8e0284d5c6afa0641028dde7fc0811",
+    "app/src/main/java/com/notessync/app/ui/notes/EditorTaskProtection.kt": "f2c4ec415a6941cf265a76184bd6b687a0e52c54258809b730b4b31ebc8f245f",
+    "app/src/main/java/com/notessync/app/ui/notes/NotesViewModel.kt": "823df8aa1c50076c522b9ad15b3dcc022ee8356c6a59b27fae2452a3f60b4696"
+  },
+  "new_tests": 21,
+  "diagnostic_actual": "264/14/0/47,250pass;10order+3globalsetup+1incidentaljoincontroltimeout",
+  "fragment_change": "business-order,id,fragmentIndex guarantees contiguous complete notes on ties; noquerycount/join/window/bytechanges",
+  "setup_change": "existing bounded owner tickets consumed atomically after fresh credential checks; notebook grant after credential transaction commits; all tickets closed even child never starts",
+  "notebook_extra_query_qualified": "one fresh owner/credential check after actual setup write; unrelated sync snapshot SELECT budget unchanged",
+  "test_only_wait_change": "Editor uses existingtaskProtectionBusy, list existingcompletioncallback with same15s; ALLwholeowner/grant/currentpassword assertionsretained. OldjoinAll exactchildnotcaptured, no uniqueinternalcauseclaim",
+  "unchanged_convertToNote": true,
+  "unchanged_legacy_QuickTransform_and_TransformUI": true,
+  "no_diagnostic_markers_in_app": true,
+  "schema_unchanged": true,
+  "no_new_background_jobs_observers_or_poll": true,
+  "proper_target_lint_assemble_full_signed_native_manual_pending": true
+}

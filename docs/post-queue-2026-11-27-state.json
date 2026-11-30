@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 5234446,
+    "active_ms": 5851187,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2471,6 +2471,95 @@
           "/workspace/scratch/notels-postqueue-fixes/capture-setup-order-plan.json",
           "/workspace/scratch/notels-postqueue-fixes/publish_capture_setup_order_diagnostic.py"
         ]
+      },
+      {
+        "start": "2026-11-30T00:21:52.535813+00:00",
+        "scope": "Inspect exact official Room2.6.1 transaction coroutine dispatch semantics against temporary capture-stage observations and large-row reader context",
+        "source_head": "42fa82a328fb3501e3bc949ba22313968e50efd4",
+        "end": "2026-11-30T00:22:28.048627+00:00",
+        "active_ms": 35512,
+        "notes": "Read exactofficialdeclaredRoom2.6.1ktxsource: nestedtransactioneventloop/inheritedcontext, callerresume andconflatedqueryFlow. Passing7arch_disk_io markers alone notproof ofthreadbug; no sourcepatch. ExistingfragmentassemblyTX/query-budgetpreserved, tiedorderingawaitsNativeRoom264. Incorrectinitialsourcefilenamecat failednoevidence; correctedactualRoomDatabaseExt+CoroutinesRoomread/hashlogged, resolvedbinaryhashnotmeasured.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/room261-capture-source-review.json",
+          "/workspace/scratch/notels-postqueue-fixes/capture-diagnostic.zip.verification.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:23:21.027312+00:00",
+        "scope": "Prepare independent264-case diagnostic verification with exact source overlays, runtime pins, cases and failure-stage evidence; no assumed failure counts",
+        "source_head": "42fa82a328fb3501e3bc949ba22313968e50efd4",
+        "end": "2026-11-30T00:23:21.351360+00:00",
+        "active_ms": 324,
+        "notes": "Prepared strict264diagnostic verifier foractual47class/casecounts, exact5appoverlays, original232selectors+32controls, original15s and6SDK12SHA512. RequiresnewhelpersGHAcompile step andactualsuspensionmarkers; failurecount/classification onlyfromfreshreports, no expectedfailurefaking. Notexecutedyet/Androidstillpending.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_capture_setup_order.py",
+          "/workspace/scratch/notels-postqueue-fixes/capture-setup-order-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:24:11.078603+00:00",
+        "scope": "Review corrective editor readability, legitimate protected drafts and current-session media/voice callbacks against the actual two-task privacy regression and retained controls",
+        "source_head": "42fa82a328fb3501e3bc949ba22313968e50efd4",
+        "end": "2026-11-30T00:25:49.870765+00:00",
+        "active_ms": 98792,
+        "notes": "Reviewed immediateprivateUIreturn/currentstate subscription, existingrowvslegitimateprotectednewdraftreadability, closingvisible-disabled distinction, Voicecycleinvalidatedbeforecancel/finalfocusowner checks, media freshresolve+finalwrite/cleanup. No additionalconfirmedbug/sourcechange fromreview, no frame/nativeclaim. QueuedSETUPcandidate stillawaitsactual264.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/editor-readability-media-voice-source-review.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:26:28.059073+00:00",
+        "scope": "Review native cold-widget causal controls and potential process-start repaint confounders against the unchanged72 and corrective73 application startup paths",
+        "source_head": "42fa82a328fb3501e3bc949ba22313968e50efd4",
+        "end": "2026-11-30T00:28:11.031338+00:00",
+        "active_ms": 102972,
+        "notes": "Reviewed startupconfounders: month-only fixture excludesweekly/compact startup updates; factorydatarefresh is not hostrootreplacement. Addedcurrentnonce armed0callback/stale report andsecondrawPIDabsence AFTERhostarming BEFOREbroadcast; independentverifierrequiresboth. Actual205hostPASS/ASTonly; changedclockJava needsfreshGHAcompile, noAndroid/naturalmidnightclaim or deadlineincrease.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/widget-cold-causality-review.json",
+          "scripts/release_widget_clock_probe.py",
+          "scripts/widget_clock_host_probe.py",
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_widget.py"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:29:08.674172+00:00",
+        "scope": "Prepare archive-bound manual review for the future70 primary and68 critical original release screenshots, preserving separate raw proofs and explicit failed-image findings",
+        "source_head": "42fa82a328fb3501e3bc949ba22313968e50efd4",
+        "end": "2026-11-30T00:30:10.082872+00:00",
+        "active_ms": 61408,
+        "notes": "Preparedseparate70primary/68critical ORIGINALPNGmanualreviewhelper: strictsource/APK/rawflags/rootcounts, originalarchive+proofSHA, perartifactextraction preservingpaths, explicitmarkAFTERview/rejectfindings, finishonlyallviews/nofindings andimmutablefinishedreview. Syntaxcheckedonly; NOTinitialized/executed/no138viewclaim. Caller muststillbindbotharchives sameSignedsource/APK atfinalclose.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/manual_corrective_native_review.py",
+          "/workspace/scratch/notels-postqueue-fixes/manual-corrective-native-review-plan.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:31:27.091726+00:00",
+        "scope": "Independently inspect actual broad capture/setup/ordering diagnostic counts and traces before any corrective product edits",
+        "source_head": "42fa82a328fb3501e3bc949ba22313968e50efd4",
+        "end": "2026-11-30T00:33:18.038362+00:00",
+        "active_ms": 110946,
+        "notes": "Actual264/14/0/47classes/runtime12pins/source5overlaysindependentlyverified:10fragmenttie failuresbothSDK+2synccontrolsPASS;3realPBKDF2globalsetupregrantsconfirmed(AUD012extension);1editorpositive timedoutincidentaljoinAllovernewVMchildren, exactchildnotcaptured. Alloriginal232PASSandQuickUI2effectscomplete, loadingrootcausestillUNCLASSIFIED. Planfixuniqueidtiebreaker/currentowner tickets; fixture mustwaitspecificexistingbusy/completionwithsame15s+ALLoutcomeassertions.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/capture-setup-order.zip.verification.json",
+          "docs/postqueue-fixes-1.10.73-setup-order-diagnostic.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:33:27.094818+00:00",
+        "scope": "Fix actual NativeRoom fragment tie ordering and real queued credential setup regrants using existing bounded revocation tickets; retain whole-parent/positive controls and original15s",
+        "source_head": "42fa82a328fb3501e3bc949ba22313968e50efd4",
+        "end": "2026-11-30T00:36:53.882155+00:00",
+        "active_ms": 206787,
+        "notes": "Fixedactual10tieorderingfailures withuniqueidtiebreaker;3setupregrantpaths nowcurrentboundedownertickets/checks/atomicconsume/closeoncancellation. Notebookgrantaftercredentialcommit+freshownerproof(onequalifiedextraquery), convert/dates/schema/legacyQuickUIunchanged. Copied21regressions; editor/listwaitspecificexistingbusy/callbacksame15s, alloutcomeassertionsretained(oldjoinchildnotcaptured). Proper264/47plan actualsourcecounted, noCAPTURE_DIAG/leakedselectors; notcompiledyet. Sourceaudits/diffcheck saved.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/target7-source-audit.json",
+          "/workspace/scratch/notels-postqueue-fixes/target7-plan.json",
+          "app/src/main/java/com/notessync/app/data/local/dao/NoteFragments.kt",
+          "app/src/main/java/com/notessync/app/security/ListTaskProtection.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/EditorTaskProtection.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/NotesViewModel.kt"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2484,7 +2573,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T00:18:43.606587+00:00",
+  "updated_at": "2026-11-30T00:36:53.882155+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

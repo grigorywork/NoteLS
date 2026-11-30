@@ -22,6 +22,11 @@ class ClockNativeEvidenceGuardsTest(unittest.TestCase):
     def test_public_delete_requires_no_remaining_host_ids(self):
         value=self.report('delete')|{'widget_id':-1,'owned_ids':[]};p.report_valid(value,'a'*32,'delete')
         with self.assertRaises(AssertionError):p.report_valid(value|{'owned_ids':[17]},'a'*32,'delete')
+    def test_armed_watch_proves_no_provider_update_before_the_explicit_clock_event(self):
+        value={'status':'armed','mode':'watch','nonce':'a'*32,'host_pid':1234,'widget_id':17,'updates':0,'stale_visible':True}
+        p.armed_valid(value,'a'*32,1234,17)
+        for change in [{'status':'success'},{'mode':'bind'},{'nonce':'b'*32},{'host_pid':1235},{'widget_id':18},{'updates':1},{'stale_visible':False}]:
+            with self.assertRaises(AssertionError):p.armed_valid(value|change,'a'*32,1234,17)
     def test_rtc_nonwakeup_epoch_from_supported_native_dump_shapes(self):
         legacy='Current Alarm Manager state:\n    RTC #0: Alarm{abc type 1 when 1795996800000 com.notessync.app}\n      tag=*alarm*:'+p.ACTION+'\n'
         modern=legacy.replace('when 1795996800000','origWhen 1795996800000 whenElapsed 1234')

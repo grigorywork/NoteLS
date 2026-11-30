@@ -44,6 +44,27 @@ def report_valid(value,nonce,mode):
     return value
 
 
+def armed_valid(value,nonce,host_pid,widget_id):
+    assert value['status']=='armed' and value['mode']=='watch' and value['nonce']==nonce
+    assert value['host_pid']==host_pid and value['widget_id']==widget_id
+    assert value['updates']==0 and value['stale_visible'] is True
+    return value
+
+
+def receive_armed(label,nonce,host_pid,widget_id):
+    remote=f'/sdcard/Android/data/{PACKAGE}/files/clock-armed.json'
+    def read():
+        raw=subprocess.run(['adb','shell','cat',remote],capture_output=True,text=True,timeout=15)
+        if raw.returncode==1 and 'No such file' in raw.stderr+raw.stdout:return None
+        assert raw.returncode==0,raw.stderr
+        value=json.loads(raw.stdout)
+        if value.get('nonce')!=nonce:return None
+        return armed_valid(value,nonce,host_pid,widget_id)
+    result=running.wait(read,'Current clock host was not armed on the stale view',seconds=20)
+    (OUT/(label+'-armed-report.json')).write_text(json.dumps(result,indent=2))
+    return result
+
+
 def start(mode,label):
     nonce=uuid.uuid4().hex
     args=['shell','am','start','-W','-f','0x24000000','-n',PACKAGE+'/.HostActivity','--es','mode',mode,'--es','nonce',nonce]
@@ -97,6 +118,9 @@ def main():
             absent=subprocess.run(['adb','shell','pidof',ui.PACKAGE],capture_output=True,text=True,timeout=15)
             assert absent.returncode==1 and not absent.stdout.strip(),'Actual NoteLS process must be absent before the cold event'
             event_nonce=start('watch',key+'-after')
+            armed=receive_armed(key,event_nonce,host_pid,widget_id)
+            post_arm=subprocess.run(['adb','shell','pidof',ui.PACKAGE],capture_output=True,text=True,timeout=15)
+            assert post_arm.returncode==1 and not post_arm.stdout.strip(),'Arming the public host must not restart NoteLS before the clock broadcast'
             command=['shell','am','broadcast','-a',action,'-n',ui.PACKAGE+'/.widget.CalendarWidgetProvider']
             result=ui.adb(*command);assert 'Broadcast completed:' in result and 'Permission Denial' not in result
             fresh=receive('watch',key+'-after',event_nonce)
@@ -107,6 +131,7 @@ def main():
             (OUT/(key+'-processes.txt')).write_text(ui.adb('shell','dumpsys','activity','processes'))
             value={'action':action,'command':command,'result':result,'root_fixture_explicit_protected_broadcast':True,
                 'old_pid':pid,'new_pid':new_pid,'absence_before_broadcast':{'args':absent.args,'exit_code':absent.returncode,'stdout':absent.stdout,'stderr':absent.stderr},
+                'armed_report':armed,'absence_after_host_armed':{'args':post_arm.args,'exit_code':post_arm.returncode,'stdout':post_arm.stdout,'stderr':post_arm.stderr},
                 'stale_report':stale,'fresh_report':fresh,'synthetic_stale_view_did_not_receive_a_cached_update':True}
             events.append(value);(OUT/(key+'-event.json')).write_text(json.dumps(value,indent=2))
         nonce=start('delete','deleted');deleted=receive('delete','deleted',nonce);capture('deleted',nonce,'Owned widget deleted')

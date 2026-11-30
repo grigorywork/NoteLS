@@ -24,6 +24,9 @@ internal class ListTaskProtection(context: Context, private val db: AppDatabase,
 
     fun change(target: NoteCardEntry, password: String, remove: Boolean, onResult: (Boolean) -> Unit) {
         if (mutableBusy.value) return
+        if (!scope.isActive) { onResult(false); return }
+        val authorization = if (remove) null else ProtectionSession.taskAuthentication(target.syncId)
+        if (authorization?.isCurrent() == false) { onResult(false); return }
         val token = ++generation
         mutableBusy.value = true
         pending = scope.launch {
@@ -38,11 +41,12 @@ internal class ListTaskProtection(context: Context, private val db: AppDatabase,
                     null
                 } else withContext(Dispatchers.Default) { PasswordProtector.create(password) }
                 ensureActive()
-                if (generation != token) return@launch
+                if (generation != token || authorization?.isCurrent() == false) return@launch
                 withContext(NonCancellable) {
                     changed = db.withTransaction {
                         val fresh = db.noteDao().getById(expected.id) ?: return@withTransaction false
-                        if (fresh.protectionSnapshot() != expected || generation != token || !actions.canAccess(fresh)) return@withTransaction false
+                        if (fresh.protectionSnapshot() != expected || generation != token || !actions.canAccess(fresh) ||
+                            authorization?.isCurrent() == false) return@withTransaction false
                         db.noteDao().updateTaskProtection(fresh.id, record != null, record?.hash, record?.salt,
                             nextChangeTimestamp(fresh.updatedAt, System.currentTimeMillis()))
                         true
@@ -53,7 +57,7 @@ internal class ListTaskProtection(context: Context, private val db: AppDatabase,
                             val fresh = db.noteDao().getTaskProtection(expected.id)
                             withContext(Dispatchers.Main.immediate) {
                                 if (generation == token && fresh == expected.copy(isProtected = true, passwordHash = record!!.hash,
-                                        passwordSalt = record.salt)) ProtectionSession.unlockTask(expected.syncId)
+                                        passwordSalt = record.salt)) requireNotNull(authorization).complete()
                             }
                         }
                         BackupManager.noteChanged()
@@ -62,7 +66,10 @@ internal class ListTaskProtection(context: Context, private val db: AppDatabase,
                     }
                 }
             } catch (error: Exception) { if (error is CancellationException) throw error }
-            finally { if (generation == token) { mutableBusy.value = false; onResult(changed) } }
-        }
+            finally {
+                authorization?.close()
+                if (generation == token) { mutableBusy.value = false; onResult(changed) }
+            }
+        }.also { job -> job.invokeOnCompletion { authorization?.close() } }
     }
 }

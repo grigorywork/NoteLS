@@ -87,12 +87,14 @@ internal class EditorTaskProtection(context: Context, private val db: AppDatabas
         // Cached scalar access can already be revoked. Still enter the existing fresh flush
         // guard so the request records denial; no credential proof/grant starts before it.
         if (busy || !scope.isActive || !parent.task || parent.isProtected != remove) { onResult(false); return }
+        val authorization = if (remove) null else ProtectionSession.taskAuthentication(parent.syncId)
+        if (authorization?.isCurrent() == false) { onResult(false); return }
         val token = ++generation
         busy = true
         pending = scope.launch {
             var applied = false
             try {
-                if (!parent.flush() || generation != token || !parent.editable) return@launch
+                if (!parent.flush() || generation != token || !parent.editable || authorization?.isCurrent() == false) return@launch
                 val expected = db.noteDao().getTaskProtection(parent.noteId) ?: return@launch
                 if (!expected.isTask || expected.isDeleted || expected.isPurged || expected.syncId.isBlank() ||
                     expected.isProtected != remove || expected.syncId != parent.syncId) return@launch
@@ -101,15 +103,15 @@ internal class EditorTaskProtection(context: Context, private val db: AppDatabas
                     if (!withContext(Dispatchers.Default) { PasswordProtector.verify(password, current) }) return@launch
                     null
                 } else withContext(Dispatchers.Default) { PasswordProtector.create(password) }
-                if (generation != token || !parent.editable) return@launch
+                if (generation != token || !parent.editable || authorization?.isCurrent() == false) return@launch
                 saveMutex.withLock {
-                    if (generation != token || !parent.editable) return@withLock
+                    if (generation != token || !parent.editable || authorization?.isCurrent() == false) return@withLock
                     // Commit and matching editor cache must complete together even if the screen exits.
                     withContext(NonCancellable) {
                         val timestamp = db.withTransaction {
                             val fresh = db.noteDao().getById(expected.id) ?: return@withTransaction null
                             if (fresh.protectionSnapshot() != expected || parent.noteId != expected.id ||
-                                generation != token) return@withTransaction null
+                                generation != token || authorization?.isCurrent() == false) return@withTransaction null
                             if (!actions.canAccess(fresh)) { parent.denied(); return@withTransaction null }
                             val now = if (fresh.updatedAt == Long.MAX_VALUE) Long.MAX_VALUE
                                 else maxOf(System.currentTimeMillis(), fresh.updatedAt + 1)
@@ -124,7 +126,7 @@ internal class EditorTaskProtection(context: Context, private val db: AppDatabas
                                 withContext(Dispatchers.Main.immediate) {
                                     if (generation == token && fresh == expected.copy(isProtected = true,
                                             passwordHash = record!!.hash, passwordSalt = record.salt)) {
-                                        ProtectionSession.unlockTask(expected.syncId)
+                                        requireNotNull(authorization).complete()
                                     }
                                 }
                             }
@@ -135,7 +137,10 @@ internal class EditorTaskProtection(context: Context, private val db: AppDatabas
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
                 parent.failed()
-            } finally { if (generation == token) { busy = false; onResult(applied) } }
-        }
+            } finally {
+                authorization?.close()
+                if (generation == token) { busy = false; onResult(applied) }
+            }
+        }.also { job -> job.invokeOnCompletion { authorization?.close() } }
     }
 }

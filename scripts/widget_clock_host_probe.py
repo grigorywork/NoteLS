@@ -64,6 +64,10 @@ public class HostActivity extends Activity {
                 if(widget==null)throw new AssertionError("No bound widget");widget.stale();
             }else if("watch".equals(mode)){
                 if(widget==null||widget.updates!=0||!old(widget))throw new AssertionError("Stale control not established");
+                JSONObject armed=new JSONObject();armed.put("status","armed");armed.put("mode",mode);armed.put("nonce",nonce);
+                armed.put("host_pid",android.os.Process.myPid());armed.put("widget_id",widgetId);
+                armed.put("updates",widget.updates);armed.put("stale_visible",old(widget));
+                saveFile("clock-armed.json",armed);
             }else if("delete".equals(mode)){
                 if(widget==null||widgetId<0)throw new AssertionError("No owned widget to delete");
                 host.deleteAppWidgetId(widgetId);widgetId=-1;root.removeAllViews();
@@ -87,8 +91,9 @@ public class HostActivity extends Activity {
         }catch(Throwable error){failure(error);}
     }
     private void failure(Throwable error){try {JSONObject value=new JSONObject();value.put("status","failure");value.put("nonce",nonce);value.put("error",error.toString());save(value);}catch(Exception ignored) {}}
-    private void save(JSONObject value)throws Exception{File folder=getExternalFilesDir(null);if(folder==null)throw new AssertionError("No helper directory");
-        folder.mkdirs();File target=new File(folder,"clock.json"),temporary=new File(folder,"clock.pending");try(FileOutputStream stream=new FileOutputStream(temporary)){stream.write(value.toString().getBytes("UTF-8"));}if(!temporary.renameTo(target))throw new AssertionError("Atomic report publish failed");}
+    private void save(JSONObject value)throws Exception{saveFile("clock.json",value);}
+    private void saveFile(String name,JSONObject value)throws Exception{File folder=getExternalFilesDir(null);if(folder==null)throw new AssertionError("No helper directory");
+        folder.mkdirs();File target=new File(folder,name),temporary=new File(folder,name+".pending");try(FileOutputStream stream=new FileOutputStream(temporary)){stream.write(value.toString().getBytes("UTF-8"));}if(!temporary.renameTo(target))throw new AssertionError("Atomic report publish failed");}
 }
 '''
 MANIFEST=f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{PACKAGE}">
