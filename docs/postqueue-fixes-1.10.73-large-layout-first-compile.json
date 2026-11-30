@@ -1,0 +1,37 @@
+{
+  "status": "TEST_COMPILE_FAILURE_NO_ANDROID_TESTS_EXECUTED",
+  "source": "2f7020d41bd69bf6e0f52dade9e9c86c4f41227d",
+  "test_source": "32fbe7d15e11fa205039a8d18554cea18fbc22a4",
+  "run": 46364063343,
+  "job": 141665542616,
+  "artifact_id": 15351308836,
+  "archive_sha256": "2804582839963980dd4f60a0b4b90befe3135e3d8dc6a4d03b3c078bbb08c243",
+  "archive_bytes": 1666,
+  "actual_errors": [
+    "e: file:///home/runner/work/NoteLS/NoteLS/app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt:75:47 Unresolved reference 'dp'.",
+    "e: file:///home/runner/work/NoteLS/NoteLS/app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt:75:55 Unresolved reference 'dp'.",
+    "e: file:///home/runner/work/NoteLS/NoteLS/app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt:127:46 This testing API is experimental and is likely to be changed or removed entirely"
+  ],
+  "product_Kotlin_and_Java_compile_completed": true,
+  "android_unit_tests_executed": false,
+  "lint_assemble_completed": false,
+  "GHA209_host_tests_passed": true,
+  "runtime6SDK12SHA512_verified": true,
+  "initial_local_validation_path_guard_failed_before_any_product_or_test_mutation": {
+    "expected_wrong": "runtime.json",
+    "actual_exact": "robolectric-runtime/runtime.json",
+    "corrected_from_actual_zip_manifest": true
+  },
+  "correction_TEST_ONLY": {
+    "path": "app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt",
+    "before_sha256": "d5562418404216978d130b75d3d1a589fa76ed55f3856751c2128e4d87df435b",
+    "after_sha256": "6e7f36f6a0fb56df08919073c208d44ec8339332c924364cb834fd3f305be880",
+    "exact_additions_only": [
+      "import androidx.compose.ui.unit.dp",
+      "@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)"
+    ],
+    "all_assertions_inputs_and15s_deadlines_byteequal": true,
+    "all_product_sources_unchanged": true
+  },
+  "at": "2026-11-30T06:12:29.435230+00:00"
+}

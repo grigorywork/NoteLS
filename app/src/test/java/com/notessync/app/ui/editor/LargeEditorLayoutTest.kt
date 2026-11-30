@@ -9,6 +9,7 @@ import android.app.Application
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.ClipboardManager
@@ -42,6 +43,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.SQLiteMode
 
 /** Actual production screen/layout/VM/Room; no mocked layout or larger Constraints limits. */
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28, 35], application = Application::class, qualifiers = "ru-w360dp-h800dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
