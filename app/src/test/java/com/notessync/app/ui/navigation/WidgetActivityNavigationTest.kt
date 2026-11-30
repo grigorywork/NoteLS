@@ -1,6 +1,7 @@
 package com.notessync.app.ui.navigation
 
 import android.app.Application
+import android.content.Intent
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -53,6 +54,17 @@ class WidgetActivityNavigationTest {
             compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
         }
     }
+
+    private fun withDifferentWidgetIntent(incoming: Intent, checks: () -> Unit) {
+        val activity = compose.activity
+        try {
+            compose.runOnIdle { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, incoming) }
+            checks()
+        } finally {
+            // ActivityScenario uses the original filterEquals identity to observe destruction.
+            compose.runOnIdle { activity.intent = intent }
+        }
+    }
     @Test fun `cold widget launch and repeated intent open exact note while recreation restores just one editor`() {
         await(hasText(note.title) and hasSetTextAction())
         compose.onNodeWithContentDescription("Назад").performClick(); await(hasContentDescription("Поиск заметок"))
@@ -70,17 +82,18 @@ class WidgetActivityNavigationTest {
         await(hasText(note.title) and hasSetTextAction())
         compose.onNodeWithTag("editor-body").performTextReplacement("Unsaved widget text")
         val create = WidgetNoteLinks.createIntent(RuntimeEnvironment.getApplication())
-        compose.runOnIdle { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(compose.activity, create) }
-        await(hasText("Заголовок") and hasSetTextAction())
-        compose.onNodeWithTag("editor-title").performTextInput("New widget note")
-        compose.onNodeWithContentDescription("Назад").performClick()
-        await(hasText("Unsaved widget text") and hasSetTextAction())
-        runBlocking {
-            val dao = AppDatabase.get(RuntimeEnvironment.getApplication()).noteDao()
-            Assert.assertEquals("Unsaved widget text", dao.getById(note.id)!!.content)
-            val created = dao.getRecentWidgetNotes().single { it.title == "New widget note" }
-            Assert.assertFalse(dao.getById(created.id)!!.isTask)
-            Assert.assertNull(dao.getById(created.id)!!.notebookId)
+        withDifferentWidgetIntent(create) {
+            await(hasText("Заголовок") and hasSetTextAction())
+            compose.onNodeWithTag("editor-title").performTextInput("New widget note")
+            compose.onNodeWithContentDescription("Назад").performClick()
+            await(hasText("Unsaved widget text") and hasSetTextAction())
+            runBlocking {
+                val dao = AppDatabase.get(RuntimeEnvironment.getApplication()).noteDao()
+                Assert.assertEquals("Unsaved widget text", dao.getById(note.id)!!.content)
+                val created = dao.getRecentWidgetNotes().single { it.title == "New widget note" }
+                Assert.assertFalse(dao.getById(created.id)!!.isTask)
+                Assert.assertNull(dao.getById(created.id)!!.notebookId)
+            }
         }
     }
     @Test fun `tapping a different widget row swaps editor identity after preserving the current draft`() {
@@ -92,12 +105,13 @@ class WidgetActivityNavigationTest {
         val request = WidgetNoteLinks.collectionTemplate(app, 42).apply {
             fillIn(WidgetNoteLinks.fillIn(second.id, second.syncId), 0)
         }
-        compose.runOnIdle { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(compose.activity, request) }
-        await(hasText(second.title) and hasSetTextAction())
-        compose.onNodeWithText("Second body").assertIsDisplayed()
-        Assert.assertEquals("First unsaved text", runBlocking { AppDatabase.get(app).noteDao().getById(note.id)!!.content })
-        compose.onNodeWithContentDescription("Назад").performClick()
-        await(hasText("First unsaved text") and hasSetTextAction())
+        withDifferentWidgetIntent(request) {
+            await(hasText(second.title) and hasSetTextAction())
+            compose.onNodeWithText("Second body").assertIsDisplayed()
+            Assert.assertEquals("First unsaved text", runBlocking { AppDatabase.get(app).noteDao().getById(note.id)!!.content })
+            compose.onNodeWithContentDescription("Назад").performClick()
+            await(hasText("First unsaved text") and hasSetTextAction())
+        }
     }
 
 }
