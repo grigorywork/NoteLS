@@ -4,13 +4,14 @@ import com.notessync.app.ui.home.*
 import com.notessync.app.data.board.ObjectBoardStore
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NotebookEntity
-import com.notessync.app.notes.board.BoardPayload
-import com.notessync.app.notes.board.BoardPayloads
-import com.notessync.app.ui.board.BoardEdit
-import com.notessync.app.ui.board.ObjectBoardView
+import com.notessync.app.ui.board.NotebookBoardPane
+import com.notessync.app.ui.board.BoardWorkspaceToolbar
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
-import kotlinx.coroutines.flow.flowOf
 import com.notessync.app.i18n.uiText
 import android.os.SystemClock
 import android.widget.Toast
@@ -38,6 +39,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -119,7 +121,8 @@ fun NotesListScreen(
     onOpenAgenda: () -> Unit = onOpenCalendar,
     onOpenDiary: () -> Unit = {},
     onCreateEntry: ((Boolean, NotebookEntity?) -> Unit)? = null,
-    onCreateBoardEntry: ((NotebookEntity, String, Boolean) -> Unit)? = null,
+    onCreateBoardEntry: ((NotebookEntity, String?, Boolean) -> Unit)? = null,
+    onOpenBoardEntry: ((NoteCardEntry) -> Unit)? = null,
     onExit: (() -> Unit)? = null
 ) {
     val settingsContext = androidx.compose.ui.platform.LocalContext.current
@@ -203,32 +206,47 @@ fun NotesListScreen(
         biometricLifecycle.addObserver(observer)
         onDispose { biometricLifecycle.removeObserver(observer); boardStarted = false }
     }
-    val boardOwner = creationNotebook?.takeIf {
-        boardStarted && creationTarget?.allows(it, boardProtection) == true
+    val boardNotebooks = notebooks.filter { !it.isDiary && !it.isDeleted }
+    fun canReadBoard(owner: NotebookEntity, session: com.notessync.app.security.ProtectionState): Boolean =
+        com.notessync.app.notes.NotebookTarget(owner.id, owner.syncId).allows(owner, session)
+
+    val readableBoards = boardNotebooks.filter { canReadBoard(it, boardProtection) }
+    val boardOwner = creationNotebook?.takeIf { book -> boardStarted && canReadBoard(book, boardProtection) }
+    var showBoard by rememberSaveable { mutableStateOf(false) }
+    var comparison by remember { mutableStateOf(emptyList<Long>()) }
+    LaunchedEffect(filter) {
+        if (filter != NoteFilter.All && filter !is NoteFilter.Notebook) {
+            showBoard = false
+            comparison = emptyList()
+        }
     }
-    val boardFlow = remember(boardOwner?.id, boardOwner?.syncId) {
-        boardOwner?.let { boardDatabase.objectBoardDao().observe(it.id, it.syncId) } ?: flowOf(null)
-    }
-    val boardRow by key(boardOwner?.id, boardOwner?.syncId) {
-        boardFlow.collectAsStateWithLifecycle(initialValue = null)
-    }
-    val boardPayload = remember(boardRow, boardOwner?.syncId) {
-        boardRow?.takeIf { it.notebookId == boardOwner?.id }?.let { BoardPayloads.decode(it.payload) }
-    }
-    var showBoard by rememberSaveable(creationTarget?.syncId) { mutableStateOf(false) }
     fun boardActive(owner: NotebookEntity): Boolean =
-        boardStarted && (viewModel.filter.value as? NoteFilter.Notebook)?.id == owner.id &&
-            com.notessync.app.notes.NotebookTarget(owner.id, owner.syncId).allows(owner, ProtectionSession.state.value)
-    fun editBoard(owner: NotebookEntity, card: NoteCardEntry?, enable: Boolean = false, edit: BoardEdit) {
+        boardStarted && showBoard && ((viewModel.filter.value as? NoteFilter.Notebook)?.id == owner.id || owner.id in comparison) &&
+            canReadBoard(owner, ProtectionSession.state.value)
+
+    fun performBoardAction(action: suspend () -> Boolean) {
         scope.launch {
-            try {
-                if (boardStore.edit(owner, { boardActive(owner) }, card, enable, edit) && enable && boardActive(owner)) {
-                    showBoard = true
-                }
+            val changed = try {
+                action()
             } catch (error: Exception) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
-                snackbarHostState.showSnackbar(uiText("Не удалось выполнить действие. Повторите."))
+                false
             }
+            if (!changed) snackbarHostState.showSnackbar(uiText("Не удалось выполнить действие. Повторите."))
+        }
+    }
+    fun openBoardEntry(owner: NotebookEntity, column: String?, task: Boolean) {
+        if (boardActive(owner)) {
+            if (onCreateBoardEntry != null) onCreateBoardEntry(owner, column, task)
+            else createEntry(task)
+        }
+    }
+    fun chooseBoard(book: NotebookEntity) {
+        comparison = emptyList()
+        if (canReadBoard(book, ProtectionSession.state.value)) viewModel.selectFilter(NoteFilter.Notebook(book.id, book.name))
+        else {
+            notebookUi.notebookUnlockError = false
+            notebookUi.notebookToUnlock = book
         }
     }
 
@@ -263,7 +281,7 @@ fun NotesListScreen(
             imeVisible -> keyboard?.hide()
             drawerOpen -> scope.launch { drawerState.close() }
             hasSelection -> selected = emptyMap()
-            showBoard -> showBoard = false
+            showBoard -> { showBoard = false; comparison = emptyList() }
             else -> onExit?.let(exitConfirmation::press)
         }
     }
@@ -318,7 +336,7 @@ fun NotesListScreen(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 TopAppBar(
-                    title = { Text(filterTitle(filter), style = MaterialTheme.typography.titleMedium,
+                    title = { Text(if (showBoard) uiText("Доска") else filterTitle(filter), style = MaterialTheme.typography.titleMedium,
                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
@@ -332,15 +350,10 @@ fun NotesListScreen(
                         IconButton(onClick = onOpenSync) {
                             Icon(Icons.Default.Sync, contentDescription = uiText("Синхронизация"))
                         }
-                        if (boardOwner != null && selected.isEmpty()) {
-                            IconButton(onClick = {
-                                if (boardActive(boardOwner)) {
-                                    if (boardPayload != null || showBoard) showBoard = !showBoard
-                                    else editBoard(boardOwner, null, enable = true) { board, _ -> board }
-                                }
-                            }) {
+                        if ((filter == NoteFilter.All || boardOwner != null) && selected.isEmpty()) {
+                            IconButton(onClick = { showBoard = !showBoard; comparison = emptyList() }) {
                                 Icon(if (showBoard) Icons.AutoMirrored.Filled.ViewList else Icons.Default.ViewColumn,
-                                    uiText(if (showBoard) "Список" else "Доска"))
+                                    uiText(if (showBoard) "Режим списка" else "Доска"))
                             }
                         }
                         HomeActionsMenu(sort, viewModel::selectSort, filter, viewModel::selectFilter, onOpenSettings)
@@ -363,7 +376,7 @@ fun NotesListScreen(
             }
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-                DockedSearchBar(
+                if (!showBoard) DockedSearchBar(
                     inputField = {
                         SearchBarDefaults.InputField(
                             query = query,
@@ -401,32 +414,55 @@ fun NotesListScreen(
                 )
 
                 if (showBoard) {
-                    if (boardOwner != null && boardPayload is BoardPayload.Editable) {
-                        val owner = boardOwner
-                        key(owner.syncId, boardProtection, query, sort, listSession) {
-                            val cardsFlow = remember {
-                                viewModel.boardCards(owner, query, sort, boardProtection)
-                            }
-                            val boardCards by cardsFlow.collectAsStateWithLifecycle(emptyList())
-                            val cards = visibleNotes(boardCards, notebooks, boardProtection, false)
-                                .filter { it.notebookId == owner.id }
-                            ObjectBoardView(boardPayload.board, cards,
-                                edit = { card, change -> editBoard(owner, card, edit = change) },
-                                onCreate = { column, task ->
-                                    if (boardActive(owner)) {
-                                        if (column != null && onCreateBoardEntry != null) onCreateBoardEntry(owner, column, task)
-                                        else createEntry(task)
+                    BoardWorkspaceToolbar(
+                        owner = boardOwner, notebooks = boardNotebooks, comparisonBooks = readableBoards,
+                        comparison = comparison, query = query, setQuery = viewModel::onQueryChange,
+                        onPick = ::chooseBoard, onCompare = { comparison = it },
+                        onList = { showBoard = false; comparison = emptyList() },
+                        onCreate = { task -> boardOwner?.let { openBoardEntry(it, null, task) } }
+                    )
+                    val visibleBoards = if (!boardStarted) emptyList() else if (comparison.isEmpty()) listOfNotNull(boardOwner)
+                        else comparison.mapNotNull { id -> readableBoards.firstOrNull { it.id == id } }
+                    BoxWithConstraints(Modifier.fillMaxSize()) {
+                        val paneWidth = if (visibleBoards.size > 1) (maxWidth / 2).coerceAtLeast(288.dp) else maxWidth
+                        Row(Modifier.fillMaxSize().horizontalScroll(rememberScrollState(), enabled = visibleBoards.size > 1),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            visibleBoards.forEach { owner ->
+                                key(owner.syncId, boardProtection, query, sort, listSession) {
+                                    Column(Modifier.width(paneWidth).fillMaxHeight()) {
+                                        if (comparison.isNotEmpty()) {
+                                            Text(owner.name, Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                                style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                                        }
+                                        NotebookBoardPane(
+                                            owner, boardDatabase, boardStore, viewModel, notebooks, boardProtection,
+                                            query, sort, { boardActive(owner) },
+                                            onError = { performBoardAction { false } },
+                                            onCreate = { column, task -> openBoardEntry(owner, column, task) },
+                                            onOpen = { note ->
+                                                performBoardAction {
+                                                    if (!boardActive(owner) || !boardStore.canOpen(owner, note) || !boardActive(owner)) false
+                                                    else {
+                                                        if (onOpenBoardEntry != null) onOpenBoardEntry(note)
+                                                        else onOpenEditor(note.id, note.isTask)
+                                                        true
+                                                    }
+                                                }
+                                            },
+                                            onDuplicate = { card ->
+                                                performBoardAction { boardStore.duplicate(owner, { boardActive(owner) }, card) }
+                                            },
+                                            onComplete = { card ->
+                                                performBoardAction { boardStore.toggleCompletion(owner, { boardActive(owner) }, card) }
+                                            },
+                                            onMoveCompleted = { card, column ->
+                                                performBoardAction { boardStore.toggleCompletion(owner, { boardActive(owner) }, card, true, column) }
+                                            }
+                                        )
                                     }
-                                },
-                                onOpen = { if (boardActive(owner) && ProtectionSession.isUnlocked(it)) onOpenEditor(it.id, it.isTask) },
-                                onComplete = { if (boardActive(owner)) viewModel.toggleCompleted(it) },
-                                onTimer = { if (boardActive(owner)) viewModel.toggleTaskTimer(it) },
-                                onCountdown = { card, command ->
-                                    viewModel.editBoardCountdown(owner, card, command) { boardActive(owner) }
-                                })
+                                }
+                            }
                         }
-                    } else if (boardOwner != null && boardPayload is BoardPayload.Unsupported) {
-                        Text(uiText("Для просмотра доски обновите NoteLS"), Modifier.padding(16.dp))
                     }
                     return@Column
                 }

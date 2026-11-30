@@ -15,11 +15,14 @@ import kotlin.coroutines.resumeWithException
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.notessync.app.sync.android.SyncViewModel
+import com.notessync.app.ui.board.BoardEditorCard
 import com.notessync.app.ui.screens.AnalyticsScreen
 import com.notessync.app.ui.screens.CalendarScreen
 import com.notessync.app.ui.screens.NoteEditorScreen
@@ -39,13 +42,17 @@ object Routes {
     const val DIARY = "diary"
     const val AGENDA = "agenda" // Legacy in-app route; no Daily Planner menu item.
     const val QUOTES = "quotes"
-    const val EDITOR = "editor?noteId={noteId}&isTask={isTask}&dayKey={dayKey}&notebookId={notebookId}&notebookSyncId={notebookSyncId}&boardColumnId={boardColumnId}"
+    private const val EDITOR_ARGUMENTS = "?noteId={noteId}&isTask={isTask}&dayKey={dayKey}&notebookId={notebookId}&notebookSyncId={notebookSyncId}&boardColumnId={boardColumnId}"
+    const val EDITOR = "editor$EDITOR_ARGUMENTS"
+    const val BOARD_EDITOR = "board-editor$EDITOR_ARGUMENTS&expectedNoteSyncId={expectedNoteSyncId}"
 
     fun editor(noteId: Long = -1L, isTask: Boolean = false, dayKey: Long = -1L,
-        notebookId: Long = -1L, notebookSyncId: String = "", boardColumnId: String = "") =
-        "editor?noteId=$noteId&isTask=$isTask&dayKey=$dayKey" +
+        notebookId: Long = -1L, notebookSyncId: String = "", boardColumnId: String = "",
+        boardCard: Boolean = false, expectedNoteSyncId: String = "") =
+        "${if (boardCard) "board-editor" else "editor"}?noteId=$noteId&isTask=$isTask&dayKey=$dayKey" +
             (if (notebookId > 0) "&notebookId=$notebookId&notebookSyncId=${android.net.Uri.encode(notebookSyncId)}" else "") +
-            (if (boardColumnId.isNotEmpty()) "&boardColumnId=${android.net.Uri.encode(boardColumnId)}" else "")
+            (if (boardColumnId.isNotEmpty()) "&boardColumnId=${android.net.Uri.encode(boardColumnId)}" else "") +
+            (if (boardCard && expectedNoteSyncId.isNotEmpty()) "&expectedNoteSyncId=${android.net.Uri.encode(expectedNoteSyncId)}" else "")
 }
 
 @Composable
@@ -61,7 +68,7 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
     fun back() { activity.runOnUiThread { if (!activity.isDestroyed) navController.popBackStack() } }
     fun currentEditor(): com.notessync.app.ui.notes.NoteEditorViewModel? {
         val entry = navController.currentBackStackEntry ?: return null
-        if (entry.destination.route != Routes.EDITOR) return null
+        if (entry.destination.route != Routes.EDITOR && entry.destination.route != Routes.BOARD_EDITOR) return null
         return androidx.lifecycle.ViewModelProvider(entry)[com.notessync.app.ui.notes.NoteEditorViewModel::class.java]
     }
     suspend fun openFromWidget(route: String, singleTop: Boolean = false) {
@@ -103,6 +110,30 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
         }
     }
 
+    val editorArguments = remember {
+        listOf(
+            navArgument("noteId") { type = NavType.LongType; defaultValue = -1L },
+            navArgument("isTask") { type = NavType.BoolType; defaultValue = false },
+            navArgument("dayKey") { type = NavType.LongType; defaultValue = -1L },
+            navArgument("notebookId") { type = NavType.LongType; defaultValue = -1L },
+            navArgument("notebookSyncId") { type = NavType.StringType; defaultValue = "" },
+            navArgument("boardColumnId") { type = NavType.StringType; defaultValue = "" }
+        )
+    }
+    val editorContent: @Composable (Boolean) -> Unit = { boardCard ->
+        NoteEditorScreen(
+            boardCard = boardCard,
+            onBack = { back() },
+            onOpenCalendar = { navigate(Routes.CALENDAR) },
+            onOpenTransformSettings = { navigate("${Routes.SETTINGS}?section=transform") },
+            onDeleted = { event -> activity.runOnUiThread {
+                if (!activity.isDestroyed) {
+                    if (event.id > 0) navController.previousBackStackEntry?.savedStateHandle?.set("deleted_note_event", event)
+                    navController.popBackStack()
+                }
+            } }
+        )
+    }
     AppNavigationHost(controller = navController, start = Routes.NOTES) {
         publicScreen(Routes.NOTES) { backStackEntry ->
             NotesListScreen(
@@ -121,7 +152,11 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                         notebookSyncId = book?.syncId.orEmpty()))
                 },
                 onCreateBoardEntry = { book, column, task ->
-                    navigate(Routes.editor(isTask = task, notebookId = book.id, notebookSyncId = book.syncId, boardColumnId = column))
+                    navigate(Routes.editor(isTask = task, notebookId = book.id, notebookSyncId = book.syncId,
+                        boardColumnId = column.orEmpty(), boardCard = true))
+                },
+                onOpenBoardEntry = { entry ->
+                    navigate(Routes.editor(entry.id, entry.isTask, boardCard = true, expectedNoteSyncId = entry.syncId))
                 },
                 deletedNoteEvents = backStackEntry.savedStateHandle.getStateFlow<com.notessync.app.data.local.model.NoteIdentity?>("deleted_note_event", null),
                 onDeletedEventHandled = {
@@ -129,28 +164,14 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                 }
             )
         }
-        appScreen(
-            route = Routes.EDITOR,
-            arguments = listOf(
-                navArgument("noteId") { type = NavType.LongType; defaultValue = -1L },
-                navArgument("isTask") { type = NavType.BoolType; defaultValue = false },
-                navArgument("dayKey") { type = NavType.LongType; defaultValue = -1L },
-                navArgument("notebookId") { type = NavType.LongType; defaultValue = -1L },
-                navArgument("notebookSyncId") { type = NavType.StringType; defaultValue = "" },
-                navArgument("boardColumnId") { type = NavType.StringType; defaultValue = "" }
-            )
+        appScreen(Routes.EDITOR, editorArguments) { editorContent(false) }
+        dialog(
+            route = Routes.BOARD_EDITOR,
+            arguments = editorArguments + navArgument("expectedNoteSyncId") { type = NavType.StringType; defaultValue = "" },
+            dialogProperties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
-            NoteEditorScreen(
-                onBack = { back() },
-                onOpenCalendar = { navigate(Routes.CALENDAR) },
-                onOpenTransformSettings = { navigate("${Routes.SETTINGS}?section=transform") },
-                onDeleted = { event -> activity.runOnUiThread {
-                    if (!activity.isDestroyed) {
-                        if (event.id > 0) navController.previousBackStackEntry?.savedStateHandle?.set("deleted_note_event", event)
-                        navController.popBackStack()
-                    }
-                } }
-            )
+            BoardEditorCard { editorContent(true) }
         }
         appScreen(Routes.DIARY) {
             com.notessync.app.ui.screens.DiaryScreen(onBack = { back() }, onOpenNote = { id -> navigate(Routes.editor(id)) })

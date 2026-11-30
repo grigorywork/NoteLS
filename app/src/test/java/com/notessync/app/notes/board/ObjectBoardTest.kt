@@ -3,6 +3,7 @@ package com.notessync.app.notes.board
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ObjectBoardTest {
@@ -62,6 +63,28 @@ class ObjectBoardTest {
         assertEquals(BoardPayload.Unsupported(2, future), BoardPayloads.decode(future))
         assertEquals(future, BoardPayloads.merge(future, known))
         assertEquals(future, BoardPayloads.merge(known, future))
+    }
+
+    @Test
+    fun colorVersionMergesLegacyMovesAndKeepsExplicitThemeReset() {
+        val moved = base.putPlacement(BoardPlacement(firstNote, columnId, 20, base.nextRevision(firstReplica)))
+        val colored = base.putColumn(column.copy(color = "blue", revision = base.nextRevision(secondReplica)))
+        val oldPayload = BoardPayloads.encode(moved)
+        val colorPayload = BoardPayloads.encode(colored)
+        assertTrue(oldPayload.contains("\"version\":1"))
+        assertFalse(oldPayload.contains("\"color\""))
+        assertTrue(colorPayload.contains("\"version\":2"))
+        val combined = BoardPayloads.merge(oldPayload, colorPayload)
+        assertEquals(combined, BoardPayloads.merge(colorPayload, oldPayload))
+        val merged = (BoardPayloads.decode(combined) as BoardPayload.Editable).board
+        assertEquals("blue", merged.visibleColumns().single().color)
+        assertEquals(columnId, merged.visibleColumnId(firstNote))
+
+        val reset = merged.putColumn(column.copy(color = "", revision = merged.nextRevision(firstReplica)))
+        val resetPayload = BoardPayloads.encode(reset)
+        assertTrue(resetPayload.contains("\"version\":2"))
+        assertEquals(resetPayload, BoardPayloads.merge(colorPayload, resetPayload))
+        assertEquals(BoardPayload.Editable(reset), BoardPayloads.decode(resetPayload))
     }
 
     private fun id(number: Int): String = "00000000-0000-0000-0000-" + number.toString().padStart(12, '0')

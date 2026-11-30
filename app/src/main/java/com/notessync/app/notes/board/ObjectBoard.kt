@@ -1,5 +1,7 @@
 package com.notessync.app.notes.board
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /**
@@ -12,13 +14,15 @@ data class BoardRevision(val counter: Long, val replicaId: String) : Comparable<
         compareValuesBy(this, other, BoardRevision::counter, BoardRevision::replicaId)
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class BoardColumn(
     val id: String,
     val name: String,
     val position: Long,
     val revision: BoardRevision,
-    val deleted: Boolean = false
+    val deleted: Boolean = false,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val color: String? = null
 )
 
 @Serializable
@@ -78,7 +82,8 @@ data class ObjectBoard(
 }
 
 // A deleted column UUID is never reused. Restore is expressed as a new column.
-private val columnOrder = compareBy(BoardColumn::deleted, BoardColumn::revision, BoardColumn::position, BoardColumn::name)
+private val columnOrder = compareBy(BoardColumn::deleted, BoardColumn::revision, BoardColumn::position,
+    BoardColumn::name, BoardColumn::color)
 private val placementOrder = compareBy(
     BoardPlacement::revision, BoardPlacement::deleted, BoardPlacement::position, BoardPlacement::columnId
 )
@@ -90,8 +95,10 @@ private fun preferredPlacement(candidate: BoardPlacement, current: BoardPlacemen
     if (current == null || placementOrder.compare(candidate, current) > 0) candidate else current
 
 private val boardUuid = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+private val boardColor = Regex("[a-z][a-z0-9_-]{0,15}")
 private fun isBoardUuid(value: String): Boolean = boardUuid.matches(value)
 private fun BoardRevision.isValid(): Boolean = counter > 0 && isBoardUuid(replicaId)
-private fun BoardColumn.isValid(): Boolean = isBoardUuid(id) && name.isNotBlank() && name.length <= 120 && revision.isValid()
+private fun BoardColumn.isValid(): Boolean = isBoardUuid(id) && name.isNotBlank() && name.length <= 120 &&
+    (color.isNullOrEmpty() || boardColor.matches(color)) && revision.isValid()
 private fun BoardPlacement.isValid(): Boolean =
     isBoardUuid(noteId) && (columnId == null || isBoardUuid(columnId)) && revision.isValid()

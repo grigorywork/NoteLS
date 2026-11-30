@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import com.notessync.app.data.backup.EncryptedBackupFixture
 import com.notessync.app.data.board.ObjectBoardStore
+import com.notessync.app.data.local.entity.AttachmentEntity
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.model.NoteCardEntry
 import com.notessync.app.data.local.AppDatabase
@@ -159,6 +160,63 @@ class BoardPersistenceTest {
         val saved = BoardPayloads.decode(db.objectBoardDao().get(book.id)!!.payload) as BoardPayload.Editable
         assertEquals(target, saved.board.visibleColumnId(task.syncId))
         assertEquals(target, saved.board.visibleColumnId(note.syncId))
+    }
+
+    @Test
+    fun duplicateCopiesContentAndPlacementWithIndependentAttachmentsAndClocks() = runBlocking {
+        val book = notebook()
+        val original = NoteEntity(notebookId = book.id, title = "Задача", content = "Исходный текст", isTask = true,
+            taskElapsedMillis = 3_600_000, taskTimerStartedAt = 7, taskCountdownMillis = 30, taskCountdownEndAt = 37,
+            reminderAt = 100, taskColor = "mint")
+        val source = original.copy(id = db.noteDao().upsert(original))
+        val attachment = AttachmentEntity(noteId = source.id, filePath = "attachment.pdf",
+            mimeType = "application/pdf", sizeBytes = 10)
+        db.attachmentDao().upsert(attachment)
+        val column = addColumn("На подписи")
+        val target = column.visibleColumns().single().id
+        val placed = column.putPlacement(BoardPlacement(source.syncId, target, 0, column.nextRevision(UUID.randomUUID().toString())))
+        db.objectBoardDao().put(ObjectBoardEntity(book.id, BoardPayloads.encode(placed)))
+        val store = ObjectBoardStore(app, db)
+        val card = NoteCardEntry(id = source.id, syncId = source.syncId, isTask = true)
+
+        assertTrue(store.duplicate(book, { true }, card))
+
+        val saved = (BoardPayloads.decode(db.objectBoardDao().get(book.id)!!.payload) as BoardPayload.Editable).board
+        val ids = saved.orderedNoteIds(saved.placements.keys, target)
+        assertEquals(source.syncId, ids.first())
+        val copy = db.noteDao().getBySyncId(ids.last())!!
+        assertEquals(source.title, copy.title)
+        assertEquals(source.content, copy.content)
+        assertEquals(source.taskColor, copy.taskColor)
+        assertEquals(source.notebookId, copy.notebookId)
+        assertEquals(0L, copy.taskElapsedMillis)
+        assertNull(copy.reminderAt)
+        assertNull(copy.taskTimerStartedAt)
+        assertNull(copy.taskCountdownEndAt)
+        val attached = db.attachmentDao().getByNoteId(copy.id).single()
+        assertEquals(attachment.filePath, attached.filePath)
+        assertFalse(attachment.syncId == attached.syncId)
+        assertEquals(source, db.noteDao().getById(source.id))
+    }
+
+    @Test
+    fun reopeningIntoAnotherColumnIsAtomicAndRejectsStaleCards() = runBlocking {
+        val book = notebook()
+        val completed = NoteEntity(notebookId = book.id, title = "Задача", isTask = true, isCompleted = true)
+        val id = db.noteDao().upsert(completed)
+        val board = addColumn("На подписи")
+        val target = board.visibleColumns().single().id
+        db.objectBoardDao().put(ObjectBoardEntity(book.id, BoardPayloads.encode(board)))
+        val card = NoteCardEntry(id = id, syncId = completed.syncId, isTask = true, isCompleted = true)
+        val store = ObjectBoardStore(app, db)
+
+        assertFalse(store.toggleCompletion(book, { true }, card, true, UUID.randomUUID().toString()))
+        assertTrue(db.noteDao().getById(id)!!.isCompleted)
+        assertTrue(store.toggleCompletion(book, { true }, card, true, target))
+        assertFalse(db.noteDao().getById(id)!!.isCompleted)
+        assertFalse(store.toggleCompletion(book, { true }, card, true, null))
+        val saved = (BoardPayloads.decode(db.objectBoardDao().get(book.id)!!.payload) as BoardPayload.Editable).board
+        assertEquals(target, saved.visibleColumnId(card.syncId))
     }
 
     private suspend fun notebook(): NotebookEntity =

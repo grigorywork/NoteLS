@@ -1,0 +1,121 @@
+package com.notessync.app.ui.board
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.notessync.app.data.local.entity.NotebookEntity
+import com.notessync.app.i18n.uiText
+
+@Composable
+internal fun BoardWorkspaceToolbar(
+    owner: NotebookEntity?,
+    notebooks: List<NotebookEntity>,
+    comparisonBooks: List<NotebookEntity>,
+    comparison: List<Long>,
+    query: String,
+    setQuery: (String) -> Unit,
+    onPick: (NotebookEntity) -> Unit,
+    onCompare: (List<Long>) -> Unit,
+    onList: () -> Unit,
+    onCreate: (Boolean) -> Unit
+) {
+    var picker by remember { mutableStateOf(false) }
+    var search by remember { mutableStateOf(false) }
+    var add by remember { mutableStateOf(false) }
+    var comparing by remember { mutableStateOf(false) }
+    var stagedIds by remember { mutableStateOf(emptyList<Long>()) }
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f, fill = false)) {
+                OutlinedButton(onClick = { picker = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                    Icon(Icons.Default.Book, null, Modifier.size(18.dp))
+                    Text(owner?.name ?: uiText("Выбрать блокнот"), Modifier.weight(1f, fill = false).padding(horizontal = 6.dp),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(18.dp))
+                }
+                DropdownMenu(picker, { picker = false }) {
+                    notebooks.forEach { book ->
+                        DropdownMenuItem(text = { Text(book.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            onClick = { picker = false; onPick(book) })
+                    }
+                    DropdownMenuItem(text = { Text(uiText("Сравнить блокноты")) }, enabled = comparisonBooks.size >= 2,
+                        onClick = {
+                            picker = false
+                            stagedIds = comparison.ifEmpty { listOfNotNull(owner?.id) }
+                            comparing = true
+                        })
+                }
+            }
+            IconButton(onClick = {
+                search = !search
+                if (!search) { setQuery(""); keyboard?.hide() }
+            }) {
+                Icon(if (search) Icons.Default.Close else Icons.Default.Search, uiText(if (search) "Закрыть поиск" else "Поиск заметок"))
+            }
+            TextButton(onClick = onList) { Text(uiText("Список"), maxLines = 1) }
+            Box {
+                FilledTonalIconButton(enabled = owner != null, onClick = { add = true }) {
+                    Icon(Icons.Default.Add, uiText("Добавить"))
+                }
+                DropdownMenu(add, { add = false }) {
+                    DropdownMenuItem(text = { Text(uiText("Новая заметка")) }, onClick = { add = false; onCreate(false) })
+                    DropdownMenuItem(text = { Text(uiText("Новая задача")) }, onClick = { add = false; onCreate(true) })
+                }
+            }
+        }
+        if (search || query.isNotEmpty()) {
+            TextField(query, setQuery, singleLine = true,
+                placeholder = { Text(uiText("Поиск")) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).focusRequester(focus))
+            LaunchedEffect(search) { if (search) focus.requestFocus() }
+        }
+        if (comparison.isNotEmpty()) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { onCompare(emptyList()) }) { Text(uiText("Закрыть сравнение")) }
+            }
+        }
+    }
+    if (comparing) {
+        AlertDialog(
+            onDismissRequest = { comparing = false },
+            title = { Text(uiText("Сравнить блокноты")) },
+            text = {
+                androidx.compose.foundation.lazy.LazyColumn {
+                    items(comparisonBooks.size) { index ->
+                        val book = comparisonBooks[index]
+                        val checked = book.id in stagedIds
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked, onCheckedChange = {
+                                stagedIds = if (checked) stagedIds - book.id else stagedIds + book.id
+                            })
+                            Text(book.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(enabled = stagedIds.size >= 2, onClick = {
+                comparing = false
+                onCompare(stagedIds)
+            }) { Text(uiText("Сравнить")) } },
+            dismissButton = { TextButton(onClick = { comparing = false }) { Text(uiText("Отмена")) } }
+        )
+    }
+}

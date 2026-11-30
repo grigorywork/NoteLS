@@ -3,6 +3,8 @@ package com.notessync.app.ui.notes.text
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
@@ -37,59 +39,111 @@ internal class FormattingActions(
     val selectAll: () -> Unit
 )
 
-/** Seven equal touch areas fit320dp. Menus never add another permanent toolbar row. */
+internal data class BoardFormattingControls(
+    val expanded: Boolean,
+    val onToggle: () -> Unit,
+    val onDraw: (() -> Unit)?,
+    val onUndo: (() -> Unit)?,
+    val onRedo: (() -> Unit)?
+)
+
+/** Toolbar actions share the same popup and document commands in both editor layouts. */
 @Composable
 internal fun FormattingToolbar(
     active: Map<FormatKind, String?>, advanced: Boolean, activeList: MarkdownEdit.ListKind?,
     popup: FormatPopup?, onPopup: (FormatPopup?) -> Unit, actions: FormattingActions,
-    enabled: Boolean, showTables: Boolean, onTable: () -> Unit, onInsert: () -> Unit
+    enabled: Boolean, showTables: Boolean, onTable: () -> Unit, onInsert: () -> Unit,
+    board: BoardFormattingControls? = null
 ) {
+    @Composable fun RowScope.font() {
+        FormatTool(Modifier.weight(1f), FormatAnchor.FONT, FormatMenu.FULL, popup, onPopup,
+            uiText("Оформление текста"), enabled, active, advanced, activeList, actions,
+            pinnedBold = board != null) {
+            Icon(Icons.Default.TextFields, null, Modifier.size(20.dp))
+        }
+    }
+    @Composable fun RowScope.color() {
+        FormatTool(Modifier.weight(1f), FormatAnchor.COLOR, FormatMenu.COLOR, popup, onPopup,
+            uiText("Цвет текста"), enabled, active, advanced, activeList, actions) {
+            ColorTool(Icons.Default.FormatColorText, active[FormatKind.COLOR], MaterialTheme.colorScheme.primary)
+        }
+    }
+    @Composable fun RowScope.highlight() {
+        FormatTool(Modifier.weight(1f), FormatAnchor.HIGHLIGHT, FormatMenu.HIGHLIGHT, popup, onPopup,
+            uiText("Подложка"), enabled, active, advanced, activeList, actions) {
+            ColorTool(Icons.Default.BorderColor, active[FormatKind.HIGHLIGHT], MaterialTheme.colorScheme.tertiary)
+        }
+    }
+    @Composable fun RowScope.align() {
+        FormatTool(Modifier.weight(1f), FormatAnchor.ALIGN, FormatMenu.ALIGN, popup, onPopup,
+            uiText("Выравнивание"), enabled, active, advanced, activeList, actions, isSelected = true) {
+            Icon(alignmentIcon(active[FormatKind.ALIGN] ?: "START"), null, Modifier.size(20.dp))
+        }
+    }
+    @Composable fun RowScope.listStyle() {
+        FormatTool(Modifier.weight(1f), FormatAnchor.LIST, FormatMenu.LIST, popup, onPopup,
+            uiText("Вид списка"), enabled, active, advanced, activeList, actions, activeList != null) {
+            when (activeList) {
+                MarkdownEdit.ListKind.NUMBER -> Icon(Icons.Default.FormatListNumbered, null, Modifier.size(20.dp))
+                MarkdownEdit.ListKind.LETTER -> Text(if (com.notessync.app.i18n.UiStrings.language == com.notessync.app.i18n.UiLanguage.RUSSIAN) "а≡" else "a≡", style = MaterialTheme.typography.bodyMedium)
+                MarkdownEdit.ListKind.CHECKLIST -> Icon(Icons.Default.Checklist, null, Modifier.size(20.dp))
+                else -> Icon(Icons.AutoMirrored.Filled.FormatListBulleted, null, Modifier.size(20.dp))
+            }
+        }
+    }
+    @Composable fun RowScope.table() {
+        if (showTables) BoxWithConstraints(Modifier.weight(1f)) {
+            val showCaption = board == null && maxWidth >= 48.dp && MaterialTheme.typography.labelSmall.fontSize.value <= 13f
+            IconButton(onClick = onTable, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.GridOn, uiText("Таблица"), Modifier.size(18.dp))
+                    if (showCaption) Text(uiText("Таблица"), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                }
+            }
+        }
+    }
+
+    val toolbar = Modifier.fillMaxWidth().padding(horizontal = 6.dp).heightIn(min = 48.dp)
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {
         Surface(color = MaterialTheme.colorScheme.surface) {
             Column {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp).heightIn(min = 48.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    FormatTool(Modifier.weight(1f), FormatAnchor.FONT, FormatMenu.FULL, popup, onPopup,
-                        uiText("Оформление текста"), enabled, active, advanced, activeList, actions) {
-                        Icon(Icons.Default.TextFields, null, Modifier.size(20.dp))
-                    }
+                Row(toolbar, verticalAlignment = Alignment.CenterVertically) {
+                    font()
                     if (advanced) {
-                        FormatTool(Modifier.weight(1f), FormatAnchor.COLOR, FormatMenu.COLOR, popup, onPopup,
-                            uiText("Цвет текста"), enabled, active, advanced, activeList, actions) {
-                            ColorTool(Icons.Default.FormatColorText, active[FormatKind.COLOR], MaterialTheme.colorScheme.primary)
-                        }
-                        FormatTool(Modifier.weight(1f), FormatAnchor.HIGHLIGHT, FormatMenu.HIGHLIGHT, popup, onPopup,
-                            uiText("Подложка"), enabled, active, advanced, activeList, actions) {
-                            ColorTool(Icons.Default.BorderColor, active[FormatKind.HIGHLIGHT], MaterialTheme.colorScheme.tertiary)
-                        }
-                        FormatTool(Modifier.weight(1f), FormatAnchor.ALIGN, FormatMenu.ALIGN, popup, onPopup,
-                            uiText("Выравнивание"), enabled, active, advanced, activeList, actions,
-                            isSelected = true) {
-                            Icon(alignmentIcon(active[FormatKind.ALIGN] ?: "START"), null, Modifier.size(20.dp))
+                        color()
+                        if (board == null) { highlight(); align() }
+                    }
+                    if (board != null) {
+                        IconToggleButton(checked = active[FormatKind.BOLD] == "1", enabled = enabled,
+                            onCheckedChange = { actions.toggle(FormatKind.BOLD) }, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.Default.FormatBold, uiText("Жирный"), Modifier.size(20.dp))
                         }
                     }
-                    FormatTool(Modifier.weight(1f), FormatAnchor.LIST, FormatMenu.LIST, popup, onPopup,
-                        uiText("Вид списка"), enabled, active, advanced, activeList, actions, activeList != null) {
-                        when (activeList) {
-                            MarkdownEdit.ListKind.NUMBER -> Icon(Icons.Default.FormatListNumbered, null, Modifier.size(20.dp))
-                            MarkdownEdit.ListKind.LETTER -> Text(if (com.notessync.app.i18n.UiStrings.language == com.notessync.app.i18n.UiLanguage.RUSSIAN) "а≡" else "a≡", style = MaterialTheme.typography.bodyMedium)
-                            MarkdownEdit.ListKind.CHECKLIST -> Icon(Icons.Default.Checklist, null, Modifier.size(20.dp))
-                            else -> Icon(Icons.AutoMirrored.Filled.FormatListBulleted, null, Modifier.size(20.dp))
-                        }
-                    }
-                    if (showTables) BoxWithConstraints(Modifier.weight(1f)) {
-                        val showCaption = maxWidth >= 48.dp && MaterialTheme.typography.labelSmall.fontSize.value <= 13f
-                        IconButton(onClick = onTable, enabled = enabled,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.GridOn, uiText("Таблица"), Modifier.size(18.dp))
-                                if (showCaption) Text(uiText("Таблица"), style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                            }
-                        }
-                    }
+                    listStyle()
+                    if (board == null) table()
                     IconButton(onClick = onInsert, enabled = enabled, modifier = Modifier.weight(1f).heightIn(min = 44.dp)) {
-                        Icon(Icons.Default.Add, uiText("Вставить"), Modifier.size(20.dp))
+                        Icon(if (board == null) Icons.Default.Add else Icons.Default.AttachFile, uiText("Вставить"), Modifier.size(20.dp))
+                    }
+                    if (board != null) IconButton(onClick = board.onToggle, modifier = Modifier.weight(1f)
+                        .testTag("board-editor-tools-toggle")) {
+                        Icon(if (board.expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            uiText(if (board.expanded) "Свернуть инструменты" else "Дополнительные инструменты"))
+                    }
+                }
+                if (board?.expanded == true) {
+                    Row(toolbar.testTag("board-editor-extra-tools"), verticalAlignment = Alignment.CenterVertically) {
+                        if (advanced) { highlight(); align() }
+                        table()
+                        IconButton(onClick = { board.onDraw?.invoke() }, enabled = enabled && board.onDraw != null, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.Default.Draw, uiText("Добавить рисунок"), Modifier.size(20.dp))
+                        }
+                        IconButton(onClick = { board.onUndo?.invoke() }, enabled = enabled && board.onUndo != null, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.AutoMirrored.Filled.Undo, uiText("Отменить"), Modifier.size(20.dp))
+                        }
+                        IconButton(onClick = { board.onRedo?.invoke() }, enabled = enabled && board.onRedo != null, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.AutoMirrored.Filled.Redo, uiText("Повторить", context = "history"), Modifier.size(20.dp))
+                        }
                     }
                 }
             }
@@ -101,7 +155,8 @@ internal fun FormattingToolbar(
 private fun FormatTool(modifier: Modifier, anchor: FormatAnchor, menu: FormatMenu,
     popup: FormatPopup?, onPopup: (FormatPopup?) -> Unit, label: String, enabled: Boolean,
     active: Map<FormatKind, String?>, advanced: Boolean, activeList: MarkdownEdit.ListKind?,
-    actions: FormattingActions, isSelected: Boolean = false, content: @Composable RowScope.() -> Unit) {
+    actions: FormattingActions, isSelected: Boolean = false, pinnedBold: Boolean = false,
+    content: @Composable RowScope.() -> Unit) {
     Box(modifier) {
         IconButton(onClick = { onPopup(FormatPopup(anchor, menu)) }, enabled = enabled,
             modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).semantics {
@@ -111,7 +166,7 @@ private fun FormatTool(modifier: Modifier, anchor: FormatAnchor, menu: FormatMen
                 RoundedCornerShape(8.dp)).padding(horizontal = 3.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp), content = content)
         }
-        FormattingPopup(popup, anchor, onPopup, active, advanced, activeList, actions)
+        FormattingPopup(popup, anchor, onPopup, active, advanced, activeList, actions, pinnedBold = pinnedBold)
     }
 }
 
@@ -138,7 +193,8 @@ private val colors = listOf("По теме" to null, "Белый" to "FFFFFFFF",
 @Composable
 internal fun FormattingPopup(popup: FormatPopup?, anchor: FormatAnchor, onPopup: (FormatPopup?) -> Unit,
     active: Map<FormatKind, String?>, advanced: Boolean, activeList: MarkdownEdit.ListKind?, actions: FormattingActions,
-    cellMode: Boolean = false, mixedKinds: Set<FormatKind> = emptySet(), onReset: (() -> Unit)? = null) {
+    cellMode: Boolean = false, mixedKinds: Set<FormatKind> = emptySet(), onReset: (() -> Unit)? = null,
+    pinnedBold: Boolean = false) {
     DropdownMenu(expanded = popup?.anchor == anchor, onDismissRequest = { onPopup(null) }) {
         if (popup?.anchor == anchor) {
             fun close(action: () -> Unit) { action(); onPopup(null) }
@@ -150,7 +206,8 @@ internal fun FormattingPopup(popup: FormatPopup?, anchor: FormatAnchor, onPopup:
                             Triple(FormatKind.ITALIC, Icons.Default.FormatItalic, "Курсив"),
                             Triple(FormatKind.UNDERLINE, Icons.Default.FormatUnderlined, "Подчёркнутый"),
                             Triple(FormatKind.STRIKE, Icons.Default.StrikethroughS, "Зачёркнутый"))
-                            .filter { advanced || it.first in listOf(FormatKind.BOLD, FormatKind.ITALIC) }.forEach { (kind, icon, label) ->
+                            .filter { (!pinnedBold || it.first != FormatKind.BOLD) &&
+                                    (advanced || it.first in listOf(FormatKind.BOLD, FormatKind.ITALIC)) }.forEach { (kind, icon, label) ->
                                 IconToggleButton(checked = active[kind] == "1", onCheckedChange = { actions.toggle(kind) }) {
                                     Icon(icon, uiText(label), Modifier.size(20.dp))
                                 }

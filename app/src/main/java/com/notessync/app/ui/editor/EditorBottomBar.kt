@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.testTag
 import com.notessync.app.ui.notes.text.EditorHistoryActions
+import com.notessync.app.ui.notes.text.BoardFormattingControls
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.notessync.app.reminders.ReminderTime
 import com.notessync.app.ui.notes.NoteEditorViewModel
@@ -53,7 +54,7 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
     notebooks: List<NotebookEntity>, testTag: String, showToolbar: Boolean = true,
     recordingBusy: Boolean = false, voiceClosing: Boolean = false,
     onRecordAudio: () -> Unit = {}, onGallery: () -> Unit = {}, onCamera: () -> Unit = {},
-    onReminder: () -> Unit = {}, voiceIdle: Boolean = true) {
+    onReminder: () -> Unit = {}, voiceIdle: Boolean = true, boardTools: BoardFormattingControls? = null) {
     Box(androidx.compose.ui.Modifier.testTag(testTag)) {
         if (showToolbar) com.notessync.app.ui.notes.text.FormattingToolbar(
             active = viewModel.activeFormatting, advanced = settingsState.advancedFormatting,
@@ -61,7 +62,7 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
             actions = editorFormattingActions(viewModel), enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.previewMode,
             showTables = settingsState.showTables,
             onTable = { ui.dismissMenus(); if (viewModel.tables?.blocks.isNullOrEmpty()) ui.showAddTable = true else ui.popup = EditorPopup.TABLES },
-            onInsert = { ui.showPhotoMenu = true })
+            onInsert = { ui.showPhotoMenu = true }, board = boardTools)
         DropdownMenu(ui.popup == EditorPopup.TABLES, { ui.dismissMenus() }) {
             DropdownMenuItem(text = { Text(uiText("Новая таблица")) }, onClick = { ui.dismissMenus(); ui.showAddTable = true })
             viewModel.tables?.blocks.orEmpty().forEachIndexed { index, table ->

@@ -33,7 +33,8 @@ internal fun NavGraphBuilder.appScreen(route: String, arguments: List<NamedNavAr
         val current = LocalCurrentDestination.current
         // NavHost can retain visibleEntries until its frame/transition cleanup even with None.
         // Dispose the actual outgoing UI independently of that internal cleanup.
-        if (current == null || current == entry) content(entry)
+        if (current == null || current == entry ||
+            (route == Routes.NOTES && current.destination.route == Routes.BOARD_EDITOR)) content(entry)
     }
 }
 

@@ -18,7 +18,8 @@ import com.notessync.app.ui.tasks.*
 import com.notessync.app.ui.theme.LocalGlassTheme
 
 @Composable
-internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState) {
+internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState,
+    showColor: Boolean = true) {
     val enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.taskProtectionBusy
     if (!viewModel.isTask) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {
@@ -41,7 +42,7 @@ internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiStat
                     uiText(if (viewModel.isCompleted) "Выполнено" else "Выполнить"), Modifier.size(20.dp),
                     tint = if (viewModel.isCompleted) MaterialTheme.colorScheme.primary else LocalContentColor.current)
             }
-            IconButton(onClick = { ui.dismissMenus(); ui.showColorDialog = true }, enabled = enabled,
+            if (showColor) IconButton(onClick = { ui.dismissMenus(); ui.showColorDialog = true }, enabled = enabled,
                 modifier = Modifier.size(44.dp).testTag("editor-task-color")) {
                 Icon(Icons.Default.ChangeHistory, uiText("Цвет задачи"), Modifier.size(18.dp),
                     tint = taskColorOption(viewModel.taskColor).accent)

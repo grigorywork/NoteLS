@@ -93,7 +93,8 @@ fun NoteEditorScreen(
     viewModel: NoteEditorViewModel = viewModel(),
     onOpenCalendar: () -> Unit = {},
     imeInsets: WindowInsets = WindowInsets.ime,
-    onOpenTransformSettings: () -> Unit = {}
+    onOpenTransformSettings: () -> Unit = {},
+    boardCard: Boolean = false
 ) {
     val scope = rememberCoroutineScope()
     val ui = remember(viewModel) { EditorUiState() }
@@ -392,7 +393,8 @@ fun NoteEditorScreen(
         (selectionToolbar.status != androidx.compose.ui.platform.TextToolbarStatus.Shown &&
             ui.formatPopup?.anchor != com.notessync.app.ui.notes.text.FormatAnchor.CONTEXT))
     fun voiceIdle(): Boolean = voiceState == com.notessync.app.voice.VoiceState.IDLE
-    val formattingOnTop = settingsState.formattingBarPosition == FormattingBarPosition.TOP
+    val formattingOnTop = boardCard || settingsState.formattingBarPosition == FormattingBarPosition.TOP
+    var boardToolsExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val onRecordAudioAction: () -> Unit = { startAudioRecording() }
     val onGalleryAction: () -> Unit = {
         photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -404,6 +406,11 @@ fun NoteEditorScreen(
     val onReminderAction: () -> Unit = { openReminderMenu() }
     EditorScaffold(
         imeInsets = imeInsets,
+        containerColor = MaterialTheme.colorScheme.background.let { background ->
+            if (boardCard) com.notessync.app.ui.board.boardTint(
+                if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor, background, strength = .12f
+            ) else background
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             Column {
@@ -419,14 +426,23 @@ fun NoteEditorScreen(
                         // Invalidate recognition callbacks in the click itself, before another main-loop callback or frame.
                         ui.showVoice = false; focusAfterVoice = false; voiceManager.cancel()
                         ui.find.start(viewModel.editorIdentity)
-                    })
+                    }, boardCard = boardCard)
                 if (ui.find.open && findReadable) EditorFindBar(ui.find, find)
                 if (ui.showVoice) EditorVoicePanel(ui, settingsState, SettingsRepository.get(context), voiceState,
                     voicePartial, voiceEnabled, onStart = { startVoiceInput() }, onFinish = { finishVoiceInput() },
                     onCancel = voiceManager::cancel, onClose = { voiceManager.cancel(); ui.showVoice = false })
-                if (formattingOnTop) EditorFormattingPanel(viewModel, ui, settingsState, notebooks, "formatting-panel-top",
-                    formattingAllowed(), captureState.busy, voiceClosing, onRecordAudioAction, onGalleryAction,
-                    onCameraAction, onReminderAction, voiceIdle())
+                if (formattingOnTop) {
+                    val boardTools = if (boardCard) com.notessync.app.ui.notes.text.BoardFormattingControls(
+                        expanded = boardToolsExpanded,
+                        onToggle = { ui.formatPopup = null; boardToolsExpanded = !boardToolsExpanded },
+                        onDraw = if (viewModel.hasDrawing) null else viewModel::addDrawing,
+                        onUndo = if (viewModel.historyEnabled && viewModel.canUndo) viewModel::undo else null,
+                        onRedo = if (viewModel.historyEnabled && viewModel.canRedo) viewModel::redo else null
+                    ) else null
+                    EditorFormattingPanel(viewModel, ui, settingsState, notebooks, "formatting-panel-top",
+                        formattingAllowed(), captureState.busy, voiceClosing, onRecordAudioAction, onGalleryAction,
+                        onCameraAction, onReminderAction, voiceIdle(), boardTools)
+                }
             }
         },
         bottomBar = {
@@ -454,7 +470,7 @@ fun NoteEditorScreen(
                 )
             }
             }
-            EditorTaskControls(viewModel, ui, settingsState)
+            EditorTaskControls(viewModel, ui, settingsState, showColor = !boardCard)
 
             EditorTextFields(viewModel, ui, settingsState, historyKeys, titleFocus, contentFocus, captureState.busy, voiceState, voiceClosing,
                 inputMinHeight, viewportHeight, selectionToolbar, find.takeIf { ui.find.open && findReadable })
@@ -475,7 +491,8 @@ fun NoteEditorScreen(
             }
         }
     }
-    EditorDialogs(viewModel, ui, settingsState, attachments, snackbarHostState, scope, onDelete = { deleteNote() })
+    EditorDialogs(viewModel, ui, settingsState, attachments, snackbarHostState, scope,
+        onDelete = { deleteNote() }, boardCard = boardCard)
 }
 
 private fun openNotificationSettings(context: android.content.Context) {

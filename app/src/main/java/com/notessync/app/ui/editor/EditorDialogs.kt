@@ -60,7 +60,8 @@ import kotlinx.coroutines.CoroutineScope
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState,
-    attachments: List<AttachmentEntity>, snackbarHostState: SnackbarHostState, scope: CoroutineScope, onDelete: () -> Unit) {
+    attachments: List<AttachmentEntity>, snackbarHostState: SnackbarHostState, scope: CoroutineScope, onDelete: () -> Unit,
+    boardCard: Boolean = false) {
     val context = LocalContext.current
     val visiblePhoto = attachments.firstOrNull { it.id == ui.openPhoto }
     if (visiblePhoto != null) PhotoPreviewDialog(visiblePhoto, settingsState.photoResize, snackbarHostState,
@@ -153,7 +154,12 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, se
             onDismissRequest = { ui.showColorDialog = false },
             title = { Text(if (viewModel.isTask) uiText("Цвет задачи") else uiText("Цвет заметки")) },
             text = {
-                FlowRow {
+                if (boardCard) com.notessync.app.ui.board.BoardColorChoices(
+                    if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor
+                ) {
+                    viewModel.chooseTaskColor(it)
+                    ui.showColorDialog = false
+                } else FlowRow {
                     if (!viewModel.isTask) FilterChip(selected = viewModel.noteColor.isEmpty(), onClick = {
                         viewModel.chooseTaskColor(""); ui.showColorDialog = false
                     }, label = { Text(uiText("По теме")) }, modifier = Modifier.padding(end = 8.dp, bottom = 8.dp))

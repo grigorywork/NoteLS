@@ -81,6 +81,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     /** id заметки; -1 — новая, создаётся при первом сохранении. */
     var currentNoteId: Long = savedState.get<Long>("noteId") ?: -1L
         private set
+    private val expectedNoteSyncId = savedState.get<String>("expectedNoteSyncId").orEmpty()
 
     private var createdHere: Boolean = savedState["createdHere"] ?: false
     private var deleted = false
@@ -282,6 +283,10 @@ class NoteEditorViewModel @JvmOverloads constructor(
             com.notessync.app.sync.core.SyncWorkGate.transfer(automatic = false) load@{
             if (currentNoteId != -1L) {
                 noteDao.getById(currentNoteId)?.let { note ->
+                    if (expectedNoteSyncId.isNotEmpty() && expectedNoteSyncId != note.syncId) {
+                        accessDenied = true
+                        return@load
+                    }
                     lastSavedNote = note
                     val notebook = note.notebookId?.let { db.notebookDao().getById(it) }
                     isDiaryEntry = notebook?.isDiary == true

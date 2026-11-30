@@ -1,6 +1,8 @@
 package com.notessync.app.notes.board
 
 import com.notessync.app.data.json.JsonDepth
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -16,10 +18,13 @@ internal sealed interface BoardPayload {
 internal object BoardPayloads {
     const val MAX_BYTES = 256 * 1024
     private const val VERSION = 1
+    private const val COLOR_VERSION = 2
     private val json = Json { encodeDefaults = true }
 
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
-    private data class Document(val version: Int, val board: ObjectBoard)
+    private data class Document(val version: Int, val board: ObjectBoard,
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val columnColors: Boolean = false)
 
     fun decode(raw: String): BoardPayload {
         require(raw.length <= MAX_BYTES && raw.encodeToByteArray().size <= MAX_BYTES)
@@ -28,8 +33,10 @@ internal object BoardPayloads {
         val version = (root["version"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
             ?: throw IllegalArgumentException("Invalid board version")
         require(version >= VERSION)
-        if (version > VERSION) return BoardPayload.Unsupported(version, raw)
+        if (version != VERSION && (version != COLOR_VERSION || root["columnColors"] != JsonPrimitive(true)))
+            return BoardPayload.Unsupported(version, raw)
         val board = json.decodeFromJsonElement<Document>(root).board
+        require(version != VERSION || board.columns.values.none { it.color != null })
         require(board.isValid())
         return BoardPayload.Editable(board)
     }
@@ -40,7 +47,10 @@ internal object BoardPayloads {
             columns = board.columns.entries.sortedBy { it.key }.associate { it.key to it.value },
             placements = board.placements.entries.sortedBy { it.key }.associate { it.key to it.value }
         )
-        return json.encodeToString(Document.serializer(), Document(VERSION, ordered)).also {
+        // An explicit reset keeps the version that old peers already received.
+        val hasColors = ordered.columns.values.any { it.color != null }
+        val document = Document(if (hasColors) COLOR_VERSION else VERSION, ordered, hasColors)
+        return json.encodeToString(Document.serializer(), document).also {
             require(it.length <= MAX_BYTES && it.encodeToByteArray().size <= MAX_BYTES)
         }
     }

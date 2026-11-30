@@ -124,4 +124,30 @@ class NotebookActivityNavigationTest {
         selectBook(personal.name); compose.onNodeWithText(saved.title).assertDoesNotExist()
         selectBook(work.name); awaitNode(hasText(saved.title))
     }
+
+    @Test fun `main board opens an editable card above the same notebook board`() {
+        runBlocking {
+            AppDatabase.get(app).noteDao().upsert(NoteEntity(notebookId = work.id, title = "Карточка доски",
+                content = "Исходный текст"))
+        }
+        awaitNode(hasContentDescription("Доска"))
+        compose.onNodeWithContentDescription("Доска").performClick()
+        compose.onNodeWithText("Выбрать блокнот").performClick()
+        compose.onNodeWithText(work.name).performClick()
+        awaitNode(hasText("Карточка доски"))
+        compose.onNodeWithText("Карточка доски").performClick()
+        awaitNode(hasTestTag("board-editor-card") and hasAnyDescendant(hasTestTag("editor-body")))
+        compose.onNodeWithTag("board-editor-extra-tools").assertDoesNotExist()
+        compose.onNodeWithTag("board-editor-tools-toggle").performClick()
+        compose.onNodeWithTag("board-editor-extra-tools").assertIsDisplayed()
+        compose.onNodeWithTag("board-editor-tools-toggle").performClick()
+        compose.onNodeWithTag("editor-title").performTextReplacement("Правка на доске")
+        compose.onNodeWithContentDescription("Закрыть карточку").performClick()
+        awaitNode(hasText("Правка на доске"))
+        compose.onNodeWithTag("board-editor-card").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Режим списка").assertExists()
+        val saved = runBlocking { AppDatabase.get(app).noteDao().observeAll().first().single { it.title == "Правка на доске" } }
+        assertEquals(work.id, saved.notebookId)
+        assertEquals("Исходный текст", saved.content)
+    }
 }

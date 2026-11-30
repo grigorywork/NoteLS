@@ -31,6 +31,13 @@ interface TagDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun attachToNote(crossRef: NoteTagCrossRef)
 
+    @Query(
+        """INSERT OR IGNORE INTO note_tag_cross_ref(noteId, tagId)
+           SELECT :copyId, r.tagId FROM note_tag_cross_ref r JOIN tags t ON t.id = r.tagId
+           WHERE r.noteId = :sourceId AND t.isDeleted = 0"""
+    )
+    suspend fun copyNoteTags(sourceId: Long, copyId: Long)
+
     @Query("DELETE FROM note_tag_cross_ref WHERE noteId = :noteId")
     suspend fun detachAllFromNote(noteId: Long)
 

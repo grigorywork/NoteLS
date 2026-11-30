@@ -18,20 +18,26 @@ import com.notessync.app.ai.QuickTransformAvailability
 import com.notessync.app.ai.quickTransformAvailability
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.notessync.app.ui.board.BoardPaintBlob
+import com.notessync.app.ui.tasks.taskColorOptions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, settings: SettingsState,
     onExit: () -> Unit, onCalendar: () -> Unit, voiceEnabled: Boolean, onVoice: () -> Unit,
     onFormattingPanelChange: (FormattingBarPosition) -> Unit, transformIdle: Boolean = true,
-    onFind: () -> Unit = { ui.showVoice = false; ui.find.start(viewModel.editorIdentity) }) {
+    onFind: () -> Unit = { ui.showVoice = false; ui.find.start(viewModel.editorIdentity) },
+    boardCard: Boolean = false) {
     val context = LocalContext.current.applicationContext
     val quickTransform = remember(context) { quickTransformAvailability(context) }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {
         TopAppBar(title = { Text(uiText(if (viewModel.isTask) "Задача" else "Заметка"),
             style = MaterialTheme.typography.titleMedium, maxLines = 1) },
             navigationIcon = { IconButton(onClick = onExit, modifier = Modifier.size(44.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, uiText("Назад"), Modifier.size(20.dp))
+                Icon(if (boardCard) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
+                    uiText(if (boardCard) "Закрыть карточку" else "Назад"), Modifier.size(20.dp))
             } }, actions = {
                 if (settings.aiEnabled && settings.quickTransformButton && quickTransform == QuickTransformAvailability.AVAILABLE) {
                     IconButton(onClick = { ui.dismissMenus(); ui.showVoice = false; ui.showTransform = true },
@@ -42,12 +48,21 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                         Icon(Icons.Default.AutoFixHigh, uiText("Преобразовать текст"), Modifier.size(20.dp))
                     }
                 }
-                if (viewModel.historyEnabled) {
+                if (viewModel.historyEnabled && !boardCard) {
                     IconButton(onClick = viewModel::undo, enabled = viewModel.canUndo && !viewModel.isClosing, modifier = Modifier.size(44.dp)) {
                         Icon(Icons.AutoMirrored.Filled.Undo, uiText("Отменить"), Modifier.size(20.dp))
                     }
                     IconButton(onClick = viewModel::redo, enabled = viewModel.canRedo && !viewModel.isClosing, modifier = Modifier.size(44.dp)) {
                         Icon(Icons.AutoMirrored.Filled.Redo, uiText("Повторить", context = "history"), Modifier.size(20.dp))
+                    }
+                }
+                if (boardCard) {
+                    val key = if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor
+                    val paletteLabel = uiText(if (viewModel.isTask) "Цвет задачи" else "Цвет заметки")
+                    IconButton(onClick = { ui.dismissMenus(); ui.showColorDialog = true },
+                        enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
+                        modifier = Modifier.size(44.dp).semantics { contentDescription = paletteLabel }) {
+                        BoardPaintBlob(taskColorOptions.firstOrNull { it.key == key }?.accent ?: MaterialTheme.colorScheme.primary)
                     }
                 }
                 Box {
@@ -70,7 +85,7 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                             onClick = { ui.dismissMenus(); onFind() })
                         // Этап 79: одна панель оформления — переключаем её место прямо здесь.
                         val panelOnTop = settings.formattingBarPosition == FormattingBarPosition.TOP
-                        DropdownMenuItem(text = { Text(uiText(if (panelOnTop) "Панель снизу" else "Панель сверху")) },
+                        if (!boardCard) DropdownMenuItem(text = { Text(uiText(if (panelOnTop) "Панель снизу" else "Панель сверху")) },
                             leadingIcon = { Icon(if (panelOnTop) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp, null) },
                             onClick = {
                                 ui.dismissMenus()

@@ -313,13 +313,24 @@ class NotesViewModel @JvmOverloads constructor(
         }
     }
 
-    fun toggleTaskTimer(note: NoteListEntry) {
+    fun toggleTaskTimer(note: NoteListEntry) = toggleTaskTimer(note) { true }
+
+    internal fun toggleBoardTimer(owner: NotebookEntity, card: NoteCardEntry, active: () -> Boolean) =
+        toggleTaskTimer(card) { fresh ->
+            val book = notebookDao.getById(owner.id) ?: return@toggleTaskTimer false
+            active() && fresh.notebookId == owner.id && book.isProtected == owner.isProtected &&
+                book.passwordHash == owner.passwordHash && book.passwordSalt == owner.passwordSalt &&
+                com.notessync.app.notes.NotebookTarget(owner.id, owner.syncId).allows(book, ProtectionSession.state.value)
+        }
+
+    private fun toggleTaskTimer(note: NoteListEntry, accepts: suspend (NoteEntity) -> Boolean) {
         viewModelScope.launch {
             db.withTransaction {
                 val fresh = noteDao.getById(note.id) ?: return@withTransaction
                 if (fresh.syncId != note.syncId || !fresh.isTask || fresh.isDeleted || fresh.isPurged ||
                     (fresh.taskTimerStartedAt != null) != (note.taskTimerStartedAt != null) ||
-                    !actions.canAccess(fresh) || (fresh.isCompleted && fresh.taskTimerStartedAt == null)) return@withTransaction
+                    !actions.canAccess(fresh) || (fresh.isCompleted && fresh.taskTimerStartedAt == null) ||
+                    !accepts(fresh)) return@withTransaction
                 val now = System.currentTimeMillis()
                 val timer = TaskTimer.toggle(fresh.taskElapsedMillis, fresh.taskTimerStartedAt, now)
                 noteDao.update(fresh.copy(taskElapsedMillis = timer.elapsedMillis, taskTimerStartedAt = timer.startedAt, updatedAt = nextChangeTimestamp(fresh.updatedAt, now), dirty = true))
