@@ -59,19 +59,30 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
     val activity = remember(context) { requireNotNull(componentActivity(context)) { "Navigation requires a ComponentActivity" } }
     fun navigate(route: String) { activity.runOnUiThread { if (!activity.isDestroyed) navController.navigate(route) } }
     fun back() { activity.runOnUiThread { if (!activity.isDestroyed) navController.popBackStack() } }
+    fun currentEditor(): com.notessync.app.ui.notes.NoteEditorViewModel? {
+        val entry = navController.currentBackStackEntry ?: return null
+        if (entry.destination.route != Routes.EDITOR) return null
+        return androidx.lifecycle.ViewModelProvider(entry)[com.notessync.app.ui.notes.NoteEditorViewModel::class.java]
+    }
+    suspend fun openFromWidget(route: String, singleTop: Boolean = false) {
+        suspendCancellableCoroutine<Unit> { continuation ->
+            activity.runOnUiThread {
+                if (continuation.isActive) {
+                    try {
+                        if (!activity.isDestroyed) navController.navigate(route) { launchSingleTop = singleTop }
+                        continuation.resume(Unit)
+                    } catch (error: Exception) { continuation.resumeWithException(error) }
+                }
+            }
+        }
+    }
     LaunchedEffect(widgetRequest) {
         if (widgetRequest != null) {
             try {
                 if (withContext(Dispatchers.IO) { WidgetNoteLinks.canOpen(context, widgetRequest) }) {
-                    suspendCancellableCoroutine<Unit> { continuation ->
-                        activity.runOnUiThread {
-                            if (continuation.isActive) {
-                                try {
-                                    if (!activity.isDestroyed) navController.navigate(Routes.editor(widgetRequest.noteId)) { launchSingleTop = true }
-                                    continuation.resume(Unit)
-                                } catch (error: Exception) { continuation.resumeWithException(error) }
-                            }
-                        }
+                    val current = currentEditor()
+                    if (current?.currentNoteId != widgetRequest.noteId && current?.saveNow(force = true) != false) {
+                        openFromWidget(Routes.editor(widgetRequest.noteId))
                     }
                 }
             } finally { onWidgetHandled(widgetRequest.sequence) }
@@ -82,24 +93,9 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
         if (sequence != null) {
             val openCalendar = calendarRequest != null
             try {
-                val entry = navController.currentBackStackEntry
-                // Preserve pending changes when a home-screen widget opens another destination.
-                val saved = if (entry != null && entry.destination.route == Routes.EDITOR) {
-                    androidx.lifecycle.ViewModelProvider(entry)[com.notessync.app.ui.notes.NoteEditorViewModel::class.java]
-                        .saveNow(force = true)
-                } else true
-                if (saved) suspendCancellableCoroutine<Unit> { continuation ->
-                    activity.runOnUiThread {
-                        if (continuation.isActive) {
-                            try {
-                                if (!activity.isDestroyed) {
-                                    if (openCalendar) navController.navigate(Routes.CALENDAR) { launchSingleTop = true }
-                                    else navController.navigate(Routes.editor())
-                                }
-                                continuation.resume(Unit)
-                            } catch (error: Exception) { continuation.resumeWithException(error) }
-                        }
-                    }
+                if (currentEditor()?.saveNow(force = true) != false) {
+                    if (openCalendar) openFromWidget(Routes.CALENDAR, singleTop = true)
+                    else openFromWidget(Routes.editor())
                 }
             } finally {
                 if (openCalendar) onCalendarHandled(sequence) else onCreateNoteHandled(sequence)

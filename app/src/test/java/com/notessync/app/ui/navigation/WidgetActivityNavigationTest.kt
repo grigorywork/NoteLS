@@ -83,4 +83,21 @@ class WidgetActivityNavigationTest {
             Assert.assertNull(dao.getById(created.id)!!.notebookId)
         }
     }
+    @Test fun `tapping a different widget row swaps editor identity after preserving the current draft`() {
+        val app = RuntimeEnvironment.getApplication()
+        val second = NoteEntity(id = 2, syncId = "another-widget-note", title = "Other widget row", content = "Second body")
+        runBlocking { AppDatabase.get(app).noteDao().upsert(second) }
+        await(hasText(note.title) and hasSetTextAction())
+        compose.onNodeWithTag("editor-body").performTextReplacement("First unsaved text")
+        val request = WidgetNoteLinks.collectionTemplate(app, 42).apply {
+            fillIn(WidgetNoteLinks.fillIn(second.id, second.syncId), 0)
+        }
+        compose.runOnIdle { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(compose.activity, request) }
+        await(hasText(second.title) and hasSetTextAction())
+        compose.onNodeWithText("Second body").assertIsDisplayed()
+        Assert.assertEquals("First unsaved text", runBlocking { AppDatabase.get(app).noteDao().getById(note.id)!!.content })
+        compose.onNodeWithContentDescription("Назад").performClick()
+        await(hasText("First unsaved text") and hasSetTextAction())
+    }
+
 }
