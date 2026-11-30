@@ -77,6 +77,8 @@ def start_notes():
 def enter_board():
     ui.tap_when_ready("Доска")
     ui.tap_when_ready("Выбрать блокнот")
+    ui.wait_for_control(WORK)
+    ui.snapshot("01-picker-phone", expected_package=ui.PACKAGE, required_text=WORK)
     ui.tap_when_ready(WORK)
     ui.wait_for_control(TASK)
 
@@ -99,6 +101,11 @@ def run(apk, schema, output):
     ui.tree = input_helper.tree
     set_screen(540, 1000, 200)
     start_notes()
+    ui.tap_when_ready("Действия со списком")
+    ui.tap_when_ready("Настройки")
+    ui.tap_when_ready("Внешний вид")
+    ui.tap_when_ready("Тёмная")
+    ui.wait_pref("theme_mode", "DARK")
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     fixture = output / "fixture-db"
     conn, remote, target = running.copy_database(fixture)
@@ -148,6 +155,12 @@ def run(apk, schema, output):
     ui.wait_for_control(NOTE)
     ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, "Закрыть карточку") is None
                      and ui.match_path(root, TASK), description="close card returns to the same board")
+    ui.tap_when_ready(TASK)
+    ui.wait_for_control("Цвет задачи")
+    ui.snapshot("03-task-editor-phone", expected_package=ui.PACKAGE, required_text=TASK)
+    ui.adb("shell", "input", "keyevent", "BACK")
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, "Закрыть карточку") is None
+                     and ui.match_path(root, TASK), description="system Back closes just the card")
 
     set_screen(1500, 1050, 160)
     root = ui.wait_for_control(SIGNING)
@@ -213,7 +226,7 @@ def run(apk, schema, output):
     return {
         "status": "success", "api": api, "apk_sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
         "main_and_notebook_board": True, "separate_card_and_column_colors": True, "protected_card_hidden": True,
-        "same_notebook_after_editor": True, "both_task_clocks_survive_moves": True,
+        "same_notebook_after_editor": True, "system_back_closes_card": True, "both_task_clocks_survive_moves": True,
         "duplicate_clocks_inactive": True, "real_completed_column": True, "wide_comparison": True,
         "finger": finger, "mouse": mouse,
     }
