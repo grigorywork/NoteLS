@@ -40,6 +40,24 @@ class NotebookActivityNavigationTest {
         }
         override fun after() { AppDatabase.closeInstance(); ProtectionSession.lockAll() }
     }
+
+    @Test fun `notebook search stays behind the magnifier next to Add and clears when closed`() {
+        awaitNode(hasContentDescription("Меню"))
+        compose.onNodeWithContentDescription("Меню").performClick()
+        awaitNode(hasText(work.name))
+        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        val search = compose.onNodeWithContentDescription("Поиск блокнотов")
+        val add = compose.onNodeWithContentDescription("Новый блокнот")
+        search.performScrollTo()
+        assertTrue(search.fetchSemanticsNode().boundsInRoot.right <= add.fetchSemanticsNode().boundsInRoot.left + 1)
+        search.performClick()
+        compose.onNodeWithTag("notebook-search-input").performTextInput("лич")
+        compose.onNodeWithText(work.name).assertDoesNotExist()
+        compose.onNodeWithText(personal.name).assertExists()
+        compose.onNodeWithContentDescription("Закрыть поиск").performClick()
+        compose.onNodeWithText(work.name).assertExists()
+        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+    }
     val compose = AndroidComposeTestRule(ActivityScenarioRule(MainActivity::class.java)) { rule ->
         lateinit var activity: MainActivity; rule.scenario.onActivity { activity = it }; activity
     }

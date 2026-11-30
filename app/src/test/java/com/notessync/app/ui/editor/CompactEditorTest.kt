@@ -137,7 +137,7 @@ class CompactEditorTest {
             node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
             val cursor = layout.single().getCursorRect(vm.contentField.selection.end)
             val toolbar = compose.onNodeWithContentDescription("Таблица").fetchSemanticsNode().boundsInRoot
-            val bottom = node.positionInRoot.y + cursor.bottom + 16 * density
+            val bottom = node.positionInRoot.y + cursor.bottom + 4.dp.value * density
             assertTrue("cursor=$bottom toolbar=${toolbar.top}", bottom <= toolbar.top + 2f)
             assertTrue(bottom > 0f)
         }

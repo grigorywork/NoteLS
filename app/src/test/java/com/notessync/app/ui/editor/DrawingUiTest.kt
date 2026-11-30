@@ -47,7 +47,9 @@ class DrawingUiTest {
         compose.setContent{view=LocalView.current;contentPaddingPx=with(LocalDensity.current){16.dp.toPx()};NoteSyncTheme(darkTheme=true,dynamicColor=false,fontScale=if(english)1.6f else 1f){
             Column(Modifier.requiredSize(viewportWidth.dp,640.dp).testTag("drawing-viewport").verticalScroll(rememberScrollState())){
                 EditorDrawing(state,"identity",enabled,{commits++;state=DrawingState(state.document!!.copy(strokes=state.document!!.strokes+it))},
-                    {state=DrawingState(state.document!!.copy(height=it))},{state=DrawingState(state.document!!.copy(strokes=emptyList()))},{state=DrawingState()},gestureInsets)
+                    {state=DrawingState(state.document!!.copy(height=it))},
+                    {state=DrawingState(state.document!!.copy(version=if(it==Drawings.WIDTH) 1 else 2,width=it))},
+                    {state=DrawingState(state.document!!.copy(strokes=emptyList()))},{state=DrawingState()},gestureInsets)
             }
         }};compose.waitForIdle()
     }
@@ -64,7 +66,8 @@ class DrawingUiTest {
         val points=state.document!!.strokes.single().points
         compose.onNodeWithTag("drawing-paper").performTouchInput{down(Offset(30f,30f));moveTo(Offset(90f,100f));cancel()}
         compose.runOnIdle{assertEquals(1,commits)}
-        compose.onNodeWithContentDescription("Больше полотна").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Размер полотна").performScrollTo().performClick()
+        compose.onNodeWithText("Больше полотна").performClick()
         compose.runOnIdle{assertEquals(10_000,state.document!!.height);assertEquals(points,state.document!!.strokes.single().points)}
         compose.onNodeWithText("Рисунок").performScrollTo().assertIsDisplayed()
         screenshot("drawing-ru-320")
@@ -73,7 +76,7 @@ class DrawingUiTest {
         content(true);compose.onNodeWithContentDescription("Draw").performClick()
         compose.onNodeWithText("Drawing").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Drawing enabled").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Remove canvas").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Drawing actions").assertIsDisplayed()
         screenshot("drawing-en-large-controls-320")
         compose.onNodeWithTag("drawing-paper").performScrollTo().performTouchInput{down(Offset(20f,20f));moveTo(Offset(40f,60f))}
         compose.runOnIdle{enabled=false};compose.waitForIdle()
@@ -81,9 +84,32 @@ class DrawingUiTest {
         compose.runOnIdle{assertEquals(0,commits);assertTrue(state.document!!.strokes.isEmpty())}
         screenshot("drawing-en-large-320")
     }
+
+    @Test fun `ink and thickness menus change the next stroke on an extended canvas`() {
+        content()
+        compose.onNodeWithContentDescription("Цвет чернил").performClick()
+        compose.onAllNodes(hasText("чернила", substring = true)).assertCountEquals(7)
+        compose.onNodeWithText("Розовые чернила").performClick()
+        compose.onNodeWithContentDescription("Толщина линии").performClick()
+        compose.onNodeWithText("Очень толстая линия").performClick()
+        compose.onNodeWithContentDescription("Размер полотна").performClick()
+        compose.onNodeWithText("Шире полотно").performClick()
+        compose.runOnIdle { assertEquals(12_500, state.document!!.width) }
+        compose.onNodeWithContentDescription("Рисовать").performClick()
+        compose.onNodeWithTag("drawing-paper").performScrollTo()
+            .performTouchInput { swipe(Offset(20f,20f),Offset(80f,90f),100) }
+        compose.runOnIdle {
+            val stroke = state.document!!.strokes.single()
+            assertEquals(0xffb23a74L, stroke.color)
+            assertEquals(200, stroke.width)
+        }
+        compose.onNodeWithContentDescription("Действия с рисунком").performScrollTo().performClick()
+        compose.onNodeWithText("Убрать полотно").assertIsDisplayed()
+    }
     @Test fun `viewport width change cancels pending stroke and irregular peer height stays within bounds`() {
         state=DrawingState(InkDocument(height=24_000));content()
-        compose.onNodeWithContentDescription("Больше полотна").performClick()
+        compose.onNodeWithContentDescription("Размер полотна").performClick()
+        compose.onNodeWithText("Больше полотна").performClick()
         compose.runOnIdle{assertEquals(Drawings.MAX_HEIGHT,state.document!!.height)}
         compose.runOnIdle{state=DrawingState(InkDocument())}
         compose.onNodeWithContentDescription("Рисовать").performClick()

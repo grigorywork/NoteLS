@@ -59,14 +59,14 @@ class RunningTaskSettingsUiTest {
         assertFalse(settings.state.value.runningTaskNotifications)
         compose.onNodeWithText("Идущая задача в шторке").performClick(); assertTrue(settings.state.value.runningTaskNotifications)
         compose.onNodeWithTag("settings-help-running-task-notifications").performClick()
-        compose.onNodeWithText("Android ведёт счётчик", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("В шторке видно время задачи", substring = true).performScrollTo().assertIsDisplayed()
         screenshot("settings-ru-320")
     }
     @Test fun `English large font keeps the system-counter explanation and switch accessible`() {
         settings.setUiLanguage(UiLanguage.ENGLISH); settings.setFontScale(1.15f)
         preview(); compose.onNodeWithText("Running task in notifications").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("settings-help-running-task-notifications").performScrollTo().performClick()
-        compose.onNodeWithText("Android runs the notification counter", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("The notification shows the task time", substring = true).performScrollTo().assertIsDisplayed()
         screenshot("settings-en-large-320")
         compose.onNodeWithText("Running task in notifications").performScrollTo().performClick()
         assertFalse(settings.state.value.runningTaskNotifications)

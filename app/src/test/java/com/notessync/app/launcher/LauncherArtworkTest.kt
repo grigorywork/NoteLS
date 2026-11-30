@@ -91,17 +91,15 @@ class LauncherArtworkTest {
             println("ICON_ADAPTIVE api=$api size=$size dark=$count")
             assertTrue("Contour must remain visible in the actual adaptive mask at $size px", count > 10)
             save(bitmap, "adaptive-api$api-$size"); bitmap.recycle()
-            // PlannerShortcut and the application use the default resources, not the Glass alias.
             for (resource in listOf(R.mipmap.ic_launcher, R.mipmap.ic_launcher_round)) {
                 val unchanged = draw(app.resources.getDrawable(resource, null), size)
                 val defaultDark = pixels(unchanged).count(::dark)
                 println("ICON_DEFAULT api=$api size=$size resource=$resource dark=$defaultDark")
-                assertEquals("Default application and Planner artwork must remain without the new contour", 0, defaultDark)
+                assertEquals("Default application artwork must remain without the new contour", 0, defaultDark)
                 unchanged.recycle()
             }
         }
         assertEquals(R.mipmap.ic_launcher, app.applicationInfo.icon)
-        assertEquals("notels-planner", AndroidPlannerShortcut.ID)
     }
     @Test fun `Android28 adaptive launcher keeps the contour inside48 and96 pixel masks`() = adaptive(28)
     @Test @Config(sdk = [35]) fun `Android35 adaptive launcher keeps the contour inside48 and96 pixel masks`() = adaptive(35)

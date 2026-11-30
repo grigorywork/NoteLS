@@ -11,11 +11,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -35,11 +38,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.map
 import com.notessync.app.data.local.AppDatabase
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +51,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -147,6 +155,11 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
             modifier = Modifier.padding(horizontal = 12.dp)
         )
         HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+        var notebookSearchOpen by remember(drawerState.isOpen) { mutableStateOf(false) }
+        var notebookSearch by remember(drawerState.isOpen) { mutableStateOf("") }
+        val ordinaryNotebooks = notebooks.filterNot { it.isDiary }
+        val notebookSearchFocus = remember { FocusRequester() }
+        val keyboard = LocalSoftwareKeyboardController.current
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -159,19 +172,32 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f)
             )
+            IconButton(onClick = {
+                notebookSearchOpen = !notebookSearchOpen
+                if (!notebookSearchOpen) {
+                    notebookSearch = ""
+                    keyboard?.hide()
+                }
+            }) {
+                Icon(if (notebookSearchOpen) Icons.Default.Close else Icons.Default.Search,
+                    contentDescription = uiText(if (notebookSearchOpen) "Закрыть поиск" else "Поиск блокнотов"),
+                    modifier = Modifier.size(20.dp))
+            }
             IconButton(onClick = { notebookUi.showCreateNotebook = true }) {
                 Icon(Icons.Default.Add, contentDescription = uiText("Новый блокнот"))
             }
         }
-        var notebookSearch by remember(drawerState.isOpen) { mutableStateOf("") }
-        val ordinaryNotebooks = notebooks.filterNot { it.isDiary }
-        if (ordinaryNotebooks.size > 1) OutlinedTextField(
-            value = notebookSearch,
-            onValueChange = { notebookSearch = it },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            singleLine = true,
-            label = { Text(uiText("Поиск блокнотов")) }
-        )
+        if (notebookSearchOpen) {
+            TextField(
+                value = notebookSearch,
+                onValueChange = { notebookSearch = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                    .focusRequester(notebookSearchFocus).testTag("notebook-search-input"),
+                singleLine = true,
+                label = { Text(uiText("Поиск блокнотов")) }
+            )
+            LaunchedEffect(notebookSearchFocus) { notebookSearchFocus.requestFocus() }
+        }
         ordinaryNotebooks.filter { it.name.contains(notebookSearch.trim(), ignoreCase = true) }.forEach { notebook ->
             var menuOpen by remember(notebook.id) { mutableStateOf(false) }
             val biometricTag = remember(notebook) { NotebookBiometricBinding.from(notebook)?.credentialTag }

@@ -27,6 +27,22 @@ class NoteDrawingTest {
         invalid { Drawings.decode("{\"strokes\":[{\"id\":\"a\",\"points\":[{\"x\":NaN,\"y\":0}]}]}") }
     }
 
+    @Test fun `wide drawings retain absolute ink positions and merge with legacy width edits`() {
+        val original = state(stroke("left"))
+        val legacy = Drawings.encode(original)
+        assertFalse(legacy.contains("\"width\":10000"))
+        assertEquals(Drawings.WIDTH, Drawings.decode(legacy).document!!.width)
+        val right = InkStroke("right", listOf(InkPoint(12_000, 2_000)), width = 200)
+        val wider = DrawingState(original.document!!.copy(version = 2, width = 12_500,
+            strokes = original.document.strokes + right))
+        assertEquals(wider, Drawings.decode(Drawings.encode(wider)))
+        assertEquals(12_500, wider.document!!.minimumWidth)
+        val fresh = state(stroke("left"), stroke("peer"))
+        val merged = Drawings.merge(wider, original, fresh).document!!
+        assertEquals(12_500, merged.width)
+        assertEquals(listOf(stroke("left"), right, stroke("peer")), merged.strokes)
+    }
+
     @Test fun `future payload and extended valid current payload stay byte exact read only`() {
         val raw = " { \"version\": 2, \"future\": [1,2] } "
         val decoded = Drawings.decode(raw)

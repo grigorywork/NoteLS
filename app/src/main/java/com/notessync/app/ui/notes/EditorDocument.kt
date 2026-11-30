@@ -223,6 +223,11 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
         if (height < current.minimumHeight) throw DrawingException(DrawingProblem.INVALID)
         DrawingState(current.copy(height = height))
     }
+    fun resizeDrawingWidth(width: Int) = changeDrawing {
+        val current = drawing.document ?: throw DrawingException(DrawingProblem.CONFLICT)
+        if (width < current.minimumWidth) throw DrawingException(DrawingProblem.INVALID)
+        DrawingState(current.copy(version = if (width == Drawings.WIDTH) 1 else 2, width = width))
+    }
     fun clearDrawing() = changeDrawing {
         val current = drawing.document ?: throw DrawingException(DrawingProblem.CONFLICT)
         DrawingState(current.copy(strokes = emptyList()))

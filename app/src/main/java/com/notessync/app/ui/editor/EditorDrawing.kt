@@ -4,13 +4,20 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LineWeight
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.RemoveCircleOutline
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.*
@@ -22,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
@@ -35,17 +43,34 @@ import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.drawing.*
 import java.util.UUID
 
+private val inks = listOf(
+    0xff202124L to "Чёрные чернила",
+    0xff2457c5L to "Синие чернила",
+    0xffb3261eL to "Красные чернила",
+    0xff26723aL to "Зелёные чернила",
+    0xff9a5a0aL to "Оранжевые чернила",
+    0xff7443a8L to "Фиолетовые чернила",
+    0xffb23a74L to "Розовые чернила"
+)
+
+private val lineWidths = listOf(30 to "Тонкая линия", 60 to "Обычная линия",
+    120 to "Толстая линия", 200 to "Очень толстая линия")
+
+private enum class DrawingMenu { INK, LINE, PAPER, ACTIONS }
+
 /** Pending points are session UI state. Only a successful single-pointer UP publishes one stroke. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boolean,
-    onStroke: (InkStroke) -> Unit, onResize: (Int) -> Unit, onClear: () -> Unit, onRemove: () -> Unit,
+    onStroke: (InkStroke) -> Unit, onResize: (Int) -> Unit, onResizeWidth: (Int) -> Unit,
+    onClear: () -> Unit, onRemove: () -> Unit,
     gestureInsets: WindowInsets = WindowInsets.systemGestures) {
     if (!state.present) return
     val paper = state.document
     var drawing by remember(identity) { mutableStateOf(false) }
     var color by remember(identity) { mutableStateOf(0xff202124L) }
     var width by remember(identity) { mutableIntStateOf(60) }
+    var menu by remember(identity, enabled, paper != null) { mutableStateOf<DrawingMenu?>(null) }
     var pending by remember(identity) { mutableStateOf<List<InkPoint>>(emptyList()) }
     val commit by rememberUpdatedState(onStroke)
     val focus = LocalFocusManager.current
@@ -62,54 +87,70 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("editor-drawing")) {
         Text(uiText("Рисунок"), style = MaterialTheme.typography.titleSmall)
         if (paper == null) Text(uiText("Рисунок создан в новой версии. Данные сохранены без изменений."))
-        if (enabled) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (enabled) Row {
             if (paper != null) {
                 FilledIconToggleButton(checked = drawing,
                     onCheckedChange = { drawing = it; focus.clearFocus() }, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.Edit, uiText(if (drawing) "Рисование включено" else "Рисовать"))
                 }
-                IconButton(onClick = { onResize((paper.height - 2_500).coerceAtLeast(paper.minimumHeight)) },
-                    enabled = paper.height > paper.minimumHeight, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.UnfoldLess, uiText("Меньше полотна"))
-                }
-                IconButton(onClick = { onResize((paper.height + 2_500).coerceAtMost(Drawings.MAX_HEIGHT)) },
-                    enabled = paper.height < Drawings.MAX_HEIGHT, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.UnfoldMore, uiText("Больше полотна"))
-                }
-                IconButton(onClick = onClear, enabled = paper.strokes.isNotEmpty(), modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.DeleteOutline, uiText("Очистить рисунок"))
-                }
-            }
-            IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Default.RemoveCircleOutline, uiText("Убрать полотно"))
-            }
-        }
-        if (enabled && drawing && paper != null) {
-            Text(uiText("Для прокрутки выключите рисование."), style = MaterialTheme.typography.bodySmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf(0xff202124L to "Чёрные чернила", 0xff2457c5L to "Синие чернила", 0xffb3261eL to "Красные чернила").forEach { (ink, name) ->
-                    FilledTonalIconToggleButton(checked = color == ink, onCheckedChange = { color = ink },
-                        modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Default.Circle, uiText(name), Modifier.size(20.dp), tint = Color(ink))
+                DrawingToolsMenu(Icons.Default.Palette, "Цвет чернил", menu == DrawingMenu.INK,
+                    { menu = DrawingMenu.INK }, { menu = null }) {
+                    inks.forEach { (ink, name) ->
+                        DropdownMenuItem(
+                            text = { Text(uiText(name)) },
+                            leadingIcon = { Icon(Icons.Default.Circle, null, Modifier.size(20.dp), tint = Color(ink)) },
+                            trailingIcon = { if (color == ink) Icon(Icons.Default.Check, uiText("Выбрано")) },
+                            onClick = { color = ink; menu = null }
+                        )
                     }
                 }
-                FilledTonalIconToggleButton(checked = width == 120, onCheckedChange = { width = if (it) 120 else 60 },
-                    modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.LineWeight, uiText("Толстая линия"))
+                DrawingToolsMenu(Icons.Default.LineWeight, "Толщина линии", menu == DrawingMenu.LINE,
+                    { menu = DrawingMenu.LINE }, { menu = null }) {
+                    lineWidths.forEach { (size, name) ->
+                        DrawingMenuItem(Icons.Default.LineWeight, name, selected = width == size) {
+                            width = size; menu = null
+                        }
+                    }
+                }
+                DrawingToolsMenu(Icons.Default.AspectRatio, "Размер полотна", menu == DrawingMenu.PAPER,
+                    { menu = DrawingMenu.PAPER }, { menu = null }) {
+                    DrawingMenuItem(Icons.Default.UnfoldMore, "Больше полотна", paper.height < Drawings.MAX_HEIGHT) {
+                        menu = null; onResize((paper.height + Drawings.SIZE_STEP).coerceAtMost(Drawings.MAX_HEIGHT))
+                    }
+                    DrawingMenuItem(Icons.Default.UnfoldLess, "Меньше полотна", paper.height > paper.minimumHeight) {
+                        menu = null; onResize((paper.height - Drawings.SIZE_STEP).coerceAtLeast(paper.minimumHeight))
+                    }
+                    DrawingMenuItem(Icons.Default.SwapHoriz, "Шире полотно", paper.width < Drawings.MAX_WIDTH) {
+                        menu = null; onResizeWidth((paper.width + Drawings.SIZE_STEP).coerceAtMost(Drawings.MAX_WIDTH))
+                    }
+                    DrawingMenuItem(Icons.Default.SwapHoriz, "Уже полотно", paper.width > paper.minimumWidth) {
+                        menu = null; onResizeWidth((paper.width - Drawings.SIZE_STEP).coerceAtLeast(paper.minimumWidth))
+                    }
                 }
             }
+            DrawingToolsMenu(Icons.Default.MoreVert, "Действия с рисунком", menu == DrawingMenu.ACTIONS,
+                { menu = DrawingMenu.ACTIONS }, { menu = null }) {
+                if (paper != null) DrawingMenuItem(Icons.Default.DeleteOutline, "Очистить рисунок", paper.strokes.isNotEmpty()) {
+                    menu = null; onClear()
+                }
+                DrawingMenuItem(Icons.Default.RemoveCircleOutline, "Убрать полотно") { menu = null; onRemove() }
+            }
         }
+        if (enabled && drawing && paper != null)
+            Text(uiText("Для прокрутки выключите рисование."), style = MaterialTheme.typography.bodySmall)
         if (paper != null) BoxWithConstraints(Modifier.fillMaxWidth().windowInsetsPadding(horizontalGestures)) {
+            val canvasWidth = maxWidth * (paper.width.toFloat() / Drawings.WIDTH)
             val canvasHeight = maxWidth * (paper.height.toFloat() / Drawings.WIDTH)
-            Canvas(Modifier.fillMaxWidth().height(canvasHeight).border(1.dp, MaterialTheme.colorScheme.outline)
+            Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(), enabled = !active)) {
+            Canvas(Modifier.width(canvasWidth).height(canvasHeight).border(1.dp, MaterialTheme.colorScheme.outline)
                 .clipToBounds().testTag("drawing-paper").semantics { contentDescription = label }
                 .pointerInput(identity, active, paper, color, width, maxWidth, gestureLeft, gestureRight) {
                     if (!active) { pending = emptyList(); return@pointerInput }
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = true)
                         fun point(position: Offset) = InkPoint(
-                            (position.x / size.width * Drawings.WIDTH).toInt().coerceIn(0, Drawings.WIDTH),
-                            (position.y / size.width * Drawings.WIDTH).toInt().coerceIn(0, paper.height))
+                            (position.x / size.width * paper.width).toInt().coerceIn(0, paper.width),
+                            (position.y / size.width * paper.width).toInt().coerceIn(0, paper.height))
                         var overflow = false
                         val points = ArrayList<InkPoint>()
                         points += point(down.position); pending = points.toList(); down.consume()
@@ -135,7 +176,7 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
                     }
                 }) {
                 drawRect(Color.White)
-                val scale = size.width / Drawings.WIDTH
+                val scale = size.width / paper.width
                 with(drawContext.canvas) {
                     save(); scale(scale, scale)
                     paths.forEach { (stroke, path) ->
@@ -153,6 +194,28 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
                     restore()
                 }
             }
+            }
         }
     }
+}
+
+@Composable
+private fun DrawingToolsMenu(icon: ImageVector, label: String, open: Boolean,
+    onOpen: () -> Unit, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Box {
+        IconButton(onClick = onOpen, modifier = Modifier.size(48.dp)) { Icon(icon, uiText(label)) }
+        DropdownMenu(expanded = open, onDismissRequest = onDismiss, content = content)
+    }
+}
+
+@Composable
+private fun DrawingMenuItem(icon: ImageVector, label: String, enabled: Boolean = true,
+    selected: Boolean = false, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(uiText(label)) },
+        leadingIcon = { Icon(icon, null) },
+        trailingIcon = { if (selected) Icon(Icons.Default.Check, uiText("Выбрано")) },
+        enabled = enabled,
+        onClick = onClick
+    )
 }

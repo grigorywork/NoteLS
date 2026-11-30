@@ -50,7 +50,7 @@ object Routes {
 
 @Composable
 fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long) -> Unit = {},
-    plannerRequest: Long? = null, onPlannerHandled: (Long) -> Unit = {}) {
+    calendarRequest: Long? = null, onCalendarHandled: (Long) -> Unit = {}) {
     val navController = rememberNavController()
     // Синхронизация — процессная сессия: ViewModel живёт в Activity,
     // чтобы сканер и экран синхронизации видели один и тот же экземпляр.
@@ -76,11 +76,11 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
             } finally { onWidgetHandled(widgetRequest.sequence) }
         }
     }
-    LaunchedEffect(plannerRequest) {
-        if (plannerRequest != null) {
+    LaunchedEffect(calendarRequest) {
+        if (calendarRequest != null) {
             try {
                 val entry = navController.currentBackStackEntry
-                // A warm shortcut must not abandon an editor's pending text or attachments.
+                // Opening the calendar from outside the app must preserve pending editor changes.
                 val saved = if (entry != null && entry.destination.route == Routes.EDITOR) {
                     androidx.lifecycle.ViewModelProvider(entry)[com.notessync.app.ui.notes.NoteEditorViewModel::class.java]
                         .saveNow(force = true)
@@ -95,7 +95,7 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                         }
                     }
                 }
-            } finally { onPlannerHandled(plannerRequest) }
+            } finally { onCalendarHandled(calendarRequest) }
         }
     }
 

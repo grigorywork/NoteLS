@@ -792,6 +792,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     fun addDrawing() { if (editorReadable(ProtectionSession.state.value)) document.addDrawing() }
     fun appendStroke(stroke: InkStroke) { if (editorReadable(ProtectionSession.state.value)) document.appendStroke(stroke) }
     fun resizeDrawing(height: Int) { if (editorReadable(ProtectionSession.state.value)) document.resizeDrawing(height) }
+    fun resizeDrawingWidth(width: Int) { if (editorReadable(ProtectionSession.state.value)) document.resizeDrawingWidth(width) }
     fun clearDrawing() { if (editorReadable(ProtectionSession.state.value)) document.clearDrawing() }
     fun removeDrawing() { if (editorReadable(ProtectionSession.state.value)) document.removeDrawing() }
     fun editSubtask(id: String, text: String) = document.editSubtask(id, text)

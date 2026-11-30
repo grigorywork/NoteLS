@@ -9,7 +9,7 @@ import com.notessync.app.MainActivity
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.i18n.UiLanguage
-import com.notessync.app.launcher.PlannerShortcutLinks
+import com.notessync.app.widget.CalendarOpenLinks
 import com.notessync.app.settings.*
 import com.notessync.app.security.ProtectionSession
 import kotlinx.coroutines.runBlocking
@@ -28,8 +28,8 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = Application::class, qualifiers = "ru-w320dp-h800dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class PlannerActivityNavigationTest {
-    private val note = NoteEntity(id = 1, title = "Planner draft", content = "Original")
+class CalendarExternalNavigationTest {
+    private val note = NoteEntity(id = 1, title = "Calendar draft", content = "Original")
     private val fixture = object : ExternalResource() {
         override fun before() {
             val app = RuntimeEnvironment.getApplication(); AppDatabase.closeInstance(); app.deleteDatabase("notessync.db"); ProtectionSession.lockAll()
@@ -38,7 +38,7 @@ class PlannerActivityNavigationTest {
         }
         override fun after() { AppDatabase.closeInstance(); ProtectionSession.lockAll() }
     }
-    private val intent = PlannerShortcutLinks.intent(RuntimeEnvironment.getApplication())
+    private val intent = CalendarOpenLinks.intent(RuntimeEnvironment.getApplication())
     val compose = AndroidComposeTestRule(ActivityScenarioRule<MainActivity>(intent)) { rule ->
         lateinit var activity: MainActivity; rule.scenario.onActivity { activity = it }; activity
     }
@@ -49,20 +49,20 @@ class PlannerActivityNavigationTest {
     private fun launchAgain() { compose.runOnIdle {
         InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(compose.activity, intent)
     } }
-    @Test fun `cold repeated and restored planner launches retain a single calendar with normal Back navigation`() {
+    @Test fun `cold repeated and restored calendar launches retain a single calendar with normal Back navigation`() {
         await(hasContentDescription("Предыдущий месяц")); compose.onNodeWithText("Календарь").assertIsDisplayed()
         launchAgain(); await(hasContentDescription("Предыдущий месяц"))
         compose.mainClock.advanceTimeBy(2_000); compose.waitForIdle(); compose.activityRule.scenario.recreate()
         await(hasContentDescription("Предыдущий месяц"))
         compose.onNodeWithContentDescription("Назад").performClick(); await(hasContentDescription("Поиск заметок"))
     }
-    @Test fun `warm planner launch saves pending editor text before navigating and Back restores the editor`() {
+    @Test fun `warm calendar launch saves pending editor text before navigating and Back restores the editor`() {
         await(hasContentDescription("Предыдущий месяц")); compose.onNodeWithContentDescription("Назад").performClick()
         await(hasText(note.title)); compose.onNodeWithText(note.title).performClick(); await(hasText("Original") and hasSetTextAction())
-        compose.onNode(hasText("Original") and hasSetTextAction()).performTextReplacement("Unsaved before planner")
+        compose.onNode(hasText("Original") and hasSetTextAction()).performTextReplacement("Unsaved before calendar")
         launchAgain(); await(hasContentDescription("Предыдущий месяц"))
-        assertEquals("Unsaved before planner", runBlocking { AppDatabase.get(RuntimeEnvironment.getApplication()).noteDao().getById(note.id)!!.content })
-        compose.onNodeWithContentDescription("Назад").performClick(); await(hasText("Unsaved before planner") and hasSetTextAction())
+        assertEquals("Unsaved before calendar", runBlocking { AppDatabase.get(RuntimeEnvironment.getApplication()).noteDao().getById(note.id)!!.content })
+        compose.onNodeWithContentDescription("Назад").performClick(); await(hasText("Unsaved before calendar") and hasSetTextAction())
         compose.onNodeWithContentDescription("Назад").performClick(); await(hasContentDescription("Поиск заметок"))
     }
 }

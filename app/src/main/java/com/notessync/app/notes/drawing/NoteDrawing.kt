@@ -1,5 +1,7 @@
 package com.notessync.app.notes.drawing
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
@@ -10,11 +12,23 @@ data class InkPoint(val x: Int, val y: Int)
 @Serializable
 data class InkStroke(val id: String, val points: List<InkPoint>, val color: Long = 0xff202124L, val width: Int = 60)
 
-/** Coordinates share a fixed width scale. Changing height extends the paper without stretching ink. */
+/** Both dimensions share a fixed coordinate scale, so enlarging the paper does not resize ink. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class InkDocument(val version: Int = 1, val height: Int = 7_500, val strokes: List<InkStroke> = emptyList()) {
-    val minimumHeight: Int get() = maxOf(Drawings.MIN_HEIGHT,
-        ((strokes.maxOfOrNull { row -> row.points.maxOfOrNull { it.y } ?: 0 } ?: 0) + 2_499) / 2_500 * 2_500)
+data class InkDocument(
+    val version: Int = 1,
+    val height: Int = 7_500,
+    val strokes: List<InkStroke> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val width: Int = Drawings.WIDTH
+) {
+    val minimumHeight: Int get() = minimumExtent(Drawings.MIN_HEIGHT) { it.y }
+    val minimumWidth: Int get() = minimumExtent(Drawings.WIDTH) { it.x }
+
+    private fun minimumExtent(base: Int, coordinate: (InkPoint) -> Int): Int {
+        val maximum = strokes.maxOfOrNull { it.points.maxOfOrNull(coordinate) ?: 0 } ?: 0
+        val step = Drawings.SIZE_STEP
+        return maxOf(base, (maximum + step - 1) / step * step)
+    }
 }
 
 data class DrawingState(val document: InkDocument? = null, val unsupported: String = "") {
@@ -30,6 +44,8 @@ class DrawingException(val problem: DrawingProblem) : IllegalArgumentException("
 
 object Drawings {
     const val WIDTH = 10_000
+    const val MAX_WIDTH = 25_000
+    const val SIZE_STEP = 2_500
     const val MIN_HEIGHT = 5_000
     const val MAX_HEIGHT = 25_000
     const val MAX_STROKES = 256
@@ -46,7 +62,8 @@ object Drawings {
     }
 
     fun checked(value: InkDocument): InkDocument {
-        check(value.version == 1 && value.height in MIN_HEIGHT..MAX_HEIGHT)
+        check(value.height in MIN_HEIGHT..MAX_HEIGHT)
+        check(value.width in WIDTH..MAX_WIDTH && value.version == if (value.width == WIDTH) 1 else 2)
         check(value.strokes.size <= MAX_STROKES && value.strokes.sumOf { it.points.size.toLong() } <= MAX_POINTS,
             DrawingProblem.LIMIT)
         check(value.strokes.map { it.id }.toSet().size == value.strokes.size)
@@ -54,7 +71,7 @@ object Drawings {
             check(identity.matches(stroke.id) && stroke.width in 10..300 && stroke.color in 0xff000000L..0xffffffffL)
             check(stroke.points.isNotEmpty())
             check(stroke.points.size <= MAX_STROKE_POINTS, DrawingProblem.LIMIT)
-            check(stroke.points.all { it.x in 0..WIDTH && it.y in 0..value.height })
+            check(stroke.points.all { it.x in 0..value.width && it.y in 0..value.height })
         }
         return value
     }
@@ -82,8 +99,10 @@ object Drawings {
             val root = json.parseToJsonElement(raw) as? JsonObject ?: throw DrawingException(DrawingProblem.INVALID)
             val version = root["version"]?.jsonPrimitive?.intOrNull ?: if ("version" !in root) 1 else 0
             check(version > 0)
-            if (version > 1) return DrawingState(unsupported = raw)
-            var extended = root.keys.any { it !in setOf("version", "height", "strokes") }
+            if (version > 2 || (version == 2 && "width" !in root)) return DrawingState(unsupported = raw)
+            val knownKeys = if (version == 2) setOf("version", "height", "strokes", "width")
+                else setOf("version", "height", "strokes")
+            var extended = root.keys.any { it !in knownKeys }
             val rows = root["strokes"] as? JsonArray
             if (rows != null) check(rows.size <= MAX_STROKES, DrawingProblem.LIMIT)
             var pointCount = 0L
@@ -98,7 +117,8 @@ object Drawings {
                 if (points != null && points.any { point -> (point as? JsonObject)?.keys?.any { it !in setOf("x", "y") } == true })
                     extended = true
             }
-            val document = checked(compatible.decodeFromJsonElement<InkDocument>(root))
+            val documentData = if (version == 1 && "width" in root) JsonObject(root - "width") else root
+            val document = checked(compatible.decodeFromJsonElement<InkDocument>(documentData))
             return if (extended) DrawingState(unsupported = raw) else DrawingState(document)
         } catch (error: DrawingException) { throw error }
         catch (_: Exception) { throw DrawingException(DrawingProblem.INVALID) }
@@ -126,6 +146,12 @@ object Drawings {
             current.strokes.filter { it.id !in old && next.strokes.none { localRow -> localRow.id == it.id } }
         val height = if (next.height == before.height) current.height else next.height
         val required = rows.maxOfOrNull { it.points.maxOfOrNull { p -> p.y } ?: 0 } ?: 0
-        return DrawingState(checked(next.copy(height = maxOf(height, required), strokes = rows)))
+        val width = if (next.width == before.width) current.width else next.width
+        val requiredWidth = rows.maxOfOrNull { it.points.maxOfOrNull { p -> p.x } ?: 0 } ?: 0
+        val mergedWidth = maxOf(width, requiredWidth)
+        return DrawingState(checked(next.copy(
+            version = if (mergedWidth == WIDTH) 1 else 2,
+            height = maxOf(height, required), width = mergedWidth, strokes = rows
+        )))
     }
 }

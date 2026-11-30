@@ -82,6 +82,14 @@ class SettingsGroupsUiTest {
         compose.onNodeWithContentDescription("Назад").performClick()
         assertEquals(1, back.get())
     }
+
+    @Test fun `appearance keeps icon selection without the old planner shortcut`() {
+        compose.setContent { NoteSyncTheme { Box(Modifier.requiredSize(320.dp, 760.dp)) { SettingsScreen({}, {}) } } }
+        open("appearance")
+        compose.onNodeWithText("Значок приложения").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Ярлык планировщика").assertDoesNotExist()
+        compose.onNodeWithTag("pin-planner-shortcut").assertDoesNotExist()
+    }
     @Test fun `transform settings entry opens just that group and retains normal Back behavior`() {
         settings.apply { setAiEnabled(true); setAiProvider(com.notessync.app.ai.AiProvider.OPENAI) }
         val back = AtomicInteger()

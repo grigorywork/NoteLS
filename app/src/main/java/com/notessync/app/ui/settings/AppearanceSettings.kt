@@ -182,7 +182,6 @@ internal fun AppearanceSettings(state: SettingsState, settings: SettingsReposito
     CalendarTypographySettings(state, settings)
 
     LauncherIconSettings()
-    PlannerShortcutSettings()
 
     SettingsCard(Modifier.fillMaxWidth()) {
         SettingsToggle(uiText("Флажки приоритета"), state.showTaskPriorities, settings::setShowTaskPriorities)

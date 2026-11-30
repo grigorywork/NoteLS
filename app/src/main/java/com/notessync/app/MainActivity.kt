@@ -19,12 +19,12 @@ import com.notessync.app.ui.theme.NoteSyncTheme
 
 class MainActivity : FragmentActivity() {
     private val widgetRequests = MutableStateFlow<WidgetNoteRequest?>(null)
-    private val plannerRequests = MutableStateFlow<Long?>(null)
+    private val calendarRequests = MutableStateFlow<Long?>(null)
     private var widgetSequence = 0L
     private fun readRequests(intent: Intent) {
         val sequence = ++widgetSequence
         widgetRequests.value = WidgetNoteLinks.read(intent, sequence)
-        plannerRequests.value = sequence.takeIf { com.notessync.app.launcher.PlannerShortcutLinks.matches(intent) }
+        calendarRequests.value = sequence.takeIf { com.notessync.app.widget.CalendarOpenLinks.matches(intent) }
     }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -39,7 +39,7 @@ class MainActivity : FragmentActivity() {
         setContent {
             val state by settings.state.collectAsStateWithLifecycle()
             val widgetRequest by widgetRequests.collectAsState()
-            val plannerRequest by plannerRequests.collectAsState()
+            val calendarRequest by calendarRequests.collectAsState()
             NoteSyncTheme(
                 darkTheme = when (state.themeMode) {
                     ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -54,8 +54,8 @@ class MainActivity : FragmentActivity() {
             ) {
                 AppNavHost(widgetRequest, onWidgetHandled = { handled ->
                     if (widgetRequests.value?.sequence == handled) widgetRequests.value = null
-                }, plannerRequest = plannerRequest, onPlannerHandled = { handled ->
-                    if (plannerRequests.value == handled) plannerRequests.value = null
+                }, calendarRequest = calendarRequest, onCalendarHandled = { handled ->
+                    if (calendarRequests.value == handled) calendarRequests.value = null
                 })
             }
         }

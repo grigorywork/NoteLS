@@ -131,7 +131,7 @@ def main():
     first,first_row=exit_and_read(id,'finger');first_doc=vectors(first_row,1)
     assert first['createdAt']==now-172800000 and first['updatedAt']>now-86400000
     assert first['syncId']==identity and first['notebookId']==book and not first['isDeleted']
-    launch(id,identity,'stylus');ui.tap('Рисовать');ui.tap('Синие чернила');box=running.wait(paper,'Reopened canvas not visible')
+    launch(id,identity,'stylus');ui.tap('Рисовать');ui.tap('Цвет чернил');ui.tap('Синие чернила');box=running.wait(paper,'Reopened canvas not visible')
     stylus_box=[box[0]+(box[2]-box[0])//3,box[1]+(box[3]-box[1])//5,box[2],box[3]-(box[3]-box[1])//10]
     events.append(stroke(helper,'stylus',stylus_box,'stylus',sdk))
     ui.snapshot('drawing-stylus')
@@ -142,7 +142,7 @@ def main():
     events.append(stroke(helper,'finger',box,'cancel',sdk,ending='cancel'))
     cancelled,cancelled_row=exit_and_read(id,'cancel')
     assert cancelled_row==second_row and cancelled['updatedAt']==second['updatedAt'], 'Cancelled gesture changed DB or date'
-    launch(id,identity,'resize');ui.tap('Больше полотна')
+    launch(id,identity,'resize');ui.tap('Размер полотна');ui.tap('Больше полотна')
     ui.snapshot('drawing-taller')
     resized,resized_row=exit_and_read(id,'resize');resized_doc=vectors(resized_row,2)
     assert resized_doc['height']==second_doc['height']+2500 and resized_doc['strokes']==second_doc['strokes']

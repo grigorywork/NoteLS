@@ -77,7 +77,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
     val drawingAllowed = viewModel.editorReadable(drawingSession)
     if (viewModel.previewMode) {
         if (drawingAllowed) EditorDrawing(viewModel.drawing, viewModel.editorIdentity, false, viewModel::appendStroke,
-            viewModel::resizeDrawing, viewModel::clearDrawing, viewModel::removeDrawing)
+            viewModel::resizeDrawing, viewModel::resizeDrawingWidth, viewModel::clearDrawing, viewModel::removeDrawing)
         PreviewBlock(
             text = viewModel.contentField.text,
             formatting = viewModel.formatting,
@@ -128,7 +128,7 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
         })
 
         if (drawingAllowed) EditorDrawing(viewModel.drawing, viewModel.editorIdentity, !ui.modalOpen && !ui.find.open,
-            viewModel::appendStroke, viewModel::resizeDrawing, viewModel::clearDrawing, viewModel::removeDrawing)
+            viewModel::appendStroke, viewModel::resizeDrawing, viewModel::resizeDrawingWidth, viewModel::clearDrawing, viewModel::removeDrawing)
         val visualTransformation = remember(viewModel.formatting) {
             com.notessync.app.ui.notes.text.FormattedTextTransformation(viewModel.formatting)
         }
