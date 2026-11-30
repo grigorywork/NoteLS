@@ -1,0 +1,327 @@
+{
+  "status": "ACTUAL187_TWO_LEGACY_TEARDOWN_ONLY_MAIN_DISPATCHER_RACES_NO_BUSINESS_ASSERT_FAILURE",
+  "workflow_run": {
+    "id": 46371153969,
+    "repository_id": 1453932868,
+    "head_repository_id": 1453932868,
+    "head_branch": "codex/postqueue-fixes73-target13-access",
+    "head_sha": "c5466165d17d500c5cfdeb4d51924155bcfe214c"
+  },
+  "artifact_id": 15354199980,
+  "archive_bytes": 499906,
+  "archive_sha256": "cae48ec50c63a066fd46d3c972fbf82fd4a7fd9ddfaa84723f075b83412c5482",
+  "tests": 187,
+  "failures": 2,
+  "ignored": 0,
+  "classes": [
+    {
+      "name": "com.notessync.app.ai.FreeModelsTransportTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "403835b0714860b4c050de53a8c7d857ec2ee932d42ba889e35f889dee613abf"
+    },
+    {
+      "name": "com.notessync.app.ai.GroqQwenTransportTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "449595567dc9f6a97f91dc5b345cf583250346cb83998eeade71eade48f2f742"
+    },
+    {
+      "name": "com.notessync.app.ai.GroqSecretsTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "0e26074680e6d32d76ed4bb82529091d76478bf7559d646ee2e328eb4bbb308e"
+    },
+    {
+      "name": "com.notessync.app.ai.GroqSettingsTest",
+      "tests": 1,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "814a49b2b05980dc365b7c43f2ff68477ba25379a2f3214f47684cffe2c48bc6"
+    },
+    {
+      "name": "com.notessync.app.ai.QwenUiTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ce31db54b5cb463299aa7ccfe0be9304312ec4b17750748505548bd80bd41dee"
+    },
+    {
+      "name": "com.notessync.app.ai.OpenAiTransportTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e0de3b36320f30273cdfd84f2ea88504899d70c5bab0ce539de05c15091bda10"
+    },
+    {
+      "name": "com.notessync.app.ai.TransformSettingsTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "66ea84d649bd7e915edf4bb85cc9b34c9289c21a0d51ee2823674cb0879c8e34"
+    },
+    {
+      "name": "com.notessync.app.ai.audit.TransportJsonDepthAuditTest",
+      "tests": 12,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "96cd9e8d22421666254ed511ce17185b7ecd1184e5e5dbec22bd2682f7f76ae2"
+    },
+    {
+      "name": "com.notessync.app.ai.audit.TransportJsonDialectDepthAuditTest",
+      "tests": 48,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "dcd2f2249f4f0462fe76939f7dab1d8e81edfa7844864f84ec7017382713aa4e"
+    },
+    {
+      "name": "com.notessync.app.data.backup.audit.BackupManifestDepthAuditTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "96b555a3f15de1e3814229960f67376992eb612fc30b5a41a0055f82d8706219"
+    },
+    {
+      "name": "com.notessync.app.data.json.JsonDepthLexicalTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "e3a18731d18aa05935a15a66bc78375f4de1f1fab10bd625bb2da08ee5a4f4ac"
+    },
+    {
+      "name": "com.notessync.app.data.json.JsonDepthTest",
+      "tests": 4,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "765fd5beea2773f389427e8ba2a04a3bc55e5ca23981ac4a251434ba45de73f1"
+    },
+    {
+      "name": "com.notessync.app.notes.FormattingPersistenceTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "c2cd49efce094c998b623e587c4118ff4300185eb4be6a56eacc8b1087c2022b"
+    },
+    {
+      "name": "com.notessync.app.notes.NotebookCreationTest",
+      "tests": 10,
+      "failures": 2,
+      "ignored": 0,
+      "report_sha256": "f66d641610b2729588910318859816fa1acfce22e839fe3b8d0900ebe94eed41"
+    },
+    {
+      "name": "com.notessync.app.sync.audit.SyncJsonDepthAuditTest",
+      "tests": 8,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "aa931d7fae2f6321db7c3cc30068b4066c1ea80635f334823adac67ff720436e"
+    },
+    {
+      "name": "com.notessync.app.tasks.running.RunningTaskEditorTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "6d2e4370eebda35e7fe6a9b8580debc1f0f9bb0d41480800b460644cf98a4d38"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.DocumentWindowTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "efa4ba59ee086b2073adb1364eb567bfb420ad5b7a3a7bd318dded64e9a55cbd"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindRenderingTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "9c5d3b0f9c9bad5541321d5afc6b9cba91607ce2dfa9cd632c5b527366d71595"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.EditorFindUiTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d5bfd3c61dd014817b72fab50d2a9ccc1eb4735d766d239aec58454b7cd1086a"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.LargeEditorLayoutTest",
+      "tests": 12,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "93b0c50bafda2c592167ccf2e95995ca0f5b3f119353f96d7fa110286e9bb276"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.SelectionMenuPositionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "ecade1e2c4e31c56748d0a8bfc0e09ef4c9aa04af286c289bc41cde332f7b545"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.VoiceEditorTest",
+      "tests": 11,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "5c04a6de00dec45d7e63a3c54da3a630d136f0e85ea79ffb4a0fc43d0ac27b05"
+    },
+    {
+      "name": "com.notessync.app.ui.editor.audit.EditorLiveAccessAuditTest",
+      "tests": 3,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "115789fc4f78c702649b06405525afee48fcc1aeecd62ade29ee50057ab36374"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest",
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "d2f23fd66a03cec30318049a31ef800fe1c6133822ffa2bed04965e987d43648"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "eb0d76859fc6c0464f3a467193cdab6684198b9171baebe4250b1994ba1966dc"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "216598b28771e44bb79fb61b5b4ec3e2b2fbde8424f87465e5a0be38fb902fd7"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.text.FormattedTextTest",
+      "tests": 6,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "5c081c22847b885ab0c0b8d2319653e0de7d699e6a5ae98973ccf6223dcf9bf0"
+    },
+    {
+      "name": "com.notessync.app.ui.notes.text.ParagraphLayoutTest",
+      "tests": 2,
+      "failures": 0,
+      "ignored": 0,
+      "report_sha256": "fb234b277fca446a88efe166bfe5ea540ee44764d19a7b06bb40c99acf0e9451"
+    }
+  ],
+  "failed_cases": {
+    "com.notessync.app.ai.FreeModelsTransportTest": [],
+    "com.notessync.app.ai.GroqQwenTransportTest": [],
+    "com.notessync.app.ai.GroqSecretsTest": [],
+    "com.notessync.app.ai.GroqSettingsTest": [],
+    "com.notessync.app.ai.QwenUiTest": [],
+    "com.notessync.app.ai.OpenAiTransportTest": [],
+    "com.notessync.app.ai.TransformSettingsTest": [],
+    "com.notessync.app.ai.audit.TransportJsonDepthAuditTest": [],
+    "com.notessync.app.ai.audit.TransportJsonDialectDepthAuditTest": [],
+    "com.notessync.app.data.backup.audit.BackupManifestDepthAuditTest": [],
+    "com.notessync.app.data.json.JsonDepthLexicalTest": [],
+    "com.notessync.app.data.json.JsonDepthTest": [],
+    "com.notessync.app.notes.FormattingPersistenceTest": [],
+    "com.notessync.app.notes.NotebookCreationTest": [
+      "a destination changed after draft loading is checked inside the insert transaction",
+      "explicitly choosing the original notebook overrides an external move even with unchanged text"
+    ],
+    "com.notessync.app.sync.audit.SyncJsonDepthAuditTest": [],
+    "com.notessync.app.tasks.running.RunningTaskEditorTest": [],
+    "com.notessync.app.ui.editor.DocumentWindowTest": [],
+    "com.notessync.app.ui.editor.EditorFindRenderingTest": [],
+    "com.notessync.app.ui.editor.EditorFindUiTest": [],
+    "com.notessync.app.ui.editor.LargeEditorLayoutTest": [],
+    "com.notessync.app.ui.editor.SelectionMenuPositionTest": [],
+    "com.notessync.app.ui.notes.VoiceEditorTest": [],
+    "com.notessync.app.ui.editor.audit.EditorLiveAccessAuditTest": [],
+    "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest": [],
+    "com.notessync.app.ui.notes.text.FormattedTextTest": [],
+    "com.notessync.app.ui.notes.text.ParagraphLayoutTest": []
+  },
+  "raw_pre_blocks": {
+    "com.notessync.app.ai.FreeModelsTransportTest": [],
+    "com.notessync.app.ai.GroqQwenTransportTest": [],
+    "com.notessync.app.ai.GroqSecretsTest": [],
+    "com.notessync.app.ai.GroqSettingsTest": [],
+    "com.notessync.app.ai.QwenUiTest": [],
+    "com.notessync.app.ai.OpenAiTransportTest": [],
+    "com.notessync.app.ai.TransformSettingsTest": [],
+    "com.notessync.app.ai.audit.TransportJsonDepthAuditTest": [
+      "TRANSPORT_DEPTH route=groq bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=groq bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=groq bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=groq bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=40118 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=210 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=210 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=free bytes=126 depth=4 errorType=null value=Fixture output fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=40202 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DEPTH route=responses bytes=40202 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\n"
+    ],
+    "com.notessync.app.ai.audit.TransportJsonDialectDepthAuditTest": [
+      "TRANSPORT_DIALECT_DEPTH api=28 syntax=block route=responses bytes=218 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=responses bytes=218 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=responses bytes=40210 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=responses bytes=40210 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=groq bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=groq bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=groq bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=groq bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=free bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=free bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=groq bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=groq bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=free bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=free bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=groq bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=groq bytes=151 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=groq bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=groq bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=groq bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=groq bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=responses bytes=235 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=responses bytes=235 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=groq bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=groq bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=groq bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=groq bytes=40126 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=free bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=free bytes=40143 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=responses bytes=215 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=responses bytes=215 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=free bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=free bytes=40123 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=single route=responses bytes=40227 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=single route=responses bytes=40227 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=responses bytes=217 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=responses bytes=217 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=free bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=free bytes=40125 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=block route=free bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=block route=free bytes=134 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=free bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=free bytes=131 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=free bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=free bytes=133 depth=4 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=line route=responses bytes=40207 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=line route=responses bytes=40207 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=28 syntax=bare route=responses bytes=40209 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\nTRANSPORT_DIALECT_DEPTH api=35 syntax=bare route=responses bytes=40209 depth=20000 errorType=com.notessync.app.ai.TransformException value=null fixtureCalls=1 disconnected=true realNetwork=false\n"
+    ],
+    "com.notessync.app.data.backup.audit.BackupManifestDepthAuditTest": [
+      "BACKUP_MANIFEST_DEPTH depth=8 manifestBytes=104 archiveBytes=222 errorType=null accepted=true\nBACKUP_MANIFEST_DEPTH depth=20000 manifestBytes=40088 archiveBytes=277 errorType=null accepted=false\n"
+    ],
+    "com.notessync.app.data.json.JsonDepthLexicalTest": [],
+    "com.notessync.app.data.json.JsonDepthTest": [],
+    "com.notessync.app.notes.FormattingPersistenceTest": [],
+    "com.notessync.app.notes.NotebookCreationTest": [
+      "java.lang.IllegalStateException: Dispatchers.Main is used concurrently with setting it\n\tat kotlinx.coroutines.test.internal.TestMainDispatcher$NonConcurrentlyModifiable.concurrentRW(TestMainDispatcher.kt:67)\n\tat kotlinx.coroutines.test.internal.TestMainDispatcher$NonConcurrentlyModifiable.getValue(TestMainDispatcher.kt:73)\n\tat kotlinx.coroutines.test.internal.TestMainDispatcher.isDispatchNeeded(TestMainDispatcher.kt:27)\n\tat kotlinx.coroutines.internal.DispatchedContinuationKt.resumeCancellableWith(DispatchedContinuation.kt:299)\n\tat kotlinx.coroutines.internal.ScopeCoroutine.afterCompletion(Scopes.kt:23)\n\tat kotlinx.coroutines.JobSupport.continueCompleting(JobSupport.kt:987)\n\tat kotlinx.coroutines.JobSupport.access$continueCompleting(JobSupport.kt:22)\n\tat kotlinx.coroutines.JobSupport$ChildCompletion.invoke(JobSupport.kt:1268)\n\tat kotlinx.coroutines.JobSupport.notifyCompletion(JobSupport.kt:1625)\n\tat kotlinx.coroutines.JobSupport.completeStateFinalization(JobSupport.kt:316)\n\tat kotlinx.coroutines.JobSupport.finalizeFinishingState(JobSupport.kt:233)\n\tat kotlinx.coroutines.JobSupport.tryMakeCompletingSlowPath(JobSupport.kt:946)\n\tat kotlinx.coroutines.JobSupport.tryMakeCompleting(JobSupport.kt:894)\n\tat kotlinx.coroutines.JobSupport.makeCompletingOnce$kotlinx_coroutines_core(JobSupport.kt:859)\n\tat kotlinx.coroutines.AbstractCoroutine.resumeWith(AbstractCoroutine.kt:98)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:46)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:99)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\nCaused by: java.lang.Throwable: other writer location\n\tat kotlinx.coroutines.test.internal.TestMainDispatcher$NonConcurrentlyModifiable.setValue(TestMainDispatcher.kt:81)\n\tat kotlinx.coroutines.test.internal.TestMainDispatcher.resetDispatcher(TestMainDispatcher.kt:36)\n\tat kotlinx.coroutines.test.TestDispatchers.resetMain(TestDispatchers.kt:34)\n\tat com.notessync.app.notes.NotebookCreationTest.after(NotebookCreationTest.kt:41)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.RunAfters.invokeMethod(RunAfters.java:46)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:33)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\t... 3 more\n",
+      "java.lang.IllegalStateException: Dispatchers.Main is used concurrently with setting it\n\tat kotlinx.coroutines.test.internal.TestMainDispatcher$NonConcurrentlyModifiable.concurrentRW(TestMainDispatcher.kt:67)\n\tat kotlinx.coroutines.test.internal.TestMainDispatcher$NonConcurrentlyModifiable.setValue(TestMainDispatcher.kt:85)\n\tat kotlinx.coroutines.test.internal.TestMainDispatcher.resetDispatcher(TestMainDispatcher.kt:36)\n\tat kotlinx.coroutines.test.TestDispatchers.resetMain(TestDispatchers.kt:34)\n\tat com.notessync.app.notes.NotebookCreationTest.after(NotebookCreationTest.kt:41)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.RunAfters.invokeMethod(RunAfters.java:46)\n\tat org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:33)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)\n\tat org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\tSuppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.\nCaused by: java.lang.Throwable: reader location\n\tat kotlinx.coroutines.test.internal.TestMainDispatcher$NonConcurrentlyModifiable.getValue(TestMainDispatcher.kt:71)\n\tat kotlinx.coroutines.test.internal.TestMainDispatcher.isDispatchNeeded(TestMainDispatcher.kt:27)\n\tat kotlinx.coroutines.internal.DispatchedContinuationKt.resumeCancellableWith(DispatchedContinuation.kt:299)\n\tat kotlinx.coroutines.internal.ScopeCoroutine.afterCompletion(Scopes.kt:23)\n\tat kotlinx.coroutines.JobSupport.continueCompleting(JobSupport.kt:987)\n\tat kotlinx.coroutines.JobSupport.access$continueCompleting(JobSupport.kt:22)\n\tat kotlinx.coroutines.JobSupport$ChildCompletion.invoke(JobSupport.kt:1268)\n\tat kotlinx.coroutines.JobSupport.notifyCompletion(JobSupport.kt:1625)\n\tat kotlinx.coroutines.JobSupport.completeStateFinalization(JobSupport.kt:316)\n\tat kotlinx.coroutines.JobSupport.finalizeFinishingState(JobSupport.kt:233)\n\tat kotlinx.coroutines.JobSupport.tryMakeCompletingSlowPath(JobSupport.kt:946)\n\tat kotlinx.coroutines.JobSupport.tryMakeCompleting(JobSupport.kt:894)\n\tat kotlinx.coroutines.JobSupport.makeCompletingOnce$kotlinx_coroutines_core(JobSupport.kt:859)\n\tat kotlinx.coroutines.AbstractCoroutine.resumeWith(AbstractCoroutine.kt:98)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:46)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:99)\n\t... 3 more\n",
+      "System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.\njava.lang.Throwable: Explicit termination method 'close' not called\n\tat dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:221)\n\tat jdk.internal.reflect.GeneratedMethodAccessor3.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector17.open(Unknown Source)\n\tat org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)\n\tat dalvik.system.CloseGuard.open(CloseGuard.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:881)\n\tat android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:865)\n\tat android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:739)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:729)\n\tat android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:355)\n\tat android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)\n\tat android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:298)\n\tat android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.kt:232)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.kt:177)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.kt:151)\n\tat androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.kt:104)\n\tat androidx.room.RoomDatabase.inTransaction(RoomDatabase.kt:632)\n\tat androidx.room.RoomDatabase.internalEndTransaction(RoomDatabase.kt:554)\n\tat androidx.room.RoomDatabase.endTransaction(RoomDatabase.kt:543)\n\tat androidx.room.RoomDatabaseKt$withTransaction$transactionBlock$1.invokeSuspend(RoomDatabaseExt.kt:68)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat androidx.room.RoomDatabaseKt$startTransactionCoroutine$2$1.run(RoomDatabaseExt.kt:99)\n\tat androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.kt:36)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\n"
+    ],
+    "com.notessync.app.sync.audit.SyncJsonDepthAuditTest": [
+      "SYNC_JSON_DEPTH api=28 position=after-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\nSYNC_JSON_DEPTH api=35 position=after-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\nSYNC_JSON_DEPTH api=28 position=after-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=35 position=after-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=28 position=before-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=35 position=before-type depth=3 bytes=158 authenticatedExact=true outcome=DECODED\nSYNC_JSON_DEPTH api=28 position=before-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\nSYNC_JSON_DEPTH api=35 position=before-type depth=20000 bytes=40152 authenticatedExact=true outcome=SAFE_REFUSAL\n"
+    ],
+    "com.notessync.app.tasks.running.RunningTaskEditorTest": [],
+    "com.notessync.app.ui.editor.DocumentWindowTest": [],
+    "com.notessync.app.ui.editor.EditorFindRenderingTest": [],
+    "com.notessync.app.ui.editor.EditorFindUiTest": [],
+    "com.notessync.app.ui.editor.LargeEditorLayoutTest": [],
+    "com.notessync.app.ui.editor.SelectionMenuPositionTest": [],
+    "com.notessync.app.ui.notes.VoiceEditorTest": [],
+    "com.notessync.app.ui.editor.audit.EditorLiveAccessAuditTest": [
+      "AUDIT_LIVE_ACCESS kind=public readable=true bodyNodes=1 titleNodes=1 editorPresent=true accessDenied=false\nAUDIT_LIVE_ACCESS kind=note readable=false bodyNodes=0 titleNodes=0 editorPresent=true accessDenied=false\nAUDIT_LIVE_ACCESS kind=book readable=false bodyNodes=0 titleNodes=0 editorPresent=true accessDenied=false\n"
+    ],
+    "com.notessync.app.ui.notes.audit.EditorConversionCacheRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorMetadataProtectionRegressionTest": [],
+    "com.notessync.app.ui.notes.audit.EditorProtectionRegressionTest": [],
+    "com.notessync.app.ui.notes.text.FormattedTextTest": [],
+    "com.notessync.app.ui.notes.text.ParagraphLayoutTest": []
+  },
+  "exact6runtime12SHA512_verified": true,
+  "lint_assemble_executed": false,
+  "actual_signed_apk_executed": false,
+  "screenshots": {
+    "editor-find-preview/audit-access-book-after.png": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
+    "editor-find-preview/audit-access-book-before.png": "d626380e40c95bb79dd60ef370ce8938518dfdefc1d9070656ec468ad488ec61",
+    "editor-find-preview/audit-access-note-after.png": "7f76acc92fe41597fef71fd73353ce9fce098101fb222ecb520df5f5b6d8f587",
+    "editor-find-preview/audit-access-note-before.png": "69c23498d19bff3583d1076638599fe3e831f1792a6d2b20c762da406a8617d0",
+    "editor-find-preview/audit-access-public-after.png": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
+    "editor-find-preview/audit-access-public-before.png": "a0c9c2fd7803a0daaea125ac47548df530fc90906da8ec5f77d42d98d5e70a1a",
+    "editor-find-preview/find-en-large-320.png": "91c77e71d8996cabd9345fffa89ea8bd7ff5de1144c84b001a99a6b19937c6a3",
+    "editor-find-preview/find-ru-320-ime.png": "71d1a2167c285397927469887b880562ed05f72dd68a8be7ac480fc288c6e67c",
+    "editor-preview/large-english-title-160-api28.png": "efa336e56908be13fa701d72e95065504630562770cf1f2cac4d2e2a1f46f990",
+    "editor-preview/large-english-title-160-api35.png": "e002779569e904ab4fa58085173ea6f457cdc56370cb234b18d65f3bf554c6e6",
+    "editor-preview/large-find-final-api28.png": "4088e0f7a5004bb8426239ddf3f0aee0ef2aeeea939b5f2b927b00ce3f8ebbe1",
+    "editor-preview/large-find-final-api35.png": "61bd2968c49ebd3f61099f628ff6cd81cb610ec1bcb3fa1c87f31c849815b93a",
+    "editor-preview/large-last-api28.png": "3f6b760cb7fc1f9f25c78b14d38529bccde115f5d08854a8811d7510575c2a7f",
+    "editor-preview/large-last-api35.png": "a5324ee8a0e94f2366bf403c7522f77f76951fa81a77c44320d3b97e2a694994",
+    "editor-preview/large-open-api28.png": "861d98a87cdd7179698e8d1661b372b37da2893cc6832c6b567cf9968f5bcec4",
+    "editor-preview/large-open-api35.png": "2b4296e5301eb67a50d0a55b2d5ce7aefcaa4cf6bc06ead8c57d5e81e54235cb",
+    "editor-preview/large-preview-styled-api28.png": "628d27785c9a9d2f6e34f90c8ad233dd7acdcc6222a4b1f8fe3925c0da6d1e08",
+    "editor-preview/large-preview-styled-api35.png": "459bd6d4bd1b3fc4b16870e9bbff59e317966de7e5624a43bc0abd39e2aee30f",
+    "settings-preview/qwen-settings-320.png": "7987d4228f85ca0117bbf8879da3b31de166314c9fd3a33c2fbeea9eabbfc3b7",
+    "voice-preview/panel-ime.png": "f666823d267e559f99a7353b9010b0b25852df0832adc1a79f5d4597aa129614"
+  },
+  "job_id": 141688032790,
+  "source": "c5466165d17d500c5cfdeb4d51924155bcfe214c",
+  "test_source": "52afccc668670e9ba2a249ffb643dcc211001eea",
+  "all18_new_large_window_clipboard_privacy_cases_passed": true,
+  "all100_JSON_cases_passed": true,
+  "passed_cases": 185,
+  "manual_images_viewed": 0,
+  "images_not_used_as_pass": true,
+  "actual_signed_APK_tested": false,
+  "classification": "Both actual failure traces are NotebookCreationTest.after line41 resetMain; cancelled Room IO resumes through Main concurrently. Business assertions did not fail; cleanup must join actual VM jobs before dispatcher replacement.",
+  "old_test_assertions_and_deadlines_to_preserve": true
+}

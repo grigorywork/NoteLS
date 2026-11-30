@@ -1,0 +1,16 @@
+{
+  "status": "TEST_ONLY_BOUNDED_CANCEL_JOIN_BEFORE_RESET_MAIN",
+  "parent": "52afccc668670e9ba2a249ffb643dcc211001eea",
+  "path": "app/src/test/java/com/notessync/app/notes/NotebookCreationTest.kt",
+  "before_sha256": "5a7271285b8d2acc845924c9550f094e41e76024a15a37ab6e97fec29ad4d6f4",
+  "after_sha256": "5fc5712b843f0fc6571924ab46c3ec521eb0bf3333c03665e272bce51885129d",
+  "all10_business_test_bodies_byteexact": true,
+  "new_timeout_ms": 15000,
+  "scope": "Test teardown only; actual VM jobs tracked when created; StandardTestDispatcher pumped while real Room cancellation finishes; product unchanged.",
+  "changes": {
+    "app/src/test/java/com/notessync/app/notes/NotebookCreationTest.kt": {
+      "before_sha256": "5a7271285b8d2acc845924c9550f094e41e76024a15a37ab6e97fec29ad4d6f4",
+      "after_sha256": "5fc5712b843f0fc6571924ab46c3ec521eb0bf3333c03665e272bce51885129d"
+    }
+  }
+}

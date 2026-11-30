@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NotebookEntity
@@ -30,6 +31,7 @@ import org.robolectric.annotation.SQLiteMode
 class NotebookCreationTest {
     private val dispatcher = StandardTestDispatcher()
     private val models = ViewModelStore()
+    private val modelJobs = mutableListOf<Job>()
     private val app: Application get() = RuntimeEnvironment.getApplication()
     private lateinit var db: AppDatabase
     private var sequence = 0
@@ -38,11 +40,27 @@ class NotebookCreationTest {
         db = AppDatabase.get(app); ProtectionSession.lockAll()
         SettingsRepository.get(app).setBackupFrequency(BackupFrequency.MANUAL)
     }
-    @After fun after() { models.clear(); dispatcher.scheduler.runCurrent(); AppDatabase.closeInstance(); ProtectionSession.lockAll(); Dispatchers.resetMain() }
+    @After fun after() {
+        models.clear()
+        // clear() cancels; Room/IO children can still resume through the installed Main dispatcher.
+        runBlocking {
+            withTimeout(15_000) {
+                while (modelJobs.any { !it.isCompleted }) {
+                    dispatcher.scheduler.runCurrent()
+                    delay(1)
+                }
+                modelJobs.joinAll()
+            }
+        }
+        dispatcher.scheduler.runCurrent()
+        assertTrue("All editor children must finish before Main is replaced", modelJobs.all { it.isCompleted })
+        ProtectionSession.lockAll(); AppDatabase.closeInstance(); Dispatchers.resetMain()
+    }
     private suspend fun editor(book: NotebookEntity? = null, task: Boolean = false, id: Long = -1,
         identity: String = book?.syncId.orEmpty()): NoteEditorViewModel {
         val vm = NoteEditorViewModel(app, SavedStateHandle(mapOf("noteId" to id, "isTask" to task,
             "notebookId" to (book?.id ?: -1L), "notebookSyncId" to identity)))
+        modelJobs += vm.viewModelScope.coroutineContext[Job]!!
         models.put("editor-${sequence++}", vm)
         while (!vm.isReady && !vm.accessDenied) { dispatcher.scheduler.runCurrent(); delay(1) }
         return vm
