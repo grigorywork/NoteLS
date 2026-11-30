@@ -1,6 +1,6 @@
 {
   "status": "SOURCE_ACCEPTANCE_MATRIX_FINAL_GATES_PENDING_NOT20_FIXED_PASS",
-  "source": "75528ff1774f6d40bce9f93ca25dd92d0057b13c",
+  "source": "3071ed47ddb8582ece82a4cfaf858986292b6d06",
   "verified_installer_still": "1.10.72/code95",
   "candidate": "1.10.73/code96/Room21",
   "rows": [
@@ -10,7 +10,7 @@
       "development_evidence": "storage99 + proper269 all12 tie-order NativeRoom API28/35 + unchangedStreaming4 query/oneJOIN/hashoutsideTX/5swriter controls",
       "required_final_proofs": "full1223 + independentcompiledRoom/fragmentDEX + criticallarge",
       "limits": "NativeRoom combined-ink; actualAPKlargeopen separate, no cursor/window/querycap increase",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-002",
@@ -18,7 +18,7 @@
       "development_evidence": "privacy/auth arithmetic154 + original232 retained",
       "required_final_proofs": "primary editor-access bothAPI + all70manual",
       "limits": "twoOS tasks/samePID; syntheticfixtures, no physicalframeprivacy claim",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-003",
@@ -26,7 +26,7 @@
       "development_evidence": "arithmetic154 positive/overflow controls",
       "required_final_proofs": "full + legacyrunning native",
       "limits": "pureKotlin numeric boundaries; no physicalextremeduration",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-004",
@@ -34,7 +34,7 @@
       "development_evidence": "arithmetic154 elapsed/completion/countdown boundaries",
       "required_final_proofs": "full + legacyrunning native",
       "limits": "stored elapsed saturates without0loss; no extremephysicaltime",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-005",
@@ -42,7 +42,7 @@
       "development_evidence": "storage99 componentNativeRoom exact owner/deletedmetadata controls",
       "required_final_proofs": "full + source/compiledrelease binding",
       "limits": "directDAO receive race; ordinaryUI overlap/fileexposure notmeasured",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-006",
@@ -50,7 +50,7 @@
       "development_evidence": "storage99 NativeRoom/VM/realAEAD oldlarge+NUL+UTF8/type controls",
       "required_final_proofs": "full + criticallarge open2MiB bothAPI",
       "limits": "no keyboard2MiB save or actualAPKpickerrestore claim; no truncation",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-007",
@@ -58,7 +58,7 @@
       "development_evidence": "boundary188; literalclock controls",
       "required_final_proofs": "full + criticalwidget3ROOTcold events/RTC/delete bothAPI",
       "limits": "no naturalmidnight/wallclock/timezoneoverride/physicalbattery claim",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-008",
@@ -66,7 +66,7 @@
       "development_evidence": "original232+newmerge/history/transform/ownsave controls; actual35 bothAPI exact visible/captured/no-op vs genuineSTALE + proper269 original5casefixture",
       "required_final_proofs": "full + criticalpeer actual2tasks DB+visibleB bothAPI",
       "limits": "SIGSTOP/read-onlyDBWAL/SIGCONTinspection explicitly qualified",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-009",
@@ -74,7 +74,7 @@
       "development_evidence": "boundary188 NativeRoom50001literalsearch positive",
       "required_final_proofs": "full + compiledsource binding",
       "limits": "not an actualAPK50001typing or UIcrash proof; SQLiteASCIIcase preserved",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-010",
@@ -82,7 +82,7 @@
       "development_evidence": "boundary188 owned/invalid/uninstalled IDs",
       "required_final_proofs": "full + criticalwidget realownedID lifetime",
       "limits": "no actualAndroidDoS/injection claim",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-011",
@@ -90,7 +90,7 @@
       "development_evidence": "boundary188 +3freshPNGviewed; generatedanchor positive retained",
       "required_final_proofs": "full + legacyfind glyph/IME native",
       "limits": "simpleUnicodecase/noNFC/ss expansion; explicitannotation provenance",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-012",
@@ -98,7 +98,7 @@
       "development_evidence": "proper269 includes all9 realJCA setup outcomes and original authentication/revocation/positive controls",
       "required_final_proofs": "full + allauth/GC/primaryprivacy native",
       "limits": "boundedowner tickets; softwarecrypto/JCA not physicalsensor; setup extends same root",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-013",
@@ -106,7 +106,7 @@
       "development_evidence": "boundary188 actualdeepJSON positives/cleanup",
       "required_final_proofs": "full + independentAPK binding",
       "limits": "offlinecomponent/syntheticAEAD, no actualAPKpickercrash claim",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-014",
@@ -114,7 +114,7 @@
       "development_evidence": "boundary188 actualActivity genuine registry3 controls",
       "required_final_proofs": "full + criticalquick separateUID bothAPI",
       "limits": "knownsyntheticUUID, no discovery/private-bypass/backgroundattack claim",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-015",
@@ -122,15 +122,15 @@
       "development_evidence": "privacy154 selected/protectedlegitimateDraft controls",
       "required_final_proofs": "full + legacydrawing native",
       "limits": "drawing-only durable history/backup/sync/access/perstrokeDB preserved",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-016",
       "scope": "recursive AI response JSON",
-      "development_evidence": "boundary188 fake3existingtransports API28/35 +cleanup",
+      "development_evidence": "boundary188 fake3existingtransports API28/35 +cleanup; actual96/24 dialectcounterexample + proper100 all48exactdialect/48strict/4lexical controls",
       "required_final_proofs": "full + independentAPK binding",
       "limits": "no DNS/TLS/provider/paidAI call, existing4models/keys retained",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-017",
@@ -138,7 +138,7 @@
       "development_evidence": "boundary188 NativeCompose timezone cases +deadline controls",
       "required_final_proofs": "full + legacydates native",
       "limits": "initialpicker representation only; no actualAPKfinalsave/DST claim",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-018",
@@ -146,7 +146,7 @@
       "development_evidence": "state original232/posted10 +auth source",
       "required_final_proofs": "full + criticalposted SystemUI publicprotection bothAPI",
       "limits": "ROOTprivateReceiver deliveryfixture; no ordinaryexternal/naturalalarm claim",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-019",
@@ -154,7 +154,7 @@
       "development_evidence": "state original232/version13 +Streaming controls",
       "required_final_proofs": "full + independentcompiledACK binding",
       "limits": "conservativeMAX remainsdirty; MINsnapshots alreadyinclude; sameMAXtwo-peerconvergence unmeasured",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     },
     {
       "id": "AUD-020",
@@ -162,11 +162,11 @@
       "development_evidence": "state original232/recovery4 +all18APIcontracts",
       "required_final_proofs": "full + criticalcapacity10positive/501 bothAPI",
       "limits": "no OSquota/permission/clock/8sapp/15sprobe override; API28 mayacceptall501",
-      "corrective_status": "source_applied_final_gates_pending"
+      "corrective_status": "source_applied_final_fresh_gates_pending"
     }
   ],
-  "normal_full_expected_tests": 1224,
-  "normal_full_expected_classes": 278,
+  "normal_full_expected_tests": 1276,
+  "normal_full_expected_classes": 280,
   "normal_full_executed": false,
   "fresh_signed73_executed": false,
   "native_future_primary_originals": 70,
@@ -174,7 +174,8 @@
   "all_future138_views_not_claimed": true,
   "new_fragment_tie_regression_is_corrective_followup_not_newauditroot": true,
   "legacyQuickUI_232failure_rootcause_unclassified": true,
-  "updated_at": "2026-11-30T01:52:08.052364+00:00",
+  "updated_at": "2026-11-30T03:36:44.205154+00:00",
   "production_source_unchanged_from": "9c4df6284bc05a35268662badc3a9460e404eca1",
-  "proper269_actual_success": true
+  "proper269_actual_success": true,
+  "proper100_actual_success": true
 }
