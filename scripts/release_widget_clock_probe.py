@@ -81,6 +81,7 @@ def receive(mode,label,nonce):
         assert value.returncode==0,value.stderr
         report=json.loads(value.stdout)
         if report.get('nonce')!=nonce:return None # Only an older atomic helper report; never accept it as current.
+        (OUT/(label+'-raw-report.json')).write_text(value.stdout) # Preserve native failure before strict validation/finally uninstall.
         report_valid(report,nonce,mode);return report
     result=running.wait(read,'Current clock host report missing',seconds=20)
     (OUT/(label+'-report.json')).write_text(json.dumps(result,indent=2));return result
