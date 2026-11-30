@@ -1,7 +1,7 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "stage_one_board_color_final_focused_checks_running",
+  "status": "stage_one_implementation_and_focused_checks_passed_release_pending",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
@@ -14,15 +14,10 @@
   "product_implementation_started": true,
   "designs_requested": 5,
   "designs_generated": 5,
-  "live_CI": {
-    "kind": "focused",
-    "run_id": 46454559362,
-    "product_commit": "4bd13ff",
-    "target_branch": "codex/notels-74-stage1-target4"
-  },
+  "live_CI": null,
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-11-30T15:48:47.770732+00:00",
+  "updated_at": "2026-11-30T15:57:22.608729+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -35,11 +30,15 @@
     "reason": "Notebook filter requires a name; compare the selected notebook by ID."
   },
   "last_completed_focused_run": {
-    "run_id": 46452395527,
-    "product_commit": "f2e89b9",
+    "run_id": 46454559362,
+    "product_commit": "4bd13ff",
     "conclusion": "success",
-    "test_reports_artifact_id": 15394938533,
-    "apk_artifact_id": 15395536103,
+    "tests": 50,
+    "failures": 0,
+    "ignored": 0,
+    "test_reports_artifact_id": 15395488407,
+    "apk_artifact_id": 15395837568,
+    "room_schema_artifact_id": 15396351920,
     "board_input": "Robolectric touch and mouse injection"
   },
   "failed_focused_run": {
