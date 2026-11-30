@@ -162,8 +162,8 @@ fun EditorTransformDialog(viewModel: NoteEditorViewModel, settings: SettingsRepo
     var source by remember { mutableStateOf<EditorTransformSource?>(null) }
     var problem by remember { mutableStateOf<TransformProblem?>(null) }
     LaunchedEffect(viewModel) {
-        try { source = viewModel.captureTransformSource() }
-        catch (cancel: CancellationException) { throw cancel }
+        try { System.err.println("CAPTURE_DIAG effect_start"); source = viewModel.captureTransformSource(); System.err.println("CAPTURE_DIAG effect_complete") }
+        catch (cancel: CancellationException) { System.err.println("CAPTURE_DIAG effect_cancel " + cancel.javaClass.name); throw cancel }
         catch (error: Exception) { problem = (error as? TransformException)?.problem ?: TransformProblem.SAVE }
     }
     LaunchedEffect(state.aiEnabled) { if (!state.aiEnabled) onDismiss() }

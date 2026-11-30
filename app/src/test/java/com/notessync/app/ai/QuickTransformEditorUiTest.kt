@@ -75,6 +75,10 @@ class QuickTransformEditorUiTest {
             compose.waitUntil(15_000) { ShadowSystemClock.advanceBy(Duration.ofMillis(50)); compose.waitForIdle(); condition() }
         } catch (failure: Throwable) {
             // Preserve the original timeout; record every live root and the actual alert/problem on failure.
+            Thread.getAllStackTraces().forEach { (thread, frames) ->
+                System.err.println("CAPTURE_DIAG THREAD " + thread.name + " " + thread.state)
+                frames.take(18).forEach { System.err.println("  at " + it) }
+            }
             runCatching {
                 val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true)
                 roots.fetchSemanticsNodes().indices.forEach { index -> System.err.println(roots[index].printToString()) }
