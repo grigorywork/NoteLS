@@ -1,0 +1,47 @@
+{
+  "status": "ACTUAL_SIGNED73_LARGE_TEXT_LAYOUT_CONSTRAINTS_CRASH_NOT_INSTALLER",
+  "same_root_extension": "AUD-006",
+  "run": 46360805831,
+  "job": 141655298145,
+  "artifact": 15349928697,
+  "archive_bytes": 76331,
+  "archive_sha256": "821b979916269c03ceb8cab73dd749eda3ed2b6f200b95d1307a515a95780413",
+  "runtime_source": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+  "probe_source": "72ccc3ce86fc0b7d6a511f32525666a40333d0f2",
+  "signed_run": 46355835161,
+  "apk_sha256": "af520d0d9a7a2145c976397a4a61bdf0f6931b16bb6029831fe9e83193386d87",
+  "api": 28,
+  "fixture_rows": [
+    {
+      "id": 1,
+      "syncId": "large-open-small-28",
+      "title": "Audit small note",
+      "bytes": 32768,
+      "createdAt": 1000000,
+      "updatedAt": 2000000,
+      "body_sha256": "314a5163f130c25e1f962e1b0316d356d0702438df90c32c2d2dd16c84e551a8"
+    },
+    {
+      "id": 2,
+      "syncId": "large-open-large-28",
+      "title": "Audit large note",
+      "bytes": 2105344,
+      "createdAt": 1000000,
+      "updatedAt": 2000000,
+      "body_sha256": "8023964177be14aaa482d2b20d6b032398a3ce1cf74b2c5c65b2ac8697bd183f"
+    }
+  ],
+  "small_control_root_nonce": "2eff1976f41b44168b7c0cd2a137a178",
+  "small_crash_buffer_empty": true,
+  "small_original_png_sha256": "10bafccab65ec94e3362951320c9b38914c695fd439be7940c79689df15da4a5",
+  "small_original_manually_viewed": true,
+  "actual_exception": "IllegalArgumentException: Can't represent a width of 1080 and height of 4015641 in Constraints",
+  "actual_crash_PID": 3373,
+  "legacy_cursor_exception_absent": true,
+  "crash_sha256": "2199a9b7e77c27bc61793076d24db859054509168060e1668ee147e2542d880d",
+  "API35_and_other5criticalmodules_NOTexecuted": true,
+  "whole_rows_after_crash_NOTmeasured": true,
+  "required_next": "Product layout correction with meaningful NativeCompose regression then NEW target/full/Signed/APK/primary+critical/manual. Never promote current73 to installer or sameAPK retry this real crash.",
+  "at": "2026-11-30T05:40:50.233011+00:00",
+  "small_original_assessment": "Actually viewed full fresh original: Audit small note and 32KiB B body rendered with normal fixed toolbar/footer; natural viewport scroll edge, no overlap."
+}

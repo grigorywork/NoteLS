@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 10405768,
+    "active_ms": 11938385,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -3231,6 +3231,153 @@
           "/workspace/scratch/notels-postqueue-fixes/target10-room.zip.verification.json",
           "/workspace/scratch/notels-postqueue-fixes/target10-reviewed.json"
         ]
+      },
+      {
+        "start": "2026-11-30T04:36:19.002484+00:00",
+        "scope": "Review final critical probe/source binding and widget/alarm cold-process proof requirements against committed workflow before native73 execution",
+        "source_head": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+        "end": "2026-11-30T04:37:18.110952+00:00",
+        "active_ms": 59108,
+        "notes": "Reviewed workflow9steps/bothAPIs six serialized probes, exact Signed input/pin/app-tree binding, virtual ORIGINALzip subtrees, all68nonce/root/raw gates. Widget public host stale600ms/armed0/actualPIDabsence AFTERarming BEFORE ROOTexplicit events and native RTC/delete requirements align. Alarm10positive/501 durablepending/no quotaoverride/wholeRows/no failedcleanup acceptance align. Source contract only; actual current APK still pending, no new defect or native pass claimed.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/qwen10-critical-source-contract-review.json"
+        ],
+        "canonical_source_frozen_at": "07061579b0ecd9fe53744447686b63e2f8f533b7"
+      },
+      {
+        "start": "2026-11-30T04:43:04.230883+00:00",
+        "scope": "Review all20 final coverage mapping and source-qualified acceptance versus current1276 test inventory and native modules, without changing frozen source",
+        "source_head": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+        "end": "2026-11-30T04:43:59.209310+00:00",
+        "active_ms": 54978,
+        "notes": "Mapped all20 scopes to committed current1276/280 actual source class/method inventory, including three inheritedAlarmDeliveryclasses and strict100JSON boundaries. Found old development-only labels in prepared final matrix (full1223, still72, preJSON9c4 equality anchor); corrected ONLY unexecuted scratch closer to emit truthful final1276/current73 and preserve previous72/initial9c4 separately, with source equality3071 asserted. Frozen repository and source matrix unchanged. Actual FULL/Signed/native/manual gates remain required.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/qwen10-coverage-final-report-review.json"
+        ],
+        "canonical_source_frozen_at": "07061579b0ecd9fe53744447686b63e2f8f533b7"
+      },
+      {
+        "start": "2026-11-30T04:51:41.270436+00:00",
+        "scope": "Independently verify fresh full1276/280 HTML names/runtime pins/lint0/source and actual processorRoom21, then review every unmatched fresh original image",
+        "source_head": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+        "end": "2026-11-30T04:52:46.143401+00:00",
+        "active_ms": 64872,
+        "notes": "ACTUALcurrentFULL1276/0/0/all280/245baseline retained,16FindVoice,48dialect+4lexical/runtime12SHA512/209host/armedJava35/lint0error29warnings3info independently verified. FreshGHAprocessorRoom21 byteequaltrusted9entities26DDL. Full64PNG:46byteequalverified72+6reviewedtarget8+ALL12unmatchedfreshORIGINALS ACTUALLYVIEWED complete; two baseline originals compared. Date/calendar-scroll/hourbin/asyncquote differences classified/hashbound; no new unintended overlap. SyntheticIME/Voice qualifications retained. All20 actualFULLHTML scopes indexed. Signed/native still pending.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/full-qwen10.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/full-qwen10-room.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/full-qwen10-image-inspection.json",
+          "/workspace/scratch/notels-postqueue-fixes/full-qwen10-corrective-coverage.json"
+        ],
+        "canonical_source_frozen_at": "07061579b0ecd9fe53744447686b63e2f8f533b7"
+      },
+      {
+        "start": "2026-11-30T05:00:28.307587+00:00",
+        "scope": "Independent actual signed73 APK pin/V2V3/Room21/compiled row SQL lexical fix and alias-only resource graph verification on new source0706",
+        "source_head": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+        "end": "2026-11-30T05:00:57.399531+00:00",
+        "active_ms": 29091,
+        "notes": "NEWactual73 APK independently ZIPAPI/exact3unique/SUMS/README0706/package73code96/nondebug/min26target35/apksignerV2V3/oneSigner/permanentpin verified. APKaf520d0d...31257623bytes/newDEX!=72 and rejectededb7; actualRoom21identity9entities26DDL/trustedSHA/compiledsyncJOIN/rowfragment-order/typedbackup/UnsupportedJSONtoken/MotionFind verified. CompiledGlass-onlycontour24/defaultPlanner3/FrostedPaper4/sourcepixels and ENTIREscopedsource+binaryManifest version+3clockactions/privateDAYreceiver verified. Raw native still pending, no installer claim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/signed-qwen10.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/signed-qwen10.zip.apksigner.txt",
+          "/workspace/scratch/notels-postqueue-fixes/signed-qwen10.zip.badging.txt"
+        ],
+        "canonical_source_frozen_at": "07061579b0ecd9fe53744447686b63e2f8f533b7"
+      },
+      {
+        "start": "2026-11-30T05:08:06.365162+00:00",
+        "scope": "Classify exact first73 native setup timeout before Find input, independently bind failure archive and raw prior-module observations, prepare unchanged sameAPK focused retry",
+        "source_head": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+        "end": "2026-11-30T05:09:06.451817+00:00",
+        "active_ms": 60086,
+        "notes": "Independent failed native archive/API/jobsteps/log/input bind exact Signed73 APK. API28 failed adb install40s atFind setup BEFORE any Find fixture/input;35skipped, noFindsuccess. FreshfailureXML currentpackage/nonce+emptycrash; actualoriginalPNGviewed NoteLShome with priorfixtures. Underlying package-manager/transport cause not uniquely isolated. Preservednegativeproof/image and prepared docs-onlyclosecarry. One unchanged workflow retry sameSigned/source/APK justified; no assertions/deadlines/scripts/product edits/rebuild/resign.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/native-qwen10-first.negative.json",
+          "/workspace/scratch/notels-postqueue-fixes/native-qwen10-first.log",
+          "/workspace/scratch/notels-postqueue-fixes/native-qwen10-first-originals/editor-find-api28/find-failure.png"
+        ],
+        "canonical_source_frozen_at": "07061579b0ecd9fe53744447686b63e2f8f533b7"
+      },
+      {
+        "start": "2026-11-30T05:25:44.513308+00:00",
+        "scope": "Correct candidate-specific scratch artwork verifier exactversion95/72 ->96/73 binding with all raw pixel/privacy/source guards retained; no APK/probe change",
+        "source_head": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+        "end": "2026-11-30T05:26:28.994506+00:00",
+        "active_ms": 44481,
+        "notes": "Prepared primary verifier had obsolete artwork exactversion72/code95 context. Preservedhistoricalhelper; created73-specificcopy with ONLY threecode96 and onename1.10.73 substitutions, currentqwen10imports it, all other rawpixel/framework/nonce/source/privacy guards byteexact. Actual reports BOTHAPIcode96/name73 bound. Firstproofwrite wrongfilename failed BEFOREproof; correctedactual icon-launcher.json without replayingmutation. No product/probe/source/deadline change, no native rawpassclaimyet.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/native-qwen10-verifier-version-context-correction.json",
+          "/workspace/scratch/notels-postqueue-fixes/artwork_native_verification73.py"
+        ],
+        "canonical_source_frozen_at": "07061579b0ecd9fe53744447686b63e2f8f533b7"
+      },
+      {
+        "start": "2026-11-30T05:26:44.153840+00:00",
+        "scope": "ACTUALLYVIEW all70 fresh primary originalPNG after successful independent raw73 BOTHAPIs21roots; bind each manual mark to samearchive/proof/source/APK",
+        "source_head": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+        "end": "2026-11-30T05:30:34.540505+00:00",
+        "active_ms": 230386,
+        "notes": "ACTUALLYVIEWED ALL70 FRESH COMPLETE ORIGINALPNG fromcurrentarchive15349462889 AFTERindependentALL97+privacyraw21qemuroots/20calendarhostnonces/6drawingtools/rawvectorsBackregions/Motion9statesAPI/actualLauncherPIXELS/Find14glyphfocusautomaticIMEwithouttap/Voicehandover/wholeDB. Manualhashmanifest finishedimmutable:16calendar8drawing6dates4motion10icons20find6privacy. BothAPIs privateafter Record unavailable/no cachedbody; allselectedglyphs above actualIME/footer; originalpinkglass correct; horizontalellipsis/naturalviewportpartialrows qualified, no unintended overlap. No physicalphone/battery/framepacing/stylus/naturalmidnight claim. Nativeverifier network/runtime excludedentire mixedslice earlier.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/native-primary-qwen10-reviewed.json",
+          "/workspace/scratch/notels-postqueue-fixes/native-qwen10.zip.verification.json"
+        ],
+        "canonical_source_frozen_at": "07061579b0ecd9fe53744447686b63e2f8f533b7"
+      },
+      {
+        "start": "2026-11-30T05:33:24.968626+00:00",
+        "scope": "Prove critical-only workflow bootstrap correction preserves all224 discoverable hostguards and binds existing13 Signed CLI contracts on same source/APK; no Android/assertion/deadline change",
+        "source_head": "07061579b0ecd9fe53744447686b63e2f8f533b7",
+        "end": "2026-11-30T05:34:17.020609+00:00",
+        "active_ms": 52051,
+        "notes": "Proven critical hostbootstrap NameError: CLI-only SigningContract ARGS unavailable in unittestimport, no APKdownload/Androidstep executed. Prepared workflow-only customloader retains ALL224 other hosttests ACTUAL224/0locally; all13 standalone SigningCLI tests independently verified successful in SAME Signedrun/source/log, newworkflow requires step+all13 exactstdoutnames/OK. YAML byte-semantic equality except hoststepbody; all native commands/9steps/35minjob/UIdeadlines unchanged. Strictsourcecarry helper and role-scoped finalworkflow binding prepared, no product/script/test/assertion change or newbuild/resign.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/qwen10-critical-bootstrap-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/critical-qwen10-first.negative.json",
+          "/workspace/scratch/notels-postqueue-fixes/release-corrective-smoke-qwen10-bootstrap.yml",
+          "/workspace/scratch/notels-postqueue-fixes/strict_critical_bootstrap_binding.py"
+        ],
+        "canonical_source_frozen_at": "07061579b0ecd9fe53744447686b63e2f8f533b7"
+      },
+      {
+        "start": "2026-11-30T05:36:54.564056+00:00",
+        "scope": "Apply exact gh API log-capture escape flag required by actual GitHub runner; retain224host/13signed assertions and every native command/deadline",
+        "source_head": "60520d302b3a96eba3642728e879ab6eea932f2a",
+        "end": "2026-11-30T05:36:54.790052+00:00",
+        "active_ms": 225,
+        "notes": "ActualsecondcriticalGHA224/0host+Java35helpers passed; source/Signedmetadata checked then gh refused captured joblog ANSI escapes. Prepared exactoneflag --allow-escape-sequences change ONLY in logcapture argument; rawlogs neverprinted/executed, all13 case/OK/source/step checks and Androidassertions/deadlines unchanged. Negativeproof retained, no APKdownload/Androidclaim. Newfreshlease one-use logflagpublisher prepared; oldpublisher stale.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/critical-qwen10-second.negative.json",
+          "/workspace/scratch/notels-postqueue-fixes/release-corrective-smoke-qwen10-logflag.yml"
+        ],
+        "canonical_source_frozen_at": "07061579b0ecd9fe53744447686b63e2f8f533b7"
+      },
+      {
+        "start": "2026-11-30T05:43:02.462369+00:00",
+        "scope": "Inspect exact official Compose1.7.6 textfield/Text layout measurement and viewport scrolling cause before choosing lossless huge-document UI correction",
+        "source_head": "72ccc3ce86fc0b7d6a511f32525666a40333d0f2",
+        "end": "2026-11-30T05:49:19.670145+00:00",
+        "active_ms": 377207,
+        "notes": "Reviewed exactofficialCompose1.7.6 legacyCoreTextField/TextDelegate/TextFieldScroll and appEditorTextFields/outerColumn/Preview/formatranges. Innerdelegate maxLinesIntMAX/fullheight layout occurs BEFORE viewportscroll clamps; simpleheightIn/maxLines alone is not provenfix. Actual2MiBSigned28Constraints4Mheight cause retained. Designed boundedComposewindow/nativefallback alternatives with required fullsource/style/offset/selection/IME/Find/noDB/privacy preservation; NOTimplemented/NOTcompiled. Existingnewsourcegatesmustnotreuse0706passes. No network/CIwait credited.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/large-layout-source-cause-review.json",
+          "/workspace/scratch/notels-postqueue-fixes/critical-qwen10-third.negative.json"
+        ],
+        "canonical_source_frozen_at": "07061579b0ecd9fe53744447686b63e2f8f533b7"
+      },
+      {
+        "start": "2026-11-30T05:55:14.454959+00:00",
+        "scope": "Implement bounded lossless Compose large-document windows with measured layout, global UTF16 edits/styles/find and explicit full-document clipboard; retain normal editor for safe layouts",
+        "source_head": "72ccc3ce86fc0b7d6a511f32525666a40333d0f2",
+        "end": "2026-11-30T06:04:34.587866+00:00",
+        "active_ms": 560132,
+        "notes": "Implemented measured lossless large-document windows for actual full-height Constraints crash. Normal fields preserved when current styled text fits; large title/body/preview use safe UTF16 windows with all original data in VM. Full styles/source annotations, local-global IME/edit/selection, clipboard whole-document operations/history keys/custom formatting toolbar, whole-document Find window scroll and current privacy retained. Added6 core mapping regressions+8 actual production NativeCompose API28/35 cases and10 fresh PNG expected. Syntax/diff inspection only; GHA compile/tests pending, no pass claim.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/layout11-source-audit.json",
+          "/workspace/NoteLS/app/src/main/java/com/notessync/app/ui/editor/LargeDocumentText.kt",
+          "/workspace/NoteLS/app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -3244,7 +3391,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-30T04:23:47.324603+00:00",
+  "updated_at": "2026-11-30T06:04:34.587866+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

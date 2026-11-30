@@ -1,0 +1,32 @@
+{
+  "status": "LAYOUT_WINDOW_PRODUCT_APPLIED_NOT_COMPILED_NOT_RELEASE_PASS",
+  "at": "2026-11-30T06:03:46.000216+00:00",
+  "parent": "72ccc3ce86fc0b7d6a511f32525666a40333d0f2",
+  "same_root": "AUD-006",
+  "actual_negative_run": 46360805831,
+  "actual_negative_archive_sha256": "821b979916269c03ceb8cab73dd749eda3ed2b6f200b95d1307a515a95780413",
+  "paths": {
+    "app/src/main/java/com/notessync/app/ui/editor/DocumentWindow.kt": "90459fe9ac9d67a8571d9bf18a787d8885978adeaf74012f694cd3095627a559",
+    "app/src/main/java/com/notessync/app/ui/editor/LargeDocumentText.kt": "0a124067820fe58d5eadcee404180b83cf16f6689768e43b0695c0cb91dac391",
+    "app/src/main/java/com/notessync/app/ui/editor/EditorTextFields.kt": "b6b29b1afc17b9dfcefcc419b913cfff95f2b1e11c4545e26ac635dda2cc7753",
+    "app/src/main/java/com/notessync/app/i18n/EnglishEditor.kt": "936297b7e562f8b788b0bb50e56209736cf039d48e857dc7a23b9e4e7b5f3b14",
+    "app/src/test/java/com/notessync/app/ui/editor/DocumentWindowTest.kt": "d1a53702dc5d1f9d97f462e68875245361fd0ed1d46f306ab01bbd05795e7a28",
+    "app/src/test/java/com/notessync/app/ui/editor/LargeEditorLayoutTest.kt": "d5562418404216978d130b75d3d1a589fa76ed55f3856751c2128e4d87df435b"
+  },
+  "implementation": "Premeasure actual styled text with current width/font/density; retain old field when safe, otherwise measured <=2048 UTF16 windows with surrogate-safe boundaries and <=representable16000px text layout. Original full VM/source/DB never truncated. Entire-document copy/select/replace and local-to-global selection/composition/format mapping; full-document Find navigates displayed window UI-only, no selection/date/history writes. Preview style/source-line annotations retained. No background jobs/schema/library/signature changes.",
+  "new_regressions_expected": {
+    "DocumentWindowTest": 6,
+    "LargeEditorLayoutTest": 8
+  },
+  "actual_compile_or_pass": false,
+  "new_original_PNG_expected": 10,
+  "risks_requiring_actual_GHA": [
+    "Exact Compose APIs/production huge row and text layout",
+    "Whole-note/date/history identity on navigation/copy",
+    "Middle/end edits/IME composition/Unicode/format/undo",
+    "Full-document find last glyph queryfocus/footer",
+    "Large title/preview and current-access revocation",
+    "All legacy Find/Voice/formatting/Notebook cases retained"
+  ],
+  "all_prior_0706_passes_historical_for_changed_app": true
+}

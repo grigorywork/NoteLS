@@ -89,6 +89,12 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                 .heightIn(min = inputMinHeight)
         )
     } else {
+        val titleStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface)
+        val titleRendered = remember(viewModel.titleField.text) {
+            androidx.compose.ui.text.input.TransformedText(AnnotatedString(viewModel.titleField.text), androidx.compose.ui.text.input.OffsetMapping.Identity)
+        }
+        MeasuredDocumentText(titleRendered, titleStyle, normal = {
         HistoryInput(viewModel::prepareClipboardEdit) {
             BasicTextField(
                 enabled = viewModel.isReady && !viewModel.isClosing,
@@ -106,6 +112,12 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
                 } }
             )
         }
+        }, large = { _, fits ->
+            LargeDocumentText(viewModel.editorIdentity + ":title", viewModel.titleField, titleRendered,
+                titleStyle, fits, viewModel.isReady && !viewModel.isClosing, "editor-title", titleFocus,
+                onValueChange = viewModel::onTitleChange, onFocus = { viewModel.onEditorFocus(EditorField.TITLE) },
+                onClipboardEdit = viewModel::prepareClipboardEdit, inputModifier = modifier)
+        })
 
         if (drawingAllowed) EditorDrawing(viewModel.drawing, viewModel.editorIdentity, !ui.modalOpen && !ui.find.open,
             viewModel::appendStroke, viewModel::resizeDrawing, viewModel::clearDrawing, viewModel::removeDrawing)
@@ -140,6 +152,12 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
         LaunchedEffect(cursorBox, viewModel.contentField.selection, viewportHeight, contentFocused, windowFocused) {
             if (contentFocused && windowFocused && cursorBox != null) caretVisibility.bringIntoView(cursorBox)
         }
+        val bodyStyle = MaterialTheme.typography.bodyLarge.copy(
+            fontSize = MaterialTheme.typography.bodyLarge.fontSize * 1.125f, color = MaterialTheme.colorScheme.onSurface)
+        val fullRendered = remember(viewModel.contentField.text, visualTransformation) {
+            visualTransformation.filter(AnnotatedString(viewModel.contentField.text))
+        }
+        MeasuredDocumentText(fullRendered, bodyStyle, normal = {
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalTextToolbar provides (selectionToolbar ?: defaultToolbar)) {
         HistoryInput(viewModel::prepareClipboardEdit) {
             BasicTextField(
@@ -215,6 +233,14 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
             )
         }
         }
+        }, large = { _, fits ->
+            LargeDocumentText(viewModel.editorIdentity + ":body", viewModel.contentField, fullRendered,
+                bodyStyle, fits, viewModel.isReady && !viewModel.isClosing, "editor-body", contentFocus,
+                inputMinHeight, find, viewModel::onContentChange,
+                onFocus = { viewModel.onEditorFocus(EditorField.CONTENT) },
+                onClipboardEdit = viewModel::prepareClipboardEdit, onCheckbox = viewModel::toggleCheckboxAtLine,
+                inputModifier = modifier, selectionToolbar = selectionToolbar ?: defaultToolbar)
+        })
     }
 }
 /**
@@ -248,6 +274,11 @@ private fun PreviewBlock(
     val highlighted = highlightFind(parsed, find, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.tertiaryContainer)
     FindMatchVisibility(layout, find, visibility, padding, padding, 0.dp)
 
+    val previewStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
+    val previewRendered = remember(parsed) {
+        androidx.compose.ui.text.input.TransformedText(parsed, androidx.compose.ui.text.input.OffsetMapping.Identity)
+    }
+    MeasuredDocumentText(previewRendered, previewStyle, normal = {
     ClickableText(
         text = highlighted,
         style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
@@ -263,6 +294,10 @@ private fun PreviewBlock(
         },
         modifier = modifier.bringIntoViewRequester(visibility).padding(16.dp).testTag("editor-preview")
     )
+    }, large = { _, fits ->
+        LargeDocumentText("preview", androidx.compose.ui.text.input.TextFieldValue(parsed.text), previewRendered,
+            previewStyle, fits, true, "editor-preview", find = find, onCheckbox = onToggleCheckbox, copyText = text)
+    })
 }
 
 /** Match scrolling keeps query focus/IME and never writes the text field's selection. */
