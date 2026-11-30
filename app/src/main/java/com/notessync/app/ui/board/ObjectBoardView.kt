@@ -15,6 +15,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.notessync.app.ui.motion.LocalAppMotion
+import com.notessync.app.ui.notes.noteAccent
+import com.notessync.app.ui.notes.noteCardContainer
 import com.notessync.app.ui.tasks.CountdownIndicator
 import com.notessync.app.ui.tasks.TaskTimerIndicator
 import kotlin.math.roundToInt
@@ -35,6 +37,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -172,6 +175,10 @@ internal fun ObjectBoardView(
                                         val latestNote by rememberUpdatedState(note)
                                         Card(
                                             onClick = { onOpen(note) },
+                                            colors = CardDefaults.cardColors(
+                                                containerColor = noteCardContainer(note),
+                                                contentColor = noteAccent(note)
+                                            ),
                                             modifier = placement.onGloballyPositioned {
                                                 origin = it.localToRoot(Offset.Zero)
                                                 cardSize = it.size
@@ -279,7 +286,13 @@ internal fun ObjectBoardView(
         if (showCompleted) LazyColumn(Modifier.weight(0.65f).padding(horizontal = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(completed, key = { it.syncId }) { card ->
-                Card(onClick = { onOpen(card) }) {
+                Card(
+                    onClick = { onOpen(card) },
+                    colors = CardDefaults.cardColors(
+                        containerColor = noteCardContainer(card),
+                        contentColor = noteAccent(card)
+                    )
+                ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = true, onCheckedChange = { onComplete(card) })
                         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
