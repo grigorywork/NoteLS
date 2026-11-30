@@ -20,11 +20,13 @@ import com.notessync.app.ui.theme.NoteSyncTheme
 class MainActivity : FragmentActivity() {
     private val widgetRequests = MutableStateFlow<WidgetNoteRequest?>(null)
     private val calendarRequests = MutableStateFlow<Long?>(null)
+    private val createNoteRequests = MutableStateFlow<Long?>(null)
     private var widgetSequence = 0L
     private fun readRequests(intent: Intent) {
         val sequence = ++widgetSequence
         widgetRequests.value = WidgetNoteLinks.read(intent, sequence)
         calendarRequests.value = sequence.takeIf { com.notessync.app.widget.CalendarOpenLinks.matches(intent) }
+        createNoteRequests.value = sequence.takeIf { WidgetNoteLinks.createsNote(intent) }
     }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -40,6 +42,7 @@ class MainActivity : FragmentActivity() {
             val state by settings.state.collectAsStateWithLifecycle()
             val widgetRequest by widgetRequests.collectAsState()
             val calendarRequest by calendarRequests.collectAsState()
+            val createNoteRequest by createNoteRequests.collectAsState()
             NoteSyncTheme(
                 darkTheme = when (state.themeMode) {
                     ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -56,6 +59,8 @@ class MainActivity : FragmentActivity() {
                     if (widgetRequests.value?.sequence == handled) widgetRequests.value = null
                 }, calendarRequest = calendarRequest, onCalendarHandled = { handled ->
                     if (calendarRequests.value == handled) calendarRequests.value = null
+                }, createNoteRequest = createNoteRequest, onCreateNoteHandled = { handled ->
+                    if (createNoteRequests.value == handled) createNoteRequests.value = null
                 })
             }
         }

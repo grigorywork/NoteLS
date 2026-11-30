@@ -21,4 +21,9 @@
     <string name="widget_compact_add">Быстрая задача</string>
     <string name="widget_compact_empty">Пока нет записей</string>
     <string name="widget_week_description">NoteLS — неделя</string>
+    <string name="widget_calendar_button_name">NoteLS — календарь 1×1</string>
+    <string name="widget_calendar_button_open">Открыть календарь NoteLS</string>
+    <string name="widget_recent_notes_name">NoteLS — список заметок</string>
+    <string name="widget_recent_notes_description">Недавние заметки и кнопка создания</string>
+    <string name="widget_recent_notes_create">Новая заметка</string>
 </resources>

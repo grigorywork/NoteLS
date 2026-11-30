@@ -65,4 +65,22 @@ class WidgetActivityNavigationTest {
         compose.mainClock.advanceTimeBy(2_000); compose.waitForIdle()
         Assert.assertEquals(note, runBlocking { AppDatabase.get(RuntimeEnvironment.getApplication()).noteDao().getById(note.id) })
     }
+
+    @Test fun `new note from the widget saves a warm editor before opening a fresh entry`() {
+        await(hasText(note.title) and hasSetTextAction())
+        compose.onNodeWithTag("editor-body").performTextReplacement("Unsaved widget text")
+        val create = WidgetNoteLinks.createIntent(RuntimeEnvironment.getApplication())
+        compose.runOnIdle { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(compose.activity, create) }
+        await(hasText("Заголовок") and hasSetTextAction())
+        compose.onNodeWithTag("editor-title").performTextInput("New widget note")
+        compose.onNodeWithContentDescription("Назад").performClick()
+        await(hasText("Unsaved widget text") and hasSetTextAction())
+        runBlocking {
+            val dao = AppDatabase.get(RuntimeEnvironment.getApplication()).noteDao()
+            Assert.assertEquals("Unsaved widget text", dao.getById(note.id)!!.content)
+            val created = dao.getRecentWidgetNotes().single { it.title == "New widget note" }
+            Assert.assertFalse(dao.getById(created.id)!!.isTask)
+            Assert.assertNull(dao.getById(created.id)!!.notebookId)
+        }
+    }
 }

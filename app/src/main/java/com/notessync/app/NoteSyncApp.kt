@@ -31,6 +31,7 @@ class NoteSyncApp : Application() {
         createReminderChannel()
         com.notessync.app.tasks.running.RunningTaskNotifications.start(this)
         com.notessync.app.widget.CompactWidgetUpdates.startIfPresent(this)
+        com.notessync.app.widget.RecentNotesWidgetUpdates.startIfPresent(this)
         com.notessync.app.widget.WeeklyWidgetUpdates.startIfPresent(this)
         // Widget/notification broadcasts must not start a backup. Check only on
         // real activity sessions; leaving the app groups all editing into one copy.
@@ -43,6 +44,7 @@ class NoteSyncApp : Application() {
                     com.notessync.app.reminders.AlarmReconciler.resumePending(this@NoteSyncApp)
                     com.notessync.app.tasks.running.RunningTaskNotifications.request(this@NoteSyncApp)
                     com.notessync.app.widget.CompactWidgetUpdates.startIfPresent(this@NoteSyncApp)
+                    com.notessync.app.widget.RecentNotesWidgetUpdates.startIfPresent(this@NoteSyncApp)
                     com.notessync.app.widget.WeeklyWidgetUpdates.startIfPresent(this@NoteSyncApp)
                     com.notessync.app.widget.WidgetDayBoundary.schedule(this@NoteSyncApp)
                 }

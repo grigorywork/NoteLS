@@ -236,6 +236,23 @@ interface NoteDao {
     @Query(COMPACT_WIDGET_SQL)
     fun observeCompactWidget(): Flow<List<com.notessync.app.data.local.model.CompactWidgetEntry>>
 
+    @Query(
+        """SELECT id, syncId, SUBSTR(title, 1, 180) AS title, SUBSTR(content, 1, 400) AS preview
+           FROM notes
+           WHERE id IN (
+               SELECT n.id FROM notes n
+               WHERE n.isDeleted = 0 AND n.isPurged = 0 AND n.isProtected = 0 AND n.isTask = 0
+                 AND LENGTH(n.syncId) BETWEEN 1 AND 160 AND TRIM(n.syncId) != ''
+                 AND (n.notebookId IS NULL OR EXISTS (
+                     SELECT 1 FROM notebooks b WHERE b.id = n.notebookId
+                         AND b.isDeleted = 0 AND b.isProtected = 0 AND b.isDiary = 0
+                 ))
+               ORDER BY n.updatedAt DESC, n.id DESC LIMIT 30
+           )
+           ORDER BY updatedAt DESC, id DESC"""
+    )
+    suspend fun getRecentWidgetNotes(): List<com.notessync.app.data.local.model.RecentWidgetNote>
+
     @Query("SELECT dayKey, COUNT(*) AS total FROM notes INDEXED BY index_notes_dayKey WHERE dayKey BETWEEN :fromDay AND :toDay AND isDeleted = 0 AND isPurged = 0 AND isProtected = 0 AND (notebookId IS NULL OR notebookId NOT IN (SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) GROUP BY dayKey")
     suspend fun getWidgetDayCounts(fromDay: Long, toDay: Long): List<com.notessync.app.data.local.model.WidgetDayCount>
 

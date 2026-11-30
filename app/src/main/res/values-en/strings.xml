@@ -16,4 +16,9 @@
     <string name="widget_compact_add">Quick task</string>
     <string name="widget_compact_empty">No entries yet</string>
     <string name="widget_week_description">NoteLS — week</string>
+    <string name="widget_calendar_button_name">NoteLS — calendar 1×1</string>
+    <string name="widget_calendar_button_open">Open the NoteLS calendar</string>
+    <string name="widget_recent_notes_name">NoteLS — notes list</string>
+    <string name="widget_recent_notes_description">Recent notes and a button to create a note</string>
+    <string name="widget_recent_notes_create">New note</string>
 </resources>

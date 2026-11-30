@@ -10,12 +10,27 @@ data class WidgetNoteRequest(val noteId: Long, val syncId: String, val sequence:
 
 object WidgetNoteLinks {
     private const val ACTION_OPEN = "com.notessync.app.widget.OPEN_NOTE"
+    private const val ACTION_CREATE = "com.notessync.app.widget.CREATE_NOTE"
     private const val NOTE_ID = "widgetNoteId"
     private const val SYNC_ID = "widgetNoteSyncId"
-    fun intent(context: Context, widgetId: Int, id: Long, syncId: String) = Intent(context, MainActivity::class.java)
-        .setAction(ACTION_OPEN).setData(Uri.parse("notels://compact/$widgetId/note/$id/${Uri.encode(syncId)}"))
-        .putExtra(NOTE_ID, id).putExtra(SYNC_ID, syncId)
+    private val createUri = Uri.parse("notels://widgets/new-note")
+
+    private fun activity(context: Context, action: String) = Intent(context, MainActivity::class.java)
+        .setAction(action)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+    fun intent(context: Context, widgetId: Int, id: Long, syncId: String) = activity(context, ACTION_OPEN)
+        .setData(Uri.parse("notels://compact/$widgetId/note/$id/${Uri.encode(syncId)}"))
+        .putExtras(fillIn(id, syncId))
+
+    internal fun collectionTemplate(context: Context, widgetId: Int) = activity(context, ACTION_OPEN)
+        .setData(Uri.parse("notels://widgets/notes/$widgetId"))
+
+    internal fun fillIn(id: Long, syncId: String) = Intent().putExtra(NOTE_ID, id).putExtra(SYNC_ID, syncId)
+
+    internal fun createIntent(context: Context) = activity(context, ACTION_CREATE).setData(createUri)
+
+    internal fun createsNote(intent: Intent): Boolean = intent.action == ACTION_CREATE && intent.data == createUri
 
     fun read(intent: Intent, sequence: Long): WidgetNoteRequest? {
         if (intent.action != ACTION_OPEN) return null
@@ -24,8 +39,9 @@ object WidgetNoteLinks {
         return if (id > 0 && syncId.length in 1..160 && syncId.isNotBlank()) WidgetNoteRequest(id, syncId, sequence) else null
     }
     suspend fun canOpen(context: Context, request: WidgetNoteRequest): Boolean {
-        val current = AppDatabase.get(context).noteDao().getAccess(request.noteId) ?: return false
-        val parentDeleted = current.notebookId?.let { AppDatabase.get(context).notebookDao().getById(it)?.isDeleted } == true
-        return !parentDeleted && current.syncId == request.syncId && !current.isDeleted && !current.isPurged && !current.isProtected && !current.notebookProtected
+        val snapshot = AppDatabase.get(context).noteDao().getEditorDates(request.noteId) ?: return false
+        val access = snapshot.access
+        return access.syncId == request.syncId && !access.isDeleted && !access.isPurged && !access.isProtected &&
+            !access.notebookProtected && !snapshot.notebookDeleted && !snapshot.notebookMissing
     }
 }

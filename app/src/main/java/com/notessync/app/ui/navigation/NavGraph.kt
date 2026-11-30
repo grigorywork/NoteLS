@@ -50,7 +50,8 @@ object Routes {
 
 @Composable
 fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long) -> Unit = {},
-    calendarRequest: Long? = null, onCalendarHandled: (Long) -> Unit = {}) {
+    calendarRequest: Long? = null, onCalendarHandled: (Long) -> Unit = {},
+    createNoteRequest: Long? = null, onCreateNoteHandled: (Long) -> Unit = {}) {
     val navController = rememberNavController()
     // Синхронизация — процессная сессия: ViewModel живёт в Activity,
     // чтобы сканер и экран синхронизации видели один и тот же экземпляр.
@@ -76,11 +77,13 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
             } finally { onWidgetHandled(widgetRequest.sequence) }
         }
     }
-    LaunchedEffect(calendarRequest) {
-        if (calendarRequest != null) {
+    LaunchedEffect(calendarRequest, createNoteRequest) {
+        val sequence = calendarRequest ?: createNoteRequest
+        if (sequence != null) {
+            val openCalendar = calendarRequest != null
             try {
                 val entry = navController.currentBackStackEntry
-                // Opening the calendar from outside the app must preserve pending editor changes.
+                // Preserve pending changes when a home-screen widget opens another destination.
                 val saved = if (entry != null && entry.destination.route == Routes.EDITOR) {
                     androidx.lifecycle.ViewModelProvider(entry)[com.notessync.app.ui.notes.NoteEditorViewModel::class.java]
                         .saveNow(force = true)
@@ -89,13 +92,18 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                     activity.runOnUiThread {
                         if (continuation.isActive) {
                             try {
-                                if (!activity.isDestroyed) navController.navigate(Routes.CALENDAR) { launchSingleTop = true }
+                                if (!activity.isDestroyed) {
+                                    if (openCalendar) navController.navigate(Routes.CALENDAR) { launchSingleTop = true }
+                                    else navController.navigate(Routes.editor())
+                                }
                                 continuation.resume(Unit)
                             } catch (error: Exception) { continuation.resumeWithException(error) }
                         }
                     }
                 }
-            } finally { onCalendarHandled(calendarRequest) }
+            } finally {
+                if (openCalendar) onCalendarHandled(sequence) else onCreateNoteHandled(sequence)
+            }
         }
     }
 
