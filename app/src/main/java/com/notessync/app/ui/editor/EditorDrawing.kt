@@ -139,61 +139,62 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
         if (enabled && drawing && paper != null)
             Text(uiText("Для прокрутки выключите рисование."), style = MaterialTheme.typography.bodySmall)
         if (paper != null) BoxWithConstraints(Modifier.fillMaxWidth().windowInsetsPadding(horizontalGestures)) {
-            val canvasWidth = maxWidth * (paper.width.toFloat() / Drawings.WIDTH)
-            val canvasHeight = maxWidth * (paper.height.toFloat() / Drawings.WIDTH)
+            val viewportWidth = maxWidth
+            val canvasWidth = viewportWidth * (paper.width.toFloat() / Drawings.WIDTH)
+            val canvasHeight = viewportWidth * (paper.height.toFloat() / Drawings.WIDTH)
             Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(), enabled = !active)) {
-            Canvas(Modifier.width(canvasWidth).height(canvasHeight).border(1.dp, MaterialTheme.colorScheme.outline)
-                .clipToBounds().testTag("drawing-paper").semantics { contentDescription = label }
-                .pointerInput(identity, active, paper, color, width, maxWidth, gestureLeft, gestureRight) {
-                    if (!active) { pending = emptyList(); return@pointerInput }
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = true)
-                        fun point(position: Offset) = InkPoint(
-                            (position.x / size.width * paper.width).toInt().coerceIn(0, paper.width),
-                            (position.y / size.width * paper.width).toInt().coerceIn(0, paper.height))
-                        var overflow = false
-                        val points = ArrayList<InkPoint>()
-                        points += point(down.position); pending = points.toList(); down.consume()
-                        try {
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val current = event.changes.find { it.id == down.id } ?: break
-                                if (event.changes.any { it.id != down.id && it.pressed } || current.isConsumed) break
-                                val next = point(current.position)
-                                if (next != points.last()) {
-                                    if (points.size <= Drawings.MAX_STROKE_POINTS) points += next else overflow = true
-                                    pending = points.take(Drawings.MAX_STROKE_POINTS)
+                Canvas(Modifier.width(canvasWidth).height(canvasHeight).border(1.dp, MaterialTheme.colorScheme.outline)
+                    .clipToBounds().testTag("drawing-paper").semantics { contentDescription = label }
+                    .pointerInput(identity, active, paper, color, width, viewportWidth, gestureLeft, gestureRight) {
+                        if (!active) { pending = emptyList(); return@pointerInput }
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = true)
+                            fun point(position: Offset) = InkPoint(
+                                (position.x / size.width * paper.width).toInt().coerceIn(0, paper.width),
+                                (position.y / size.width * paper.width).toInt().coerceIn(0, paper.height))
+                            var overflow = false
+                            val points = ArrayList<InkPoint>()
+                            points += point(down.position); pending = points.toList(); down.consume()
+                            try {
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val current = event.changes.find { it.id == down.id } ?: break
+                                    if (event.changes.any { it.id != down.id && it.pressed } || current.isConsumed) break
+                                    val next = point(current.position)
+                                    if (next != points.last()) {
+                                        if (points.size <= Drawings.MAX_STROKE_POINTS) points += next else overflow = true
+                                        pending = points.take(Drawings.MAX_STROKE_POINTS)
+                                    }
+                                    current.consume()
+                                    if (!current.pressed) {
+                                        // Oversized gestures reach the same model validation and report its limit.
+                                        commit(InkStroke(UUID.randomUUID().toString(), points.toList(), color, width))
+                                        break
+                                    }
+                                    if (overflow) pending = emptyList()
                                 }
-                                current.consume()
-                                if (!current.pressed) {
-                                    // Oversized gestures reach the same model validation and report its limit.
-                                    commit(InkStroke(UUID.randomUUID().toString(), points.toList(), color, width))
-                                    break
-                                }
-                                if (overflow) pending = emptyList()
-                            }
-                        } finally { pending = emptyList() }
+                            } finally { pending = emptyList() }
+                        }
+                    }) {
+                    drawRect(Color.White)
+                    val scale = size.width / paper.width
+                    with(drawContext.canvas) {
+                        save(); scale(scale, scale)
+                        paths.forEach { (stroke, path) ->
+                            if (stroke.points.size == 1) drawCircle(Color(stroke.color), stroke.width / 2f,
+                                Offset(stroke.points[0].x.toFloat(), stroke.points[0].y.toFloat()))
+                            else drawPath(path, Color(stroke.color), style = Stroke(stroke.width.toFloat(), cap = StrokeCap.Round))
+                        }
+                        if (pending.isNotEmpty()) {
+                            val path = Path().apply { pending.forEachIndexed { index, p ->
+                                if (index == 0) moveTo(p.x.toFloat(), p.y.toFloat()) else lineTo(p.x.toFloat(), p.y.toFloat())
+                            } }
+                            if (pending.size == 1) drawCircle(Color(color), width / 2f, Offset(pending[0].x.toFloat(), pending[0].y.toFloat()))
+                            else drawPath(path, Color(color), style = Stroke(width.toFloat(), cap = StrokeCap.Round))
+                        }
+                        restore()
                     }
-                }) {
-                drawRect(Color.White)
-                val scale = size.width / paper.width
-                with(drawContext.canvas) {
-                    save(); scale(scale, scale)
-                    paths.forEach { (stroke, path) ->
-                        if (stroke.points.size == 1) drawCircle(Color(stroke.color), stroke.width / 2f,
-                            Offset(stroke.points[0].x.toFloat(), stroke.points[0].y.toFloat()))
-                        else drawPath(path, Color(stroke.color), style = Stroke(stroke.width.toFloat(), cap = StrokeCap.Round))
-                    }
-                    if (pending.isNotEmpty()) {
-                        val path = Path().apply { pending.forEachIndexed { index, p ->
-                            if (index == 0) moveTo(p.x.toFloat(), p.y.toFloat()) else lineTo(p.x.toFloat(), p.y.toFloat())
-                        } }
-                        if (pending.size == 1) drawCircle(Color(color), width / 2f, Offset(pending[0].x.toFloat(), pending[0].y.toFloat()))
-                        else drawPath(path, Color(color), style = Stroke(width.toFloat(), cap = StrokeCap.Round))
-                    }
-                    restore()
                 }
-            }
             }
         }
     }
