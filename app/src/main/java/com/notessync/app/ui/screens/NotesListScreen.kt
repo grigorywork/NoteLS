@@ -12,7 +12,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import kotlinx.coroutines.flow.flowOf
 import com.notessync.app.i18n.uiText
+import android.os.SystemClock
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -114,7 +119,8 @@ fun NotesListScreen(
     onOpenAgenda: () -> Unit = onOpenCalendar,
     onOpenDiary: () -> Unit = {},
     onCreateEntry: ((Boolean, NotebookEntity?) -> Unit)? = null,
-    onCreateBoardEntry: ((NotebookEntity, String, Boolean) -> Unit)? = null
+    onCreateBoardEntry: ((NotebookEntity, String, Boolean) -> Unit)? = null,
+    onExit: (() -> Unit)? = null
 ) {
     val settingsContext = androidx.compose.ui.platform.LocalContext.current
     val settingsRepository = remember { SettingsRepository.get(settingsContext) }
@@ -237,7 +243,30 @@ fun NotesListScreen(
         val current = shownNotes.associate { it.id to it.syncId }
         selected = selected.filter { current[it.key] == it.value }
     }
-    BackHandler(selected.isNotEmpty()) { selected = emptyMap() }
+    val drawerOpen = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open
+    val hasSelection = selected.isNotEmpty()
+    val imeVisible = WindowInsets.isImeVisible
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    val exitConfirmation = remember(settingsContext) { HomeExitConfirmation(settingsContext.applicationContext) }
+    DisposableEffect(biometricLifecycle, drawerOpen, hasSelection, showBoard, imeVisible, windowFocused, filter) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) exitConfirmation.reset()
+        }
+        biometricLifecycle.addObserver(observer)
+        onDispose {
+            biometricLifecycle.removeObserver(observer)
+            exitConfirmation.reset()
+        }
+    }
+    BackHandler(onExit != null || hasSelection) {
+        when {
+            imeVisible -> keyboard?.hide()
+            drawerOpen -> scope.launch { drawerState.close() }
+            hasSelection -> selected = emptyMap()
+            showBoard -> showBoard = false
+            else -> onExit?.let(exitConfirmation::press)
+        }
+    }
     fun select(note: NoteCardEntry) { if (!busy) selected = if (selected[note.id] == note.syncId) selected - note.id else selected + (note.id to note.syncId) }
     fun apply(ids: Set<Long>?, action: NoteActions.Action, identities: Map<Long, String>? = if (ids == null) null else selected.filterKeys { it in ids }) {
         if (busy) return
@@ -523,4 +552,28 @@ fun NotesListScreen(
     HomeNotebookDialogs(viewModel, notebookUi, notebooks, biometricBindings, biometricBusy, biometricRequest,
         drawerState, scope, snackbarHostState, onOpenEditor)
 
+}
+
+private class HomeExitConfirmation(private val context: android.content.Context) {
+    private var firstPressAt: Long? = null
+    private var hint: Toast? = null
+
+    fun press(onExit: () -> Unit) {
+        val now = SystemClock.elapsedRealtime()
+        val previous = firstPressAt
+        reset()
+        if (previous != null && now - previous <= 2_000L) {
+            onExit()
+        } else {
+            firstPressAt = now
+            hint = Toast.makeText(context, uiText("Нажмите «Назад» ещё раз для выхода"), Toast.LENGTH_SHORT)
+                .also { it.show() }
+        }
+    }
+
+    fun reset() {
+        firstPressAt = null
+        hint?.cancel()
+        hint = null
+    }
 }

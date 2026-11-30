@@ -22,6 +22,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowSystemClock
+import org.robolectric.shadows.ShadowToast
 import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
@@ -61,6 +62,26 @@ class NotebookActivityNavigationTest {
         compose.onNodeWithContentDescription("Назад").performClick(); awaitNode(hasContentDescription("Меню"))
         awaitNode(hasText(title))
     }
+    @Test fun `back closes the drawer and two fresh presses are needed to exit`() {
+        val activity = compose.activity
+        awaitNode(hasContentDescription("Меню"))
+        compose.onNodeWithContentDescription("Меню").performClick()
+        awaitNode(hasText(work.name))
+        compose.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertFalse(activity.isFinishing)
+
+        compose.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
+        assertFalse(activity.isFinishing)
+        assertEquals("Нажмите «Назад» ещё раз для выхода", ShadowToast.getTextOfLatestToast())
+
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(3))
+        compose.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
+        assertFalse(activity.isFinishing)
+        compose.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
+        assertTrue(activity.isFinishing)
+    }
+
     @Test fun `creation from a notebook survives Activity recreation and remains absent from other notebooks`() {
         create(false, "Внутри Работы", "Текст из блокнота")
         val saved = runBlocking { AppDatabase.get(app).noteDao().observeAll().first().single { it.title == "Внутри Работы" } }

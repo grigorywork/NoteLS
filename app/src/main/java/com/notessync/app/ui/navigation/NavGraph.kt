@@ -102,6 +102,7 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
     AppNavigationHost(controller = navController, start = Routes.NOTES) {
         publicScreen(Routes.NOTES) { backStackEntry ->
             NotesListScreen(
+                onExit = activity::finish,
                 onOpenSettings = { navigate(Routes.SETTINGS) },
                 onOpenSync = { navigate(Routes.SYNC) },
                 onOpenAnalytics = { navigate(Routes.ANALYTICS) },
