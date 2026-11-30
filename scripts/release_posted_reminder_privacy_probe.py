@@ -7,7 +7,7 @@ The receiver remains private. Root dispatch is not an ordinary external caller c
 Only the subsequent notebook password action uses the public app UI.
 """
 from corrective_outcomes import posted as require_corrective_outcome
-import argparse,base64,hashlib,json,re,shlex,shutil,sqlite3,subprocess
+import argparse,base64,hashlib,json,re,shlex,shutil,sqlite3,subprocess,time
 from pathlib import Path
 import xml.etree.ElementTree as ET
 import release_settings_gc_probe as ui
@@ -99,6 +99,19 @@ def capture_alerts(label,required):
     return records(raw)
 
 
+def trace_original_menu_tap():
+    # Exact original ui.tap control capture and coordinate computation; no new
+    # Android reads, touch actions, retries or sleeps before the injected tap.
+    root,path,box=ui.find('Меню')
+    argv=['shell','input','tap',(box[0]+box[2])//2,(box[1]+box[3])//2]
+    ET.ElementTree(root).write(OUT/'menu-tap-before.xml',encoding='utf-8')
+    value={'root_nonce':root.get('nonce'),'root_package':root.get('root-package'),
+        'box':box,'argv':argv,'before_monotonic_ns':time.monotonic_ns()}
+    (OUT/'menu-tap.json').write_text(json.dumps(value,indent=2))
+    value['result']=ui.adb(*argv);value['after_monotonic_ns']=time.monotonic_ns()
+    (OUT/'menu-tap.json').write_text(json.dumps(value,indent=2))
+
+
 def main():
     global OUT,SOURCE,APK_SHA
     p=argparse.ArgumentParser();p.add_argument('--apk',required=True);p.add_argument('--output',required=True);p.add_argument('--binding',required=True);a=p.parse_args()
@@ -140,7 +153,7 @@ def main():
     running.wait(lambda:all(records(running.notification_dump()).get(k,{}).get('text')==v for k,v in expected.items()),'Original actual reminder publication missing')
     initial=capture_alerts('notifications-before',OWNER)
     assert {k:initial[k]['text'] for k in expected}==expected and PRIVATE not in running.notification_dump()
-    ui.adb('shell','cmd','statusbar','collapse');ui.wait_for_control('Меню');ui.tap('Меню')
+    ui.adb('shell','cmd','statusbar','collapse');ui.wait_for_control('Меню');trace_original_menu_tap()
     root=ui.wait_for_control(BOOK);box=owner_action(root,BOOK);ui.adb('shell','input','tap',(box[0]+box[2])//2,(box[1]+box[3])//2)
     ui.wait_for_control('Защитить паролем');ui.tap('Защитить паролем')
     ui.wait_for_control('Пароль блокнота');ui.tap('Пароль');ui.adb('shell','input','text',PASSWORD)
@@ -182,7 +195,7 @@ if __name__=='__main__':
     try:main()
     except BaseException as error:
         OUT.mkdir(parents=True,exist_ok=True);(OUT/'posted-failure.json').write_text(json.dumps({'type':type(error).__name__,'message':str(error)}))
-        for label,args in [('notifications',['shell','dumpsys','notification','--noredact']),('activities',['shell','dumpsys','activity','activities']),('crash',['shell','logcat','-b','crash','-d'])]:
+        for label,args in [('window',['shell','dumpsys','window','windows']),('input',['shell','dumpsys','input']),('notifications',['shell','dumpsys','notification','--noredact']),('activities',['shell','dumpsys','activity','activities']),('crash',['shell','logcat','-b','crash','-d'])]:
             try:(OUT/('failure-'+label+'.txt')).write_text(ui.adb(*args))
             except BaseException:pass
         try:ui.snapshot('posted-failure')
