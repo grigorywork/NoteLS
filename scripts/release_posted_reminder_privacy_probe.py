@@ -107,6 +107,10 @@ def trace_original_menu_tap():
     ET.ElementTree(root).write(OUT/'menu-tap-before.xml',encoding='utf-8')
     value={'root_nonce':root.get('nonce'),'root_package':root.get('root-package'),
         'box':box,'argv':argv,'before_monotonic_ns':time.monotonic_ns()}
+    value['input_dump_start_monotonic_ns']=time.monotonic_ns()
+    input_state=ui.adb('shell','dumpsys','input')
+    value['input_dump_end_monotonic_ns']=time.monotonic_ns()
+    (OUT/'input-before-menu.txt').write_text(input_state)
     (OUT/'menu-tap.json').write_text(json.dumps(value,indent=2))
     value['result']=ui.adb(*argv);value['after_monotonic_ns']=time.monotonic_ns()
     (OUT/'menu-tap.json').write_text(json.dumps(value,indent=2))
