@@ -23,6 +23,7 @@ TASK = "Board task for timers"
 NOTE = "Board note for editing"
 BODY = "Original note body"
 SECOND_NOTE = "Second notebook card"
+CREATED = "Created from board"
 PROTECTED = "PROTECTED_BOARD_FIXTURE"
 
 
@@ -51,14 +52,14 @@ def menu_from_card(label):
     raise AssertionError("Card action menu missing: " + label)
 
 
-def menu_from_column(label):
+def column_control(label, action):
     root = ui.wait_for_control(label)
     path = ui.match_path(root, label)
     title_box = ui.bounds(path[-1])
     row_y = (title_box[1] + title_box[3]) // 2
-    choices = [node for node in root.iter() if node.get("content-desc") == "Действия с колонкой"
+    choices = [node for node in root.iter() if node.get("content-desc") == action
                and (box := ui.bounds(node)) and box[0] >= title_box[2] and box[1] <= row_y < box[3]]
-    assert choices, "Column action menu missing: " + label
+    assert choices, f"Column action {action} missing: {label}"
     click(min(choices, key=lambda node: ui.bounds(node)[0]))
 
 
@@ -176,7 +177,7 @@ def run(apk, schema, output):
     to_x, _ = center(root, SIGNING)
     mouse = input_helper.drag("mouse", (x, y, to_x, y))
     verify_placement(TASK, SIGNING)
-    menu_from_column(SIGNING)
+    column_control(SIGNING, "Действия с колонкой")
     ui.tap_when_ready("Цвет колонки")
     ui.wait_for_control("Розовый")
     ui.snapshot("04-column-color-wide", expected_package=ui.PACKAGE, required_text="Цвет колонки")
@@ -185,6 +186,17 @@ def run(apk, schema, output):
     ui.tap_when_ready("Дублировать")
     ui.wait_for_root(ui.PACKAGE, lambda root: sum(n.get("text") == TASK for n in root.iter()) == 2,
                      description="the duplicate appears in the source column")
+
+    column_control(ACTIVE, "Добавить")
+    ui.tap_when_ready("Новая заметка")
+    root = ui.wait_for_control("Закрыть карточку")
+    fields = [node for node in root.iter() if node.get("class") == "android.widget.EditText" and ui.bounds(node)]
+    assert fields, "The new card must contain editable fields"
+    click(min(fields, key=lambda node: ui.bounds(node)[1]))
+    ui.adb("shell", "input", "text", CREATED.replace(" ", "%s"))
+    ui.wait_for_control(CREATED)
+    ui.tap_when_ready("Закрыть карточку")
+    verify_placement(CREATED, ACTIVE)
 
     ui.tap_when_ready(WORK)
     ui.tap_when_ready("Сравнить блокноты")
@@ -219,6 +231,8 @@ def run(apk, schema, output):
     assert persisted["board"]["placements"][task]["columnId"] == column_ids[SIGNING]
     edited = conn.execute("SELECT noteColor,content FROM notes WHERE syncId=?", (note,)).fetchone()
     assert edited == ("mint", BODY), edited
+    created = conn.execute("SELECT syncId, notebookId FROM notes WHERE title=? AND isTask=0", (CREATED,)).fetchone()
+    assert created and created[1] == work and persisted["board"]["placements"][created[0]]["columnId"] == column_ids[ACTIVE]
     timers = conn.execute("SELECT taskTimerStartedAt, taskCountdownEndAt, isCompleted FROM notes WHERE title=? ORDER BY id",
                           (TASK,)).fetchall()
     assert len(timers) == 2 and all(timers[0][:2]) and timers[0][2] == 0 and timers[1] == (None, None, 1), timers
@@ -229,6 +243,7 @@ def run(apk, schema, output):
         "main_and_notebook_board": True, "separate_card_and_column_colors": True, "protected_card_hidden": True,
         "same_notebook_after_editor": True, "system_back_closes_card": True, "both_task_clocks_survive_moves": True,
         "duplicate_clocks_inactive": True, "real_completed_column": True, "wide_comparison": True,
+        "create_in_selected_column": True,
         "finger": finger, "mouse": mouse,
     }
 
