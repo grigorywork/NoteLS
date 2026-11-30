@@ -58,6 +58,7 @@ def main():
     ui.root_device()
     api = int(ui.adb("shell", "getprop", "ro.build.version.sdk").strip())
     ui.adb("install", "-r", args.apk)
+    ui.adb("shell", "pm", "clear", ui.PACKAGE)
     helper = LiveHierarchy()
     helper.prepare()
     ui.tree = helper.tree
