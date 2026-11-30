@@ -21,10 +21,15 @@ val taskColorOptions = listOf(
     TaskColorOption("mint", "Мятный", Color(0xFFA9E6D2), Color(0xFF0E9F7E)),
     TaskColorOption("yellow", "Жёлтый", Color(0xFFFFE082), Color(0xFFB8860B)),
     TaskColorOption("orange", "Оранжевый", Color(0xFFFFC29E), Color(0xFFE06A1B)),
-    TaskColorOption("pink", "Розовый", Color(0xFFFFC1D9), Color(0xFFD63D7F)),
+    TaskColorOption("pink", "Розовый", Color(0xFFFFC1D9), Color(0xFFD63D7F))
+)
+
+private val boardTaskColors = listOf(
     TaskColorOption("slate", "Серо-синий", Color(0xFFBDCCD8), Color(0xFF6C8296)),
     TaskColorOption("cyan", "Бирюзовый", Color(0xFF99EDF0), Color(0xFF229DAB))
 )
 
-fun taskColorOption(key: String): TaskColorOption =
-    taskColorOptions.firstOrNull { it.key == key } ?: taskColorOptions.first()
+internal fun taskColorOptionOrNull(key: String?): TaskColorOption? =
+    taskColorOptions.firstOrNull { it.key == key } ?: boardTaskColors.firstOrNull { it.key == key }
+
+fun taskColorOption(key: String): TaskColorOption = taskColorOptionOrNull(key) ?: taskColorOptions.first()
