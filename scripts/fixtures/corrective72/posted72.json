@@ -1,0 +1,44 @@
+{
+  "status": "observations_only_NOT_stage_pass",
+  "api": 35,
+  "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+  "pid": "3051",
+  "fixtures": [
+    {
+      "kind": "owner",
+      "id": 1,
+      "identity": "posted-note-35-owner",
+      "at": 1795984338000,
+      "tag": "notels:reminder:1"
+    },
+    {
+      "kind": "unrelated",
+      "id": 2,
+      "identity": "posted-note-35-unrelated",
+      "at": 1795984338000,
+      "tag": "notels:reminder:2"
+    },
+    {
+      "kind": "generic",
+      "id": 3,
+      "identity": "posted-note-35-generic",
+      "at": 1795984338000,
+      "tag": "notels:reminder:3"
+    }
+  ],
+  "initial_notification_text": {
+    "notels:reminder:1": "POSTED_OWNER_TITLE",
+    "notels:reminder:2": "POSTED_UNRELATED_TITLE",
+    "notels:reminder:3": "Защищённая запись"
+  },
+  "after_owner_text": "POSTED_OWNER_TITLE",
+  "owner_text_masked_or_cancelled": false,
+  "public_protectNotebook_UI_and_actual_PBKDF2_verified": true,
+  "whole_notes_unchanged": true,
+  "unrelated_book_and_alerts_unchanged": true,
+  "receiver_trigger": "ROOT_private_receiver_fixture_broadcast_NOT_external_caller_or_real_alarm_scheduler_measurement",
+  "freeze_read_only_same_pid": true,
+  "actual_signed_notels_apk": true,
+  "physical_phone": false
+}

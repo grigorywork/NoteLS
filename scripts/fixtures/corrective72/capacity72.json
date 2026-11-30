@@ -1,0 +1,69 @@
+{
+  "label": "large",
+  "requested_count": 501,
+  "actual_alarm_count": 500,
+  "uid": 10210,
+  "pid": "3590",
+  "initial_future_base": 1796590450000,
+  "device_now_before_launch": 1795985650000,
+  "recovery": {
+    "cursor": 0,
+    "pending": false,
+    "revision": 2
+  },
+  "recovery_observations": [
+    {
+      "elapsed_ms": 26,
+      "cursor": 0,
+      "pending": true,
+      "revision": 2
+    },
+    {
+      "elapsed_ms": 254,
+      "cursor": 0,
+      "pending": true,
+      "revision": 2
+    },
+    {
+      "elapsed_ms": 475,
+      "cursor": 200,
+      "pending": true,
+      "revision": 2
+    },
+    {
+      "elapsed_ms": 692,
+      "cursor": 200,
+      "pending": true,
+      "revision": 2
+    },
+    {
+      "elapsed_ms": 924,
+      "cursor": 200,
+      "pending": true,
+      "revision": 2
+    },
+    {
+      "elapsed_ms": 1149,
+      "cursor": 200,
+      "pending": true,
+      "revision": 2
+    },
+    {
+      "elapsed_ms": 1375,
+      "cursor": 400,
+      "pending": true,
+      "revision": 2
+    },
+    {
+      "elapsed_ms": 1611,
+      "cursor": 0,
+      "pending": false,
+      "revision": 2
+    }
+  ],
+  "platform_max_alarms_per_uid": 500,
+  "whole_notes_and_notebooks_unchanged": true,
+  "missing_after_recovery_marked_complete": true,
+  "quota_message_present_for_package": true,
+  "no_limit_timeout_permission_or_clock_override": true
+}

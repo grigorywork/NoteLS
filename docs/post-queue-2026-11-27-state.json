@@ -1871,7 +1871,7 @@
   },
   "optimization": {
     "target_active_ms": 10800000,
-    "active_ms": 4333382,
+    "active_ms": 5234446,
     "started_at": "2026-11-29T21:43:39.924801+00:00",
     "completed_at": null,
     "intervals": [
@@ -2353,6 +2353,124 @@
           "app/src/test/java/com/notessync/app/ui/notes/EditorPeerSaveSafetyTest.kt",
           "/workspace/scratch/notels-postqueue-fixes/target6b-source-audit.json"
         ]
+      },
+      {
+        "start": "2026-11-29T23:50:48.681139+00:00",
+        "scope": "Strengthen cold-widget native evidence with raw process identity, public host-owned IDs and independent clock/RTC verification contracts",
+        "source_head": "4e7541511da168af6e193155b87b78b9c620ea58",
+        "end": "2026-11-29T23:53:57.101753+00:00",
+        "active_ms": 188420,
+        "notes": "Strengthenedpreparedwidgetrawproof withpublichostownedIDs, ROOTcoldabsence commandargs/rawPID/nativeprocessdump andindependentEpoch/ZoneInfo/RTC decode; virtualsubarchive wrapper now68critical originals12roots plusprimary70/21 (allEXPECTEDnotexecuted). Added6hostguards(14combinedactualPASS), fixedunexecutedwatch-launch/reportlabelmatch andinitialmonthtitlemustcontainactualyear(no placeholder). No Java/Android/sourceintegration; same15s/20s andno clocks/permissions/quotaoverride.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/verify_corrective_widget.py",
+          "/workspace/scratch/notels-postqueue-fixes/release_widget_clock_probe.py",
+          "/workspace/scratch/notels-postqueue-fixes/widget_clock_host_probe.py",
+          "/workspace/scratch/notels-postqueue-fixes/critical-probes-map.json"
+        ]
+      },
+      {
+        "start": "2026-11-29T23:58:49.791128+00:00",
+        "scope": "Review every protection grant and revocation boundary in the corrective source, including queued credential setup, without treating unproven paths as confirmed bugs",
+        "source_head": "4e7541511da168af6e193155b87b78b9c620ea58",
+        "end": "2026-11-30T00:01:09.624772+00:00",
+        "active_ms": 139833,
+        "notes": "Reviewedallgrantpaths: Notebook/Taskpasswordproofcontrollers nowtickets; asynchronousbook/editor/listcredentialSETUP stilldirectunlock, potentialsame-revocationextensionUNCONFIRMED. Prepared9realJCA+NativeRoom deterministicbarriercontrols inSCRATCHONLY; frozenapp/testunchanged/noCIorfixornewrootcount. Wholeotherfields/unrelatedowner/positivecurrentproofscope preserved, no actualsensor/nativeAPK claim. Mustinspectactualoutcomes aftercurrent232 before classification.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/queued-setup-source-review.json",
+          "/workspace/scratch/notels-postqueue-fixes/CredentialSetupRevocationAuditTest.kt"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:04:45.397744+00:00",
+        "scope": "Verify actual232 repeat results and diagnose the remaining failure from exact reports before another source change",
+        "source_head": "4e7541511da168af6e193155b87b78b9c620ea58",
+        "end": "2026-11-30T00:08:48.188705+00:00",
+        "active_ms": 242790,
+        "notes": "Reviewed actual232/1 loading-only failure and capture/persist/observer mutex boundaries. No demonstrated root cause yet; prepare temporary stage-only diagnostic around suspensions, retain original15s and assertions. Old997cause remains unclassified.",
+        "evidence": [
+          "app/src/test/java/com/notessync/app/ai/QuickTransformEditorUiTest.kt",
+          "app/src/main/java/com/notessync/app/ai/TransformUi.kt",
+          "app/src/main/java/com/notessync/app/ui/notes/NoteEditorViewModel.kt",
+          "/workspace/scratch/notels-postqueue-fixes/target6b.zip.verification.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:09:04.176794+00:00",
+        "scope": "Prepare narrow temporary capture-stage diagnostics for actual QuickTransform loading failure without changing product flow, assertions or15s deadline",
+        "source_head": "4e7541511da168af6e193155b87b78b9c620ea58",
+        "end": "2026-11-30T00:10:14.311846+00:00",
+        "active_ms": 70135,
+        "notes": "Prepared temporary branch-only capture/persist/lock stage markers and failure thread stacks with no payload logging or product-flow/deadline/assertion changes. Actual232/1 negative proof saved; source remains4e754 and no cause claimed before observed stages.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/capture-diagnostic-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/capture-diagnostic-source/NoteEditorViewModel.kt",
+          "docs/postqueue-fixes-1.10.73-state-second-targeted.json"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:10:47.704295+00:00",
+        "scope": "Review and stage bounded corrective native scripts and deterministic host guards while app/test remain frozen by temporary capture diagnostics",
+        "source_head": "4e7541511da168af6e193155b87b78b9c620ea58",
+        "end": "2026-11-30T00:11:56.663641+00:00",
+        "active_ms": 68959,
+        "notes": "Integrated24 prepared critical/access scripts/workflows/actual-negative fixtures plusnormalfull Java35-only helper step, app/testunchanged whiletemporarycapturelive. Actual204hostguardsPASS; AST/YAML/bashchecked. NoJava/Android/full/releasepass; new widget coldprobe and source bindings stillrequireactualGHA proof.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/native-integration-applied.json",
+          "/workspace/scratch/notels-postqueue-fixes/native-integration-host-verification.json",
+          ".github/workflows/release-corrective-smoke.yml"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:12:05.436444+00:00",
+        "scope": "Review row-safe DAO fragment decoding, transaction dispatch and transform capture scheduling for remaining loading failure and lossless large-note guarantees",
+        "source_head": "4e7541511da168af6e193155b87b78b9c620ea58",
+        "end": "2026-11-30T00:13:35.083871+00:00",
+        "active_ms": 89647,
+        "notes": "Source review found a corrective fragment-ordering defect candidate: equal nonunique business-sort keys interleave different notes parts before assembler. Exact hostSQLite sequence reproduced old interleaving; prepared12 NativeRoom28/35 cases inSCRATCHONLY whileapp/testfrozen. NoNativeRoomproof/newrootcount/fixyet; backup uses unique rowid ordering and does not share this candidate.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/fragment-tie-source-reproduction.json",
+          "/workspace/scratch/notels-postqueue-fixes/NoteFragmentOrderingTest.kt",
+          "app/src/main/java/com/notessync/app/data/local/dao/NoteFragments.kt",
+          "app/src/main/java/com/notessync/app/data/backup/BackupTableCopy.kt"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:13:42.982486+00:00",
+        "scope": "Audit queued credential-setup regression fixture and auth grant consistency without changing frozen production sources",
+        "source_head": "4e7541511da168af6e193155b87b78b9c620ea58",
+        "end": "2026-11-30T00:14:21.012500+00:00",
+        "active_ms": 38030,
+        "notes": "Reviewed realJCA setup barrier, all3asyncdirectgrantpaths and boundedticket semantics. Fixture checks rawgrants forpublicowners, exactwholeunrelatedmetadata, realnewpassword positives; removed unnecessaryuncheckedcast/suppressionbeforecompilation. StillUNCONFIRMED/scratchonly; no productionfix ornewfindingclaimed.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/credential-setup-fixture-review.json",
+          "/workspace/scratch/notels-postqueue-fixes/CredentialSetupRevocationAuditTest.kt",
+          "app/src/main/java/com/notessync/app/security/ProtectionSession.kt"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:16:20.599039+00:00",
+        "scope": "Prepare serialized combined regressions for credential setup revocation and fragment tie ordering, retaining26 legacy and large-row/query-budget controls",
+        "source_head": "4e7541511da168af6e193155b87b78b9c620ea58",
+        "end": "2026-11-30T00:16:20.885519+00:00",
+        "active_ms": 286,
+        "notes": "Prepared serializedbranch-only47diagnostic:9realJCAsetup+12NativeRoomfragmentordering+26existingcontrols, early204host/Java35helpers. Source remainsfrozen/unchanged; publisher checks previous7completed andzeroactiveCI beforefreshbranch; notdispatchedyet/nofailurecountforced.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/setup-order-diagnostic-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/publish_setup_order_diagnostic.py"
+        ]
+      },
+      {
+        "start": "2026-11-30T00:17:40.641856+00:00",
+        "scope": "Inspect actual seven-case diagnostic reports, captured suspension stages and overall debug-artifact-only failure without treating a non-reproduction as a root-cause fix",
+        "source_head": "4e7541511da168af6e193155b87b78b9c620ea58",
+        "end": "2026-11-30T00:18:43.606587+00:00",
+        "active_ms": 62964,
+        "notes": "Actualinstrumented7/0/all2classes/runtime12pins verified; bothcaptureeffectscomplete, original232loadingcauseUNCLASSIFIED. OveralljobfailedonlylaterdebugAPKmetadata missingbecause test-only; no lint/assemble. Firstverifierwrongcwdfailedbeforeproof; correctedrepo cwdactualPASS. Preparedbroader259/46withALL232context+21new+6large controls andsameinstrumentation, no assertions/deadlinechanges. OriginalfailurePNG baseviewnotDialog qualified. Correction: initial259count assertionFAILED beforeplan/publishercreation (omitted5ListTaskProtectioncontrols); recomputedactualunion264/47 beforeanydispatch; prepared259 claim superseded, nothing264executedyet.",
+        "evidence": [
+          "/workspace/scratch/notels-postqueue-fixes/capture-diagnostic.zip.verification.json",
+          "/workspace/scratch/notels-postqueue-fixes/capture-setup-order-plan.json",
+          "/workspace/scratch/notels-postqueue-fixes/publish_capture_setup_order_diagnostic.py"
+        ]
       }
     ],
     "status": "paused_between_active_slices"
@@ -2366,7 +2484,7 @@
     "refactoring"
   ],
   "supersedes": "Unstarted 1h audit + 1h optimization request; historical windows stay closed",
-  "updated_at": "2026-11-29T23:49:35.195996+00:00",
+  "updated_at": "2026-11-30T00:18:43.606587+00:00",
   "executor_thread": "6b0a9b29-9cdc-83ed-9024-8bed96fec058",
   "refactoring_required_before_audit": true,
   "post_queue_sequence": [

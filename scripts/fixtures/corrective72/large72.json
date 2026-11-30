@@ -1,0 +1,22 @@
+{
+  "status": "observations_only_NOT_stage_pass",
+  "source": "b165e4877d49ed883284ace95ceabb3d6ff46974",
+  "apk_sha256": "9447d8c0e674f0235fb0a33586818740dd37716285426b73812593c50876bfcd",
+  "api": 35,
+  "small_control_opened": true,
+  "small_body_bytes": 32768,
+  "small_pid": "3197",
+  "large_body_bytes": 2105344,
+  "public_widget_editor_intent": true,
+  "whole_notes_rows_unchanged": true,
+  "no_drawings": true,
+  "actual_keyboard_save_measured": false,
+  "physical_phone": false,
+  "outcome": "actual_cursor_crash",
+  "crash": {
+    "process": "com.notessync.app",
+    "pid": "3627",
+    "kind": "SQLiteBlobTooBigException",
+    "cursor_row_overflow": true
+  }
+}

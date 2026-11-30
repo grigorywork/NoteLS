@@ -41,3 +41,10 @@ Storage target4c: actual99/0/0 в16классах, lint0error/29warning/3info/as
 
 Boundary group: focused188/0/0/all33classes,lint0errors31warnings3info/assemble passed;3freshoriginalPNG actuallyviewed. Proof postqueue-fixes-1.10.73-boundaries-targeted.json. Two new static Context lifetime warnings addressed by weak application-context identity cache in following candidate; no suppression.
 Remaining state batch APPLIEDUNCOMPILED: three-way peer field merge/conflict preservingdraft/history+atomic transformwrite-source guard; existing-event reminderprivacy/UUIDowner+disabledcountercleanup; conservative MAXACK notes/books; failedrequiredalarmsdurablepending;220/41class meaningful focusedplan EXPECTEDNOTpass. Full source inventory1202/276 expected only/uncompiled; no FULL/Signed/native73 yet and no all20fixed claim.
+
+
+## 2026-11-30T00:20:44.024460+00:00 — focused loading diagnosis and release harness preparation
+
+State target6b actual232/1/0:231pass, one unchanged legacy QuickTransform ready-panel15s timeout. The isolated original4UI+3capture cases with branch-only stage markers passed7/0; both capture effects completed, so this does not establish a root cause or fix. The test-only diagnostic job later failed because its unused cloud-debug packaging step expected output-metadata.json withoutassemble; no APK/lint claim. Broader264-case diagnostic retains all232 and adds9queued-setup,12fragment-ordering,6large-row and5existing list-protection controls. Expected264 is not a pass. No instrumentation or diagnostic selectors will merge.
+
+Corrective release scripts/workflows and synthetic unsafe72 raw fixtures are integrated;204host guards and AST/YAML/bash syntax passed. New disposable clock-host Java35 and all signed73Android checks remain pending. A source/host-SQL reproduction suggests tied sort keys can interleave fragments; NativeRoom regressions are pending, not a new audit finding.

@@ -69,6 +69,10 @@ jobs:
               assert (root/'classes/com/notessync/fixtureprobe/ProbeInstrumentation.class').is_file()
           print('Disposable editor find Java compiled; actual Android execution remains a separate release gate')
           PYPROBE
+      - name: Compile corrective disposable native hosts
+        run: |
+          python3 scripts/quick_intent_caller.py --compile-only
+          python3 scripts/widget_clock_host_probe.py --compile-only
       - name: Tests, lint and compilation
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
       - uses: actions/upload-artifact@v4

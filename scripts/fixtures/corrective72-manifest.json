@@ -1,0 +1,38 @@
+{
+  "large72": {
+    "original_archive": "editor-intent-native4.zip",
+    "archive_sha256": "a4c90aea9be31ce8e3c395c5dd2e228bba1fa78eb500cdcb8f9fc3a85aff844d",
+    "entry": "api35/large-note-observations.json",
+    "json_sha256": "954c71925bd617c0f705c9b1db068077a193cd7283c7047954f126c05f4e4dc5"
+  },
+  "quick72": {
+    "original_archive": "editor-intent-native4.zip",
+    "archive_sha256": "a4c90aea9be31ce8e3c395c5dd2e228bba1fa78eb500cdcb8f9fc3a85aff844d",
+    "entry": "api35/quick-intent/quick-intent-observations.json",
+    "json_sha256": "c8f0ac64902be7cd849eb87f2217b97bdcebb6f008f3749ed61aaa83f795ab82"
+  },
+  "peer72": {
+    "original_archive": "editor-peer-native5.zip",
+    "archive_sha256": "ff5727defa566e4b272ee3738796334427d3da81da7c16aee0ab8df721a1bb1a",
+    "entry": "api35/peer-observations.json",
+    "json_sha256": "d8f669629b4e434809bc6dfb3b343ce931cc516b7b9eb7b61749368503ee2e0c"
+  },
+  "posted72": {
+    "original_archive": "posted-reminder-native6.zip",
+    "archive_sha256": "c86c23e4f5d8fb4822e321c4940c4fcd9fca06038b3e980554f6ac545ad706bc",
+    "entry": "api35/posted-observations.json",
+    "json_sha256": "d269f39e15b2015ee3cb62768f214e1f8c2580e7dfa32257d90075434fa20586"
+  },
+  "capacity72": {
+    "original_archive": "alarm-capacity-native7-second.zip",
+    "archive_sha256": "8e90cfced9ab474e3a9959925ea3a007b8bfcd607e8404d4b8641be4b8a695de",
+    "entry": "api35/large-observation.json",
+    "json_sha256": "92bbc177a66a1a79992f2ad64e628f5a810de185c4e69cf34e9113e302f6f449"
+  },
+  "capacity28positive": {
+    "original_archive": "alarm-capacity-native7-second.zip",
+    "archive_sha256": "8e90cfced9ab474e3a9959925ea3a007b8bfcd607e8404d4b8641be4b8a695de",
+    "entry": "api28/large-observation.json",
+    "json_sha256": "dd62885c03558b1d2c161aa97645d4a521aedb225ba33aeb2dce40b78cc335f6"
+  }
+}
