@@ -19,7 +19,7 @@ private const val BOARD_CARD_COLUMNS = CARD_ID_AND_TITLE +
     "'' AS textFormat, 0 AS hasTables, " + CARD_METADATA
 
 internal fun buildBoardCardQuery(owner: NotebookEntity, search: String, sort: NoteSort,
-    access: ProtectionState, objectId: String? = null): SimpleSQLiteQuery {
+    access: ProtectionState, objectId: String? = null, tasksOnly: Boolean = false): SimpleSQLiteQuery {
     val sql = StringBuilder("SELECT $BOARD_CARD_COLUMNS FROM notes")
     if (objectId != null) sql.append(" INDEXED BY index_notes_syncId")
     sql.append(" JOIN notebooks ON notebooks.id = notes.notebookId")
@@ -38,6 +38,7 @@ internal fun buildBoardCardQuery(owner: NotebookEntity, search: String, sort: No
         sql.append(" AND o.id = ? AND o.deleted = 0 AND m.enabled = 1")
         args.add(objectId)
     }
+    if (tasksOnly) sql.append(" AND notes.isTask = 1")
     sql.appendCardProtection(access.taskSyncIds, args)
     sql.appendCardSearch(search, args)
     sql.appendCardOrder(sort)

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -117,6 +118,44 @@ internal fun NotebookObjectsIndex(
             dismissButton = { TextButton(onClick = { naming = false }) { Text(uiText("Отмена")) } }
         )
     }
+}
+
+@Composable
+internal fun NotebookObjectDestinationDialog(
+    targets: List<NotebookObjectSummary>,
+    dismiss: () -> Unit,
+    select: (String?) -> Unit
+) {
+    var search by remember { mutableStateOf("") }
+    val matching = remember(search, targets) {
+        val phrase = search.trim()
+        if (phrase.isEmpty()) targets else targets.filter { it.name.contains(phrase, ignoreCase = true) }
+    }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(uiText("Переместить в объект")) },
+        text = {
+            Column(Modifier.heightIn(max = 440.dp)) {
+                if (targets.size > 8 || search.isNotEmpty()) OutlinedTextField(
+                    value = search, onValueChange = { if (it.length <= 120) search = it },
+                    label = { Text(uiText("Поиск объектов")) }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                TextButton(onClick = { select(null) }) { Text(uiText("Без объекта")) }
+                if (matching.isEmpty() && search.isNotBlank()) {
+                    Text(uiText("Ничего не найдено"), Modifier.padding(vertical = 8.dp))
+                }
+                LazyColumn(Modifier.weight(1f, fill = false)) {
+                    items(matching, key = { it.id }) { target ->
+                        TextButton(onClick = { select(target.id) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(target.name, Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = dismiss) { Text(uiText("Отмена")) } }
+    )
 }
 
 @Composable

@@ -6,6 +6,7 @@ import com.notessync.app.data.board.NotebookObjectStore
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.ui.board.NotebookBoardPane
+import com.notessync.app.ui.board.NotebookObjectDestinationDialog
 import com.notessync.app.ui.board.NotebookObjectsIndex
 import com.notessync.app.ui.board.BoardWorkspaceToolbar
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.collectAsState
@@ -576,18 +576,10 @@ fun NotesListScreen(
                                 moveTarget = null
                                 performBoardAction { objectStore.move(owner, note.id, note.syncId, to, item?.id, active) }
                             }
-                            AlertDialog(
-                                onDismissRequest = { moveTarget = null },
-                                title = { Text(uiText("Переместить в объект")) },
-                                text = {
-                                    LazyColumn {
-                                        items(objectSummaries.filterNot { it.id == item?.id }, key = { it.id }) { target ->
-                                            TextButton(onClick = { move(target.id) }) { Text(target.name) }
-                                        }
-                                        item { TextButton(onClick = { move(null) }) { Text(uiText("Без объекта")) } }
-                                    }
-                                },
-                                confirmButton = { TextButton(onClick = { moveTarget = null }) { Text(uiText("Отмена")) } }
+                            NotebookObjectDestinationDialog(
+                                targets = objectSummaries.filterNot { it.id == item?.id },
+                                dismiss = { moveTarget = null },
+                                select = ::move
                             )
                         }
                     }

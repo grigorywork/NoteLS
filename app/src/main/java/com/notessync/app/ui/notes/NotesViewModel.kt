@@ -151,8 +151,8 @@ class NotesViewModel @JvmOverloads constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), null)
 
     internal fun boardCards(owner: NotebookEntity, search: String, sort: NoteSort,
-        session: ProtectionState, objectId: String? = null): Flow<List<NoteCardEntry>> {
-        val query = buildBoardCardQuery(owner, search, sort, session, objectId)
+        session: ProtectionState, objectId: String? = null, tasksOnly: Boolean = false): Flow<List<NoteCardEntry>> {
+        val query = buildBoardCardQuery(owner, search, sort, session, objectId, tasksOnly)
         val flow = if (objectId == null) noteDao.rawBoardCards(query) else noteDao.rawObjectCards(query)
         return flow.distinctUntilChanged().flowOn(Dispatchers.Default)
     }
