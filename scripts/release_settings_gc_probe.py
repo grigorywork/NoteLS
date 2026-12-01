@@ -21,7 +21,7 @@ def pss_kib():
     readings = []
     for _ in range(3):
         text = adb("shell", "dumpsys", "meminfo", "-s", PACKAGE)
-        match = re.search(r"TOTAL PSS:\s*([0-9,]+)", text) or re.search(r"(?m)^\s*TOTAL\s+([0-9,]+)", text)
+        match = re.search(r"TOTAL PSS:\s*([0-9,]+)", text) or re.search(r"(?m)^\s*TOTAL:?\s+([0-9,]+)", text)
         assert match is not None, "Missing app process PSS"
         reading = int(match.group(1).replace(",", ""))
         assert reading > 0

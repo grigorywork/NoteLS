@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -63,6 +62,9 @@ internal fun NotebookObjectsIndex(
                 Text(uiText("Объект"), Modifier.padding(start = 4.dp))
             }
         }
+        TextButton(onClick = onShowAll, modifier = Modifier.padding(start = 16.dp)) {
+            Text(uiText("Все задачи блокнота"))
+        }
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(horizontal = 12.dp),
@@ -85,10 +87,6 @@ internal fun NotebookObjectsIndex(
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                     }
                 }
-            }
-            item {
-                HorizontalDivider(Modifier.padding(top = 8.dp))
-                TextButton(onClick = onShowAll) { Text(uiText("Все задачи блокнота")) }
             }
         }
     }
@@ -129,31 +127,31 @@ internal fun NotebookObjectTasks(
     onCreate: () -> Unit,
     onMove: ((NoteCardEntry) -> Unit)? = null
 ) {
-    val tasks = cards.filter { it.isTask }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 12.dp)) {
-        items(tasks, key = { it.id }) { task ->
-            ListItem(
-                headlineContent = { Text(task.title.ifBlank { uiText("Без названия") }) },
-                leadingContent = {
-                    IconButton(onClick = { onComplete(task) }) {
-                        Icon(
-                            if (task.isCompleted) Icons.Default.CheckBox else Icons.Default.CheckBoxOutlineBlank,
-                            uiText(if (task.isCompleted) "Снять выполнение" else "Выполнить")
-                        )
-                    }
-                },
-                trailingContent = {
-                    if (onMove != null) IconButton(onClick = { onMove(task) }) {
-                        Icon(Icons.Default.Folder, uiText("Переместить в объект"))
-                    }
-                },
-                modifier = Modifier.clickable { onOpen(task) }.testTag("object-task-${task.syncId}")
-            )
+    val tasks = remember(cards) { cards.filter { it.isTask } }
+    Column(Modifier.fillMaxSize()) {
+        TextButton(onClick = onCreate, modifier = Modifier.padding(start = 12.dp)) {
+            Icon(Icons.Default.Add, null)
+            Text(uiText("Новая задача"), Modifier.padding(start = 4.dp))
         }
-        item {
-            TextButton(onClick = onCreate) {
-                Icon(Icons.Default.Add, null)
-                Text(uiText("Новая задача"), Modifier.padding(start = 4.dp))
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 12.dp)) {
+            items(tasks, key = { it.id }) { task ->
+                ListItem(
+                    headlineContent = { Text(task.title.ifBlank { uiText("Без названия") }) },
+                    leadingContent = {
+                        IconButton(onClick = { onComplete(task) }) {
+                            Icon(
+                                if (task.isCompleted) Icons.Default.CheckBox else Icons.Default.CheckBoxOutlineBlank,
+                                uiText(if (task.isCompleted) "Снять выполнение" else "Выполнить")
+                            )
+                        }
+                    },
+                    trailingContent = {
+                        if (onMove != null) IconButton(onClick = { onMove(task) }) {
+                            Icon(Icons.Default.Folder, uiText("Переместить в объект"))
+                        }
+                    },
+                    modifier = Modifier.clickable { onOpen(task) }.testTag("object-task-${task.syncId}")
+                )
             }
         }
     }

@@ -10,13 +10,15 @@ import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.ui.tasks.*
 import androidx.compose.runtime.Stable
 
+internal data class NotebookUnlockRequest(val notebook: NotebookEntity, val openLegacyBoard: Boolean = false)
+
 @Stable
 internal class HomeNotebookState {
     var showCreateNotebook by mutableStateOf(false)
     var notebookToEdit by mutableStateOf<NotebookEntity?>(null)
     var notebookToDelete by mutableStateOf<NotebookEntity?>(null)
     var notebookToProtect by mutableStateOf<NotebookEntity?>(null)
-    var notebookToUnlock by mutableStateOf<NotebookEntity?>(null)
+    var notebookToUnlock by mutableStateOf<NotebookUnlockRequest?>(null)
     var notebookToEnrollBiometric by mutableStateOf<NotebookEntity?>(null)
     var biometricPasswordError by mutableStateOf(false)
     var notebookToUnprotect by mutableStateOf<NotebookEntity?>(null)

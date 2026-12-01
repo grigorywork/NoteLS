@@ -33,7 +33,7 @@ internal fun HomeNotebookDialogs(viewModel: NotesViewModel, notebookUi: HomeNote
     notebooks: List<NotebookEntity>, biometricBindings: Map<String, String>, biometricBusy: Boolean,
     biometricRequest: NotebookBiometricController.Request?, drawerState: DrawerState, scope: CoroutineScope,
     snackbarHostState: SnackbarHostState, onOpenEditor: (Long, Boolean) -> Unit,
-    onSelectNotebook: (NotebookEntity) -> Unit) {
+    onSelectNotebook: (NotebookEntity, Boolean) -> Unit) {
     if (notebookUi.showCreateNotebook) {
         NotebookNameDialog(
             title = uiText("Новый блокнот"),
@@ -100,16 +100,21 @@ internal fun HomeNotebookDialogs(viewModel: NotesViewModel, notebookUi: HomeNote
         NotebookBiometricPrompt(request,
             onAuthenticated = { cipher -> viewModel.biometrics.authenticate(request, cipher) { accepted ->
                 if (accepted && !request.challenge.enroll) {
-                    notebookUi.notebookToUnlock = null
+                    val target = notebookUi.notebookToUnlock
                     val book = notebooks.firstOrNull { it.id == request.notebookId && it.syncId == request.challenge.binding.syncId }
-                    if (book != null) { onSelectNotebook(book); scope.launch { drawerState.close() } }
+                    if (book != null && target != null && target.notebook.id == book.id && target.notebook.syncId == book.syncId) {
+                        notebookUi.notebookToUnlock = null
+                        onSelectNotebook(book, target.openLegacyBoard)
+                        scope.launch { drawerState.close() }
+                    }
                 } else scope.launch { snackbarHostState.showSnackbar(if (accepted) uiText("Биометрия включена") else uiText("Биометрия не подтверждена. Используйте пароль.")) }
             } },
             onFallback = { viewModel.biometrics.cancelIfPending(request) },
             onDisposed = { viewModel.biometrics.cancelIfPending(request) })
     }
 
-    notebookUi.notebookToUnlock?.let { notebook ->
+    notebookUi.notebookToUnlock?.let { target ->
+        val notebook = target.notebook
         val biometricTag = remember(notebook) { NotebookBiometricBinding.from(notebook)?.credentialTag }
         UnlockPasswordDialog(
             title = uiText("Открыть «%1\$s»", (notebook.name)),
@@ -124,12 +129,14 @@ internal fun HomeNotebookDialogs(viewModel: NotesViewModel, notebookUi: HomeNote
             onDismiss = { notebookUi.notebookToUnlock = null; viewModel.biometrics.cancel() },
             onConfirm = { password ->
                 viewModel.unlockNotebook(notebook, password) { unlocked ->
-                    if (unlocked) {
-                        notebookUi.notebookToUnlock = null
-                        onSelectNotebook(notebook)
-                        scope.launch { drawerState.close() }
-                    } else {
-                        notebookUi.notebookUnlockError = true
+                    if (notebookUi.notebookToUnlock == target) {
+                        if (unlocked) {
+                            notebookUi.notebookToUnlock = null
+                            onSelectNotebook(notebook, target.openLegacyBoard)
+                            scope.launch { drawerState.close() }
+                        } else {
+                            notebookUi.notebookUnlockError = true
+                        }
                     }
                 }
             }

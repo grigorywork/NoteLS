@@ -1,7 +1,5 @@
 package com.notessync.app.ui.board
 
-import androidx.compose.foundation.gestures.detectDragGestures
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,16 +31,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextDecoration
@@ -70,9 +64,6 @@ internal fun BoardCardTile(
     onMoveToObject: (() -> Unit)? = null,
     queueNumber: Int? = null,
     onHandlePosition: (Rect) -> Unit = {},
-    onHandleDragStart: (Offset) -> Unit = {},
-    onHandleDrag: (Offset) -> Unit = {},
-    onHandleDragEnd: (Boolean) -> Unit = {},
     queueOptions: List<Pair<String, () -> Unit>> = emptyList()
 ) {
     val cardColor = boardTint(if (note.isTask) note.taskColor else note.noteColor,
@@ -108,8 +99,7 @@ internal fun BoardCardTile(
                     CountdownIndicator(note.taskCountdownMillis, note.taskCountdownEndAt, animateIcon = false, compact = true)
                 }
             }
-            if (queueNumber != null) QueueDragHandle(note.syncId, onHandlePosition, onHandleDragStart, onHandleDrag,
-                onHandleDragEnd)
+            if (queueNumber != null) QueueDragHandle(onHandlePosition)
             BoardMenu(uiText("Действия с карточкой")) { option ->
                 option(Icons.Default.OpenInNew, uiText("Открыть карточку"), onOpen)
                 option(Icons.Default.ContentCopy, uiText("Дублировать"), onDuplicate)
@@ -136,33 +126,9 @@ internal fun BoardCardTile(
 }
 
 @Composable
-private fun QueueDragHandle(
-    identity: String,
-    boundsChanged: (Rect) -> Unit,
-    dragStart: (Offset) -> Unit,
-    drag: (Offset) -> Unit,
-    dragEnd: (Boolean) -> Unit
-) {
-    var coordinates by remember(identity) { mutableStateOf<LayoutCoordinates?>(null) }
-    val start by rememberUpdatedState(dragStart)
-    val move by rememberUpdatedState(drag)
-    val finished by rememberUpdatedState(dragEnd)
+private fun QueueDragHandle(boundsChanged: (Rect) -> Unit) {
     Box(
-        Modifier.size(width = 28.dp, height = 44.dp)
-            .onGloballyPositioned {
-                coordinates = it
-                boundsChanged(it.boundsInRoot())
-            }
-            .pointerInput(identity) {
-                detectDragGestures(
-                    onDragStart = { point -> coordinates?.takeIf { it.isAttached }?.localToRoot(point)?.let(start) },
-                    onDragEnd = { finished(true) },
-                    onDragCancel = { finished(false) }
-                ) { change, _ ->
-                    change.consume()
-                    coordinates?.takeIf { it.isAttached }?.localToRoot(change.position)?.let(move)
-                }
-            },
+        Modifier.size(44.dp).onGloballyPositioned { boundsChanged(it.boundsInRoot()) },
         contentAlignment = Alignment.Center
     ) {
         Icon(Icons.Default.DragIndicator, uiText("Место в очереди"), Modifier.size(20.dp))

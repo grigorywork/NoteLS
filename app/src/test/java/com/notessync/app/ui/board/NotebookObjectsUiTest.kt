@@ -1,6 +1,7 @@
 package com.notessync.app.ui.board
 
 import android.app.Application
+import android.os.Bundle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.SavedStateHandle
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.board.NotebookObjectStore
 import com.notessync.app.data.board.ObjectBoardStore
@@ -101,6 +103,40 @@ class NotebookObjectsUiTest {
         compose.onNodeWithText("Список").performClick()
         await("Старый акт")
         compose.onNodeWithText("Старый акт").assertIsDisplayed()
+    }
+
+    @Test fun `drawer reaches object index from an ordinary board and keeps all tasks visible`() {
+        val db = AppDatabase.get(context)
+        val legacy = runBlocking {
+            val old = NotebookEntity(name = "Обычный блокнот")
+            val left = old.copy(id = db.notebookDao().upsert(old))
+            db.noteDao().upsert(NoteEntity(notebookId = left.id, title = "Карточка обычной доски", isTask = true))
+            val selected = NotebookEntity(name = "Работа")
+            val right = selected.copy(id = db.notebookDao().upsert(selected))
+            val store = NotebookObjectStore(context, db)
+            check(store.setMode(right, true) { true })
+            repeat(30) { index -> check(store.create(right, "Объект ${index + 1}") { true } != null) }
+            left
+        }
+        val home = NotesViewModel(context).also { models.put("home", it) }
+        val state = SavedStateHandle(mapOf("board_workspace" to Bundle().apply {
+            putBoolean("open", true)
+            putString("notebook", legacy.syncId)
+        }))
+        compose.setContent {
+            MaterialTheme {
+                NotesListScreen({}, {}, {}, {}, {}, { _, _ -> }, viewModel = home, boardSavedState = state)
+            }
+        }
+
+        await("Карточка обычной доски")
+        compose.onNodeWithContentDescription("Меню").performClick()
+        await("Работа")
+        compose.onNodeWithText("Работа").performClick()
+        await("Все задачи блокнота")
+        compose.onNodeWithText("Все задачи блокнота").assertIsDisplayed()
+        compose.onNodeWithText("Объект 1").assertIsDisplayed()
+        compose.onNodeWithText("Карточка обычной доски").assertDoesNotExist()
     }
 
     @Test fun `documents template opens from board overflow and persists all five stages`() {
