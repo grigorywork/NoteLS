@@ -17,11 +17,15 @@ import release_settings_gc_probe as ui
 from release_subtasks_probe import replace_database
 
 
-def ime_visible():
+def ime_is(visible):
     info = ui.adb('shell', 'dumpsys', 'input_method')
-    flags = re.findall(r'(?:mInputShown|mIsInputViewShown)=(true|false)', info)
-    assert flags, 'Require the actual Android keyboard visibility state'
-    return 'true' in flags
+    service = re.findall(r'(?m)^\s*mInputShown=(true|false)\s*$', info)
+    assert len(service) == 1, 'Require the active InputMethodManagerService visibility state'
+    window = ui.adb('shell', 'dumpsys', 'window')
+    insets = re.findall(r'InsetsSource[^\n]*type=ime[^\n]* visible=(true|false)', window)
+    assert insets, 'Require the actual IME insets visibility'
+    expected = str(visible).lower()
+    return service[0] == expected and set(insets) == {expected}
 
 
 def contains(root, label):
@@ -88,20 +92,12 @@ def verify(apk, schema, output):
     ui.tap_when_ready(board.NOTE)
     wait_card()
     ui.tap_when_ready(board.BODY)
-    running.wait(ime_visible, 'Android did not show the editor keyboard')
+    running.wait(lambda: ime_is(True), 'Android did not show the editor keyboard')
     ui.adb('shell', 'input', 'keyevent', 'KEYCODE_MOVE_END')
     ui.adb('shell', 'input', 'text', '%sedge')
-    (output / 'before-first-edge-window.txt').write_text(ui.adb('shell', 'dumpsys', 'window'))
-    (output / 'before-first-edge-ime.txt').write_text(ui.adb('shell', 'dumpsys', 'input_method'))
-    ui.snapshot('00-keyboard-before-first-edge')
-    try:
-        swipe(left)
-        running.wait(lambda: not ime_visible(), 'First edge gesture did not hide the keyboard')
-        wait_card()
-    finally:
-        (output / 'after-first-edge-window.txt').write_text(ui.adb('shell', 'dumpsys', 'window'))
-        (output / 'after-first-edge-ime.txt').write_text(ui.adb('shell', 'dumpsys', 'input_method'))
-        ui.snapshot('00-after-first-edge')
+    swipe(left)
+    running.wait(lambda: ime_is(False), 'First edge gesture did not hide the keyboard')
+    wait_card()
     ui.snapshot('01-edge-dismisses-keyboard', expected_package=ui.PACKAGE, required_text='Закрыть карточку')
     swipe(right)
     wait_board()
