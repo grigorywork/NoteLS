@@ -74,7 +74,7 @@ jobs:
           python3 scripts/quick_intent_caller.py --compile-only
           python3 scripts/widget_clock_host_probe.py --compile-only
       - name: Tests, lint and compilation
-        run: ./gradlew :app:testDebugUnitTest --tests com.notessync.app.ui.notes.NavigationSectionsUiTest --tests com.notessync.app.ui.notes.HomeActionsTest --tests com.notessync.app.notes.diary.DiaryActivityUiTest --tests com.notessync.app.tasks.TaskDeadlineListUiTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
+        run: ./gradlew :app:testDebugUnitTest --tests com.notessync.app.ui.notes.NavigationSectionsUiTest --tests com.notessync.app.ui.notes.HomeActionsTest --tests com.notessync.app.notes.diary.DiaryActivityUiTest --tests com.notessync.app.tasks.TaskDeadlineListUiTest --tests com.notessync.app.data.board.NotebookObjectStoreTest --tests com.notessync.app.ui.board.NotebookObjectsUiTest --tests com.notessync.app.ui.board.ObjectBoardInputTest --tests com.notessync.app.notes.board.BoardPersistenceTest :app:lintDebug :app:assembleDebug --stacktrace --console=plain --max-workers=2 --no-daemon
       - uses: actions/upload-artifact@v4
         if: always()
         with:
