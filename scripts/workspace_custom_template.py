@@ -60,17 +60,6 @@ def fill_empty_column(value):
     closes_keyboard()
 
 
-def template_choice(label):
-    root = ui.wait_for_control(label)
-    path = ui.match_path(root, label)
-    y = position(path[-1])[1]
-    radios = [node for node in controls(root, kind="android.widget.RadioButton")
-              if ui.bounds(node)[1] <= y < ui.bounds(node)[3]]
-    assert len(radios) == 1, "Template name and radio do not share a row"
-    row_selectable = any(node.get("clickable") == "true" for node in path)
-    return row_selectable, radios[0]
-
-
 def run(apk, schema, output):
     ui.OUT = output
     ui.root_device()
@@ -99,7 +88,14 @@ def run(apk, schema, output):
     ui.snapshot("00-first-stage-editor", ui.PACKAGE, required_text=FIRST)
     click(button_with_label(root, "Колонка"))
     fill_empty_column(SECOND)
-    ui.snapshot("01-template-two-stages", ui.PACKAGE, required_text=SECOND)
+    root = ui.wait_for_root(
+        ui.PACKAGE,
+        lambda tree: len(controls(tree, text="Обычная колонка")) == 2,
+        description="both stage-kind controls",
+    )
+    click(max(controls(root, text="Обычная колонка"), key=lambda node: position(node)[1]))
+    ui.tap_when_ready("Сдача")
+    ui.snapshot("01-template-two-stages", ui.PACKAGE, required_text="Сдача")
     root = ui.wait_for_root(
         ui.PACKAGE,
         lambda tree: len(controls(tree, description="Порядок колонок")) == 2,
@@ -112,8 +108,10 @@ def run(apk, schema, output):
     ui.snapshot("02-template-existing-order", ui.PACKAGE, required_text=FIRST)
     ui.tap_when_ready("Сохранить шаблон")
     ui.snapshot("02-template-list-saved", ui.PACKAGE, required_text=TEMPLATE)
-    row_selectable, radio = template_choice(TEMPLATE)
-    click(radio)
+    tree = ui.wait_for_control(TEMPLATE)
+    path = ui.match_path(tree, TEMPLATE)
+    assert any(node.get("clickable") == "true" for node in path)
+    click(path[-1])
     ui.tap_when_ready("Применить к доске")
     ui.snapshot("03-explicit-mapping", ui.PACKAGE, required_text="Перенос карточек")
     ui.tap_when_ready("Выбрать колонку")
@@ -121,6 +119,11 @@ def run(apk, schema, output):
     ui.tap_when_ready("Применить к доске")
     ui.wait_for_control(SECOND)
     ui.snapshot("04-board-after-mapping", ui.PACKAGE, required_text=SECOND)
+    ui.tap_when_ready("Действия с доской")
+    ui.tap_when_ready("Аналитика")
+    ui.tap_when_ready("Внести данные")
+    ui.wait_for_control("Дата сдачи")
+    ui.snapshot("05-custom-handover-fields", ui.PACKAGE, required_text="Кому передали")
 
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     connection, _, _ = running.copy_database(fixture)
@@ -139,10 +142,12 @@ def run(apk, schema, output):
     assert set(board["placements"]) == members
     assert {row["columnId"] for row in board["placements"].values()} == {active[SECOND]}
     assert board["columns"][original]["deleted"] is True
-    assert [stage["name"] for stage in template["columns"]] == [stage["name"] for stage in stages]
+    assert [stage["name"] for stage in template["columns"]] == [stage["name"] for stage in stages] == [SECOND, FIRST]
+    assert template["columns"][0]["role"] == stages[0]["role"] == "HANDOVER"
     return {
         "status": "pass", "apk_sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
-        "resulting_stage_order": [stage["name"] for stage in stages], "whole_template_row_selectable": row_selectable,
+        "resulting_stage_order": [stage["name"] for stage in stages], "whole_template_row_selectable": True,
+        "custom_handover_fields": True,
         "three_existing_cards_mapped_explicitly": True,
     }
 
