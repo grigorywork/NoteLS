@@ -53,3 +53,20 @@ jobs:
           name: workspace-audit-api35
           path: workspace-audit/
           if-no-files-found: ignore
+      - name: Check the workspace on Android 9
+        if: always() && !cancelled()
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: python3 scripts/release_workspace_probe.py --apk workspace-debug/NoteLS-*.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-api28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-audit-api28
+          path: workspace-api28/
+          if-no-files-found: ignore

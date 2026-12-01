@@ -57,6 +57,28 @@ def selection(label, content):
     raise AssertionError(f"{label} lacks an isolated {content}")
 
 
+def queue_rank(root, label):
+    path = ui.match_path(root, label)
+    if path is None:
+        return None
+    for ancestor in reversed(path):
+        handles = [node for node in ancestor.iter() if node.get("content-desc") == "Место в очереди"]
+        labels = [node.get("text") for node in ancestor.iter() if node.get("text", "").isdecimal()]
+        if len(handles) == 1 and len(labels) == 1:
+            return int(labels[0])
+    return None
+
+
+def queue_scroll_edge(root, label):
+    path = ui.match_path(root, label)
+    for ancestor in reversed(path):
+        if ancestor.get("scrollable") == "true" and ui.bounds(ancestor):
+            left, top, right, bottom = ui.bounds(ancestor)
+            assert bottom - top > 300 and right - left < 440, "Expected the vertical queue viewport"
+            return bottom - 14
+    raise AssertionError("Queue list bounds are missing")
+
+
 def has_control(root, label):
     path = ui.match_path(root, label)
     return bool(path and ui.bounds(path[-1]))
@@ -163,6 +185,7 @@ def run(apk, schema, output):
     root = ui.wait_for_control(workspace.STAGES[0])
     ui.snapshot("07-direct-handle-after-drag-dark-320dp", ui.PACKAGE, required_text=workspace.STAGES[0])
     after_short_order = sorted((key for key in initial if has_control(root, key)), key=lambda key: center(root, key)[1])
+    short_rank = queue_rank(root, QUEUE_FIRST)
     short_snackbar = has_control(root, "Порядок очереди изменён")
     if short_snackbar:
         ui.tap_when_ready("Отменить")
@@ -171,8 +194,12 @@ def run(apk, schema, output):
     workspace.order(initial)
 
     first_center = selection(QUEUE_FIRST, "Место в очереди")
-    # Leave the last MOVE near the lower edge but above the nav bar while auto-scrolling.
-    input_helper.linger((*first_center, first_center[0], 918))
+    initial_root = ui.wait_for_control(QUEUE_FIRST)
+    oldest_visible_tail = max((queue_rank(initial_root, f"Queue task {position:02d}") or 0)
+                              for position in range(4, 56))
+    edge_y = queue_scroll_edge(initial_root, QUEUE_FIRST)
+    # Keep the down pointer inside the measured scroll viewport near its lower edge.
+    input_helper.linger((*first_center, first_center[0], edge_y))
     root = ui.wait_for_root(ui.PACKAGE, lambda root: has_control(root, workspace.STAGES[0]), description="queue after edge drag")
     ui.snapshot("08-direct-handle-edge-drop-dark-320dp", ui.PACKAGE, required_text=workspace.STAGES[0])
     after_edge_snackbar = has_control(root, "Порядок очереди изменён")
@@ -184,10 +211,13 @@ def run(apk, schema, output):
         "all_tasks_visible_at_top": all_tasks_visible,
         "opens_objects_from_legacy_board": opens_objects_from_legacy,
         "direct_handle_coordinates": short_drag_path,
-        "direct_handle_first_to_third": after_short_order == [QUEUE_SECOND, QUEUE_THIRD, QUEUE_FIRST],
+        "direct_handle_first_to_third": short_rank == 3,
+        "direct_handle_visible_rank": short_rank,
         "direct_handle_visible_order": after_short_order,
         "direct_handle_snackbar": short_snackbar,
         "edge_drop_completed": after_edge_snackbar,
+        "edge_drag_y": edge_y,
+        "initial_queue_last_visible": oldest_visible_tail,
         "dragged_card_persistent_position": placement["position"],
         "edge_drop_card_predecessors": sum(
             other["position"] < placement["position"] for other in board["placements"].values()),
