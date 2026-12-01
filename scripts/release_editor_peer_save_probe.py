@@ -9,7 +9,8 @@ import release_settings_gc_probe as ui
 import release_running_task_probe as running
 from release_subtasks_probe import replace_database
 from live_hierarchy_probe import LiveHierarchy
-from audit_editor_revocation_probe import new_task_flags,task_id,visible
+from audit_editor_revocation_probe import new_task_flags,visible
+from release_editor_access_probe import task_id
 from corrective_release_binding import bind, read_binding, require_schema
 SOURCE=APK_SHA=None
 OUT=Path('peer-audit')
@@ -142,7 +143,8 @@ def observe_case(case):
         assert peer['syncId']==identity and peer['isFavorite']==0;invariant(before,peer)
         ui.snapshot(label+'-second-saved',expected_package=ui.PACKAGE,required_text=expected)
         raw=ui.adb('shell','am','task','focus',first);(OUT/(label+'-return-focus.txt')).write_text(raw)
-        running.wait(lambda:task_id(ui.adb('shell','dumpsys','activity','activities'))==first,'Original editor task not focused')
+        running.wait(lambda: task_id(ui.adb('shell', 'dumpsys', 'activity', 'activities'), awaiting_focus=True) == first,
+                     'Original editor task not focused')
         assert single_pid(ui.adb('shell','pidof',ui.PACKAGE))==pid
         ui.wait_for_root(ui.PACKAGE,lambda r:ui.match_path(r,'Действия') is not None,description='original editor toolbar restored')
         ui.snapshot(label+'-returned',expected_package=ui.PACKAGE,required_text='Peer_'+label)
