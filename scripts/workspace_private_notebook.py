@@ -62,26 +62,17 @@ def lock_from_drawer():
 
 
 def tap_notebook_in_drawer():
-    def find(root, ancestors=()):
-        for node in root:
-            path=(*ancestors,node)
-            if node.get("text")==workspace.NOTEBOOK:
-                clickable=next((it for it in reversed(path) if it.get("clickable")=="true" and ui.bounds(it)),None)
-                if clickable is not None:
-                    return clickable
-            found=find(node,path)
-            if found is not None:
-                return found
-        return None
-
-    root=ui.wait_for_root(ui.PACKAGE, lambda root: find(root) is not None,
-                          description="clickable Work notebook inside the drawer")
-    click(find(root))
-
+    root=ui.wait_for_root(
+        ui.PACKAGE,
+        lambda root: present(root, "Разделы заметок") and present(root, workspace.NOTEBOOK),
+        description="visible Work notebook inside the active drawer",
+    )
+    click(ui.match_path(root, workspace.NOTEBOOK)[-1])
 
 def open_with_password():
     tap_notebook_in_drawer()
     ui.wait_for_control(f"Открыть «{workspace.NOTEBOOK}»")
+    ui.snapshot("00b-unlock-challenge", ui.PACKAGE, required_text=f"Открыть «{workspace.NOTEBOOK}»")
     pass_dialog()
     ui.wait_for_control(workspace.OBJECT)
 

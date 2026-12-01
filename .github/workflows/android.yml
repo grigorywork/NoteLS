@@ -53,7 +53,7 @@ jobs:
           name: workspace-private-notebook-api35
           path: workspace-audit/
           if-no-files-found: ignore
-      - name: Measure a notebook with 250 objects on Android 15
+      - name: Audit normal task creation in an object on Android 15
         if: always() && !cancelled()
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -63,10 +63,10 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: python3 scripts/workspace_memory_scale.py --apk workspace-debug/NoteLS-*.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-scale
+          script: python3 scripts/workspace_native_creation.py --apk workspace-debug/NoteLS-*.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-creation
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: workspace-scale-api35
-          path: workspace-scale/
+          name: workspace-creation-api35
+          path: workspace-creation/
           if-no-files-found: ignore
