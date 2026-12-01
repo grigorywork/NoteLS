@@ -6,9 +6,11 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.notessync.app.data.board.ObjectBoardStore
+import com.notessync.app.data.board.BoardTemplateStore
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.data.local.model.NoteCardEntry
@@ -18,6 +20,7 @@ import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.notes.board.BoardPlacement
 import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.QueueTarget
+import com.notessync.app.notes.board.applyTemplate
 import com.notessync.app.notes.board.moveInQueue
 import com.notessync.app.security.ProtectionState
 import com.notessync.app.security.visibleNotes
@@ -30,6 +33,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 @Composable
 internal fun NotebookBoardPane(
@@ -56,6 +60,9 @@ internal fun NotebookBoardPane(
     snackbar: SnackbarHostState? = null
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val templates = remember(database, context) { BoardTemplateStore(context, database) }
+    var showTemplates by remember(owner.syncId, objectId, showList) { mutableStateOf(false) }
     val currentActive by rememberUpdatedState(active)
     val reportDeadline by rememberUpdatedState(onDeadlineChanged)
     val boardFlow = remember(owner.id, owner.syncId, objectId, protection, showList) {
@@ -134,7 +141,37 @@ internal fun NotebookBoardPane(
                 onCountdown = { card, command -> model.editBoardCountdown(owner, card, command, objectId) { currentActive() } },
                 onMoveToObject = onMoveToObject,
                 onQueueMove = { card, column, target -> scope.launch { reorder(card, column, target) } },
+                onTemplates = { showTemplates = true },
                 deadlineNow = deadlineNow)
+            if (showTemplates && !showList && currentActive()) {
+                val flow = remember(templates) { templates.observe() }
+                val items by flow.collectAsStateWithLifecycle(initialValue = emptyList())
+                BoardTemplatesDialog(
+                    currentPayload.board, items, dismiss = { showTemplates = false },
+                    save = { previous, name, columns ->
+                        val saved = try {
+                            templates.save(previous, name, columns) { currentActive() }
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (_: Exception) {
+                            false
+                        }
+                        if (!saved && currentActive()) onError()
+                        saved
+                    },
+                    apply = { template, preview, destinations ->
+                        val newIds = template.columns.associate { it.id to UUID.randomUUID().toString() }
+                        var mapped = false
+                        val saved = edit(null) { board, revision ->
+                            val updated = board.applyTemplate(template, preview, destinations, newIds, revision)
+                            mapped = updated != null
+                            updated ?: board
+                        }
+                        if (saved && !mapped && currentActive()) onError()
+                        saved && mapped
+                    }
+                )
+            }
         }
         is BoardPayload.Unsupported -> Text(uiText("Для просмотра доски обновите NoteLS"), Modifier.padding(16.dp))
         null -> Unit

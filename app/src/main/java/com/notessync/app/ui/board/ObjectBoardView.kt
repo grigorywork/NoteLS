@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.DragIndicator
+import androidx.compose.material.icons.filled.ViewQuilt
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material.icons.filled.VerticalAlignTop
@@ -103,6 +104,7 @@ internal fun ObjectBoardView(
     onMoveCompleted: (NoteCardEntry, String?) -> Unit = { _, _ -> },
     onMoveToObject: ((NoteCardEntry) -> Unit)? = null,
     onQueueMove: ((NoteCardEntry, String, QueueTarget) -> Unit)? = null,
+    onTemplates: (() -> Unit)? = null,
     deadlineNow: Long = System.currentTimeMillis()
 ) {
     val columns = remember(board) { board.visibleColumns() }
@@ -232,9 +234,14 @@ internal fun ObjectBoardView(
         }
     }
     Column(Modifier.fillMaxSize()) {
-        TextButton(onClick = { rename = null; naming = true }, modifier = Modifier.align(Alignment.End)) {
-            Icon(Icons.Default.Add, null)
-            Text(uiText("Колонка"))
+        Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { rename = null; naming = true }) {
+                Icon(Icons.Default.Add, null)
+                Text(uiText("Колонка"))
+            }
+            if (onTemplates != null) BoardMenu(uiText("Действия с доской")) { option ->
+                option(Icons.Default.ViewQuilt, uiText("Шаблоны"), onTemplates)
+            }
         }
         BoxWithConstraints(Modifier.weight(1f).onGloballyPositioned {
             boardOrigin = it.localToRoot(Offset.Zero)
