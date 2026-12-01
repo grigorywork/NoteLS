@@ -59,6 +59,14 @@ interface NoteDao {
     )
     suspend fun setBoardCountdown(id: Long, syncId: String, notebookId: Long, remaining: Long, target: Long?, now: Long): Int
 
+    @Query(
+        """UPDATE notes SET taskElapsedMillis = :elapsed, taskTimerStartedAt = :started,
+           updatedAt = CASE WHEN updatedAt < 9223372036854775807 THEN MAX(updatedAt + 1, :now) ELSE updatedAt END,
+           dirty = 1 WHERE id = :id AND syncId = :syncId AND notebookId = :notebookId
+           AND isTask = 1 AND isDeleted = 0 AND isPurged = 0 AND (isCompleted = 0 OR taskTimerStartedAt IS NOT NULL)"""
+    )
+    suspend fun setBoardStopwatch(id: Long, syncId: String, notebookId: Long, elapsed: Long, started: Long?, now: Long): Int
+
     @Query(RUNNING_TASKS_SQL)
     fun observeRunningTasks(now: Long): Flow<List<com.notessync.app.tasks.running.RunningTaskEntry>>
 
@@ -113,6 +121,10 @@ interface NoteDao {
     @androidx.room.Transaction
     suspend fun getBySyncId(syncId: String): NoteEntity? =
         NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE syncId = ?", arrayOf(syncId), "id"))).firstOrNull()?.note
+
+    // Match getBySyncId's first row even for legacy duplicate sync IDs.
+    @Query("SELECT CASE WHEN isPurged = 0 THEN id END FROM notes WHERE syncId = :syncId ORDER BY id LIMIT 1")
+    suspend fun findUnpurgedNoteId(syncId: String): Long?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(note: NoteEntity): Long
