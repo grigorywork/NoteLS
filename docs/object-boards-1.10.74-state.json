@@ -15,14 +15,15 @@
   "designs_requested": 5,
   "designs_generated": 5,
   "live_CI": {
-    "kind": "exact_candidate_optimization_native",
-    "run_id": 46574978278,
+    "kind": "third_exact_candidate_optimization_focused",
+    "run_id": 46577678753,
     "status": "in_progress",
-    "input_focused_run": 46573748538
+    "workflow_source": "720eb494266866a5c7cc7ea1908d68889155d6e8",
+    "product_commit": "07bcc30"
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T04:22:12.408308+00:00",
+  "updated_at": "2026-12-01T04:54:00.288519+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -506,7 +507,7 @@
     },
     "optimization": {
       "status": "in_progress",
-      "active_millis": 2415198,
+      "active_millis": 3737940,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -536,6 +537,39 @@
           ],
           "ended_utc": "2026-12-01T04:04:59.299+00:00",
           "active_ms": 1026476
+        },
+        {
+          "phase": "optimization",
+          "started_utc": "2026-12-01T04:07:38.072+00:00",
+          "evidence": [
+            "Resume active optimization to inspect actual native 46571647810 outputs, distinguish scenario failures and apply verified corrections.",
+            "Inspected 15 original native views, paired A/B report and actual countdown frame counts. All 11 functional Android scenarios succeeded. Implemented direct single-pane board layout, metadata-only attachment authorization and stopwatch writes, and incremental drawing preview. Dispatched focused 46573748538.",
+            "Verified second exact focused result 120/120 and independent debug digest; dispatched 46574978278. Reviewed 5 more original PNGs for process restoration and expiry. Prepared 29-field duplicate SQL benchmark and adaptive comparison/clock improvements, plus an Android monotonic benchmark to remove ADB transport from timing.",
+            "Verified focused results and APK, inspected Android proof, and completed next benchmark/proposal preparation. Exclude remaining wait for exact second native 46574978278 until new evidence or active work."
+          ],
+          "ended_utc": "2026-12-01T04:24:20.336+00:00",
+          "active_ms": 1002264
+        },
+        {
+          "phase": "optimization",
+          "started_utc": "2026-12-01T04:26:50.825+00:00",
+          "evidence": [
+            "Continue with cross-view duplicate behavior, including legacy calendar widget consistency, and focused host contract fixtures while exact second native runs.",
+            "Verified the existing calendar RemoteViews relies on explicit date-change refresh. Prepared dated duplicate integration preserving a mounted widget, exact copy fields including NUL and Unicode, and one refresh after a successful public dated copy. No product files changed during the live native check.",
+            "Prepared exact 29-field duplicate SQL contract with five stale/deleted/purged rejection cases, existing dated-widget test on a mounted Android view, and default-board grouping fast path. Exclude wait for native 46574978278."
+          ],
+          "ended_utc": "2026-12-01T04:32:11.303+00:00",
+          "active_ms": 320478
+        },
+        {
+          "phase": "optimization",
+          "started_utc": "2026-12-01T04:36:59.676+00:00",
+          "evidence": [
+            "Review exact Android originals and hierarchy for the 750-row comparison and timing labels while the second native run completes.",
+            "Excluded the context handoff and truncated visual output."
+          ],
+          "ended_utc": "2026-12-01T04:36:59.676+00:00",
+          "active_ms": 0
         }
       ],
       "verified_focused_candidate": {
@@ -612,6 +646,43 @@
         "debug_apk_artifact_id": 15452377305,
         "schema_artifact_id": 15452432015,
         "isolated_board_edits_succeeded_using_two_live_room_engines_and_reached_quiet": true
+      },
+      "second_native_candidate": {
+        "product_commit": "1c2882606855fc5a4260437ddde60971d671646a",
+        "run_id": 46574978278,
+        "proof_artifact_id": 15453197123,
+        "archive_sha256": "8a7e8f22541ad94ececc871e602abe492efb26dbda578a3f5c53530a9b219a8f",
+        "apk_sha256": "11c9518bf03d080652481c5ad9e301750659202a03913c4dc6c410f47970d0c0",
+        "api": 35,
+        "passed_functional_scenarios": 11,
+        "original_pngs": 64,
+        "bound_success_reports": 18,
+        "median_ms_by_scenario_reference_then_candidate": {
+          "first_board": [
+            1163.48,
+            1099.79
+          ],
+          "reopen_same_board": [
+            551.55,
+            956.8
+          ],
+          "compare_six": [
+            1129.13,
+            618.82
+          ]
+        },
+        "adb_and_accessibility_in_timed_samples": true,
+        "running_clock_frames_reference_then_candidate": [
+          80,
+          14
+        ],
+        "long_stroke_point_count_both_apks": 641,
+        "cancelled_stroke_stored": false,
+        "diagnostic_retry_needed": [
+          "candidate-moving-card-frames",
+          "candidate-edge-drag",
+          "reference-moving-card-frames"
+        ]
       }
     }
   }
