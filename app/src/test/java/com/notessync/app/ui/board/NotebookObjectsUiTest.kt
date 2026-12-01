@@ -3,8 +3,13 @@ package com.notessync.app.ui.board
 import android.app.Application
 import android.os.Bundle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
@@ -17,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.SavedStateHandle
 import com.notessync.app.data.local.AppDatabase
@@ -25,12 +31,14 @@ import com.notessync.app.data.board.NotebookObjectStore
 import com.notessync.app.data.board.ObjectBoardStore
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NotebookEntity
+import com.notessync.app.data.local.model.NoteCardEntry
 import com.notessync.app.i18n.UiLanguage
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.notes.board.BoardColumn
 import com.notessync.app.notes.board.BoardColumnRole
 import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.BoardStageFact
 import com.notessync.app.notes.board.BoardTemplate
 import com.notessync.app.notes.board.BoardTemplateColumn
 import com.notessync.app.notes.board.ObjectBoard
@@ -254,6 +262,36 @@ class NotebookObjectsUiTest {
         assertEquals("Технадзор", fact.recipient)
         assertEquals("Рег. № 17", fact.comment)
         assertEquals(columnId, board.visibleColumnId(fact.noteId))
+    }
+
+    @Test fun `analytics keeps a draft until newer peer details are reviewed`() {
+        val task = NoteCardEntry(id = 1, syncId = UUID.randomUUID().toString(), title = "Акт", isTask = true)
+        val stage = UUID.randomUUID().toString()
+        val replica = UUID.randomUUID().toString()
+        val revision = BoardRevision(1, replica)
+        val board = ObjectBoard().putColumn(BoardColumn(stage, "Сдано", 0, revision))
+            .placeAtEnd(task.syncId, stage, revision)
+        val before = BoardStageFact(task.syncId, stage, null, "Руководитель", "", revision)
+        val after = before.copy(recipient = "Технадзор", revision = BoardRevision(2, replica))
+        var facts by mutableStateOf(mapOf(before.key to before))
+        var savedAgainst: BoardStageFact? = null
+        compose.setContent {
+            MaterialTheme {
+                BoardAnalyticsDialog(board, listOf(task), facts, dismiss = {}) { _, _, expected, _, _, _ ->
+                    savedAgainst = expected
+                    true
+                }
+            }
+        }
+        compose.onNodeWithText("Внести данные").performClick()
+        compose.onNodeWithTag("board-fact-recipient").performTextReplacement("Моя правка")
+        compose.runOnIdle { facts = mapOf(after.key to after) }
+        compose.onNodeWithTag("board-fact-recipient").assertTextContains("Моя правка")
+        compose.onNodeWithText("Сохранить").assertIsNotEnabled()
+        compose.onNodeWithText("Загрузить новые данные").performClick()
+        compose.onNodeWithTag("board-fact-recipient").assertTextContains("Технадзор")
+        compose.onNodeWithText("Сохранить").assertIsEnabled().performClick()
+        compose.runOnIdle { assertEquals(after, savedAgainst) }
     }
 
     private fun await(label: String) = compose.waitUntil(10_000) {

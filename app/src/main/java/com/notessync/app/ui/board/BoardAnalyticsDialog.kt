@@ -151,8 +151,7 @@ private fun EditBoardFact(
         return
     }
     key(taskId, stageId) {
-        val existing = remember { facts["$taskId/$stageId"] }
-        FactFields(task, stage, tasks, columns, existing, dismiss, chooseTask = { identity ->
+        FactFields(task, stage, tasks, columns, facts["$taskId/$stageId"], dismiss, chooseTask = { identity ->
             taskId = identity
             stageId = board.visibleColumnId(identity) ?: columns.first().id
         }, chooseColumn = { stageId = it }, save = save)
@@ -164,17 +163,25 @@ private fun FactFields(
     stage: BoardColumn,
     tasks: List<NoteCardEntry>,
     columns: List<BoardColumn>,
-    existing: BoardStageFact?,
+    current: BoardStageFact?,
     dismiss: () -> Unit,
     chooseTask: (String) -> Unit,
     chooseColumn: (String) -> Unit,
     save: suspend (NoteCardEntry, BoardColumn, BoardStageFact?, Long?, String, String) -> Boolean
 ) {
-    var date by remember { mutableStateOf(existing?.dateEpochDay) }
-    var recipient by remember { mutableStateOf(existing?.recipient.orEmpty()) }
-    var comment by remember { mutableStateOf(existing?.comment.orEmpty()) }
+    var baseline by remember { mutableStateOf(current) }
+    var date by remember { mutableStateOf(current?.dateEpochDay) }
+    var recipient by remember { mutableStateOf(current?.recipient.orEmpty()) }
+    var comment by remember { mutableStateOf(current?.comment.orEmpty()) }
     var dateOpen by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
+    val stale = baseline != current
+    if (baseline != null && current == null) {
+        // Loss of the readable record can precede the task list's invalidation.
+        LaunchedEffect(task.syncId, stage.id) { dismiss() }
+        return
+    }
     val scope = rememberCoroutineScope()
     val dateLabel = uiText(when (stage.role) {
         BoardColumnRole.SIGNED -> "Дата подписания"
@@ -193,6 +200,18 @@ private fun FactFields(
         title = { Text(uiText("Внести данные")) },
         text = {
             LazyColumn(Modifier.heightIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (stale) item {
+                    Text(uiText("Сведения по этапу изменились."), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = {
+                        baseline = current
+                        date = current?.dateEpochDay
+                        recipient = current?.recipient.orEmpty()
+                        comment = current?.comment.orEmpty()
+                        saveFailed = false
+                    }, enabled = !working) { Text(uiText("Загрузить новые данные")) }
+                } else if (saveFailed) item {
+                    Text(uiText("Не удалось сохранить данные. Повторите."), color = MaterialTheme.colorScheme.error)
+                }
                 item {
                     FactChoice(uiText("Карточка"), task.title.ifBlank { noTitle }, tasks, { it.title.ifBlank { noTitle } }, !working) {
                         chooseTask(it.syncId)
@@ -226,11 +245,13 @@ private fun FactFields(
             }
         },
         confirmButton = {
-            TextButton(enabled = !working, onClick = {
+            TextButton(enabled = !working && !stale, onClick = {
                 working = true
+                saveFailed = false
                 scope.launch {
                     try {
-                        if (save(task, stage, existing, date, recipient.trim(), comment.trim())) dismiss()
+                        if (save(task, stage, baseline, date, recipient.trim(), comment.trim())) dismiss()
+                        else saveFailed = true
                     } finally {
                         working = false
                     }
