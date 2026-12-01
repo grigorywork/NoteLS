@@ -15,15 +15,15 @@
   "designs_requested": 5,
   "designs_generated": 5,
   "live_CI": {
-    "kind": "third_exact_candidate_optimization_focused",
-    "run_id": 46577678753,
+    "kind": "exact_third_candidate_timing_retry",
+    "run_id": 46580465484,
     "status": "in_progress",
-    "workflow_source": "720eb494266866a5c7cc7ea1908d68889155d6e8",
-    "product_commit": "07bcc30"
+    "source": "2c5416cf9a07daf4d27c8475dc5cbf6549985b76",
+    "input_focused_run": 46577678753
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T04:54:00.288519+00:00",
+  "updated_at": "2026-12-01T05:07:40.087962+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -507,7 +507,7 @@
     },
     "optimization": {
       "status": "in_progress",
-      "active_millis": 3737940,
+      "active_millis": 4765445,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -570,6 +570,21 @@
           ],
           "ended_utc": "2026-12-01T04:36:59.676+00:00",
           "active_ms": 0
+        },
+        {
+          "phase": "optimization",
+          "started_utc": "2026-12-01T04:39:20.426+00:00",
+          "evidence": [
+            "Review comparative board behavior, test results and prepared changes before the third focused run.",
+            "Visually reviewed four exact original 750-row screenshots separately and verified unplaced date order, two visible panes and original comparison controls. Reviewed Room duplicate guards, widget filters and narrow-display snap geometry.",
+            "Collected original second native evidence and artifact inventory, distinguished the return-placement fixture overflow from the edge case, committed and submitted parallel board loading, compare alignment and SQL-only dated duplication for exact focused verification. Prepared on-device timing and held-pointer diagnostic captures.",
+            "Manually checked exact long-ink screenshots before and after the closed card, and compared frame histories plus 641-point geometries. Prepared recomposition-free native witness for the held edge, representative loaded-list timing, and mounted old/new Calendar copy.",
+            "Profiled metadata-only Board completion in three actual Room22 SQL fixtures, seven accepted and seven rejected state cases, and prepared exact child-clock/reopen Room regression. The experiment is in scratch while focused CI remains frozen.",
+            "Verified the second native original narrow screenshot shows clipped sixth card before snap, and the 181-card failure shot confirms origin/source counts changed while the moved card sits outside the anchored visible area. Recorded exact runs and artifacts on the integration branch.",
+            "Verified third focused 46577678753 with 120 tests, exact duplication and automatic two-peer test, 0 lint errors and 29 warnings. Developer APK 85ff7185 was bound to this source. Started exact native 46579228862 with inside-device timing, calendar and held drag evidence. Ended this activity interval before continuation."
+          ],
+          "ended_utc": "2026-12-01T04:56:27.931+00:00",
+          "active_ms": 1027505
         }
       ],
       "verified_focused_candidate": {
@@ -683,6 +698,83 @@
           "candidate-edge-drag",
           "reference-moving-card-frames"
         ]
+      },
+      "third_focused_candidate": {
+        "product_commit": "07bcc30",
+        "workflow_source": "720eb494266866a5c7cc7ea1908d68889155d6e8",
+        "run_id": 46577678753,
+        "tests": 120,
+        "test_classes": 32,
+        "failures": 0,
+        "ignored": 0,
+        "lint_errors": 0,
+        "lint_warnings": 29,
+        "report_artifact_id": 15452754767,
+        "report_archive_sha256": "8473d4c282a13e26f58a3a4fd6a216bb1c0acac08d15c4cd3120452682e84c5f",
+        "apk_artifact_id": 15454206450,
+        "apk_sha256": "85ff7185139a744d778ec48be20005fd986fe5110c618109d2f84f53f80175dd",
+        "schema_artifact_id": 15454310224
+      },
+      "third_native_candidate": {
+        "run_id": 46579228862,
+        "workflow_source": "8c74ca6da808d39e5b966069b980393687378527",
+        "proof_artifact_id": 15454142872,
+        "proof_archive_sha256": "2239d42564f777fbbd49839f9d49a501e525d5a8f717d4a7f2a184e89b565de5",
+        "apk_sha256": "85ff7185139a744d778ec48be20005fd986fe5110c618109d2f84f53f80175dd",
+        "api": 35,
+        "confirmed_saved_edge_drag": true,
+        "aligned_phone_and_wide": true,
+        "visible_phone_steps": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ],
+          [
+            6
+          ]
+        ],
+        "visible_wide_steps": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "read_only_rows": 0,
+        "calendar_widget_records_previous_then_candidate": [
+          1,
+          2
+        ],
+        "drag_fixture_cards": 181,
+        "original_pngs": 27,
+        "bound_success_reports": 8,
+        "device_latency_state": "startup hierarchy absent before input on candidate and refactor"
       }
     }
   }
