@@ -20,6 +20,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -32,57 +34,64 @@ import java.util.concurrent.Executor
 @Config(sdk = [28], application = Application::class, manifest = Config.NONE)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class BoardCardQueryTest {
+    private lateinit var db: AppDatabase
+    private lateinit var reads: Channel<Unit>
+
+    @Before
+    fun openDatabase() {
+        val app: Application = RuntimeEnvironment.getApplication()
+        reads = Channel(Channel.UNLIMITED)
+        db = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java)
+            .setQueryCallback({ sql, _ ->
+                if (sql.contains("FROM notes JOIN notebooks")) reads.trySend(Unit)
+            }, Executor { it.run() }).build()
+    }
+
+    @After
+    fun closeDatabase() { db.close() }
+
     @Test
     fun searchesFullTaskBodyButReadsOnlyCardFieldsForTheExactNotebook() = runBlocking {
-        Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), AppDatabase::class.java).build().use { db ->
-            val book = NotebookEntity(name = "Board", isProtected = true).let { it.copy(id = db.notebookDao().upsert(it)) }
-            val task = NoteEntity(notebookId = book.id, title = "Task", isTask = true, isProtected = true,
-                content = "a".repeat(2_500) + "%_literal", textFormat = "editor formatting")
-            val taskId = db.noteDao().upsert(task)
-            db.noteDao().upsert(NoteEntity(notebookId = book.id, title = "Different note", content = "aaa literal"))
+        val book = NotebookEntity(name = "Board", isProtected = true).let { it.copy(id = db.notebookDao().upsert(it)) }
+        val task = NoteEntity(notebookId = book.id, title = "Task", isTask = true, isProtected = true,
+            content = "a".repeat(2_500) + "%_literal", textFormat = "editor formatting")
+        val taskId = db.noteDao().upsert(task)
+        db.noteDao().upsert(NoteEntity(notebookId = book.id, title = "Different note", content = "aaa literal"))
 
-            suspend fun cards(owner: NotebookEntity, access: ProtectionState) =
-                db.noteDao().rawBoardCards(buildBoardCardQuery(owner, "%_LITERAL", NoteSort.BY_NAME, access)).first()
+        suspend fun cards(owner: NotebookEntity, access: ProtectionState) =
+            db.noteDao().rawBoardCards(buildBoardCardQuery(owner, "%_LITERAL", NoteSort.BY_NAME, access)).first()
 
-            val unlocked = ProtectionState(setOf(book.id), setOf(task.syncId))
-            val result = cards(book, unlocked).single()
-            assertEquals(taskId, result.id)
-            assertEquals("", result.content)
-            assertEquals("", result.textFormat)
-            assertTrue(cards(book, unlocked.copy(notebookIds = emptySet())).isEmpty())
-            assertTrue(cards(book, unlocked.copy(taskSyncIds = emptySet())).isEmpty())
-            db.notebookDao().update(book.copy(syncId = "restored-notebook"))
-            assertTrue(cards(book, unlocked).isEmpty())
-        }
+        val unlocked = ProtectionState(setOf(book.id), setOf(task.syncId))
+        val result = cards(book, unlocked).single()
+        assertEquals(taskId, result.id)
+        assertEquals("", result.content)
+        assertEquals("", result.textFormat)
+        assertTrue(cards(book, unlocked.copy(notebookIds = emptySet())).isEmpty())
+        assertTrue(cards(book, unlocked.copy(taskSyncIds = emptySet())).isEmpty())
+        db.notebookDao().update(book.copy(syncId = "restored-notebook"))
+        assertTrue(cards(book, unlocked).isEmpty())
     }
 
     @Test
     fun unrelatedTagDoesNotExecuteBoardProjectionAgain() = runBlocking {
-        val reads = Channel<Unit>(Channel.UNLIMITED)
-        val app = RuntimeEnvironment.getApplication()
-        Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java)
-            .setQueryCallback({ sql, _ ->
-                if (sql.contains("FROM notes JOIN notebooks")) reads.trySend(Unit)
-            }, Executor { it.run() }).build().use { db ->
-                val book = NotebookEntity(name = "Board").let { it.copy(id = db.notebookDao().upsert(it)) }
-                val note = NoteEntity(notebookId = book.id, title = "First title").let { it.copy(id = db.noteDao().upsert(it)) }
-                db.invalidationTracker.refreshVersionsSync()
-                val events = Channel<List<NoteCardEntry>>(Channel.UNLIMITED)
-                val observer = launch {
-                    db.noteDao().rawBoardCards(buildBoardCardQuery(book, "", NoteSort.BY_DATE, ProtectionState()))
-                        .collect { events.send(it) }
-                }
-                try {
-                    assertEquals("First title", withTimeout(3_000) { events.receive() }.single().title)
-                    withTimeout(3_000) { reads.receive() }
-                    db.tagDao().insert(TagEntity(name = "Unrelated tag"))
-                    assertNull(withTimeoutOrNull(1_500) { reads.receive() })
-                    db.noteDao().update(note.copy(title = "Updated title"))
-                    assertEquals("Updated title", withTimeout(3_000) { events.receive() }.single().title)
-                    withTimeout(3_000) { reads.receive() }
-                } finally {
-                    observer.cancelAndJoin()
-                }
-            }
+        val book = NotebookEntity(name = "Board").let { it.copy(id = db.notebookDao().upsert(it)) }
+        val note = NoteEntity(notebookId = book.id, title = "First title").let { it.copy(id = db.noteDao().upsert(it)) }
+        db.invalidationTracker.refreshVersionsSync()
+        val events = Channel<List<NoteCardEntry>>(Channel.UNLIMITED)
+        val observer = launch {
+            db.noteDao().rawBoardCards(buildBoardCardQuery(book, "", NoteSort.BY_DATE, ProtectionState()))
+                .collect { events.send(it) }
+        }
+        try {
+            assertEquals("First title", withTimeout(3_000) { events.receive() }.single().title)
+            withTimeout(3_000) { reads.receive() }
+            db.tagDao().insert(TagEntity(name = "Unrelated tag"))
+            assertNull(withTimeoutOrNull(1_500) { reads.receive() })
+            db.noteDao().update(note.copy(title = "Updated title"))
+            assertEquals("Updated title", withTimeout(3_000) { events.receive() }.single().title)
+            withTimeout(3_000) { reads.receive() }
+        } finally {
+            observer.cancelAndJoin()
+        }
     }
 }

@@ -49,9 +49,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.DisposableEffect
@@ -112,12 +114,12 @@ internal fun ObjectBoardView(
                 }
             }
     }
-    val columnBounds = remember { mutableMapOf<String?, Rect>() }
+    val columnBounds = remember { mutableStateMapOf<String?, Rect>() }
     val cardBounds = remember { mutableMapOf<NoteIdentity, BoardCardBounds>() }
     val scroll = rememberLazyListState()
     var dragging by remember { mutableStateOf<BoardDrag?>(null) }
+    var dragPoint by remember { mutableStateOf(Offset.Zero) }
     val activeDrag = dragging?.takeIf { it.identity in notesByIdentity }
-    val dragPoint = activeDrag?.point
     var boardOrigin by remember { mutableStateOf(Offset.Zero) }
     val density = LocalDensity.current
     val animate = LocalAppMotion.current.enabled
@@ -146,11 +148,15 @@ internal fun ObjectBoardView(
     val dropCard by rememberUpdatedState<(NoteCardEntry, String?) -> Unit>(::drop)
     val latestCards by rememberUpdatedState(notesByIdentity)
     val edge = with(density) { 38.dp.toPx() }
-    val scrollDirection = when {
-        dragPoint == null -> 0
-        dragPoint.x < viewport.left + edge && scroll.canScrollBackward -> -1
-        dragPoint.x > viewport.right - edge && scroll.canScrollForward -> 1
-        else -> 0
+    val scrollDirection by remember(edge, scroll) {
+        derivedStateOf {
+            when {
+                dragging?.identity?.let(latestCards::containsKey) != true -> 0
+                dragPoint.x < viewport.left + edge && scroll.canScrollBackward -> -1
+                dragPoint.x > viewport.right - edge && scroll.canScrollForward -> 1
+                else -> 0
+            }
+        }
     }
     val scrollSpeed = with(density) { 11.dp.toPx() }
     LaunchedEffect(activeDrag?.identity, scrollDirection, scrollSpeed) {
@@ -178,16 +184,16 @@ internal fun ObjectBoardView(
                 } else awaitLongPressOrCancellation(down.id)
                 if (start == null) return@awaitEachGesture
                 start.consume()
-                dragging = BoardDrag(source.identity, boardOrigin + start.position, point - source.origin, source.width)
+                dragPoint = boardOrigin + start.position
+                dragging = BoardDrag(source.identity, point - source.origin, source.width)
                 try {
                     val released = drag(start.id) { change ->
-                        dragging = dragging?.copy(point = boardOrigin + change.position)
+                        dragPoint = boardOrigin + change.position
                         change.consume()
                     }
                     if (released) {
                         currentEvent.changes.filter { it.changedToUp() }.forEach { it.consume() }
-                        val position = dragging?.point
-                        val target = position?.let { hit -> columnBounds.entries.firstOrNull { hit in it.value } }
+                        val target = columnBounds.entries.firstOrNull { dragPoint in it.value }
                         val latest = latestCards[source.identity]
                         if (target != null && target.key != source.columnId && latest != null) dropCard(latest, target.key)
                     }
@@ -204,6 +210,12 @@ internal fun ObjectBoardView(
                     val columnId = column?.id
                     val isCompletedColumn = columnId == COMPLETED_COLUMN
                     val orderedCards = if (isCompletedColumn) completed else cards[columnId].orEmpty()
+                    val highlighted by remember(columnId) {
+                        derivedStateOf {
+                            dragging?.identity?.let(latestCards::containsKey) == true &&
+                                columnBounds[columnId]?.contains(dragPoint) == true
+                        }
+                    }
                     DisposableEffect(columnId) {
                         onDispose { columnBounds.remove(columnId) }
                     }
@@ -213,7 +225,7 @@ internal fun ObjectBoardView(
                         },
                         shape = MaterialTheme.shapes.medium,
                         border = columnBorder,
-                        color = if (dragPoint?.let { columnBounds[columnId]?.contains(it) } == true)
+                        color = if (highlighted)
                             colors.secondaryContainer else boardTint(column?.color, columnBackground)
                     ) {
                         Column(Modifier.padding(8.dp)) {
@@ -298,7 +310,7 @@ internal fun ObjectBoardView(
             if (preview != null && previewNote != null) {
                 Surface(
                     modifier = Modifier.offset {
-                        val position = preview.point - boardOrigin - preview.grab
+                        val position = dragPoint - boardOrigin - preview.grab
                         IntOffset(position.x.roundToInt(), position.y.roundToInt())
                     }.width(with(density) { preview.width.toDp() }),
                     shape = MaterialTheme.shapes.medium,
@@ -415,7 +427,7 @@ private val completedColumn = BoardColumn(COMPLETED_COLUMN, "", Long.MAX_VALUE, 
 private data class BoardCardBounds(val identity: NoteIdentity, val columnId: String?,
     val bounds: Rect, val origin: Offset, val width: Int)
 
-private data class BoardDrag(val identity: NoteIdentity, val point: Offset, val grab: Offset, val width: Int)
+private data class BoardDrag(val identity: NoteIdentity, val grab: Offset, val width: Int)
 
 private fun NoteCardEntry.identity() = NoteIdentity(id, syncId)
 
