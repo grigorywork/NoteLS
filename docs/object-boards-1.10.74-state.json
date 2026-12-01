@@ -15,12 +15,12 @@
   "designs_requested": 5,
   "designs_generated": 5,
   "live_CI": {
-    "run_id": 46551198491,
-    "phase": "isolated audit UI regressions"
+    "run_id": 46553614196,
+    "phase": "isolated audit widget identity and board Calendar checks"
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T01:17:48.249778+00:00",
+  "updated_at": "2026-12-01T01:35:09.887880+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -137,7 +137,7 @@
     },
     "audit": {
       "status": "in_progress",
-      "active_millis": 1005379,
+      "active_millis": 1780783,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -154,6 +154,29 @@
           ],
           "ended_utc": "2026-12-01T01:17:48.221+00:00",
           "active_ms": 1005379
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T01:18:06.476+00:00",
+          "evidence": [
+            "Prepare same-APK native checks of Back through keyboard, expanded card and board, then verify drawing width and ink on a disposable Android 15 host.",
+            "Verified 13 UI regression results by XML and exact archive. Confirmed draft insertion, UUID fallback sort and same-ID stale popup. Calendar editor case needs popup-specific selector. Prepared live widget privacy probe without changing the app.",
+            "Audited mounted widget privacy, native keyboard evidence setup, context-bound widget test fixture, and actual launcher icon metadata. Pause while the emulator evidence finishes."
+          ],
+          "ended_utc": "2026-12-01T01:26:55.324+00:00",
+          "active_ms": 528848
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T01:28:14.719+00:00",
+          "evidence": [
+            "Resume active audit to classify the enhanced native edge capture and run popup-qualified/widget-identity regressions.",
+            "Verified two original PNGs, IME service mInputShown and active WindowInsets. First edge hid the keyboard and preserved card/text. Stale input method instance mIsInputViewShown was the false negative. Replayed corrected predicate against exact captures. Same-APK native drawing completed.",
+            "Verified Android 15 actual keyboard first, drawing width/ink/line and same-source package. Published audit-only native wrapper for the remaining gesture sequence and a still-bound widget. The current UI test is the sole running workflow.",
+            "Wait for the independent warm widget and board navigation tests. CI wait is excluded."
+          ],
+          "ended_utc": "2026-12-01T01:32:21.275+00:00",
+          "active_ms": 246556
         }
       ],
       "reproductions": [
@@ -163,6 +186,24 @@
           "tests": 3,
           "passed": 2,
           "reproduced_flaws": 1
+        },
+        {
+          "run_id": 46551198491,
+          "report_artifact_id": 15440569751,
+          "tests": 13,
+          "passed": 9,
+          "reproduced_flaws": 3,
+          "invalid_selectors": 1
+        }
+      ],
+      "native_evidence": [
+        {
+          "run_id": 46552852463,
+          "proof_artifact_id": 15442126424,
+          "apk_kind": "debug",
+          "drawing_passed": true,
+          "first_edge_hides_ime_and_keeps_card": true,
+          "reason_for_failed_job": "Inactive IME client reported outdated keyboard visibility."
         }
       ]
     },
