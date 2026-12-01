@@ -15,12 +15,12 @@
   "designs_requested": 5,
   "designs_generated": 5,
   "live_CI": {
-    "run_id": 46562360028,
-    "phase": "encrypted backup integrity and widget data audit"
+    "run_id": 46565079024,
+    "phase": "natural countdown expiry, analytics return and repeated identical Android workload"
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T02:39:33.448123+00:00",
+  "updated_at": "2026-12-01T03:03:55.005921+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -137,7 +137,7 @@
     },
     "audit": {
       "status": "in_progress",
-      "active_millis": 4892401,
+      "active_millis": 6094088,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -257,6 +257,39 @@
           ],
           "ended_utc": "2026-12-01T02:38:41.698+00:00",
           "active_ms": 985729
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T02:39:39.354+00:00",
+          "evidence": [
+            "Verify same-device comparison navigation, gesture recovery across Android task recreation, and read-time behavior limits while the encrypted backup suite runs.",
+            "Verified compiled manifest export flags, backup-at-stop behavior and actual picked palette geometry. Prepared exact native navigation group and Board search. Exclude remaining time waiting for the encrypted backup CI."
+          ],
+          "ended_utc": "2026-12-01T02:42:42.102+00:00",
+          "active_ms": 182748
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T02:43:23.431+00:00",
+          "evidence": [
+            "Review completed encrypted backup proof and run full comparison and warm-widget navigation scenarios on the unchanged APK.",
+            "Verified eleven encrypted backup and widget checks, and prepared independent same-file COW rollback, Room tag invalidation and natural countdown regression fixtures. Current app tree remains immutable.",
+            "Verified both comparison navigation profiles, actual literal search and real Calendar widget navigation. Confirmed lost notebook selection in restored Android task and six empty board writes on read-only visits. Added precise plan for sync-UUID based Board recovery without restoring access grants.",
+            "Verified observed navigation results and planned exact-APK A/A noise, analytics and natural countdown checks. Exclude remaining diagnostics setup and waiting."
+          ],
+          "ended_utc": "2026-12-01T02:55:20.449+00:00",
+          "active_ms": 717018
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T02:58:27.722+00:00",
+          "evidence": [
+            "Classify shared attachment transaction and unrelated tag invalidation reports; dispatch same-APK profiling and functional reference.",
+            "Verified explicit COW failure rollback, original UUID-named file overwrite and Room tag-only spurious projection. Measured strict notebook join and EXISTS on the exact Room schema. Prepared idempotent foreground sync and actual edit recovery checks.",
+            "Strict SQL and rollback references are recorded. Pause while both matched emulator workload profiles finish."
+          ],
+          "ended_utc": "2026-12-01T03:03:29.643+00:00",
+          "active_ms": 301921
         }
       ],
       "reproductions": [
@@ -303,6 +336,21 @@
           "same_board_converges_with_different_local_ids": true,
           "board_only_foreground_auto_sync_emission": false,
           "oversized_aggregate_preserved_existing_board": true
+        },
+        {
+          "run_id": 46562360028,
+          "report_artifact_id": 15447186227,
+          "tests": 11,
+          "passed": 11,
+          "corrupted_authenticated_backup_did_not_replace_live_data": true
+        },
+        {
+          "run_id": 46564167329,
+          "report_artifact_id": 15447448543,
+          "tests": 7,
+          "passed": 4,
+          "shared_attachment_regressions": 2,
+          "unrelated_tag_caused_board_card_query": true
         }
       ],
       "native_evidence": [
@@ -376,6 +424,17 @@
             "countdown_running": 81
           },
           "comparison_run_pending": "Modify swipe length on wide and validate one-pixel checkbox overlap at 270 dpi."
+        },
+        {
+          "run_id": 46563221390,
+          "proof_artifact_id": 15446817945,
+          "all_six_boards_reachable_phone_and_wide": true,
+          "same_sixth_board_after_editor_exit": true,
+          "blank_board_rows_written_on_read_only_visit": 6,
+          "search_and_ime_passed": true,
+          "lost_selected_notebook_after_process_death": true,
+          "actual_calendar_widget_inserted_untouched_drafts": 1,
+          "typed_draft_unchanged": true
         }
       ],
       "host_sql_cases": {
