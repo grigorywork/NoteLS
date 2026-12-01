@@ -40,8 +40,11 @@ candidate_probe moved-task-countdown audit_board_countdown_expiry_probe.py
 capture same-emulator-load-pair python3 scripts/audit_board_performance_pair.py --baseline "$reference" --candidate "$candidate" \
     --baseline-schema "$schema" --candidate-schema "$schema" --output "$output/same-emulator-load-pair"
 candidate_probe candidate-running-countdown-render audit_board_countdown_render_probe.py
+candidate_probe candidate-moving-card-frames profile_board_drag.py
 capture remove-candidate-for-render-reference adb uninstall com.notessync.app
 capture reference-running-countdown-render python3 scripts/audit_board_countdown_render_probe.py --apk "$reference" \
     --schema-json "$schema" --output "$output/reference-running-countdown-render"
+capture reference-moving-card-frames python3 scripts/profile_board_drag.py --apk "$reference" \
+    --schema-json "$schema" --output "$output/reference-moving-card-frames"
 cat "$output/probe-exit-codes.tsv"
 test "$failures" -eq 0
