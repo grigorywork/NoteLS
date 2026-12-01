@@ -1,0 +1,307 @@
+package com.notessync.desktop
+
+import com.notessync.app.data.board.BoardTemplatePayload
+import com.notessync.app.notes.board.BoardColumn
+import com.notessync.app.notes.board.BoardColumnRole
+import com.notessync.app.notes.board.BoardPayload
+import com.notessync.app.notes.board.BoardPayloads
+import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.BoardStageFact
+import com.notessync.app.notes.board.BoardTemplate
+import com.notessync.app.notes.board.BoardTemplateColumn
+import com.notessync.app.notes.board.ObjectBoard
+import com.notessync.app.notes.board.QueueTarget
+import com.notessync.app.notes.board.applyTemplate
+import com.notessync.app.notes.board.moveInQueue
+import com.notessync.app.notes.board.planTemplate
+import com.notessync.app.notes.board.stableTemplateColumnIds
+import com.notessync.app.notes.board.valid
+import com.notessync.app.sync.protocol.BoardTemplateDto
+import com.notessync.app.sync.protocol.NotebookBoardFactDto
+import com.notessync.app.sync.protocol.NotebookObjectAssignmentDto
+import com.notessync.app.sync.protocol.NotebookObjectDto
+import com.notessync.app.sync.protocol.NotebookWorkspaceDto
+import com.notessync.app.sync.protocol.NoteDto
+import com.notessync.app.sync.protocol.NotebookDto
+import com.notessync.app.sync.protocol.TaskDeadlineDto
+import com.notessync.app.sync.protocol.WorkspaceModeDto
+import java.time.LocalDate
+
+internal fun Library.project(book: String) =
+    workspace.notebooks.firstOrNull { it.notebookSyncId == book } ?: NotebookWorkspaceDto(book)
+
+private fun Library.updateProject(project: NotebookWorkspaceDto) =
+    copy(workspace = workspace.copy(notebooks =
+        workspace.notebooks.filterNot { it.notebookSyncId == project.notebookSyncId } + project))
+
+internal fun Library.decodedBoard(book: String, objectId: String?): BoardPayload {
+    val raw = if (objectId == null) notebooks[book]?.boardPayload
+    else project(book).objects.firstOrNull { it.id == objectId }?.boardPayload
+    return raw?.let(BoardPayloads::decode) ?: BoardPayload.Editable(ObjectBoard())
+}
+
+internal fun Library.objectBelongs(book: String, objectId: String?) =
+    objectId == null || project(book).objects.any { it.id == objectId && !it.deleted }
+
+internal fun Library.objectFor(note: NoteDto): String? = note.notebookSyncId?.let { book ->
+    project(book).assignments.firstOrNull { it.noteSyncId == note.syncId }?.objectId
+        ?.takeIf { objectBelongs(book, it) }
+}
+
+internal fun Library.availableTemplates() = workspace.templates
+    .map { BoardTemplatePayload.decode(it.id, it.payload) }
+    .filterNot { it.deleted }.sortedBy { it.name }
+
+internal class WorkspaceCommands(private val store: DesktopStore) {
+    fun createNotebook(name: String): String {
+        val id = uuid()
+        val book = NotebookDto(id, validName(name), false, nextTime(0), isDiary = false)
+        store.edit { it.copy(notebooks = it.notebooks + (id to book)) }
+        return id
+    }
+
+    fun setObjectMode(book: String, enabled: Boolean) = store.edit { library ->
+        library.writableBook(book)
+        val project = library.project(book)
+        library.updateProject(project.copy(mode = WorkspaceModeDto(enabled, library.revision(project))))
+    }
+
+    fun createObject(book: String, name: String): String {
+        val id = uuid()
+        store.edit { library ->
+            library.writableBook(book)
+            val project = library.project(book)
+            check(project.mode?.enabled == true)
+            library.updateProject(project.copy(objects = project.objects + NotebookObjectDto(
+                id, validName(name), false, library.revision(project)
+            )))
+        }
+        return id
+    }
+
+    fun renameObject(book: String, entry: NotebookObjectDto, name: String) = store.edit { library ->
+        val project = library.project(book)
+        check(project.objects.any { it == entry && !it.deleted })
+        library.updateProject(project.copy(objects = project.objects.map {
+            if (it.id == entry.id) it.copy(name = validName(name), revision = library.revision(project)) else it
+        }))
+    }
+
+    fun saveNote(
+        before: NoteDto?,
+        notebook: String?,
+        objectId: String?,
+        isTask: Boolean,
+        title: String,
+        content: String,
+        deadline: TaskDeadlineDto?,
+        column: String? = null
+    ): String {
+        val id = before?.syncId ?: uuid()
+        store.edit { library ->
+            if (before == null) {
+                val book = notebook?.let { library.notebooks[it]?.takeUnless(NotebookDto::deleted) ?: error("Missing notebook") }
+                check(library.objectBelongs(notebook.orEmpty(), objectId) && (objectId == null || isTask))
+                val stamp = nextTime(0)
+                val note = NoteDto(id, title, content, false, false, stamp, stamp, notebook,
+                    isTask = isTask, isCompleted = false, taskDeadline = deadline,
+                    diary = book?.isDiary == true, tablesData = "", subtasks = emptyList(),
+                    pinned = false, purged = false, noteColor = "", drawingData = "")
+                val saved = library.save(note)
+                val assigned = if (notebook != null && objectId != null) saved.assign(notebook, id, objectId) else saved
+                if (column != null) {
+                    check(isTask && notebook != null)
+                    assigned.changeBoard(notebook, objectId) { board, revision ->
+                        board.placeAtEnd(id, column, revision).also { check(it.visibleColumnId(id) == column) }
+                    }
+                } else assigned
+            } else {
+                check(!before.deleted && before.purged != true && library.notes[id] == before) { "Note was changed" }
+                check(!before.hasPhoneEditorContent() || before.content == content)
+                library.save(before.copy(title = title, content = content, taskDeadline = deadline,
+                    updatedAt = nextTime(before.updatedAt)))
+            }
+        }
+        return id
+    }
+
+    fun toggleDone(note: NoteDto) = changeNote(note) {
+        check(it.isTask && !it.deleted)
+        val now = nextTime(it.updatedAt)
+        it.copy(isCompleted = !it.isCompleted, taskCompletedAt = now.takeUnless { _ -> it.isCompleted }, updatedAt = now)
+    }
+
+    fun favorite(note: NoteDto) = changeNote(note) {
+        it.copy(favorite = !it.favorite, updatedAt = nextTime(it.updatedAt))
+    }
+
+    fun setDeleted(note: NoteDto, deleted: Boolean) = changeNote(note) {
+        it.copy(deleted = deleted, updatedAt = nextTime(it.updatedAt))
+    }
+
+    private fun changeNote(note: NoteDto, edit: (NoteDto) -> NoteDto) = store.edit { library ->
+        check(library.notes[note.syncId] == note && note.purged != true) { "Note was changed" }
+        library.save(edit(note))
+    }
+
+    fun assign(note: NoteDto, objectId: String?) = store.edit { library ->
+        check(library.notes[note.syncId] == note && note.isTask && !note.deleted && note.purged != true)
+        library.assign(requireNotNull(note.notebookSyncId), note.syncId, objectId)
+    }
+
+    fun addColumn(book: String, objectId: String?, name: String, role: BoardColumnRole?) =
+        editBoard(book, objectId) { board, revision ->
+            val end = board.visibleColumns().lastOrNull()?.position ?: -1
+            check(end < Long.MAX_VALUE)
+            board.putColumn(BoardColumn(uuid(), validName(name), end + 1, revision, role = role))
+        }
+
+    fun editColumn(book: String, objectId: String?, column: BoardColumn, name: String, role: BoardColumnRole?) =
+        editBoard(book, objectId) { board, revision ->
+            check(board.columns[column.id] == column && !column.deleted)
+            board.putColumn(column.copy(name = validName(name), role = role, revision = revision))
+        }
+
+    fun orderColumn(book: String, objectId: String?, column: BoardColumn, offset: Int) =
+        editBoard(book, objectId) { board, revision ->
+            val current = board.visibleColumns().toMutableList()
+            val index = current.indexOf(column)
+            check(index >= 0)
+            val next = (index + offset).coerceIn(current.indices)
+            current.add(next, current.removeAt(index))
+            current.foldIndexed(board) { position, result, entry ->
+                result.putColumn(entry.copy(position = position.toLong(), revision = revision))
+            }
+        }
+
+    fun move(book: String, objectId: String?, note: String, column: String?, target: QueueTarget? = null): MoveUndo? {
+        var undo: MoveUndo? = null
+        store.edit { library ->
+            library.requireBoardMember(book, objectId, note)
+            library.changeBoard(book, objectId) { board, revision ->
+                val old = board.placements[note]
+                val changed = if (target == null) board.placeAtEnd(note, column, revision)
+                else board.moveInQueue(note, requireNotNull(column), target, revision)
+                val updated = changed.placements[note]
+                if (updated != null && updated != old) {
+                    undo = MoveUndo(book, objectId, note, updated.revision, old)
+                }
+                changed
+            }
+        }
+        return undo
+    }
+
+    fun undo(move: MoveUndo) = store.edit { library ->
+        library.requireBoardMember(move.book, move.objectId, move.note)
+        library.changeBoard(move.book, move.objectId) { board, revision ->
+            check(board.placements[move.note]?.revision == move.appliedRevision) { "Card has changed" }
+            val old = move.previous
+            check(old?.columnId == null || board.columns[old.columnId]?.deleted == false) { "Column has changed" }
+            if (old == null) board.putPlacement(board.placements.getValue(move.note).copy(columnId = null,
+                position = Long.MAX_VALUE, revision = revision, deleted = true, queueRank = null))
+            else board.putPlacement(old.copy(revision = revision))
+        }
+    }
+
+    fun applyTemplate(book: String, objectId: String?, template: BoardTemplate,
+        plan: com.notessync.app.notes.board.BoardTemplatePlan, destinations: Map<String, String?>) =
+        editBoard(book, objectId) { board, revision ->
+            requireNotNull(board.applyTemplate(template, plan, destinations,
+                board.stableTemplateColumnIds(book, objectId, template, plan), revision)) { "Board has changed" }
+        }
+
+    fun saveTemplate(previous: BoardTemplate?, name: String, columns: List<BoardTemplateColumn>) = store.edit { library ->
+        val id = previous?.id ?: uuid()
+        val prior = library.workspace.templates.firstOrNull { it.id == id }?.let {
+            BoardTemplatePayload.decode(it.id, it.payload)
+        }
+        check(prior == previous)
+        val counter = prior?.revision?.counter ?: 0L
+        check(counter < Long.MAX_VALUE)
+        val template = BoardTemplate(id, validName(name), columns, BoardRevision(counter + 1, library.deviceId))
+        val encoded = BoardTemplateDto(id, BoardTemplatePayload.encode(template))
+        library.copy(workspace = library.workspace.copy(templates =
+            library.workspace.templates.filterNot { it.id == id } + encoded))
+    }
+
+    fun saveFact(book: String, objectId: String?, note: String, column: String,
+        old: BoardStageFact?, date: LocalDate?, recipient: String, comment: String) = store.edit { library ->
+        library.requireBoardMember(book, objectId, note)
+        val project = library.project(book)
+        val board = (library.decodedBoard(book, objectId) as? BoardPayload.Editable)?.board
+            ?: error("Unsupported board")
+        check(board.columns[column]?.deleted == false && board.visibleColumnId(note) == column)
+        val others = project.facts.filterNot { it.objectId == objectId && it.fact.noteId == note && it.fact.columnId == column }
+        check(library.fact(book, objectId, board, note, column) == old) { "Stage details were changed" }
+        val fact = BoardStageFact(note, column, date?.toEpochDay(), recipient.trim(), comment.trim(), library.revision(project, board))
+        require(fact.valid())
+        library.updateProject(project.copy(facts = others + NotebookBoardFactDto(objectId, fact)))
+    }
+
+    private fun editBoard(book: String, objectId: String?, edit: (ObjectBoard, BoardRevision) -> ObjectBoard) =
+        store.edit { it.changeBoard(book, objectId, edit) }
+
+    private fun Library.changeBoard(book: String, objectId: String?, edit: (ObjectBoard, BoardRevision) -> ObjectBoard): Library {
+        val notebook = writableBook(book)
+        check(objectBelongs(book, objectId))
+        val project = project(book)
+        val before = (decodedBoard(book, objectId) as? BoardPayload.Editable)?.board ?: error("Unsupported board")
+        val after = edit(before, revision(project, before))
+        if (after == before) return this
+        val payload = BoardPayloads.encode(after)
+        return if (objectId == null) copy(notebooks = notebooks + (book to notebook.copy(boardPayload = payload)))
+        else updateProject(project.copy(objects = project.objects.map {
+            if (it.id == objectId) it.copy(boardPayload = payload) else it
+        }))
+    }
+
+    private fun Library.requireBoardMember(book: String, objectId: String?, note: String) {
+        val item = notes.getValue(note)
+        check(item.notebookSyncId == book && item.isTask && !item.deleted && item.purged != true)
+        if (objectId != null) check(objectFor(item) == objectId)
+    }
+
+    private fun Library.assign(book: String, note: String, objectId: String?): Library {
+        writableBook(book)
+        check(objectBelongs(book, objectId))
+        val project = project(book)
+        val assignment = NotebookObjectAssignmentDto(note, objectId, revision(project))
+        val without = workspace.notebooks.map { it.copy(assignments = it.assignments.filterNot { item -> item.noteSyncId == note }) }
+        return copy(workspace = workspace.copy(notebooks = without)).updateProject(
+            project.copy(assignments = project.assignments.filterNot { it.noteSyncId == note } + assignment)
+        )
+    }
+
+    private fun Library.writableBook(id: String) =
+        notebooks.getValue(id).also { check(!it.deleted && it.isDiary != true) }
+
+    private fun Library.save(note: NoteDto) =
+        copy(notes = notes + (note.syncId to note), dirtyNotes = dirtyNotes + note.syncId)
+
+    private fun Library.revision(project: NotebookWorkspaceDto, board: ObjectBoard? = null): BoardRevision {
+        val counter = maxOf(
+            project.mode?.revision?.counter ?: 0L,
+            project.objects.maxOfOrNull { it.revision.counter } ?: 0L,
+            workspace.notebooks.maxOfOrNull { book -> book.assignments.maxOfOrNull { it.revision.counter } ?: 0L } ?: 0L,
+            project.facts.maxOfOrNull { it.fact.revision.counter } ?: 0L,
+            board?.nextRevision(deviceId)?.counter?.minus(1) ?: 0L
+        )
+        check(counter < Long.MAX_VALUE)
+        return BoardRevision(counter + 1, deviceId)
+    }
+}
+
+internal data class MoveUndo(
+    val book: String,
+    val objectId: String?,
+    val note: String,
+    val appliedRevision: BoardRevision,
+    val previous: com.notessync.app.notes.board.BoardPlacement?
+)
+
+internal fun Library.fact(book: String, objectId: String?, board: ObjectBoard, note: String, column: String) =
+    project(book).facts.firstOrNull { it.objectId == objectId && it.fact.noteId == note && it.fact.columnId == column }?.fact
+        ?: board.facts["$note/$column"]
+
+private fun validName(raw: String): String = raw.trim().also { require(it.isNotBlank() && it.length <= 120) }

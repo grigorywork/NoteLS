@@ -1,0 +1,245 @@
+package com.notessync.desktop
+
+import com.notessync.app.notes.board.BoardColumnRole
+import com.notessync.app.notes.board.BoardPayload
+import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.BoardTemplateColumn
+import com.notessync.app.notes.board.QueueTarget
+import com.notessync.app.notes.board.documentBoardTemplate
+import com.notessync.app.notes.board.documentStageNames
+import com.notessync.app.notes.board.planTemplate
+import com.notessync.app.security.PasswordProtector
+import com.notessync.app.sync.core.Hashing
+import com.notessync.app.sync.core.SyncAcknowledgements
+import com.notessync.app.sync.core.SyncVersion
+import com.notessync.app.sync.crypto.PairingSecret
+import com.notessync.app.sync.protocol.AttachmentDto
+import com.notessync.app.sync.protocol.ChangeSet
+import com.notessync.app.sync.protocol.NotebookDto
+import com.notessync.app.sync.protocol.NotebookWorkspaceDto
+import com.notessync.app.sync.protocol.NoteDto
+import com.notessync.app.sync.protocol.WorkspaceChanges
+import com.notessync.app.sync.protocol.WorkspaceModeDto
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.nio.file.Files
+import java.time.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFails
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class WindowsPortTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    @Test fun savesNotesAndReopensWithoutCreatingAnotherIdentity() {
+        val path = folder.newFolder().toPath()
+        val book: String
+        val id: String
+        val replica: String
+        DesktopStore(path).use { store ->
+            replica = store.current.deviceId
+            val commands = WorkspaceCommands(store)
+            book = commands.createNotebook("Работа")
+            id = commands.saveNote(null, book, null, false, "Запись", "Строка\nПроверка", null)
+            commands.favorite(store.current.notes.getValue(id))
+            assertFails { DesktopStore(path).close() }
+        }
+        DesktopStore(path).use { store ->
+            assertEquals(replica, store.current.deviceId)
+            val note = store.current.notes.getValue(id)
+            assertEquals(book, note.notebookSyncId)
+            assertEquals("Строка\nПроверка", note.content)
+            assertTrue(note.favorite)
+            WorkspaceCommands(store).setDeleted(note, true)
+            WorkspaceCommands(store).setDeleted(store.current.notes.getValue(id), false)
+            assertFalse(store.current.notes.getValue(id).deleted)
+        }
+    }
+
+    @Test fun corruptFileIsReportedAndPreserved() {
+        val path = folder.newFolder().toPath()
+        val file = path.resolve("library.json")
+        Files.writeString(file, "incomplete")
+        assertFails { DesktopStore(path).close() }
+        assertEquals("incomplete", Files.readString(file))
+    }
+
+    @Test fun objectAssignmentsAreScopedToTheNotebook() = store { store, commands ->
+        val work = commands.createNotebook("Работа")
+        val personal = commands.createNotebook("Личное")
+        commands.setObjectMode(work, true)
+        val school = commands.createObject(work, "Школа")
+        val id = commands.saveNote(null, work, null, true, "Реестр", "", null)
+        val note = store.current.notes.getValue(id)
+        commands.assign(note, school)
+        assertEquals(school, store.current.objectFor(note))
+        assertEquals(work, store.current.notes.getValue(id).notebookSyncId)
+        val other = commands.saveNote(null, personal, null, true, "Личное", "", null)
+        assertFails { commands.assign(store.current.notes.getValue(other), school) }
+        commands.assign(note, null)
+        assertNull(store.current.objectFor(note))
+    }
+
+    @Test fun queueOrderingUndoAndStageFactsUseTheSharedModel() = store { store, commands ->
+        val (book, objectId, queue) = seedBoard(store, commands)
+        val cards = (1..55).map {
+            commands.saveNote(null, book, objectId, true, "Задача $it", "", null, column = queue)
+        }
+        val undo = assertNotNull(commands.move(book, objectId, cards.first(), queue, QueueTarget.After(cards[24])))
+        assertEquals(cards.first(), editable(store, book, objectId).orderedNoteIds(cards, queue)[24])
+        commands.undo(undo)
+        assertEquals(cards, editable(store, book, objectId).orderedNoteIds(cards, queue))
+        val date = LocalDate.of(2026, 12, 14)
+        commands.saveFact(book, objectId, cards.first(), queue, null, date, "Начальник", "На проверку")
+        val saved = store.current.fact(book, objectId, editable(store, book, objectId), cards.first(), queue)
+        assertEquals(date.toEpochDay(), saved?.dateEpochDay)
+        assertEquals("Начальник", saved?.recipient)
+        assertEquals("На проверку", saved?.comment)
+        assertFails { commands.saveFact(book, objectId, cards.first(), queue, null, date, "", "stale") }
+        val count = store.current.notes.size
+        assertFails { commands.saveNote(null, book, objectId, true, "Atomic", "", null, column = uuid()) }
+        assertEquals(count, store.current.notes.size)
+    }
+
+    @Test fun savesCustomTemplateAndExplicitlyMovesReplacedColumn() = store { store, commands ->
+        val (book, objectId, queue) = seedBoard(store, commands)
+        val id = commands.saveNote(null, book, objectId, true, "Реестр", "", null, column = queue)
+        val custom = listOf(BoardTemplateColumn(uuid(), "Сдан заказчику", BoardColumnRole.HANDOVER))
+        commands.saveTemplate(null, "Передача", custom)
+        val template = store.current.availableTemplates().single()
+        val plan = editable(store, book, objectId).planTemplate(template)
+        assertFails { commands.applyTemplate(book, objectId, template, plan, emptyMap()) }
+        commands.applyTemplate(book, objectId, template, plan, plan.removed.associateWith { custom.single().id })
+        val after = editable(store, book, objectId)
+        assertEquals("Сдан заказчику", after.visibleColumns().single().name)
+        assertEquals(after.visibleColumns().single().id, after.visibleColumnId(id))
+    }
+
+    @Test fun olderPeerPreservesWorkspaceAndPermanentDeletionWins() = store { store, commands ->
+        val (book, objectId, queue) = seedBoard(store, commands)
+        val id = commands.saveNote(null, book, objectId, true, "Секрет для удаления", "", null, column = queue)
+        val source = DesktopSyncSource(store)
+        runBlocking {
+            val existing = store.current.notes.getValue(id)
+            source.applyChanges(ChangeSet(notebooks = listOf(store.current.notebooks.getValue(book).copy(
+                updatedAt = nextTime(store.current.notebooks.getValue(book).updatedAt), boardPayload = null))))
+            assertEquals(queue, editable(store, book, objectId).visibleColumnId(id))
+            source.applyChanges(ChangeSet(notes = listOf(existing.copy(purged = true, updatedAt = nextTime(existing.updatedAt)))))
+            source.applyChanges(ChangeSet(notes = listOf(existing.copy(updatedAt = nextTime(existing.updatedAt) + 10))))
+            assertEquals("", store.current.notes.getValue(id).title)
+            assertTrue(store.current.notes.getValue(id).purged == true)
+            assertNull(editable(store, book, objectId).visibleColumnId(id))
+        }
+    }
+
+    @Test fun rejectsInvalidDiaryAndKeepsExistingDiaryPrivateOnLegacySave() = store { store, _ ->
+        val source = DesktopSyncSource(store)
+        val bookId = uuid()
+        val noteId = uuid()
+        val password = PasswordProtector.create("test fixture")
+        val book = NotebookDto(bookId, "Дневник", false, 1, true, password.hash, password.salt, isDiary = true)
+        val note = NoteDto(noteId, "День", "Запись", false, false, 1, 1, bookId, diary = true)
+        runBlocking {
+            assertFails { source.applyChanges(ChangeSet(notes = listOf(note))) }
+            assertTrue(store.current.notes.isEmpty())
+            source.applyChanges(ChangeSet(listOf(book), listOf(note)))
+            source.applyChanges(ChangeSet(listOf(book.copy(isDiary = null, isProtected = false, updatedAt = 2)),
+                listOf(note.copy(notebookSyncId = null, diary = null, updatedAt = 2))))
+        }
+        assertTrue(store.current.notebooks.getValue(bookId).needsPassword())
+        assertEquals(bookId, store.current.notes.getValue(noteId).notebookSyncId)
+        assertTrue(store.current.notes.getValue(noteId).diary == true)
+    }
+
+    @Test fun concurrentObjectChangesConverge() = store { store, commands ->
+        val (book, objectId, queue) = seedBoard(store, commands)
+        val note = commands.saveNote(null, book, objectId, true, "Реестр", "", null, column = queue)
+        val replica = uuid()
+        DesktopStore(folder.newFolder().toPath()).use { second ->
+            runBlocking {
+                val desktop = DesktopSyncSource(store)
+                val peer = DesktopSyncSource(second)
+                peer.applyChanges(desktop.getChangesSince(0))
+                WorkspaceCommands(second).createObject(book, "Remote")
+                commands.createObject(book, "Local")
+                WorkspaceCommands(second).saveFact(book, objectId, note, queue, null, null, "Peer", "Synced")
+                desktop.applyChanges(peer.getChangesSince(0))
+                peer.applyChanges(desktop.getChangesSince(0))
+            }
+            assertEquals(store.current.project(book).objects.toSet(), second.current.project(book).objects.toSet())
+            assertEquals("Peer", store.current.fact(book, objectId, editable(store, book, objectId), note, queue)?.recipient)
+            val invalid = NotebookWorkspaceDto(book, mode = WorkspaceModeDto(false, BoardRevision(0, replica)))
+            assertFails { runBlocking { DesktopSyncSource(store).applyChanges(ChangeSet(workspace = WorkspaceChanges(listOf(invalid)))) } }
+            assertTrue(store.current.project(book).mode?.enabled == true)
+        }
+    }
+
+    @Test fun encryptedLanSessionTransfersBoardNoteAndVerifiedAttachment() = store { serverStore, commands ->
+        val (book, objectId, queue) = seedBoard(serverStore, commands)
+        val id = commands.saveNote(null, book, objectId, true, "Реестр", "Synthetic", null, queue)
+        val bytes = "Файл с телефона".encodeToByteArray()
+        val meta = AttachmentDto(uuid(), id, "text/plain", bytes.size.toLong(), Hashing.sha256Hex(bytes))
+        serverStore.edit { state -> state.copy(notes = state.notes + (id to state.notes.getValue(id).copy(attachments = listOf(meta)))) }
+        DesktopStore(folder.newFolder().toPath()).use { clientStore ->
+            val secret = PairingSecret.generate()
+            runBlocking {
+                val source = DesktopSyncSource(serverStore)
+                assertFails { source.writeAttachmentBytes(meta, bytes.copyOf().also { it[0] = 0 }) }
+                assertFalse(source.hasAttachmentBytes(meta.syncId))
+                source.writeAttachmentBytes(meta, bytes)
+                ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
+                    val accepting = async(Dispatchers.IO) {
+                        server.accept().use { exchange(serverStore, it, secret, false) }
+                    }
+                    val result = Socket(InetAddress.getLoopbackAddress(), server.localPort).use {
+                        exchange(clientStore, it, secret, true)
+                    }
+                    assertEquals(1, accepting.await().sentAttachments)
+                    assertEquals(1, result.receivedAttachments)
+                }
+                assertContentEquals(bytes, DesktopSyncSource(clientStore).readAttachmentBytes(meta.syncId))
+            }
+            assertEquals(queue, editable(clientStore, book, objectId).visibleColumnId(id))
+            assertEquals("Synthetic", clientStore.current.notes.getValue(id).content)
+        }
+    }
+
+    @Test fun dirtyAcknowledgementDoesNotClearAnEditThatHappenedDuringSync() = store { store, commands ->
+        val note = commands.saveNote(null, null, null, false, "First", "One", null)
+        val before = store.current.notes.getValue(note)
+        commands.saveNote(before, null, null, false, "Second", "Two", null)
+        runBlocking { DesktopSyncSource(store).markAcknowledged(SyncAcknowledgements(notes = listOf(SyncVersion(note, before.updatedAt)))) }
+        assertTrue(note in store.current.dirtyNotes)
+        assertFails { commands.saveNote(before, null, null, false, "Stale", "", null) }
+        assertEquals("Second", store.current.notes.getValue(note).title)
+    }
+
+    private fun store(test: (DesktopStore, WorkspaceCommands) -> Unit) =
+        DesktopStore(folder.newFolder().toPath()).use { test(it, WorkspaceCommands(it)) }
+
+    private fun seedBoard(store: DesktopStore, commands: WorkspaceCommands): Triple<String, String, String> {
+        val book = commands.createNotebook("Работа")
+        commands.setObjectMode(book, true)
+        val item = commands.createObject(book, "Школа")
+        val template = documentBoardTemplate("Документы", documentStageNames)
+        val plan = editable(store, book, item).planTemplate(template)
+        commands.applyTemplate(book, item, template, plan, emptyMap())
+        val board = editable(store, book, item)
+        assertEquals(documentStageNames, board.visibleColumns().map { it.name })
+        return Triple(book, item, board.visibleColumns().first().id)
+    }
+
+    private fun editable(store: DesktopStore, book: String, objectId: String) =
+        (store.current.decodedBoard(book, objectId) as BoardPayload.Editable).board
+}

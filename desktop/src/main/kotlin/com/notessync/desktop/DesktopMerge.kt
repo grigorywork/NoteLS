@@ -1,0 +1,170 @@
+package com.notessync.desktop
+
+import com.notessync.app.data.board.BoardTemplatePayload
+import com.notessync.app.notes.board.BoardPayload
+import com.notessync.app.notes.board.BoardPayloads
+import com.notessync.app.notes.board.boardFactOrder
+import com.notessync.app.notes.diary.DiaryPrivacy
+import com.notessync.app.sync.core.ApplyStats
+import com.notessync.app.sync.core.ConflictResolver
+import com.notessync.app.sync.core.SyncLimits
+import com.notessync.app.sync.protocol.BoardTemplateDto
+import com.notessync.app.sync.protocol.ChangeSet
+import com.notessync.app.sync.protocol.NotebookObjectAssignmentDto
+import com.notessync.app.sync.protocol.NotebookObjectDto
+import com.notessync.app.sync.protocol.NotebookWorkspaceDto
+import com.notessync.app.sync.protocol.NoteDto
+import com.notessync.app.sync.protocol.NotebookDto
+import com.notessync.app.sync.protocol.WorkspaceChanges
+import com.notessync.app.sync.protocol.WorkspaceModeDto
+
+internal fun mergeChanges(before: Library, incoming: ChangeSet): Pair<Library, ApplyStats> {
+    SyncLimits.changes(incoming)
+    require(incoming.notebooks.map { it.syncId }.toSet().size == incoming.notebooks.size)
+    require(incoming.notes.map { it.syncId }.toSet().size == incoming.notes.size)
+    val notebooks = before.notebooks.toMutableMap()
+    val notes = before.notes.toMutableMap()
+    val dirty = before.dirtyNotes.toMutableSet()
+    val changedBooks = mutableSetOf<String>()
+    var applied = 0
+    var conflicts = 0
+    for (remote in incoming.notebooks) {
+        require(remote.syncId.validSyncId())
+        val local = notebooks[remote.syncId]
+        val next = mergeNotebook(local, remote)
+        if (next != local) {
+            notebooks[remote.syncId] = next
+            changedBooks += remote.syncId
+        }
+    }
+
+    for (remote in incoming.notes) {
+        require(remote.syncId.validSyncId() && remote.notebookSyncId?.validSyncId() != false)
+        val local = notes[remote.syncId]
+        val localParent = notebooks[local?.notebookSyncId]
+        val remoteParent = notebooks[remote.notebookSyncId]
+        if (remote.diary == true && remote.purged != true) {
+            require(remoteParent?.isDiary == true && DiaryPrivacy.validCredentials(remoteParent.passwordHash, remoteParent.passwordSalt))
+        }
+        val parent = if (localParent?.isDiary == true && remoteParent?.isDiary != true) localParent.syncId else remote.notebookSyncId
+        val candidate = if (remote.purged == true) {
+            NoteDto(remote.syncId, "", "", false, true, remote.createdAt, remote.updatedAt, purged = true)
+        } else remote.copy(
+            notebookSyncId = parent,
+            diary = if (notebooks[parent]?.isDiary == true) true else remote.diary ?: local?.diary,
+            tablesData = remote.tablesData ?: local?.tablesData,
+            subtasks = remote.subtasks ?: local?.subtasks,
+            drawingData = remote.drawingData ?: local?.drawingData,
+            pinned = remote.pinned ?: local?.pinned,
+            noteColor = remote.noteColor ?: local?.noteColor,
+            taskDeadline = remote.taskDeadline ?: local?.taskDeadline
+        )
+        when (val resolution = ConflictResolver.resolve(local, candidate, remote.syncId in dirty)) {
+            ConflictResolver.Resolution.KeepLocal -> continue
+            ConflictResolver.Resolution.ApplyRemote -> Unit
+            is ConflictResolver.Resolution.ApplyRemoteKeepConflictCopy -> {
+                val copy = resolution.conflictCopy
+                notes[copy.syncId] = copy
+                dirty += copy.syncId
+                conflicts++
+            }
+        }
+        notes[remote.syncId] = candidate
+        dirty.remove(remote.syncId)
+        applied++
+    }
+
+    val purged = notes.values.filter { it.purged == true }.mapTo(hashSetOf()) { it.syncId }
+    val workspace = mergeWorkspace(before.workspace, incoming.workspace, notebooks, purged)
+    val oldProjects = before.workspace.notebooks.associateBy { it.notebookSyncId }
+    workspace.notebooks.filter { oldProjects[it.notebookSyncId] != it }.forEach { changedBooks += it.notebookSyncId }
+    if (purged.isNotEmpty()) for ((id, book) in notebooks) {
+        val board = withoutPurged(book.boardPayload, purged)
+        if (board != book.boardPayload) notebooks[id] = book.copy(boardPayload = board)
+    }
+    val merged = before.copy(notebooks = notebooks, notes = notes, workspace = workspace, dirtyNotes = dirty)
+    return merged to ApplyStats(applied, changedBooks.size, conflicts)
+}
+
+private fun String.validSyncId() = isNotBlank() && length <= 160
+
+private fun mergeNotebook(local: NotebookDto?, remote: NotebookDto): NotebookDto {
+    val safeMetadata = when {
+        local == null -> remote
+        local.isDiary == true && (remote.isDiary != true || remote.deleted || !remote.isProtected) -> local
+        remote.isDiary == true && local.isDiary != true -> remote
+        remote.updatedAt > local.updatedAt -> remote
+        else -> local
+    }
+    return safeMetadata.copy(boardPayload = if (safeMetadata.deleted || safeMetadata.isDiary == true) null
+        else mergeBoards(local?.boardPayload, remote.boardPayload))
+}
+
+private fun mergeBoards(local: String?, remote: String?): String? = when {
+    local == null -> remote
+    remote == null || local == remote -> local
+    else -> BoardPayloads.merge(local, remote)
+}
+
+private fun withoutPurged(payload: String?, purged: Set<String>): String? {
+    if (payload == null || purged.isEmpty()) return payload
+    val board = (BoardPayloads.decode(payload) as? BoardPayload.Editable)?.board ?: return payload
+    val changed = board.copy(placements = board.placements.filterKeys { it !in purged },
+        facts = board.facts.filterValues { it.noteId !in purged })
+    return if (changed == board) payload else BoardPayloads.encode(changed)
+}
+
+private fun mergeWorkspace(
+    local: WorkspaceChanges,
+    remote: WorkspaceChanges?,
+    notebooks: Map<String, NotebookDto>,
+    purged: Set<String>
+): WorkspaceChanges {
+    val projects = local.notebooks.associateByTo(linkedMapOf()) { it.notebookSyncId }
+    val objectOwners = local.notebooks.flatMap { book -> book.objects.map { it.id to book.notebookSyncId } }.toMap().toMutableMap()
+    val templates = local.templates.associateByTo(linkedMapOf()) { it.id }
+    for (book in remote?.notebooks.orEmpty()) {
+        val owner = notebooks[book.notebookSyncId] ?: continue
+        if (owner.isDiary == true || owner.deleted) continue
+        val current = projects[owner.syncId] ?: NotebookWorkspaceDto(owner.syncId)
+        val objects = current.objects.associateByTo(linkedMapOf()) { it.id }
+        for (incoming in book.objects) {
+            val actualOwner = objectOwners[incoming.id]
+            if (actualOwner != null && actualOwner != owner.syncId) continue
+            objectOwners[incoming.id] = owner.syncId
+            val previous = objects[incoming.id]
+            val meta = if (previous == null) incoming else maxOf(previous, incoming,
+                compareBy(NotebookObjectDto::deleted, NotebookObjectDto::revision, NotebookObjectDto::name))
+            objects[incoming.id] = meta.copy(boardPayload = mergeBoards(previous?.boardPayload, incoming.boardPayload))
+        }
+        val mode = listOfNotNull(current.mode, book.mode).maxWithOrNull(compareBy(WorkspaceModeDto::revision, WorkspaceModeDto::enabled))
+        val assignments = current.assignments + book.assignments.filter { it.objectId == null || it.objectId in objects }
+        val facts = (current.facts + book.facts.filter { it.objectId == null || it.objectId in objects })
+            .groupBy { it.objectId to it.fact.key }.values.map { group ->
+                group.maxWith(compareBy(boardFactOrder) { it.fact })
+            }
+        projects[owner.syncId] = current.copy(mode = mode, objects = objects.values.toList(), assignments = assignments, facts = facts)
+    }
+    for (item in remote?.templates.orEmpty()) {
+        val previous = templates[item.id]
+        val order = compareBy<BoardTemplateDto>(
+            { BoardTemplatePayload.decode(it.id, it.payload).deleted },
+            { BoardTemplatePayload.decode(it.id, it.payload).revision },
+            BoardTemplateDto::payload
+        )
+        if (previous == null || order.compare(item, previous) > 0) templates[item.id] = item
+    }
+    val remaining = projects.values.filter { notebooks[it.notebookSyncId]?.let { it.isDiary != true && !it.deleted } == true }
+    val assignmentOrder = compareBy<Pair<String, NotebookObjectAssignmentDto>>({ it.second.revision }, { it.first }, { it.second.objectId })
+    val assignments = remaining.flatMap { book -> book.assignments.map { book.notebookSyncId to it } }
+        .filter { (_, entry) -> entry.noteSyncId !in purged }
+        .groupBy { (_, entry) -> entry.noteSyncId }
+        .values.map { it.maxWith(assignmentOrder) }.groupBy({ it.first }, { it.second })
+    return WorkspaceChanges(remaining.map { book ->
+        book.copy(
+            assignments = assignments[book.notebookSyncId].orEmpty(),
+            objects = book.objects.map { it.copy(boardPayload = withoutPurged(it.boardPayload, purged)) },
+            facts = book.facts.filterNot { it.fact.noteId in purged }
+        )
+    }, templates.values.toList())
+}

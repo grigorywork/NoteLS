@@ -1,0 +1,75 @@
+name: NoteLS Windows
+
+on:
+  push:
+    branches:
+      - 'codex/notels-windows'
+      - main
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/windows.yml'
+      - 'gradle/wrapper/**'
+      - 'app/src/main/java/com/notessync/app/notes/board/**'
+      - 'app/src/main/java/com/notessync/app/sync/**'
+      - 'app/src/main/java/com/notessync/app/data/board/BoardTemplateStore.kt'
+      - 'app/src/main/java/com/notessync/app/data/json/JsonDepth.kt'
+      - 'app/src/main/java/com/notessync/app/notes/drawing/NoteDrawing.kt'
+      - 'app/src/main/java/com/notessync/app/notes/diary/DiaryPrivacy.kt'
+      - 'app/src/main/java/com/notessync/app/notes/subtasks/Subtasks.kt'
+      - 'app/src/main/java/com/notessync/app/security/PasswordProtector.kt'
+      - 'app/src/main/java/com/notessync/app/tasks/running/RunningTaskEntry.kt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notels-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and build desktop application
+        run: .\gradlew.bat -p desktop test createDistributable packageMsi --console=plain --max-workers=2
+      - name: Exercise packaged Windows executable
+        shell: pwsh
+        run: |
+          $exe = Get-Item desktop/build/compose/binaries/main/app/NoteLS/NoteLS.exe
+          $data = Join-Path $env:RUNNER_TEMP 'NoteLS Windows smoke'
+          New-Item -ItemType Directory -Force $data | Out-Null
+          $env:NOTELS_SMOKE_PATH = $data
+          $process = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke' -PassThru
+          if (-not $process.WaitForExit(45000)) {
+            Stop-Process -Id $process.Id -Force
+            throw 'The packaged NoteLS window did not finish its smoke check.'
+          }
+          if ($process.ExitCode -ne 0) { throw ("NoteLS exited with " + $process.ExitCode) }
+          $result = Get-Content -Raw (Join-Path $data 'window-ready.txt')
+          if ($result.Trim() -ne 'NoteLS Windows ready') { throw 'Missing packaged GUI evidence.' }
+      - name: Upload Windows test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoteLS-Windows-tests
+          path: desktop/build/reports/tests/
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoteLS-Windows-x64-installer
+          path: desktop/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
+      - name: Upload portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoteLS-Windows-x64-portable
+          path: desktop/build/compose/binaries/main/app/NoteLS/
+          if-no-files-found: error
