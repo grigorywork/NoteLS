@@ -83,9 +83,19 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
     val horizontalGestures = gestureInsets.only(WindowInsetsSides.Horizontal)
     val gestureLeft = horizontalGestures.getLeft(LocalDensity.current, LocalLayoutDirection.current)
     val gestureRight = horizontalGestures.getRight(LocalDensity.current, LocalLayoutDirection.current)
-    val paths = remember(paper) { paper?.strokes?.map { stroke -> stroke to Path().apply {
-        stroke.points.forEachIndexed { index, p -> if (index == 0) moveTo(p.x.toFloat(), p.y.toFloat()) else lineTo(p.x.toFloat(), p.y.toFloat()) }
-    } }.orEmpty() }
+    val paths = paper?.strokes?.map { stroke ->
+        key(identity, stroke.id) {
+            remember(stroke) {
+                val path = Path().apply {
+                    stroke.points.forEachIndexed { index, point ->
+                        if (index == 0) moveTo(point.x.toFloat(), point.y.toFloat())
+                        else lineTo(point.x.toFloat(), point.y.toFloat())
+                    }
+                }
+                stroke to path
+            }
+        }
+    }.orEmpty()
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("editor-drawing")) {
         Text(uiText("Рисунок"), style = MaterialTheme.typography.titleSmall)
         if (paper == null) Text(uiText("Рисунок создан в новой версии. Данные сохранены без изменений."))
