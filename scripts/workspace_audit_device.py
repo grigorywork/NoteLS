@@ -152,20 +152,29 @@ def run(apk, schema, output):
         ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
     ui.snapshot("05-object-index-after-board", ui.PACKAGE, required_text=workspace.OBJECT)
     ui.tap_when_ready(workspace.OBJECT)
+    initial = [QUEUE_FIRST, QUEUE_SECOND, QUEUE_THIRD]
+    workspace.order(initial)
     root = ui.wait_for_control(QUEUE_THIRD)
     first_center = selection(QUEUE_FIRST, "Место в очереди")
     third_center = center(root, QUEUE_THIRD)
-    input_helper.drag("finger", (*first_center, first_center[0], third_center[1] + 28))
-    workspace.order([QUEUE_SECOND, QUEUE_THIRD, QUEUE_FIRST])
-    ui.snapshot("06-direct-handle-drag-dark-320dp", ui.PACKAGE, required_text="Порядок очереди изменён")
-    ui.tap_when_ready("Отменить")
-    workspace.order([QUEUE_FIRST, QUEUE_SECOND, QUEUE_THIRD])
+    short_drag_path = (*first_center, first_center[0], third_center[1] + 28)
+    ui.snapshot("06-direct-handle-before-drag-dark-320dp", ui.PACKAGE, required_text=QUEUE_FIRST)
+    input_helper.drag("finger", short_drag_path)
+    root = ui.wait_for_control(workspace.STAGES[0])
+    ui.snapshot("07-direct-handle-after-drag-dark-320dp", ui.PACKAGE, required_text=workspace.STAGES[0])
+    after_short_order = sorted((key for key in initial if has_control(root, key)), key=lambda key: center(root, key)[1])
+    short_snackbar = has_control(root, "Порядок очереди изменён")
+    if short_snackbar:
+        ui.tap_when_ready("Отменить")
+    elif not has_control(root, QUEUE_FIRST):
+        ui.adb("shell", "input", "swipe", 180, 400, 180, 850, 300)
+    workspace.order(initial)
 
     first_center = selection(QUEUE_FIRST, "Место в очереди")
     # Leave the last MOVE near the lower edge but above the nav bar while auto-scrolling.
     input_helper.linger((*first_center, first_center[0], 918))
     root = ui.wait_for_root(ui.PACKAGE, lambda root: has_control(root, workspace.STAGES[0]), description="queue after edge drag")
-    ui.snapshot("07-direct-handle-edge-drop-dark-320dp", ui.PACKAGE, required_text=workspace.STAGES[0])
+    ui.snapshot("08-direct-handle-edge-drop-dark-320dp", ui.PACKAGE, required_text=workspace.STAGES[0])
     after_edge_snackbar = has_control(root, "Порядок очереди изменён")
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     board = current_board(fixture, object_id)
@@ -174,7 +183,10 @@ def run(apk, schema, output):
         "apk_sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
         "all_tasks_visible_at_top": all_tasks_visible,
         "opens_objects_from_legacy_board": opens_objects_from_legacy,
-        "direct_handle_first_to_third": True,
+        "direct_handle_coordinates": short_drag_path,
+        "direct_handle_first_to_third": after_short_order == [QUEUE_SECOND, QUEUE_THIRD, QUEUE_FIRST],
+        "direct_handle_visible_order": after_short_order,
+        "direct_handle_snackbar": short_snackbar,
         "edge_drop_completed": after_edge_snackbar,
         "dragged_card_persistent_position": placement["position"],
         "edge_drop_card_predecessors": sum(
