@@ -1,7 +1,7 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "audit_complete_optimization_pending",
+  "status": "optimization_in_progress",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
@@ -14,10 +14,15 @@
   "product_implementation_started": true,
   "designs_requested": 5,
   "designs_generated": 5,
-  "live_CI": null,
+  "live_CI": {
+    "kind": "exact_candidate_optimization_native",
+    "run_id": 46571647810,
+    "status": "in_progress",
+    "input_focused_run": 46570313453
+  },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T03:23:39.817732+00:00",
+  "updated_at": "2026-12-01T03:58:34.963382+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -58,7 +63,7 @@
     "artifact_id": 15391678186,
     "apk": "packageDebug failed before APK publication"
   },
-  "user_stage": 5,
+  "user_stage": 6,
   "stage_order": [
     "editor_settings",
     "android_widgets",
@@ -500,9 +505,52 @@
       ]
     },
     "optimization": {
-      "status": "pending",
-      "active_millis": 0,
-      "target_millis": 7200000
+      "status": "in_progress",
+      "active_millis": 1388722,
+      "target_millis": 7200000,
+      "intervals": [
+        {
+          "phase": "optimization",
+          "started_utc": "2026-12-01T03:23:49.089+00:00",
+          "evidence": [
+            "Begin requested optimization and correctness phase with shared file publication and foreground board sync observation. Audit stage closed at 7204242 active milliseconds.",
+            "Verified persisted optimization work tree after context handoff; continuing board deadline, data path and virtualization implementation.",
+            "Implemented lazy board projection, no read-only initialization writes, visible notebook panes and shared foreground due boundary. Examined existing sync publication and widget editor protections while preparing targeted regressions.",
+            "Prepared exact-candidate Android verification of navigation, widgets, real deadlines and same-emulator benchmark. Source-derived Room22 SQLite verification compared 106959 visible rows in 240 cases and confirmed 31346292 to 2029692 UTF8 bytes plus 59.54 to 11.87 ms median in a 30k-row host fixture.",
+            "Reviewed blank-draft handling against existing autosave, plus hot drag loop and saved workspace lifecycle; identified stable Android Bundle persistence and isolate high-rate drag position as follow-up after the focused build.",
+            "Prepared an actual Android gfxinfo frame-timing comparison with 181 board cards, three accepted synthetic finger/mouse moves and identical fixture identities; checked the parser against complete, skipped and incomplete frames. Corrected Room test fixture using explicit database open/close after the first focused compiler diagnostics.",
+            "Completed first optimization window: source fixes, focused JVM fixture recovery, exact Room projection comparison, 36-case index distribution review and candidate Android probe preparation. Forced notebook index slowed dense date order; retained planner choice. Waiting for focused CI is excluded."
+          ],
+          "ended_utc": "2026-12-01T03:46:57.811+00:00",
+          "active_ms": 1388722
+        }
+      ],
+      "verified_focused_candidate": {
+        "product_commit": "8a2b4f1",
+        "workflow_source": "7c7d571b07ef71f5326916eca09fdf0a1af214a8",
+        "run_id": 46570313453,
+        "tests": 87,
+        "failures": 0,
+        "ignored": 0,
+        "lint_errors": 0,
+        "lint_warnings": 29,
+        "report_artifact_id": 15450223373,
+        "report_archive_sha256": "0f029ffb8edd09d5f86c9fc8bf34cf56afff30111655a42fb407979471fd1e97",
+        "debug_apk_artifact_id": 15450572811,
+        "schema_artifact_id": 15450073282
+      },
+      "host_board_projection": {
+        "sqlite_version": "3.53.1",
+        "fixture_notes": 30000,
+        "access_search_and_sort_combinations": 240,
+        "compared_rows": 106959,
+        "before_selected_utf8_bytes": 31346292,
+        "after_selected_utf8_bytes": 2029692,
+        "before_median_sql_read_ms": 59.5363,
+        "after_median_sql_read_ms": 11.8679,
+        "timed_samples": 35
+      },
+      "uncompiled_test_fixture_attempt": 46569641960
     }
   }
 }
