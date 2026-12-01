@@ -146,7 +146,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: python3 scripts/release_workspace_probe.py --apk app/build/outputs/apk/debug/app-debug.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-integration
+          script: python3 scripts/release_workspace_probe.py --apk app/build/outputs/apk/debug/app-debug.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-integration --stress
       - uses: actions/upload-artifact@v4
         if: always()
         with:
