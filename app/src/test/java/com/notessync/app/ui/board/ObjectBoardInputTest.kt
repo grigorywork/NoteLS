@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -36,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = Application::class, qualifiers = "ru-w800dp-h740dp")
@@ -173,6 +175,43 @@ class ObjectBoardInputTest {
             up()
         }
         compose.runOnIdle { assertEquals(members, board.orderedNoteIds(members, destination)) }
+    }
+
+    @Test fun movingTheFirstQueueCardKeepsEarlierPositionsInView() {
+        val entries = (1L..25L).map { number ->
+            card.copy(id = number, syncId = UUID(1, number).toString(), title = "Queue item $number")
+        }
+        val column = board.columns.getValue(destination)
+        board = board.putColumn(column.copy(role = BoardColumnRole.QUEUE, revision = board.nextRevision(replica)))
+        for (entry in entries) board = board.placeAtEnd(entry.syncId, destination, board.nextRevision(replica))
+        compose.setContent {
+            NoteSyncTheme(darkTheme = false, dynamicColor = false) {
+                Box(Modifier.requiredSize(720.dp, 500.dp).testTag("long-queue")) {
+                    ObjectBoardView(board, entries,
+                        edit = { _, command -> board = command(board, board.nextRevision(replica)) },
+                        onCreate = { _, _ -> }, onOpen = {}, onComplete = {}, onTimer = {}, onCountdown = { _, _ -> })
+                }
+            }
+        }
+        val surface = compose.onNodeWithTag("long-queue")
+        val origin = surface.fetchSemanticsNode().boundsInRoot.topLeft
+        val handle = compose.onNode(hasContentDescription("Место в очереди") and
+            hasAnyAncestor(hasTestTag("board-card-${entries[0].syncId}")), useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot.center
+        val third = compose.onNodeWithTag("board-card-${entries[2].syncId}").fetchSemanticsNode().boundsInRoot
+        surface.performTouchInput {
+            down(handle - origin)
+            moveTo(Offset(handle.x, third.bottom - 6f) - origin)
+            up()
+        }
+        compose.runOnIdle {
+            val identities = entries.map { it.syncId }
+            assertEquals(listOf(identities[1], identities[2], identities[0]) + identities.drop(3),
+                board.orderedNoteIds(identities, destination))
+        }
+        compose.onNodeWithText(entries[1].title).assertIsDisplayed()
+        compose.onNodeWithText(entries[2].title).assertIsDisplayed()
+        compose.onNodeWithText(entries[0].title).assertIsDisplayed()
     }
 
 }

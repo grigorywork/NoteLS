@@ -220,7 +220,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                         scope.launch { drawerState.close() }
                     } else {
                         notebookUi.notebookUnlockError = false
-                        notebookUi.notebookToUnlock = notebook
+                        notebookUi.notebookToUnlock = NotebookUnlockRequest(notebook)
                     }
                 },
                 badge = {

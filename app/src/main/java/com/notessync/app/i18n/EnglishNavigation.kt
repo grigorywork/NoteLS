@@ -30,6 +30,7 @@ internal fun MutableMap<String, String>.addNavigationEnglish() {
     put("Все задачи блокнота", "All notebook tasks")
     put("Переместить в объект", "Move to object")
     put("Без объекта", "No object")
+    put("Снять выполнение", "Mark incomplete")
     put("Сделать очередью", "Make this a queue")
     put("Обычная колонка", "Standard column")
     put("Место в очереди", "Position in queue")

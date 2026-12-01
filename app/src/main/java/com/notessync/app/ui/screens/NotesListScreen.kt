@@ -115,6 +115,8 @@ import com.notessync.app.ui.tasks.*
 import com.notessync.app.ui.notes.NoteFilter
 import com.notessync.app.ui.notes.NotesViewModel
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
@@ -148,6 +150,7 @@ fun NotesListScreen(
     val workspace = remember(workspaceBundle) { BoardWorkspace.fromBundle(workspaceBundle) }
     val showBoard = workspace.open
     val comparison = workspace.comparison
+    var notebookSelection by remember { mutableIntStateOf(0) }
     fun currentWorkspace() = BoardWorkspace.fromBundle(workspaceFlow.value)
     fun setWorkspace(next: BoardWorkspace) { workspaceState[BOARD_WORKSPACE_KEY] = next.toBundle() }
     val taskFilters by viewModel.taskFilters.collectAsStateWithLifecycle()
@@ -177,11 +180,14 @@ fun NotesListScreen(
         key(owner.id, owner.syncId, protectionState) {
             val mode = remember(owner.id, owner.syncId, protectionState) {
                 boardDatabase.notebookObjectDao().observeMode(owner.id, owner.syncId, owner.id in protectionState.notebookIds)
+                    .map { it == true }
             }
-            mode.collectAsStateWithLifecycle(initialValue = null).value == true
+            mode.collectAsStateWithLifecycle(initialValue = null).value
         }
     }
+    val loadingObjectsMode = objectNotebook != null && objectsMode == null
     val showObjects = objectsMode == true
+    val showNoteList = !showBoard && !showObjects && !loadingObjectsMode
     val objectSummaries = if (showObjects && objectNotebook != null) {
         key(objectNotebook.id, objectNotebook.syncId, protectionState) {
             val summaries = remember(objectNotebook.id, objectNotebook.syncId, protectionState) {
@@ -195,11 +201,11 @@ fun NotesListScreen(
     var objectList by rememberSaveable(objectNotebook?.syncId, objectDestination) { mutableStateOf(false) }
     val selectedObject = objectSummaries.firstOrNull { it.id == objectDestination }
     val showAllObjectTasks = showObjects && objectDestination == ALL_OBJECT_TASKS
-    val result = if (showBoard || showObjects) null else viewModel.results.collectAsStateWithLifecycle().value
+    val result = if (showNoteList) viewModel.results.collectAsStateWithLifecycle().value else null
     val notes = result?.notes.orEmpty()
-    val photos = if (showBoard || showObjects) emptyMap() else viewModel.firstPhotos.collectAsStateWithLifecycle().value
-    val lockedResult = if (showBoard || showObjects) null else viewModel.lockedResults.collectAsStateWithLifecycle().value
-    val tags = if (showBoard || showObjects) emptyList() else viewModel.tags.collectAsStateWithLifecycle().value
+    val photos = if (showNoteList) viewModel.firstPhotos.collectAsStateWithLifecycle().value else emptyMap()
+    val lockedResult = if (showNoteList) viewModel.lockedResults.collectAsStateWithLifecycle().value else null
+    val tags = if (showNoteList) viewModel.tags.collectAsStateWithLifecycle().value else emptyList()
     val createEntry: (Boolean) -> Unit = { task ->
         // Reject callbacks retained across a filter switch or a session lock.
         if (viewModel.filter.value == filter && (creationNotebookId == null ||
@@ -260,6 +266,7 @@ fun NotesListScreen(
     val boardOwner = readableBoards.firstOrNull { boardStarted && it.syncId == workspace.notebookSyncId }
     val launchBoardOwner = creationNotebook?.takeIf { boardStarted && canReadBoard(it, boardProtection) }
     fun closeBoard() {
+        notebookSelection++
         if (boardOwner != null) viewModel.selectFilter(NoteFilter.Notebook(boardOwner.id, boardOwner.name))
         else if (currentWorkspace().notebookSyncId != null && viewModel.filter.value is NoteFilter.Notebook) {
             viewModel.selectFilter(NoteFilter.All)
@@ -267,14 +274,45 @@ fun NotesListScreen(
         setWorkspace(BoardWorkspace())
     }
     fun selectHomeFilter(filter: NoteFilter) {
+        notebookSelection++
         objectDestination = null
         viewModel.selectFilter(filter)
         if (currentWorkspace().open) setWorkspace(BoardWorkspace(open = filter == NoteFilter.All))
     }
-    fun selectHomeNotebook(book: NotebookEntity) {
+    fun applyNotebookSelection(book: NotebookEntity, openLegacyBoard: Boolean) {
         objectDestination = null
         viewModel.selectFilter(NoteFilter.Notebook(book.id, book.name))
-        if (currentWorkspace().open) setWorkspace(BoardWorkspace(open = true, notebookSyncId = book.syncId))
+        if (openLegacyBoard) setWorkspace(BoardWorkspace(open = true, notebookSyncId = book.syncId))
+        else if (currentWorkspace().open) setWorkspace(BoardWorkspace())
+    }
+    fun selectLegacyNotebook(book: NotebookEntity) {
+        notebookSelection++
+        applyNotebookSelection(book, openLegacyBoard = true)
+    }
+    fun selectHomeNotebook(book: NotebookEntity) {
+        val selection = ++notebookSelection
+        val oldWorkspace = currentWorkspace()
+        if (!oldWorkspace.open) {
+            applyNotebookSelection(book, openLegacyBoard = false)
+            return
+        }
+        val oldFilter = viewModel.filter.value
+        scope.launch {
+            val access = ProtectionSession.state.value
+            if (!canReadBoard(book, access)) return@launch
+            val enabled = try {
+                boardDatabase.notebookObjectDao().observeMode(book.id, book.syncId, book.id in access.notebookIds)
+                    .first() == true
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                if (selection == notebookSelection) snackbarHostState.showSnackbar(uiText("Не удалось выполнить действие. Повторите."))
+                return@launch
+            }
+            if (selection == notebookSelection && boardStarted && currentWorkspace() == oldWorkspace &&
+                viewModel.filter.value == oldFilter && canReadBoard(book, ProtectionSession.state.value)) {
+                applyNotebookSelection(book, openLegacyBoard = !enabled)
+            }
+        }
     }
     fun boardActive(owner: NotebookEntity): Boolean {
         val current = currentWorkspace()
@@ -308,10 +346,10 @@ fun NotesListScreen(
         }
     }
     fun chooseBoard(book: NotebookEntity) {
-        if (canReadBoard(book, ProtectionSession.state.value)) selectHomeNotebook(book)
+        if (canReadBoard(book, ProtectionSession.state.value)) selectLegacyNotebook(book)
         else {
             notebookUi.notebookUnlockError = false
-            notebookUi.notebookToUnlock = book
+            notebookUi.notebookToUnlock = NotebookUnlockRequest(book, openLegacyBoard = true)
         }
     }
 
@@ -423,7 +461,7 @@ fun NotesListScreen(
                         IconButton(onClick = onOpenSync) {
                             Icon(Icons.Default.Sync, contentDescription = uiText("Синхронизация"))
                         }
-                        if (!showBoard && !showObjects && (filter == NoteFilter.All || launchBoardOwner != null) && selected.isEmpty()) {
+                        if (showNoteList && (filter == NoteFilter.All || launchBoardOwner != null) && selected.isEmpty()) {
                             IconButton(onClick = { setWorkspace(BoardWorkspace(open = true, notebookSyncId = launchBoardOwner?.syncId)) }) {
                                 Icon(Icons.Default.ViewColumn, uiText("Доска"))
                             }
@@ -444,7 +482,7 @@ fun NotesListScreen(
                 )
             },
             floatingActionButton = {
-                if (!showBoard && !showObjects && filter != NoteFilter.Trash && filter != NoteFilter.Completed && selected.isEmpty() && creationAvailable) Column(horizontalAlignment = Alignment.End) {
+                if (showNoteList && filter != NoteFilter.Trash && filter != NoteFilter.Completed && selected.isEmpty() && creationAvailable) Column(horizontalAlignment = Alignment.End) {
                     SmallFloatingActionButton(
                         onClick = { createEntry(true) },
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -459,6 +497,12 @@ fun NotesListScreen(
             }
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                if (loadingObjectsMode) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                    return@Column
+                }
                 if (showObjects && objectNotebook != null) {
                     if (!boardStarted) return@Column
                     val owner = objectNotebook
@@ -777,7 +821,9 @@ fun NotesListScreen(
     }
 
     HomeNotebookDialogs(viewModel, notebookUi, notebooks, biometricBindings, biometricBusy, biometricRequest,
-        drawerState, scope, snackbarHostState, onOpenEditor, ::selectHomeNotebook)
+        drawerState, scope, snackbarHostState, onOpenEditor) { book, openLegacyBoard ->
+        if (openLegacyBoard) selectLegacyNotebook(book) else selectHomeNotebook(book)
+    }
 
 }
 
