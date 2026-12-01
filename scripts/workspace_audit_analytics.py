@@ -29,20 +29,21 @@ def choose_day(output):
     ui.wait_for_control("Выбрать")
     ui.snapshot("06-date-picker", ui.PACKAGE, required_text="Выбрать")
     root = ui.wait_for_control("Выбрать")
-    path = next((
-        ui.match_path(root, str(day))
-        for day in range(10, 21)
-        if matches(root, str(day))
-    ), None)
-    if path is None:
-        raise AssertionError("No accessible date choice in the rendered calendar")
-    target = next((node for node in reversed(path) if ui.bounds(node) and node.get("clickable") == "true"), None)
-    assert target is not None, "Date has no clickable ancestor"
-    date_value = int(path[-1].get("text"))
-    assert 10 <= date_value <= 20
+    for target in root.iter():
+        label = target.get("text", "").removeprefix("Today, ")
+        if target.get("clickable") != "true" or not ui.bounds(target):
+            continue
+        try:
+            day = datetime.datetime.strptime(label, "%A, %B %d, %Y").date()
+        except ValueError:
+            continue
+        if 10 <= day.day <= 20:
+            break
+    else:
+        raise AssertionError("No clickable full date in the rendered calendar")
     click(target)
     ui.tap_when_ready("Выбрать")
-    return date_value
+    return day
 
 
 def run(apk, schema, output):
@@ -107,7 +108,7 @@ def run(apk, schema, output):
     assert board["columns"][fact["columnId"]]["name"] == HANDOVER
     assert fact["recipient"] == RECIPIENT and fact["comment"] == COMMENT
     actual_date = datetime.date(1970, 1, 1) + datetime.timedelta(days=fact["dateEpochDay"])
-    assert actual_date.day == selected_day
+    assert actual_date == selected_day
     return {
         "status": "pass",
         "api": int(ui.adb("shell", "getprop", "ro.build.version.sdk").strip()),

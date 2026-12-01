@@ -27,6 +27,12 @@ jobs:
           path: workspace-debug
           run-id: 46656635448
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: NoteLS-permanent-signature-e3893fad7880d1fcab60c8db8c5f9edd86022269
+          path: workspace-release97
+          run-id: 46593645143
+          github-token: ${{ github.token }}
       - name: Confirm the same APK checked in the workspace integration run
         working-directory: workspace-debug
         run: |
@@ -53,7 +59,7 @@ jobs:
           name: workspace-analytics-api35
           path: workspace-audit/
           if-no-files-found: ignore
-      - name: Check the workspace on Android 9
+      - name: Rehearse the Room 22 migration on Android 9
         if: always() && !cancelled()
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -63,10 +69,10 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: python3 scripts/workspace_api28_memory.py --apk workspace-debug/NoteLS-*.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-api28
+          script: python3 scripts/workspace_upgrade_rehearsal.py --baseline workspace-release97 --apk workspace-debug/NoteLS-*.apk --output workspace-api28
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: workspace-audit-api28
+          name: workspace-rehearsal-api28
           path: workspace-api28/
           if-no-files-found: ignore
