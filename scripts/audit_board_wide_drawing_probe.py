@@ -15,8 +15,25 @@ import release_settings_gc_probe as ui
 from release_subtasks_probe import replace_database
 
 
+def card_paper_bounds():
+    root = ui.tree()
+    if root.get('root-package') != ui.PACKAGE or not ui.match_path(root, 'Закрыть карточку'):
+        return None
+    path = ui.match_path(root, 'Полотно рисунка')
+    if not path or not (rect := ui.bounds(path[-1])):
+        return None
+    left, top, right, bottom = rect
+    for label in ('Создано', 'Вставить'):
+        controls = ui.match_path(root, label)
+        if controls and (bounds := ui.bounds(controls[-1])) and bounds[1] > top:
+            bottom = min(bottom, bounds[1] - 8)
+    if bottom - top < 80 or right - left < 80:
+        return None
+    return [left + 20, top + 20, right - 20, bottom - 20]
+
+
 def paper():
-    return running.wait(drawing.paper, 'Drawing viewport unavailable in the board card')
+    return running.wait(card_paper_bounds, 'Drawing viewport unavailable in the board card')
 
 
 def read_drawing(note_id, identity, notebook_id):
@@ -47,6 +64,7 @@ def open_card():
 def run(apk, schema, output):
     output.mkdir(parents=True, exist_ok=True)
     ui.OUT = drawing.OUT = output
+    drawing.paper = card_paper_bounds
     ui.root_device()
     helper = DrawingInput()
     helper.prepare()
