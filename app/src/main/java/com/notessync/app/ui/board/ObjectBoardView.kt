@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import com.notessync.app.ui.motion.LocalAppMotion
 import com.notessync.app.ui.notes.noteAccent
-import com.notessync.app.ui.notes.noteCardContainer
 import com.notessync.app.ui.tasks.CountdownIndicator
 import com.notessync.app.ui.tasks.TaskTimerIndicator
 import com.notessync.app.ui.tasks.TaskDeadlineLabel
@@ -41,6 +40,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -76,6 +76,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -112,6 +113,10 @@ internal fun ObjectBoardView(
     deadlineNow: Long = System.currentTimeMillis()
 ) {
     val columns = remember(board) { board.visibleColumns() }
+    val colors = MaterialTheme.colorScheme
+    val columnBackground = lerp(colors.surface, colors.surfaceVariant, .25f)
+    val cardBackground = lerp(colors.surface, colors.surfaceVariant, .43f)
+    val columnBorder = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant.copy(alpha = .50f))
     val (completed, active) = remember(notes) { notes.partition { it.isTask && it.isCompleted } }
     val cards = remember(active, board) {
         active.groupBy { board.visibleColumnId(it.syncId) }
@@ -211,11 +216,12 @@ internal fun ObjectBoardView(
                             columnBounds[columnId] = it.boundsInRoot()
                         },
                         shape = MaterialTheme.shapes.medium,
+                        border = columnBorder,
                         color = if (dragPoint?.let { columnBounds[columnId]?.contains(it) } == true)
-                            MaterialTheme.colorScheme.secondaryContainer else boardTint(column?.color, MaterialTheme.colorScheme.surfaceVariant)
+                            colors.secondaryContainer else boardTint(column?.color, columnBackground)
                     ) {
                         Column(Modifier.padding(8.dp)) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(if (isCompletedColumn) uiText("Выполненные") else column?.name ?: uiText("Без колонки"),
                                     Modifier.weight(1f),
                                     style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -268,9 +274,11 @@ internal fun ObjectBoardView(
                                         val placement = if (animate) Modifier.animateItem(
                                             fadeInSpec = tween(160), placementSpec = tween(160), fadeOutSpec = null
                                         ) else Modifier
+                                        val cardColor = boardTint(if (note.isTask) note.taskColor else note.noteColor,
+                                            cardBackground, strength = if (note.isCompleted) .25f else .15f)
                                         Card(
                                             onClick = { onOpen(note) },
-                                            colors = CardDefaults.cardColors(containerColor = noteCardContainer(note), contentColor = noteAccent(note)),
+                                            colors = CardDefaults.cardColors(containerColor = cardColor, contentColor = noteAccent(note, cardColor)),
                                             modifier = placement.onGloballyPositioned {
                                                 cardBounds[note.id] = BoardCardBounds(note.id, note.syncId, columnId,
                                                     it.boundsInRoot(), it.localToRoot(Offset.Zero), it.size.width)

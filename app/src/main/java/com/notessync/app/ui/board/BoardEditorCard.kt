@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 internal fun BoardEditorCard(content: @Composable () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.Center) {
         val width = (boardColumnWidth(maxWidth) * 1.75f).coerceAtMost((maxWidth - 24.dp).coerceAtLeast(1.dp))
-        val height = if (maxWidth >= 600.dp) (maxHeight * .84f).coerceAtMost(560.dp) else maxHeight * .90f
+        val height = if (maxWidth >= 600.dp) (maxHeight * .84f).coerceAtMost(560.dp) else maxHeight * .80f
         Surface(
             modifier = Modifier.width(width).height(height).testTag("board-editor-card"),
             shape = RoundedCornerShape(16.dp),

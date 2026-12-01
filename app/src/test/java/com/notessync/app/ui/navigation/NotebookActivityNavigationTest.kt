@@ -146,7 +146,7 @@ class NotebookActivityNavigationTest {
         await { compose.onAllNodesWithTag("board-editor-card").fetchSemanticsNodes().isEmpty() }
         awaitNode(hasText("Правка на доске"))
         compose.onNodeWithTag("board-editor-card").assertDoesNotExist()
-        compose.onNodeWithText("Список").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Список").assertIsDisplayed()
         val saved = runBlocking { AppDatabase.get(app).noteDao().observeAll().first().single { it.title == "Правка на доске" } }
         assertEquals(work.id, saved.notebookId)
         assertEquals("Исходный текст", saved.content)
