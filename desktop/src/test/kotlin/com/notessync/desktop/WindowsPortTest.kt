@@ -91,6 +91,39 @@ class WindowsPortTest {
         assertNull(store.current.objectFor(note))
     }
 
+    @Test fun notebookMoveKeepsTheTaskAndCalendarDateAndDetachesTheObject() = store { store, commands ->
+        val (work, item, _) = seedBoard(store, commands)
+        val personal = commands.createNotebook("Личное")
+        val date = LocalDate.of(2026, 12, 31).toEpochDay()
+        val id = commands.saveNote(null, work, item, true, "Задача", "Запись", null, dayKey = date)
+        val before = store.current.notes.getValue(id)
+        commands.moveToNotebook(before, personal)
+        val after = store.current.notes.getValue(id)
+        assertEquals(personal, after.notebookSyncId)
+        assertEquals(date, after.dayKey)
+        assertNull(store.current.objectFor(after))
+        assertNull(store.current.project(work).assignments.single { it.noteSyncId == id }.objectId)
+        commands.pin(after)
+        assertTrue(store.current.notes.getValue(id).pinned == true)
+    }
+
+    @Test fun notebookPasswordAndRenamePreserveStableIdentity() = store { store, commands ->
+        val id = commands.createNotebook("Работа")
+        val original = store.current.notebooks.getValue(id)
+        commands.renameNotebook(original, "Новая работа")
+        val renamed = store.current.notebooks.getValue(id)
+        assertEquals(id, renamed.syncId)
+        assertEquals("Новая работа", renamed.name)
+        val password = PasswordProtector.create("test fixture")
+        assertFails { commands.setNotebookPassword(original, password) }
+        commands.setNotebookPassword(renamed, password)
+        val protected = store.current.notebooks.getValue(id)
+        assertTrue(protected.needsPassword())
+        assertTrue(PasswordProtector.verify("test fixture", password))
+        assertEquals(password.hash, protected.passwordHash)
+        assertTrue(protected.updatedAt > renamed.updatedAt)
+    }
+
     @Test fun queueOrderingUndoAndStageFactsUseTheSharedModel() = store { store, commands ->
         val (book, objectId, queue) = seedBoard(store, commands)
         val cards = (1..55).map {

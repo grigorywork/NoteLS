@@ -19,6 +19,7 @@ on:
       - 'app/src/main/java/com/notessync/app/notes/subtasks/Subtasks.kt'
       - 'app/src/main/java/com/notessync/app/security/PasswordProtector.kt'
       - 'app/src/main/java/com/notessync/app/tasks/running/RunningTaskEntry.kt'
+      - 'app/src/main/java/com/notessync/app/ui/calendar/CalendarMath.kt'
   workflow_dispatch:
 
 permissions:
@@ -116,7 +117,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: 46700969250
-          artifact-ids: 15517419030
+          name: NoteLS-permanent-signature-57097c85f19f1b64bb4610c2f227773fc819a19f
           path: android-release
       - name: Verify the Android release and enable emulator KVM access
         run: |

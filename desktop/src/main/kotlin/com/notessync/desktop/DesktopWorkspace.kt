@@ -16,6 +16,7 @@ import com.notessync.app.notes.board.moveInQueue
 import com.notessync.app.notes.board.planTemplate
 import com.notessync.app.notes.board.stableTemplateColumnIds
 import com.notessync.app.notes.board.valid
+import com.notessync.app.security.PasswordRecord
 import com.notessync.app.sync.protocol.BoardTemplateDto
 import com.notessync.app.sync.protocol.NotebookBoardFactDto
 import com.notessync.app.sync.protocol.NotebookObjectAssignmentDto
@@ -60,6 +61,21 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
         return id
     }
 
+    fun renameNotebook(book: NotebookDto, name: String) = changeNotebook(book) {
+        it.copy(name = validName(name), updatedAt = nextTime(it.updatedAt))
+    }
+
+    fun setNotebookPassword(book: NotebookDto, password: PasswordRecord) = changeNotebook(book) {
+        it.copy(isProtected = true, passwordHash = password.hash, passwordSalt = password.salt,
+            updatedAt = nextTime(it.updatedAt))
+    }
+
+    private fun changeNotebook(book: NotebookDto, edit: (NotebookDto) -> NotebookDto) = store.edit { library ->
+        val current = library.writableBook(book.syncId)
+        check(current == book) { "Notebook was changed" }
+        library.copy(notebooks = library.notebooks + (book.syncId to edit(book)))
+    }
+
     fun setObjectMode(book: String, enabled: Boolean) = store.edit { library ->
         library.writableBook(book)
         val project = library.project(book)
@@ -95,7 +111,8 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
         title: String,
         content: String,
         deadline: TaskDeadlineDto?,
-        column: String? = null
+        column: String? = null,
+        dayKey: Long? = null
     ): String {
         val id = before?.syncId ?: uuid()
         store.edit { library ->
@@ -104,7 +121,7 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
                 check(library.objectBelongs(notebook.orEmpty(), objectId) && (objectId == null || isTask))
                 val stamp = nextTime(0)
                 val note = NoteDto(id, title, content, false, false, stamp, stamp, notebook,
-                    isTask = isTask, isCompleted = false, taskDeadline = deadline,
+                    dayKey = dayKey, isTask = isTask, isCompleted = false, taskDeadline = deadline,
                     diary = book?.isDiary == true, tablesData = "", subtasks = emptyList(),
                     pinned = false, purged = false, noteColor = "", drawingData = "")
                 val saved = library.save(note)
@@ -133,6 +150,20 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
 
     fun favorite(note: NoteDto) = changeNote(note) {
         it.copy(favorite = !it.favorite, updatedAt = nextTime(it.updatedAt))
+    }
+
+    fun pin(note: NoteDto) = changeNote(note) {
+        it.copy(pinned = it.pinned != true, updatedAt = nextTime(it.updatedAt))
+    }
+
+    fun moveToNotebook(note: NoteDto, notebook: String?) = store.edit { library ->
+        check(library.notes[note.syncId] == note && !note.deleted && note.purged != true && note.diary != true)
+        note.notebookSyncId?.let { library.writableBook(it) }
+        notebook?.let { library.writableBook(it) }
+        if (note.notebookSyncId == notebook) library else {
+            val detached = note.notebookSyncId?.let { library.assign(it, note.syncId, null) } ?: library
+            detached.save(note.copy(notebookSyncId = notebook, diary = false, updatedAt = nextTime(note.updatedAt)))
+        }
     }
 
     fun setDeleted(note: NoteDto, deleted: Boolean) = changeNote(note) {

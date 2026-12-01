@@ -18,6 +18,7 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/notes/drawing/NoteDrawing.kt",
             "$sharedPackage/notes/subtasks/Subtasks.kt",
             "$sharedPackage/tasks/running/RunningTaskEntry.kt",
+            "$sharedPackage/ui/calendar/CalendarMath.kt",
             "$sharedPackage/security/PasswordProtector.kt",
             "$sharedPackage/data/json/JsonDepth.kt",
             "$sharedPackage/sync/protocol/*.kt",

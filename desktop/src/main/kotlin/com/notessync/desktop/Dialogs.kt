@@ -47,6 +47,7 @@ import com.notessync.app.notes.board.BoardTemplatePlan
 import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.planTemplate
 import com.notessync.app.security.MAX_PASSWORD_LENGTH
+import com.notessync.app.security.MIN_PASSWORD_LENGTH
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookObjectDto
@@ -56,7 +57,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun NameDialog(title: String, initial: String, dismiss: () -> Unit, save: (String) -> Unit) {
@@ -93,24 +96,45 @@ internal fun UnlockDialog(verify: (String) -> Boolean, dismiss: () -> Unit, unlo
 }
 
 @Composable
+internal fun PasswordDialog(busy: Boolean, dismiss: () -> Unit, save: (String) -> Unit) {
+    var secret by remember { mutableStateOf("") }
+    var repeat by remember { mutableStateOf("") }
+    Form(t("Пароль блокнота", "Notebook password"), dismiss, confirm = { save(secret) },
+        enabled = !busy && secret.length >= MIN_PASSWORD_LENGTH && secret == repeat) {
+        OutlinedTextField(secret, { if (it.length <= MAX_PASSWORD_LENGTH) secret = it }, Modifier.fillMaxWidth(),
+            singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            label = { Text(t("Пароль", "Password")) })
+        OutlinedTextField(repeat, { if (it.length <= MAX_PASSWORD_LENGTH) repeat = it }, Modifier.fillMaxWidth(),
+            singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            label = { Text(t("Повторите пароль", "Confirm password")) })
+    }
+}
+
+@Composable
 internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, dismiss: () -> Unit,
     onSave: (String, String, TaskDeadlineDto?) -> Unit, export: (AttachmentDto) -> Unit) {
     val readOnlyBody = note?.hasPhoneEditorContent() == true || note?.deleted == true
-    val currentDate = note?.taskDeadline?.at?.let {
-        Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toString()
-    }.orEmpty()
+    val zone = ZoneId.systemDefault()
+    val initialDeadline = note?.taskDeadline?.at?.let { Instant.ofEpochMilli(it).atZone(zone) }
+    val currentDate = initialDeadline?.toLocalDate()?.toString().orEmpty()
+    val currentTime = initialDeadline?.toLocalTime()?.format(deadlineTimeFormat) ?: "23:59"
     var title by remember(note?.syncId) { mutableStateOf(note?.title.orEmpty()) }
     var body by remember(note?.syncId) { mutableStateOf(note?.content.orEmpty().let { if (readOnlyBody) it.take(20_000) else it }) }
     var date by remember(note?.syncId) { mutableStateOf(currentDate) }
+    var time by remember(note?.syncId) { mutableStateOf(currentTime) }
     val parsed = optionalDate(date)
+    val parsedTime = time.takeIf { it.length == 5 }?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
     val canSave = !busy && note?.deleted != true && (title.isNotBlank() || body.isNotBlank()) &&
-        (!task || date.isBlank() || parsed != null) &&
-        (note == null || title != note.title || (!readOnlyBody && body != note.content) || date != currentDate)
+        (!task || date.isBlank() || (parsed != null && parsedTime != null)) &&
+        (note == null || title != note.title || (!readOnlyBody && body != note.content) ||
+            date != currentDate || (date.isNotBlank() && time != currentTime))
     val titleLabel = if (task) t("Задача", "Task") else t("Заметка", "Note")
     Form(titleLabel, dismiss, confirm = if (note?.deleted == true) null else ({
         val deadline = when {
-            !task || currentDate == date -> note?.taskDeadline
-            else -> TaskDeadlineDto(parsed?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli())
+            !task || (currentDate == date && time == currentTime) -> note?.taskDeadline
+            else -> TaskDeadlineDto(parsed?.atTime(requireNotNull(parsedTime))?.atZone(zone)?.toInstant()?.toEpochMilli())
         }
         onSave(title, if (readOnlyBody) note?.content.orEmpty() else body, deadline)
     }), enabled = canSave) {
@@ -125,7 +149,12 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, dismiss:
         OutlinedTextField(body, { if (it.length <= 200_000) body = it },
             Modifier.fillMaxWidth().heightIn(max = 210.dp), minLines = 5, maxLines = 10, readOnly = readOnlyBody,
             label = { Text(t("Текст", "Text")) })
-        if (task) DateField(date, { date = it }, readOnly = note?.deleted == true, invalid = date.isNotBlank() && parsed == null)
+        if (task) {
+            DateField(date, { date = it }, readOnly = note?.deleted == true, invalid = date.isNotBlank() && parsed == null)
+            if (date.isNotBlank()) OutlinedTextField(time, { if (it.length <= 5) time = it }, Modifier.fillMaxWidth(),
+                singleLine = true, readOnly = note?.deleted == true, isError = parsedTime == null,
+                label = { Text(t("Время срока", "Deadline time") + " · HH:mm") })
+        }
         note?.attachments?.forEachIndexed { index, meta ->
             TextButton(onClick = { export(meta) }, enabled = !busy) {
                 Text(t("Сохранить вложение", "Save attachment") + " ${index + 1} · ${meta.mimeType}")
@@ -299,6 +328,8 @@ private fun StageFactEditor(note: NoteDto, column: BoardColumn, latest: BoardSta
 private fun optionalDate(value: String): LocalDate? =
     value.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         ?.takeIf { it.year in 1..9999 }
+
+private val deadlineTimeFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 @Composable
 private fun DateField(value: String, change: (String) -> Unit, readOnly: Boolean = false, invalid: Boolean = false) {
