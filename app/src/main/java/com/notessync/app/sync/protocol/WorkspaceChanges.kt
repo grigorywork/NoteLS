@@ -1,6 +1,7 @@
 package com.notessync.app.sync.protocol
 
 import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.BoardStageFact
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -23,11 +24,15 @@ data class NotebookObjectAssignmentDto(
 )
 
 @Serializable
+data class NotebookBoardFactDto(val objectId: String? = null, val fact: BoardStageFact)
+
+@Serializable
 data class NotebookWorkspaceDto(
     val notebookSyncId: String,
     val mode: WorkspaceModeDto? = null,
     val objects: List<NotebookObjectDto> = emptyList(),
-    val assignments: List<NotebookObjectAssignmentDto> = emptyList()
+    val assignments: List<NotebookObjectAssignmentDto> = emptyList(),
+    val facts: List<NotebookBoardFactDto> = emptyList()
 )
 
 @Serializable

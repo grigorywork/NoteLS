@@ -2,6 +2,7 @@ package com.notessync.app.data.board
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.notessync.app.data.local.repairLegacySyncIdentities
 
 internal val notebookObjectMigration = object : Migration(22, 23) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -45,5 +46,18 @@ internal val notebookObjectMigration = object : Migration(22, 23) {
                ON notebook_object_assignments(notebookId, objectId)"""
         )
         db.execSQL("CREATE TABLE IF NOT EXISTS board_templates (id TEXT NOT NULL PRIMARY KEY, payload TEXT NOT NULL)")
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS board_stage_facts (
+                notebookId INTEGER NOT NULL,
+                boardId TEXT NOT NULL,
+                noteSyncId TEXT NOT NULL,
+                columnId TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                PRIMARY KEY(notebookId, boardId, noteSyncId, columnId),
+                FOREIGN KEY(notebookId) REFERENCES notebooks(id) ON UPDATE NO ACTION ON DELETE CASCADE
+            )"""
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_board_stage_facts_noteSyncId ON board_stage_facts(noteSyncId)")
+        repairLegacySyncIdentities(db)
     }
 }

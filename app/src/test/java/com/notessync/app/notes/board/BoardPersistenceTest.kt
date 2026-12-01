@@ -75,6 +75,16 @@ class BoardPersistenceTest {
         assertEquals(payload, db.objectBoardDao().get(7)?.payload)
         assertEquals("Existing notebook", db.notebookDao().getById(7)?.name)
         assertNull(db.notebookObjectDao().mode(7))
+        val book = requireNotNull(db.notebookDao().getById(8))
+        val legacy = requireNotNull(db.noteDao().getById(9))
+        assertTrue(isBoardUuid(book.syncId))
+        assertTrue(isBoardUuid(legacy.syncId))
+        assertEquals("Старое тело 🚀", legacy.content)
+        assertEquals(book.id, legacy.notebookId)
+        val objects = com.notessync.app.data.board.NotebookObjectStore(app, db)
+        assertTrue(objects.setMode(book, true) { true })
+        val objectId = requireNotNull(objects.create(book, "Объект") { true }).id
+        assertTrue(objects.move(book, legacy.id, legacy.syncId, objectId) { true })
     }
 
     private fun seedLegacyNotebook(version: Int, boardPayload: String? = null) {
@@ -102,6 +112,16 @@ class BoardPersistenceTest {
                 arrayOf(UUID.randomUUID().toString())
             )
             if (boardPayload != null) {
+                old.execSQL(
+                    "INSERT INTO notebooks (id,syncId,name,isDeleted,isProtected,createdAt,updatedAt,dirty,isDiary) " +
+                        "VALUES (8,'','No sync yet',0,0,1,1,0,0)"
+                )
+                old.execSQL(
+                    "INSERT INTO notes (id,syncId,notebookId,title,content,isFavorite,isDeleted,createdAt,isTask,isCompleted," +
+                        "taskColor,taskElapsedMillis,taskCountdownMillis,isProtected,updatedAt,dirty) " +
+                        "VALUES (9,'',8,'Existing task',?,0,0,1,1,0,'blue',0,0,0,1,0)",
+                    arrayOf("Старое тело 🚀")
+                )
                 old.execSQL("INSERT INTO object_boards (notebookId, payload) VALUES (7, ?)", arrayOf(boardPayload))
             }
             old.version = version

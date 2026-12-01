@@ -87,7 +87,7 @@ def run(apk, schema, output):
     hierarchy = DrawingInput()
     hierarchy.prepare()
     ui.tree = hierarchy.tree
-    set_screen(540, 1000, 200)
+    set_screen(400, 1000, 200)
     start_notes()
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     fixture = output / "workspace-fixture"
@@ -120,11 +120,19 @@ def run(apk, schema, output):
     ui.snapshot("04-analytics", expected_package=ui.PACKAGE, required_text="Сейчас на этапах")
     ui.tap_when_ready("Внести данные")
     ui.snapshot("05-manual-analytics", expected_package=ui.PACKAGE, required_text="Получатель")
+    ui.tap_when_ready("Дата")
+    ui.snapshot("06-narrow-date", expected_package=ui.PACKAGE, required_text="Год")
+    for field, value in (("Число", "10"), ("Месяц", "12"), ("Год", "2026")):
+        ui.tap_when_ready(field)
+        ui.adb("shell", "input", "text", value)
+    ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    ui.tap_when_ready("Выбрать")
     ui.tap_when_ready("Получатель")
     ui.adb("shell", "input", "text", "FixtureRecipient")
     ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
     ui.tap_when_ready("Сохранить")
     ui.wait_for_control("Сейчас на этапах")
+    ui.snapshot("07-saved-analytics", expected_package=ui.PACKAGE, required_text="FixtureRecipient")
 
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     connection, _, _ = running.copy_database(fixture)
@@ -136,14 +144,18 @@ def run(apk, schema, output):
         assert [column["name"] for column in active] == STAGES
         assert active[0]["id"] == original_queue
         assert set(persisted["placements"]) == members
-        details = list(persisted["facts"].values())
+        assert not persisted.get("facts")
+        details = [json.loads(value) for value, in connection.execute(
+            "SELECT payload FROM board_stage_facts WHERE boardId = ?", (object_id,)
+        )]
         assert len(details) == 1 and details[0]["recipient"] == "FixtureRecipient"
-        assert details[0]["columnId"] == original_queue
+        assert details[0]["columnId"] == original_queue and details[0]["dateEpochDay"] == 20797
     connection.close()
     shutil.rmtree(fixture)
     return {
         "status": "pass", "api": api, "apk_sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
         "preserved_queue_and_cards": True, "undo": True, "stored_manual_analytics": True,
+        "saved_details_visible": True, "narrow_date_entry": True,
         "fixture": {"objects": 25, "tasks": 291}, "pss": {"objects_overview": overview_pss, "open_board": board_pss},
     }
 

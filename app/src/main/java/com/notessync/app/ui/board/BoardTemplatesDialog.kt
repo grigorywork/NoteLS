@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -38,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -103,11 +106,17 @@ internal fun BoardTemplatesDialog(
         onDismissRequest = { if (!working) dismiss() },
         title = { Text(uiText("Шаблоны")) },
         text = {
-            LazyColumn(Modifier.heightIn(max = 440.dp)) {
+            LazyColumn(Modifier.heightIn(max = 440.dp).selectableGroup()) {
                 items(available, key = { it.id }) { template ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = template.id == selected.id, onClick = { selectedId = template.id }, enabled = !working)
-                        Column(Modifier.weight(1f)) {
+                    Row(
+                        Modifier.fillMaxWidth().selectable(
+                            selected = template.id == selected.id, enabled = !working, role = Role.RadioButton,
+                            onClick = { selectedId = template.id }
+                        ).padding(start = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = template.id == selected.id, onClick = null, enabled = !working)
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
                             Text(template.name)
                             Text(template.columns.joinToString(" → ") { it.name },
                                 style = MaterialTheme.typography.bodySmall)

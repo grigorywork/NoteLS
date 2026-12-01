@@ -1,6 +1,7 @@
 package com.notessync.app.notes.board
 
 import kotlinx.serialization.Serializable
+import java.util.UUID
 
 @Serializable
 internal data class BoardTemplateColumn(val id: String, val name: String, val role: BoardColumnRole? = null)
@@ -40,6 +41,23 @@ internal fun ObjectBoard.planTemplate(template: BoardTemplate): BoardTemplatePla
     }
     return BoardTemplatePlan(retained, available.map { it.id })
 }
+
+internal fun ObjectBoard.stableTemplateColumnIds(
+    notebookSyncId: String,
+    objectId: String?,
+    template: BoardTemplate,
+    plan: BoardTemplatePlan
+): Map<String, String> = template.columns.asSequence()
+    .filterNot { it.id in plan.retained }
+    .associate { stage ->
+        // The same scope and stage converge when peers apply a template independently.
+        // A removed stage keeps its tombstone and gets a new identity on reapplication.
+        val prefix = "notels/template-column/$notebookSyncId/${objectId.orEmpty()}/${stage.id}"
+        val id = generateSequence(0) { it + 1 }.map { generation ->
+            UUID.nameUUIDFromBytes("$prefix/$generation".toByteArray(Charsets.UTF_8)).toString()
+        }.first { it !in columns }
+        stage.id to id
+    }
 
 internal fun ObjectBoard.applyTemplate(
     template: BoardTemplate,

@@ -20,23 +20,22 @@ private const val BOARD_CARD_COLUMNS = CARD_ID_AND_TITLE +
 
 internal fun buildBoardCardQuery(owner: NotebookEntity, search: String, sort: NoteSort,
     access: ProtectionState, objectId: String? = null): SimpleSQLiteQuery {
-    val sql = StringBuilder(
-        "SELECT $BOARD_CARD_COLUMNS FROM notes JOIN notebooks ON notebooks.id = notes.notebookId" +
-            " WHERE notes.notebookId = ? AND notebooks.syncId = ? AND notebooks.syncId != ''" +
+    val sql = StringBuilder("SELECT $BOARD_CARD_COLUMNS FROM notes")
+    if (objectId != null) sql.append(" INDEXED BY index_notes_syncId")
+    sql.append(" JOIN notebooks ON notebooks.id = notes.notebookId")
+    if (objectId != null) sql.append(
+        """ JOIN notebook_object_assignments a ON a.noteSyncId = notes.syncId AND a.notebookId = notes.notebookId
+            JOIN notebook_objects o ON o.id = a.objectId AND o.notebookId = a.notebookId
+            JOIN notebook_object_modes m ON m.notebookId = o.notebookId"""
+    )
+    sql.append(
+        " WHERE notes.notebookId = ? AND notebooks.syncId = ? AND notebooks.syncId != ''" +
             " AND notebooks.isDeleted = 0 AND notebooks.isDiary = 0 AND (notebooks.isProtected = 0 OR ? = 1)" +
             " AND notes.isPurged = 0 AND notes.isDeleted = 0"
     )
     val args = mutableListOf<Any>(owner.id, owner.syncId, if (owner.id in access.notebookIds) 1 else 0)
     if (objectId != null) {
-        sql.append(
-            """ AND EXISTS (
-                SELECT 1 FROM notebook_object_assignments a
-                JOIN notebook_objects o ON o.id = a.objectId AND o.notebookId = a.notebookId
-                JOIN notebook_object_modes m ON m.notebookId = a.notebookId
-                WHERE a.noteSyncId = notes.syncId AND a.notebookId = notes.notebookId
-                    AND o.id = ? AND o.deleted = 0 AND m.enabled = 1
-            )"""
-        )
+        sql.append(" AND o.id = ? AND o.deleted = 0 AND m.enabled = 1")
         args.add(objectId)
     }
     sql.appendCardProtection(access.taskSyncIds, args)

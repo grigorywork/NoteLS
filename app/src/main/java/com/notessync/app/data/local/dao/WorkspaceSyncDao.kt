@@ -35,6 +35,7 @@ internal interface WorkspaceSyncDao {
                   EXISTS (SELECT 1 FROM notebook_object_modes m WHERE m.notebookId = n.id)
                   OR EXISTS (SELECT 1 FROM notebook_objects o WHERE o.notebookId = n.id)
                   OR EXISTS (SELECT 1 FROM notebook_object_assignments a WHERE a.notebookId = n.id)
+                  OR EXISTS (SELECT 1 FROM board_stage_facts f WHERE f.notebookId = n.id)
               ))
            UNION ALL
            SELECT 0, n.syncId, NULL, m.enabled, NULL, NULL, m.revisionCounter, m.revisionReplicaId, NULL,
@@ -55,7 +56,11 @@ internal interface WorkspaceSyncDao {
            SELECT 3, NULL, t.id, 0, NULL, NULL, 0, NULL, t.payload,
                   NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
            FROM board_templates t
-           ORDER BY kind, owner, id"""
+           UNION ALL
+           SELECT 4, n.syncId, f.noteSyncId, 0, f.columnId, NULLIF(f.boardId, ''), 0, NULL, f.payload,
+                  NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+           FROM board_stage_facts f JOIN notebooks n ON n.id = f.notebookId
+           WHERE n.isDeleted = 0 AND n.isDiary = 0"""
     )
     suspend fun snapshot(since: Long): List<WorkspaceSyncRow>
 }
