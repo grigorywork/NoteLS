@@ -55,6 +55,8 @@ object Drawings {
     const val MAX_LIBRARY_BYTES = 16L * 1024 * 1024
     const val MAX_DRAWINGS = 10_000
     private val identity = Regex("[A-Za-z0-9_-]{1,80}")
+    private val strokeKeys = setOf("id", "points", "color", "width")
+    private val pointKeys = setOf("x", "y")
     private val json = Json { encodeDefaults = true }
     private val compatible = Json { ignoreUnknownKeys = true }
     private fun check(value: Boolean, problem: DrawingProblem = DrawingProblem.INVALID) {
@@ -108,13 +110,13 @@ object Drawings {
             var pointCount = 0L
             if (rows != null) for (row in rows) {
                 val stroke = row as? JsonObject ?: throw DrawingException(DrawingProblem.INVALID)
-                if (stroke.keys.any { it !in setOf("id", "points", "color", "width") }) extended = true
+                if (stroke.keys.any { it !in strokeKeys }) extended = true
                 val points = stroke["points"] as? JsonArray
                 if (points != null) {
                     pointCount += points.size
                     check(points.size <= MAX_STROKE_POINTS && pointCount <= MAX_POINTS, DrawingProblem.LIMIT)
                 }
-                if (points != null && points.any { point -> (point as? JsonObject)?.keys?.any { it !in setOf("x", "y") } == true })
+                if (points != null && points.any { point -> (point as? JsonObject)?.keys?.any { it !in pointKeys } == true })
                     extended = true
             }
             val documentData = if (version == 1 && "width" in root) JsonObject(root - "width") else root

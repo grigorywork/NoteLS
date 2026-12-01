@@ -399,10 +399,9 @@ class RoomSyncDataSource(
                 var committed = false
                 try {
                     db.withTransaction {
-                        val parent = db.noteDao().getBySyncId(meta.noteSyncId) ?: return@withTransaction
-                        if (parent.isPurged) return@withTransaction
+                        val parentId = db.noteDao().findUnpurgedNoteId(meta.noteSyncId) ?: return@withTransaction
                         val row = attachments.getBySyncId(meta.syncId) ?: return@withTransaction
-                        if (row.noteId != parent.id) return@withTransaction
+                        if (row.noteId != parentId) return@withTransaction
                         // Copies can share the original path, including a path named after this row's UUID.
                         val file = if (attachments.hasOtherFileReference(row.filePath, row.id)) {
                             File.createTempFile("sync-", ".attachment", attachmentsDir).also { detachedFile = it }
@@ -420,8 +419,7 @@ class RoomSyncDataSource(
 
     override suspend fun writeAttachmentBytes(meta: AttachmentDto, data: ByteArray) = withContext(Dispatchers.IO + NonCancellable) {
         SyncLimits.attachment(meta)
-        val parent = db.noteDao().getBySyncId(meta.noteSyncId) ?: return@withContext
-        if (parent.isPurged) return@withContext
+        if (db.noteDao().findUnpurgedNoteId(meta.noteSyncId) == null) return@withContext
         receiveAttachment(meta).use { sink -> sink.output.write(data); sink.commit() }
     }
 

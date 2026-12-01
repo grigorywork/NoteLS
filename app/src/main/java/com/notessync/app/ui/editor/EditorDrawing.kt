@@ -68,10 +68,12 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
     if (!state.present) return
     val paper = state.document
     var drawing by remember(identity) { mutableStateOf(false) }
-    var color by remember(identity) { mutableStateOf(0xff202124L) }
+    var color by remember(identity) { mutableLongStateOf(0xff202124L) }
     var width by remember(identity) { mutableIntStateOf(60) }
     var menu by remember(identity, enabled, paper != null) { mutableStateOf<DrawingMenu?>(null) }
-    var pending by remember(identity) { mutableStateOf<List<InkPoint>>(emptyList()) }
+    val pendingPath = remember(identity) { Path() }
+    var pendingStart by remember(identity) { mutableStateOf(Offset.Zero) }
+    var pendingCount by remember(identity) { mutableIntStateOf(0) }
     val commit by rememberUpdatedState(onStroke)
     val focus = LocalFocusManager.current
     val active = enabled && drawing && LocalWindowInfo.current.isWindowFocused && paper != null
@@ -146,24 +148,33 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
                 Canvas(Modifier.width(canvasWidth).height(canvasHeight).border(1.dp, MaterialTheme.colorScheme.outline)
                     .clipToBounds().testTag("drawing-paper").semantics { contentDescription = label }
                     .pointerInput(identity, active, paper, color, width, viewportWidth, gestureLeft, gestureRight) {
-                        if (!active) { pending = emptyList(); return@pointerInput }
+                        if (!active) { pendingCount = 0; return@pointerInput }
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = true)
                             fun point(position: Offset) = InkPoint(
                                 (position.x / size.width * paper.width).toInt().coerceIn(0, paper.width),
                                 (position.y / size.width * paper.width).toInt().coerceIn(0, paper.height))
-                            var overflow = false
+                            val first = point(down.position)
                             val points = ArrayList<InkPoint>()
-                            points += point(down.position); pending = points.toList(); down.consume()
+                            points += first
+                            pendingStart = Offset(first.x.toFloat(), first.y.toFloat())
+                            pendingPath.reset()
+                            pendingPath.moveTo(first.x.toFloat(), first.y.toFloat())
+                            pendingCount = 1
+                            down.consume()
                             try {
                                 while (true) {
                                     val event = awaitPointerEvent()
                                     val current = event.changes.find { it.id == down.id } ?: break
                                     if (event.changes.any { it.id != down.id && it.pressed } || current.isConsumed) break
                                     val next = point(current.position)
-                                    if (next != points.last()) {
-                                        if (points.size <= Drawings.MAX_STROKE_POINTS) points += next else overflow = true
-                                        pending = points.take(Drawings.MAX_STROKE_POINTS)
+                                    if (points.size <= Drawings.MAX_STROKE_POINTS && next != points.last()) {
+                                        points += next
+                                        if (points.size <= Drawings.MAX_STROKE_POINTS) {
+                                            // Mutate the path on the UI thread. The draw phase observes the count.
+                                            pendingPath.lineTo(next.x.toFloat(), next.y.toFloat())
+                                            pendingCount = points.size
+                                        } else pendingCount = 0
                                     }
                                     current.consume()
                                     if (!current.pressed) {
@@ -171,9 +182,11 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
                                         commit(InkStroke(UUID.randomUUID().toString(), points.toList(), color, width))
                                         break
                                     }
-                                    if (overflow) pending = emptyList()
                                 }
-                            } finally { pending = emptyList() }
+                            } finally {
+                                pendingCount = 0
+                                pendingPath.reset()
+                            }
                         }
                     }) {
                     drawRect(Color.White)
@@ -185,12 +198,9 @@ internal fun EditorDrawing(state: DrawingState, identity: String, enabled: Boole
                                 Offset(stroke.points[0].x.toFloat(), stroke.points[0].y.toFloat()))
                             else drawPath(path, Color(stroke.color), style = Stroke(stroke.width.toFloat(), cap = StrokeCap.Round))
                         }
-                        if (pending.isNotEmpty()) {
-                            val path = Path().apply { pending.forEachIndexed { index, p ->
-                                if (index == 0) moveTo(p.x.toFloat(), p.y.toFloat()) else lineTo(p.x.toFloat(), p.y.toFloat())
-                            } }
-                            if (pending.size == 1) drawCircle(Color(color), width / 2f, Offset(pending[0].x.toFloat(), pending[0].y.toFloat()))
-                            else drawPath(path, Color(color), style = Stroke(width.toFloat(), cap = StrokeCap.Round))
+                        when {
+                            pendingCount == 1 -> drawCircle(Color(color), width / 2f, pendingStart)
+                            pendingCount > 1 -> drawPath(pendingPath, Color(color), style = Stroke(width.toFloat(), cap = StrokeCap.Round))
                         }
                         restore()
                     }
