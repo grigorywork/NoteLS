@@ -182,6 +182,17 @@ internal fun ObjectBoardView(
             if (latestCards[moving]?.isCompleted != false) null else queueGuide(queue, moving)
         }
     }
+    fun releaseDrag(source: BoardDrag) {
+        val target = columnBounds.entries.firstOrNull { dragPoint in it.value } ?: return
+        val latest = latestCards[source.identity] ?: return
+        val destination = target.key
+        if (destination != null && destination in latestQueueColumns && !latest.isCompleted) {
+            val position = queueGuide(destination, source.identity)?.let { (anchor, before) ->
+                if (before) QueueTarget.Before(anchor.syncId) else QueueTarget.After(anchor.syncId)
+            } ?: QueueTarget.Last
+            queueMove(latest, destination, position)
+        } else if (destination != source.columnId) dropCard(latest, destination)
+    }
     val edge = with(density) { 38.dp.toPx() }
     val scrollDirection by remember(edge, scroll) {
         derivedStateOf {
@@ -233,13 +244,16 @@ internal fun ObjectBoardView(
                 val down = awaitFirstDown(requireUnconsumed = false)
                 val point = boardOrigin + down.position
                 val source = cardBounds.values.firstOrNull { point in it.bounds } ?: return@awaitEachGesture
-                val start = if (down.type == PointerType.Mouse || handleBounds[source.identity]?.contains(point) == true) {
+                if (source.columnId != null && source.columnId in latestQueueColumns &&
+                    handleBounds[source.identity]?.contains(point) == true) return@awaitEachGesture
+                val start = if (down.type == PointerType.Mouse) {
                     awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
                 } else awaitLongPressOrCancellation(down.id)
                 if (start == null) return@awaitEachGesture
                 start.consume()
                 dragPoint = boardOrigin + start.position
-                dragging = BoardDrag(source.identity, point - source.origin, source.width)
+                val active = BoardDrag(source.identity, source.columnId, point - source.origin, source.width)
+                dragging = active
                 try {
                     val released = drag(start.id) { change ->
                         dragPoint = boardOrigin + change.position
@@ -247,17 +261,7 @@ internal fun ObjectBoardView(
                     }
                     if (released) {
                         currentEvent.changes.filter { it.changedToUp() }.forEach { it.consume() }
-                        val target = columnBounds.entries.firstOrNull { dragPoint in it.value }
-                        val latest = latestCards[source.identity]
-                        if (target != null && latest != null) {
-                            val destination = target.key
-                            if (destination != null && destination in latestQueueColumns && !latest.isCompleted) {
-                                val position = queueGuide(destination, source.identity)?.let { (anchor, before) ->
-                                    if (before) QueueTarget.Before(anchor.syncId) else QueueTarget.After(anchor.syncId)
-                                } ?: QueueTarget.Last
-                                queueMove(latest, destination, position)
-                            } else if (destination != source.columnId) dropCard(latest, destination)
-                        }
+                        releaseDrag(active)
                     }
                 } finally { dragging = null }
             }
@@ -390,6 +394,27 @@ internal fun ObjectBoardView(
                                             onCountdown = { countdownTarget = identity },
                                             queueNumber = if (isQueue) index + 1 else null,
                                             onHandlePosition = { handleBounds[identity] = it },
+                                            onHandleDragStart = { point ->
+                                                val source = cardBounds[identity]
+                                                if (source != null && identity in latestCards) {
+                                                    dragPoint = point
+                                                    dragging = BoardDrag(identity, source.columnId,
+                                                        point - source.origin, source.width)
+                                                }
+                                            },
+                                            onHandleDrag = { point ->
+                                                if (dragging?.identity == identity) dragPoint = point
+                                            },
+                                            onHandleDragEnd = { released ->
+                                                val source = dragging?.takeIf { it.identity == identity }
+                                                if (source != null) {
+                                                    try {
+                                                        if (released) releaseDrag(source)
+                                                    } finally {
+                                                        dragging = null
+                                                    }
+                                                }
+                                            },
                                             queueOptions = if (isQueue && columnId != null) buildList {
                                                 if (index > 0) {
                                                     add("В начало очереди" to { queueMove(note, columnId, QueueTarget.First) })
@@ -532,7 +557,7 @@ private val completedColumn = BoardColumn(COMPLETED_COLUMN, "", Long.MAX_VALUE, 
 private data class BoardCardBounds(val identity: NoteIdentity, val columnId: String?,
     val bounds: Rect, val origin: Offset, val width: Int)
 
-private data class BoardDrag(val identity: NoteIdentity, val grab: Offset, val width: Int)
+private data class BoardDrag(val identity: NoteIdentity, val columnId: String?, val grab: Offset, val width: Int)
 
 private fun NoteCardEntry.identity() = NoteIdentity(id, syncId)
 
