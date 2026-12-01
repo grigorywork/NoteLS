@@ -26,8 +26,8 @@ internal fun noteCardContainer(note: NoteListEntry): Color {
 
 /** Keep the selected hue, with readable text in both themes. No per-frame color calculation. */
 @Composable
-internal fun noteAccent(note: NoteListEntry): Color {
-    val background = noteCardContainer(note).compositeOver(MaterialTheme.colorScheme.surface)
+internal fun noteAccent(note: NoteListEntry, container: Color = noteCardContainer(note)): Color {
+    val background = container.compositeOver(MaterialTheme.colorScheme.surface)
     val fallback = if (background.luminance() > .179f) Color(0xFF1D1B20) else Color.White
     val raw = if (note.isTask) taskColorOption(note.taskColor).accent
         else if (note.noteColor.isNotEmpty()) taskColorOption(note.noteColor).accent else fallback

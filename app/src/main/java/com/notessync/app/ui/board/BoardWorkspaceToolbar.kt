@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Check
@@ -47,61 +48,69 @@ internal fun BoardWorkspaceToolbar(
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f, fill = false)) {
-                OutlinedButton(onClick = { picker = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                    Icon(Icons.Default.Book, null, Modifier.size(18.dp))
-                    Text(owner?.name ?: uiText("Выбрать блокнот"), Modifier.weight(1f, fill = false).padding(horizontal = 6.dp),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(18.dp))
-                }
-                DropdownMenu(picker, { picker = false }) {
-                    notebooks.forEach { book ->
-                        DropdownMenuItem(text = { Text(book.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            modifier = Modifier.testTag("board-notebook-${book.id}"),
-                            leadingIcon = {
-                                Icon(when {
-                                    book.id == owner?.id -> Icons.Default.Check
-                                    comparisonBooks.none { it.id == book.id } -> Icons.Default.Lock
-                                    else -> Icons.Default.Book
-                                }, null)
-                            },
-                            onClick = { picker = false; onPick(book) })
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val compact = maxWidth < 480.dp
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(if (compact) Modifier.weight(1f) else Modifier.widthIn(max = 320.dp)) {
+                    OutlinedButton(onClick = { picker = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Icon(Icons.Default.Book, null, Modifier.size(18.dp))
+                        Text(owner?.name ?: uiText("Выбрать блокнот"), Modifier.weight(1f, fill = false).padding(horizontal = 6.dp),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(18.dp))
                     }
-                    DropdownMenuItem(text = { Text(uiText("Сравнить блокноты")) }, enabled = comparisonBooks.size >= 2,
-                        leadingIcon = { Icon(Icons.Default.ViewColumn, null) },
-                        onClick = {
-                            picker = false
-                            stagedIds = comparison.ifEmpty { listOfNotNull(owner?.id) }
-                            comparing = true
-                        })
+                    DropdownMenu(picker, { picker = false }) {
+                        notebooks.forEach { book ->
+                            DropdownMenuItem(text = { Text(book.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                modifier = Modifier.testTag("board-notebook-${book.id}"),
+                                leadingIcon = {
+                                    Icon(when {
+                                        book.id == owner?.id -> Icons.Default.Check
+                                        comparisonBooks.none { it.id == book.id } -> Icons.Default.Lock
+                                        else -> Icons.Default.Book
+                                    }, null)
+                                },
+                                onClick = { picker = false; onPick(book) })
+                        }
+                        DropdownMenuItem(text = { Text(uiText("Сравнить блокноты")) }, enabled = comparisonBooks.size >= 2,
+                            leadingIcon = { Icon(Icons.Default.ViewColumn, null) },
+                            onClick = {
+                                picker = false
+                                stagedIds = comparison.ifEmpty { listOfNotNull(owner?.id) }
+                                comparing = true
+                            })
+                    }
                 }
-            }
-            val searchVisible = search || query.isNotEmpty()
-            IconButton(onClick = {
-                search = !searchVisible
-                if (!search) { setQuery(""); keyboard?.hide() }
-            }) {
-                Icon(if (searchVisible) Icons.Default.Close else Icons.Default.Search,
-                    uiText(if (searchVisible) "Закрыть поиск" else "Поиск заметок"))
-            }
-            SingleChoiceSegmentedButtonRow {
-                SegmentedButton(selected = false, onClick = onList, icon = {},
-                    shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-                    Text(uiText("Список"), maxLines = 1)
+                val searchVisible = search || query.isNotEmpty()
+                IconButton(onClick = {
+                    search = !searchVisible
+                    if (!search) { setQuery(""); keyboard?.hide() }
+                }) {
+                    Icon(if (searchVisible) Icons.Default.Close else Icons.Default.Search,
+                        uiText(if (searchVisible) "Закрыть поиск" else "Поиск заметок"))
                 }
-                SegmentedButton(selected = true, onClick = {}, icon = {},
-                    shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-                    Text(uiText("Доска"), maxLines = 1)
+                if (!compact) Spacer(Modifier.weight(1f))
+                SingleChoiceSegmentedButtonRow {
+                    SegmentedButton(selected = false, onClick = onList, icon = {},
+                        modifier = if (compact) Modifier.width(48.dp) else Modifier,
+                        shape = SegmentedButtonDefaults.itemShape(0, 2)) {
+                        if (compact) Icon(Icons.AutoMirrored.Filled.ViewList, uiText("Список"), Modifier.size(20.dp))
+                        else Text(uiText("Список"), maxLines = 1)
+                    }
+                    SegmentedButton(selected = true, onClick = {}, icon = {},
+                        modifier = if (compact) Modifier.width(48.dp) else Modifier,
+                        shape = SegmentedButtonDefaults.itemShape(1, 2)) {
+                        if (compact) Icon(Icons.Default.ViewColumn, uiText("Доска"), Modifier.size(20.dp))
+                        else Text(uiText("Доска"), maxLines = 1)
+                    }
                 }
-            }
-            Box {
-                FilledTonalIconButton(enabled = owner != null, onClick = { add = true }) {
-                    Icon(Icons.Default.Add, uiText("Добавить"))
-                }
-                DropdownMenu(add, { add = false }) {
-                    DropdownMenuItem(text = { Text(uiText("Новая заметка")) }, onClick = { add = false; onCreate(false) })
-                    DropdownMenuItem(text = { Text(uiText("Новая задача")) }, onClick = { add = false; onCreate(true) })
+                Box {
+                    FilledTonalIconButton(enabled = owner != null, onClick = { add = true }) {
+                        Icon(Icons.Default.Add, uiText("Добавить"))
+                    }
+                    DropdownMenu(add, { add = false }) {
+                        DropdownMenuItem(text = { Text(uiText("Новая заметка")) }, onClick = { add = false; onCreate(false) })
+                        DropdownMenuItem(text = { Text(uiText("Новая задача")) }, onClick = { add = false; onCreate(true) })
+                    }
                 }
             }
         }

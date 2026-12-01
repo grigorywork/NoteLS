@@ -466,7 +466,7 @@ fun NoteEditorScreen(
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
         val viewportHeight = maxHeight
-        val inputMinHeight = (viewportHeight - 120.dp).coerceAtLeast(160.dp)
+        val inputMinHeight = if (boardCard) 112.dp else (viewportHeight - 120.dp).coerceAtLeast(160.dp)
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             if (!ui.showMedia) {
             AudioRecordingPanel(viewModel.audioCapture, captureState)
