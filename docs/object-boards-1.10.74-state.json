@@ -1,7 +1,7 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "audit_in_progress",
+  "status": "audit_complete_optimization_pending",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
@@ -14,13 +14,10 @@
   "product_implementation_started": true,
   "designs_requested": 5,
   "designs_generated": 5,
-  "live_CI": {
-    "run_id": 46565079024,
-    "phase": "natural countdown expiry, analytics return and repeated identical Android workload"
-  },
+  "live_CI": null,
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T03:03:55.005921+00:00",
+  "updated_at": "2026-12-01T03:23:39.817732+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -136,8 +133,8 @@
       ]
     },
     "audit": {
-      "status": "in_progress",
-      "active_millis": 6094088,
+      "status": "verified",
+      "active_millis": 7204242,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -290,6 +287,20 @@
           ],
           "ended_utc": "2026-12-01T03:03:29.643+00:00",
           "active_ms": 301921
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T03:05:09.641+00:00",
+          "evidence": [
+            "Prepare stable Board and widget recovery guard cases for a protected owner or a replacement with an identical local ID.",
+            "Verified identical-apk emulator variation and natural timeout after motion, saw the old full-screen editor after Analytics and staged a direct Board/list root discriminator. Traced safe saved-state solution retaining immediate disposal and protected-owner guards.",
+            "Verified Android fallback hides both replacement and newly protected owners under the same saved task. Prepared isolated actual Analytics Back and rich table editing checks without changing the app.",
+            "Recorded native recovery, renderer variance, and rollback observations. App refactor source still frozen for the last independent actual editor and route coverage.",
+            "Verified actual table editing, same-note reopen and actual Back from the existing Analytics. Validated ten late artifact digests and 59 PNG signatures, and all 209 existing host-probe unit tests. Product tree and canonical main frozen and clean.",
+            "Completed the full active audit with exact evidence in eight correction areas and all candidate performance baselines. Product app remains unchanged since verified refactor."
+          ],
+          "ended_utc": "2026-12-01T03:23:39.795+00:00",
+          "active_ms": 1110154
         }
       ],
       "reproductions": [
@@ -435,6 +446,33 @@
           "lost_selected_notebook_after_process_death": true,
           "actual_calendar_widget_inserted_untouched_drafts": 1,
           "typed_draft_unchanged": true
+        },
+        {
+          "run_id": 46565079024,
+          "proof_artifact_id": 15446489993,
+          "countdown_expired_after_move": true,
+          "stopwatch_continued": true,
+          "same_apk_a_a_single_variation_pct": 5.97,
+          "same_apk_a_a_comparison_variation_pct": 16.33
+        },
+        {
+          "run_id": 46566263739,
+          "proof_artifact_id": 15448685749,
+          "replaced_notebook_stayed_hidden": true,
+          "protected_notebook_stayed_hidden": true
+        },
+        {
+          "run_id": 46566814151,
+          "proof_artifact_id": 15448282260,
+          "editable_table_from_card_preserved_bold_and_contents": true
+        },
+        {
+          "run_id": 46567323694,
+          "proof_artifact_id": 15448023226,
+          "single_existing_analytics_control": true,
+          "actual_edge_back": true,
+          "same_notebook_returned": true,
+          "board_mode_returned": false
         }
       ],
       "host_sql_cases": {
@@ -442,7 +480,24 @@
         "emitted_row_instances_in_comparison": 19725,
         "replaced_owner_excluded": true,
         "sqlite_version": "3.53.1"
-      }
+      },
+      "ended_at": "2026-12-01T03:23:39.795+00:00",
+      "confirmed_correction_scopes": [
+        "Shared attachment bytes overwritten by sync, including when SQLite metadata rollback occurs.",
+        "Opening the Calendar widget saves one untouched blank draft.",
+        "Unplaced board cards ignore selected ordering.",
+        "A stale board action dialog can retarget a replacement note at the same numeric row ID.",
+        "A widget-opened editor can restore a distinct replacement note under the same numeric row ID.",
+        "A secondary compared board misses its natural deadline change.",
+        "Board-only edits do not wake the foreground automatic sync observer.",
+        "Android process restoration loses the selected notebook, and the Analytics round-trip loses Board mode."
+      ],
+      "measured_optimization_scopes": [
+        "Use a smaller Board projection with exact fresh-owner identity and narrow invalidation.",
+        "Load visible comparison panes and suspend list-only subscriptions while the Board is active.",
+        "Avoid storing an empty board when the user only visits it.",
+        "Keep live timer text without the full-screen countdown animation on each board tile."
+      ]
     },
     "optimization": {
       "status": "pending",
