@@ -108,11 +108,11 @@ def run(apk, schema, output, width, height, density, read_only=False):
     wait_for_tile(1)
     select_comparison()
     ui.tap_when_ready('Сравнить')
-    first = ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, 'Закрыть сравнение') and note_visible(root, 1),
-                            description='comparison starts at its first notebook')
+    wide = width / density * 160 >= 580
+    first = ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, 'Закрыть сравнение') and note_visible(root, 1)
+                             and (not wide or visible_boards(root, width)[:2] == [1, 2]),
+                             description='comparison renders its first notebook and the second on a wide screen')
     initially_visible = visible_boards(first, width)
-    if width / density * 160 >= 580:
-        assert initially_visible[:2] == [1, 2], initially_visible
     reached = set(initially_visible)
     visible_steps = [initially_visible]
     ui.snapshot('comparison-start', expected_package=ui.PACKAGE, required_text=note_title(1))
