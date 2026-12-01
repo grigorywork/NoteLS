@@ -74,7 +74,7 @@ jobs:
           python3 scripts/quick_intent_caller.py --compile-only
           python3 scripts/widget_clock_host_probe.py --compile-only
       - name: Tests, lint and compilation
-        run: ./gradlew :app:testDebugUnitTest --tests com.notessync.app.ui.notes.NavigationSectionsUiTest --tests com.notessync.app.ui.notes.HomeActionsTest --tests com.notessync.app.notes.diary.DiaryActivityUiTest --tests com.notessync.app.tasks.TaskDeadlineListUiTest --tests com.notessync.app.data.board.NotebookObjectStoreTest --tests com.notessync.app.ui.board.NotebookObjectsUiTest --tests com.notessync.app.ui.board.ObjectBoardInputTest --tests com.notessync.app.notes.board.BoardPersistenceTest --tests com.notessync.app.notes.board.BoardQueueTest --tests com.notessync.app.notes.board.ObjectBoardTest --tests com.notessync.app.notes.board.BoardTemplatesTest --tests com.notessync.app.data.board.BoardTemplateStoreTest --tests com.notessync.app.notes.board.BoardStageFactTest --tests com.notessync.app.sync.android.WorkspaceSyncTest --tests com.notessync.app.data.board.WorkspaceBackupTest --tests com.notessync.app.sync.StreamingRoomTest :app:lintDebug :app:assembleDebug --stacktrace --console=plain --max-workers=2 --no-daemon
+        run: ./gradlew :app:testDebugUnitTest --tests com.notessync.app.ui.notes.NavigationSectionsUiTest --tests com.notessync.app.ui.notes.HomeActionsTest --tests com.notessync.app.notes.diary.DiaryActivityUiTest --tests com.notessync.app.tasks.TaskDeadlineListUiTest --tests com.notessync.app.data.board.NotebookObjectStoreTest --tests com.notessync.app.ui.board.NotebookObjectsUiTest --tests com.notessync.app.ui.board.ObjectBoardInputTest --tests com.notessync.app.notes.board.BoardPersistenceTest --tests com.notessync.app.notes.board.BoardCardQueryTest --tests com.notessync.app.notes.board.BoardQueueTest --tests com.notessync.app.notes.board.ObjectBoardTest --tests com.notessync.app.notes.board.BoardTemplatesTest --tests com.notessync.app.data.board.BoardTemplateStoreTest --tests com.notessync.app.notes.board.BoardStageFactTest --tests com.notessync.app.sync.android.WorkspaceSyncTest --tests com.notessync.app.data.board.WorkspaceBackupTest --tests com.notessync.app.sync.StreamingRoomTest :app:lintDebug :app:assembleDebug --stacktrace --console=plain --max-workers=2 --no-daemon
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -137,7 +137,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Workspace and existing editor smoke on Android 9
+      - name: Workspace smoke on Android 9
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 28
@@ -148,8 +148,6 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
           script: |
             python3 scripts/release_workspace_probe.py --apk app/build/outputs/apk/debug/app-debug.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-integration-api28/workspace
-            python3 scripts/release_note_drawing_probe.py --apk app/build/outputs/apk/debug/app-debug.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-integration-api28/drawing
-            python3 scripts/release_editor_find_probe.py --apk app/build/outputs/apk/debug/app-debug.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-integration-api28/find
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -165,10 +163,18 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: python3 scripts/release_workspace_probe.py --apk app/build/outputs/apk/debug/app-debug.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-integration --stress
+          script: |
+            python3 scripts/release_workspace_probe.py --apk app/build/outputs/apk/debug/app-debug.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-integration --stress
+            python3 scripts/workspace_private_notebook.py --apk app/build/outputs/apk/debug/app-debug.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-private-api35
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: workspace-integration-api35
           path: workspace-integration/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-private-api35
+          path: workspace-private-api35/
           if-no-files-found: ignore

@@ -40,17 +40,15 @@ def pass_dialog(setup=False):
 
 def seed_fact(fixture, scope, queue):
     connection, remote, destination = running.copy_database(fixture)
-    raw, replica = connection.execute(
-        "SELECT boardPayload,revisionReplicaId FROM notebook_objects WHERE id=?", (scope,)
+    owner, replica = connection.execute(
+        "SELECT notebookId,revisionReplicaId FROM notebook_objects WHERE id=?", (scope,)
     ).fetchone()
-    document = json.loads(raw)
     identity = connection.execute("SELECT syncId FROM notes WHERE title=?", (workspace.TASKS[-1],)).fetchone()[0]
-    document["board"]["facts"] = {
-        f"{identity}/{queue}": {"noteId": identity, "columnId": queue, "dateEpochDay": 20_797,
-                               "recipient": PRIVATE_RECIPIENT, "comment": "Synthetic private text",
-                               "revision": {"counter": 2, "replicaId": replica}}
-    }
-    connection.execute("UPDATE notebook_objects SET boardPayload=? WHERE id=?", (json.dumps(document), scope))
+    fact = {"noteId": identity, "columnId": queue, "dateEpochDay": 20_797,
+            "recipient": PRIVATE_RECIPIENT, "comment": "Synthetic private text",
+            "revision": {"counter": 2, "replicaId": replica}}
+    connection.execute("INSERT INTO board_stage_facts VALUES (?, ?, ?, ?, ?)",
+                       (owner, scope, identity, queue, json.dumps(fact)))
     replace_database(connection, destination, remote)
     shutil.rmtree(fixture)
 
@@ -106,6 +104,7 @@ def run(apk, schema, output):
     ui.tap_when_ready(workspace.OBJECT)
     ui.tap_when_ready("Действия с доской")
     ui.tap_when_ready("Аналитика")
+    ui.wait_for_control(PRIVATE_RECIPIENT)
     ui.tap_when_ready("Внести данные")
     ui.snapshot("02-authorized-fact", ui.PACKAGE, required_text=PRIVATE_RECIPIENT)
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
@@ -123,7 +122,7 @@ def run(apk, schema, output):
     ui.wait_for_control(workspace.OBJECT)
     return {
         "status": "pass", "apk_sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
-        "manual_lock_password_recovers_objects": True, "cold_restart_requires_password": True,
+        "normalized_analytics_visible_when_unlocked": True, "manual_lock_password_recovers_objects": True, "cold_restart_requires_password": True,
         "closed_scope_did_not_show_object_title_task_titles_or_analytics": True,
     }
 
