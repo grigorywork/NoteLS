@@ -30,7 +30,9 @@ JAVA = live.JAVA.replace('private String nonce;', '''private String nonce;
         boolean cancel = "cancel".equals(arguments.getString("ending"));
         if (!cancel && !"up".equals(arguments.getString("ending"))) throw new IllegalArgumentException("Unsupported ending");
         int hold = Integer.parseInt(arguments.getString("hold", "0"));
-        if (hold < 0 || hold > 1500) throw new IllegalArgumentException("Input hold outside fixture range");
+        int linger = Integer.parseInt(arguments.getString("linger", "0"));
+        if (hold < 0 || hold > 1500 || linger < 0 || linger > 1500)
+            throw new IllegalArgumentException("Input hold outside fixture range");
         long down = SystemClock.uptimeMillis();
         android.view.MotionEvent.PointerProperties properties = new android.view.MotionEvent.PointerProperties();
         properties.id=0; properties.toolType=stylus ? android.view.MotionEvent.TOOL_TYPE_STYLUS :
@@ -39,7 +41,8 @@ JAVA = live.JAVA.replace('private String nonce;', '''private String nonce;
             mouse ? android.view.InputDevice.SOURCE_MOUSE : android.view.InputDevice.SOURCE_TOUCHSCREEN;
         for (int index=0;index<=10;index++) {
             android.view.MotionEvent.PointerCoords coords=new android.view.MotionEvent.PointerCoords();
-            coords.x=x1+(x2-x1)*index/10f; coords.y=y1+(y2-y1)*index/10f; coords.pressure=1f; coords.size=0.1f;
+            float fraction = linger == 0 ? index/10f : Math.min(index, 9)/9f;
+            coords.x=x1+(x2-x1)*fraction; coords.y=y1+(y2-y1)*fraction; coords.pressure=1f; coords.size=0.1f;
             int action=index==0 ? android.view.MotionEvent.ACTION_DOWN :
                 index==10 ? (cancel ? android.view.MotionEvent.ACTION_CANCEL : android.view.MotionEvent.ACTION_UP) : android.view.MotionEvent.ACTION_MOVE;
             int buttons = mouse && index < 10 ? android.view.MotionEvent.BUTTON_PRIMARY : 0;
@@ -48,7 +51,7 @@ JAVA = live.JAVA.replace('private String nonce;', '''private String nonce;
             if (event.getToolType(0)!=properties.toolType || event.getSource()!=source) throw new IllegalStateException("Native motion event tool/source mismatch");
             try { if (!automation.injectInputEvent(event,true)) throw new IllegalStateException("Input injection rejected"); }
             finally { event.recycle(); }
-            if(index<10)SystemClock.sleep(index == 0 ? 16 + hold : 16);
+            if(index<10)SystemClock.sleep(index == 0 ? 16 + hold : index == 9 ? 16 + linger : 16);
         }
     }
     private AccessibilityNodeInfo liveRoot''')
@@ -69,14 +72,16 @@ class DrawingInput(live.LiveHierarchy):
         assert len(box) == 4 and box[2] > box[0] and box[3] > box[1]
         return self._inject(tool, box, ending, output, hold=0)
 
-    def drag(self, tool, box, hold=0):
-        assert self.prepared and tool in ('finger', 'mouse')
-        assert len(box) == 4 and box[:2] != box[2:] and 0 <= hold <= 1500
-        return self._inject(tool, box, 'up', None, hold)
+    def drag(self, tool, box, hold=0, *, ending='up', linger=0):
+        assert self.prepared and tool in ('finger', 'mouse') and ending in ('up', 'cancel')
+        assert len(box) == 4 and box[:2] != box[2:] and 0 <= hold <= 1500 and 0 <= linger <= 1500
+        return self._inject(tool, box, ending, None, hold, linger)
 
-    def _inject(self, tool, box, ending, output, hold):
+    def _inject(self, tool, box, ending, output, hold, linger=0):
         nonce=uuid.uuid4().hex
         args=['-e','nonce',nonce,'-e','operation','stroke','-e','tool',tool,'-e','ending',ending,'-e','hold',str(hold)]
+        if linger:
+            args += ['-e', 'linger', str(linger)]
         for key,value in zip(('x1','y1','x2','y2'),box):args+=['-e',key,str(value)]
         result=ui.adb('shell','am','instrument','-w',*args,live.PACKAGE+'/.ProbeInstrumentation')
         if output is not None: output.write_text(result)

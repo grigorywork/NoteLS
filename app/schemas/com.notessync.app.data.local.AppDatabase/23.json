@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 23,
-    "identityHash": "c6e5f049bd30c702c9bf5c136737d536",
+    "identityHash": "a240c4cfba7417958f7cb407ee917e15",
     "entities": [
       {
         "tableName": "notes",
@@ -1110,12 +1110,81 @@
         },
         "indices": [],
         "foreignKeys": []
+      },
+      {
+        "tableName": "board_stage_facts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`notebookId` INTEGER NOT NULL, `boardId` TEXT NOT NULL, `noteSyncId` TEXT NOT NULL, `columnId` TEXT NOT NULL, `payload` TEXT NOT NULL, PRIMARY KEY(`notebookId`, `boardId`, `noteSyncId`, `columnId`), FOREIGN KEY(`notebookId`) REFERENCES `notebooks`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "notebookId",
+            "columnName": "notebookId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "boardId",
+            "columnName": "boardId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "noteSyncId",
+            "columnName": "noteSyncId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "columnId",
+            "columnName": "columnId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payload",
+            "columnName": "payload",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "notebookId",
+            "boardId",
+            "noteSyncId",
+            "columnId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_board_stage_facts_noteSyncId",
+            "unique": false,
+            "columnNames": [
+              "noteSyncId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_board_stage_facts_noteSyncId` ON `${TABLE_NAME}` (`noteSyncId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "notebooks",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "notebookId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
       }
     ],
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c6e5f049bd30c702c9bf5c136737d536')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a240c4cfba7417958f7cb407ee917e15')"
     ]
   }
 }

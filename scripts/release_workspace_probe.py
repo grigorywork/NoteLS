@@ -24,7 +24,7 @@ def new_id():
     return str(uuid.uuid4())
 
 
-def seed(schema, folder):
+def seed(schema, folder, extra_objects=24):
     profile = json.loads(schema.read_text())["database"]
     connection, remote, target = running.copy_database(folder)
     assert connection.execute("PRAGMA user_version").fetchone() == (profile["version"],)
@@ -50,7 +50,7 @@ def seed(schema, folder):
     })
     for note, title in zip(members, TASKS):
         insert_task(connection, book, object_id, replica, note, title)
-    for index in range(24):
+    for index in range(extra_objects):
         other = new_id()
         running.insert(connection, "notebook_objects", {
             "id": other, "notebookId": book, "name": f"Warehouse {index + 1:02d}", "deleted": 0,
@@ -78,7 +78,101 @@ def order(labels):
     ), description="visible work queue in expected order")
 
 
-def run(apk, schema, output):
+def measure_large_workspace(schema, output, hierarchy):
+    set_screen(540, 1000, 200)
+    ui.adb("shell", "pm", "clear", ui.PACKAGE)
+    start_notes()
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    fixture = output / "workspace-fixture"
+    object_id, members, queue_id = seed(schema, fixture, extra_objects=249)
+    open_object_index()
+    overview = ui.pss_kib()
+    ui.snapshot("08-large-workspace", expected_package=ui.PACKAGE, required_text="Все задачи блокнота")
+    ui.tap_when_ready(OBJECT)
+    order(TASKS)
+    board = ui.pss_kib()
+    ui.snapshot("09-board-in-large-workspace", expected_package=ui.PACKAGE, required_text=TASKS[0])
+    ui.tap_when_ready("Действия с доской")
+    ui.tap_when_ready("Аналитика")
+    ui.tap_when_ready("Внести данные")
+    ui.tap_when_ready("Дата")
+    ui.snapshot("10-wide-localized-calendar", expected_package=ui.PACKAGE, required_text="Выберите дату")
+    ui.wait_for_control("Перейти в режим ввода текста")
+
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    connection, remote, target = running.copy_database(fixture)
+    try:
+        assert connection.execute("SELECT COUNT(*) FROM notebook_objects").fetchone() == (250,)
+        assert connection.execute("SELECT COUNT(*) FROM notes").fetchone() == (2991,)
+        notebook_id, raw, replica = connection.execute(
+            "SELECT notebookId, boardPayload, revisionReplicaId FROM notebook_objects WHERE id = ?", (object_id,)
+        ).fetchone()
+        payload = json.loads(raw)
+        placements = payload["board"]["placements"]
+        first_id = connection.execute("SELECT syncId FROM notes WHERE title = ?", (TASKS[0],)).fetchone()[0]
+        assert first_id in members and placements[first_id]["position"] == 0
+        for index in range(3, 55):
+            note = new_id()
+            insert_task(connection, notebook_id, object_id, replica, note, f"Queue task {index + 1:02d}")
+            placements[note] = {
+                "noteId": note, "columnId": queue_id, "position": index * 1024,
+                "revision": {"counter": 1, "replicaId": replica},
+            }
+        connection.execute("UPDATE notebook_objects SET boardPayload = ? WHERE id = ?",
+                           (json.dumps(payload, ensure_ascii=False), object_id))
+        replace_database(connection, target, remote)
+    finally:
+        connection.close()
+        shutil.rmtree(fixture)
+
+    # Real pointer release after the dragged row has left the viewport.
+    open_object_index()
+    ui.tap_when_ready(OBJECT)
+    order(TASKS)
+    root = ui.wait_for_control(TASKS[0])
+    path = ui.match_path(root, TASKS[0])
+    handles = [
+        [node for node in ancestor.iter() if node.get("content-desc") == "Место в очереди" and ui.bounds(node)]
+        for ancestor in reversed(path)
+    ]
+    handle = next(nodes[0] for nodes in handles if len(nodes) == 1)
+    left, top, right, bottom = ui.bounds(handle)
+    x, y = (left + right) // 2, (top + bottom) // 2
+    vertical = next(ui.bounds(node) for node in reversed(path)
+                    if node.get("scrollable") == "true" and ui.bounds(node) and
+                    ui.bounds(node)[2] - ui.bounds(node)[0] < 440 and ui.bounds(node)[3] - ui.bounds(node)[1] > 300)
+    edge_y = vertical[3] - 14
+    visible_tail = max((index for index in range(4, 56) if ui.match_path(root, f"Queue task {index:02d}")), default=3)
+    hierarchy.drag("finger", (x, y, x, edge_y), linger=1450)
+    ui.wait_for_control("Порядок очереди изменён")
+    ui.snapshot("11-long-queue-drop", expected_package=ui.PACKAGE, required_text="Порядок очереди изменён")
+
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    connection, _, _ = running.copy_database(fixture)
+    try:
+        raw = connection.execute("SELECT boardPayload FROM notebook_objects WHERE id = ?", (object_id,)).fetchone()[0]
+        positions = json.loads(raw)["board"]["placements"]
+        position = positions[first_id]["position"]
+        predecessors = sum(other["position"] < position for other in positions.values())
+        assert len(positions) == 55 and predecessors >= visible_tail, (predecessors, visible_tail)
+    finally:
+        connection.close()
+        shutil.rmtree(fixture)
+    return {
+        "objects": 250, "tasks": 2991, "open_board_tasks": 3, "russian_wide_calendar": True,
+        "pss": {"objects_overview": overview, "open_board": board},
+        "long_queue": {"tasks": 55, "initial_visible_tail": visible_tail, "persisted_predecessors": predecessors},
+    }
+
+
+def open_object_index():
+    start_notes()
+    ui.tap_when_ready("Меню")
+    ui.tap_when_ready(NOTEBOOK)
+    ui.wait_for_control(OBJECT)
+
+
+def run(apk, schema, output, stress=False):
     ui.OUT = output
     ui.root_device()
     api = int(ui.adb("shell", "getprop", "ro.build.version.sdk").strip())
@@ -92,10 +186,7 @@ def run(apk, schema, output):
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     fixture = output / "workspace-fixture"
     object_id, members, original_queue = seed(schema, fixture)
-    start_notes()
-    ui.tap_when_ready("Меню")
-    ui.tap_when_ready(NOTEBOOK)
-    ui.wait_for_control(OBJECT)
+    open_object_index()
     ui.snapshot("01-objects", expected_package=ui.PACKAGE, required_text=OBJECT)
     overview_pss = ui.pss_kib()
     ui.tap_when_ready(OBJECT)
@@ -130,9 +221,13 @@ def run(apk, schema, output):
     ui.tap_when_ready("Получатель")
     ui.adb("shell", "input", "text", "FixtureRecipient")
     ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    ui.tap_when_ready("Комментарий")
+    ui.adb("shell", "input", "text", "FixtureComment")
+    ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
     ui.tap_when_ready("Сохранить")
     ui.wait_for_control("Сейчас на этапах")
     ui.snapshot("07-saved-analytics", expected_package=ui.PACKAGE, required_text="FixtureRecipient")
+    ui.wait_for_control("FixtureComment")
 
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     connection, _, _ = running.copy_database(fixture)
@@ -150,10 +245,12 @@ def run(apk, schema, output):
         )]
         assert len(details) == 1 and details[0]["recipient"] == "FixtureRecipient"
         assert details[0]["columnId"] == original_queue and details[0]["dateEpochDay"] == 20797
+        assert details[0]["comment"] == "FixtureComment"
     connection.close()
     shutil.rmtree(fixture)
+    heavy = measure_large_workspace(schema, output, hierarchy) if stress else None
     return {
-        "status": "pass", "api": api, "apk_sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
+        "status": "pass", "api": api, "large_fixture": heavy, "apk_sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
         "preserved_queue_and_cards": True, "undo": True, "stored_manual_analytics": True,
         "saved_details_visible": True, "narrow_date_entry": True,
         "fixture": {"objects": 25, "tasks": 291}, "pss": {"objects_overview": overview_pss, "open_board": board_pss},
@@ -165,10 +262,11 @@ def main():
     parser.add_argument("--apk", required=True, type=Path)
     parser.add_argument("--schema-json", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--stress", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     try:
-        result = run(args.apk, args.schema_json, args.output)
+        result = run(args.apk, args.schema_json, args.output, args.stress)
         (args.output / "workspace-result.json").write_text(json.dumps(result, indent=2) + "\n")
     finally:
         shutil.rmtree(args.output / "workspace-fixture", ignore_errors=True)
