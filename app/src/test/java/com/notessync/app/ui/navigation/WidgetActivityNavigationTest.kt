@@ -114,4 +114,35 @@ class WidgetActivityNavigationTest {
         }
     }
 
+
+    @Test fun `validating a widget row before saving a warm editor cannot reopen a reused numeric id`() {
+        val app = RuntimeEnvironment.getApplication()
+        val db = AppDatabase.get(app)
+        val target = NoteEntity(id = 2, syncId = "widget-row-audit", title = "Original widget destination")
+        runBlocking { db.noteDao().upsert(target) }
+        val contentChangedByPeer = "Replaced row after authorization"
+        db.openHelper.writableDatabase.execSQL(
+            "CREATE TRIGGER replace_widget_target AFTER UPDATE OF content ON notes " +
+                "WHEN NEW.id = 1 AND NEW.content != OLD.content BEGIN " +
+                "UPDATE notes SET syncId='replacement-audit-id', title='$contentChangedByPeer' WHERE id=2; END"
+        )
+        val incoming = WidgetNoteLinks.collectionTemplate(app, 42).apply {
+            fillIn(WidgetNoteLinks.fillIn(target.id, target.syncId), 0)
+        }
+        Assert.assertTrue(runBlocking { WidgetNoteLinks.canOpen(app, WidgetNoteLinks.read(incoming, 2)!!) })
+        await(hasText(note.title) and hasSetTextAction())
+        compose.onNodeWithTag("editor-body").performTextReplacement("Pending warm draft")
+        Assert.assertEquals(note.content, runBlocking { db.noteDao().getById(note.id)!!.content })
+        withDifferentWidgetIntent(incoming) {
+            compose.waitUntil(10_000) {
+                ShadowSystemClock.advanceBy(Duration.ofMillis(100)); compose.waitForIdle()
+                runBlocking { db.noteDao().getById(target.id)?.syncId == "replacement-audit-id" }
+            }
+            compose.mainClock.advanceTimeBy(1_000)
+            compose.waitForIdle()
+            compose.onNode(hasText(contentChangedByPeer) and hasSetTextAction()).assertDoesNotExist()
+            Assert.assertEquals("Pending warm draft", runBlocking { db.noteDao().getById(note.id)!!.content })
+        }
+    }
+
 }

@@ -168,7 +168,7 @@ class NotebookActivityNavigationTest {
         compose.onNodeWithContentDescription("Действия").performClick()
         assertEquals("The test must exercise pending autosave", "Исходник",
             runBlocking { db.noteDao().getById(id)!!.content })
-        compose.onNodeWithText("Календарь").performClick()
+        compose.onNode(hasText("Календарь") and hasAnyAncestor(isPopup())).performClick()
         awaitNode(hasContentDescription("Предыдущий месяц"))
         assertEquals("Готовая схема", runBlocking { db.noteDao().getById(id)!!.content })
     }
