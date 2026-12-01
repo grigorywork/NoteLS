@@ -1,23 +1,31 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "stage_one_implementation_and_focused_checks_passed_release_pending",
+  "status": "stage_three_focused_checks_passed_native_checks_running",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
   "branch": "codex/object-boards-1.10.74",
   "last_verified_installer": "1.10.73",
-  "board_scope": "alternate layout of one ordinary notebook, with tasks and notes grouped into user-defined columns",
+  "board_scope": "ordinary notebooks with separate boards, a notebook picker from the main screen and a side-by-side comparison",
   "windows_portability_required": true,
   "future_PC_phone_sync_required": true,
   "minimal_text_existing_style_required": true,
   "product_implementation_started": true,
   "designs_requested": 5,
   "designs_generated": 5,
-  "live_CI": null,
+  "live_CI": {
+    "run_id": 46542140687,
+    "phase": "native board validation",
+    "apk_from_run": 46540437531,
+    "android_apis": [
+      28,
+      35
+    ]
+  },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-11-30T15:57:22.608729+00:00",
+  "updated_at": "2026-12-01T00:05:44.599963+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -30,16 +38,18 @@
     "reason": "Notebook filter requires a name; compare the selected notebook by ID."
   },
   "last_completed_focused_run": {
-    "run_id": 46454559362,
-    "product_commit": "4bd13ff",
+    "run_id": 46540437531,
+    "product_commit": "77d64ce",
+    "workflow_sha": "6bf124800340a4ea7d88331a0c870c7f612d61b1",
     "conclusion": "success",
-    "tests": 50,
+    "tests": 24,
     "failures": 0,
     "ignored": 0,
-    "test_reports_artifact_id": 15395488407,
-    "apk_artifact_id": 15395837568,
-    "room_schema_artifact_id": 15396351920,
-    "board_input": "Robolectric touch and mouse injection"
+    "lint_errors": 0,
+    "lint_warnings": 35,
+    "test_reports_artifact_id": 15437001835,
+    "apk_artifact_id": 15436248282,
+    "room_schema_artifact_id": 15435823555
   },
   "failed_focused_run": {
     "run_id": 46444389629,
@@ -74,5 +84,49 @@
   "gesture_check_compile_failure": {
     "run_id": 46451655239,
     "reason": "Mouse injection requires the Compose test API opt-in; fixed in f2e89b9."
+  },
+  "room_schema_version": 22,
+  "room_identity": "c3583d9124e229d151cff09c8766910b",
+  "first_board_focused_run": {
+    "run_id": 46454559362,
+    "product_commit": "4bd13ff",
+    "conclusion": "success",
+    "tests": 50,
+    "failures": 0,
+    "ignored": 0,
+    "test_reports_artifact_id": 15395488407,
+    "apk_artifact_id": 15395837568,
+    "room_schema_artifact_id": 15396351920,
+    "board_input": "Robolectric touch and mouse injection"
+  },
+  "stages": {
+    "editor_settings": {
+      "status": "verified",
+      "focused_run": 46521148535,
+      "edge_back_run": 46522992847
+    },
+    "android_widgets": {
+      "status": "verified",
+      "focused_run": 46530804963,
+      "native_run": 46532268823
+    },
+    "notebook_board": {
+      "status": "native_validation",
+      "focused_run": 46540437531,
+      "native_run": 46542140687
+    },
+    "refactor": {
+      "status": "pending"
+    },
+    "audit": {
+      "status": "pending",
+      "active_millis": 0,
+      "target_millis": 7200000
+    },
+    "optimization": {
+      "status": "pending",
+      "active_millis": 0,
+      "target_millis": 7200000
+    }
   }
 }
