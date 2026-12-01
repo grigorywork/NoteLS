@@ -74,16 +74,6 @@ def run(apk, schema, output):
     ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, SIMILAR) and not editable(root, MARKER) and
                      not ui.match_path(root, 'Закрыть поиск'), description='Board search closes and all same-notebook cards return')
     ui.snapshot('board-search-closed', expected_package=ui.PACKAGE, required_text=SIMILAR)
-    root = ui.wait_for_control('Аналитика')
-    controls = [node for node in root.iter() if node.get('content-desc') == 'Аналитика' and ui.bounds(node)]
-    assert len(controls) == 1, 'Expected one existing Analytics entry point in Board mode'
-    board.click(controls[0])
-    ui.wait_for_control('Сводка')
-    ui.wait_for_control('Всего записей')
-    ui.snapshot('existing-analytics-opened-from-board', expected_package=ui.PACKAGE, required_text='Аналитика')
-    ui.tap_when_ready('Назад')
-    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, SIMILAR) and ui.match_path(root, board.WORK)
-                     and not ui.match_path(root, 'Сводка'), description='analytics returns to the original board')
     ui.tap_when_ready(NOTE)
     ui.wait_for_control('Закрыть карточку')
     ui.tap_when_ready('Вставить')
@@ -105,12 +95,25 @@ def run(apk, schema, output):
     ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, NOTE) and ui.match_path(root, board.SECOND_NOTE),
                      description='preserved note opens on its destination notebook board')
     ui.snapshot('note-assigned-to-second-notebook', expected_package=ui.PACKAGE, required_text=NOTE)
-    result = {'status': 'success', 'api': sdk, 'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
+    root = ui.wait_for_control('Аналитика')
+    controls = [node for node in root.iter() if node.get('content-desc') == 'Аналитика' and ui.bounds(node)]
+    assert len(controls) == 1, 'Expected one existing Analytics entry point in Board mode'
+    board.click(controls[0])
+    ui.wait_for_control('Сводка')
+    ui.wait_for_control('Всего записей')
+    ui.snapshot('existing-analytics-opened-from-board', expected_package=ui.PACKAGE, required_text='Аналитика')
+    ui.tap_when_ready('Назад')
+    root = ui.wait_for_root(ui.PACKAGE, lambda tree: ui.match_path(tree, board.SECOND) and ui.match_path(tree, NOTE)
+                           and not ui.match_path(tree, 'Сводка'), description='analytics returns to the selected notebook')
+    restored_as_board = bool(ui.match_path(root, 'Без колонки') and ui.match_path(root, 'Колонка'))
+    ui.snapshot('notebook-after-analytics', expected_package=ui.PACKAGE, required_text=NOTE)
+    result = {'status': 'success' if restored_as_board else 'failure', 'api': sdk, 'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
               'search_preserves_literal_punctuation': True, 'matches_underlying_task_body': True,
               'first_edge_only_hides_ime': True, 'other_notebook_remains_excluded': True,
-              'single_existing_analytics_entry_and_same_board_on_return': True,
+              'single_existing_analytics_entry': True, 'same_notebook_board_after_analytics': restored_as_board,
               'note_moves_to_other_notebook_through_existing_editor': True}
     (output / 'board-search-result.json').write_text(json.dumps(result, indent=2) + '\n')
+    assert restored_as_board, 'Analytics returns to the notebook list instead of the selected Board workspace'
 
 
 def main():
