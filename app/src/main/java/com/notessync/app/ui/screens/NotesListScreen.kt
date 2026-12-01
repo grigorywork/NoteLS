@@ -8,8 +8,8 @@ import com.notessync.app.ui.board.NotebookBoardPane
 import com.notessync.app.ui.board.BoardWorkspaceToolbar
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import com.notessync.app.i18n.uiText
@@ -77,8 +77,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -94,6 +94,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.SavedStateHandle
 import com.notessync.app.settings.NotesLayout
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.data.local.model.*
@@ -123,17 +124,24 @@ fun NotesListScreen(
     onCreateEntry: ((Boolean, NotebookEntity?) -> Unit)? = null,
     onCreateBoardEntry: ((NotebookEntity, String?, Boolean) -> Unit)? = null,
     onOpenBoardEntry: ((NotebookEntity, NoteCardEntry) -> Unit)? = null,
-    onExit: (() -> Unit)? = null
+    onExit: (() -> Unit)? = null,
+    boardSavedState: SavedStateHandle? = null
 ) {
     val settingsContext = androidx.compose.ui.platform.LocalContext.current
     val settingsRepository = remember { SettingsRepository.get(settingsContext) }
     val displaySettings by settingsRepository.state.collectAsStateWithLifecycle()
-    val result by viewModel.results.collectAsStateWithLifecycle()
+    val workspaceState = remember(boardSavedState) { boardSavedState ?: SavedStateHandle() }
+    val workspaceFlow = remember(workspaceState) { workspaceState.getStateFlow(BOARD_WORKSPACE_KEY, BoardWorkspace()) }
+    val workspace by workspaceFlow.collectAsStateWithLifecycle()
+    val showBoard = workspace.open
+    val comparison = workspace.comparison
+    fun setWorkspace(next: BoardWorkspace) { workspaceState[BOARD_WORKSPACE_KEY] = next }
+    val result = if (showBoard) null else viewModel.results.collectAsStateWithLifecycle().value
     val notes = result?.notes.orEmpty()
     val taskFilters by viewModel.taskFilters.collectAsStateWithLifecycle()
     val taskTime by viewModel.taskClock.collectAsStateWithLifecycle()
     val listSession = viewModel.listSessionValue
-    val photos by viewModel.firstPhotos.collectAsStateWithLifecycle()
+    val photos = if (showBoard) emptyMap() else viewModel.firstPhotos.collectAsStateWithLifecycle().value
     val cardsState = rememberLazyStaggeredGridState()
     val biometricRequest by viewModel.biometrics.request.collectAsStateWithLifecycle()
     val biometricBusy by viewModel.biometrics.busy.collectAsStateWithLifecycle()
@@ -144,12 +152,12 @@ fun NotesListScreen(
         biometricLifecycle.addObserver(observer)
         onDispose { biometricLifecycle.removeObserver(observer); viewModel.cancelAuthentication() }
     }
-    val lockedResult by viewModel.lockedResults.collectAsStateWithLifecycle()
+    val lockedResult = if (showBoard) null else viewModel.lockedResults.collectAsStateWithLifecycle().value
     val query by viewModel.query.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val sort by viewModel.sort.collectAsStateWithLifecycle()
     val notebooks by viewModel.notebooks.collectAsStateWithLifecycle()
-    val tags by viewModel.tags.collectAsStateWithLifecycle()
+    val tags = if (showBoard) emptyList() else viewModel.tags.collectAsStateWithLifecycle().value
     val protectionState by ProtectionSession.state.collectAsStateWithLifecycle()
     val creationNotebookId = (filter as? NoteFilter.Notebook)?.id
     val creationNotebook = notebooks.firstOrNull { it.id == creationNotebookId }
@@ -180,7 +188,9 @@ fun NotesListScreen(
                 taskFilters.running, taskTime, java.time.ZoneId.systemDefault()) else visible
         }
     }
-    TaskDeadlineClock(viewModel, filter, notes)
+    val boardDeadlines = remember { mutableStateMapOf<String, Long>() }
+    TaskDeadlineClock(viewModel, if (showBoard) NoteFilter.All else filter, notes,
+        boardDeadline = if (showBoard) boardDeadlines.values.minOrNull() else null)
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var drawerQuoteIndex by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -211,18 +221,29 @@ fun NotesListScreen(
         com.notessync.app.notes.NotebookTarget(owner.id, owner.syncId).allows(owner, session)
 
     val readableBoards = boardNotebooks.filter { canReadBoard(it, boardProtection) }
-    val boardOwner = creationNotebook?.takeIf { book -> boardStarted && canReadBoard(book, boardProtection) }
-    var showBoard by rememberSaveable { mutableStateOf(false) }
-    var comparison by rememberSaveable { mutableStateOf(emptyList<Long>()) }
-    LaunchedEffect(filter) {
-        if (filter != NoteFilter.All && filter !is NoteFilter.Notebook) {
-            showBoard = false
-            comparison = emptyList()
+    val boardOwner = readableBoards.firstOrNull { boardStarted && it.syncId == workspace.notebookSyncId }
+    val launchBoardOwner = creationNotebook?.takeIf { boardStarted && canReadBoard(it, boardProtection) }
+    fun closeBoard() {
+        if (boardOwner != null) viewModel.selectFilter(NoteFilter.Notebook(boardOwner.id, boardOwner.name))
+        else if (workspaceFlow.value.notebookSyncId != null && viewModel.filter.value is NoteFilter.Notebook) {
+            viewModel.selectFilter(NoteFilter.All)
         }
+        setWorkspace(BoardWorkspace())
     }
-    fun boardActive(owner: NotebookEntity): Boolean =
-        boardStarted && showBoard && ((viewModel.filter.value as? NoteFilter.Notebook)?.id == owner.id || owner.id in comparison) &&
+    fun selectHomeFilter(filter: NoteFilter) {
+        viewModel.selectFilter(filter)
+        if (workspaceFlow.value.open) setWorkspace(BoardWorkspace(open = filter == NoteFilter.All))
+    }
+    fun selectHomeNotebook(book: NotebookEntity) {
+        viewModel.selectFilter(NoteFilter.Notebook(book.id, book.name))
+        if (workspaceFlow.value.open) setWorkspace(BoardWorkspace(open = true, notebookSyncId = book.syncId))
+    }
+    fun boardActive(owner: NotebookEntity): Boolean {
+        val current = workspaceFlow.value
+        return boardStarted && current.open &&
+            (owner.syncId == current.notebookSyncId || owner.syncId in current.comparison) &&
             canReadBoard(owner, ProtectionSession.state.value)
+    }
 
     fun performBoardAction(action: suspend () -> Boolean) {
         scope.launch {
@@ -242,8 +263,7 @@ fun NotesListScreen(
         }
     }
     fun chooseBoard(book: NotebookEntity) {
-        comparison = emptyList()
-        if (canReadBoard(book, ProtectionSession.state.value)) viewModel.selectFilter(NoteFilter.Notebook(book.id, book.name))
+        if (canReadBoard(book, ProtectionSession.state.value)) selectHomeNotebook(book)
         else {
             notebookUi.notebookUnlockError = false
             notebookUi.notebookToUnlock = book
@@ -281,7 +301,7 @@ fun NotesListScreen(
             imeVisible -> keyboard?.hide()
             drawerOpen -> scope.launch { drawerState.close() }
             hasSelection -> selected = emptyMap()
-            showBoard -> { showBoard = false; comparison = emptyList() }
+            showBoard -> closeBoard()
             else -> onExit?.let(exitConfirmation::press)
         }
     }
@@ -327,8 +347,10 @@ fun NotesListScreen(
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            NotesDrawer(viewModel, notebookUi, filter, notebooks, protectionState, biometricBindings,
+            val drawerFilter = if (showBoard && boardOwner != null) NoteFilter.Notebook(boardOwner.id, boardOwner.name) else filter
+            NotesDrawer(viewModel, notebookUi, drawerFilter, notebooks, protectionState, biometricBindings,
                 displaySettings, drawerQuoteIndex, drawerState, scope, snackbarHostState, settingsContext,
+                onSelectFilter = ::selectHomeFilter, onSelectNotebook = ::selectHomeNotebook,
                 onOpenCalendar = onOpenCalendar, onOpenQuotes = onOpenQuotes, onOpenDiary = onOpenDiary)
         }
     ) {
@@ -350,12 +372,12 @@ fun NotesListScreen(
                         IconButton(onClick = onOpenSync) {
                             Icon(Icons.Default.Sync, contentDescription = uiText("Синхронизация"))
                         }
-                        if (!showBoard && (filter == NoteFilter.All || boardOwner != null) && selected.isEmpty()) {
-                            IconButton(onClick = { showBoard = true; comparison = emptyList() }) {
+                        if (!showBoard && (filter == NoteFilter.All || launchBoardOwner != null) && selected.isEmpty()) {
+                            IconButton(onClick = { setWorkspace(BoardWorkspace(open = true, notebookSyncId = launchBoardOwner?.syncId)) }) {
                                 Icon(Icons.Default.ViewColumn, uiText("Доска"))
                             }
                         }
-                        HomeActionsMenu(sort, viewModel::selectSort, filter, viewModel::selectFilter, onOpenSettings)
+                        HomeActionsMenu(sort, viewModel::selectSort, filter, ::selectHomeFilter, onOpenSettings)
                     }
                 )
             },
@@ -416,17 +438,17 @@ fun NotesListScreen(
                     BoardWorkspaceToolbar(
                         owner = boardOwner, notebooks = boardNotebooks, comparisonBooks = readableBoards,
                         comparison = comparison, query = query, setQuery = viewModel::onQueryChange,
-                        onPick = ::chooseBoard, onCompare = { comparison = it },
-                        onList = { showBoard = false; comparison = emptyList() },
+                        onPick = ::chooseBoard, onCompare = { setWorkspace(workspaceFlow.value.copy(comparison = it)) },
+                        onList = ::closeBoard,
                         onCreate = { task -> boardOwner?.let { openBoardEntry(it, null, task) } }
                     )
                     val visibleBoards = if (!boardStarted) emptyList() else if (comparison.isEmpty()) listOfNotNull(boardOwner)
-                        else comparison.mapNotNull { id -> readableBoards.firstOrNull { it.id == id } }
+                        else comparison.mapNotNull { syncId -> readableBoards.firstOrNull { it.syncId == syncId } }
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                         val paneWidth = if (visibleBoards.size > 1) (maxWidth / 2).coerceAtLeast(288.dp) else maxWidth
-                        Row(Modifier.fillMaxSize().horizontalScroll(rememberScrollState(), enabled = visibleBoards.size > 1),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            visibleBoards.forEach { owner ->
+                        LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            userScrollEnabled = visibleBoards.size > 1) {
+                            items(visibleBoards, key = { it.syncId }) { owner ->
                                 key(owner.syncId, boardProtection, query, sort, listSession) {
                                     Column(Modifier.width(paneWidth).fillMaxHeight()) {
                                         if (comparison.isNotEmpty()) {
@@ -436,6 +458,10 @@ fun NotesListScreen(
                                         NotebookBoardPane(
                                             owner, boardDatabase, boardStore, viewModel, notebooks, boardProtection,
                                             query, sort, taskTime, { boardActive(owner) },
+                                            onDeadlineChanged = { deadline ->
+                                                if (deadline == null) boardDeadlines.remove(owner.syncId)
+                                                else boardDeadlines[owner.syncId] = deadline
+                                            },
                                             onError = { performBoardAction { false } },
                                             onCreate = { column, task -> openBoardEntry(owner, column, task) },
                                             onOpen = { note ->
@@ -585,9 +611,17 @@ fun NotesListScreen(
     }
 
     HomeNotebookDialogs(viewModel, notebookUi, notebooks, biometricBindings, biometricBusy, biometricRequest,
-        drawerState, scope, snackbarHostState, onOpenEditor)
+        drawerState, scope, snackbarHostState, onOpenEditor, ::selectHomeNotebook)
 
 }
+
+private const val BOARD_WORKSPACE_KEY = "board_workspace"
+
+private data class BoardWorkspace(
+    val open: Boolean = false,
+    val notebookSyncId: String? = null,
+    val comparison: List<String> = emptyList()
+) : java.io.Serializable
 
 private class HomeExitConfirmation(private val context: android.content.Context) {
     private var firstPressAt: Long? = null

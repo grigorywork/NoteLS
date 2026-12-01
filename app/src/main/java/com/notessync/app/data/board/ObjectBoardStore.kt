@@ -36,7 +36,6 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
         expected: NotebookEntity,
         active: () -> Boolean,
         card: NoteCardEntry? = null,
-        enable: Boolean = false,
         command: (ObjectBoard, BoardRevision) -> ObjectBoard
     ): Boolean {
         val replica = withContext(Dispatchers.IO) { SyncIdentity.id(context) }
@@ -47,11 +46,9 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
             val protection = ProtectionSession.state.value
             if (!active() || !sameOwner(expected, owner, protection)) return@withTransaction false
             if (card != null && access?.canUseCard(card, owner.id, protection) != true) return@withTransaction false
-            val board = if (row == null && enable) ObjectBoard()
-                else (row?.let { BoardPayloads.decode(it.payload) } as? BoardPayload.Editable)?.board
-                    ?: return@withTransaction false
-            val payload = BoardPayloads.encode(command(board, board.nextRevision(replica)))
-            if (row?.payload != payload) db.objectBoardDao().put(ObjectBoardEntity(expected.id, payload))
+            val board = editableBoard(row) ?: return@withTransaction false
+            val updated = command(board, board.nextRevision(replica))
+            if (updated != board) db.objectBoardDao().put(ObjectBoardEntity(expected.id, BoardPayloads.encode(updated)))
             true
         }
     }
@@ -61,8 +58,7 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
         return db.withTransaction {
             val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction false
             val access = db.noteDao().getAccess(card.id) ?: return@withTransaction false
-            val row = db.objectBoardDao().get(owner.id) ?: return@withTransaction false
-            val board = (BoardPayloads.decode(row.payload) as? BoardPayload.Editable)?.board ?: return@withTransaction false
+            val board = editableBoard(db.objectBoardDao().get(owner.id)) ?: return@withTransaction false
             val protection = ProtectionSession.state.value
             if (!active() || !sameOwner(expected, owner, protection) ||
                 !access.canUseCard(card, owner.id, protection)) return@withTransaction false
@@ -106,8 +102,7 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
                 return@withTransaction false
             if (moveToColumn) {
                 if (!note.isCompleted) return@withTransaction false
-                val row = db.objectBoardDao().get(owner.id) ?: return@withTransaction false
-                val board = (BoardPayloads.decode(row.payload) as? BoardPayload.Editable)?.board ?: return@withTransaction false
+                val board = editableBoard(db.objectBoardDao().get(owner.id)) ?: return@withTransaction false
                 if (columnId != null && board.columns[columnId]?.deleted != false) return@withTransaction false
                 val moved = board.placeAtEnd(note.syncId, columnId, board.nextRevision(requireNotNull(replica)))
                 db.objectBoardDao().put(ObjectBoardEntity(owner.id, BoardPayloads.encode(moved)))
@@ -128,6 +123,9 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
             current.isProtected == expected.isProtected && current.passwordHash == expected.passwordHash &&
             current.passwordSalt == expected.passwordSalt
 }
+
+private fun editableBoard(row: ObjectBoardEntity?): ObjectBoard? =
+    if (row == null) ObjectBoard() else (BoardPayloads.decode(row.payload) as? BoardPayload.Editable)?.board
 
 private fun NoteAccess.canUseCard(card: NoteCardEntry, ownerId: Long, session: ProtectionState): Boolean =
     notebookId == ownerId && !notebookDiary && allowed(card.id, card.syncId, session)

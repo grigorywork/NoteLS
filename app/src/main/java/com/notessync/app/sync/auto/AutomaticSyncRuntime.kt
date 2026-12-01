@@ -93,8 +93,10 @@ internal class AutomaticSyncRuntime internal constructor(
             peers.reset(); withContext(Dispatchers.IO) { SyncIdentity.reset(app) }
         } finally { pause.close() }
     }
-    private fun changes(database: AppDatabase) = callbackFlow<Unit> {
-        val observer = object : InvalidationTracker.Observer("notes", "notebooks", "attachments", "tags", "note_tag_cross_ref") {
+    internal fun changes(database: AppDatabase) = callbackFlow<Unit> {
+        val observer = object : InvalidationTracker.Observer(
+            "notes", "notebooks", "attachments", "tags", "note_tag_cross_ref", "object_boards"
+        ) {
             override fun onInvalidated(tables: Set<String>) { trySend(Unit) }
         }
         database.invalidationTracker.addObserver(observer)

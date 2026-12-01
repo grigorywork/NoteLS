@@ -394,14 +394,25 @@ class RoomSyncDataSource(
             currentCoroutineContext().ensureActive()
             withContext(Dispatchers.IO + NonCancellable) {
                 raw.fd.sync(); output.close()
-                db.withTransaction {
-                    val parent = db.noteDao().getBySyncId(meta.noteSyncId) ?: return@withTransaction
-                    if (parent.isPurged) return@withTransaction
-                    val row = db.attachmentDao().getBySyncId(meta.syncId) ?: return@withTransaction
-                    if (row.noteId != parent.id) return@withTransaction
-                    val file = File(row.filePath)
-                    check(pending.renameTo(file)) { "Cannot publish sync file" }
-                    db.attachmentDao().updateFile(meta.syncId, file.absolutePath, meta.sizeBytes)
+                val attachments = db.attachmentDao()
+                var detachedFile: File? = null
+                var committed = false
+                try {
+                    db.withTransaction {
+                        val parent = db.noteDao().getBySyncId(meta.noteSyncId) ?: return@withTransaction
+                        if (parent.isPurged) return@withTransaction
+                        val row = attachments.getBySyncId(meta.syncId) ?: return@withTransaction
+                        if (row.noteId != parent.id) return@withTransaction
+                        // Copies can share the original path, including a path named after this row's UUID.
+                        val file = if (attachments.hasOtherFileReference(row.filePath, row.id)) {
+                            File.createTempFile("sync-", ".attachment", attachmentsDir).also { detachedFile = it }
+                        } else File(row.filePath)
+                        check(pending.renameTo(file)) { "Cannot publish sync file" }
+                        attachments.updateFile(meta.syncId, file.absolutePath, meta.sizeBytes)
+                    }
+                    committed = true
+                } finally {
+                    if (!committed) detachedFile?.delete()
                 }
             }
         }, cleanup = { pending.delete() })

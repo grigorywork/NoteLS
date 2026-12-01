@@ -79,9 +79,13 @@ internal fun TaskDeadlineLabel(at: Long?, now: Long, completed: Boolean, color: 
 
 /** One foreground deadline/countdown boundary wake-up; no periodic/background job. */
 @Composable
-internal fun TaskDeadlineClock(viewModel: NotesViewModel, filter: NoteFilter, notes: List<NoteListEntry>) {
+internal fun TaskDeadlineClock(
+    viewModel: NotesViewModel,
+    filter: NoteFilter,
+    notes: List<NoteListEntry>,
+    boardDeadline: Long? = null
+) {
     val now by viewModel.taskClock.collectAsStateWithLifecycle()
-    val nextDue by viewModel.nextTaskDue.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
     LifecycleStartEffect(viewModel, context) {
@@ -96,7 +100,7 @@ internal fun TaskDeadlineClock(viewModel: NotesViewModel, filter: NoteFilter, no
         androidx.core.content.ContextCompat.registerReceiver(context, receiver, events, androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
         onStopOrDispose { context.unregisterReceiver(receiver); viewModel.markListHidden() }
     }
-    val deadline = if (filter.isUnfinished()) nextDue else remember(notes, now) {
+    val deadline = if (filter.isUnfinished()) viewModel.nextTaskDue.collectAsStateWithLifecycle().value else remember(notes, now) {
         notes.asSequence().filter { it.isTask && !it.isCompleted }.mapNotNull { it.taskDueAt }.filter { it >= now }.minOrNull()
     }
     // Countdown completion does not write to Room. Refresh the running filter even
@@ -105,7 +109,7 @@ internal fun TaskDeadlineClock(viewModel: NotesViewModel, filter: NoteFilter, no
         notes.asSequence().filter { it.isTask && !it.isCompleted }
             .mapNotNull { it.taskCountdownEndAt }.filter { it >= now }.minOrNull()
     }
-    val nearest = listOfNotNull(deadline, countdown).minOrNull()
+    val nearest = listOfNotNull(deadline, countdown, boardDeadline).minOrNull()
     LaunchedEffect(lifecycle, filter, now, nearest) {
         if (!filter.isUnfinished() && nearest == null) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

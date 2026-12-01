@@ -1,9 +1,59 @@
 package com.notessync.app.ui.notes
 
+import androidx.sqlite.db.SimpleSQLiteQuery
+import com.notessync.app.data.local.entity.NotebookEntity
+import com.notessync.app.security.ProtectionState
+
 /** SUBSTR counts Unicode codepoints: body <=4000 UTF16 units, clipped again at the visible2000-unit boundary. */
-internal const val NOTE_CARD_COLUMNS = "notes.id, notes.syncId, SUBSTR(notes.title,1,256) AS title, " +
-    "SUBSTR(notes.content,1,2000) AS content, SUBSTR(notes.textFormat,1,250001) AS textFormat, " +
-    "(notes.tablesData != '') AS hasTables, notes.notebookId, notes.isFavorite, notes.isDeleted, notes.isPurged, " +
+private const val CARD_ID_AND_TITLE = "notes.id, notes.syncId, SUBSTR(notes.title,1,256) AS title, "
+private const val CARD_METADATA = "notes.notebookId, notes.isFavorite, notes.isDeleted, notes.isPurged, " +
     "notes.isPinned, SUBSTR(notes.noteColor,1,16) AS noteColor, notes.taskDueAt, notes.isTask, notes.isCompleted, " +
     "SUBSTR(notes.taskColor,1,16) AS taskColor, notes.taskPriority, notes.taskElapsedMillis, notes.taskTimerStartedAt, " +
     "notes.taskCountdownMillis, notes.taskCountdownEndAt, notes.isProtected, notes.updatedAt"
+
+internal const val NOTE_CARD_COLUMNS = CARD_ID_AND_TITLE + "SUBSTR(notes.content,1,2000) AS content, " +
+    "SUBSTR(notes.textFormat,1,250001) AS textFormat, (notes.tablesData != '') AS hasTables, " + CARD_METADATA
+
+private const val BOARD_CARD_COLUMNS = CARD_ID_AND_TITLE +
+    "CASE WHEN notes.isTask = 0 THEN SUBSTR(notes.content,1,2000) ELSE '' END AS content, " +
+    "'' AS textFormat, 0 AS hasTables, " + CARD_METADATA
+
+internal fun buildBoardCardQuery(owner: NotebookEntity, search: String, sort: NoteSort, access: ProtectionState): SimpleSQLiteQuery {
+    val sql = StringBuilder(
+        "SELECT $BOARD_CARD_COLUMNS FROM notes JOIN notebooks ON notebooks.id = notes.notebookId" +
+            " WHERE notes.notebookId = ? AND notebooks.syncId = ? AND notebooks.syncId != ''" +
+            " AND notebooks.isDeleted = 0 AND notebooks.isDiary = 0 AND (notebooks.isProtected = 0 OR ? = 1)" +
+            " AND notes.isPurged = 0 AND notes.isDeleted = 0"
+    )
+    val args = mutableListOf<Any>(owner.id, owner.syncId, if (owner.id in access.notebookIds) 1 else 0)
+    sql.appendCardProtection(access.taskSyncIds, args)
+    sql.appendCardSearch(search, args)
+    sql.appendCardOrder(sort)
+    return SimpleSQLiteQuery(sql.toString(), args.toTypedArray())
+}
+
+internal fun StringBuilder.appendCardProtection(unlockedTaskIds: Set<String>, args: MutableList<Any>) {
+    append(" AND (notes.isProtected = 0")
+    if (unlockedTaskIds.isNotEmpty()) {
+        append(" OR (notes.syncId != '' AND notes.syncId IN (${unlockedTaskIds.joinToString(",") { "?" }}))")
+        args.addAll(unlockedTaskIds)
+    }
+    append(")")
+}
+
+internal fun StringBuilder.appendCardSearch(search: String, args: MutableList<Any>) {
+    if (search.isBlank()) return
+    // Literal substring matching retains SQLite LOWER's ASCII-insensitive behavior.
+    append(" AND (INSTR(LOWER(notes.title), LOWER(?)) > 0 OR INSTR(LOWER(notes.content), LOWER(?)) > 0)")
+    val literal = search.trim()
+    args.add(literal)
+    args.add(literal)
+}
+
+internal fun StringBuilder.appendCardOrder(sort: NoteSort) {
+    append(when (sort) {
+        NoteSort.BY_DATE -> " ORDER BY notes.isPinned DESC, notes.updatedAt DESC, notes.id DESC"
+        NoteSort.BY_NAME -> " ORDER BY notes.isPinned DESC, notes.title COLLATE NOCASE ASC, notes.id DESC"
+        NoteSort.BY_DUE -> " ORDER BY notes.isPinned DESC, notes.taskDueAt IS NULL ASC, notes.taskDueAt ASC, notes.taskPriority DESC, notes.updatedAt DESC, notes.id DESC"
+    })
+}

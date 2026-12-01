@@ -32,11 +32,11 @@ internal fun BoardWorkspaceToolbar(
     owner: NotebookEntity?,
     notebooks: List<NotebookEntity>,
     comparisonBooks: List<NotebookEntity>,
-    comparison: List<Long>,
+    comparison: List<String>,
     query: String,
     setQuery: (String) -> Unit,
     onPick: (NotebookEntity) -> Unit,
-    onCompare: (List<Long>) -> Unit,
+    onCompare: (List<String>) -> Unit,
     onList: () -> Unit,
     onCreate: (Boolean) -> Unit
 ) {
@@ -44,7 +44,7 @@ internal fun BoardWorkspaceToolbar(
     var search by remember { mutableStateOf(false) }
     var add by remember { mutableStateOf(false) }
     var comparing by remember { mutableStateOf(false) }
-    var stagedIds by remember { mutableStateOf(emptyList<Long>()) }
+    var stagedIds by remember { mutableStateOf(emptyList<String>()) }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     Column(Modifier.fillMaxWidth()) {
@@ -64,8 +64,8 @@ internal fun BoardWorkspaceToolbar(
                                 modifier = Modifier.testTag("board-notebook-${book.id}"),
                                 leadingIcon = {
                                     Icon(when {
-                                        book.id == owner?.id -> Icons.Default.Check
-                                        comparisonBooks.none { it.id == book.id } -> Icons.Default.Lock
+                                        book.syncId == owner?.syncId -> Icons.Default.Check
+                                        comparisonBooks.none { it.syncId == book.syncId } -> Icons.Default.Lock
                                         else -> Icons.Default.Book
                                     }, null)
                                 },
@@ -75,7 +75,7 @@ internal fun BoardWorkspaceToolbar(
                             leadingIcon = { Icon(Icons.Default.ViewColumn, null) },
                             onClick = {
                                 picker = false
-                                stagedIds = comparison.ifEmpty { listOfNotNull(owner?.id) }
+                                stagedIds = comparison.ifEmpty { listOfNotNull(owner?.syncId) }
                                 comparing = true
                             })
                     }
@@ -135,10 +135,10 @@ internal fun BoardWorkspaceToolbar(
                 androidx.compose.foundation.lazy.LazyColumn {
                     items(comparisonBooks.size) { index ->
                         val book = comparisonBooks[index]
-                        val checked = book.id in stagedIds
+                        val checked = book.syncId in stagedIds
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked, onCheckedChange = {
-                                stagedIds = if (checked) stagedIds - book.id else stagedIds + book.id
+                                stagedIds = if (checked) stagedIds - book.syncId else stagedIds + book.syncId
                             })
                             Text(book.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }

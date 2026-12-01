@@ -82,6 +82,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     var currentNoteId: Long = savedState.get<Long>("noteId") ?: -1L
         private set
     private val expectedNoteSyncId = savedState.get<String>("expectedNoteSyncId").orEmpty()
+    private val widgetNoteSyncId = savedState.get<String>("widgetNoteSyncId").orEmpty()
     private val navigationNotebook = savedState.get<Long>("notebookId")?.takeIf { it > 0 }?.let {
         NotebookTarget(it, savedState.get<String>("notebookSyncId").orEmpty())
     }
@@ -111,7 +112,8 @@ class NoteEditorViewModel @JvmOverloads constructor(
     internal fun editorVisible(session: com.notessync.app.security.ProtectionState): Boolean = editorAccessible(session)
     private fun editorAccessible(session: com.notessync.app.security.ProtectionState): Boolean =
         loaded && !accessDenied && !deleted && if (exists)
-            committedDates?.allowed(currentNoteId, syncId, session) == true
+            committedDates?.let { it.allowed(currentNoteId, syncId, session) &&
+                (widgetNoteSyncId.isEmpty() || it.isPublicNote(widgetNoteSyncId)) } == true
         else notebookId == null || notebookTarget?.allows(drawingDraftParent, session) == true
     val subtasks get() = document.subtasks
     val hasSubtasks get() = subtasks.isNotEmpty()
@@ -285,8 +287,20 @@ class NoteEditorViewModel @JvmOverloads constructor(
         viewModelScope.launch {
             com.notessync.app.sync.core.SyncWorkGate.transfer(automatic = false) load@{
             if (currentNoteId != -1L) {
-                noteDao.getById(currentNoteId)?.let { note ->
-                    if (expectedNoteSyncId.isNotEmpty() && expectedNoteSyncId != note.syncId) {
+                if (widgetNoteSyncId.isNotEmpty() && noteDao.getEditorDates(currentNoteId)?.isPublicNote(widgetNoteSyncId) != true) {
+                    accessDenied = true
+                    isReady = true
+                    return@load
+                }
+                val storedNote = noteDao.getById(currentNoteId)
+                if (storedNote == null && widgetNoteSyncId.isNotEmpty()) {
+                    accessDenied = true
+                    isReady = true
+                    return@load
+                }
+                storedNote?.let { note ->
+                    if ((expectedNoteSyncId.isNotEmpty() && expectedNoteSyncId != note.syncId) ||
+                        (widgetNoteSyncId.isNotEmpty() && widgetNoteSyncId != note.syncId)) {
                         accessDenied = true
                         isReady = true
                         return@load
@@ -319,6 +333,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                     val drawingRaw = db.withTransaction {
                         val access = noteDao.getEditorDates(note.id) ?: return@withTransaction null
                         if (!access.allowed(note.id, note.syncId, ProtectionSession.state.value)) return@withTransaction null
+                        if (widgetNoteSyncId.isNotEmpty() && !access.isPublicNote(widgetNoteSyncId)) return@withTransaction null
                         if (access.access.notebookDiary && access.access.notebookId?.let {
                             db.notebookDao().getById(it)?.let(com.notessync.app.notes.diary.DiaryPrivacy::valid)
                         } != true) return@withTransaction null

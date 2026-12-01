@@ -23,7 +23,6 @@ import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.ui.common.SetPasswordDialog
 import com.notessync.app.ui.common.UnlockPasswordDialog
 import com.notessync.app.ui.tasks.*
-import com.notessync.app.ui.notes.NoteFilter
 import com.notessync.app.ui.notes.NotesViewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
@@ -33,7 +32,8 @@ import kotlinx.coroutines.CoroutineScope
 internal fun HomeNotebookDialogs(viewModel: NotesViewModel, notebookUi: HomeNotebookState,
     notebooks: List<NotebookEntity>, biometricBindings: Map<String, String>, biometricBusy: Boolean,
     biometricRequest: NotebookBiometricController.Request?, drawerState: DrawerState, scope: CoroutineScope,
-    snackbarHostState: SnackbarHostState, onOpenEditor: (Long, Boolean) -> Unit) {
+    snackbarHostState: SnackbarHostState, onOpenEditor: (Long, Boolean) -> Unit,
+    onSelectNotebook: (NotebookEntity) -> Unit) {
     if (notebookUi.showCreateNotebook) {
         NotebookNameDialog(
             title = uiText("Новый блокнот"),
@@ -101,8 +101,8 @@ internal fun HomeNotebookDialogs(viewModel: NotesViewModel, notebookUi: HomeNote
             onAuthenticated = { cipher -> viewModel.biometrics.authenticate(request, cipher) { accepted ->
                 if (accepted && !request.challenge.enroll) {
                     notebookUi.notebookToUnlock = null
-                    val book = notebooks.firstOrNull { it.id == request.notebookId }
-                    if (book != null) { viewModel.selectFilter(NoteFilter.Notebook(book.id, book.name)); scope.launch { drawerState.close() } }
+                    val book = notebooks.firstOrNull { it.id == request.notebookId && it.syncId == request.challenge.binding.syncId }
+                    if (book != null) { onSelectNotebook(book); scope.launch { drawerState.close() } }
                 } else scope.launch { snackbarHostState.showSnackbar(if (accepted) uiText("Биометрия включена") else uiText("Биометрия не подтверждена. Используйте пароль.")) }
             } },
             onFallback = { viewModel.biometrics.cancelIfPending(request) },
@@ -126,7 +126,7 @@ internal fun HomeNotebookDialogs(viewModel: NotesViewModel, notebookUi: HomeNote
                 viewModel.unlockNotebook(notebook, password) { unlocked ->
                     if (unlocked) {
                         notebookUi.notebookToUnlock = null
-                        viewModel.selectFilter(NoteFilter.Notebook(notebook.id, notebook.name))
+                        onSelectNotebook(notebook)
                         scope.launch { drawerState.close() }
                     } else {
                         notebookUi.notebookUnlockError = true

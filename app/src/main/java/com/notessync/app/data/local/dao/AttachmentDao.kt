@@ -29,6 +29,9 @@ interface AttachmentDao {
     @Query("SELECT * FROM attachments WHERE syncId = :syncId")
     suspend fun getBySyncId(syncId: String): AttachmentEntity?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM attachments WHERE filePath = :filePath AND id != :attachmentId)")
+    suspend fun hasOtherFileReference(filePath: String, attachmentId: Long): Boolean
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(attachment: AttachmentEntity): Long
 

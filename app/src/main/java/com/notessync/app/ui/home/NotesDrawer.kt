@@ -75,6 +75,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
     notebooks: List<NotebookEntity>, protectionState: ProtectionState, biometricBindings: Map<String, String>,
     displaySettings: SettingsState, drawerQuoteIndex: Int, drawerState: DrawerState, scope: CoroutineScope,
     snackbarHostState: SnackbarHostState, settingsContext: android.content.Context,
+    onSelectFilter: (NoteFilter) -> Unit, onSelectNotebook: (NotebookEntity) -> Unit,
     onOpenCalendar: () -> Unit, onOpenQuotes: () -> Unit, onOpenDiary: () -> Unit = {}) {
     ModalDrawerSheet {
         // Collect the one-row selection only while the open drawer is displayed.
@@ -88,7 +89,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(uiText("Заметки"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             NotesSectionsMenu(filter, onSelect = {
-                viewModel.selectFilter(it); scope.launch { drawerState.close() }
+                onSelectFilter(it); scope.launch { drawerState.close() }
             })
         }
         NavigationDrawerItem(
@@ -96,7 +97,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
             icon = { Icon(Icons.Default.Edit, contentDescription = null) },
             selected = filter == NoteFilter.All,
             onClick = {
-                viewModel.selectFilter(NoteFilter.All)
+                onSelectFilter(NoteFilter.All)
                 scope.launch { drawerState.close() }
             },
             modifier = Modifier.padding(horizontal = 12.dp)
@@ -106,7 +107,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
             icon = { Icon(Icons.Default.CheckBox, contentDescription = null) },
             selected = filter == NoteFilter.Tasks,
             onClick = {
-                viewModel.selectFilter(NoteFilter.Tasks)
+                onSelectFilter(NoteFilter.Tasks)
                 scope.launch { drawerState.close() }
             },
             modifier = Modifier.padding(horizontal = 12.dp)
@@ -116,7 +117,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
             icon = { Icon(Icons.Default.Star, contentDescription = null) },
             selected = filter == NoteFilter.Favorites,
             onClick = {
-                viewModel.selectFilter(NoteFilter.Favorites)
+                onSelectFilter(NoteFilter.Favorites)
                 scope.launch { drawerState.close() }
             },
             modifier = Modifier.padding(horizontal = 12.dp)
@@ -215,7 +216,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                 selected = (filter as? NoteFilter.Notebook)?.id == notebook.id,
                 onClick = {
                     if (unlocked) {
-                        viewModel.selectFilter(NoteFilter.Notebook(notebook.id, notebook.name))
+                        onSelectNotebook(notebook)
                         scope.launch { drawerState.close() }
                     } else {
                         notebookUi.notebookUnlockError = false

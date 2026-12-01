@@ -150,8 +150,8 @@ class NotesViewModel @JvmOverloads constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), null)
 
     internal fun boardCards(owner: NotebookEntity, search: String, sort: NoteSort, session: ProtectionState) =
-        noteDao.rawCards(buildCardQuery(search, NoteFilter.Notebook(owner.id, owner.name), sort,
-            session.notebookIds, session.taskSyncIds))
+        noteDao.rawBoardCards(buildBoardCardQuery(owner, search, sort, session))
+            .distinctUntilChanged().flowOn(Dispatchers.Default)
 
     fun chooseTaskFilters(value: TaskFilters) { _taskFilters.value = value.normalized() }
     fun refreshTaskClock() { _taskClock.value = taskTimeSource() }
@@ -503,12 +503,7 @@ class NotesViewModel @JvmOverloads constructor(
             }
             if (archiveCompleted && filter != NoteFilter.Trash && filter != NoteFilter.Completed && !filter.isUnfinished())
                 sql.append(" AND (notes.isTask = 0 OR notes.isCompleted = 0)")
-            sql.append(" AND (notes.isProtected = 0")
-            if (unlockedTaskIds.isNotEmpty()) {
-                sql.append(" OR (notes.syncId != '' AND notes.syncId IN (${unlockedTaskIds.joinToString(",") { "?" }}))")
-                args.addAll(unlockedTaskIds)
-            }
-            sql.append(")")
+            sql.appendCardProtection(unlockedTaskIds, args)
             sql.append(
                 " AND (notes.notebookId IS NULL OR notes.notebookId NOT IN " +
                     "(SELECT id FROM notebooks WHERE isProtected = 1)"
@@ -518,20 +513,9 @@ class NotesViewModel @JvmOverloads constructor(
                 args.addAll(unlockedNotebookIds)
             }
             sql.append(")")
-            if (search.isNotBlank()) {
-                // Literal substring search has no SQLite LIKE pattern-complexity ceiling.
-                // SQLite LOWER retains the previous default ASCII-insensitive matching policy.
-                sql.append(" AND (INSTR(LOWER(notes.title), LOWER(?)) > 0 OR INSTR(LOWER(notes.content), LOWER(?)) > 0)")
-                val literal = search.trim()
-                args.add(literal)
-                args.add(literal)
-            }
+            sql.appendCardSearch(search, args)
             if (minimum) { sql.append(" AND notes.taskDueAt >= ?"); args.add(now) }
-            else sql.append(when (sort) {
-                NoteSort.BY_DATE -> " ORDER BY notes.isPinned DESC, notes.updatedAt DESC, notes.id DESC"
-                NoteSort.BY_NAME -> " ORDER BY notes.isPinned DESC, notes.title COLLATE NOCASE ASC, notes.id DESC"
-                NoteSort.BY_DUE -> " ORDER BY notes.isPinned DESC, notes.taskDueAt IS NULL ASC, notes.taskDueAt ASC, notes.taskPriority DESC, notes.updatedAt DESC, notes.id DESC"
-            })
+            else sql.appendCardOrder(sort)
             return SimpleSQLiteQuery(sql.toString(), args.toTypedArray())
         }
     }
