@@ -32,6 +32,16 @@ jobs:
         run: |
           sha256sum --check SHA256SUMS
           test "$(sha256sum NoteLS-*.apk | cut -d' ' -f1)" = d30c4b37ac9eab4c418855e60850aa1fd117347ea62b1285ca07e034ecf5c265
+      - name: Compare object query plans on SQLite 3.22
+        run: |
+          mkdir -p workspace-audit
+          curl -fsSL --max-time 60 https://www.sqlite.org/2018/sqlite-amalgamation-3220000.zip -o "$RUNNER_TEMP/workspace-sqlite-322.zip"
+          echo "0db7cb47613475c5060ce47ad24dc73875cddeda4d13196ab3a98b356326ac72  $RUNNER_TEMP/workspace-sqlite-322.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/workspace-sqlite-322.zip" -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/sqlite-amalgamation-3220000"
+          cc -O2 shell.c sqlite3.c -o "$RUNNER_TEMP/workspace-sqlite" -ldl -lpthread -lm
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/workspace_sqlite_compatibility.py --sqlite "$RUNNER_TEMP/workspace-sqlite" | tee workspace-audit/sqlite-3.22-results.txt
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

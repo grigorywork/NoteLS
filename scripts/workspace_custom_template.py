@@ -63,11 +63,12 @@ def fill_empty_column(value):
 def template_choice(label):
     root = ui.wait_for_control(label)
     path = ui.match_path(root, label)
-    for parent in reversed(path):
-        radios = controls(parent, kind="android.widget.RadioButton")
-        if len(radios) == 1:
-            return parent.get("clickable") == "true", radios[0]
-    raise AssertionError("Template option lacks its radio control")
+    y = position(path[-1])[1]
+    radios = [node for node in controls(root, kind="android.widget.RadioButton")
+              if ui.bounds(node)[1] <= y < ui.bounds(node)[3]]
+    assert len(radios) == 1, "Template name and radio do not share a row"
+    row_selectable = any(node.get("clickable") == "true" for node in path)
+    return row_selectable, radios[0]
 
 
 def run(apk, schema, output):
