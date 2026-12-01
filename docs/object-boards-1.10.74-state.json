@@ -1,7 +1,7 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "three_implementation_stages_verified_refactor_pending",
+  "status": "refactor_focused_checks_passed_native_checks_running",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
@@ -14,10 +14,13 @@
   "product_implementation_started": true,
   "designs_requested": 5,
   "designs_generated": 5,
-  "live_CI": null,
+  "live_CI": {
+    "run_id": 46548642811,
+    "phase": "refactor native board and widget checks"
+  },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T00:36:45.303706+00:00",
+  "updated_at": "2026-12-01T00:52:36.048661+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -114,7 +117,17 @@
       "apk_sha256": "53a9212b416d94ce41c93ca115abef1f7865fc5df642b639cea07650ef10acd4"
     },
     "refactor": {
-      "status": "pending"
+      "status": "native_validation",
+      "product_commit": "8aa09cb",
+      "focused_run": 46546974355,
+      "tests": 57,
+      "failures": 0,
+      "ignored": 0,
+      "lint_errors": 0,
+      "lint_warnings": 29,
+      "native_run": 46548642811,
+      "debug_apk_artifact": 15439158760,
+      "apk_sha256": "3d5e977c34a5fffb0263110adbb9f09c6c3cfa10bdafdf29f0a80f5802926a2d"
     },
     "audit": {
       "status": "pending",
