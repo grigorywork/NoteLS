@@ -16,9 +16,15 @@ import com.notessync.app.notes.board.BoardColumnRole
 import com.notessync.app.notes.board.BoardRevision
 import com.notessync.app.notes.board.BoardStageFact
 import com.notessync.app.notes.board.BoardTemplateColumn
+import com.notessync.app.sync.core.SyncSession
+import com.notessync.app.sync.crypto.PairingHandshake
 import com.notessync.app.sync.protocol.ChangeSet
+import com.notessync.app.sync.protocol.FrameTransport
 import com.notessync.app.security.ProtectionState
 import com.notessync.app.sync.protocol.SyncMessage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -32,6 +38,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
 import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
@@ -124,8 +133,7 @@ class WorkspaceSyncTest {
         val rightPacket = packet(receiver)
         assertEquals(375, leftPacket.workspace?.notebooks?.single()?.facts?.size)
         assertEquals(375, rightPacket.workspace?.notebooks?.single()?.facts?.size)
-        sender.applyChanges(rightPacket)
-        receiver.applyChanges(leftPacket)
+        exchangeEncrypted(sender, receiver)
         assertEquals(expected.toSet(), leftBoard.observeFacts(owner, project, ProtectionState()).first().toSet())
         assertEquals(expected.toSet(), ObjectBoardStore(context, right).observeFacts(other, project, ProtectionState()).first().toSet())
 
@@ -142,5 +150,32 @@ class WorkspaceSyncTest {
         assertNull(left.boardStageFactDao().get(owner.id, project, purged.syncId, stage))
         assertNull(right.boardStageFactDao().get(other.id, project, purged.syncId, stage))
         assertEquals(749, leftBoard.observeFacts(owner, project, ProtectionState()).first().size)
+    }
+
+    private suspend fun exchangeEncrypted(sender: RoomSyncDataSource, receiver: RoomSyncDataSource) = coroutineScope {
+        val loopback = InetAddress.getLoopbackAddress()
+        ServerSocket(0, 1, loopback).use { listener ->
+            listener.soTimeout = 12_000
+            val leftSession = async(Dispatchers.IO) {
+                listener.accept().use { socket -> encryptedSession(socket, sender, client = false).runAsServer() }
+            }
+            val rightSession = async(Dispatchers.IO) {
+                Socket(loopback, listener.localPort).use { socket ->
+                    encryptedSession(socket, receiver, client = true).runAsClient()
+                }
+            }
+            leftSession.await()
+            rightSession.await()
+        }
+        Unit
+    }
+
+    private fun encryptedSession(socket: Socket, source: RoomSyncDataSource, client: Boolean): SyncSession {
+        socket.soTimeout = 12_000
+        val input = socket.getInputStream()
+        val output = socket.getOutputStream()
+        val crypto = PairingHandshake.establish(input, output, "a1".repeat(32), client)
+        val device = if (client) "Right" else "Left"
+        return SyncSession(FrameTransport(input, output, crypto), source, device, device, { Long.MAX_VALUE })
     }
 }

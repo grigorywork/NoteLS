@@ -199,9 +199,19 @@ class ObjectBoardInputTest {
             hasAnyAncestor(hasTestTag("board-card-${entries[0].syncId}")), useUnmergedTree = true)
             .fetchSemanticsNode().boundsInRoot.center
         val third = compose.onNodeWithTag("board-card-${entries[2].syncId}").fetchSemanticsNode().boundsInRoot
+        val target = Offset(handle.x, third.bottom - 6f) - origin
         surface.performTouchInput {
             down(handle - origin)
-            moveTo(Offset(handle.x, third.bottom - 6f) - origin)
+            moveTo(target)
+            cancel()
+        }
+        compose.runOnIdle {
+            val unchanged = entries.map { it.syncId }
+            assertEquals(unchanged, board.orderedNoteIds(unchanged, destination))
+        }
+        surface.performTouchInput {
+            down(handle - origin)
+            moveTo(target)
             up()
         }
         compose.runOnIdle {

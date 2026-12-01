@@ -48,7 +48,10 @@ internal fun captureWorkspaceChanges(snapshot: List<WorkspaceSyncRow>): Workspac
 
 private fun WorkspaceSyncRow.revision() = BoardRevision(counter, requireNotNull(replica))
 
-internal suspend fun AppDatabase.applyWorkspaceChanges(workspace: WorkspaceChanges?): Set<String> {
+internal suspend fun AppDatabase.applyWorkspaceChanges(
+    workspace: WorkspaceChanges?,
+    incomingPurges: Set<String>
+): Set<String> {
     if (workspace == null) return emptySet()
     val dao = notebookObjectDao()
     val changed = linkedSetOf<String>()
@@ -116,7 +119,7 @@ internal suspend fun AppDatabase.applyWorkspaceChanges(workspace: WorkspaceChang
                         .associateBy { it.noteSyncId }
                     val writes = group.mapNotNull { entry ->
                         val fact = entry.fact
-                        if (fact.noteId in purged) return@mapNotNull null
+                        if (fact.noteId in purged || fact.noteId in incomingPurges) return@mapNotNull null
                         val previous = existing[fact.noteId]
                         if (previous != null && boardFactOrder.compare(fact, BoardStageFactPayload.decode(previous.payload)) <= 0) {
                             return@mapNotNull null

@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -29,6 +30,10 @@ import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.notes.board.BoardColumn
 import com.notessync.app.notes.board.BoardColumnRole
+import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.BoardTemplate
+import com.notessync.app.notes.board.BoardTemplateColumn
+import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.documentStageNames
 import com.notessync.app.settings.BackupFrequency
 import com.notessync.app.settings.SettingsRepository
@@ -170,6 +175,24 @@ class NotebookObjectsUiTest {
         val stored = runBlocking { requireNotNull(db.notebookObjectDao().get(book.id, objectId)?.boardPayload) }
         val board = (BoardPayloads.decode(stored) as BoardPayload.Editable).board
         assertEquals(documentStageNames, board.visibleColumns().map { it.name })
+    }
+
+    @Test fun `tapping a custom template name selects it`() {
+        val template = BoardTemplate(
+            UUID.randomUUID().toString(), "Мой порядок",
+            listOf(BoardTemplateColumn(UUID.randomUUID().toString(), "Подготовить комплект")),
+            BoardRevision(1, UUID.randomUUID().toString())
+        )
+        var applied: BoardTemplate? = null
+        compose.setContent {
+            MaterialTheme {
+                BoardTemplatesDialog(ObjectBoard(), listOf(template), dismiss = {}, save = { _, _, _ -> true },
+                    apply = { selected, _, _ -> applied = selected; true })
+            }
+        }
+        compose.onNodeWithText("Мой порядок").performClick().assertIsSelected()
+        compose.onNodeWithText("Применить к доске").performClick()
+        compose.runOnIdle { assertEquals(template, applied) }
     }
 
     @Test fun `analytics input from board overflow saves details without moving the card`() {

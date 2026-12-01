@@ -173,7 +173,8 @@ class RoomSyncDataSource(
                 if (notebookChanged) appliedNotebooks.add(dto.syncId)
             }
 
-            appliedNotebooks += db.applyWorkspaceChanges(changes.workspace)
+            val incomingPurges = changes.notes.asSequence().filter { it.purged == true }.map { it.syncId }.toSet()
+            appliedNotebooks += db.applyWorkspaceChanges(changes.workspace, incomingPurges)
             for (incoming in changes.notes) {
                 val committed = linkedSetOf<Long>()
                 syncTransaction(afterCommit = { changedAlarms.addAll(committed) }) {

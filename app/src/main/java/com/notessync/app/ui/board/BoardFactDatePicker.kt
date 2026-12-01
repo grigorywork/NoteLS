@@ -52,7 +52,7 @@ internal fun BoardFactDatePicker(value: Long?, dismiss: () -> Unit, select: (Lon
     val localized = remember(configuration, locale) { Configuration(configuration).apply { setLocale(locale) } }
     val context = LocalContext.current
     val localizedContext = remember(context, localized) { context.createConfigurationContext(localized) }
-    CompositionLocalProvider(LocalConfiguration provides localized, LocalContext provides localizedContext) {
+    CompositionLocalProvider(LocalConfiguration provides localized) {
         val picker = rememberDatePickerState(initialSelectedDateMillis = initial?.toEpochDay()?.times(DAY_MILLIS),
             yearRange = factYears)
         DatePickerDialog(
@@ -63,7 +63,11 @@ internal fun BoardFactDatePicker(value: Long?, dismiss: () -> Unit, select: (Lon
                 }) { Text(uiText("Выбрать")) }
             },
             dismissButton = { TextButton(onClick = dismiss) { Text(uiText("Отмена")) } }
-        ) { DatePicker(picker) }
+        ) {
+            CompositionLocalProvider(LocalConfiguration provides localized, LocalContext provides localizedContext) {
+                DatePicker(picker)
+            }
+        }
     }
 }
 

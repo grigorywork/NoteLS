@@ -38,7 +38,7 @@ internal interface BoardStageFactDao {
            WHERE f.notebookId = :notebookId AND f.boardId = :boardId AND n.syncId = :syncId
              AND n.isDeleted = 0 AND n.isDiary = 0 AND (:allowProtected OR n.isProtected = 0)
              AND EXISTS (
-               SELECT 1 FROM notes
+               SELECT 1 FROM notes INDEXED BY index_notes_syncId
                WHERE notes.syncId = f.noteSyncId AND notes.notebookId = f.notebookId
                  AND notes.isTask = 1 AND notes.isPurged = 0 AND notes.isDeleted = 0
                  AND (notes.isProtected = 0 OR notes.syncId IN (:unlockedTasks))
@@ -46,7 +46,9 @@ internal interface BoardStageFactDao {
              AND (:boardId = '' OR EXISTS (
                SELECT 1 FROM notebook_objects o
                JOIN notebook_object_modes m ON m.notebookId = o.notebookId
+               JOIN notebook_object_assignments a ON a.objectId = o.id AND a.notebookId = o.notebookId
                WHERE o.id = :boardId AND o.notebookId = f.notebookId AND o.deleted = 0 AND m.enabled = 1
+                 AND a.noteSyncId = f.noteSyncId
              ))"""
     )
     fun observe(notebookId: Long, syncId: String, boardId: String, allowProtected: Boolean,
