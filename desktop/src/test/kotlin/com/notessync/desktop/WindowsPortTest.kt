@@ -18,17 +18,20 @@ import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.NotebookDto
 import com.notessync.app.sync.protocol.NotebookWorkspaceDto
 import com.notessync.app.sync.protocol.NoteDto
+import com.notessync.app.sync.protocol.TaskDeadlineDto
 import com.notessync.app.sync.protocol.WorkspaceChanges
 import com.notessync.app.sync.protocol.WorkspaceModeDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.file.Files
+import java.sql.DriverManager
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -73,6 +76,43 @@ class WindowsPortTest {
         Files.writeString(file, "incomplete")
         assertFails { DesktopStore(path).close() }
         assertEquals("incomplete", Files.readString(file))
+    }
+
+    @Test fun legacySnapshotMigratesBeforeCleanupAndRetainsIdentityAndDraftFlags() {
+        val directory = folder.newFolder().toPath()
+        val id = uuid()
+        val note = NoteDto(id, "Запись", "Данные", false, false, 1, 2)
+        val original = Library(uuid(), notes = mapOf(id to note), dirtyNotes = setOf(id), dark = false)
+        val legacy = directory.resolve("library.json")
+        Files.writeString(legacy, Json.encodeToString(Library.serializer(), original))
+        val interrupted = Files.writeString(directory.resolve("library-123.tmp"), "Incomplete copy")
+        val blobDirectory = Files.createDirectory(directory.resolve("attachments"))
+        val partial = Files.writeString(blobDirectory.resolve("incoming-123.tmp"), "Incomplete attachment")
+        val unreferenced = Files.writeString(blobDirectory.resolve("a".repeat(64)), "Orphan")
+        DesktopStore(directory).use { assertEquals(original, it.current) }
+        assertTrue(Files.isRegularFile(directory.resolve("library.sqlite3")))
+        listOf(legacy, interrupted, partial, unreferenced).forEach { assertFalse(Files.exists(it)) }
+        DesktopStore(directory).use { assertEquals(original, it.current) }
+    }
+
+    @Test fun failedSecondRowRollsBackWholeDatabaseTransaction() = store { store, commands ->
+        val id = commands.saveNote(null, null, null, false, "Earlier text", "Earlier body", null)
+        val before = store.current
+        DriverManager.getConnection("jdbc:sqlite:${store.directory.resolve("library.sqlite3")}").use { connection ->
+            connection.createStatement().use { sql ->
+                sql.execute("""CREATE TRIGGER test_abort BEFORE INSERT ON library_rows
+                    WHEN NEW.payload LIKE '%RollbackCanary%' BEGIN SELECT RAISE(ABORT, 'fixture rejected'); END""")
+            }
+        }
+        val other = uuid()
+        assertFails {
+            store.edit { it.copy(dark = !it.dark, notes = it.notes +
+                (other to NoteDto(other, "RollbackCanary", "", false, false, 1, 2))) }
+        }
+        assertEquals(before, store.current)
+        assertEquals("Earlier text", store.current.notes.getValue(id).title)
+        store.close()
+        DesktopStore(store.directory).use { assertEquals(before, it.current) }
     }
 
     @Test fun objectAssignmentsAreScopedToTheNotebook() = store { store, commands ->
@@ -145,6 +185,60 @@ class WindowsPortTest {
         assertEquals(count, store.current.notes.size)
     }
 
+    @Test fun objectMoveMarksOldPlacementAndEntersDestinationQueueWhileModeIsEnabled() = store { store, commands ->
+        val (book, origin, queue) = seedBoard(store, commands)
+        val other = commands.createObject(book, "Другой объект")
+        commands.addColumn(book, other, "Очередь", BoardColumnRole.QUEUE)
+        val destination = editable(store, book, other).visibleColumns().single().id
+        val existing = commands.saveNote(null, book, other, true, "Существующая", "", null, destination)
+        val task = commands.saveNote(null, book, origin, true, "Переносимая", "", null, queue)
+        val note = store.current.notes.getValue(task)
+        commands.assign(note, other)
+        assertTrue(editable(store, book, origin).placements.getValue(task).deleted)
+        assertEquals(listOf(existing, task), editable(store, book, other).orderedNoteIds(listOf(task, existing), destination))
+        val undo = assertNotNull(commands.move(book, other, task, destination, QueueTarget.First))
+        commands.setObjectMode(book, false)
+        assertFails { commands.undo(undo) }
+        assertFails { commands.assign(note, origin) }
+    }
+
+    @Test fun historicalFactsStayEditableAfterTaskMovesForward() = store { store, commands ->
+        val (book, item, queue) = seedBoard(store, commands)
+        val id = commands.saveNote(null, book, item, true, "Акт", "", null, queue)
+        val signed = editable(store, book, item).visibleColumns().first { it.role == BoardColumnRole.SIGNED }.id
+        commands.move(book, item, id, signed)
+        commands.saveFact(book, item, id, queue, null, LocalDate.of(2026, 12, 4), "История", "Ранее в очереди")
+        val board = editable(store, book, item)
+        assertEquals(signed, board.visibleColumnId(id))
+        assertEquals("История", store.current.factsFor(book, item, board).getValue("$id/$queue").recipient)
+    }
+
+    @Test fun completionAndTrashStopImportedClocksAndValidatePhoneDeadlineRange() = store { store, commands ->
+        val stamp = System.currentTimeMillis()
+        val id = uuid()
+        val reminder = stamp + 30_000
+        val task = NoteDto(id, "Отсчёт", "", false, false, 1, 2, isTask = true, reminderAt = reminder,
+            taskTimerStartedAt = stamp - 1000, taskCountdownMillis = 30_000,
+            taskCountdownEndAt = stamp + 40_000,
+            subtasks = listOf(com.notessync.app.notes.subtasks.Subtask("clock", startedAt = stamp - 1000)))
+        runBlocking { DesktopSyncSource(store).applyChanges(ChangeSet(notes = listOf(task))) }
+        commands.toggleDone(store.current.notes.getValue(id))
+        val done = store.current.notes.getValue(id)
+        assertTrue(done.isCompleted && done.taskElapsedMillis > 0)
+        assertNull(done.reminderAt)
+        assertNull(done.taskTimerStartedAt)
+        assertNull(done.taskCountdownEndAt)
+        assertNull(done.subtasks?.single()?.startedAt)
+        val other = uuid()
+        runBlocking { DesktopSyncSource(store).applyChanges(ChangeSet(notes = listOf(task.copy(syncId = other)))) }
+        commands.setDeleted(store.current.notes.getValue(other), true)
+        val trash = store.current.notes.getValue(other)
+        assertEquals(reminder, trash.reminderAt)
+        assertNull(trash.taskTimerStartedAt)
+        assertNull(trash.taskCountdownEndAt)
+        assertFails { commands.saveNote(null, null, null, true, "Недопустимый срок", "", TaskDeadlineDto(Long.MAX_VALUE)) }
+    }
+
     @Test fun savesCustomTemplateAndExplicitlyMovesReplacedColumn() = store { store, commands ->
         val (book, objectId, queue) = seedBoard(store, commands)
         val id = commands.saveNote(null, book, objectId, true, "Реестр", "", null, column = queue)
@@ -193,6 +287,62 @@ class WindowsPortTest {
         assertTrue(store.current.notebooks.getValue(bookId).needsPassword())
         assertEquals(bookId, store.current.notes.getValue(noteId).notebookSyncId)
         assertTrue(store.current.notes.getValue(noteId).diary == true)
+    }
+
+    @Test fun deletedOwnerDetachesPublicEntryAndKeepsProtectedEntryConcealed() = store { store, _ ->
+        val public = NotebookDto(uuid(), "Обычный", false, 1)
+        val password = PasswordProtector.create("test fixture")
+        val hidden = NotebookDto(uuid(), "Личный", false, 1, true, password.hash, password.salt)
+        val first = NoteDto(uuid(), "Public", "", false, false, 1, 1, public.syncId)
+        val second = NoteDto(uuid(), "Hidden", "", false, false, 1, 1, hidden.syncId)
+        runBlocking {
+            val source = DesktopSyncSource(store)
+            source.applyChanges(ChangeSet(listOf(public, hidden), listOf(first, second)))
+            source.applyChanges(ChangeSet(listOf(public.copy(deleted = true, updatedAt = 2),
+                hidden.copy(deleted = true, isProtected = false, passwordHash = null, passwordSalt = null, updatedAt = 2))))
+        }
+        assertNull(store.current.notes.getValue(first.syncId).notebookSyncId)
+        assertEquals(hidden.syncId, store.current.notes.getValue(second.syncId).notebookSyncId)
+        assertTrue(store.current.notebooks.getValue(hidden.syncId).needsPassword())
+    }
+
+    @Test fun sameTimestampConflictConvergesAndKeepsOneLoserCopy() = store { store, _ ->
+        val id = uuid()
+        val first = NoteDto(id, "Variant A", "different body", false, false, 1, 2)
+        val second = first.copy(title = "Variant B", content = "other edit")
+        val empty = Library(store.current.deviceId)
+        val forward = mergeChanges(mergeChanges(empty, ChangeSet(notes = listOf(first))).first, ChangeSet(notes = listOf(second))).first
+        val reverse = mergeChanges(mergeChanges(empty, ChangeSet(notes = listOf(second))).first, ChangeSet(notes = listOf(first))).first
+        assertEquals(forward.notes, reverse.notes)
+        assertEquals(2, forward.notes.size)
+        assertEquals(3L, forward.notes.getValue(id).updatedAt)
+        assertEquals(forward.notes, mergeChanges(forward, ChangeSet(notes = listOf(first))).first.notes)
+    }
+
+    @Test fun attachmentOwnershipIsGlobalAndPurgeKeepsOnlyStillReferencedBytes() = store { store, commands ->
+        val bytes = "Synthetic attachment kept by reference".encodeToByteArray()
+        val sha = Hashing.sha256Hex(bytes)
+        val n1 = uuid()
+        val n2 = uuid()
+        val descriptor = AttachmentDto(uuid(), n1, "text/plain", bytes.size.toLong(), sha)
+        val note = NoteDto(n1, "File", "", false, false, 1, 2, attachments = listOf(descriptor))
+        val collision = note.copy(syncId = n2, attachments = listOf(descriptor.copy(noteSyncId = n2)))
+        runBlocking {
+            val source = DesktopSyncSource(store)
+            source.applyChanges(ChangeSet(notes = listOf(note)))
+            source.writeAttachmentBytes(descriptor, bytes)
+            assertFails { source.applyChanges(ChangeSet(notes = listOf(collision))) }
+            assertNull(store.current.notes[n2])
+            val other = collision.copy(attachments = collision.attachments.map { it.copy(syncId = uuid()) })
+            source.applyChanges(ChangeSet(notes = listOf(other)))
+            commands.setDeleted(note, true)
+            commands.purge(store.current.notes.getValue(n1))
+            assertTrue(Files.isRegularFile(store.files.resolve(sha)))
+            commands.setDeleted(other, true)
+            commands.purge(store.current.notes.getValue(n2))
+        }
+        assertFalse(Files.exists(store.files.resolve(sha)))
+        assertTrue(store.current.notes.values.all { it.purged == true && it.content.isEmpty() })
     }
 
     @Test fun concurrentObjectChangesConverge() = store { store, commands ->

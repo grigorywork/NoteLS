@@ -16,19 +16,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.notessync.app.i18n.UiLanguage
+import com.notessync.app.i18n.UiStrings
+import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.documentBoardTemplate
 import com.notessync.app.notes.board.documentStageNames
 import com.notessync.app.notes.board.planTemplate
 import kotlinx.coroutines.delay
 import java.awt.Dimension
+import java.awt.Rectangle
+import java.awt.Robot
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Month
+import java.time.format.TextStyle
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
+import javax.imageio.ImageIO
 
-internal val russian = Locale.getDefault().language == "ru"
+internal val russian get() = Locale.getDefault().language == "ru"
 internal fun t(ru: String, en: String): String = if (russian) ru else en
 
 internal fun documentsTemplate() = documentBoardTemplate(t("Документы", "Documents"),
@@ -48,6 +56,11 @@ private val light = lightColorScheme(
 fun main(args: Array<String>) {
     val smoke = args.contentEquals(arrayOf("--smoke"))
     if (args.isNotEmpty() && !smoke) error("Unknown command-line argument")
+    if (smoke) {
+        Locale.setDefault(Locale.forLanguageTag("ru-RU"))
+        check(Month.DECEMBER.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()).equals("декабрь", true))
+    }
+    UiStrings.language = if (russian) UiLanguage.RUSSIAN else UiLanguage.ENGLISH
     val directory = if (smoke) Path.of(requireNotNull(System.getenv("NOTELS_SMOKE_PATH"))) else dataDirectory()
     val store = try {
         DesktopStore(directory)
@@ -61,7 +74,7 @@ fun main(args: Array<String>) {
         }
         return
     }
-    val startBook = if (smoke) seedSmoke(store) else null
+    val snapshot = if (smoke) seedSmoke(store) else null
     Runtime.getRuntime().addShutdownHook(Thread(store::close))
     application(exitProcessOnExit = true) {
         val windowState = rememberWindowState(width = 1180.dp, height = 780.dp)
@@ -71,29 +84,49 @@ fun main(args: Array<String>) {
             val colors = if (library.dark) dark else light
             MaterialTheme(colorScheme = colors) {
                 Box(Modifier.fillMaxSize().background(colors.background)) {
-                    NoteLS(store, library, minimized = windowState.isMinimized, startBook = startBook)
+                    NoteLS(store, library, minimized = windowState.isMinimized, startBook = snapshot?.book,
+                        startObject = snapshot?.objectId)
                 }
             }
             if (smoke) LaunchedEffect(window) {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15)
                 while (!window.isShowing && System.nanoTime() < deadline) delay(50)
                 check(window.isShowing && window.width >= 720)
-                delay(500)
-                Files.writeString(directory.resolve("window-ready.txt"), "NoteLS Windows ready")
+                window.toFront()
+                delay(750)
+                val origin = window.locationOnScreen
+                val image = Robot(window.graphicsConfiguration.device)
+                    .createScreenCapture(Rectangle(origin.x, origin.y, window.width, window.height))
+                check(ImageIO.write(image, "png", directory.resolve("window.png").toFile()))
+                Files.writeString(directory.resolve("window-ready.txt"), if (snapshot?.reopened == true)
+                    "NoteLS Windows library reopened" else "NoteLS Windows ready")
                 exitApplication()
             }
         }
     }
 }
 
-private fun seedSmoke(store: DesktopStore): String {
+private data class SmokeSelection(val book: String, val objectId: String, val reopened: Boolean)
+
+private fun seedSmoke(store: DesktopStore): SmokeSelection {
+    val existing = store.current.notebooks.values.singleOrNull { it.name == "Работа" }
+    if (existing != null) {
+        val item = store.current.project(existing.syncId).objects.single()
+        val board = (store.current.decodedBoard(existing.syncId, item.id) as BoardPayload.Editable).board
+        check(board.visibleColumns().map { it.name } == documentStageNames)
+        check(store.current.notes.size == 3 && store.current.notes.values.all { store.current.objectFor(it) == item.id })
+        return SmokeSelection(existing.syncId, item.id, true)
+    }
     val commands = WorkspaceCommands(store)
     val book = commands.createNotebook(t("Работа", "Work"))
     commands.setObjectMode(book, true)
-    val objectId = commands.createObject(book, t("Школа", "School"))
+    val objectId = commands.createObject(book, "Школа · Юбилейная, 3")
     val template = documentsTemplate()
-    val board = (store.current.decodedBoard(book, objectId) as com.notessync.app.notes.board.BoardPayload.Editable).board
+    val board = (store.current.decodedBoard(book, objectId) as BoardPayload.Editable).board
     commands.applyTemplate(book, objectId, template, board.planTemplate(template), emptyMap())
-    commands.saveNote(null, book, objectId, true, t("Реестр", "Register"), "", null)
-    return book
+    val columns = (store.current.decodedBoard(book, objectId) as BoardPayload.Editable).board.visibleColumns()
+    commands.saveNote(null, book, objectId, true, "Реестр", "Проверить комплект документов", null, columns.first().id)
+    commands.saveNote(null, book, objectId, true, "Аксонометрия", "Подготовить листы на согласование", null, columns.first().id)
+    commands.saveNote(null, book, objectId, true, "Акт", "Согласован с подрядчиком", null, columns[1].id)
+    return SmokeSelection(book, objectId, false)
 }

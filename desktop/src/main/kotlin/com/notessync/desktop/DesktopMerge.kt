@@ -7,6 +7,7 @@ import com.notessync.app.notes.board.boardFactOrder
 import com.notessync.app.notes.diary.DiaryPrivacy
 import com.notessync.app.sync.core.ApplyStats
 import com.notessync.app.sync.core.ConflictResolver
+import com.notessync.app.sync.core.Hashing
 import com.notessync.app.sync.core.SyncLimits
 import com.notessync.app.sync.protocol.BoardTemplateDto
 import com.notessync.app.sync.protocol.ChangeSet
@@ -15,8 +16,11 @@ import com.notessync.app.sync.protocol.NotebookObjectDto
 import com.notessync.app.sync.protocol.NotebookWorkspaceDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookDto
+import com.notessync.app.sync.protocol.SyncMessage
 import com.notessync.app.sync.protocol.WorkspaceChanges
 import com.notessync.app.sync.protocol.WorkspaceModeDto
+import com.notessync.app.ui.tasks.TaskDeadlines
+import java.util.UUID
 
 internal fun mergeChanges(before: Library, incoming: ChangeSet): Pair<Library, ApplyStats> {
     SyncLimits.changes(incoming)
@@ -26,10 +30,12 @@ internal fun mergeChanges(before: Library, incoming: ChangeSet): Pair<Library, A
     val notes = before.notes.toMutableMap()
     val dirty = before.dirtyNotes.toMutableSet()
     val changedBooks = mutableSetOf<String>()
+    val now = System.currentTimeMillis()
     var applied = 0
     var conflicts = 0
     for (remote in incoming.notebooks) {
         require(remote.syncId.validSyncId())
+        require(!remote.isProtected || remote.deleted || DiaryPrivacy.validCredentials(remote.passwordHash, remote.passwordSalt))
         val local = notebooks[remote.syncId]
         val next = mergeNotebook(local, remote)
         if (next != local) {
@@ -40,25 +46,49 @@ internal fun mergeChanges(before: Library, incoming: ChangeSet): Pair<Library, A
 
     for (remote in incoming.notes) {
         require(remote.syncId.validSyncId() && remote.notebookSyncId?.validSyncId() != false)
+        require(TaskDeadlines.valid(remote.taskDeadline?.at))
+        require(remote.purged == true || !remote.isProtected || DiaryPrivacy.validCredentials(remote.passwordHash, remote.passwordSalt))
         val local = notes[remote.syncId]
         val localParent = notebooks[local?.notebookSyncId]
         val remoteParent = notebooks[remote.notebookSyncId]
         if (remote.diary == true && remote.purged != true) {
             require(remoteParent?.isDiary == true && DiaryPrivacy.validCredentials(remoteParent.passwordHash, remoteParent.passwordSalt))
         }
-        val parent = if (localParent?.isDiary == true && remoteParent?.isDiary != true) localParent.syncId else remote.notebookSyncId
+        val parent = when {
+            localParent?.isDiary == true && remoteParent?.isDiary != true -> localParent.syncId
+            remoteParent?.deleted == true && !remoteParent.needsPassword() -> null
+            else -> remote.notebookSyncId
+        }
         val candidate = if (remote.purged == true) {
             NoteDto(remote.syncId, "", "", false, true, remote.createdAt, remote.updatedAt, purged = true)
         } else remote.copy(
             notebookSyncId = parent,
-            diary = if (notebooks[parent]?.isDiary == true) true else remote.diary ?: local?.diary,
+            diary = if (notebooks[parent]?.isDiary == true || local?.diary == true) true else remote.diary ?: local?.diary,
             tablesData = remote.tablesData ?: local?.tablesData,
             subtasks = remote.subtasks ?: local?.subtasks,
             drawingData = remote.drawingData ?: local?.drawingData,
             pinned = remote.pinned ?: local?.pinned,
             noteColor = remote.noteColor ?: local?.noteColor,
             taskDeadline = remote.taskDeadline ?: local?.taskDeadline
-        )
+        ).let { entry ->
+            if (entry.isTask && entry.isCompleted) entry.pauseClocks(now).copy(reminderAt = null)
+            else if (entry.deleted) entry.pauseClocks(now)
+            else entry
+        }
+        if (local != null) {
+            val tie = resolveEqualVersion(local, candidate)
+            if (tie != null) {
+                notes[remote.syncId] = tie.first
+                dirty += remote.syncId
+                tie.second?.let { copy ->
+                    notes.putIfAbsent(copy.syncId, copy)
+                    dirty += copy.syncId
+                    conflicts++
+                }
+                applied++
+                continue
+            }
+        }
         when (val resolution = ConflictResolver.resolve(local, candidate, remote.syncId in dirty)) {
             ConflictResolver.Resolution.KeepLocal -> continue
             ConflictResolver.Resolution.ApplyRemote -> Unit
@@ -72,6 +102,17 @@ internal fun mergeChanges(before: Library, incoming: ChangeSet): Pair<Library, A
         notes[remote.syncId] = candidate
         dirty.remove(remote.syncId)
         applied++
+    }
+
+    for ((id, item) in notes) {
+        val owner = notebooks[item.notebookSyncId]
+        if (owner?.deleted == true && !owner.needsPassword() && item.diary != true) {
+            notes[id] = item.copy(notebookSyncId = null)
+        }
+    }
+    val attachmentIds = HashSet<String>()
+    require(notes.values.all { note -> note.attachments.all { it.noteSyncId == note.syncId && attachmentIds.add(it.syncId) } }) {
+        "Attachment already belongs to another note"
     }
 
     val purged = notes.values.filter { it.purged == true }.mapTo(hashSetOf()) { it.syncId }
@@ -88,6 +129,34 @@ internal fun mergeChanges(before: Library, incoming: ChangeSet): Pair<Library, A
 
 private fun String.validSyncId() = isNotBlank() && length <= 160
 
+private fun resolveEqualVersion(local: NoteDto, remote: NoteDto): Pair<NoteDto, NoteDto?>? {
+    if (local.updatedAt != remote.updatedAt || local.updatedAt == Long.MAX_VALUE ||
+        local.purged == true || remote.purged == true || local == remote) return null
+    val lhs = canonicalNote(local)
+    val rhs = canonicalNote(remote)
+    if (lhs == rhs) return null
+    val preferred = if (lhs > rhs) local else remote
+    val alternate = if (lhs > rhs) remote else local
+    val winner = preferred.copy(updatedAt = preferred.updatedAt + 1)
+    if (ConflictResolver.resolve(alternate, winner, localDirty = true)
+        !is ConflictResolver.Resolution.ApplyRemoteKeepConflictCopy) return null
+    val seed = "notels/desktop/conflict/${alternate.syncId}/${alternate.updatedAt}/" +
+        Hashing.sha256Hex((if (lhs > rhs) rhs else lhs).encodeToByteArray())
+    val copyId = UUID.nameUUIDFromBytes(seed.encodeToByteArray()).toString()
+    val attachments = alternate.attachments.map {
+        it.copy(syncId = UUID.nameUUIDFromBytes("$seed/${it.syncId}".encodeToByteArray()).toString(), noteSyncId = copyId)
+    }
+    val title = alternate.title.ifBlank { "Без названия" } + ConflictResolver.CONFLICT_SUFFIX
+    return winner to alternate.copy(syncId = copyId, title = title, updatedAt = winner.updatedAt, attachments = attachments)
+}
+
+private fun canonicalNote(note: NoteDto) = SyncMessage.json.encodeToString(NoteDto.serializer(), note.copy(
+    tagNames = note.tagNames.sorted(), attachments = note.attachments.sortedBy { it.syncId },
+    tablesData = note.tablesData.orEmpty(), drawingData = note.drawingData.orEmpty(), subtasks = note.subtasks.orEmpty(),
+    pinned = note.pinned == true, noteColor = note.noteColor.orEmpty(), diary = note.diary == true,
+    taskDeadline = note.taskDeadline?.takeIf { it.at != null }, purged = false
+))
+
 private fun mergeNotebook(local: NotebookDto?, remote: NotebookDto): NotebookDto {
     val safeMetadata = when {
         local == null -> remote
@@ -96,7 +165,10 @@ private fun mergeNotebook(local: NotebookDto?, remote: NotebookDto): NotebookDto
         remote.updatedAt > local.updatedAt -> remote
         else -> local
     }
-    return safeMetadata.copy(boardPayload = if (safeMetadata.deleted || safeMetadata.isDiary == true) null
+    val retained = if (safeMetadata.deleted && local?.needsPassword() == true && !safeMetadata.isProtected) {
+        safeMetadata.copy(isProtected = true, passwordHash = local.passwordHash, passwordSalt = local.passwordSalt)
+    } else safeMetadata
+    return retained.copy(boardPayload = if (retained.deleted || retained.isDiary == true) null
         else mergeBoards(local?.boardPayload, remote.boardPayload))
 }
 

@@ -44,8 +44,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.notessync.app.notes.board.BoardColumn
 import com.notessync.app.notes.board.BoardPayload
-import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.QueueTarget
+import com.notessync.app.notes.diary.DiaryPrivacy
 import com.notessync.app.security.PasswordProtector
 import com.notessync.app.security.PasswordRecord
 import com.notessync.app.sync.protocol.NoteDto
@@ -57,6 +57,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.concurrent.atomic.AtomicLong
 import javax.swing.JFileChooser
 
 private enum class Section {
@@ -76,13 +77,28 @@ private enum class Section {
 }
 
 private data class Credentials(val allowed: Boolean, val hash: String?, val salt: String?) {
-    fun verifies(password: String): Boolean = hash?.let { value ->
-        salt?.let { PasswordProtector.verify(password, PasswordRecord(value, it)) }
-    } == true && allowed
+    fun verifies(password: String): Boolean = allowed && DiaryPrivacy.validCredentials(hash, salt) &&
+        PasswordProtector.verify(password, PasswordRecord(requireNotNull(hash), requireNotNull(salt)))
 }
 
 private fun NotebookDto.credentials() = Credentials(needsPassword(), passwordHash, passwordSalt)
 private fun NoteDto.credentials() = Credentials(isProtected, passwordHash, passwordSalt)
+
+private data class Access(val books: Map<String, Credentials>, val notes: Map<String, Credentials>) {
+    fun book(record: NotebookDto) = !record.needsPassword() || books[record.syncId] == record.credentials()
+
+    fun parent(library: Library, note: NoteDto): Boolean {
+        val owner = library.notebooks[note.notebookSyncId]
+        if (note.notebookSyncId != null && (owner == null || !book(owner) || (owner.deleted && owner.needsPassword()))) return false
+        return note.diary != true || owner?.isDiary == true
+    }
+
+    fun note(library: Library, id: String): Boolean {
+        val fresh = library.notes[id] ?: return false
+        return fresh.purged != true && parent(library, fresh) &&
+            (!fresh.isProtected || notes[fresh.syncId] == fresh.credentials())
+    }
+}
 
 private sealed interface Overlay {
     data object Book : Overlay
@@ -93,6 +109,7 @@ private sealed interface Overlay {
     data class Editor(val note: NoteDto?, val task: Boolean, val column: String? = null) : Overlay
     data class Assign(val note: NoteDto) : Overlay
     data class MoveNotebook(val note: NoteDto) : Overlay
+    data class Purge(val note: NoteDto) : Overlay
     data class ColumnEdit(val item: BoardColumn? = null) : Overlay
     data object Templates : Overlay
     data object Analytics : Overlay
@@ -100,13 +117,13 @@ private sealed interface Overlay {
 }
 
 @Composable
-internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, startBook: String?) {
+internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, startBook: String?, startObject: String? = null) {
     val commands = remember(store) { WorkspaceCommands(store) }
     val scope = rememberCoroutineScope()
     var section by remember { mutableStateOf(if (startBook == null) Section.ALL else Section.BOOK) }
     var selectedBook by remember { mutableStateOf(startBook) }
-    var selectedObject by remember { mutableStateOf<String?>(null) }
-    var showBoard by remember { mutableStateOf(false) }
+    var selectedObject by remember { mutableStateOf(startObject) }
+    var showBoard by remember { mutableStateOf(startObject != null) }
     var allTasks by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
     var month by remember { mutableStateOf(YearMonth.now()) }
@@ -116,20 +133,32 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     var undo by remember { mutableStateOf<MoveUndo?>(null) }
     var message by remember { mutableStateOf("") }
     var writing by remember { mutableStateOf(false) }
+    val generation = remember { AtomicLong() }
     var unlockedBooks by remember { mutableStateOf(emptyMap<String, Credentials>()) }
     var unlockedNotes by remember { mutableStateOf(emptyMap<String, Credentials>()) }
 
-    fun perform(after: () -> Unit = {}, action: () -> Unit) {
+    val access = Access(unlockedBooks, unlockedNotes)
+
+    fun perform(after: () -> Unit = {}, forBook: String? = null, forNote: String? = null, action: () -> Unit) {
         if (writing) return
+        val token = generation.get()
         writing = true
         scope.launch {
             try {
-                withContext(Dispatchers.IO) { action() }
-                after()
+                withContext(Dispatchers.IO) {
+                    synchronized(store) {
+                        check(generation.get() == token)
+                        val fresh = store.current
+                        if (forBook != null) check(fresh.notebooks[forBook]?.let { !it.deleted && access.book(it) } == true)
+                        if (forNote != null) check(access.note(fresh, forNote))
+                        action()
+                    }
+                }
+                if (generation.get() == token) after()
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (_: Exception) {
-                message = t("Данные изменились или действие недоступно. Проверьте выбранную запись.",
+                if (generation.get() == token) message = t("Данные изменились или действие недоступно. Проверьте выбранную запись.",
                     "The data changed or the action is unavailable. Check the selected item.")
             } finally {
                 writing = false
@@ -137,19 +166,19 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         }
     }
 
-    fun unlocked(book: NotebookDto) = !book.needsPassword() || unlockedBooks[book.syncId] == book.credentials()
-    fun canRead(note: NoteDto): Boolean {
-        val parent = library.notebooks[note.notebookSyncId]
-        if (note.notebookSyncId != null && (parent == null || !unlocked(parent) || (parent.deleted && parent.needsPassword()))) return false
-        if (note.diary == true && parent?.isDiary != true) return false
-        return !note.isProtected || unlockedNotes[note.syncId] == note.credentials()
+    fun unlocked(book: NotebookDto) = access.book(book)
+    fun canRead(note: NoteDto) = access.note(library, note.syncId)
+
+    fun resetBoardActions() {
+        generation.incrementAndGet()
+        undo = null
     }
 
     fun lockAll() {
         unlockedBooks = emptyMap()
         unlockedNotes = emptyMap()
         overlay = null
-        undo = null
+        resetBoardActions()
         search = ""
         message = ""
     }
@@ -181,20 +210,28 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     fun openBook(book: NotebookDto) {
         chooseSection(if (book.isDiary == true) Section.DIARY else Section.BOOK)
         selectedBook = book.syncId
+        val token = generation.get()
         if (book.needsPassword()) overlay = Overlay.Unlock(book.credentials()) {
-            if (store.current.notebooks[book.syncId]?.credentials() == book.credentials()) {
+            if (generation.get() == token && store.current.notebooks[book.syncId]?.let { !it.deleted && it.credentials() == book.credentials() } == true) {
                 unlockedBooks = mapOf(book.syncId to book.credentials())
             }
         }
     }
 
     fun openNote(note: NoteDto) {
-        if (canRead(note)) overlay = Overlay.Editor(note, note.isTask)
-        else if (note.notebookSyncId?.let { library.notebooks[it]?.let(::unlocked) } != false && note.isProtected) {
-            overlay = Overlay.Unlock(note.credentials()) {
-                if (store.current.notes[note.syncId]?.credentials() == note.credentials()) {
-                    unlockedNotes = mapOf(note.syncId to note.credentials())
-                    overlay = Overlay.Editor(note, note.isTask)
+        val active = store.current
+        val fresh = active.notes[note.syncId] ?: return
+        if (fresh.purged == true || !access.parent(active, fresh)) return
+        if (access.note(active, fresh.syncId)) overlay = Overlay.Editor(fresh, fresh.isTask)
+        else if (fresh.isProtected) {
+            val token = generation.get()
+            overlay = Overlay.Unlock(fresh.credentials()) {
+                val latest = store.current
+                val version = latest.notes[fresh.syncId]
+                if (generation.get() == token && version != null && version.purged != true &&
+                    version.credentials() == fresh.credentials() && access.parent(latest, version)) {
+                    unlockedNotes = mapOf(fresh.syncId to fresh.credentials())
+                    overlay = Overlay.Editor(version, version.isTask)
                 }
             }
         }
@@ -205,10 +242,11 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     val hasAccess = !inBook || book?.let(::unlocked) == true
     val noteParent = book?.syncId?.takeIf { inBook }
     val project = noteParent?.let(library::project)
-    val objects = project?.objects.orEmpty().filterNot { it.deleted }.sortedBy { it.name.lowercase() }
+    val objectMode = project?.mode?.enabled == true
+    val objects = if (objectMode && hasAccess) project?.objects.orEmpty().filterNot { it.deleted }.sortedBy { it.name.lowercase() }
+    else emptyList()
     val objectItem = objects.firstOrNull { it.id == selectedObject }
     val objectId = objectItem?.id
-    val objectMode = project?.mode?.enabled == true
     val objectIndex = objectMode && objectId == null && !allTasks
     val canAdd = hasAccess && section != Section.TRASH && section != Section.FAVORITES && !objectIndex
     val scoped = inBook && noteParent != null
@@ -249,7 +287,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         val parent = noteParent ?: return
         if (!canRead(note)) return
         var token: MoveUndo? = null
-        perform(after = { undo = token }) { token = commands.move(parent, objectId, note.syncId, column, position) }
+        perform(after = { undo = token }, forBook = parent, forNote = note.syncId) {
+            token = commands.move(parent, objectId, note.syncId, column, position)
+        }
     }
 
     Row(Modifier.fillMaxSize().onPreviewKeyEvent { key ->
@@ -261,12 +301,12 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     }) {
         Sidebar(library, section, selectedBook, ::chooseSection, ::openBook,
             addBook = { overlay = Overlay.Book },
-            sync = { overlay = Overlay.Sync },
+            sync = { lockAll(); overlay = Overlay.Sync },
             toggleTheme = { perform { store.edit { it.copy(dark = !it.dark) } } },
             lock = ::lockAll)
         Column(Modifier.fillMaxHeight().weight(1f).padding(horizontal = 24.dp, vertical = 18.dp)) {
             if (scoped && (objectId != null || allTasks)) TextButton(onClick = {
-                selectedObject = null; showBoard = false; allTasks = false; search = ""; undo = null
+                selectedObject = null; showBoard = false; allTasks = false; search = ""; resetBoardActions()
             }) { Text("‹ " + t("Все объекты", "All objects")) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
@@ -284,7 +324,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                             Text(t("Переименовать", "Rename"))
                         }
                     }
-                    if (!objectIndex && !allTasks) TextButton(onClick = { showBoard = !showBoard; search = ""; undo = null }) {
+                    if (!objectIndex && !allTasks) TextButton(onClick = { showBoard = !showBoard; search = ""; resetBoardActions() }) {
                         Text(if (showBoard) t("Список", "List") else t("Доска", "Board"))
                     }
                     if (book != null && objectId == null && !allTasks) MenuButton(t("Меню блокнота", "Notebook menu"), listOf(
@@ -292,7 +332,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         (if (book.needsPassword()) t("Сменить пароль", "Change password")
                         else t("Установить пароль", "Set password")) to { overlay = Overlay.BookPassword(book) },
                         (if (objectMode) t("Выключить режим объектов", "Disable object mode") else t("Включить режим объектов", "Enable object mode")) to {
-                            perform(after = { showBoard = false; undo = null }) { commands.setObjectMode(requireNotNull(noteParent), !objectMode) }
+                            perform(after = { showBoard = false; resetBoardActions() }, forBook = noteParent) {
+                                commands.setObjectMode(requireNotNull(noteParent), !objectMode)
+                            }
                         }
                     ))
                 }
@@ -329,7 +371,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(objects.filter { it.name.contains(search.trim(), true) }, key = { it.id }) { entry ->
                         Surface(modifier = Modifier.fillMaxWidth().clickable {
-                            selectedObject = entry.id; allTasks = false; search = ""; showBoard = true
+                            selectedObject = entry.id; allTasks = false; search = ""; showBoard = true; resetBoardActions()
                         }, shape = MaterialTheme.shapes.medium, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(entry.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -347,9 +389,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { overlay = Overlay.ColumnEdit() }) { Text(t("+ Колонка", "+ Column")) }
                         Button(onClick = { overlay = Overlay.Editor(null, true) }) { Text(t("+ Задача", "+ Task")) }
-                        if (undo != null) TextButton(onClick = {
-                            val token = requireNotNull(undo)
-                            perform(after = { undo = null }) { commands.undo(token) }
+                        val token = undo?.takeIf { it.book == noteParent && it.objectId == objectId && access.note(library, it.note) }
+                        if (token != null) TextButton(onClick = {
+                            perform(after = { undo = null }, forBook = noteParent, forNote = token.note) { commands.undo(token) }
                         }) { Text(t("Отменить перенос", "Undo move")) }
                         Spacer(Modifier.weight(1f))
                         MenuButton(t("Меню доски", "Board menu"), listOf(
@@ -361,8 +403,8 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     BoardView(board, taskList, ::openNote, ::move,
                         onNew = { overlay = Overlay.Editor(null, task = true, column = it) },
                         onColumn = { overlay = Overlay.ColumnEdit(it) },
-                        orderColumn = { column, offset -> perform { commands.orderColumn(noteParent, objectId, column, offset) } },
-                        onDone = { note -> perform { commands.toggleDone(note) } })
+                        orderColumn = { column, offset -> perform(forBook = noteParent) { commands.orderColumn(noteParent, objectId, column, offset) } },
+                        onDone = { note -> perform(forNote = note.syncId) { commands.toggleDone(note) } })
                 }
             } else {
                 val calendar = section == Section.CALENDAR
@@ -379,21 +421,24 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         val canAssign = readable && !note.deleted && note.isTask &&
                             note.notebookSyncId?.let { library.project(it).mode?.enabled } == true
                         NoteRow(note, readable, onOpen = { openNote(note) },
-                            onDone = { perform { commands.toggleDone(note) } },
+                            onDone = { perform(forNote = note.syncId) { commands.toggleDone(note) } },
                             actions = if (readable) buildList {
                                 if (canAssign) add(t("Объект…", "Assign object…") to { overlay = Overlay.Assign(note) })
-                                if (note.deleted) add(t("Восстановить", "Restore") to { perform { commands.setDeleted(note, false) } })
+                                if (note.deleted) {
+                                    add(t("Восстановить", "Restore") to { perform(forNote = note.syncId) { commands.setDeleted(note, false) } })
+                                    add(t("Удалить навсегда…", "Delete permanently…") to { overlay = Overlay.Purge(note) })
+                                }
                                 else {
                                     if (note.diary != true && library.notebooks[note.notebookSyncId]?.isDiary != true) {
                                         add(t("Переместить в блокнот…", "Move to notebook…") to { overlay = Overlay.MoveNotebook(note) })
                                     }
                                     add((if (note.pinned == true) t("Открепить", "Unpin") else t("Закрепить", "Pin")) to {
-                                        perform { commands.pin(note) }
+                                        perform(forNote = note.syncId) { commands.pin(note) }
                                     })
                                     add((if (note.favorite) t("Убрать из избранного", "Remove favorite") else t("В избранное", "Favorite")) to {
-                                        perform { commands.favorite(note) }
+                                        perform(forNote = note.syncId) { commands.favorite(note) }
                                     })
-                                    add(t("В корзину", "Move to trash") to { perform { commands.setDeleted(note, true) } })
+                                    add(t("В корзину", "Move to trash") to { perform(forNote = note.syncId) { commands.setDeleted(note, true) } })
                                 }
                             } else emptyList())
                     }
@@ -414,8 +459,8 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 var id: String? = null
                 perform(after = {
                     dismiss()
-                    id?.let { selectedObject = it; allTasks = false; showBoard = true; search = "" }
-                }) {
+                    id?.let { selectedObject = it; allTasks = false; showBoard = true; search = ""; resetBoardActions() }
+                }, forBook = dialog.book) {
                     if (dialog.item == null) id = commands.createObject(dialog.book, name)
                     else commands.renameObject(dialog.book, dialog.item, name)
                 }
@@ -423,12 +468,14 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         }
         is Overlay.RenameBook -> if (hasAccess && book == dialog.book) {
             NameDialog(t("Название блокнота", "Notebook name"), dialog.book.name, ::dismiss) { name ->
-                perform(after = ::dismiss) { commands.renameNotebook(dialog.book, name) }
+                perform(after = ::dismiss, forBook = dialog.book.syncId) { commands.renameNotebook(dialog.book, name) }
             }
         }
         is Overlay.BookPassword -> if (hasAccess && book == dialog.book) {
             PasswordDialog(writing, ::dismiss) { password ->
-                perform(after = ::lockAll) { commands.setNotebookPassword(dialog.book, PasswordProtector.create(password)) }
+                perform(after = ::lockAll, forBook = dialog.book.syncId) {
+                    commands.setNotebookPassword(dialog.book, PasswordProtector.create(password))
+                }
             }
         }
         is Overlay.Unlock -> UnlockDialog({ dialog.credentials.verifies(it) }, ::dismiss) {
@@ -436,8 +483,12 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
             dialog.onSuccess()
         }
         is Overlay.Editor -> if ((dialog.note == null && hasAccess) || (dialog.note != null && canRead(dialog.note))) {
-            EditorDialog(dialog.note, dialog.task, writing, ::dismiss, onSave = { title, content, deadline ->
-                perform(after = ::dismiss) {
+            val current = dialog.note?.let { library.notes[it.syncId] }
+            val changed = current != dialog.note
+            EditorDialog(dialog.note, dialog.task, writing, ::dismiss,
+                reload = if (changed && current != null) { { overlay = Overlay.Editor(current, current.isTask) } } else null,
+                onSave = { title, content, deadline ->
+                perform(after = ::dismiss, forBook = noteParent, forNote = dialog.note?.syncId) {
                     commands.saveNote(dialog.note, noteParent, objectId, dialog.task, title, content, deadline, dialog.column,
                         dayKey = day.toEpochDay().takeIf { section == Section.CALENDAR })
                 }
@@ -449,43 +500,63 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     if (!java.nio.file.Files.exists(destination) || javax.swing.JOptionPane.showConfirmDialog(null,
                             t("Заменить существующий файл?", "Replace the existing file?"),
                             "NoteLS", javax.swing.JOptionPane.YES_NO_OPTION) == javax.swing.JOptionPane.YES_OPTION) {
-                        perform { DesktopSyncSource(store).exportAttachment(requireNotNull(dialog.note), meta, destination) }
+                        perform(forNote = dialog.note?.syncId) {
+                            DesktopSyncSource(store).exportAttachment(requireNotNull(dialog.note), meta, destination)
+                        }
                     }
                 }
             })
         }
         is Overlay.Assign -> if (canRead(dialog.note)) {
             val entries = library.project(requireNotNull(dialog.note.notebookSyncId)).objects.filterNot { it.deleted }
-            ObjectChooser(entries, ::dismiss) { id -> perform(after = ::dismiss) { commands.assign(dialog.note, id) } }
+            ObjectChooser(entries, ::dismiss) { id ->
+                perform(after = ::dismiss, forNote = dialog.note.syncId) { commands.assign(dialog.note, id) }
+            }
         }
         is Overlay.MoveNotebook -> if (canRead(dialog.note)) {
             Form(t("Переместить в блокнот", "Move to notebook"), ::dismiss) {
                 val books = library.notebooks.values.filter { !it.deleted && it.isDiary != true && unlocked(it) }.sortedBy { it.name.lowercase() }
                 (listOf(null to t("Без блокнота", "No notebook")) + books.map { it.syncId to it.name }).forEach { (target, name) ->
-                    TextButton(onClick = { perform(after = ::dismiss) { commands.moveToNotebook(dialog.note, target) } },
+                    TextButton(onClick = {
+                        perform(after = ::dismiss, forBook = target, forNote = dialog.note.syncId) {
+                            commands.moveToNotebook(dialog.note, target)
+                        }
+                    },
                         enabled = target != dialog.note.notebookSyncId) { Text(name) }
                 }
             }
         }
+        is Overlay.Purge -> if (canRead(dialog.note)) {
+            Form(t("Удалить запись?", "Delete item?"), ::dismiss,
+                confirm = { perform(after = ::dismiss, forNote = dialog.note.syncId) { commands.purge(dialog.note) } },
+                enabled = !writing, confirmLabel = t("Удалить навсегда", "Delete permanently")) {
+                Text(t("Запись и её вложения будут удалены. Удаление передастся при следующем обмене.",
+                    "The item and its attachments will be deleted. Deletion syncs during the next exchange."))
+            }
+        }
         is Overlay.ColumnEdit -> if (board != null && noteParent != null && hasAccess) {
-            ColumnDialog(dialog.item, ::dismiss) { name, role -> perform(after = ::dismiss) {
+            ColumnDialog(dialog.item, ::dismiss) { name, role -> perform(after = ::dismiss, forBook = noteParent) {
                 if (dialog.item == null) commands.addColumn(noteParent, objectId, name, role)
                 else commands.editColumn(noteParent, objectId, dialog.item, name, role)
             } }
         }
         Overlay.Templates -> if (board != null && noteParent != null && hasAccess) {
             TemplatesDialog(board, library.availableTemplates(), writing, ::dismiss,
-                save = { previous, name, columns -> perform { commands.saveTemplate(previous, name, columns) } },
+                save = { previous, name, columns, saved ->
+                    perform(after = saved, forBook = noteParent) { commands.saveTemplate(previous, name, columns) }
+                },
                 apply = { template, plan, destinations ->
-                    perform(after = ::dismiss) { commands.applyTemplate(noteParent, objectId, template, plan, destinations) }
+                    perform(after = ::dismiss, forBook = noteParent) { commands.applyTemplate(noteParent, objectId, template, plan, destinations) }
                 })
         }
         Overlay.Analytics -> if (board != null && noteParent != null && hasAccess) {
             AnalyticsDialog(board, matching.filter { it.isTask && canRead(it) },
-                fact = { note, column -> library.fact(noteParent, objectId, board, note, column) },
+                facts = library.factsFor(noteParent, objectId, board),
                 busy = writing, dismiss = ::dismiss,
                 save = { note, column, prior, date, recipient, comment, saved ->
-                    perform(after = saved) { commands.saveFact(noteParent, objectId, note, column, prior, date, recipient, comment) }
+                    perform(after = saved, forBook = noteParent, forNote = note) {
+                        commands.saveFact(noteParent, objectId, note, column, prior, date, recipient, comment)
+                    }
                 })
         }
         Overlay.Sync -> SyncDialog(store, ::dismiss)

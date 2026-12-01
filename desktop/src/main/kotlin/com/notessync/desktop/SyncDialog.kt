@@ -65,9 +65,10 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
     }
 
     fun cancel() {
-        current?.close()
-        worker?.cancel()
+        val old = current
         current = null
+        worker?.cancel()
+        old?.close()
         worker = null
         invitation = null
         busy = false
@@ -91,12 +92,13 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
         }
         worker = scope.launch {
             try {
-                result = block(owned)
+                val done = block(owned)
+                if (current === owned) result = done
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (_: Exception) {
-                message = t("Обмен не завершился. Проверьте адрес, ключ, локальную сеть и брандмауэр.",
-                    "Sync did not finish. Check the address, key, local network and firewall.")
+                if (current === owned) message = t("Обмен не завершился. Проверьте сеть, ключ и объём записей.",
+                    "Sync did not finish. Check the network, pairing key and library size.")
             } finally {
                 owned.close()
                 deadline.cancel()
@@ -116,6 +118,9 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
     }) {
         Text(t("Подключите телефон и компьютер к одной локальной сети.",
             "Connect your phone and computer to the same local network."))
+        Text(t("Код даёт выбранному устройству доступ к обмену всеми записями, включая защищённые.",
+            "The pairing key lets the selected device sync all items, including protected ones."),
+            style = MaterialTheme.typography.bodySmall)
         val shown = invitation
         if (shown != null) {
             Text(t("Отсканируйте QR-код в NoteLS на телефоне. Ключ действует пять минут.",
@@ -127,7 +132,11 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
                 if (addresses.size > 1) Choice(address, addresses.map { it to it }) { address = it }
                 Button(onClick = {
                     val local = Invitation(address, PairingSecret.generate())
-                    start(local) { waitForPhone(store, local.ip, local.secret, it) }
+                    start(local) { owner ->
+                        waitForPhone(store, local.ip, local.secret, owner) {
+                            withContext(Dispatchers.Main) { if (current === owner) invitation = null }
+                        }
+                    }
                 }) { Text(t("Показать QR-код для телефона", "Show QR for phone")) }
             }
             Text(t("Можно также ввести адрес и ключ, показанные на телефоне.", "You can also enter the address and key shown on your phone."))

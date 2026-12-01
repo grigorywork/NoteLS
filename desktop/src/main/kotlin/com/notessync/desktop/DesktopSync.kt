@@ -21,6 +21,8 @@ import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.qr.SyncQr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.net.InetSocketAddress
 import java.net.NetworkInterface
@@ -34,16 +36,22 @@ import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.util.concurrent.TimeUnit
 
 internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyncDataSource {
+    private var offered: Map<String, AttachmentDto>? = null
+
     override suspend fun ensureSyncIds() = Unit
 
     override suspend fun getChangesSince(since: Long): ChangeSet {
         val state = store.current
-        return ChangeSet(state.notebooks.values.toList(), state.notes.values.filter { note ->
-            note.attachments.all(::fileAvailable)
-        }, state.workspace)
+        val validated = mutableMapOf<Pair<String, Long>, Boolean>()
+        val complete = state.notes.values.filter { note ->
+            note.attachments.all { meta -> validated.getOrPut(meta.sha256 to meta.sizeBytes) { fileAvailable(meta) } }
+        }
+        offered = complete.flatMap { it.attachments }.associateBy { it.syncId }
+        return ChangeSet(state.notebooks.values.toList(), complete, state.workspace)
     }
 
     override suspend fun applyChanges(changes: ChangeSet): ApplyStats {
+        currentCoroutineContext().ensureActive()
         var stats = ApplyStats()
         val state = store.edit {
             val result = mergeChanges(it, changes)
@@ -76,9 +84,12 @@ internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyn
         openAttachment(attachmentSyncId)?.use { it.input.readBytes() }
 
     override suspend fun openAttachment(attachmentSyncId: String): SyncAttachmentSource? {
-        val meta = attachment(attachmentSyncId) ?: return null
-        if (!fileAvailable(meta)) return null
+        val sent = offered
+        val meta = (if (sent == null) attachment(attachmentSyncId) else sent[attachmentSyncId]) ?: return null
+        if (store.current.notes[meta.noteSyncId]?.attachments?.contains(meta) != true) return null
         val path = attachmentPath(meta)
+        if (!Files.isRegularFile(path, NOFOLLOW_LINKS) || Files.size(path) != meta.sizeBytes) return null
+        if (sent == null && !fileAvailable(meta)) return null
         return SyncAttachmentSource(meta.sizeBytes, Files.newInputStream(path))
     }
 
@@ -89,11 +100,17 @@ internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyn
     override suspend fun receiveAttachment(meta: AttachmentDto): SyncAttachmentSink {
         val destination = attachmentPath(meta)
         val temp = Files.createTempFile(store.files, "incoming-", ".tmp")
+        val output = try { Files.newOutputStream(temp) } catch (failure: Throwable) {
+            Files.deleteIfExists(temp)
+            throw failure
+        }
         try {
-            return VerifiedAttachmentSink(meta, Files.newOutputStream(temp), publish = {
-                if (attachment(meta.syncId) == meta) Files.move(temp, destination, ATOMIC_MOVE, REPLACE_EXISTING)
+            return VerifiedAttachmentSink(meta, output, publish = {
+                output.close()
+                store.publishAttachment(meta, temp, destination)
             }, cleanup = { Files.deleteIfExists(temp) })
         } catch (failure: Throwable) {
+            output.close()
             Files.deleteIfExists(temp)
             throw failure
         }
@@ -144,7 +161,8 @@ internal suspend fun connectToPhone(store: DesktopStore, payload: SyncQr.Payload
         }
     }
 
-internal suspend fun waitForPhone(store: DesktopStore, ip: String, code: String, owned: SyncResources): SyncResult =
+internal suspend fun waitForPhone(store: DesktopStore, ip: String, code: String, owned: SyncResources,
+    connected: suspend () -> Unit = {}): SyncResult =
     withContext(Dispatchers.IO) {
         require(SyncQr.localAddress(ip) && PairingSecret.valid(code))
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(SyncQr.TTL_MS)
@@ -167,6 +185,7 @@ internal suspend fun waitForPhone(store: DesktopStore, ip: String, code: String,
                     }
                     check(System.nanoTime() < deadline)
                     owned.release(server)
+                    connected()
                     return@withContext exchange(store, socket, code, false, crypto)
                 } finally {
                     owned.release(socket)
@@ -185,6 +204,7 @@ internal suspend fun exchange(
     client: Boolean,
     established: com.notessync.app.sync.crypto.SessionCrypto? = null
 ): SyncResult {
+    socket.tcpNoDelay = true
     socket.soTimeout = 5_000
     val input = socket.getInputStream()
     val output = socket.getOutputStream()

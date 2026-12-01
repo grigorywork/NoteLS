@@ -1,13 +1,12 @@
 package com.notessync.desktop
 
-import com.notessync.app.data.json.JsonDepth
+import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookDto
 import com.notessync.app.sync.protocol.WorkspaceChanges
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import java.io.Closeable
 import java.nio.channels.FileChannel
 import java.nio.file.Files
@@ -42,28 +41,24 @@ internal fun dataDirectory(): Path {
 /** A process holds the directory lock for its lifetime. Only committed snapshots reach collectors. */
 internal class DesktopStore(val directory: Path) : Closeable {
     private val lockChannel: FileChannel
+    private val database: DesktopDatabase
     private val state: MutableStateFlow<Library>
     private var closed = false
-    private val file = directory.resolve("library.json")
     val files: Path = directory.resolve("attachments")
-    val library get() = state.asStateFlow()
+    val library: kotlinx.coroutines.flow.StateFlow<Library>
     val current get() = state.value
 
     init {
         Files.createDirectories(directory)
-        lockChannel = FileChannel.open(directory.resolve("library.lock"), CREATE, WRITE)
+        lockChannel = FileChannel.open(directory.resolve("library.lock"), CREATE, WRITE, NOFOLLOW_LINKS)
         try {
             check(lockChannel.tryLock() != null) { "NoteLS is already open for this data directory" }
             Files.createDirectories(files)
-            val initial = if (Files.exists(file, NOFOLLOW_LINKS)) {
-                require(Files.isRegularFile(file, NOFOLLOW_LINKS) && Files.size(file) in 1..MAX_LIBRARY_BYTES)
-                json.decodeFromString(Library.serializer(), JsonDepth.bounded(Files.readString(file))).also {
-                    require(it.version == 1 && UUID.fromString(it.deviceId).toString() == it.deviceId)
-                    require(it.notebooks.all { (id, value) -> id == value.syncId })
-                    require(it.notes.all { (id, value) -> id == value.syncId })
-                }
-            } else Library(uuid()).also(::persist)
-            state = MutableStateFlow(initial)
+            require(Files.isDirectory(files, NOFOLLOW_LINKS))
+            database = DesktopDatabase(directory)
+            state = MutableStateFlow(database.initial)
+            library = state.asStateFlow()
+            cleanInterruptedWrites(database.initial)
         } catch (failure: Throwable) {
             lockChannel.close()
             throw failure
@@ -76,35 +71,63 @@ internal class DesktopStore(val directory: Path) : Closeable {
         val before = state.value
         val after = transform(before)
         if (after != before) {
-            persist(after)
+            database.save(before, after)
             state.value = after
+            removeUnreferenced(before, after)
         }
         return after
     }
 
-    private fun persist(value: Library) {
-        val temp = Files.createTempFile(directory, "library-", ".tmp")
-        try {
-            Files.newBufferedWriter(temp).use { it.write(json.encodeToString(Library.serializer(), value)) }
-            require(Files.size(temp) <= MAX_LIBRARY_BYTES) { "NoteLS library is too large" }
-            FileChannel.open(temp, WRITE).use { it.force(true) }
-            Files.move(temp, file, ATOMIC_MOVE, REPLACE_EXISTING)
-        } finally {
-            Files.deleteIfExists(temp)
+    @Synchronized
+    fun publishAttachment(meta: AttachmentDto, staged: Path, destination: Path) {
+        check(!closed)
+        require(staged.parent == files && destination.parent == files && destination.fileName.toString() == meta.sha256)
+        if (state.value.notes[meta.noteSyncId]?.attachments?.contains(meta) == true) {
+            Files.move(staged, destination, ATOMIC_MOVE, REPLACE_EXISTING)
         }
+    }
+
+    private fun cleanInterruptedWrites(initial: Library) {
+        runCatching {
+            val live = initial.notes.values.flatMap { it.attachments }.mapTo(hashSetOf()) { it.sha256 }
+            Files.list(files).use { items ->
+                items.forEach { path ->
+                    val name = path.fileName.toString()
+                    if (INCOMING_TEMP.matches(name) || (BLOB.matches(name) && name !in live)) deleteOwned(path)
+                }
+            }
+            Files.list(directory).use { items ->
+                items.filter { LEGACY_TEMP.matches(it.fileName.toString()) }.forEach(::deleteOwned)
+            }
+        }
+    }
+
+    private fun removeUnreferenced(before: Library, after: Library) {
+        if (before.notes === after.notes) return
+        val removed = before.notes.values.asSequence().filter { it.attachments.isNotEmpty() &&
+            it.attachments != after.notes[it.syncId]?.attachments }
+            .flatMap { it.attachments.asSequence() }.mapTo(hashSetOf()) { it.sha256 }
+        if (removed.isEmpty()) return
+        for (note in after.notes.values) for (meta in note.attachments) removed.remove(meta.sha256)
+        removed.filter(BLOB::matches).forEach { deleteOwned(files.resolve(it)) }
+    }
+
+    private fun deleteOwned(path: Path) {
+        if (Files.isRegularFile(path, NOFOLLOW_LINKS)) runCatching { Files.deleteIfExists(path) }
     }
 
     @Synchronized
     override fun close() {
         if (!closed) {
             closed = true
-            lockChannel.close()
+            try { database.close() } finally { lockChannel.close() }
         }
     }
 
     companion object {
-        private const val MAX_LIBRARY_BYTES = 192L * 1024 * 1024
-        private val json = Json { encodeDefaults = true }
+        private val BLOB = Regex("[0-9a-f]{64}")
+        private val INCOMING_TEMP = Regex("incoming-[0-9]+\\.tmp")
+        private val LEGACY_TEMP = Regex("library-[0-9]+\\.tmp")
     }
 }
 

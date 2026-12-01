@@ -20,6 +20,9 @@ on:
       - 'app/src/main/java/com/notessync/app/security/PasswordProtector.kt'
       - 'app/src/main/java/com/notessync/app/tasks/running/RunningTaskEntry.kt'
       - 'app/src/main/java/com/notessync/app/ui/calendar/CalendarMath.kt'
+      - 'app/src/main/java/com/notessync/app/ui/tasks/TaskDeadline.kt'
+      - 'app/src/main/java/com/notessync/app/ui/tasks/TaskTimer.kt'
+      - 'app/src/main/java/com/notessync/app/i18n/**'
   workflow_dispatch:
 
 permissions:
@@ -58,6 +61,8 @@ jobs:
           if ($process.ExitCode -ne 0) { throw ("NoteLS exited with " + $process.ExitCode) }
           $result = Get-Content -Raw (Join-Path $data 'window-ready.txt')
           if ($result.Trim() -ne 'NoteLS Windows ready') { throw 'Missing packaged GUI evidence.' }
+          New-Item -ItemType Directory -Force desktop/build/test-evidence | Out-Null
+          Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/portable-window.png
       - name: Install MSI and launch the installed application
         shell: pwsh
         run: |
@@ -71,8 +76,8 @@ jobs:
             throw ('Windows Installer exited with ' + $installer.ExitCode)
           }
           $app = Get-Item (Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe')
-          $data = Join-Path $env:RUNNER_TEMP 'NoteLS installed smoke'
-          New-Item -ItemType Directory -Force $data | Out-Null
+          $data = Join-Path $env:RUNNER_TEMP 'NoteLS Windows smoke'
+          Remove-Item (Join-Path $data 'window-ready.txt')
           $env:NOTELS_SMOKE_PATH = $data
           $process = Start-Process -FilePath $app.FullName -ArgumentList '--smoke' -PassThru
           if (-not $process.WaitForExit(45000)) {
@@ -80,15 +85,18 @@ jobs:
             throw 'The installed NoteLS window did not finish its smoke check.'
           }
           if ($process.ExitCode -ne 0) { throw ('Installed NoteLS exited with ' + $process.ExitCode) }
-          if ((Get-Content -Raw (Join-Path $data 'window-ready.txt')).Trim() -ne 'NoteLS Windows ready') {
+          if ((Get-Content -Raw (Join-Path $data 'window-ready.txt')).Trim() -ne 'NoteLS Windows library reopened') {
             throw 'Missing installed GUI evidence.'
           }
+          Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/installed-window.png
       - name: Upload Windows test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: NoteLS-Windows-tests
-          path: desktop/build/reports/tests/
+          path: |
+            desktop/build/reports/tests/
+            desktop/build/test-evidence/
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:

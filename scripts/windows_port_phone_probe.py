@@ -56,6 +56,13 @@ def phone_roundtrip(invite):
     ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
     ui.wait_for_control(desktop_note)
     ui.snapshot("phone-imported-desktop-task", expected_package=ui.PACKAGE, required_text=desktop_note)
+    ui.tap_when_ready("Меню")
+    ui.tap_when_ready("DesktopInteropWork")
+    ui.wait_for_control("DesktopInteropObject")
+    ui.tap_when_ready("DesktopInteropObject")
+    ui.wait_for_control("В очереди")
+    ui.wait_for_control(desktop_note)
+    ui.snapshot("phone-imported-desktop-queue", expected_package=ui.PACKAGE, required_text=desktop_note)
 
 
 def wait_invite(process, path):
