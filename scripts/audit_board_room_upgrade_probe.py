@@ -143,7 +143,17 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--schema-json', type=Path, required=True)
     options = parser.parse_args()
-    verify(options.apk, options.schema_json, options.output)
+    try:
+        verify(options.apk, options.schema_json, options.output)
+    except Exception as failure:
+        (options.output / 'room-upgrade-crash-log.txt').write_text(ui.adb('logcat', '-b', 'crash', '-d', '-v', 'brief'))
+        details = {'type': type(failure).__name__, 'message': str(failure)}
+        try:
+            ui.snapshot('room-upgrade-failure')
+        except Exception as capture_error:
+            details['capture_error'] = str(capture_error)
+        (options.output / 'room-upgrade-failure.json').write_text(json.dumps(details, indent=2) + '\n')
+        raise
 
 
 if __name__ == '__main__':
