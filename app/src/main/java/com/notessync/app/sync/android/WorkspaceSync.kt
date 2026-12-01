@@ -19,8 +19,8 @@ import com.notessync.app.sync.protocol.WorkspaceModeDto
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-internal suspend fun AppDatabase.captureWorkspaceChanges(): WorkspaceChanges? {
-    val rows = workspaceSyncDao().snapshot()
+internal fun captureWorkspaceChanges(snapshot: List<WorkspaceSyncRow>): WorkspaceChanges? {
+    val rows = snapshot.filter { it.kind >= 0 }
     if (rows.isEmpty()) return null
     val (templates, objects) = rows.partition { it.kind == 3 }
     return WorkspaceChanges(

@@ -85,8 +85,9 @@ class RoomSyncDataSource(
         data class Captured(val note: NoteEntity, val notebook: String?, val tags: List<String>, val files: List<AttachmentEntity>, val diary: Boolean, val subtasks: List<com.notessync.app.notes.subtasks.Subtask>, val drawing: String)
         // One consistent SQL snapshot; no file open/hash is performed while holding this transaction.
         val snapshot = db.withTransaction {
-            val notebooks = db.notebookDao().getSyncSnapshotSince(since).mapTo(mutableListOf()) {
-                it.notebook.toDto(it.boardPayload)
+            val workspaceRows = db.workspaceSyncDao().snapshot(since)
+            val notebooks = workspaceRows.mapNotNullTo(mutableListOf()) { row ->
+                row.notebook?.toDto(row.payload)
             }
             val rows = db.noteDao().getSyncSnapshotSince(since)
             val capturedBooks = notebooks.mapTo(hashSetOf()) { it.syncId }
@@ -103,7 +104,7 @@ class RoomSyncDataSource(
                     tags[row.note.id].orEmpty().map { it.name }, files[row.note.id].orEmpty(), row.linkedNotebookDiary, children[row.note.id].orEmpty().map { it.item() },
                     if (row.note.isPurged) "" else row.linkedDrawingData))
             }
-            Triple(notebooks, notes, db.captureWorkspaceChanges())
+            Triple(notebooks, notes, captureWorkspaceChanges(workspaceRows))
         }
         val notes = ArrayList<NoteDto>(snapshot.second.size)
         for (row in snapshot.second) {

@@ -1,15 +1,12 @@
 package com.notessync.app.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.notessync.app.data.local.entity.NotebookEntity
 import kotlinx.coroutines.flow.Flow
-
-data class NotebookSyncRow(@Embedded val notebook: NotebookEntity, val boardPayload: String?)
 
 @Dao
 interface NotebookDao {
@@ -50,18 +47,6 @@ interface NotebookDao {
 
     @Query("SELECT * FROM notebooks WHERE dirty = 1 OR updatedAt > :since")
     suspend fun getChangedSince(since: Long): List<NotebookEntity>
-
-    @Query(
-        """SELECT n.*, b.payload AS boardPayload FROM notebooks n
-           LEFT JOIN object_boards b ON b.notebookId = n.id AND n.isDiary = 0 AND n.isDeleted = 0
-           WHERE n.dirty = 1 OR n.updatedAt > :since OR b.notebookId IS NOT NULL
-              OR (n.isDeleted = 0 AND n.isDiary = 0 AND (
-                  EXISTS (SELECT 1 FROM notebook_object_modes m WHERE m.notebookId = n.id)
-                  OR EXISTS (SELECT 1 FROM notebook_objects o WHERE o.notebookId = n.id)
-                  OR EXISTS (SELECT 1 FROM notebook_object_assignments a WHERE a.notebookId = n.id)
-              ))"""
-    )
-    suspend fun getSyncSnapshotSince(since: Long): List<NotebookSyncRow>
 
     @Query("UPDATE notebooks SET dirty = 0 WHERE syncId IN (:syncIds)")
     suspend fun markSyncedBySyncId(syncIds: List<String>)
