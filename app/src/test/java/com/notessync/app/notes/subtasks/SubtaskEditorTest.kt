@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
@@ -29,10 +30,22 @@ class SubtaskEditorTest {
     private val app get()=RuntimeEnvironment.getApplication()
     private val db get()=AppDatabase.get(app)
     private val store=ViewModelStore()
+    private val editorJobs = mutableListOf<Job>()
     @Before fun before() { Dispatchers.setMain(UnconfinedTestDispatcher());AppDatabase.closeInstance();app.deleteDatabase("notessync.db");SettingsRepository.get(app).setBackupFrequency(BackupFrequency.MANUAL) }
-    @After fun after() { store.clear();AppDatabase.closeInstance();Dispatchers.resetMain() }
+    @After fun after() {
+        store.clear()
+        runBlocking { withTimeout(15_000) { editorJobs.joinAll() } }
+        AppDatabase.closeInstance()
+        Dispatchers.resetMain()
+    }
+    private fun createEditor(state: SavedStateHandle): NoteEditorViewModel {
+        val editor = NoteEditorViewModel(app, state)
+        editorJobs += requireNotNull(editor.viewModelScope.coroutineContext[Job])
+        store.put("editor", editor)
+        return editor
+    }
     private suspend fun open(id:Long=-1L):NoteEditorViewModel {
-        val vm=NoteEditorViewModel(app,SavedStateHandle(mapOf("noteId" to id)));store.put("editor",vm)
+        val vm=createEditor(SavedStateHandle(mapOf("noteId" to id)))
         withTimeout(15_000) { while(!vm.isReady) delay(5) };return vm
     }
     @Test fun `a new otherwise empty note with a plus-created child is saved and never discarded on exit`()=runBlocking {
@@ -73,7 +86,7 @@ class SubtaskEditorTest {
     }
     @Test fun `failed first child insert leaves parent identity and SavedState unpublished and the same draft can retry`()=runBlocking {
         val state=SavedStateHandle()
-        val vm=NoteEditorViewModel(app,state);store.put("new-editor",vm)
+        val vm=createEditor(state)
         withTimeout(15_000) { while(!vm.isReady) delay(5) }
         db.openHelper.writableDatabase.execSQL("CREATE TRIGGER reject_new_child BEFORE INSERT ON note_subtasks BEGIN SELECT RAISE(ABORT, 'fixture'); END")
         val child=vm.addSubtask()!!;vm.editSubtask(child,"Keep new child");vm.onContentChange(TextFieldValue("Keep new body"))
