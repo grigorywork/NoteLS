@@ -1,7 +1,7 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "stage_three_focused_checks_passed_native_checks_running",
+  "status": "stage_three_native_functions_verified_layout_polish_check_running",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
@@ -15,17 +15,12 @@
   "designs_requested": 5,
   "designs_generated": 5,
   "live_CI": {
-    "run_id": 46542140687,
-    "phase": "native board validation",
-    "apk_from_run": 46540437531,
-    "android_apis": [
-      28,
-      35
-    ]
+    "run_id": 46543301798,
+    "phase": "focused board layout checks"
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T00:05:44.599963+00:00",
+  "updated_at": "2026-12-01T00:13:53.604234+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -111,9 +106,12 @@
       "native_run": 46532268823
     },
     "notebook_board": {
-      "status": "native_validation",
+      "status": "layout_polish_validation",
       "focused_run": 46540437531,
-      "native_run": 46542140687
+      "native_run": 46542140687,
+      "native_artifact": 15436174180,
+      "original_screens_reviewed": 22,
+      "polish_run": 46543301798
     },
     "refactor": {
       "status": "pending"

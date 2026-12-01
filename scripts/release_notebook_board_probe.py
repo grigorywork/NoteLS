@@ -8,6 +8,7 @@ import shutil
 import time
 import uuid
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 from drawing_input_probe import DrawingInput
 import release_running_task_probe as running
@@ -72,7 +73,17 @@ def set_screen(width, height, density):
 def start_notes():
     launch = ui.adb("shell", "am", "start", "-W", "-n", ui.PACKAGE + "/.MainActivity")
     assert re.search(r"(?m)^Status:\s*ok\s*$", launch), launch
-    ui.wait_for_control("Доска")
+
+    def notes_ready(root):
+        package = root.get("root-package")
+        if package == "android" and ui.match_path(root, "Pixel Launcher isn't responding"):
+            close = ui.match_path(root, "Close app")
+            if close and ui.bounds(close[-1]):
+                ET.ElementTree(root).write(ui.OUT / "emulator-launcher-anr.xml", encoding="utf-8")
+                click(close[-1])
+        return package == ui.PACKAGE and ui.match_path(root, "Доска") is not None
+
+    ui.wait_for_root(None, notes_ready, description="live NoteLS board entry")
 
 
 def enter_board():
