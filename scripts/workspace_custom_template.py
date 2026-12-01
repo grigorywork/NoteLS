@@ -34,6 +34,21 @@ def position(node):
     return ((left + right) // 2, (top + bottom) // 2)
 
 
+def button_with_label(root, label):
+    def paths(node, ancestors=()):
+        for item in node:
+            lineage = (*ancestors, item)
+            if item.get("text") == label:
+                yield lineage
+            yield from paths(item, lineage)
+
+    for path in paths(root):
+        for node in reversed(path):
+            if node.get("clickable") == "true" and ui.bounds(node) and not controls(node, kind="android.widget.EditText"):
+                return node
+    raise AssertionError(f"Clickable button absent: {label}")
+
+
 def fill_empty_column(value):
     root = ui.wait_for_root(ui.PACKAGE, lambda root: len(controls(root, kind="android.widget.EditText")) >= 2,
                             description="template edit fields")
@@ -80,12 +95,8 @@ def run(apk, schema, output):
     closes_keyboard()
     fill_empty_column(FIRST)
     root = ui.wait_for_control("Сохранить шаблон")
-    add_col = [
-        node for node in controls(root, kind="android.widget.Button")
-        if controls(node, text="Колонка")
-    ]
-    assert len(add_col) == 1
-    click(add_col[0])
+    ui.snapshot("00-first-stage-editor", ui.PACKAGE, required_text=FIRST)
+    click(button_with_label(root, "Колонка"))
     fill_empty_column(SECOND)
     ui.snapshot("01-template-two-stages", ui.PACKAGE, required_text=SECOND)
     root = ui.wait_for_root(
@@ -99,6 +110,7 @@ def run(apk, schema, output):
     helper.drag("finger", (x, y, x, end_y + 16), hold=675)
     ui.snapshot("02-template-existing-order", ui.PACKAGE, required_text=FIRST)
     ui.tap_when_ready("Сохранить шаблон")
+    ui.snapshot("02-template-list-saved", ui.PACKAGE, required_text=TEMPLATE)
     row_selectable, radio = template_choice(TEMPLATE)
     click(radio)
     ui.tap_when_ready("Применить к доске")
