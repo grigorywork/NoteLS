@@ -15,7 +15,8 @@ import com.notessync.app.ui.notes.NoteSort
 
 @Composable
 internal fun HomeActionsMenu(current: NoteSort, onSelect: (NoteSort) -> Unit, filter: NoteFilter,
-    onFilter: (NoteFilter) -> Unit, onSettings: () -> Unit) {
+    onFilter: (NoteFilter) -> Unit, onSettings: () -> Unit, objectsMode: Boolean? = null,
+    onToggleObjects: () -> Unit = {}) {
     var open by remember { mutableStateOf(false) }
     var sorting by remember { mutableStateOf(false) }
     Box {
@@ -37,6 +38,13 @@ internal fun HomeActionsMenu(current: NoteSort, onSelect: (NoteSort) -> Unit, fi
                     onClick = { sorting = true })
                 DropdownMenuItem(text = { Text(uiText("Настройки")) }, leadingIcon = { Icon(Icons.Default.Settings, null) },
                     onClick = { open = false; onSettings() })
+                objectsMode?.let { enabled ->
+                    DropdownMenuItem(
+                        text = { Text(uiText(if (enabled) "Обычный режим" else "Режим «Объекты»")) },
+                        leadingIcon = { Icon(Icons.Default.Folder, null) },
+                        onClick = { open = false; onToggleObjects() }
+                    )
+                }
                 HorizontalDivider()
                 NoteSectionItems(filter, onFilter) { open = false }
             }

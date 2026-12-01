@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -149,9 +150,12 @@ class NotesViewModel @JvmOverloads constructor(
             key.protection.taskSyncIds, key.tasks, key.clock, ZoneId.of(key.zone)))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), null)
 
-    internal fun boardCards(owner: NotebookEntity, search: String, sort: NoteSort, session: ProtectionState) =
-        noteDao.rawBoardCards(buildBoardCardQuery(owner, search, sort, session))
-            .distinctUntilChanged().flowOn(Dispatchers.Default)
+    internal fun boardCards(owner: NotebookEntity, search: String, sort: NoteSort,
+        session: ProtectionState, objectId: String? = null): Flow<List<NoteCardEntry>> {
+        val query = buildBoardCardQuery(owner, search, sort, session, objectId)
+        val flow = if (objectId == null) noteDao.rawBoardCards(query) else noteDao.rawObjectCards(query)
+        return flow.distinctUntilChanged().flowOn(Dispatchers.Default)
+    }
 
     fun chooseTaskFilters(value: TaskFilters) { _taskFilters.value = value.normalized() }
     fun refreshTaskClock() { _taskClock.value = taskTimeSource() }
@@ -327,10 +331,11 @@ class NotesViewModel @JvmOverloads constructor(
         }
     }
 
-    internal fun toggleBoardTimer(owner: NotebookEntity, card: NoteCardEntry, active: () -> Boolean) {
+    internal fun toggleBoardTimer(owner: NotebookEntity, card: NoteCardEntry, objectId: String? = null,
+        active: () -> Boolean) {
         viewModelScope.launch {
             db.withTransaction {
-                val fresh = readBoardTask(owner, card, active) ?: return@withTransaction
+                val fresh = readBoardTask(owner, card, objectId, active) ?: return@withTransaction
                 if (fresh.taskTimerStartedAt != card.taskTimerStartedAt ||
                     (fresh.isCompleted && fresh.taskTimerStartedAt == null)) return@withTransaction
                 val now = System.currentTimeMillis()
@@ -342,10 +347,12 @@ class NotesViewModel @JvmOverloads constructor(
     }
 
     // Both board clocks run this check in the same transaction as their metadata-only write.
-    private suspend fun readBoardTask(owner: NotebookEntity, card: NoteCardEntry, active: () -> Boolean): TaskMetadataSnapshot? {
+    private suspend fun readBoardTask(owner: NotebookEntity, card: NoteCardEntry, objectId: String?,
+        active: () -> Boolean): TaskMetadataSnapshot? {
         val task = noteDao.getTaskMetadata(card.id) ?: return null
         val access = noteDao.getAccess(card.id) ?: return null
         val notebook = notebookDao.getById(owner.id) ?: return null
+        if (objectId != null && !db.notebookObjectDao().isMember(owner.id, card.syncId, objectId)) return null
         val session = ProtectionSession.state.value
         return task.takeIf {
             active() && task.isTask && task.syncId == card.syncId && access.notebookId == owner.id &&
@@ -360,11 +367,12 @@ class NotesViewModel @JvmOverloads constructor(
         owner: NotebookEntity,
         card: NoteCardEntry,
         command: BoardCountdown,
+        objectId: String? = null,
         active: () -> Boolean
     ) {
         viewModelScope.launch {
             val changed = db.withTransaction {
-                val fresh = readBoardTask(owner, card, active) ?: return@withTransaction false
+                val fresh = readBoardTask(owner, card, objectId, active) ?: return@withTransaction false
                 if (fresh.isCompleted || fresh.taskCountdownEndAt != card.taskCountdownEndAt ||
                     fresh.taskCountdownMillis != card.taskCountdownMillis) return@withTransaction false
 

@@ -61,9 +61,26 @@ class BoardPersistenceTest {
 
     @Test
     fun version21NotebooksRemainOrdinaryAfterMigration() = runBlocking {
+        seedLegacyNotebook(21)
+        assertEquals("Existing notebook", db.notebookDao().getById(7)?.name)
+        assertEquals(AppDatabase.VERSION, db.openHelper.readableDatabase.version)
+        assertNull(db.objectBoardDao().get(7))
+        assertNull(db.notebookObjectDao().mode(7))
+    }
+
+    @Test
+    fun version22BoardIsPreservedAndObjectModeIsOptIn() = runBlocking {
+        val payload = BoardPayloads.encode(addColumn("На подписи"))
+        seedLegacyNotebook(22, payload)
+        assertEquals(payload, db.objectBoardDao().get(7)?.payload)
+        assertEquals("Existing notebook", db.notebookDao().getById(7)?.name)
+        assertNull(db.notebookObjectDao().mode(7))
+    }
+
+    private fun seedLegacyNotebook(version: Int, boardPayload: String? = null) {
         val path = app.getDatabasePath("notessync.db")
         path.parentFile!!.mkdirs()
-        val schemaPath = "schemas/com.notessync.app.data.local.AppDatabase/21.json"
+        val schemaPath = "schemas/com.notessync.app.data.local.AppDatabase/$version.json"
         val file = listOf(File(schemaPath), File("app/$schemaPath")).first { it.isFile }
         val schema = JSONObject(file.readText()).getJSONObject("database")
         SQLiteDatabase.openOrCreateDatabase(path, null).use { old ->
@@ -84,11 +101,11 @@ class BoardPersistenceTest {
                     "VALUES (7,?,'Existing notebook',0,0,1,1,0,0)",
                 arrayOf(UUID.randomUUID().toString())
             )
-            old.version = 21
+            if (boardPayload != null) {
+                old.execSQL("INSERT INTO object_boards (notebookId, payload) VALUES (7, ?)", arrayOf(boardPayload))
+            }
+            old.version = version
         }
-        assertEquals("Existing notebook", db.notebookDao().getById(7)?.name)
-        assertEquals(22, db.openHelper.readableDatabase.version)
-        assertNull(db.objectBoardDao().get(7))
     }
 
     @Test
