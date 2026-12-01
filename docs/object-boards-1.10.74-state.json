@@ -1,7 +1,7 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "optimization_in_progress",
+  "status": "ready_for_normal_full_and_signed_release",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
@@ -14,16 +14,10 @@
   "product_implementation_started": true,
   "designs_requested": 5,
   "designs_generated": 5,
-  "live_CI": {
-    "kind": "fourth_exact_candidate_native",
-    "run_id": 46582993032,
-    "status": "in_progress",
-    "source": "6f3504530c3545da747a068640570b9831347dc5",
-    "input_focused_run": 46581546844
-  },
+  "live_CI": null,
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T05:30:17.693184+00:00",
+  "updated_at": "2026-12-01T05:44:43.098358+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -506,8 +500,8 @@
       ]
     },
     "optimization": {
-      "status": "in_progress",
-      "active_millis": 6374389,
+      "status": "verified",
+      "active_millis": 7200659,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -611,6 +605,28 @@
           ],
           "ended_utc": "2026-12-01T05:25:10.500+00:00",
           "active_ms": 673114
+        },
+        {
+          "phase": "optimization",
+          "started_utc": "2026-12-01T05:26:28.381+00:00",
+          "evidence": [
+            "Verify the fourth focused materials and measure optimized Android drawing and task operations against the same-frame histories.",
+            "Verified the exact 133-test candidate, byte-identical exported Room22 schema and current drawing/editor unit captures. Prepared independent same-emulator archive analysis, viewport-selected ink pixel checks and timed sample guard.",
+            "Excluded the remaining native runner wait while the exact device trace is produced."
+          ],
+          "ended_utc": "2026-12-01T05:31:22.409+00:00",
+          "active_ms": 294028
+        },
+        {
+          "phase": "optimization",
+          "started_utc": "2026-12-01T05:35:50.848+00:00",
+          "evidence": [
+            "Inspect and verify the actual fourth Android results, characterize remaining diagnostic failures and finalize the measured optimization.",
+            "Verified final Android task and subtask freeze, retained start and reopening, two-direction held edge evidence, numeric-only task row change, drawing undo/redo pixels and paired emulator frame histories. Inspected exact compiled candidate DEX for movable stroke keys, no editor-side encoding, and Room status plus child pause call sites. Validated complete final timing and recorded the incomplete reference separately.",
+            "Visually reviewed all 27 original final native screenshots and checked the exact DEX SQL statements against their current source. Verified final app timing and guard results, preserved aborted comparison evidence, and completed the two active optimization hours."
+          ],
+          "ended_utc": "2026-12-01T05:44:43.090+00:00",
+          "active_ms": 532242
         }
       ],
       "verified_focused_candidate": {
@@ -848,6 +864,51 @@
         "rollback_and_concurrent_text_edit_verified_on_host": true,
         "model_fixtures_retained_field_values": true,
         "host_sqlite": "3.53.1"
+      },
+      "fourth_native_candidate": {
+        "run_id": 46582993032,
+        "workflow_source": "6f3504530c3545da747a068640570b9831347dc5",
+        "proof_artifact_id": 15455479879,
+        "proof_archive_sha256": "496fcb37d98affcff7dd6c668938148dbd4a21aada27384baabd70217938f8ad",
+        "apk_sha256": "6b71fc686c4be0a3cd4ebc439d94a4a18ad1d3d86b4c83a53c0320190b69c071",
+        "api": 35,
+        "confirmed_task_and_child_clock_freeze": true,
+        "confirmed_two_direction_edge_drag": true,
+        "retained_clock_labels": {
+          "running-clock-card-before-completion": {
+            "stopwatch": "1ч00м",
+            "countdown": "09:41"
+          },
+          "paused-clock-card-after-completion": {
+            "stopwatch": "1ч00м",
+            "countdown": "09:39"
+          },
+          "paused-clock-card-after-reopening": {
+            "stopwatch": "1ч00м",
+            "countdown": "09:39"
+          }
+        },
+        "candidate_device_median_open_one_ms": 186.73,
+        "candidate_device_median_compare_six_ms": 293.0,
+        "reference_latency_state": "post-tap native readiness timeout after second comparison attempt; candidate completed five samples",
+        "same_emulator_drawing_frame_medians_ms": [
+          156.907,
+          150.385
+        ],
+        "same_emulator_drawing_frame_p95_ms": [
+          186.278,
+          184.787
+        ],
+        "pair_drawing_frame_change_pct": {
+          "median_ms": -4.16,
+          "p95_ms": -0.8
+        },
+        "restored_ink_pixels": 12030,
+        "original_pngs": 27,
+        "bound_success_reports": 5,
+        "compiled_task_guard_and_editor_optimization_checked": true,
+        "user_device_result_inferred": false,
+        "original_pngs_visual_reviewed": 27
       }
     }
   }
