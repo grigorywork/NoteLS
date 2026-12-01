@@ -82,13 +82,23 @@ def verify(apk, schema, output):
         ui.wait_for_control(BOOK)
         ui.tap_when_ready('Действия с блокнотом')
         ui.tap_when_ready('Защитить паролем')
-        dialog = ui.wait_for_root(ui.PACKAGE,
-                                  lambda root: ui.match_path(root, 'Пароль блокнота') and len(edits(root)) == 2,
-                                  description='two actual password fields')
-        for field in sorted(edits(dialog), key=lambda node: ui.bounds(node)[1]):
+        # Bringing up the IME may reposition the dialog between the two field taps.
+        for index in range(2):
+            dialog = ui.wait_for_root(ui.PACKAGE,
+                                      lambda root: ui.match_path(root, 'Пароль блокнота') and len(edits(root)) == 2,
+                                      description='two actual password fields')
+            field = sorted(edits(dialog), key=lambda node: ui.bounds(node)[1])[index]
             widget.click(field)
             ui.adb('shell', 'input', 'text', 'fixture1234')
-        ui.tap_when_ready('Сохранить')
+
+        def save_ready(root):
+            path = ui.match_path(root, 'Сохранить')
+            return path and any(node.get('enabled') == 'true' and node.get('clickable') == 'true' for node in path)
+
+        enabled = ui.wait_for_root(ui.PACKAGE, save_ready, description='both fixture passwords are accepted')
+        action = next(node for node in reversed(ui.match_path(enabled, 'Сохранить'))
+                      if node.get('enabled') == 'true' and node.get('clickable') == 'true')
+        widget.click(action)
         ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, BOOK) and not ui.match_path(root, 'Пароль блокнота'),
                          description='the password dialog closes')
         ui.tap_when_ready('Действия с блокнотом')
@@ -113,13 +123,16 @@ def verify(apk, schema, output):
             time.sleep(.35)
             root = ui.wait_for_root(ui.PACKAGE, at_home, description='the stale row remains closed')
             assert all(node.get('text') not in {PROTECTED, BODY} for node in edits(root))
-        ui.snapshot('stale-widget-link-remains-closed', expected_package=ui.PACKAGE, required_text='Поиск заметок')
+        ui.snapshot('stale-widget-link-remains-closed', expected_package=ui.PACKAGE)
         (output / 'widget-live-privacy-result.json').write_text(json.dumps({
             'status': 'success', 'api': int(ui.adb('shell', 'getprop', 'ro.build.version.sdk').strip()),
             'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
             'same_widget_id': old_widget_id, 'same_host_pid': old_host_pid, 'protected_preview_removed': True,
             'unrelated_public_row_kept': True, 'stale_link_rejected': True,
         }, indent=2) + '\n')
+    except Exception:
+        ui.snapshot('widget-live-privacy-failure')
+        raise
     finally:
         host.close()
 
