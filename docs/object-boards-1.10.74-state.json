@@ -15,12 +15,12 @@
   "designs_requested": 5,
   "designs_generated": 5,
   "live_CI": {
-    "run_id": 46553614196,
-    "phase": "isolated audit widget identity and board Calendar checks"
+    "run_id": 46556549337,
+    "phase": "actual Android audit of six-board load and comparison deadline"
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T01:35:09.887880+00:00",
+  "updated_at": "2026-12-01T01:54:24.447234+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -137,7 +137,7 @@
     },
     "audit": {
       "status": "in_progress",
-      "active_millis": 1780783,
+      "active_millis": 2751043,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -177,6 +177,39 @@
           ],
           "ended_utc": "2026-12-01T01:32:21.275+00:00",
           "active_ms": 246556
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T01:36:09.993+00:00",
+          "evidence": [
+            "Prepare a representative six-notebook Android baseline workload to verify data load and memory on the device emulator. CI waits excluded.",
+            "Verified all 10 UI checks from 46553614196, including pending board edit explicitly flushed before Calendar. Widget stale identity did not reproduce with the timed fixture. Built same-APK six-real-board workload and verified script structure; awaiting sole native check before dispatch.",
+            "Prepared independent Android process-restoration and natural cross-board deadline scenarios plus deterministic 3-replica merge corpus. Reviewed the exact 46554659782 runner failures and corrected only its mislabeled snapshot and moved password-field selectors.",
+            "The six-board and process-restoration emulator is still running. Exclude its wait."
+          ],
+          "ended_utc": "2026-12-01T01:44:18.825+00:00",
+          "active_ms": 488832
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T01:45:20.627+00:00",
+          "evidence": [
+            "Review native board load and restored widget identity evidence, then repeat the exact app on the corrected gesture and mounted-widget helpers.",
+            "Confirmed actual Android same task and new process opening a different note after its numeric ID was reused. Exact restored-widget proof artifact 15442168514. The six-board measurement paused selecting a checkbox whose broad ancestor included multiple rows; tightened selector by row geometry.",
+            "Verified original restored editor PNG and task/PID metadata. Staged the two-narrow-scope follow-up native audit scenarios. Stop the audit timer while waiting for the edge and live-widget emulator."
+          ],
+          "ended_utc": "2026-12-01T01:48:58.938+00:00",
+          "active_ms": 218311
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T01:50:01.304+00:00",
+          "evidence": [
+            "Classify completed secondary edge/widget proof, then run the scoped six-board comparison and due-time observations.",
+            "Verified both positive native reports from 46555871423 including real Back sequence and same widget host/ID privacy. The wrapper failed only because its separate shell invocations lost status variables. Corrected for subsequent trials. Prepared screen recording proof with actual Android motion enabled. Pause for comparison diagnostic."
+          ],
+          "ended_utc": "2026-12-01T01:54:24.421+00:00",
+          "active_ms": 263117
         }
       ],
       "reproductions": [
@@ -194,6 +227,18 @@
           "passed": 9,
           "reproduced_flaws": 3,
           "invalid_selectors": 1
+        },
+        {
+          "run_id": 46553614196,
+          "report_artifact_id": 15442892614,
+          "tests": 10,
+          "passed": 10
+        },
+        {
+          "run_id": 46555311526,
+          "proof_artifact_id": 15442168514,
+          "api": 35,
+          "reproduced_flaw": "widget editor restored a replacement note under the same numeric row ID"
         }
       ],
       "native_evidence": [
@@ -204,6 +249,14 @@
           "drawing_passed": true,
           "first_edge_hides_ime_and_keeps_card": true,
           "reason_for_failed_job": "Inactive IME client reported outdated keyboard visibility."
+        },
+        {
+          "run_id": 46555871423,
+          "proof_artifact_id": 15443811809,
+          "apk_kind": "debug",
+          "actual_nested_edge_sequence_passed": true,
+          "live_widget_privacy_passed": true,
+          "reason_for_failed_job": "Runner starts a separate shell for each script line and lost the local status variables."
         }
       ]
     },
