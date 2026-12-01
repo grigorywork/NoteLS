@@ -15,15 +15,15 @@
   "designs_requested": 5,
   "designs_generated": 5,
   "live_CI": {
-    "kind": "exact_third_candidate_timing_retry",
-    "run_id": 46580465484,
+    "kind": "fourth_exact_candidate_focused",
+    "run_id": 46581546844,
     "status": "in_progress",
-    "source": "2c5416cf9a07daf4d27c8475dc5cbf6549985b76",
-    "input_focused_run": 46577678753
+    "source": "2919ec0dc767ccca7aec8a95301b39e52ca2b9e0",
+    "product_commit": "7bc4b9124e1392fa04a7e6dca867c7565fe6195e"
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T05:07:40.087962+00:00",
+  "updated_at": "2026-12-01T05:18:36.938613+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -507,7 +507,7 @@
     },
     "optimization": {
       "status": "in_progress",
-      "active_millis": 4765445,
+      "active_millis": 5701275,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -585,6 +585,19 @@
           ],
           "ended_utc": "2026-12-01T04:56:27.931+00:00",
           "active_ms": 1027505
+        },
+        {
+          "phase": "optimization",
+          "started_utc": "2026-12-01T04:56:50.575+00:00",
+          "evidence": [
+            "Prepare exact status-change regression for both task clocks and persistent child state, verify approved UI and optimize remaining high-volume board cases while candidate Android probes run.",
+            "Prepared independent Android status-change and large existing drawing probes with exact Room schema, source text, both clocks, child pause, undo/redo and persisted vectors. The optional saved-stroke path reuse patch is validated against the current tree without applying it during CI.",
+            "Verified exact API35 snap in both screen classes, all six notebooks with zero read-only writes, first destination outside the initial viewport, 181-card finger/mouse pairs and same mounted calendar copy against prior stale behavior. Only startup-empty window timing failed; prepared strict same-APK retry.",
+            "Inspected original final compare, held drag and old/new calendar screenshots. Established the canonical drawing byte upper bound for validating editor gestures without serialization, prepared exact boundary test and recorded checked Android evidence on integration.",
+            "Completed exact third-native evidence inspection, bounded timing retry, focused-profile preparation and performance experiments for board grouping, task completion and drawing. Subsequent CI-only wait is excluded."
+          ],
+          "ended_utc": "2026-12-01T05:12:26.405+00:00",
+          "active_ms": 935830
         }
       ],
       "verified_focused_candidate": {
@@ -775,6 +788,26 @@
         "original_pngs": 27,
         "bound_success_reports": 8,
         "device_latency_state": "startup hierarchy absent before input on candidate and refactor"
+      },
+      "timing_and_large_drawing_reference": {
+        "run_id": 46580465484,
+        "proof_artifact_id": 15454438577,
+        "proof_archive_sha256": "5afcd91b324d8f3cce0ef21268b12bcf8c68eb2f8b6805beaa4c100409427436",
+        "original_pngs": 8,
+        "bound_success_reports": 2,
+        "actual_api": 35,
+        "drawing_reference_apk_sha256": "85ff7185139a744d778ec48be20005fd986fe5110c618109d2f84f53f80175dd",
+        "old_strokes_exact": 64,
+        "new_strokes": 12,
+        "new_points": 1212,
+        "undo_and_redo_confirmed": true,
+        "refactor_median_single_ms": 255.95,
+        "refactor_median_compare_ms": 624.53,
+        "timing_trials_each": 7,
+        "unpaired_due_to": [
+          "ADB connection interrupted candidate series",
+          "prior implementation timed out observing a comparison after input"
+        ]
       }
     }
   }
