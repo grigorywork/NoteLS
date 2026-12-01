@@ -5,13 +5,13 @@ import androidx.room.withTransaction
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.data.local.entity.ObjectBoardEntity
+import com.notessync.app.data.local.model.NoteAccess
 import com.notessync.app.data.local.model.NoteCardEntry
 import com.notessync.app.data.drawing.replaceDrawing
 import com.notessync.app.data.subtasks.replaceSubtasks
 import com.notessync.app.notes.NotebookTarget
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardPayloads
-import com.notessync.app.notes.board.BoardPlacement
 import com.notessync.app.notes.board.BoardRevision
 import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.reminders.AlarmReconciler
@@ -29,8 +29,7 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
         val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction false
         val access = db.noteDao().getAccess(card.id) ?: return@withTransaction false
         val session = ProtectionSession.state.value
-        sameOwner(expected, owner, session) && access.notebookId == owner.id &&
-            access.allowed(card.id, card.syncId, session)
+        sameOwner(expected, owner, session) && access.canUseCard(card, owner.id, session)
     }
 
     suspend fun edit(
@@ -47,8 +46,7 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
             val access = card?.let { db.noteDao().getAccess(it.id) }
             val protection = ProtectionSession.state.value
             if (!active() || !sameOwner(expected, owner, protection)) return@withTransaction false
-            if (card != null && (access == null || access.notebookId != owner.id || access.notebookDiary ||
-                    !access.allowed(card.id, card.syncId, protection))) return@withTransaction false
+            if (card != null && access?.canUseCard(card, owner.id, protection) != true) return@withTransaction false
             val board = if (row == null && enable) ObjectBoard()
                 else (row?.let { BoardPayloads.decode(it.payload) } as? BoardPayload.Editable)?.board
                     ?: return@withTransaction false
@@ -66,11 +64,12 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
             val row = db.objectBoardDao().get(owner.id) ?: return@withTransaction false
             val board = (BoardPayloads.decode(row.payload) as? BoardPayload.Editable)?.board ?: return@withTransaction false
             val protection = ProtectionSession.state.value
-            if (!active() || !sameOwner(expected, owner, protection) || access.notebookId != owner.id ||
-                !access.allowed(card.id, card.syncId, protection)) return@withTransaction false
+            if (!active() || !sameOwner(expected, owner, protection) ||
+                !access.canUseCard(card, owner.id, protection)) return@withTransaction false
             val source = db.noteDao().getById(card.id) ?: return@withTransaction false
-            if (!active() || !sameOwner(expected, owner, ProtectionSession.state.value) ||
-                !access.allowed(card.id, card.syncId, ProtectionSession.state.value)) return@withTransaction false
+            val freshProtection = ProtectionSession.state.value
+            if (!active() || !sameOwner(expected, owner, freshProtection) ||
+                !access.canUseCard(card, owner.id, freshProtection)) return@withTransaction false
             val now = System.currentTimeMillis()
             val identity = UUID.randomUUID().toString()
             val copied = source.copy(id = 0, syncId = identity, createdAt = now, updatedAt = now, dirty = true,
@@ -88,7 +87,7 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
             if (subtasks.isNotEmpty()) replaceSubtasks(db, newId, subtasks)
             db.drawingDao().get(source.id)?.let { replaceDrawing(db, newId, it.data) }
             val column = board.visibleColumnId(source.syncId)
-            val next = board.putPlacement(BoardPlacement(identity, column, board.nextCardPosition(column), board.nextRevision(replica)))
+            val next = board.placeAtEnd(identity, column, board.nextRevision(replica))
             db.objectBoardDao().put(ObjectBoardEntity(owner.id, BoardPayloads.encode(next)))
             true
         }
@@ -102,16 +101,15 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
             val access = db.noteDao().getAccess(card.id) ?: return@withTransaction false
             val note = db.noteDao().getById(card.id) ?: return@withTransaction false
             val session = ProtectionSession.state.value
-            if (!active() || !sameOwner(expected, owner, session) || access.notebookId != owner.id ||
-                !access.allowed(card.id, card.syncId, session) || !note.isTask || note.isCompleted != card.isCompleted)
+            if (!active() || !sameOwner(expected, owner, session) ||
+                !access.canUseCard(card, owner.id, session) || !note.isTask || note.isCompleted != card.isCompleted)
                 return@withTransaction false
             if (moveToColumn) {
                 if (!note.isCompleted) return@withTransaction false
                 val row = db.objectBoardDao().get(owner.id) ?: return@withTransaction false
                 val board = (BoardPayloads.decode(row.payload) as? BoardPayload.Editable)?.board ?: return@withTransaction false
                 if (columnId != null && board.columns[columnId]?.deleted != false) return@withTransaction false
-                val moved = board.putPlacement(BoardPlacement(note.syncId, columnId, board.nextCardPosition(columnId),
-                    board.nextRevision(requireNotNull(replica))))
+                val moved = board.placeAtEnd(note.syncId, columnId, board.nextRevision(requireNotNull(replica)))
                 db.objectBoardDao().put(ObjectBoardEntity(owner.id, BoardPayloads.encode(moved)))
             }
             if (note.reminderAt != null || note.taskCountdownEndAt != null) AlarmReconciler.requireRecovery(context)
@@ -131,6 +129,9 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
             current.passwordSalt == expected.passwordSalt
 }
 
+private fun NoteAccess.canUseCard(card: NoteCardEntry, ownerId: Long, session: ProtectionState): Boolean =
+    notebookId == ownerId && !notebookDiary && allowed(card.id, card.syncId, session)
+
 /** Called only while the note insertion and its checked parent are in the same transaction. */
 internal suspend fun placeNewBoardEntry(
     db: AppDatabase, notebookId: Long, noteId: String, columnId: String, replicaId: String
@@ -138,11 +139,6 @@ internal suspend fun placeNewBoardEntry(
     val raw = db.objectBoardDao().get(notebookId)?.payload ?: return
     val board = (BoardPayloads.decode(raw) as? BoardPayload.Editable)?.board ?: return
     if (board.columns[columnId]?.deleted != false) return
-    val position = board.nextCardPosition(columnId)
-    val updated = board.putPlacement(BoardPlacement(noteId, columnId, position, board.nextRevision(replicaId)))
+    val updated = board.placeAtEnd(noteId, columnId, board.nextRevision(replicaId))
     db.objectBoardDao().put(ObjectBoardEntity(notebookId, BoardPayloads.encode(updated)))
 }
-
-internal fun ObjectBoard.nextCardPosition(columnId: String?): Long =
-    (placements.values.filter { !it.deleted && visibleColumnId(it.noteId) == columnId }
-        .maxOfOrNull { it.position } ?: -1L).let { if (it == Long.MAX_VALUE) it else it + 1 }

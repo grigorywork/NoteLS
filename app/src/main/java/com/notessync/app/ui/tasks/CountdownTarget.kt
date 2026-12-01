@@ -4,6 +4,14 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 
+internal val taskCountdownPresets = listOf(
+    "10 минут" to 10,
+    "15 минут" to 15,
+    "30 минут" to 30,
+    "1 час" to 60,
+    "2 часа" to 120
+)
+
 /** Nearest future local time. Handles DST gaps and both instants of an overlap. */
 object CountdownTarget {
     fun next(now: Instant, hour: Int, minute: Int, zone: ZoneId): Instant {

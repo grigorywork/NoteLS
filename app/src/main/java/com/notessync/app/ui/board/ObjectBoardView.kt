@@ -7,31 +7,18 @@ import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.offset
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import com.notessync.app.ui.motion.LocalAppMotion
-import com.notessync.app.ui.notes.noteAccent
-import com.notessync.app.ui.tasks.CountdownIndicator
-import com.notessync.app.ui.tasks.TaskTimerIndicator
-import com.notessync.app.ui.tasks.TaskDeadlineLabel
+import com.notessync.app.ui.tasks.taskCountdownPresets
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -51,11 +38,7 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -86,12 +69,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextDecoration
-import com.notessync.app.data.board.nextCardPosition
 import com.notessync.app.data.local.model.NoteCardEntry
 import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.board.BoardColumn
-import com.notessync.app.notes.board.BoardPlacement
 import com.notessync.app.notes.board.BoardRevision
 import com.notessync.app.notes.board.ObjectBoard
 import java.util.UUID
@@ -274,57 +254,21 @@ internal fun ObjectBoardView(
                                         val placement = if (animate) Modifier.animateItem(
                                             fadeInSpec = tween(160), placementSpec = tween(160), fadeOutSpec = null
                                         ) else Modifier
-                                        val cardColor = boardTint(if (note.isTask) note.taskColor else note.noteColor,
-                                            cardBackground, strength = if (note.isCompleted) .25f else .15f)
-                                        Card(
-                                            onClick = { onOpen(note) },
-                                            colors = CardDefaults.cardColors(containerColor = cardColor, contentColor = noteAccent(note, cardColor)),
+                                        BoardCardTile(
+                                            note = note,
+                                            background = cardBackground,
+                                            deadlineNow = deadlineNow,
                                             modifier = placement.onGloballyPositioned {
                                                 cardBounds[note.id] = BoardCardBounds(note.id, note.syncId, columnId,
                                                     it.boundsInRoot(), it.localToRoot(Offset.Zero), it.size.width)
-                                            }.graphicsLayer { alpha = if (dragging?.noteId == note.id) 0.45f else 1f }
-                                        ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                if (note.isTask) {
-                                                    Checkbox(checked = note.isCompleted, onCheckedChange = { onComplete(note) })
-                                                } else {
-                                                    Icon(Icons.Default.Description, null, Modifier.padding(12.dp))
-                                                }
-                                                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                                                    Text(note.title.ifBlank { uiText("Без названия") },
-                                                        maxLines = 3, overflow = TextOverflow.Ellipsis,
-                                                        textDecoration = if (note.isCompleted) TextDecoration.LineThrough else null)
-                                                    if (!note.isTask && note.content.isNotBlank()) {
-                                                        Text(note.content, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                                            style = MaterialTheme.typography.bodySmall)
-                                                    }
-                                                    if (note.isTask) TaskDeadlineLabel(note.taskDueAt, deadlineNow, note.isCompleted)
-                                                    if (note.isTask && (note.taskElapsedMillis > 0 || note.taskTimerStartedAt != null)) {
-                                                        TaskTimerIndicator(note.taskElapsedMillis, note.taskTimerStartedAt)
-                                                    }
-                                                    if (note.isTask && (note.taskCountdownMillis > 0 || note.taskCountdownEndAt != null)) {
-                                                        CountdownIndicator(note.taskCountdownMillis, note.taskCountdownEndAt)
-                                                    }
-                                                }
-                                                BoardMenu(uiText("Действия с карточкой")) { option ->
-                                                    option(Icons.Default.OpenInNew, uiText("Открыть карточку")) { onOpen(note) }
-                                                    option(Icons.Default.ContentCopy, uiText("Дублировать")) { onDuplicate(note) }
-                                                    option(Icons.AutoMirrored.Filled.ArrowForward, uiText("Перенести в…")) { moveCardId = note.id }
-                                                    if (note.isTask) {
-                                                        option(if (note.isCompleted) Icons.Default.RestartAlt else Icons.Default.Check,
-                                                            uiText(if (note.isCompleted) "Вернуть в работу" else "Отметить выполненной")) {
-                                                            onComplete(note)
-                                                        }
-                                                    }
-                                                    if (note.isTask && !note.isCompleted) {
-                                                        option(if (note.taskTimerStartedAt == null) Icons.Default.PlayArrow else Icons.Default.Pause,
-                                                            uiText(if (note.taskTimerStartedAt == null)
-                                                            "Запустить секундомер" else "Приостановить секундомер")) { onTimer(note) }
-                                                        option(Icons.Default.Timer, uiText("Таймер")) { countdownCard = note.id }
-                                                    }
-                                                }
-                                            }
-                                        }
+                                            }.graphicsLayer { alpha = if (dragging?.noteId == note.id) 0.45f else 1f },
+                                            onOpen = { onOpen(note) },
+                                            onComplete = { onComplete(note) },
+                                            onDuplicate = { onDuplicate(note) },
+                                            onMove = { moveCardId = note.id },
+                                            onTimer = { onTimer(note) },
+                                            onCountdown = { countdownCard = note.id }
+                                        )
                                     }
                                 }
                             }
@@ -387,8 +331,7 @@ internal fun ObjectBoardView(
                             onCountdown(card, BoardCountdown.Clear)
                         }) { Text(uiText("Снять таймер")) }
                     }
-                    listOf("10 минут" to 10, "15 минут" to 15, "30 минут" to 30,
-                        "1 час" to 60, "2 часа" to 120).forEach { (label, minutes) ->
+                    taskCountdownPresets.forEach { (label, minutes) ->
                         TextButton(onClick = {
                             countdownCard = null
                             onCountdown(card, BoardCountdown.Start(minutes * 60_000L))
@@ -460,25 +403,9 @@ private data class BoardDrag(val noteId: Long, val point: Offset, val grab: Offs
 private fun move(note: NoteCardEntry, target: String?, edit: (NoteCardEntry?, BoardEdit) -> Unit) {
     edit(note) { fresh, revision ->
         if (target != null && fresh.columns[target]?.deleted != false) fresh
-        else fresh.putPlacement(BoardPlacement(note.syncId, target, fresh.nextCardPosition(target), revision))
+        else fresh.placeAtEnd(note.syncId, target, revision)
     }
 }
 
 private fun Long.incrementPosition() = if (this == Long.MAX_VALUE) this else this + 1
 private fun Long.decrementPosition() = if (this == Long.MIN_VALUE) this else this - 1
-
-@Composable
-private fun BoardMenu(label: String, extraMenu: @Composable () -> Unit = {},
-    content: @Composable (@Composable (ImageVector, String, () -> Unit) -> Unit) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    androidx.compose.foundation.layout.Box {
-        IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, label) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            content { icon, title, action ->
-                DropdownMenuItem(text = { Text(title) }, leadingIcon = { Icon(icon, null) },
-                    onClick = { open = false; action() })
-            }
-        }
-        extraMenu()
-    }
-}

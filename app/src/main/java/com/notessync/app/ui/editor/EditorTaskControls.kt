@@ -113,7 +113,7 @@ private fun TaskModeButton(viewModel: NoteEditorViewModel, ui: EditorUiState, en
 private fun CountdownMenu(viewModel: NoteEditorViewModel, ui: EditorUiState) {
     val active = viewModel.taskCountdownMillis > 0 || viewModel.taskCountdownEndAt != null
     DropdownMenu(ui.showCountdownMenu, { ui.showCountdownMenu = false }) {
-        listOf("10 минут" to 10, "15 минут" to 15, "30 минут" to 30, "1 час" to 60, "2 часа" to 120).forEach { (label, minutes) ->
+        taskCountdownPresets.forEach { (label, minutes) ->
             DropdownMenuItem(text = { Text(uiText(label)) }, onClick = { ui.dismissMenus(); viewModel.startCountdown(minutes * 60_000L) })
         }
         DropdownMenuItem(text = { Text(uiText("Своё время…")) }, onClick = { ui.dismissMenus(); ui.showCountdownCustomDialog = true })

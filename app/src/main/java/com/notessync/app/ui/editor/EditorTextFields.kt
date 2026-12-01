@@ -77,25 +77,25 @@ internal fun EditorTitleField(viewModel: NoteEditorViewModel, modifier: Modifier
         androidx.compose.ui.text.input.TransformedText(AnnotatedString(viewModel.titleField.text), androidx.compose.ui.text.input.OffsetMapping.Identity)
     }
     MeasuredDocumentText(titleRendered, titleStyle, normal = {
-    HistoryInput(viewModel::prepareClipboardEdit) {
-        BasicTextField(
-            enabled = viewModel.isReady && !viewModel.isClosing,
-            value = viewModel.titleField, onValueChange = viewModel::onTitleChange,
-            textStyle = titleStyle,
-            singleLine = compact,
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            modifier = Modifier.then(modifier).focusRequester(titleFocus)
-                .onFocusChanged { if (it.isFocused) viewModel.onEditorFocus(EditorField.TITLE) }
-                .fillMaxWidth().padding(if (compact) PaddingValues(0.dp) else
-                    PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = titleBottomPadding))
-                .testTag("editor-title"),
-            decorationBox = { inner -> Box {
-                if (viewModel.titleField.text.isEmpty()) Text(uiText(if (viewModel.isTask) "Название задачи" else "Заголовок"),
-                    style = typography, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                inner()
-            } }
-        )
-    }
+        HistoryInput(viewModel::prepareClipboardEdit) {
+            BasicTextField(
+                enabled = viewModel.isReady && !viewModel.isClosing,
+                value = viewModel.titleField, onValueChange = viewModel::onTitleChange,
+                textStyle = titleStyle,
+                singleLine = compact,
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                modifier = Modifier.then(modifier).focusRequester(titleFocus)
+                    .onFocusChanged { if (it.isFocused) viewModel.onEditorFocus(EditorField.TITLE) }
+                    .fillMaxWidth().padding(if (compact) PaddingValues(0.dp) else
+                        PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = titleBottomPadding))
+                    .testTag("editor-title"),
+                decorationBox = { inner -> Box {
+                    if (viewModel.titleField.text.isEmpty()) Text(uiText(if (viewModel.isTask) "Название задачи" else "Заголовок"),
+                        style = typography, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    inner()
+                } }
+            )
+        }
     }, large = { _, fits ->
         LargeDocumentText(viewModel.editorIdentity + ":title", viewModel.titleField, titleRendered,
             titleStyle, fits, viewModel.isReady && !viewModel.isClosing, "editor-title", titleFocus,

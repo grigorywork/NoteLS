@@ -71,6 +71,13 @@ data class ObjectBoard(
         return copy(placements = placements + (placement.noteId to preferredPlacement(placement, placements[placement.noteId])))
     }
 
+    fun placeAtEnd(noteId: String, columnId: String?, revision: BoardRevision): ObjectBoard {
+        val last = placements.values.asSequence().filter { !it.deleted && visibleColumnId(it.noteId) == columnId }
+            .maxOfOrNull { it.position } ?: -1L
+        val position = if (last == Long.MAX_VALUE) last else last + 1
+        return putPlacement(BoardPlacement(noteId, columnId, position, revision))
+    }
+
     fun merge(other: ObjectBoard): ObjectBoard = ObjectBoard(
         columns = columns + other.columns.mapValues { (id, value) -> preferredColumn(value, columns[id]) },
         placements = placements + other.placements.mapValues { (id, value) -> preferredPlacement(value, placements[id]) }
