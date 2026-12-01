@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 from statistics import median
+from time import sleep
 from uuid import uuid4
 
 import audit_board_load_reproducible_probe as load
@@ -107,14 +108,20 @@ class DeviceBoardTiming(live.LiveHierarchy):
 
     def measure(self, mode):
         assert self.prepared and mode in ('cold', 'single', 'compare')
-        nonce = uuid4().hex
-        response = ui.adb('shell', 'am', 'instrument', '-w', '-e', 'nonce', nonce, '-e', 'mode', mode,
-                          live.PACKAGE + '/.ProbeInstrumentation')
-        for marker in ('INSTRUMENTATION_CODE: -1', 'status=success', 'nonce=' + nonce):
-            assert marker in response, response
-        timings = re.findall(r'(?m)^INSTRUMENTATION_RESULT: elapsedNs=(\d+)\s*$', response)
-        assert len(timings) == 1 and 0 < int(timings[0]) < 15_000_000_000, response
-        return round(int(timings[0]) / 1e6, 2)
+        for attempt in range(5):
+            nonce = uuid4().hex
+            response = ui.adb('shell', 'am', 'instrument', '-w', '-e', 'nonce', nonce, '-e', 'mode', mode,
+                              live.PACKAGE + '/.ProbeInstrumentation')
+            # Only startup window absence can raise this exact error, before any tap is sent.
+            # Keep the existing fresh-capture retry budget; timeouts after injection remain fatal.
+            if attempt < 4 and 'status=failure' in response and ui.no_live_window(AssertionError(response)):
+                sleep(.2)
+                continue
+            for marker in ('INSTRUMENTATION_CODE: -1', 'status=success', 'nonce=' + nonce):
+                assert marker in response, response
+            timings = re.findall(r'(?m)^INSTRUMENTATION_RESULT: elapsedNs=(\d+)\s*$', response)
+            assert len(timings) == 1 and 0 < int(timings[0]) < 15_000_000_000, response
+            return round(int(timings[0]) / 1e6, 2)
 
 
 def run(apk, schema, output, trials):

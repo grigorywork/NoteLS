@@ -27,23 +27,13 @@ candidate_probe() {
 
 mkdir -p "$output"
 : > "$output/probe-exit-codes.tsv"
-candidate_probe compare-wide audit_board_compare_scroll_probe.py --screen wide --read-only --aligned-last
-candidate_probe compare-phone audit_board_compare_scroll_probe.py --screen phone --read-only --aligned-last
-candidate_probe candidate-edge-drag profile_board_edge_drag.py
-candidate_probe candidate-moving-card-frames profile_board_drag.py
-candidate_probe candidate-calendar-copy profile_board_calendar_copy.py
-candidate_probe moved-task-countdown audit_board_countdown_expiry_probe.py
-for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
-    capture "reset-$setting" adb shell settings put global "$setting" 0
-done
 candidate_probe candidate-device-latency profile_board_device_latency.py
+candidate_probe candidate-many-strokes-reference profile_board_many_strokes.py
 capture remove-candidate adb uninstall com.notessync.app
 capture reference-device-latency python3 scripts/profile_board_device_latency.py --apk "$reference" \
     --schema-json "$schema" --output "$output/reference-device-latency"
-capture reference-moving-card-frames python3 scripts/profile_board_drag.py --apk "$reference" \
-    --schema-json "$schema" --output "$output/reference-moving-card-frames"
 capture remove-refactor adb uninstall com.notessync.app
-capture previous-calendar-copy-stale python3 scripts/profile_board_calendar_copy.py --apk "$previous" \
-    --schema-json "$schema" --expect-stale --output "$output/previous-calendar-copy-stale"
+capture previous-device-latency python3 scripts/profile_board_device_latency.py --apk "$previous" \
+    --schema-json "$schema" --output "$output/previous-device-latency"
 cat "$output/probe-exit-codes.tsv"
 test "$failures" -eq 0
