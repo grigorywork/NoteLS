@@ -95,7 +95,8 @@ internal class AutomaticSyncRuntime internal constructor(
     }
     internal fun changes(database: AppDatabase) = callbackFlow<Unit> {
         val observer = object : InvalidationTracker.Observer(
-            "notes", "notebooks", "attachments", "tags", "note_tag_cross_ref", "object_boards"
+            "notes", "notebooks", "attachments", "tags", "note_tag_cross_ref", "object_boards",
+            "notebook_object_modes", "notebook_objects", "notebook_object_assignments", "board_templates"
         ) {
             override fun onInvalidated(tables: Set<String>) { trySend(Unit) }
         }

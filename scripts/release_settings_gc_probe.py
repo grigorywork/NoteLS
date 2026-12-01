@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import statistics
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -15,6 +16,17 @@ events = []
 
 def adb(*args, binary=False):
     return subprocess.check_output(["adb", *map(str, args)], timeout=40, text=not binary)
+
+def pss_kib():
+    readings = []
+    for _ in range(3):
+        text = adb("shell", "dumpsys", "meminfo", "-s", PACKAGE)
+        match = re.search(r"TOTAL PSS:\s*([0-9,]+)", text) or re.search(r"(?m)^\s*TOTAL\s+([0-9,]+)", text)
+        assert match is not None, "Missing app process PSS"
+        reading = int(match.group(1).replace(",", ""))
+        assert reading > 0
+        readings.append(reading)
+    return {"readings_kib": readings, "median_kib": int(statistics.median(readings))}
 
 def root_device():
     """Root only a disposable emulator; verify actual privilege after adbd reconnects."""

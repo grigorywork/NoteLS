@@ -84,7 +84,8 @@ data class NoteDto(
 @Serializable
 data class ChangeSet(
     val notebooks: List<NotebookDto> = emptyList(),
-    val notes: List<NoteDto> = emptyList()
+    val notes: List<NoteDto> = emptyList(),
+    val workspace: WorkspaceChanges? = null
 ) {
     val totalAttachmentBytes: Long
         get() = notes.sumOf { n -> n.attachments.sumOf { it.sizeBytes } }

@@ -103,19 +103,19 @@ class RoomSyncDataSource(
                     tags[row.note.id].orEmpty().map { it.name }, files[row.note.id].orEmpty(), row.linkedNotebookDiary, children[row.note.id].orEmpty().map { it.item() },
                     if (row.note.isPurged) "" else row.linkedDrawingData))
             }
-            notebooks to notes
+            Triple(notebooks, notes, db.captureWorkspaceChanges())
         }
         val notes = ArrayList<NoteDto>(snapshot.second.size)
         for (row in snapshot.second) {
             currentCoroutineContext().ensureActive()
             notes.add(row.note.toDto(row.notebook, row.tags, row.files.mapNotNull { it.toDto(row.note.syncId) }, row.diary, row.subtasks, row.drawing))
         }
-        ChangeSet(notebooks = snapshot.first, notes = notes)
+        ChangeSet(notebooks = snapshot.first, notes = notes, workspace = snapshot.third)
     }
 
     override suspend fun applyChanges(changes: ChangeSet): ApplyStats = withContext(Dispatchers.IO) {
         SyncLimits.changes(changes)
-        var appliedNotebooks = 0
+        val appliedNotebooks = linkedSetOf<String>()
         var appliedNotes = 0
         var conflicts = 0
 
@@ -149,7 +149,13 @@ class RoomSyncDataSource(
                         db.notebookDao().update(entity); entity.id
                     }
                     if (entity.isDeleted) db.noteDao().detachDeletedNotebook(storedId)
-                    if (diary && local?.isDiary == false) db.objectBoardDao().delete(storedId)
+                    if (diary && local?.isDiary == false) {
+                        db.objectBoardDao().delete(storedId)
+                        val objects = db.notebookObjectDao()
+                        objects.deleteAssignments(storedId)
+                        objects.deleteObjects(storedId)
+                        objects.deleteMode(storedId)
+                    }
                     owner = entity.copy(id = storedId)
                     notebookChanged = true
                 }
@@ -162,9 +168,10 @@ class RoomSyncDataSource(
                         notebookChanged = true
                     }
                 }
-                if (notebookChanged) appliedNotebooks++
+                if (notebookChanged) appliedNotebooks.add(dto.syncId)
             }
 
+            appliedNotebooks += db.applyWorkspaceChanges(changes.workspace)
             for (incoming in changes.notes) {
                 val committed = linkedSetOf<Long>()
                 syncTransaction(afterCommit = { changedAlarms.addAll(committed) }) {
@@ -225,7 +232,7 @@ class RoomSyncDataSource(
             .flatMap { it.attachments }
             .filter { db.attachmentDao().getBySyncId(it.syncId)?.let { row -> db.noteDao().getById(row.noteId)?.syncId == it.noteSyncId } == true }
             .filter { !hasExpectedAttachment(it) }
-        ApplyStats(appliedNotes, appliedNotebooks, conflicts, missing)
+        ApplyStats(appliedNotes, appliedNotebooks.size, conflicts, missing)
     }
 
     /** Finish the current entity transaction; cancellation is checked before the next one. */

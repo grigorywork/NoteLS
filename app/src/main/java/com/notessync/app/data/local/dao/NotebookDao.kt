@@ -54,7 +54,12 @@ interface NotebookDao {
     @Query(
         """SELECT n.*, b.payload AS boardPayload FROM notebooks n
            LEFT JOIN object_boards b ON b.notebookId = n.id AND n.isDiary = 0 AND n.isDeleted = 0
-           WHERE n.dirty = 1 OR n.updatedAt > :since OR b.notebookId IS NOT NULL"""
+           WHERE n.dirty = 1 OR n.updatedAt > :since OR b.notebookId IS NOT NULL
+              OR (n.isDeleted = 0 AND n.isDiary = 0 AND (
+                  EXISTS (SELECT 1 FROM notebook_object_modes m WHERE m.notebookId = n.id)
+                  OR EXISTS (SELECT 1 FROM notebook_objects o WHERE o.notebookId = n.id)
+                  OR EXISTS (SELECT 1 FROM notebook_object_assignments a WHERE a.notebookId = n.id)
+              ))"""
     )
     suspend fun getSyncSnapshotSince(since: Long): List<NotebookSyncRow>
 
