@@ -190,9 +190,11 @@ class BoardPersistenceTest {
     @Test
     fun duplicateCopiesContentAndPlacementWithIndependentAttachmentsAndClocks() = runBlocking {
         val book = notebook()
-        val original = NoteEntity(notebookId = book.id, title = "Задача", content = "Исходный текст", isTask = true,
+        val original = NoteEntity(notebookId = book.id, title = "Задача", content = "Исходный текст \u0000 🚀",
+            textFormat = "{\"version\":17,\"future\":true}", tablesData = "{\"version\":18,\"future\":true}",
+            isTask = true, taskDueAt = 2_000, dayKey = 20_788, isFavorite = true, isPinned = true, taskPriority = 2,
             taskElapsedMillis = 3_600_000, taskTimerStartedAt = 7, taskCountdownMillis = 30, taskCountdownEndAt = 37,
-            reminderAt = 100, taskColor = "mint")
+            reminderAt = 100, taskColor = "mint", noteColor = "blue", createdAt = 1, updatedAt = 2, dirty = false)
         val source = original.copy(id = db.noteDao().upsert(original))
         val attachment = AttachmentEntity(noteId = source.id, filePath = "attachment.pdf",
             mimeType = "application/pdf", sizeBytes = 10)
@@ -210,14 +212,10 @@ class BoardPersistenceTest {
         val ids = saved.orderedNoteIds(saved.placements.keys, target)
         assertEquals(source.syncId, ids.first())
         val copy = db.noteDao().getBySyncId(ids.last())!!
-        assertEquals(source.title, copy.title)
-        assertEquals(source.content, copy.content)
-        assertEquals(source.taskColor, copy.taskColor)
-        assertEquals(source.notebookId, copy.notebookId)
-        assertEquals(0L, copy.taskElapsedMillis)
-        assertNull(copy.reminderAt)
-        assertNull(copy.taskTimerStartedAt)
-        assertNull(copy.taskCountdownEndAt)
+        assertTrue(copy.createdAt > source.createdAt)
+        assertEquals(source.copy(id = copy.id, syncId = copy.syncId, createdAt = copy.createdAt, updatedAt = copy.createdAt,
+            dirty = true, isCompleted = false, taskCompletedAt = null, reminderAt = null, taskElapsedMillis = 0,
+            taskTimerStartedAt = null, taskCountdownMillis = 0, taskCountdownEndAt = null), copy)
         val attached = db.attachmentDao().getByNoteId(copy.id).single()
         assertEquals(attachment.filePath, attached.filePath)
         assertFalse(attachment.syncId == attached.syncId)

@@ -126,6 +126,24 @@ interface NoteDao {
     @Query("SELECT CASE WHEN isPurged = 0 THEN id END FROM notes WHERE syncId = :syncId ORDER BY id LIMIT 1")
     suspend fun findUnpurgedNoteId(syncId: String): Long?
 
+    // Copy document fields inside SQLite, preserving formatting and unknown table payloads.
+    @Query(
+        """INSERT INTO notes (
+               syncId, title, content, textFormat, tablesData, notebookId, isFavorite, isDeleted, isPurged, isPinned,
+               noteColor, createdAt, reminderAt, taskDueAt, dayKey, isTask, isCompleted, taskColor, taskPriority,
+               taskElapsedMillis, taskTimerStartedAt, taskCountdownMillis, taskCountdownEndAt, taskCompletedAt,
+               isProtected, passwordHash, passwordSalt, updatedAt, dirty
+           ) SELECT :copySyncId, title, content, textFormat, tablesData, notebookId, isFavorite, isDeleted, isPurged, isPinned,
+               noteColor, :now, NULL, taskDueAt, dayKey, isTask, 0, taskColor, taskPriority,
+               0, NULL, 0, NULL, NULL, isProtected, passwordHash, passwordSalt, :now, 1
+           FROM notes WHERE id = :sourceId AND syncId = :sourceSyncId AND notebookId = :notebookId
+               AND isDeleted = 0 AND isPurged = 0"""
+    )
+    suspend fun copyBoardNote(sourceId: Long, sourceSyncId: String, notebookId: Long, copySyncId: String, now: Long): Long
+
+    @Query("SELECT dayKey FROM notes WHERE id = :id")
+    suspend fun getCalendarDay(id: Long): Long?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(note: NoteEntity): Long
 
