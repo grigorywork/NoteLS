@@ -17,7 +17,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: notels-74-audit-native
+  group: notels-74-optimization-native
   cancel-in-progress: false
 
 jobs:
@@ -61,12 +61,24 @@ jobs:
           sha256sum --strict -c SHA256SUMS
           grep -Fx "Источник: ${VERIFIED_SOURCE}" README.txt
           test -f NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46546974355
+          name: NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE
+          path: reference-apk
+      - name: Verify the known refactor comparison APK
+        run: |
+          cd reference-apk
+          sha256sum --strict -c SHA256SUMS
+          grep -Fx 'Источник: 99a135d04d91271ac6c28a89a720e98c4cf50d55' README.txt
+          printf '%s  %s\n' '3d5e977c34a5fffb0263110adbb9f09c6c3cfa10bdafdf29f0a80f5802926a2d' NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk | sha256sum --strict -c -
       - name: Enable emulator KVM access
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Audit the exact Android Back destination after existing Analytics
+      - name: Verify optimized board navigation, widgets and actual Android timing
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -76,10 +88,10 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
           script: |
-            python3 scripts/audit_board_analytics_restore_probe.py --apk checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/22.json --output audit-native-proof/board-analytics-return
+            bash scripts/verify_board_optimization.sh checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk reference-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk app/schemas/com.notessync.app.data.local.AppDatabase/22.json optimization-proof
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: audit-native-board-analytics-return-api35
-          path: audit-native-proof/
+          name: board-optimization-native-api35
+          path: optimization-proof/
           if-no-files-found: ignore

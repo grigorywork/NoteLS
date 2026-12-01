@@ -76,7 +76,7 @@ def wait_for_tile(index):
                            description=f'Notebook {index} remains visible in comparison')
 
 
-def run(apk, schema, output, width, height, density):
+def run(apk, schema, output, width, height, density, read_only=False):
     output.mkdir(parents=True, exist_ok=True)
     ui.OUT = output
     ui.root_device()
@@ -160,6 +160,8 @@ def run(apk, schema, output, width, height, density):
               'board_rows_after_read_only_visit': writes,
               'sixth_board_preserved_after_card_exit': True, 'first_board_preserved_after_comparison_exit': True}
     (output / 'board-compare-scroll-result.json').write_text(json.dumps(result, indent=2) + '\n')
+    if read_only:
+        assert writes == 0, 'Merely viewing and opening cards must not insert default board rows'
 
 
 def main():
@@ -168,10 +170,11 @@ def main():
     parser.add_argument('--schema-json', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--screen', choices=['phone', 'wide'], required=True)
+    parser.add_argument('--read-only', action='store_true')
     args = parser.parse_args()
     sizes = {'phone': (648, 1420, 270), 'wide': (1500, 1050, 160)}
     try:
-        run(args.apk, args.schema_json, args.output, *sizes[args.screen])
+        run(args.apk, args.schema_json, args.output, *sizes[args.screen], read_only=args.read_only)
     except BaseException as error:
         (args.output / 'board-compare-scroll-failure.json').write_text(json.dumps({'type': type(error).__name__, 'message': str(error)}, ensure_ascii=False))
         try:
