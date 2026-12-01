@@ -1,7 +1,7 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "refactor_verified_audit_pending",
+  "status": "audit_in_progress",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
@@ -14,10 +14,13 @@
   "product_implementation_started": true,
   "designs_requested": 5,
   "designs_generated": 5,
-  "live_CI": null,
+  "live_CI": {
+    "run_id": 46551198491,
+    "phase": "isolated audit UI regressions"
+  },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T01:00:56.439696+00:00",
+  "updated_at": "2026-12-01T01:17:48.249778+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -58,7 +61,7 @@
     "artifact_id": 15391678186,
     "apk": "packageDebug failed before APK publication"
   },
-  "user_stage": 4,
+  "user_stage": 5,
   "stage_order": [
     "editor_settings",
     "android_widgets",
@@ -133,9 +136,35 @@
       ]
     },
     "audit": {
-      "status": "pending",
-      "active_millis": 0,
-      "target_millis": 7200000
+      "status": "in_progress",
+      "active_millis": 1005379,
+      "target_millis": 7200000,
+      "intervals": [
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T01:01:02.842+00:00",
+          "evidence": [
+            "Refactor verified on API 28 and 35. Begin audit from board navigation, authorization, write paths, and persisted board data.",
+            "Traced board timers, duplicate attachment writes, legacy on-open ID repair, encrypted restore, widget navigation and clipboard boundaries; dispatched isolated reproductions 46550361342.",
+            "Recorded independent source traces and confirmed distinctions in notels-board-audit.md, including widget identity, board sort, stale menu targets and compare deadline scheduling.",
+            "Prepared independent UI regressions for pending board edits when opening Calendar, untouched Calendar widget drafts, fallback sorting, and stale move dialog identity. Existing source still frozen for first CI run.",
+            "Verified negative archive 15440648369 and job log: source attachment overwritten by sync of duplicate; legacy standalone board and child stopwatch/countdown preservation passed. Recorded 90 host SQL equivalence cases and 209 passing probe unit tests.",
+            "Reviewed original board and mockup color panel, validated 175% applies to edit dialog. Wrote stricter device-only gesture audit for keyboard, board and elapsed timeout; no product mutation.",
+            "Initial evidence checkpoint after translation catalog review and Android gesture audit preparation. Stop counting while saving the checkpoint and waiting for the diagnostic runner."
+          ],
+          "ended_utc": "2026-12-01T01:17:48.221+00:00",
+          "active_ms": 1005379
+        }
+      ],
+      "reproductions": [
+        {
+          "run_id": 46550361342,
+          "report_artifact_id": 15440648369,
+          "tests": 3,
+          "passed": 2,
+          "reproduced_flaws": 1
+        }
+      ]
     },
     "optimization": {
       "status": "pending",
