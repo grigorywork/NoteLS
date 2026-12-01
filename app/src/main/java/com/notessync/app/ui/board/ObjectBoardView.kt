@@ -93,6 +93,7 @@ internal fun ObjectBoardView(
     onCountdown: (NoteCardEntry, BoardCountdown) -> Unit,
     onDuplicate: (NoteCardEntry) -> Unit = {},
     onMoveCompleted: (NoteCardEntry, String?) -> Unit = { _, _ -> },
+    onMoveToObject: ((NoteCardEntry) -> Unit)? = null,
     deadlineNow: Long = System.currentTimeMillis()
 ) {
     val columns = remember(board) { board.visibleColumns() }
@@ -296,6 +297,7 @@ internal fun ObjectBoardView(
                                             onComplete = { onComplete(note) },
                                             onDuplicate = { onDuplicate(note) },
                                             onMove = { moveTarget = identity },
+                                            onMoveToObject = onMoveToObject?.let { move -> { move(note) } },
                                             onTimer = { onTimer(note) },
                                             onCountdown = { countdownTarget = identity }
                                         )

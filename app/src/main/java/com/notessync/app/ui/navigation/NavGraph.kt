@@ -44,15 +44,17 @@ object Routes {
     const val QUOTES = "quotes"
     private const val EDITOR_ARGUMENTS = "?noteId={noteId}&isTask={isTask}&dayKey={dayKey}&notebookId={notebookId}&notebookSyncId={notebookSyncId}&boardColumnId={boardColumnId}"
     const val EDITOR = "editor$EDITOR_ARGUMENTS&widgetNoteSyncId={widgetNoteSyncId}"
-    const val BOARD_EDITOR = "board-editor$EDITOR_ARGUMENTS&expectedNoteSyncId={expectedNoteSyncId}"
+    const val BOARD_EDITOR = "board-editor$EDITOR_ARGUMENTS&expectedNoteSyncId={expectedNoteSyncId}&boardObjectId={boardObjectId}"
 
     fun editor(noteId: Long = -1L, isTask: Boolean = false, dayKey: Long = -1L,
         notebookId: Long = -1L, notebookSyncId: String = "", boardColumnId: String = "",
-        boardCard: Boolean = false, expectedNoteSyncId: String = "", widgetNoteSyncId: String = "") =
+        boardCard: Boolean = false, expectedNoteSyncId: String = "", widgetNoteSyncId: String = "",
+        boardObjectId: String = "") =
         "${if (boardCard) "board-editor" else "editor"}?noteId=$noteId&isTask=$isTask&dayKey=$dayKey" +
             (if (notebookId > 0) "&notebookId=$notebookId&notebookSyncId=${android.net.Uri.encode(notebookSyncId)}" else "") +
             (if (boardColumnId.isNotEmpty()) "&boardColumnId=${android.net.Uri.encode(boardColumnId)}" else "") +
             (if (boardCard && expectedNoteSyncId.isNotEmpty()) "&expectedNoteSyncId=${android.net.Uri.encode(expectedNoteSyncId)}" else "") +
+            (if (boardCard && boardObjectId.isNotEmpty()) "&boardObjectId=${android.net.Uri.encode(boardObjectId)}" else "") +
             (if (!boardCard && widgetNoteSyncId.isNotEmpty()) "&widgetNoteSyncId=${android.net.Uri.encode(widgetNoteSyncId)}" else "")
 }
 
@@ -155,9 +157,9 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                     navigate(Routes.editor(isTask = isTask, notebookId = book?.id ?: -1L,
                         notebookSyncId = book?.syncId.orEmpty()))
                 },
-                onCreateBoardEntry = { book, column, task ->
+                onCreateBoardEntry = { book, column, task, objectId ->
                     navigate(Routes.editor(isTask = task, notebookId = book.id, notebookSyncId = book.syncId,
-                        boardColumnId = column.orEmpty(), boardCard = true))
+                        boardColumnId = column.orEmpty(), boardCard = true, boardObjectId = objectId.orEmpty()))
                 },
                 onOpenBoardEntry = { book, entry ->
                     navigate(Routes.editor(entry.id, entry.isTask, notebookId = book.id, notebookSyncId = book.syncId,
@@ -175,7 +177,10 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
         }
         dialog(
             route = Routes.BOARD_EDITOR,
-            arguments = editorArguments + navArgument("expectedNoteSyncId") { type = NavType.StringType; defaultValue = "" },
+            arguments = editorArguments + listOf(
+                navArgument("expectedNoteSyncId") { type = NavType.StringType; defaultValue = "" },
+                navArgument("boardObjectId") { type = NavType.StringType; defaultValue = "" }
+            ),
             dialogProperties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false,
                 usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {

@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Pause
@@ -54,7 +55,8 @@ internal fun BoardCardTile(
     onDuplicate: () -> Unit,
     onMove: () -> Unit,
     onTimer: () -> Unit,
-    onCountdown: () -> Unit
+    onCountdown: () -> Unit,
+    onMoveToObject: (() -> Unit)? = null
 ) {
     val cardColor = boardTint(if (note.isTask) note.taskColor else note.noteColor,
         background, strength = if (note.isCompleted) .25f else .15f)
@@ -89,6 +91,9 @@ internal fun BoardCardTile(
                 option(Icons.Default.OpenInNew, uiText("Открыть карточку"), onOpen)
                 option(Icons.Default.ContentCopy, uiText("Дублировать"), onDuplicate)
                 option(Icons.AutoMirrored.Filled.ArrowForward, uiText("Перенести в…"), onMove)
+                if (onMoveToObject != null) {
+                    option(Icons.Default.Folder, uiText("Переместить в объект"), onMoveToObject)
+                }
                 if (note.isTask) {
                     option(if (note.isCompleted) Icons.Default.RestartAlt else Icons.Default.Check,
                         uiText(if (note.isCompleted) "Вернуть в работу" else "Отметить выполненной"), onComplete)

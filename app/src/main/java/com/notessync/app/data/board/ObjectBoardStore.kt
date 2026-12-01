@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.withTransaction
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NotebookEntity
+import com.notessync.app.data.local.entity.NotebookObjectAssignmentEntity
 import com.notessync.app.data.local.entity.ObjectBoardEntity
 import com.notessync.app.data.local.model.NoteAccess
 import com.notessync.app.data.local.model.NoteCardEntry
@@ -25,42 +26,45 @@ import kotlinx.coroutines.withContext
 import java.util.UUID
 
 internal class ObjectBoardStore(private val context: Context, private val db: AppDatabase) {
-    suspend fun canOpen(expected: NotebookEntity, card: NoteCardEntry): Boolean = db.withTransaction {
+    suspend fun canOpen(expected: NotebookEntity, card: NoteCardEntry, objectId: String? = null): Boolean = db.withTransaction {
         val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction false
         val access = db.noteDao().getAccess(card.id) ?: return@withTransaction false
+        val member = isMember(owner.id, card.syncId, objectId)
         val session = ProtectionSession.state.value
-        sameOwner(expected, owner, session) && access.canUseCard(card, owner.id, session)
+        member && sameOwner(expected, owner, session) && access.canUseCard(card, owner.id, session)
     }
 
     suspend fun edit(
         expected: NotebookEntity,
         active: () -> Boolean,
         card: NoteCardEntry? = null,
+        objectId: String? = null,
         command: (ObjectBoard, BoardRevision) -> ObjectBoard
     ): Boolean {
         val replica = withContext(Dispatchers.IO) { SyncIdentity.id(context) }
         return db.withTransaction {
             val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction false
-            val row = db.objectBoardDao().get(expected.id)
+            val board = readBoard(owner.id, objectId) ?: return@withTransaction false
             val access = card?.let { db.noteDao().getAccess(it.id) }
+            val member = card == null || isMember(owner.id, card.syncId, objectId)
             val protection = ProtectionSession.state.value
-            if (!active() || !sameOwner(expected, owner, protection)) return@withTransaction false
+            if (!active() || !member || !sameOwner(expected, owner, protection)) return@withTransaction false
             if (card != null && access?.canUseCard(card, owner.id, protection) != true) return@withTransaction false
-            val board = editableBoard(row) ?: return@withTransaction false
             val updated = command(board, board.nextRevision(replica))
-            if (updated != board) db.objectBoardDao().put(ObjectBoardEntity(expected.id, BoardPayloads.encode(updated)))
+            if (updated != board) writeBoard(owner.id, objectId, updated)
             true
         }
     }
 
-    suspend fun duplicate(expected: NotebookEntity, active: () -> Boolean, card: NoteCardEntry): Boolean {
+    suspend fun duplicate(expected: NotebookEntity, active: () -> Boolean, card: NoteCardEntry, objectId: String? = null): Boolean {
         val replica = withContext(Dispatchers.IO) { SyncIdentity.id(context) }
         val hasCalendarDate = db.withTransaction {
             val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction null
             val access = db.noteDao().getAccess(card.id) ?: return@withTransaction null
-            val board = editableBoard(db.objectBoardDao().get(owner.id)) ?: return@withTransaction null
+            val board = readBoard(owner.id, objectId) ?: return@withTransaction null
+            val member = isMember(owner.id, card.syncId, objectId)
             val protection = ProtectionSession.state.value
-            if (!active() || !sameOwner(expected, owner, protection) ||
+            if (!active() || !member || !sameOwner(expected, owner, protection) ||
                 !access.canUseCard(card, owner.id, protection)) return@withTransaction null
             val now = System.currentTimeMillis()
             val identity = UUID.randomUUID().toString()
@@ -78,7 +82,10 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
             db.drawingDao().get(card.id)?.let { replaceDrawing(db, newId, it.data) }
             val column = board.visibleColumnId(card.syncId)
             val next = board.placeAtEnd(identity, column, board.nextRevision(replica))
-            db.objectBoardDao().put(ObjectBoardEntity(owner.id, BoardPayloads.encode(next)))
+            writeBoard(owner.id, objectId, next)
+            if (objectId != null) db.notebookObjectDao().putAssignment(
+                NotebookObjectAssignmentEntity(identity, owner.id, objectId, 1, replica)
+            )
             !owner.isProtected && !access.isProtected && db.noteDao().getCalendarDay(newId) != null
         } ?: return false
         if (hasCalendarDate) runCatching { CalendarWidgetProvider.refreshAll(context) }
@@ -86,22 +93,23 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
     }
 
     suspend fun toggleCompletion(expected: NotebookEntity, active: () -> Boolean, card: NoteCardEntry,
-        moveToColumn: Boolean = false, columnId: String? = null): Boolean {
+        moveToColumn: Boolean = false, columnId: String? = null, objectId: String? = null): Boolean {
         val replica = if (moveToColumn) withContext(Dispatchers.IO) { SyncIdentity.id(context) } else null
         val hasCalendarDate = db.withTransaction {
             val noteDao = db.noteDao()
             val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction null
             val access = noteDao.getAccess(card.id) ?: return@withTransaction null
             val task = noteDao.getTaskMetadata(card.id) ?: return@withTransaction null
+            val member = isMember(owner.id, card.syncId, objectId)
+            if (!member) return@withTransaction null
             val session = ProtectionSession.state.value
             if (!active() || !sameOwner(expected, owner, session) || !access.canUseCard(card, owner.id, session) ||
                 !task.isTask || task.isCompleted != card.isCompleted) return@withTransaction null
             val placement = if (moveToColumn) {
                 if (!task.isCompleted) return@withTransaction null
-                val board = editableBoard(db.objectBoardDao().get(owner.id)) ?: return@withTransaction null
+                val board = readBoard(owner.id, objectId) ?: return@withTransaction null
                 if (columnId != null && board.columns[columnId]?.deleted != false) return@withTransaction null
-                val moved = board.placeAtEnd(task.syncId, columnId, board.nextRevision(requireNotNull(replica)))
-                ObjectBoardEntity(owner.id, BoardPayloads.encode(moved))
+                board.placeAtEnd(task.syncId, columnId, board.nextRevision(requireNotNull(replica)))
             } else null
             if (task.reminderAt != null || task.taskCountdownEndAt != null) AlarmReconciler.requireRecovery(context)
             val freshSession = ProtectionSession.state.value
@@ -114,7 +122,7 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
                 updated.taskCountdownMillis, updated.taskCountdownEndAt, now) == 1
             if (!changed) return@withTransaction null
             if (updated.isCompleted) noteDao.pauseSubtasks(task.id, now)
-            if (placement != null) db.objectBoardDao().put(placement)
+            if (placement != null) writeBoard(owner.id, objectId, placement)
             !owner.isProtected && !access.isProtected && noteDao.getCalendarDay(task.id) != null
         } ?: return false
         try {
@@ -133,18 +141,53 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
         NotebookTarget(expected.id, expected.syncId).allows(current, protection) &&
             current.isProtected == expected.isProtected && current.passwordHash == expected.passwordHash &&
             current.passwordSalt == expected.passwordSalt
+
+    private suspend fun isMember(notebookId: Long, noteSyncId: String, objectId: String?): Boolean =
+        objectId == null || db.notebookObjectDao().isMember(notebookId, noteSyncId, objectId)
+
+    private suspend fun readBoard(notebookId: Long, objectId: String?): ObjectBoard? {
+        val payload = if (objectId == null) {
+            db.objectBoardDao().get(notebookId)?.payload
+        } else {
+            val dao = db.notebookObjectDao()
+            val item = dao.get(notebookId, objectId) ?: return null
+            if (item.deleted || dao.mode(notebookId)?.enabled != true) return null
+            item.boardPayload
+        }
+        return editableBoard(payload)
+    }
+
+    private suspend fun writeBoard(notebookId: Long, objectId: String?, board: ObjectBoard) {
+        val payload = BoardPayloads.encode(board)
+        if (objectId == null) db.objectBoardDao().put(ObjectBoardEntity(notebookId, payload))
+        else db.notebookObjectDao().updateBoard(notebookId, objectId, payload)
+    }
 }
 
-private fun editableBoard(row: ObjectBoardEntity?): ObjectBoard? =
-    if (row == null) ObjectBoard() else (BoardPayloads.decode(row.payload) as? BoardPayload.Editable)?.board
+private fun editableBoard(payload: String?): ObjectBoard? =
+    if (payload == null) ObjectBoard() else (BoardPayloads.decode(payload) as? BoardPayload.Editable)?.board
 
 private fun NoteAccess.canUseCard(card: NoteCardEntry, ownerId: Long, session: ProtectionState): Boolean =
     notebookId == ownerId && !notebookDiary && allowed(card.id, card.syncId, session)
 
 /** Called only while the note insertion and its checked parent are in the same transaction. */
 internal suspend fun placeNewBoardEntry(
-    db: AppDatabase, notebookId: Long, noteId: String, columnId: String, replicaId: String
+    db: AppDatabase, notebookId: Long, noteId: String, columnId: String, replicaId: String,
+    objectId: String? = null
 ) {
+    if (objectId != null) {
+        val dao = db.notebookObjectDao()
+        val item = dao.get(notebookId, objectId)
+        check(item != null && !item.deleted && dao.mode(notebookId)?.enabled == true)
+        val board = editableBoard(item.boardPayload) ?: error("Unsupported object board")
+        dao.putAssignment(NotebookObjectAssignmentEntity(noteId, notebookId, objectId, 1, replicaId))
+        if (board.columns[columnId]?.deleted == false) {
+            dao.updateBoard(notebookId, objectId, BoardPayloads.encode(
+                board.placeAtEnd(noteId, columnId, board.nextRevision(replicaId))
+            ))
+        }
+        return
+    }
     val raw = db.objectBoardDao().get(notebookId)?.payload ?: return
     val board = (BoardPayloads.decode(raw) as? BoardPayload.Editable)?.board ?: return
     if (board.columns[columnId]?.deleted != false) return

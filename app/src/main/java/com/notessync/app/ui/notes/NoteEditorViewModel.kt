@@ -647,8 +647,9 @@ class NoteEditorViewModel @JvmOverloads constructor(
         var committedAccess: com.notessync.app.data.local.model.EditorDatesSnapshot? = null
         var insertedParent = false
         val columnId = savedState.get<String>("boardColumnId").orEmpty()
+        val objectId = savedState.get<String>("boardObjectId")?.takeIf { it.isNotBlank() }
         val draftNotebookSyncId = savedState.get<String>("notebookSyncId")
-        val boardReplica = if (!exists && columnId.isNotEmpty()) {
+        val boardReplica = if (!exists && (columnId.isNotEmpty() || objectId != null)) {
             withContext(Dispatchers.IO) { com.notessync.app.sync.auto.SyncIdentity.id(app) }
         } else null
         val didWrite = db.withTransaction {
@@ -723,7 +724,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             com.notessync.app.data.drawing.replaceDrawing(db, writtenId, committedDrawingRaw)
             if (boardReplica != null && targetBook != null && targetBook.syncId == draftNotebookSyncId &&
                 !targetBook.isDiary && targetIdentity?.allows(targetBook, ProtectionSession.state.value) == true) {
-                com.notessync.app.data.board.placeNewBoardEntry(db, targetBook.id, note.syncId, columnId, boardReplica)
+                com.notessync.app.data.board.placeNewBoardEntry(db, targetBook.id, note.syncId, columnId, boardReplica, objectId)
             }
             committedNote = note.copy(id = writtenId)
             committedAccess = noteDao.getEditorDates(writtenId)

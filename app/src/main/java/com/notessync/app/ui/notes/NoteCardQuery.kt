@@ -18,7 +18,8 @@ private const val BOARD_CARD_COLUMNS = CARD_ID_AND_TITLE +
     "CASE WHEN notes.isTask = 0 THEN SUBSTR(notes.content,1,2000) ELSE '' END AS content, " +
     "'' AS textFormat, 0 AS hasTables, " + CARD_METADATA
 
-internal fun buildBoardCardQuery(owner: NotebookEntity, search: String, sort: NoteSort, access: ProtectionState): SimpleSQLiteQuery {
+internal fun buildBoardCardQuery(owner: NotebookEntity, search: String, sort: NoteSort,
+    access: ProtectionState, objectId: String? = null): SimpleSQLiteQuery {
     val sql = StringBuilder(
         "SELECT $BOARD_CARD_COLUMNS FROM notes JOIN notebooks ON notebooks.id = notes.notebookId" +
             " WHERE notes.notebookId = ? AND notebooks.syncId = ? AND notebooks.syncId != ''" +
@@ -26,6 +27,18 @@ internal fun buildBoardCardQuery(owner: NotebookEntity, search: String, sort: No
             " AND notes.isPurged = 0 AND notes.isDeleted = 0"
     )
     val args = mutableListOf<Any>(owner.id, owner.syncId, if (owner.id in access.notebookIds) 1 else 0)
+    if (objectId != null) {
+        sql.append(
+            """ AND EXISTS (
+                SELECT 1 FROM notebook_object_assignments a
+                JOIN notebook_objects o ON o.id = a.objectId AND o.notebookId = a.notebookId
+                JOIN notebook_object_modes m ON m.notebookId = a.notebookId
+                WHERE a.noteSyncId = notes.syncId AND a.notebookId = notes.notebookId
+                    AND o.id = ? AND o.deleted = 0 AND m.enabled = 1
+            )"""
+        )
+        args.add(objectId)
+    }
     sql.appendCardProtection(access.taskSyncIds, args)
     sql.appendCardSearch(search, args)
     sql.appendCardOrder(sort)
