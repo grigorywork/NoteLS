@@ -91,9 +91,15 @@ def verify(apk, new_schema, output):
     ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, 'Закрыть карточку')
                      and any(node.get('text') == LEGACY_NOTE and node.get('class') == 'android.widget.EditText'
                              for node in root.iter()), description='the original note opens in the card editor')
-    ui.wait_for_control(LEGACY_BODY)
-    ui.wait_for_control('Полотно рисунка')
-    ui.snapshot('migrated-room21-drawing', expected_package=ui.PACKAGE, required_text=LEGACY_BODY)
+    root = ui.wait_for_control('Полотно рисунка')
+    ui.snapshot('migrated-room21-drawing', expected_package=ui.PACKAGE, required_text=LEGACY_NOTE)
+    left, top, right, bottom = ui.bounds(ui.match_path(root, 'Полотно рисунка')[-1])
+    center = (left + right) // 2
+    ui.adb('shell', 'input', 'swipe', center, bottom - 25, center, top + 12, 340)
+    ui.wait_for_root(ui.PACKAGE, lambda root: any(node.get('text') == LEGACY_BODY
+                     and node.get('class') == 'android.widget.EditText' and ui.bounds(node)
+                     for node in root.iter()), description='the original editable body below its wider drawing')
+    ui.snapshot('migrated-room21-body', expected_package=ui.PACKAGE, required_text=LEGACY_BODY)
     ui.tap_when_ready('Закрыть карточку')
     wait_for_board()
     ui.tap_when_ready('Колонка')
