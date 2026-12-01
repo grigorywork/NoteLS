@@ -54,6 +54,11 @@ internal fun NotebookBoardPane(
         }.flowOn(Dispatchers.Default)
     }
     val payload by boardFlow.collectAsStateWithLifecycle(null)
+    val cardsFlow = remember(owner.id, owner.syncId, search, sort, protection) {
+        model.boardCards(owner, search, sort, protection)
+    }
+    val boardCards = if (payload is BoardPayload.Unsupported) emptyList()
+        else cardsFlow.collectAsStateWithLifecycle(emptyList()).value
     suspend fun edit(card: NoteCardEntry?, change: BoardEdit) {
         val success = try {
             store.edit(owner, { currentActive() }, card, change)
@@ -66,8 +71,6 @@ internal fun NotebookBoardPane(
     }
     when (val currentPayload = payload) {
         is BoardPayload.Editable -> {
-            val cardsFlow = remember(owner.id, owner.syncId, search, sort, protection) { model.boardCards(owner, search, sort, protection) }
-            val boardCards by cardsFlow.collectAsStateWithLifecycle(emptyList())
             val cards = remember(boardCards, notebooks, protection) { visibleNotes(boardCards, notebooks, protection) }
             val nextDeadline = remember(cards, deadlineNow) {
                 cards.asSequence().filter { it.isTask && !it.isCompleted }.mapNotNull { it.taskDueAt }

@@ -103,6 +103,7 @@ internal fun ObjectBoardView(
     val (completed, active) = remember(notes) { notes.partition { it.isTask && it.isCompleted } }
     val notesByIdentity = remember(notes) { notes.associateBy(NoteCardEntry::identity) }
     val cards = remember(active, board) {
+        if (board.placements.isEmpty()) return@remember mapOf<String?, List<NoteCardEntry>>(null to active)
         active.groupBy { board.visibleColumnId(it.syncId) }
             .mapValues { (columnId, members) ->
                 val (ranked, unranked) = members.partition { note ->
