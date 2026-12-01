@@ -1,7 +1,7 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "refactor_focused_checks_passed_native_checks_running",
+  "status": "refactor_verified_audit_pending",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
@@ -14,13 +14,10 @@
   "product_implementation_started": true,
   "designs_requested": 5,
   "designs_generated": 5,
-  "live_CI": {
-    "run_id": 46548642811,
-    "phase": "refactor native board and widget checks"
-  },
+  "live_CI": null,
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T00:52:36.048661+00:00",
+  "updated_at": "2026-12-01T01:00:56.439696+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -61,7 +58,7 @@
     "artifact_id": 15391678186,
     "apk": "packageDebug failed before APK publication"
   },
-  "user_stage": 3,
+  "user_stage": 4,
   "stage_order": [
     "editor_settings",
     "android_widgets",
@@ -117,7 +114,7 @@
       "apk_sha256": "53a9212b416d94ce41c93ca115abef1f7865fc5df642b639cea07650ef10acd4"
     },
     "refactor": {
-      "status": "native_validation",
+      "status": "verified",
       "product_commit": "8aa09cb",
       "focused_run": 46546974355,
       "tests": 57,
@@ -127,7 +124,13 @@
       "lint_warnings": 29,
       "native_run": 46548642811,
       "debug_apk_artifact": 15439158760,
-      "apk_sha256": "3d5e977c34a5fffb0263110adbb9f09c6c3cfa10bdafdf29f0a80f5802926a2d"
+      "apk_sha256": "3d5e977c34a5fffb0263110adbb9f09c6c3cfa10bdafdf29f0a80f5802926a2d",
+      "native_artifact": 15441325064,
+      "native_archive_sha256": "835a2dad005937189c627766de9e8d6c8e80cc9b754d53f69a171e069ffdcb5d",
+      "native_api_levels": [
+        28,
+        35
+      ]
     },
     "audit": {
       "status": "pending",
