@@ -420,7 +420,7 @@ fun NoteEditorScreen(
                     !viewModel.previewMode && !voiceClosing && !captureState.busy && !audioPlaying
                 EditorTopBar(viewModel, ui, settingsState, onExit = { if (ui.find.open) ui.find.close() else exit() }, onCalendar = {
                     voiceManager.cancel()
-                    scope.launch { if (viewModel.saveNow(force = true)) onOpenCalendar() }
+                    scope.launch { if (viewModel.saveNow()) onOpenCalendar() }
                 }, voiceEnabled = voiceEnabled, onVoice = { ui.find.close(); ui.showVoice = true },
                     onFormattingPanelChange = { SettingsRepository.get(context).setFormattingBarPosition(it) },
                     transformIdle = voiceIdle() && !voiceClosing && !captureState.busy && !audioPlaying,

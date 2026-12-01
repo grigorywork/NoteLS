@@ -13,9 +13,13 @@ import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.data.local.entity.ObjectBoardEntity
 import com.notessync.app.security.ProtectionSession
 import com.notessync.app.sync.android.RoomSyncDataSource
+import com.notessync.app.sync.auto.AutomaticSyncRuntime
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.SyncMessage
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -125,16 +129,37 @@ class BoardPersistenceTest {
         val book = notebook().copy(isProtected = true)
         db.notebookDao().update(book)
         val store = ObjectBoardStore(app, db)
-        val enable: suspend () -> Boolean = {
-            store.edit(book, active = { true }, enable = true) { board, _ -> board }
+        val edit: suspend () -> Boolean = {
+            store.edit(book, active = { true }) { board, _ -> board }
         }
         ProtectionSession.unlockNotebook(book.id)
-        assertTrue(enable())
+        assertTrue(edit())
+        assertNull(db.objectBoardDao().get(book.id))
         ProtectionSession.lockNotebook(book.id)
-        assertFalse(enable())
+        assertFalse(edit())
         ProtectionSession.unlockNotebook(book.id)
         db.notebookDao().update(book.copy(syncId = UUID.randomUUID().toString()))
-        assertFalse(enable())
+        assertFalse(edit())
+    }
+
+    @Test
+    fun boardOnlyCommitWakesForegroundAutomaticSync() = runBlocking {
+        val book = notebook()
+        db.invalidationTracker.refreshVersionsSync()
+        val runtime = AutomaticSyncRuntime(app)
+        val events = Channel<Unit>(Channel.UNLIMITED)
+        val observer = launch { runtime.changes(db).collect { events.send(Unit) } }
+        try {
+            withTimeout(3_000) { events.receive() }
+            val store = ObjectBoardStore(app, db)
+            assertTrue(store.edit(book, { true }) { board, revision ->
+                board.putColumn(BoardColumn(UUID.randomUUID().toString(), "На подписи", 0, revision))
+            })
+            withTimeout(3_000) { events.receive() }
+        } finally {
+            observer.cancel()
+            runtime.close()
+        }
     }
 
     @Test

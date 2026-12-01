@@ -85,6 +85,9 @@ interface NoteDao {
     fun rawCards(query: SupportSQLiteQuery): Flow<List<com.notessync.app.data.local.model.NoteCardEntry>>
 
     @RawQuery(observedEntities = [NoteEntity::class, NotebookEntity::class])
+    fun rawBoardCards(query: SupportSQLiteQuery): Flow<List<com.notessync.app.data.local.model.NoteCardEntry>>
+
+    @RawQuery(observedEntities = [NoteEntity::class, NotebookEntity::class])
     fun rawLockedTaskTargets(query: SupportSQLiteQuery): Flow<List<com.notessync.app.data.local.model.TaskUnlockTarget>>
 
     @RawQuery(observedEntities = [NoteEntity::class, NotebookEntity::class, com.notessync.app.data.local.entity.TagEntity::class, com.notessync.app.data.local.entity.NoteTagCrossRef::class])

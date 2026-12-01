@@ -79,10 +79,10 @@ internal fun BoardCardTile(
                 }
                 if (note.isTask) TaskDeadlineLabel(note.taskDueAt, deadlineNow, note.isCompleted)
                 if (note.isTask && (note.taskElapsedMillis > 0 || note.taskTimerStartedAt != null)) {
-                    TaskTimerIndicator(note.taskElapsedMillis, note.taskTimerStartedAt)
+                    TaskTimerIndicator(note.taskElapsedMillis, note.taskTimerStartedAt, compact = true, trackedTime = true)
                 }
                 if (note.isTask && (note.taskCountdownMillis > 0 || note.taskCountdownEndAt != null)) {
-                    CountdownIndicator(note.taskCountdownMillis, note.taskCountdownEndAt)
+                    CountdownIndicator(note.taskCountdownMillis, note.taskCountdownEndAt, animateIcon = false, compact = true)
                 }
             }
             BoardMenu(uiText("Действия с карточкой")) { option ->

@@ -13,4 +13,8 @@ data class EditorDatesSnapshot(
 ) {
     fun allowed(id: Long, syncId: String, session: ProtectionState): Boolean =
         access.allowed(id, syncId, session) && !notebookDeleted && !notebookMissing
+
+    internal fun isPublicNote(syncId: String): Boolean = access.syncId == syncId &&
+        !access.isDeleted && !access.isPurged && !access.isProtected &&
+        !access.notebookProtected && !access.notebookDiary && !notebookDeleted && !notebookMissing
 }

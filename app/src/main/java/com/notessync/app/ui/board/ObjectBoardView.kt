@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.notessync.app.data.local.model.NoteCardEntry
+import com.notessync.app.data.local.model.NoteIdentity
 import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.board.BoardColumn
 import com.notessync.app.notes.board.BoardRevision
@@ -98,23 +99,38 @@ internal fun ObjectBoardView(
     val cardBackground = lerp(colors.surface, colors.surfaceVariant, .43f)
     val columnBorder = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant.copy(alpha = .50f))
     val (completed, active) = remember(notes) { notes.partition { it.isTask && it.isCompleted } }
+    val notesByIdentity = remember(notes) { notes.associateBy(NoteCardEntry::identity) }
     val cards = remember(active, board) {
         active.groupBy { board.visibleColumnId(it.syncId) }
             .mapValues { (columnId, members) ->
-                val indexed = members.associateBy { it.syncId }
-                board.orderedNoteIds(indexed.keys, columnId).mapNotNull(indexed::get)
+                val (ranked, unranked) = members.partition { note ->
+                    board.placements[note.syncId]?.let { !it.deleted && it.columnId == columnId } == true
+                }
+                if (ranked.isEmpty()) members else {
+                    val indexed = ranked.associateBy { it.syncId }
+                    board.orderedNoteIds(indexed.keys, columnId).mapNotNull(indexed::get) + unranked
+                }
             }
     }
     val columnBounds = remember { mutableMapOf<String?, Rect>() }
-    val cardBounds = remember { mutableMapOf<Long, BoardCardBounds>() }
+    val cardBounds = remember { mutableMapOf<NoteIdentity, BoardCardBounds>() }
     val scroll = rememberLazyListState()
     var dragging by remember { mutableStateOf<BoardDrag?>(null) }
-    val dragPoint = dragging?.point
+    val activeDrag = dragging?.takeIf { it.identity in notesByIdentity }
+    val dragPoint = activeDrag?.point
     var boardOrigin by remember { mutableStateOf(Offset.Zero) }
     val density = LocalDensity.current
     val animate = LocalAppMotion.current.enabled
-    var countdownCard by remember { mutableStateOf<Long?>(null) }
-    var moveCardId by remember { mutableStateOf<Long?>(null) }
+    var countdownTarget by remember { mutableStateOf<NoteIdentity?>(null) }
+    var moveTarget by remember { mutableStateOf<NoteIdentity?>(null) }
+    val countdownCard = countdownTarget?.let(notesByIdentity::get)?.takeIf { it.isTask && !it.isCompleted }
+    val movingCard = moveTarget?.let(notesByIdentity::get)
+    LaunchedEffect(countdownTarget, countdownCard == null) {
+        if (countdownCard == null) countdownTarget = null
+    }
+    LaunchedEffect(moveTarget, movingCard == null) {
+        if (movingCard == null) moveTarget = null
+    }
     var viewport by remember { mutableStateOf(Rect.Zero) }
     val moveCard by rememberUpdatedState<(NoteCardEntry, String?) -> Unit>({ card, column -> move(card, column, edit) })
     var naming by remember { mutableStateOf(false) }
@@ -128,7 +144,7 @@ internal fun ObjectBoardView(
         }
     }
     val dropCard by rememberUpdatedState<(NoteCardEntry, String?) -> Unit>(::drop)
-    val latestCards by rememberUpdatedState(notes)
+    val latestCards by rememberUpdatedState(notesByIdentity)
     val edge = with(density) { 38.dp.toPx() }
     val scrollDirection = when {
         dragPoint == null -> 0
@@ -137,7 +153,7 @@ internal fun ObjectBoardView(
         else -> 0
     }
     val scrollSpeed = with(density) { 11.dp.toPx() }
-    LaunchedEffect(dragging?.noteId, scrollDirection, scrollSpeed) {
+    LaunchedEffect(activeDrag?.identity, scrollDirection, scrollSpeed) {
         if (scrollDirection == 0) return@LaunchedEffect
         while (true) {
             withFrameNanos { }
@@ -162,7 +178,7 @@ internal fun ObjectBoardView(
                 } else awaitLongPressOrCancellation(down.id)
                 if (start == null) return@awaitEachGesture
                 start.consume()
-                dragging = BoardDrag(source.noteId, boardOrigin + start.position, point - source.origin, source.width)
+                dragging = BoardDrag(source.identity, boardOrigin + start.position, point - source.origin, source.width)
                 try {
                     val released = drag(start.id) { change ->
                         dragging = dragging?.copy(point = boardOrigin + change.position)
@@ -172,7 +188,7 @@ internal fun ObjectBoardView(
                         currentEvent.changes.filter { it.changedToUp() }.forEach { it.consume() }
                         val position = dragging?.point
                         val target = position?.let { hit -> columnBounds.entries.firstOrNull { hit in it.value } }
-                        val latest = latestCards.firstOrNull { it.id == source.noteId && it.syncId == source.syncId }
+                        val latest = latestCards[source.identity]
                         if (target != null && target.key != source.columnId && latest != null) dropCard(latest, target.key)
                     }
                 } finally { dragging = null }
@@ -248,9 +264,10 @@ internal fun ObjectBoardView(
                                 }
                             }
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), userScrollEnabled = dragging == null) {
-                                items(orderedCards, key = { it.id }) { note ->
-                                    key(note.syncId) {
-                                        DisposableEffect(note.id) { onDispose { cardBounds.remove(note.id) } }
+                                items(orderedCards, key = { it.identity() }) { note ->
+                                    val identity = note.identity()
+                                    key(identity) {
+                                        DisposableEffect(identity) { onDispose { cardBounds.remove(identity) } }
                                         val placement = if (animate) Modifier.animateItem(
                                             fadeInSpec = tween(160), placementSpec = tween(160), fadeOutSpec = null
                                         ) else Modifier
@@ -259,15 +276,15 @@ internal fun ObjectBoardView(
                                             background = cardBackground,
                                             deadlineNow = deadlineNow,
                                             modifier = placement.onGloballyPositioned {
-                                                cardBounds[note.id] = BoardCardBounds(note.id, note.syncId, columnId,
+                                                cardBounds[identity] = BoardCardBounds(identity, columnId,
                                                     it.boundsInRoot(), it.localToRoot(Offset.Zero), it.size.width)
-                                            }.graphicsLayer { alpha = if (dragging?.noteId == note.id) 0.45f else 1f },
+                                            }.graphicsLayer { alpha = if (dragging?.identity == identity) 0.45f else 1f },
                                             onOpen = { onOpen(note) },
                                             onComplete = { onComplete(note) },
                                             onDuplicate = { onDuplicate(note) },
-                                            onMove = { moveCardId = note.id },
+                                            onMove = { moveTarget = identity },
                                             onTimer = { onTimer(note) },
-                                            onCountdown = { countdownCard = note.id }
+                                            onCountdown = { countdownTarget = identity }
                                         )
                                     }
                                 }
@@ -276,8 +293,8 @@ internal fun ObjectBoardView(
                     }
                 }
             }
-            val preview = dragging
-            val previewNote = notes.firstOrNull { it.id == preview?.noteId }
+            val preview = activeDrag
+            val previewNote = preview?.identity?.let(notesByIdentity::get)
             if (preview != null && previewNote != null) {
                 Surface(
                     modifier = Modifier.offset {
@@ -294,53 +311,53 @@ internal fun ObjectBoardView(
             }
         }
     }
-    notes.firstOrNull { it.id == moveCardId }?.let { card ->
+    movingCard?.let { card ->
         AlertDialog(
-            onDismissRequest = { moveCardId = null },
+            onDismissRequest = { moveTarget = null },
             title = { Text(uiText("Перенести в…")) },
             text = {
                 LazyColumn {
                     item {
-                        TextButton(onClick = { moveCardId = null; drop(card, null) }) { Text(uiText("Без колонки")) }
+                        TextButton(onClick = { moveTarget = null; drop(card, null) }) { Text(uiText("Без колонки")) }
                     }
                     items(columns, key = { it.id }) { column ->
-                        TextButton(onClick = { moveCardId = null; drop(card, column.id) }) { Text(column.name) }
+                        TextButton(onClick = { moveTarget = null; drop(card, column.id) }) { Text(column.name) }
                     }
                     if (card.isTask && !card.isCompleted) item {
-                        TextButton(onClick = { moveCardId = null; drop(card, COMPLETED_COLUMN) }) { Text(uiText("Выполненные")) }
+                        TextButton(onClick = { moveTarget = null; drop(card, COMPLETED_COLUMN) }) { Text(uiText("Выполненные")) }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { moveCardId = null }) { Text(uiText("Отмена")) } }
+            confirmButton = { TextButton(onClick = { moveTarget = null }) { Text(uiText("Отмена")) } }
         )
     }
-    notes.firstOrNull { it.id == countdownCard && it.isTask && !it.isCompleted }?.let { card ->
+    countdownCard?.let { card ->
         AlertDialog(
-            onDismissRequest = { countdownCard = null },
+            onDismissRequest = { countdownTarget = null },
             title = { Text(uiText("Таймер")) },
             text = {
                 Column {
                     val active = card.taskCountdownEndAt != null || card.taskCountdownMillis > 0
                     if (active) {
                         TextButton(onClick = {
-                            countdownCard = null
+                            countdownTarget = null
                             onCountdown(card, BoardCountdown.Toggle)
                         }) { Text(uiText(if (card.taskCountdownEndAt != null) "Пауза" else "Продолжить")) }
                         TextButton(onClick = {
-                            countdownCard = null
+                            countdownTarget = null
                             onCountdown(card, BoardCountdown.Clear)
                         }) { Text(uiText("Снять таймер")) }
                     }
                     taskCountdownPresets.forEach { (label, minutes) ->
                         TextButton(onClick = {
-                            countdownCard = null
+                            countdownTarget = null
                             onCountdown(card, BoardCountdown.Start(minutes * 60_000L))
                         }) { Text(uiText(label)) }
                     }
-                    TextButton(onClick = { countdownCard = null; onOpen(card) }) { Text(uiText("Своё время…")) }
+                    TextButton(onClick = { countdownTarget = null; onOpen(card) }) { Text(uiText("Своё время…")) }
                 }
             },
-            confirmButton = { TextButton(onClick = { countdownCard = null }) { Text(uiText("Закрыть")) } }
+            confirmButton = { TextButton(onClick = { countdownTarget = null }) { Text(uiText("Закрыть")) } }
         )
     }
     if (naming) {
@@ -395,10 +412,12 @@ internal fun boardColumnWidth(container: Dp): Dp = (container - 36.dp).coerceIn(
 private const val COMPLETED_COLUMN = "completed"
 private val completedColumn = BoardColumn(COMPLETED_COLUMN, "", Long.MAX_VALUE, BoardRevision(0, ""))
 
-private data class BoardCardBounds(val noteId: Long, val syncId: String, val columnId: String?,
+private data class BoardCardBounds(val identity: NoteIdentity, val columnId: String?,
     val bounds: Rect, val origin: Offset, val width: Int)
 
-private data class BoardDrag(val noteId: Long, val point: Offset, val grab: Offset, val width: Int)
+private data class BoardDrag(val identity: NoteIdentity, val point: Offset, val grab: Offset, val width: Int)
+
+private fun NoteCardEntry.identity() = NoteIdentity(id, syncId)
 
 private fun move(note: NoteCardEntry, target: String?, edit: (NoteCardEntry?, BoardEdit) -> Unit) {
     edit(note) { fresh, revision ->

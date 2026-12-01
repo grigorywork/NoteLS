@@ -39,9 +39,6 @@ object WidgetNoteLinks {
         return if (id > 0 && syncId.length in 1..160 && syncId.isNotBlank()) WidgetNoteRequest(id, syncId, sequence) else null
     }
     suspend fun canOpen(context: Context, request: WidgetNoteRequest): Boolean {
-        val snapshot = AppDatabase.get(context).noteDao().getEditorDates(request.noteId) ?: return false
-        val access = snapshot.access
-        return access.syncId == request.syncId && !access.isDeleted && !access.isPurged && !access.isProtected &&
-            !access.notebookProtected && !snapshot.notebookDeleted && !snapshot.notebookMissing
+        return AppDatabase.get(context).noteDao().getEditorDates(request.noteId)?.isPublicNote(request.syncId) == true
     }
 }

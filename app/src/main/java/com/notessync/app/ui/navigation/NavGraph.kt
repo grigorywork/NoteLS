@@ -43,16 +43,17 @@ object Routes {
     const val AGENDA = "agenda" // Legacy in-app route; no Daily Planner menu item.
     const val QUOTES = "quotes"
     private const val EDITOR_ARGUMENTS = "?noteId={noteId}&isTask={isTask}&dayKey={dayKey}&notebookId={notebookId}&notebookSyncId={notebookSyncId}&boardColumnId={boardColumnId}"
-    const val EDITOR = "editor$EDITOR_ARGUMENTS"
+    const val EDITOR = "editor$EDITOR_ARGUMENTS&widgetNoteSyncId={widgetNoteSyncId}"
     const val BOARD_EDITOR = "board-editor$EDITOR_ARGUMENTS&expectedNoteSyncId={expectedNoteSyncId}"
 
     fun editor(noteId: Long = -1L, isTask: Boolean = false, dayKey: Long = -1L,
         notebookId: Long = -1L, notebookSyncId: String = "", boardColumnId: String = "",
-        boardCard: Boolean = false, expectedNoteSyncId: String = "") =
+        boardCard: Boolean = false, expectedNoteSyncId: String = "", widgetNoteSyncId: String = "") =
         "${if (boardCard) "board-editor" else "editor"}?noteId=$noteId&isTask=$isTask&dayKey=$dayKey" +
             (if (notebookId > 0) "&notebookId=$notebookId&notebookSyncId=${android.net.Uri.encode(notebookSyncId)}" else "") +
             (if (boardColumnId.isNotEmpty()) "&boardColumnId=${android.net.Uri.encode(boardColumnId)}" else "") +
-            (if (boardCard && expectedNoteSyncId.isNotEmpty()) "&expectedNoteSyncId=${android.net.Uri.encode(expectedNoteSyncId)}" else "")
+            (if (boardCard && expectedNoteSyncId.isNotEmpty()) "&expectedNoteSyncId=${android.net.Uri.encode(expectedNoteSyncId)}" else "") +
+            (if (!boardCard && widgetNoteSyncId.isNotEmpty()) "&widgetNoteSyncId=${android.net.Uri.encode(widgetNoteSyncId)}" else "")
 }
 
 @Composable
@@ -88,8 +89,11 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
             try {
                 if (withContext(Dispatchers.IO) { WidgetNoteLinks.canOpen(context, widgetRequest) }) {
                     val current = currentEditor()
-                    if (current?.currentNoteId != widgetRequest.noteId && current?.saveNow(force = true) != false) {
-                        openFromWidget(Routes.editor(widgetRequest.noteId))
+                    val alreadyOpen = current != null && current.currentNoteId == widgetRequest.noteId &&
+                        current.editorIdentity == widgetRequest.syncId
+                    if (!alreadyOpen && current?.saveNow() != false &&
+                        withContext(Dispatchers.IO) { WidgetNoteLinks.canOpen(context, widgetRequest) }) {
+                        openFromWidget(Routes.editor(widgetRequest.noteId, widgetNoteSyncId = widgetRequest.syncId))
                     }
                 }
             } finally { onWidgetHandled(widgetRequest.sequence) }
@@ -100,7 +104,7 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
         if (sequence != null) {
             val openCalendar = calendarRequest != null
             try {
-                if (currentEditor()?.saveNow(force = true) != false) {
+                if (currentEditor()?.saveNow() != false) {
                     if (openCalendar) openFromWidget(Routes.CALENDAR, singleTop = true)
                     else openFromWidget(Routes.editor())
                 }
@@ -159,13 +163,16 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                     navigate(Routes.editor(entry.id, entry.isTask, notebookId = book.id, notebookSyncId = book.syncId,
                         boardCard = true, expectedNoteSyncId = entry.syncId))
                 },
+                boardSavedState = backStackEntry.savedStateHandle,
                 deletedNoteEvents = backStackEntry.savedStateHandle.getStateFlow<com.notessync.app.data.local.model.NoteIdentity?>("deleted_note_event", null),
                 onDeletedEventHandled = {
                     backStackEntry.savedStateHandle["deleted_note_event"] = null
                 }
             )
         }
-        appScreen(Routes.EDITOR, editorArguments) { editorContent(false) }
+        appScreen(Routes.EDITOR, editorArguments + navArgument("widgetNoteSyncId") { type = NavType.StringType; defaultValue = "" }) {
+            editorContent(false)
+        }
         dialog(
             route = Routes.BOARD_EDITOR,
             arguments = editorArguments + navArgument("expectedNoteSyncId") { type = NavType.StringType; defaultValue = "" },
