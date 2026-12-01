@@ -42,7 +42,7 @@ jobs:
               if path.name=='test_sign_apk.py':continue
               suite.addTests(loader.loadTestsFromName(path.stem))
           result=unittest.TextTestRunner(verbosity=1).run(suite)
-          assert result.testsRun==224 and not result.skipped and result.wasSuccessful()
+          assert result.testsRun==228 and not result.skipped and result.wasSuccessful()
           PYHOST
           python3 scripts/quick_intent_caller.py --compile-only
           python3 scripts/widget_clock_host_probe.py --compile-only
