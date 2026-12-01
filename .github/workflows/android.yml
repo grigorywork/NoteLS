@@ -83,7 +83,7 @@ jobs:
             }
           }
           EOF
-          ./gradlew --init-script /tmp/notels-test-progress.init.gradle :app:testDebugUnitTest --tests "*NotebookActivityNavigationTest" --tests "*WidgetActivityNavigationTest" --console=plain --max-workers=1 --no-daemon --stacktrace
+          ./gradlew --init-script /tmp/notels-test-progress.init.gradle :app:testDebugUnitTest --tests "*BoardReplicaAuditTest" --tests "*BoardRollbackAuditTest" --tests "*BoardPersistenceTest" --tests "*ObjectBoardTest" --console=plain --max-workers=1 --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:
