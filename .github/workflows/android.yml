@@ -73,8 +73,10 @@ jobs:
         run: |
           python3 scripts/quick_intent_caller.py --compile-only
           python3 scripts/widget_clock_host_probe.py --compile-only
-      - name: Tests, lint and compilation
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
+      - name: Unit tests and lint
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --console=plain --max-workers=2 --no-daemon
+      - name: Package the debug APK separately
+        run: ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --console=plain --max-workers=1 --no-daemon
       - uses: actions/upload-artifact@v4
         if: always()
         with:
