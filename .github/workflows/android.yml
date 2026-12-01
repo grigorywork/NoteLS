@@ -77,8 +77,11 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
           script: |
             set -e
-            python3 scripts/audit_board_edge_probe.py --apk checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/22.json --output audit-native-proof/board-edge-api35
-            python3 scripts/release_note_drawing_probe.py --apk checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/22.json --output audit-native-proof/drawing-api35
+            edge_status=0
+            python3 scripts/audit_board_edge_probe.py --apk checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/22.json --output audit-native-proof/board-edge-api35 || edge_status=$?
+            drawing_status=0
+            python3 scripts/release_note_drawing_probe.py --apk checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/22.json --output audit-native-proof/drawing-api35 || drawing_status=$?
+            test "$edge_status" -eq 0 && test "$drawing_status" -eq 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
