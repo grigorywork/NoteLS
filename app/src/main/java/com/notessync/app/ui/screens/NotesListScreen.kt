@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import com.notessync.app.i18n.uiText
+import android.os.Bundle
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -131,11 +132,13 @@ fun NotesListScreen(
     val settingsRepository = remember { SettingsRepository.get(settingsContext) }
     val displaySettings by settingsRepository.state.collectAsStateWithLifecycle()
     val workspaceState = remember(boardSavedState) { boardSavedState ?: SavedStateHandle() }
-    val workspaceFlow = remember(workspaceState) { workspaceState.getStateFlow(BOARD_WORKSPACE_KEY, BoardWorkspace()) }
-    val workspace by workspaceFlow.collectAsStateWithLifecycle()
+    val workspaceFlow = remember(workspaceState) { workspaceState.getStateFlow(BOARD_WORKSPACE_KEY, Bundle()) }
+    val workspaceBundle by workspaceFlow.collectAsStateWithLifecycle()
+    val workspace = remember(workspaceBundle) { BoardWorkspace.fromBundle(workspaceBundle) }
     val showBoard = workspace.open
     val comparison = workspace.comparison
-    fun setWorkspace(next: BoardWorkspace) { workspaceState[BOARD_WORKSPACE_KEY] = next }
+    fun currentWorkspace() = BoardWorkspace.fromBundle(workspaceFlow.value)
+    fun setWorkspace(next: BoardWorkspace) { workspaceState[BOARD_WORKSPACE_KEY] = next.toBundle() }
     val result = if (showBoard) null else viewModel.results.collectAsStateWithLifecycle().value
     val notes = result?.notes.orEmpty()
     val taskFilters by viewModel.taskFilters.collectAsStateWithLifecycle()
@@ -225,21 +228,21 @@ fun NotesListScreen(
     val launchBoardOwner = creationNotebook?.takeIf { boardStarted && canReadBoard(it, boardProtection) }
     fun closeBoard() {
         if (boardOwner != null) viewModel.selectFilter(NoteFilter.Notebook(boardOwner.id, boardOwner.name))
-        else if (workspaceFlow.value.notebookSyncId != null && viewModel.filter.value is NoteFilter.Notebook) {
+        else if (currentWorkspace().notebookSyncId != null && viewModel.filter.value is NoteFilter.Notebook) {
             viewModel.selectFilter(NoteFilter.All)
         }
         setWorkspace(BoardWorkspace())
     }
     fun selectHomeFilter(filter: NoteFilter) {
         viewModel.selectFilter(filter)
-        if (workspaceFlow.value.open) setWorkspace(BoardWorkspace(open = filter == NoteFilter.All))
+        if (currentWorkspace().open) setWorkspace(BoardWorkspace(open = filter == NoteFilter.All))
     }
     fun selectHomeNotebook(book: NotebookEntity) {
         viewModel.selectFilter(NoteFilter.Notebook(book.id, book.name))
-        if (workspaceFlow.value.open) setWorkspace(BoardWorkspace(open = true, notebookSyncId = book.syncId))
+        if (currentWorkspace().open) setWorkspace(BoardWorkspace(open = true, notebookSyncId = book.syncId))
     }
     fun boardActive(owner: NotebookEntity): Boolean {
-        val current = workspaceFlow.value
+        val current = currentWorkspace()
         return boardStarted && current.open &&
             (owner.syncId == current.notebookSyncId || owner.syncId in current.comparison) &&
             canReadBoard(owner, ProtectionSession.state.value)
@@ -438,7 +441,7 @@ fun NotesListScreen(
                     BoardWorkspaceToolbar(
                         owner = boardOwner, notebooks = boardNotebooks, comparisonBooks = readableBoards,
                         comparison = comparison, query = query, setQuery = viewModel::onQueryChange,
-                        onPick = ::chooseBoard, onCompare = { setWorkspace(workspaceFlow.value.copy(comparison = it)) },
+                        onPick = ::chooseBoard, onCompare = { setWorkspace(currentWorkspace().copy(comparison = it)) },
                         onList = ::closeBoard,
                         onCreate = { task -> boardOwner?.let { openBoardEntry(it, null, task) } }
                     )
@@ -621,7 +624,21 @@ private data class BoardWorkspace(
     val open: Boolean = false,
     val notebookSyncId: String? = null,
     val comparison: List<String> = emptyList()
-) : java.io.Serializable
+) {
+    fun toBundle() = Bundle(3).apply {
+        putBoolean("open", open)
+        putString("notebook", notebookSyncId)
+        putStringArrayList("comparison", ArrayList(comparison))
+    }
+
+    companion object {
+        fun fromBundle(bundle: Bundle) = BoardWorkspace(
+            open = bundle.getBoolean("open"),
+            notebookSyncId = bundle.getString("notebook"),
+            comparison = bundle.getStringArrayList("comparison").orEmpty()
+        )
+    }
+}
 
 private class HomeExitConfirmation(private val context: android.content.Context) {
     private var firstPressAt: Long? = null
