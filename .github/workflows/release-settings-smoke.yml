@@ -52,7 +52,8 @@ jobs:
           run_id=os.environ['SIGNED_RUN_ID']; source=os.environ['EXPECTED_SOURCE']
           assert re.fullmatch(r'[0-9]+',run_id) and re.fullmatch(r'[0-9a-f]{40}',source)
           run=json.loads(subprocess.check_output(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}"]))
-          assert run['name']=='Signed NoteLS APK' and run['conclusion']=='success'
+          assert run['path']=='.github/workflows/signed-release.yml' and run['conclusion']=='success'
+          assert run['display_title']!='Verify shipped NoteLS upgrade'
           assert run['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']
           assert run['head_branch']=='main' and run['head_sha']==source
           PY
