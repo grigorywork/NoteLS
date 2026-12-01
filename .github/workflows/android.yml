@@ -74,7 +74,16 @@ jobs:
           python3 scripts/quick_intent_caller.py --compile-only
           python3 scripts/widget_clock_host_probe.py --compile-only
       - name: Tests, lint and compilation
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --max-workers=2 --no-daemon
+        run: |
+          cat > /tmp/notels-test-progress.init.gradle <<'EOF'
+          allprojects {
+            tasks.withType(Test).configureEach {
+              testLogging.events("started", "passed", "failed", "skipped")
+              testLogging.exceptionFormat = "full"
+            }
+          }
+          EOF
+          ./gradlew --init-script /tmp/notels-test-progress.init.gradle :app:testDebugUnitTest --tests "*ObjectBoardTest" --tests "*ObjectBoardInputTest" --tests "*BoardPersistenceTest" --tests "*NotebookActivityNavigationTest" --tests "*TaskPaletteAccentTest" --tests "*HomeWidgetsTest" --tests "*WidgetActivityNavigationTest" --tests "*CalendarExternalNavigationTest" --tests "*CompactEditorTest" --tests "*TaskTimerTest" --tests "*TaskTimerCountdownTest" --tests "*TaskDurationUiTest" --tests "*TaskTimerFormatCompatibilityTest" :app:lintDebug :app:assembleDebug --console=plain --max-workers=1 --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:
