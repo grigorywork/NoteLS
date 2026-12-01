@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Pause
@@ -34,6 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,7 +61,10 @@ internal fun BoardCardTile(
     onMove: () -> Unit,
     onTimer: () -> Unit,
     onCountdown: () -> Unit,
-    onMoveToObject: (() -> Unit)? = null
+    onMoveToObject: (() -> Unit)? = null,
+    queueNumber: Int? = null,
+    onHandlePosition: (Rect) -> Unit = {},
+    queueOptions: List<Pair<String, () -> Unit>> = emptyList()
 ) {
     val cardColor = boardTint(if (note.isTask) note.taskColor else note.noteColor,
         background, strength = if (note.isCompleted) .25f else .15f)
@@ -66,6 +74,10 @@ internal fun BoardCardTile(
         modifier = modifier
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (queueNumber != null) {
+                Text(queueNumber.toString(), Modifier.padding(start = 8.dp),
+                    style = MaterialTheme.typography.labelSmall)
+            }
             if (note.isTask) {
                 Checkbox(checked = note.isCompleted, onCheckedChange = { onComplete() })
             } else {
@@ -87,12 +99,20 @@ internal fun BoardCardTile(
                     CountdownIndicator(note.taskCountdownMillis, note.taskCountdownEndAt, animateIcon = false, compact = true)
                 }
             }
+            if (queueNumber != null) Icon(
+                Icons.Default.DragIndicator,
+                uiText("Место в очереди"),
+                Modifier.size(24.dp).onGloballyPositioned { onHandlePosition(it.boundsInRoot()) }
+            )
             BoardMenu(uiText("Действия с карточкой")) { option ->
                 option(Icons.Default.OpenInNew, uiText("Открыть карточку"), onOpen)
                 option(Icons.Default.ContentCopy, uiText("Дублировать"), onDuplicate)
                 option(Icons.AutoMirrored.Filled.ArrowForward, uiText("Перенести в…"), onMove)
                 if (onMoveToObject != null) {
                     option(Icons.Default.Folder, uiText("Переместить в объект"), onMoveToObject)
+                }
+                queueOptions.forEach { (label, action) ->
+                    option(Icons.Default.DragIndicator, uiText(label), action)
                 }
                 if (note.isTask) {
                     option(if (note.isCompleted) Icons.Default.RestartAlt else Icons.Default.Check,

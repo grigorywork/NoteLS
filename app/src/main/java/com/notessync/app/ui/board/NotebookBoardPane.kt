@@ -1,6 +1,8 @@
 package com.notessync.app.ui.board
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -13,7 +15,10 @@ import com.notessync.app.data.local.model.NoteCardEntry
 import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardPayloads
+import com.notessync.app.notes.board.BoardPlacement
 import com.notessync.app.notes.board.ObjectBoard
+import com.notessync.app.notes.board.QueueTarget
+import com.notessync.app.notes.board.moveInQueue
 import com.notessync.app.security.ProtectionState
 import com.notessync.app.security.visibleNotes
 import com.notessync.app.ui.notes.NoteSort
@@ -47,7 +52,8 @@ internal fun NotebookBoardPane(
     onMoveCompleted: (NoteCardEntry, String?) -> Unit,
     objectId: String? = null,
     showList: Boolean = false,
-    onMoveToObject: ((NoteCardEntry) -> Unit)? = null
+    onMoveToObject: ((NoteCardEntry) -> Unit)? = null,
+    snackbar: SnackbarHostState? = null
 ) {
     val scope = rememberCoroutineScope()
     val currentActive by rememberUpdatedState(active)
@@ -70,7 +76,9 @@ internal fun NotebookBoardPane(
     }
     val boardCards = if (payload is BoardPayload.Unsupported) emptyList()
         else cardsFlow.collectAsStateWithLifecycle(emptyList()).value
-    suspend fun edit(card: NoteCardEntry?, change: BoardEdit) {
+    val queueChangedText = uiText("Порядок очереди изменён")
+    val undoText = uiText("Отменить")
+    suspend fun edit(card: NoteCardEntry?, change: BoardEdit): Boolean {
         val success = try {
             store.edit(owner, { currentActive() }, card, objectId, change)
         } catch (error: CancellationException) {
@@ -79,6 +87,33 @@ internal fun NotebookBoardPane(
             false
         }
         if (!success && currentActive()) onError()
+        return success
+    }
+    suspend fun reorder(card: NoteCardEntry, column: String, target: QueueTarget) {
+        var oldPlacement: BoardPlacement? = null
+        var newPlacement: BoardPlacement? = null
+        val success = edit(card) { board, revision ->
+            val updated = board.moveInQueue(card.syncId, column, target, revision)
+            if (updated != board) {
+                oldPlacement = board.placements[card.syncId]
+                newPlacement = updated.placements[card.syncId]
+            }
+            updated
+        }
+        val applied = newPlacement
+        if (!success || applied == null || snackbar == null || !currentActive()) return
+        snackbar.currentSnackbarData?.takeIf { it.visuals.message == queueChangedText }?.dismiss()
+        if (snackbar.showSnackbar(queueChangedText, actionLabel = undoText) == SnackbarResult.ActionPerformed) {
+            edit(card) { current, revision ->
+                if (current.placements[card.syncId] != applied) return@edit current
+                val old = oldPlacement
+                if (old?.columnId != null && !old.deleted && current.columns[old.columnId]?.deleted != false) return@edit current
+                val restore = if (old == null || old.deleted) {
+                    BoardPlacement(card.syncId, null, 0, revision, deleted = true)
+                } else old.copy(revision = revision)
+                current.putPlacement(restore)
+            }
+        }
     }
     when (val currentPayload = payload) {
         is BoardPayload.Editable -> {
@@ -98,6 +133,7 @@ internal fun NotebookBoardPane(
                 onTimer = { model.toggleBoardTimer(owner, it, objectId) { currentActive() } },
                 onCountdown = { card, command -> model.editBoardCountdown(owner, card, command, objectId) { currentActive() } },
                 onMoveToObject = onMoveToObject,
+                onQueueMove = { card, column, target -> scope.launch { reorder(card, column, target) } },
                 deadlineNow = deadlineNow)
         }
         is BoardPayload.Unsupported -> Text(uiText("Для просмотра доски обновите NoteLS"), Modifier.padding(16.dp))

@@ -10,6 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -20,6 +23,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.notessync.app.data.local.model.NoteCardEntry
 import com.notessync.app.notes.board.BoardColumn
+import com.notessync.app.notes.board.BoardColumnRole
 import com.notessync.app.notes.board.BoardRevision
 import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.ui.theme.NoteSyncTheme
@@ -134,6 +138,41 @@ class ObjectBoardInputTest {
         }
         compose.onNodeWithText("Перенести в…").assertDoesNotExist()
         compose.onNodeWithText("Replacement").assertExists()
+    }
+
+    @Test fun queueActionsAndHandleReorderExistingCards() {
+        val other = card.copy(id = 2, syncId = "10000000-0000-0000-0000-000000000004", title = "Реестр")
+        val members = listOf(card.syncId, other.syncId)
+        val column = board.columns.getValue(destination)
+        board = board.putColumn(column.copy(role = BoardColumnRole.QUEUE, revision = board.nextRevision(replica)))
+        for (id in members) board = board.placeAtEnd(id, destination, board.nextRevision(replica))
+        compose.setContent {
+            NoteSyncTheme(darkTheme = false, dynamicColor = false) {
+                Box(Modifier.requiredSize(720.dp, 500.dp).testTag("queue-test")) {
+                    ObjectBoardView(board, listOf(card, other),
+                        edit = { _, command -> board = command(board, board.nextRevision(replica)) },
+                        onCreate = { _, _ -> }, onOpen = {}, onComplete = {}, onTimer = {}, onCountdown = { _, _ -> })
+                }
+            }
+        }
+        compose.onNode(hasContentDescription("Действия с карточкой") and
+            hasAnyAncestor(hasTestTag("board-card-${other.syncId}"))).performClick()
+        compose.onNodeWithText("В начало очереди").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf(other.syncId, card.syncId), board.orderedNoteIds(members, destination))
+        }
+        val surface = compose.onNodeWithTag("queue-test")
+        val origin = surface.fetchSemanticsNode().boundsInRoot.topLeft
+        val handle = compose.onNode(hasContentDescription("Место в очереди") and
+            hasAnyAncestor(hasTestTag("board-card-${card.syncId}")), useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot.center
+        val first = compose.onNodeWithTag("board-card-${other.syncId}").fetchSemanticsNode().boundsInRoot
+        surface.performTouchInput {
+            down(handle - origin)
+            moveTo(Offset(handle.x, first.top + 6f) - origin)
+            up()
+        }
+        compose.runOnIdle { assertEquals(members, board.orderedNoteIds(members, destination)) }
     }
 
 }

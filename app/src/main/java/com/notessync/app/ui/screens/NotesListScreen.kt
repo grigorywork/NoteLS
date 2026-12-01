@@ -522,7 +522,8 @@ fun NotesListScreen(
                             },
                             objectId = item?.id,
                             showList = objectList || showAllObjectTasks,
-                            onMoveToObject = { moveTarget = it }
+                            onMoveToObject = { moveTarget = it },
+                            snackbar = snackbarHostState
                         )
                         moveTarget?.let { note ->
                             fun move(to: String?) {
@@ -627,7 +628,8 @@ fun NotesListScreen(
                                     },
                                     onMoveCompleted = { card, column ->
                                         performBoardAction { boardStore.toggleCompletion(owner, { boardActive(owner) }, card, true, column) }
-                                    }
+                                    },
+                                    snackbar = snackbarHostState
                                 )
                             }
                         }

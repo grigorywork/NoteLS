@@ -19,12 +19,17 @@ internal object BoardPayloads {
     const val MAX_BYTES = 256 * 1024
     private const val VERSION = 1
     private const val COLOR_VERSION = 2
+    private const val WORKFLOW_VERSION = 3
     private val json = Json { encodeDefaults = true }
 
     @OptIn(ExperimentalSerializationApi::class)
     @Serializable
-    private data class Document(val version: Int, val board: ObjectBoard,
-        @EncodeDefault(EncodeDefault.Mode.NEVER) val columnColors: Boolean = false)
+    private data class Document(
+        val version: Int,
+        val board: ObjectBoard,
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val columnColors: Boolean = false,
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val workflow: Boolean = false
+    )
 
     fun decode(raw: String): BoardPayload {
         require(raw.length <= MAX_BYTES && raw.encodeToByteArray().size <= MAX_BYTES)
@@ -33,10 +38,12 @@ internal object BoardPayloads {
         val version = (root["version"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
             ?: throw IllegalArgumentException("Invalid board version")
         require(version >= VERSION)
-        if (version != VERSION && (version != COLOR_VERSION || root["columnColors"] != JsonPrimitive(true)))
+        if (version != VERSION && (version != COLOR_VERSION || root["columnColors"] != JsonPrimitive(true)) &&
+            (version != WORKFLOW_VERSION || root["workflow"] != JsonPrimitive(true)))
             return BoardPayload.Unsupported(version, raw)
         val board = json.decodeFromJsonElement<Document>(root).board
         require(version != VERSION || board.columns.values.none { it.color != null })
+        require(version == WORKFLOW_VERSION || !hasWorkflow(board))
         require(board.isValid())
         return BoardPayload.Editable(board)
     }
@@ -49,11 +56,20 @@ internal object BoardPayloads {
         )
         // An explicit reset keeps the version that old peers already received.
         val hasColors = ordered.columns.values.any { it.color != null }
-        val document = Document(if (hasColors) COLOR_VERSION else VERSION, ordered, hasColors)
+        val workflow = hasWorkflow(ordered)
+        val version = when {
+            workflow -> WORKFLOW_VERSION
+            hasColors -> COLOR_VERSION
+            else -> VERSION
+        }
+        val document = Document(version, ordered, hasColors, workflow)
         return json.encodeToString(Document.serializer(), document).also {
             require(it.length <= MAX_BYTES && it.encodeToByteArray().size <= MAX_BYTES)
         }
     }
+
+    private fun hasWorkflow(board: ObjectBoard): Boolean = board.columns.values.any { it.role != null } ||
+        board.placements.values.any { it.queueRank != null }
 
     fun merge(local: String, incoming: String): String {
         val first = decode(local)
