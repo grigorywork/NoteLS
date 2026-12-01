@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.SavedStateHandle
 import com.notessync.app.data.local.AppDatabase
+import com.notessync.app.data.local.dao.NotebookObjectSummary
 import com.notessync.app.data.board.BoardStageFactPayload
 import com.notessync.app.data.board.NotebookObjectStore
 import com.notessync.app.data.board.ObjectBoardStore
@@ -203,6 +204,30 @@ class NotebookObjectsUiTest {
         compose.runOnIdle { assertEquals(template, applied) }
     }
 
+    @Test fun `custom template can save a handover stage with its own name`() {
+        val template = BoardTemplate(
+            UUID.randomUUID().toString(), "Мой порядок",
+            listOf(BoardTemplateColumn(UUID.randomUUID().toString(), "Сдать заказчику")),
+            BoardRevision(1, UUID.randomUUID().toString())
+        )
+        var saved: List<BoardTemplateColumn>? = null
+        compose.setContent {
+            MaterialTheme {
+                BoardTemplatesDialog(ObjectBoard(), listOf(template), dismiss = {},
+                    save = { _, _, columns -> saved = columns; true }, apply = { _, _, _ -> true })
+            }
+        }
+        compose.onNodeWithContentDescription("Редактировать шаблон").performClick()
+        compose.onNodeWithText("Обычная колонка").performClick()
+        compose.onNode(hasText("Очередь") and hasAnyAncestor(isPopup())).assertIsDisplayed()
+        compose.onNode(hasText("Подписание") and hasAnyAncestor(isPopup())).assertIsDisplayed()
+        compose.onNode(hasText("Сдача") and hasAnyAncestor(isPopup())).performClick()
+        compose.onNodeWithText("Сохранить шаблон").performClick()
+        compose.runOnIdle {
+            assertEquals(template.columns.single().copy(role = BoardColumnRole.HANDOVER), saved?.single())
+        }
+    }
+
     @Test fun `analytics input from board overflow saves details without moving the card`() {
         val db = AppDatabase.get(context)
         val columnId = UUID.randomUUID().toString()
@@ -292,6 +317,18 @@ class NotebookObjectsUiTest {
         compose.onNodeWithTag("board-fact-recipient").assertTextContains("Технадзор")
         compose.onNodeWithText("Сохранить").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(after, savedAgainst) }
+    }
+
+    @Test fun `move dialog keeps unassign visible and finds an object in a long list`() {
+        val targets = List(50) { index -> NotebookObjectSummary("id-$index", "Склад $index") }
+        var chosen: String? = null
+        compose.setContent {
+            MaterialTheme { NotebookObjectDestinationDialog(targets, dismiss = {}, select = { chosen = it }) }
+        }
+        compose.onNodeWithText("Без объекта").assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).performTextInput("склад 49")
+        compose.onNodeWithText("Склад 49").assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals("id-49", chosen) }
     }
 
     private fun await(label: String) = compose.waitUntil(10_000) {

@@ -2,6 +2,7 @@ package com.notessync.app.notes.board
 
 import android.app.Application
 import androidx.room.Room
+import com.notessync.app.data.board.NotebookObjectStore
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NotebookEntity
@@ -70,6 +71,34 @@ class BoardCardQueryTest {
         assertTrue(cards(book, unlocked.copy(taskSyncIds = emptySet())).isEmpty())
         db.notebookDao().update(book.copy(syncId = "restored-notebook"))
         assertTrue(cards(book, unlocked).isEmpty())
+    }
+
+    @Test
+    fun taskListsSkipNoteBodiesButTheObjectBoardStillShowsNoteCards() = runBlocking {
+        val book = NotebookEntity(name = "Работа").let { it.copy(id = db.notebookDao().upsert(it)) }
+        val store = NotebookObjectStore(RuntimeEnvironment.getApplication(), db)
+        assertTrue(store.setMode(book, true) { true })
+        val objectId = requireNotNull(store.create(book, "Школа") { true }).id
+        val note = NoteEntity(notebookId = book.id, title = "Описание", content = "x".repeat(200_000))
+        val task = NoteEntity(notebookId = book.id, title = "Задача", isTask = true)
+        val unassigned = NoteEntity(notebookId = book.id, title = "Другая задача", isTask = true)
+        for (entry in listOf(note, task)) {
+            val id = db.noteDao().upsert(entry)
+            assertTrue(store.move(book, id, entry.syncId, objectId) { true })
+        }
+        db.noteDao().upsert(unassigned)
+        val session = ProtectionState()
+        val board = db.noteDao().rawObjectCards(buildBoardCardQuery(book, "", NoteSort.BY_DATE, session, objectId)).first()
+        assertEquals(setOf(note.syncId, task.syncId), board.map { it.syncId }.toSet())
+        assertTrue(board.single { it.syncId == note.syncId }.content.isNotEmpty())
+        val scoped = db.noteDao().rawObjectCards(
+            buildBoardCardQuery(book, "", NoteSort.BY_DATE, session, objectId, tasksOnly = true)
+        ).first()
+        assertEquals(task.syncId, scoped.single().syncId)
+        val all = db.noteDao().rawBoardCards(
+            buildBoardCardQuery(book, "", NoteSort.BY_DATE, session, tasksOnly = true)
+        ).first()
+        assertEquals(setOf(task.syncId, unassigned.syncId), all.map { it.syncId }.toSet())
     }
 
     @Test

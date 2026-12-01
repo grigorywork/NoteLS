@@ -80,8 +80,8 @@ internal fun NotebookBoardPane(
         }.flowOn(Dispatchers.Default)
     }
     val payload by boardFlow.collectAsStateWithLifecycle(null)
-    val cardsFlow = remember(owner.id, owner.syncId, objectId, search, sort, protection) {
-        model.boardCards(owner, search, sort, protection, objectId)
+    val cardsFlow = remember(owner.id, owner.syncId, objectId, search, sort, protection, showList) {
+        model.boardCards(owner, search, sort, protection, objectId, tasksOnly = showList)
     }
     val boardCards = if (payload is BoardPayload.Unsupported) emptyList()
         else cardsFlow.collectAsStateWithLifecycle(emptyList()).value
@@ -178,7 +178,7 @@ internal fun NotebookBoardPane(
             if (showAnalytics && !showList && currentActive()) {
                 val analysisCards = if (search.isBlank()) cards else {
                     val flow = remember(owner.id, owner.syncId, objectId, sort, protection) {
-                        model.boardCards(owner, "", sort, protection, objectId)
+                        model.boardCards(owner, "", sort, protection, objectId, tasksOnly = true)
                     }
                     val rows by flow.collectAsStateWithLifecycle(emptyList())
                     remember(rows, notebooks, protection) { visibleNotes(rows, notebooks, protection) }

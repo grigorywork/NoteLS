@@ -78,6 +78,16 @@ def order(labels):
     ), description="visible work queue in expected order")
 
 
+def matching_control(root, card, action):
+    path = ui.match_path(root, card)
+    assert path is not None, card
+    for ancestor in reversed(path):
+        candidates = [node for node in ancestor.iter() if node.get("content-desc") == action and ui.bounds(node)]
+        if len(candidates) == 1:
+            return candidates[0]
+    raise AssertionError(f"Missing unambiguous {action} on {card}")
+
+
 def measure_large_workspace(schema, output, hierarchy):
     set_screen(540, 1000, 200)
     ui.adb("shell", "pm", "clear", ui.PACKAGE)
@@ -100,10 +110,32 @@ def measure_large_workspace(schema, output, hierarchy):
     ui.wait_for_control("Перейти в режим ввода текста")
 
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    open_object_index()
+    ui.tap_when_ready("Все задачи блокнота")
+    moving_task = "Warehouse 249 task 12"
+    root = ui.wait_for_control(moving_task)
+    all_tasks_pss = ui.pss_kib()
+    action = matching_control(root, moving_task, "Переместить в объект")
+    left, top, right, bottom = ui.bounds(action)
+    ui.adb("shell", "input", "tap", (left + right) // 2, (top + bottom) // 2)
+    ui.tap_when_ready("Поиск объектов")
+    ui.adb("shell", "input", "text", "warehouse%s125")
+    ui.snapshot("11-search-object-destination", expected_package=ui.PACKAGE, required_text="Warehouse 125")
+    ui.tap_when_ready("Warehouse 125")
+    ui.wait_for_control(moving_task)
+
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     connection, remote, target = running.copy_database(fixture)
     try:
         assert connection.execute("SELECT COUNT(*) FROM notebook_objects").fetchone() == (250,)
         assert connection.execute("SELECT COUNT(*) FROM notes").fetchone() == (2991,)
+        moved = connection.execute(
+            """SELECT o.name FROM notebooks b JOIN notes n ON n.notebookId = b.id
+               JOIN notebook_object_assignments a ON a.noteSyncId = n.syncId AND a.notebookId = b.id
+               JOIN notebook_objects o ON o.id = a.objectId AND o.notebookId = b.id
+               WHERE n.title = ?""", (moving_task,)
+        ).fetchone()
+        assert moved == ("Warehouse 125",), moved
         notebook_id, raw, replica = connection.execute(
             "SELECT notebookId, boardPayload, revisionReplicaId FROM notebook_objects WHERE id = ?", (object_id,)
         ).fetchone()
@@ -131,11 +163,7 @@ def measure_large_workspace(schema, output, hierarchy):
     order(TASKS)
     root = ui.wait_for_control(TASKS[0])
     path = ui.match_path(root, TASKS[0])
-    handles = [
-        [node for node in ancestor.iter() if node.get("content-desc") == "Место в очереди" and ui.bounds(node)]
-        for ancestor in reversed(path)
-    ]
-    handle = next(nodes[0] for nodes in handles if len(nodes) == 1)
+    handle = matching_control(root, TASKS[0], "Место в очереди")
     left, top, right, bottom = ui.bounds(handle)
     x, y = (left + right) // 2, (top + bottom) // 2
     vertical = next(ui.bounds(node) for node in reversed(path)
@@ -145,7 +173,7 @@ def measure_large_workspace(schema, output, hierarchy):
     visible_tail = max((index for index in range(4, 56) if ui.match_path(root, f"Queue task {index:02d}")), default=3)
     hierarchy.drag("finger", (x, y, x, edge_y), linger=1450)
     ui.wait_for_control("Порядок очереди изменён")
-    ui.snapshot("11-long-queue-drop", expected_package=ui.PACKAGE, required_text="Порядок очереди изменён")
+    ui.snapshot("12-long-queue-drop", expected_package=ui.PACKAGE, required_text="Порядок очереди изменён")
 
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     connection, _, _ = running.copy_database(fixture)
@@ -160,7 +188,8 @@ def measure_large_workspace(schema, output, hierarchy):
         shutil.rmtree(fixture)
     return {
         "objects": 250, "tasks": 2991, "open_board_tasks": 3, "russian_wide_calendar": True,
-        "pss": {"objects_overview": overview, "open_board": board},
+        "pss": {"objects_overview": overview, "open_board": board, "all_tasks": all_tasks_pss},
+        "assignment_by_search": True,
         "long_queue": {"tasks": 55, "initial_visible_tail": visible_tail, "persisted_predecessors": predecessors},
     }
 

@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -224,19 +225,8 @@ private fun TemplateEditor(
                                 columns = columns.filterNot { it.id == column.id }
                             }) { Icon(Icons.Default.DeleteOutline, uiText("Удалить")) }
                         }
-                        if (column.role == null || column.role == BoardColumnRole.QUEUE) {
-                            FilterChip(
-                                selected = column.role == BoardColumnRole.QUEUE,
-                                enabled = !working,
-                                onClick = {
-                                    columns = columns.map {
-                                        if (it.id != column.id) it else it.copy(
-                                            role = if (it.role == BoardColumnRole.QUEUE) null else BoardColumnRole.QUEUE
-                                        )
-                                    }
-                                },
-                                label = { Text(uiText("Очередь")) }
-                            )
+                        TemplateColumnRole(column.role, enabled = !working) { role ->
+                            columns = columns.map { if (it.id == column.id) it.copy(role = role) else it }
                         }
                     }
                 }
@@ -255,6 +245,33 @@ private fun TemplateEditor(
         dismissButton = { TextButton(enabled = !working, onClick = dismiss) { Text(uiText("Отмена")) } }
     )
 }
+
+@Composable
+private fun TemplateColumnRole(role: BoardColumnRole?, enabled: Boolean, change: (BoardColumnRole?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = role != null, enabled = enabled, onClick = { open = true },
+            label = { Text(templateRoleName(role)) },
+            trailingIcon = { Icon(Icons.Default.KeyboardArrowDown, uiText("Тип этапа"), Modifier.size(18.dp)) }
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for (choice in listOf(null, BoardColumnRole.QUEUE, BoardColumnRole.SIGNED, BoardColumnRole.HANDOVER)) {
+                DropdownMenuItem(text = { Text(templateRoleName(choice)) }, onClick = {
+                    open = false
+                    change(choice)
+                })
+            }
+        }
+    }
+}
+
+private fun templateRoleName(role: BoardColumnRole?): String = uiText(when (role) {
+    BoardColumnRole.QUEUE -> "Очередь"
+    BoardColumnRole.SIGNED -> "Подписание"
+    BoardColumnRole.HANDOVER -> "Сдача"
+    null -> "Обычная колонка"
+})
 
 @Composable
 private fun TemplateMapping(
