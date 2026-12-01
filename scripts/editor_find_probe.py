@@ -87,7 +87,8 @@ JAVA = live.JAVA.replace('private String nonce;', 'private String nonce; private
                     if(!candidate.isEmpty())imeBounds=candidate;
                 }
             } finally { for(AccessibilityWindowInfo window:windows)window.recycle(); }
-            if(imeBounds==null || glyph.bottom>imeBounds.top)throw new IllegalStateException("Query keyboard missing or covers selected glyph");
+            if(imeBounds==null)throw new IllegalStateException("Query keyboard missing");
+            if(glyph.bottom>imeBounds.top)throw new IllegalStateException("Selected glyph outside current editor viewport above the keyboard");
             if(datesVisible)throw new IllegalStateException("Dates still visible with query keyboard open");
             screenshot=automation.takeScreenshot();
             if(screenshot==null)throw new IllegalStateException("No current screenshot");

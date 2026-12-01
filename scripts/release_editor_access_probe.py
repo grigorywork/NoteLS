@@ -20,10 +20,16 @@ def new_task_flags():
     # Public Intent flags; Android28 parseCommandArgs supports -f, not --activity-new-task.
     return ('-f',hex(0x10000000 | 0x08000000))
 
-def task_id(raw):
-    rows=[line for line in raw.splitlines() if re.search(r'(?:mResumedActivity|topResumedActivity)\s*[:=]',line)
-          and re.search(r'\bcom\.notessync\.app/(?:\.MainActivity|com\.notessync\.app\.MainActivity)\s+t\d+\b',line)]
-    ids={int(re.search(r'\bt(\d+)\b',line).group(1)) for line in rows}
+def task_id(raw, *, awaiting_focus=False):
+    resumed = [line for line in raw.splitlines() if re.search(r'(?:mResumedActivity|topResumedActivity)\s*[:=]', line)]
+    main_activity = r'\bcom\.notessync\.app/(?:\.MainActivity|com\.notessync\.app\.MainActivity)\b'
+    matches = [re.search(main_activity + r'\s+t(\d+)\b', line)
+               for line in resumed if re.search(main_activity, line)]
+    assert all(matches), 'Malformed current NoteLS MainActivity record'
+    ids = {int(match.group(1)) for match in matches}
+    if awaiting_focus and not ids and raw.startswith('ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)\n') \
+            and re.search(r'(?m)^Display #\d+ \(activities from top to bottom\):$', raw):
+        return None
     assert len(ids)==1,'Expected one current MainActivity task, no fallback to background task'
     return ids.pop()
 
@@ -88,7 +94,8 @@ def main():
     ui.snapshot('second-locked',expected_package=ui.PACKAGE,required_text='Открыть «'+BOOK+'»')
     ui.tap('Отмена')
     focus=ui.adb('shell','am','task','focus',first_id);(OUT/'return-focus.txt').write_text(focus)
-    running.wait(lambda:task_id(ui.adb('shell','dumpsys','activity','activities'))==first_id,'Original OS task was not focused')
+    running.wait(lambda: task_id(ui.adb('shell', 'dumpsys', 'activity', 'activities'), awaiting_focus=True) == first_id,
+                 'Original OS task was not focused')
     assert running.process_id()==pid
     root=ui.wait_for_root(ui.PACKAGE,editor_closed,description='current original activity masks revoked private content')
     ui.snapshot('private-after',expected_package=ui.PACKAGE,required_text='Запись недоступна')

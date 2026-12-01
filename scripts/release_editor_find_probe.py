@@ -33,6 +33,24 @@ def fresh_find_root():
     return root
 
 
+def await_selected_glyph(capture):
+    def ready():
+        try:
+            return capture()
+        except AssertionError as error:
+            # The match counter updates before scrolling has brought the glyph above the IME.
+            unsettled = (
+                'Selected fixture glyph is not visible',
+                'Selected glyph outside current editor viewport',
+                'Selected glyph outside current editor viewport above the keyboard',
+            )
+            if any(f'failure=java.lang.IllegalStateException: {message}\n' in str(error) for message in unsettled):
+                return None
+            raise
+
+    return running.wait(ready, 'Selected native glyph did not enter the actual editor viewport')
+
+
 def open_find():
     ui.tap('Действия'); ui.tap('Найти в тексте')
     running.wait(lambda: exact_query_empty(ui.tree()), 'Transient search did not open with a fresh empty focused query')
@@ -72,15 +90,7 @@ def main():
 
     def capture(label, offset, count):
         ui.wait_for_control(count)
-        def ready():
-            try:
-                return helper.capture(OUT, label, body_sha, offset, count)
-            except AssertionError as error:
-                # A selected match can still be scrolling after the count updates. Keep the SAME15s deadline.
-                if any(message in str(error) for message in ['Selected fixture glyph is not visible', 'Selected glyph outside current editor viewport']):
-                    return None
-                raise
-        event = running.wait(ready, 'Selected native glyph did not enter the actual editor viewport')
+        event = await_selected_glyph(lambda: helper.capture(OUT, label, body_sha, offset, count))
         events.append(event)
         (OUT / (label + '-input-method.txt')).write_text(ui.adb('shell', 'dumpsys', 'input_method'))
         return event

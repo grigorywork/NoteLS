@@ -1,5 +1,6 @@
 import unittest,xml.etree.ElementTree as ET
 import audit_editor_revocation_probe as p
+import release_editor_access_probe as release
 
 class PublicPrivacyEvidenceTest(unittest.TestCase):
     def test_task_id_uses_only_current_explicit_notels_main_record(self):
@@ -47,5 +48,25 @@ class PublicIntentFlagEvidenceTest(unittest.TestCase):
         self.assertTrue(int(value,0)&0x10000000)
         self.assertTrue(int(value,0)&0x08000000)
         self.assertNotIn('--activity-new-task',p.new_task_flags())
+
+
+class ReleaseTaskFocusReadinessTest(unittest.TestCase):
+    dump = 'ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)\nDisplay #0 (activities from top to bottom):\n'
+
+    def test_transient_pause_never_uses_background_task_as_the_resumed_task(self):
+        pending = self.dump + ' mLastPausedActivity: ActivityRecord{x u0 com.notessync.app/.MainActivity t43}\n'
+        self.assertIsNone(release.task_id(pending, awaiting_focus=True))
+        with self.assertRaises(AssertionError):
+            release.task_id(pending)
+        ready = pending + ' mResumedActivity: ActivityRecord{x u0 com.notessync.app/.MainActivity t43}\n'
+        self.assertEqual(43, release.task_id(ready, awaiting_focus=True))
+
+    def test_invalid_or_ambiguous_resumed_records_still_fail_immediately(self):
+        for raw in ('device offline', self.dump + ' mResumedActivity: ActivityRecord{x u0 com.notessync.app/.MainActivity}',
+                    self.dump + ' mResumedActivity: ActivityRecord{x u0 com.notessync.app/.MainActivity t43}\n'
+                    ' topResumedActivity: ActivityRecord{y u0 com.notessync.app/.MainActivity t44}'):
+            with self.subTest(raw=raw), self.assertRaises(AssertionError):
+                release.task_id(raw, awaiting_focus=True)
+
 
 if __name__=='__main__':unittest.main()
