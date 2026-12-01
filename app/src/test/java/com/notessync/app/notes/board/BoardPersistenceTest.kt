@@ -11,11 +11,13 @@ import com.notessync.app.data.local.model.NoteCardEntry
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.data.local.entity.ObjectBoardEntity
+import com.notessync.app.data.local.entity.SubtaskEntity
 import com.notessync.app.security.ProtectionSession
 import com.notessync.app.sync.android.RoomSyncDataSource
 import com.notessync.app.sync.auto.AutomaticSyncRuntime
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.SyncMessage
+import com.notessync.app.ui.tasks.TaskCompletion
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -225,18 +227,37 @@ class BoardPersistenceTest {
     @Test
     fun reopeningIntoAnotherColumnIsAtomicAndRejectsStaleCards() = runBlocking {
         val book = notebook()
-        val completed = NoteEntity(notebookId = book.id, title = "Задача", isTask = true, isCompleted = true)
-        val id = db.noteDao().upsert(completed)
+        val now = System.currentTimeMillis()
+        val task = NoteEntity(notebookId = book.id, title = "Задача", content = "Длинная заметка 🚀",
+            textFormat = "{\"version\":17}", tablesData = "{\"version\":18}", isTask = true,
+            taskElapsedMillis = 2_000, taskTimerStartedAt = now - 60_000,
+            taskCountdownMillis = 600_000, taskCountdownEndAt = now + 600_000, taskDueAt = now + 900_000)
+        val id = db.noteDao().upsert(task)
+        val child = SubtaskEntity(id, UUID.randomUUID().toString(), 0, "Проверить", false,
+            1_000, now - 60_000, 600_000, now + 600_000, null)
+        db.subtaskDao().put(listOf(child))
         val board = addColumn("На подписи")
         val target = board.visibleColumns().single().id
         db.objectBoardDao().put(ObjectBoardEntity(book.id, BoardPayloads.encode(board)))
-        val card = NoteCardEntry(id = id, syncId = completed.syncId, isTask = true, isCompleted = true)
+        val activeCard = NoteCardEntry(id = id, syncId = task.syncId, isTask = true)
         val store = ObjectBoardStore(app, db)
+
+        assertTrue(store.toggleCompletion(book, { true }, activeCard))
+        val completed = db.noteDao().getById(id)!!
+        val completedAt = requireNotNull(completed.taskCompletedAt)
+        assertEquals(TaskCompletion.toggle(task.copy(id = id), completedAt), completed)
+        val pausedChild = db.subtaskDao().get(id).single()
+        assertEquals(child.copy(startedAt = null, elapsedMillis = child.elapsedMillis + completedAt - requireNotNull(child.startedAt),
+            countdownEndAt = null, countdownMillis = (requireNotNull(child.countdownEndAt) - completedAt).coerceAtLeast(0)), pausedChild)
+        assertFalse(store.toggleCompletion(book, { true }, activeCard))
+        val card = activeCard.copy(isCompleted = true)
 
         assertFalse(store.toggleCompletion(book, { true }, card, true, UUID.randomUUID().toString()))
         assertTrue(db.noteDao().getById(id)!!.isCompleted)
         assertTrue(store.toggleCompletion(book, { true }, card, true, target))
-        assertFalse(db.noteDao().getById(id)!!.isCompleted)
+        val reopened = db.noteDao().getById(id)!!
+        assertEquals(completed.copy(isCompleted = false, taskCompletedAt = null, updatedAt = reopened.updatedAt), reopened)
+        assertEquals(pausedChild, db.subtaskDao().get(id).single())
         assertFalse(store.toggleCompletion(book, { true }, card, true, null))
         val saved = (BoardPayloads.decode(db.objectBoardDao().get(book.id)!!.payload) as BoardPayload.Editable).board
         assertEquals(target, saved.visibleColumnId(card.syncId))

@@ -67,6 +67,17 @@ interface NoteDao {
     )
     suspend fun setBoardStopwatch(id: Long, syncId: String, notebookId: Long, elapsed: Long, started: Long?, now: Long): Int
 
+    @Query(
+        """UPDATE notes SET isCompleted = :completed, taskCompletedAt = :completedAt, reminderAt = :reminder,
+           taskElapsedMillis = :elapsed, taskTimerStartedAt = :started,
+           taskCountdownMillis = :remaining, taskCountdownEndAt = :end,
+           updatedAt = CASE WHEN updatedAt < 9223372036854775807 THEN MAX(updatedAt + 1, :now) ELSE updatedAt END,
+           dirty = 1 WHERE id = :id AND syncId = :syncId AND notebookId = :notebookId
+           AND isTask = 1 AND isDeleted = 0 AND isPurged = 0 AND isCompleted != :completed"""
+    )
+    suspend fun setBoardCompletion(id: Long, syncId: String, notebookId: Long, completed: Boolean,
+        completedAt: Long?, reminder: Long?, elapsed: Long, started: Long?, remaining: Long, end: Long?, now: Long): Int
+
     @Query(RUNNING_TASKS_SQL)
     fun observeRunningTasks(now: Long): Flow<List<com.notessync.app.tasks.running.RunningTaskEntry>>
 
