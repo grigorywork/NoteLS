@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.ViewQuilt
+import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material.icons.filled.VerticalAlignTop
@@ -105,6 +106,7 @@ internal fun ObjectBoardView(
     onMoveToObject: ((NoteCardEntry) -> Unit)? = null,
     onQueueMove: ((NoteCardEntry, String, QueueTarget) -> Unit)? = null,
     onTemplates: (() -> Unit)? = null,
+    onAnalytics: (() -> Unit)? = null,
     deadlineNow: Long = System.currentTimeMillis()
 ) {
     val columns = remember(board) { board.visibleColumns() }
@@ -112,7 +114,12 @@ internal fun ObjectBoardView(
     val columnBackground = lerp(colors.surface, colors.surfaceVariant, .25f)
     val cardBackground = lerp(colors.surface, colors.surfaceVariant, .43f)
     val columnBorder = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant.copy(alpha = .50f))
-    val (completed, active) = remember(notes) { notes.partition { it.isTask && it.isCompleted } }
+    val workflow = columns.any { it.templateColumnId != null }
+    val (completed, active) = remember(notes, board, workflow) {
+        notes.partition {
+            it.isTask && it.isCompleted && (!workflow || board.visibleColumnId(it.syncId) == null)
+        }
+    }
     val notesByIdentity = remember(notes) { notes.associateBy(NoteCardEntry::identity) }
     val cards = remember(active, board) {
         if (board.placements.isEmpty()) return@remember mapOf<String?, List<NoteCardEntry>>(null to active)
@@ -162,7 +169,8 @@ internal fun ObjectBoardView(
     fun drop(card: NoteCardEntry, destination: String?) {
         when {
             destination == COMPLETED_COLUMN -> if (card.isTask && !card.isCompleted) onComplete(card)
-            card.isTask && card.isCompleted -> onMoveCompleted(card, destination)
+            card.isTask && card.isCompleted && (!workflow || board.visibleColumnId(card.syncId) == null) ->
+                onMoveCompleted(card, destination)
             else -> moveCard(card, destination)
         }
     }
@@ -245,8 +253,9 @@ internal fun ObjectBoardView(
                 Icon(Icons.Default.Add, null)
                 Text(uiText("Колонка"))
             }
-            if (onTemplates != null) BoardMenu(uiText("Действия с доской")) { option ->
-                option(Icons.Default.ViewQuilt, uiText("Шаблоны"), onTemplates)
+            if (onTemplates != null || onAnalytics != null) BoardMenu(uiText("Действия с доской")) { option ->
+                if (onTemplates != null) option(Icons.Default.ViewQuilt, uiText("Шаблоны"), onTemplates)
+                if (onAnalytics != null) option(Icons.Default.QueryStats, uiText("Аналитика"), onAnalytics)
             }
         }
         BoxWithConstraints(Modifier.weight(1f).onGloballyPositioned {
@@ -285,8 +294,15 @@ internal fun ObjectBoardView(
                 state = scroll, userScrollEnabled = dragging == null,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                val displayed = if (latestQueueColumns.isEmpty()) listOf(null) + columns + completedColumn
-                    else columns + listOf(null, completedColumn)
+                val displayed = when {
+                    workflow -> buildList {
+                        addAll(columns)
+                        if (!cards[null].isNullOrEmpty()) add(null)
+                        if (completed.isNotEmpty()) add(completedColumn)
+                    }
+                    latestQueueColumns.isEmpty() -> listOf(null) + columns + completedColumn
+                    else -> columns + listOf(null, completedColumn)
+                }
                 items(displayed, key = { it?.id ?: "unassigned" }) { column ->
                     val columnId = column?.id
                     val isCompletedColumn = columnId == COMPLETED_COLUMN

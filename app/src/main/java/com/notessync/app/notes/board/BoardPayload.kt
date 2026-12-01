@@ -52,7 +52,8 @@ internal object BoardPayloads {
         require(board.isValid())
         val ordered = board.copy(
             columns = board.columns.entries.sortedBy { it.key }.associate { it.key to it.value },
-            placements = board.placements.entries.sortedBy { it.key }.associate { it.key to it.value }
+            placements = board.placements.entries.sortedBy { it.key }.associate { it.key to it.value },
+            facts = board.facts.entries.sortedBy { it.key }.associate { it.key to it.value }
         )
         // An explicit reset keeps the version that old peers already received.
         val hasColors = ordered.columns.values.any { it.color != null }
@@ -70,7 +71,7 @@ internal object BoardPayloads {
 
     private fun hasWorkflow(board: ObjectBoard): Boolean =
         board.columns.values.any { it.role != null || it.templateColumnId != null } ||
-        board.placements.values.any { it.queueRank != null }
+        board.placements.values.any { it.queueRank != null } || board.facts.isNotEmpty()
 
     fun merge(local: String, incoming: String): String {
         val first = decode(local)

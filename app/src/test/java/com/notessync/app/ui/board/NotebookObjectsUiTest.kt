@@ -10,17 +10,21 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelStore
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.board.NotebookObjectStore
+import com.notessync.app.data.board.ObjectBoardStore
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.i18n.UiLanguage
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardPayloads
+import com.notessync.app.notes.board.BoardColumn
+import com.notessync.app.notes.board.BoardColumnRole
 import com.notessync.app.notes.board.documentStageNames
 import com.notessync.app.settings.BackupFrequency
 import com.notessync.app.settings.SettingsRepository
@@ -40,6 +44,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
+import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = Application::class, qualifiers = "ru-w320dp-h800dp")
@@ -127,6 +132,50 @@ class NotebookObjectsUiTest {
         val stored = runBlocking { requireNotNull(db.notebookObjectDao().get(book.id, objectId)?.boardPayload) }
         val board = (BoardPayloads.decode(stored) as BoardPayload.Editable).board
         assertEquals(documentStageNames, board.visibleColumns().map { it.name })
+    }
+
+    @Test fun `analytics input from board overflow saves details without moving the card`() {
+        val db = AppDatabase.get(context)
+        val columnId = UUID.randomUUID().toString()
+        val (book, objectId) = runBlocking {
+            val newBook = NotebookEntity(name = "Работа")
+            val book = newBook.copy(id = db.notebookDao().upsert(newBook))
+            val task = NoteEntity(notebookId = book.id, title = "Комплект документов", isTask = true)
+            val noteId = db.noteDao().upsert(task)
+            val store = NotebookObjectStore(context, db)
+            check(store.setMode(book, true) { true })
+            val objectId = requireNotNull(store.create(book, "Школа") { true }).id
+            check(store.move(book, noteId, task.syncId, objectId) { true })
+            check(ObjectBoardStore(context, db).edit(book, { true }, objectId = objectId) { board, revision ->
+                board.putColumn(BoardColumn(columnId, "Сдано", 0, revision, role = BoardColumnRole.HANDOVER))
+                    .placeAtEnd(task.syncId, columnId, revision)
+            })
+            book to objectId
+        }
+        val model = NotesViewModel(context).also {
+            models.put("home", it)
+            it.selectFilter(NoteFilter.Notebook(book.id, book.name))
+        }
+        compose.setContent {
+            MaterialTheme { NotesListScreen({}, {}, {}, {}, {}, { _, _ -> }, viewModel = model) }
+        }
+        await("Школа")
+        compose.onNodeWithText("Школа").performClick()
+        await("Без колонки")
+        compose.onNodeWithContentDescription("Действия с доской").performClick()
+        compose.onNode(hasText("Аналитика") and hasAnyAncestor(isPopup())).performClick()
+        await("Сейчас на этапах")
+        compose.onNodeWithText("Внести данные").performClick()
+        compose.onNodeWithTag("board-fact-recipient").performTextInput("Технадзор")
+        compose.onNodeWithTag("board-fact-comment").performTextInput("Рег. № 17")
+        compose.onNodeWithText("Сохранить").performClick()
+        await("Сейчас на этапах")
+        val stored = runBlocking { requireNotNull(db.notebookObjectDao().get(book.id, objectId)?.boardPayload) }
+        val board = (BoardPayloads.decode(stored) as BoardPayload.Editable).board
+        val fact = board.facts.values.single()
+        assertEquals("Технадзор", fact.recipient)
+        assertEquals("Рег. № 17", fact.comment)
+        assertEquals(columnId, board.visibleColumnId(fact.noteId))
     }
 
     private fun await(label: String) = compose.waitUntil(10_000) {
