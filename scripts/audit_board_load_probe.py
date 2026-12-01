@@ -70,15 +70,28 @@ def stage_fixture(schema, output):
             'formatting_utf8_bytes': len(formatting.encode())}
 
 
+def checkbox_by_label(root, label):
+    path = ui.match_path(root, label)
+    if not path or not ui.bounds(path[-1]) or not ui.match_path(root, 'Сравнить'):
+        return None
+    x, top, _, bottom = ui.bounds(path[-1])
+    middle = (top + bottom) // 2
+    choices = []
+    for node in root.iter():
+        if node.get('checkable') == 'true' and (rect := ui.bounds(node)):
+            if rect[2] <= x and rect[1] <= middle < rect[3]:
+                choices.append(node)
+    return choices[0] if len(choices) == 1 else None
+
+
 def select_comparison(indices):
     ui.tap_when_ready(BOOKS[0])
     ui.tap_when_ready('Сравнить блокноты')
     for index in indices:
         label = BOOKS[index]
-        modal = ui.wait_for_control(label)
-        path = ui.match_path(modal, label)
-        checkbox = next((node for node in path[-2].iter() if node.get('checkable') == 'true'), None)
-        assert checkbox is not None, label
+        modal = ui.wait_for_root(ui.PACKAGE, lambda root: checkbox_by_label(root, label) is not None,
+                                 description='comparison checkbox beside ' + label)
+        checkbox = checkbox_by_label(modal, label)
         assert checkbox.get('checked') == 'false', label
         board.click(checkbox)
 
