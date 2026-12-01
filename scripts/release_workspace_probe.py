@@ -88,6 +88,23 @@ def matching_control(root, card, action):
     raise AssertionError(f"Missing unambiguous {action} on {card}")
 
 
+def enter_fixture_text(label, value):
+    def wait_for_text(expected):
+        def exact_focused_text(root):
+            fields = [node for node in root.iter() if node.get("class") == "android.widget.EditText"
+                      and node.get("focused") == "true" and ui.bounds(node)]
+            return len(fields) == 1 and fields[0].get("text") == expected
+
+        ui.wait_for_root(ui.PACKAGE, exact_focused_text, description=f"{label} with text {expected!r}")
+
+    ui.tap_when_ready(label)
+    wait_for_text("")
+    # Read each acknowledged key before injecting the next one into the focused field.
+    for index, character in enumerate(value, start=1):
+        ui.adb("shell", "input", "text", character)
+        wait_for_text(value[:index])
+
+
 def measure_large_workspace(schema, output, hierarchy):
     set_screen(540, 1000, 200)
     ui.adb("shell", "pm", "clear", ui.PACKAGE)
@@ -243,15 +260,12 @@ def run(apk, schema, output, stress=False):
     ui.tap_when_ready("Дата")
     ui.snapshot("06-narrow-date", expected_package=ui.PACKAGE, required_text="Год")
     for field, value in (("Число", "10"), ("Месяц", "12"), ("Год", "2026")):
-        ui.tap_when_ready(field)
-        ui.adb("shell", "input", "text", value)
+        enter_fixture_text(field, value)
     ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
     ui.tap_when_ready("Выбрать")
-    ui.tap_when_ready("Получатель")
-    ui.adb("shell", "input", "text", "FixtureRecipient")
+    enter_fixture_text("Получатель", "FixtureRecipient")
     ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
-    ui.tap_when_ready("Комментарий")
-    ui.adb("shell", "input", "text", "FixtureComment")
+    enter_fixture_text("Комментарий", "FixtureComment")
     ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
     ui.tap_when_ready("Сохранить")
     ui.wait_for_control("Сейчас на этапах")
