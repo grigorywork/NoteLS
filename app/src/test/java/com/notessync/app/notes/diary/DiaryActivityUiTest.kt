@@ -76,8 +76,8 @@ class DiaryActivityUiTest {
     private fun open() {
         await { exists(hasContentDescription("Меню")) }
         compose.onNodeWithContentDescription("Меню").performClick()
-        compose.onNode(hasText("Дневник") and SemanticsMatcher.expectValue(
-            androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab)).performClick()
+        compose.onNodeWithContentDescription("Разделы заметок").performClick()
+        compose.onNodeWithText("Дневник").performClick()
         await { exists(hasTestTag("diary-password")) }
     }
     private fun enter(password: String) {

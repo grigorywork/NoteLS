@@ -110,14 +110,18 @@ class NavigationSectionsUiTest {
         val vm = home()
         compose.onNodeWithContentDescription("Меню").performClick()
         compose.onNodeWithContentDescription("Разделы заметок").assertIsDisplayed()
-        listOf("Корзина", "Невыполненные", "Просроченные", "Аналитика").forEach { compose.onNodeWithText(it).assertDoesNotExist() }
+        listOf("Невыполненные", "Просроченные").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
+        listOf("Корзина", "Дневник", "Избранное", "Аналитика").forEach { compose.onNodeWithText(it).assertDoesNotExist() }
         snapshot("drawer")
-        compose.onNodeWithText("Дневник").performClick()
+        compose.onNodeWithContentDescription("Разделы заметок").performClick()
+        compose.onNodeWithText("Избранное").performClick()
+        assertEquals(NoteFilter.Favorites, vm.filter.value)
+        section("Дневник")
         assertEquals(1, diaryOpened.get())
         compose.onNodeWithContentDescription("Меню").performClick()
         compose.onNodeWithContentDescription("Разделы заметок").performClick()
         compose.onNodeWithText("Ежедневник").assertDoesNotExist()
-        compose.onNodeWithText("Дневник").assertExists() // the permanent drawer destination, not an overflow action
+        compose.onNodeWithText("Дневник").assertIsDisplayed()
         compose.onNodeWithText("Корзина").performClick()
         assertEquals(NoteFilter.Trash, vm.filter.value)
         assertEquals(0, agenda.get())

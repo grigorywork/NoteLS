@@ -91,7 +91,6 @@ class TaskDeadlineListUiTest {
         }
         await { compose.onAllNodesWithTag("note-card-$high").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Меню").performClick()
-        compose.onNodeWithContentDescription("Разделы заметок").performClick()
         compose.onNodeWithText("Просроченные").performClick()
         await { !vm.results.value?.key?.filter.let { it != NoteFilter.Overdue } }
         compose.onNodeWithTag("note-card-$future").assertDoesNotExist()

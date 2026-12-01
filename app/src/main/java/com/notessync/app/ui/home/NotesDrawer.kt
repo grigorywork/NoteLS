@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckBox
@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.QueryStats
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,41 +86,47 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
         } else null
         com.notessync.app.ui.quotes.PinnedDrawerContent(displaySettings.drawerQuote, drawerQuoteIndex, pin?.text,
             showQuote = drawerState.isOpen && pin != null, onQuote = { scope.launch { drawerState.close() }; onOpenQuotes() }) {
+        val fontScale = LocalDensity.current.fontScale
+        val rowHeight = (44 * maxOf(1f, fontScale / 1.3f)).dp
+        val compactRow = Modifier.padding(horizontal = 12.dp).height(rowHeight)
+        val selectFilter: (NoteFilter) -> Unit = {
+            onSelectFilter(it)
+            scope.launch { drawerState.close() }
+        }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(uiText("Заметки"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            NotesSectionsMenu(filter, onSelect = {
-                onSelectFilter(it); scope.launch { drawerState.close() }
+            NotesSectionsMenu(filter, onSelect = selectFilter, onOpenDiary = {
+                scope.launch { drawerState.close() }
+                onOpenDiary()
             })
         }
         NavigationDrawerItem(
             label = { Text(uiText("Все заметки")) },
             icon = { Icon(Icons.Default.Edit, contentDescription = null) },
             selected = filter == NoteFilter.All,
-            onClick = {
-                onSelectFilter(NoteFilter.All)
-                scope.launch { drawerState.close() }
-            },
-            modifier = Modifier.padding(horizontal = 12.dp)
+            onClick = { selectFilter(NoteFilter.All) },
+            modifier = compactRow
         )
         NavigationDrawerItem(
             label = { Text(uiText("Задачи")) },
             icon = { Icon(Icons.Default.CheckBox, contentDescription = null) },
             selected = filter == NoteFilter.Tasks,
-            onClick = {
-                onSelectFilter(NoteFilter.Tasks)
-                scope.launch { drawerState.close() }
-            },
-            modifier = Modifier.padding(horizontal = 12.dp)
+            onClick = { selectFilter(NoteFilter.Tasks) },
+            modifier = compactRow
         )
         NavigationDrawerItem(
-            label = { Text(uiText("Избранное")) },
-            icon = { Icon(Icons.Default.Star, contentDescription = null) },
-            selected = filter == NoteFilter.Favorites,
-            onClick = {
-                onSelectFilter(NoteFilter.Favorites)
-                scope.launch { drawerState.close() }
-            },
-            modifier = Modifier.padding(horizontal = 12.dp)
+            label = { Text(uiText("Невыполненные")) },
+            icon = { Icon(Icons.Default.CheckBoxOutlineBlank, contentDescription = null) },
+            selected = filter == NoteFilter.Unfinished,
+            onClick = { selectFilter(NoteFilter.Unfinished) },
+            modifier = compactRow
+        )
+        NavigationDrawerItem(
+            label = { Text(uiText("Просроченные")) },
+            icon = { Icon(Icons.Default.EventBusy, contentDescription = null) },
+            selected = filter == NoteFilter.Overdue,
+            onClick = { selectFilter(NoteFilter.Overdue) },
+            modifier = compactRow
         )
         NavigationDrawerItem(
             label = { Text(uiText("Календарь")) },
@@ -130,15 +136,9 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                 scope.launch { drawerState.close() }
                 onOpenCalendar()
             },
-            modifier = Modifier.padding(horizontal = 12.dp)
+            modifier = compactRow
         )
-        NavigationDrawerItem(
-            label = { Text(uiText("Дневник")) },
-            icon = { Icon(androidx.compose.material.icons.Icons.Default.Book, null) }, selected = false,
-            onClick = { scope.launch { drawerState.close() }; onOpenDiary() },
-            modifier = Modifier.padding(horizontal = 12.dp)
-        )
-        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+        HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
         NavigationDrawerItem(
             label = { Text(uiText("Цитаты"), style = MaterialTheme.typography.titleMedium) },
             icon = {
@@ -153,9 +153,9 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                 scope.launch { drawerState.close() }
                 onOpenQuotes()
             },
-            modifier = Modifier.padding(horizontal = 12.dp)
+            modifier = compactRow
         )
-        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+        HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
         var notebookSearchOpen by remember(drawerState.isOpen) { mutableStateOf(false) }
         var notebookSearch by remember(drawerState.isOpen) { mutableStateOf("") }
         val ordinaryNotebooks = notebooks.filterNot { it.isDiary }
@@ -225,7 +225,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                 },
                 badge = {
                     Box {
-                        IconButton(onClick = { menuOpen = true }) {
+                        IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(44.dp)) {
                             Icon(Icons.Default.MoreVert, contentDescription = uiText("Действия с блокнотом"))
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -289,7 +289,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                         }
                     }
                 },
-                modifier = Modifier.padding(horizontal = 12.dp)
+                modifier = compactRow
             )
         }
         }
