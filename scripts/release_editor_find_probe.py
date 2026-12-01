@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from corrective_release_binding import SCHEMA_HASHES, require_schema
 import release_settings_gc_probe as ui
 import release_running_task_probe as running
 import release_editor_dates_probe as dates
@@ -63,15 +64,14 @@ def main():
     global OUT
     OUT = Path(args.output); OUT.mkdir(parents=True, exist_ok=True); ui.OUT = OUT
     schema = json.loads(Path(args.schema_json).read_text())['database']
-    assert schema['version'] == 22
+    assert SCHEMA_HASHES[schema['version']] == schema['identityHash']
     helper = EditorFind(); helper.prepare(); ui.tree = helper.tree
     ui.root_device(); ui.adb('install', '-r', args.apk)
     sdk = int(ui.adb('shell', 'getprop', 'ro.build.version.sdk').strip())
     ui.adb('shell', 'am', 'start', '-W', '-n', ui.PACKAGE + '/.MainActivity')
     ui.adb('shell', 'am', 'force-stop', ui.PACKAGE)
     connection, remote, target = running.copy_database(OUT / 'fixture-input')
-    assert connection.execute('PRAGMA user_version').fetchone() == (schema['version'],)
-    assert connection.execute('SELECT identity_hash FROM room_master_table WHERE id=42').fetchone() == (schema['identityHash'],)
+    require_schema(connection, schema['version'])
     book = running.insert(connection, 'notebooks', {'syncId': f'find-book-{sdk}', 'name': 'Find fixture notebook'})
     body = fixture_body(); identity = f'find-note-{sdk}'
     now = int(ui.adb('shell', 'date', '+%s').strip()) * 1000
