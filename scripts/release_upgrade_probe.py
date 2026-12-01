@@ -8,9 +8,14 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
+import uuid
 
+from corrective_release_binding import require_schema
 from live_hierarchy_probe import LiveHierarchy
+import release_running_task_probe as running
 import release_settings_gc_probe as ui
+from release_subtasks_probe import replace_database
 from sign_apk import certificate_digest
 
 
@@ -61,6 +66,76 @@ def require_installed_code(code):
     )
 
 
+def board_projection(connection, notebook, task):
+    book = connection.execute(
+        "SELECT id, syncId, name, isDeleted FROM notebooks WHERE id = ?", (notebook,)
+    ).fetchone()
+    note = connection.execute(
+        "SELECT id, syncId, notebookId, title, content, isTask FROM notes WHERE id = ?", (task,)
+    ).fetchone()
+    payload = connection.execute(
+        "SELECT payload FROM object_boards WHERE notebookId = ?", (notebook,)
+    ).fetchone()
+    assert book is not None and note is not None and payload is not None
+    return book, note, payload[0]
+
+
+def seed_ordinary_board(connection):
+    notebook_sync, task_sync, column, replica = (str(uuid.uuid4()) for _ in range(4))
+    notebook = running.insert(connection, "notebooks", {
+        "syncId": notebook_sync, "name": "UpgradeFixtureNotebook", "createdAt": 1, "updatedAt": 1,
+    })
+    task = running.insert(connection, "notes", {
+        "syncId": task_sync, "title": "UpgradeFixtureTask", "content": "Сохранённая задача № 17 🏫",
+        "notebookId": notebook, "createdAt": 1, "updatedAt": 1, "isTask": 1,
+    })
+    revision = {"counter": 1, "replicaId": replica}
+    payload = json.dumps({
+        "version": 1,
+        "board": {
+            "columns": {column: {"id": column, "name": "На подписи", "position": 0, "revision": revision}},
+            "placements": {task_sync: {
+                "noteId": task_sync, "columnId": column, "position": 0, "revision": revision,
+            }},
+        },
+    }, ensure_ascii=False)
+    running.insert(connection, "object_boards", {"notebookId": notebook, "payload": payload})
+    return notebook, task, board_projection(connection, notebook, task)
+
+
+def seed_upgrade_board():
+    with tempfile.TemporaryDirectory(prefix="notels-previous-room-") as directory:
+        connection, remote, target = running.copy_database(Path(directory))
+        with connection:
+            require_schema(connection, 22)
+            fixture = seed_ordinary_board(connection)
+        replace_database(connection, target, remote)
+        return fixture
+
+
+def verify_upgraded_board(connection, fixture):
+    notebook, task, before = fixture
+    require_schema(connection, 23)
+    assert board_projection(connection, notebook, task) == before
+    for table in ("notebook_object_modes", "notebook_objects", "notebook_object_assignments"):
+        assert connection.execute(f"SELECT COUNT(*) FROM {table} WHERE notebookId = ?", (notebook,)).fetchone() == (0,)
+    return {
+        "previous_room": 22, "candidate_room": 23, "notebook_and_task_preserved": True,
+        "board_payload_sha256": hashlib.sha256(before[2].encode()).hexdigest(),
+        "object_mode_unchanged": True,
+    }
+
+
+def read_upgraded_board(fixture):
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    with tempfile.TemporaryDirectory(prefix="notels-candidate-room-") as directory:
+        connection, _, _ = running.copy_database(Path(directory))
+        try:
+            return verify_upgraded_board(connection, fixture)
+        finally:
+            connection.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--previous-code", type=int, required=True)
@@ -102,6 +177,7 @@ def main():
     ui.tap_when_ready("Тёмная")
     ui.wait_pref("theme_mode", "DARK")
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    board_fixture = seed_upgrade_board() if (args.previous_code, args.candidate_code) == (97, 98) else None
     launch()
     ui.wait_for_control(TITLE)
     ui.snapshot("before", expected_package=ui.PACKAGE, required_text=TITLE)
@@ -134,6 +210,8 @@ def main():
             "difference_kib": candidate_pss["median_kib"] - previous_pss["median_kib"],
         },
     }
+    if board_fixture is not None:
+        result["ordinary_board"] = read_upgraded_board(board_fixture)
     (args.output / "upgrade-result.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
