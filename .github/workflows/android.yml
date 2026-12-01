@@ -146,20 +146,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: |
-            set -e
-            python3 scripts/workspace_audit_device.py --apk app/build/outputs/apk/debug/app-debug.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-integration
-            python3 - <<'PYQUEUE'
-            import json
-            from pathlib import Path
-            result = json.loads(Path('workspace-integration/result.json').read_text())
-            assert result['all_tasks_visible_at_top'], result
-            assert result['opens_objects_from_legacy_board'], result
-            assert result['direct_handle_first_to_third'], result
-            assert len(result['direct_handle_visible_order']) == 3, result
-            assert result['edge_drop_completed'], result
-            assert result['edge_drop_card_predecessors'] >= result['initial_queue_last_visible'], result
-            PYQUEUE
+          script: python3 scripts/release_workspace_probe.py --apk app/build/outputs/apk/debug/app-debug.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/23.json --output workspace-integration
       - uses: actions/upload-artifact@v4
         if: always()
         with:
