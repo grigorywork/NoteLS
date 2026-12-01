@@ -148,16 +148,16 @@ def run(apk, schema, output):
     )
     opens_objects_from_legacy = has_control(root, workspace.OBJECT)
 
-    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
-    start_notes()
-    open_work_via_drawer()
+    if not opens_objects_from_legacy:
+        ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    ui.snapshot("05-object-index-after-board", ui.PACKAGE, required_text=workspace.OBJECT)
     ui.tap_when_ready(workspace.OBJECT)
     root = ui.wait_for_control(QUEUE_THIRD)
     first_center = selection(QUEUE_FIRST, "Место в очереди")
     third_center = center(root, QUEUE_THIRD)
     input_helper.drag("finger", (*first_center, first_center[0], third_center[1] + 28))
     workspace.order([QUEUE_SECOND, QUEUE_THIRD, QUEUE_FIRST])
-    ui.snapshot("05-direct-handle-drag-dark-320dp", ui.PACKAGE, required_text="Порядок очереди изменён")
+    ui.snapshot("06-direct-handle-drag-dark-320dp", ui.PACKAGE, required_text="Порядок очереди изменён")
     ui.tap_when_ready("Отменить")
     workspace.order([QUEUE_FIRST, QUEUE_SECOND, QUEUE_THIRD])
 
@@ -165,7 +165,7 @@ def run(apk, schema, output):
     # Leave the last MOVE near the lower edge but above the nav bar while auto-scrolling.
     input_helper.linger((*first_center, first_center[0], 918))
     root = ui.wait_for_root(ui.PACKAGE, lambda root: has_control(root, workspace.STAGES[0]), description="queue after edge drag")
-    ui.snapshot("06-direct-handle-edge-drop-dark-320dp", ui.PACKAGE, required_text=workspace.STAGES[0])
+    ui.snapshot("07-direct-handle-edge-drop-dark-320dp", ui.PACKAGE, required_text=workspace.STAGES[0])
     after_edge_snackbar = has_control(root, "Порядок очереди изменён")
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     board = current_board(fixture, object_id)
