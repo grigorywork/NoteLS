@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import shutil
 
-from audit_board_load_probe import BOOKS, note_visible, select_comparison
+from audit_board_load_probe import BOOKS, note_visible
 from live_hierarchy_probe import LiveHierarchy
 import release_notebook_board_probe as board
 import release_running_task_probe as running
@@ -38,14 +38,37 @@ def pane_title_strip(root):
     return (back_box[3] + column_box[1]) // 2
 
 
+def comparison_checkbox(root, label):
+    if not ui.match_path(root, 'Сравнить блокноты') or not ui.match_path(root, 'Сравнить'):
+        return None
+    path = ui.match_path(root, label)
+    if not path or not (rect := ui.bounds(path[-1])):
+        return None
+    midpoint = (rect[1] + rect[3]) // 2
+    choices = [node for node in root.iter() if node.get('class') == 'android.widget.CheckBox' and
+               (box := ui.bounds(node)) and (box[0] + box[2]) // 2 < rect[0] and box[1] <= midpoint < box[3]]
+    return choices[0] if len(choices) == 1 else None
+
+
+def select_comparison():
+    ui.tap_when_ready(BOOKS[0])
+    ui.tap_when_ready('Сравнить блокноты')
+    for label in BOOKS[1:]:
+        root = ui.wait_for_root(ui.PACKAGE, lambda tree: comparison_checkbox(tree, label) is not None,
+                                description='comparison has a unique checkbox to the left of ' + label)
+        checkbox = comparison_checkbox(root, label)
+        assert checkbox.get('checked') == 'false', label
+        board.click(checkbox)
+
+
 def swipe_across(width, leftward):
     root = ui.wait_for_root(ui.PACKAGE, lambda root: pane_title_strip(root) is not None,
                            description='comparison has a clear horizontal gesture area')
     y = pane_title_strip(root)
-    left, right = int(width * .13), int(width * .87)
+    left, right = int(width * .27), int(width * .73)
     start, end = (right, left) if leftward else (left, right)
     assert 20 < left < right < width - 20
-    ui.adb('shell', 'input', 'swipe', start, y, end, y, 520)
+    ui.adb('shell', 'input', 'swipe', start, y, end, y, 710)
 
 
 def wait_for_tile(index):
@@ -83,7 +106,7 @@ def run(apk, schema, output, width, height, density):
     ui.tap_when_ready('Выбрать блокнот')
     ui.tap_when_ready(BOOKS[0])
     wait_for_tile(1)
-    select_comparison(range(1, len(BOOKS)))
+    select_comparison()
     ui.tap_when_ready('Сравнить')
     first = ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, 'Закрыть сравнение') and note_visible(root, 1),
                             description='comparison starts at its first notebook')
@@ -121,9 +144,20 @@ def run(apk, schema, output, width, height, density):
     ui.tap_when_ready('Закрыть сравнение')
     ui.wait_for_root(ui.PACKAGE, lambda root: note_visible(root, 1) and not ui.match_path(root, 'Закрыть сравнение'),
                      description='comparison exit returns to its selected first notebook')
+    ui.adb('shell', 'am', 'force-stop', ui.PACKAGE)
+    observed = output / 'fixture-observed'
+    connection, _, _ = running.copy_database(observed)
+    try:
+        writes = connection.execute('SELECT COUNT(*) FROM object_boards').fetchone()[0]
+        count = connection.execute('SELECT COUNT(*) FROM notes WHERE isDeleted = 0 AND isPurged = 0').fetchone()[0]
+        assert count == len(BOOKS), 'Visiting the comparison must preserve the fixture notes'
+    finally:
+        connection.close()
+        shutil.rmtree(observed)
     result = {'status': 'success', 'api': int(ui.adb('shell', 'getprop', 'ro.build.version.sdk').strip()),
               'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest(), 'viewport_px': [width, height],
               'density': density, 'visible_steps': visible_steps, 'all_six_reachable': True,
+              'board_rows_after_read_only_visit': writes,
               'sixth_board_preserved_after_card_exit': True, 'first_board_preserved_after_comparison_exit': True}
     (output / 'board-compare-scroll-result.json').write_text(json.dumps(result, indent=2) + '\n')
 
