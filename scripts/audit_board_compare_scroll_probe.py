@@ -76,7 +76,15 @@ def wait_for_tile(index):
                            description=f'Notebook {index} remains visible in comparison')
 
 
-def run(apk, schema, output, width, height, density, read_only=False):
+def pane_aligned(root, label, density):
+    close_control = ui.match_path(root, 'Закрыть сравнение')
+    if not close_control or not (close := ui.bounds(close_control[-1])):
+        return False
+    return any(node.get('text') == label and (rect := ui.bounds(node)) and
+               0 <= rect[0] <= round(25 * density / 160) and close[3] < rect[1] for node in root.iter())
+
+
+def run(apk, schema, output, width, height, density, read_only=False, aligned_last=False):
     output.mkdir(parents=True, exist_ok=True)
     ui.OUT = output
     ui.root_device()
@@ -126,6 +134,16 @@ def run(apk, schema, output, width, height, density, read_only=False):
         visible_steps.append(visible)
         reached.update(visible)
     assert reached == set(range(1, len(BOOKS) + 1)), visible_steps
+    if aligned_last:
+        expected = BOOKS[-2 if wide else -1]
+        for _ in range(3):
+            root = ui.wait_for_root(ui.PACKAGE, lambda tree: bool(visible_boards(tree, width)),
+                                    description='compared notebook stays available before end alignment')
+            if pane_aligned(root, expected, density):
+                break
+            swipe_across(width, leftward=True)
+        ui.wait_for_root(ui.PACKAGE, lambda tree: pane_aligned(tree, expected, density) and note_visible(tree, 6),
+                         description='final notebook on phone or pair on wide screen aligns completely')
     wait_for_tile(6)
     ui.snapshot('comparison-last-notebook', expected_package=ui.PACKAGE, required_text=note_title(6))
     ui.tap_when_ready(note_title(6))
@@ -157,6 +175,7 @@ def run(apk, schema, output, width, height, density, read_only=False):
     result = {'status': 'success', 'api': int(ui.adb('shell', 'getprop', 'ro.build.version.sdk').strip()),
               'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest(), 'viewport_px': [width, height],
               'density': density, 'visible_steps': visible_steps, 'all_six_reachable': True,
+              'last_pane_alignment_checked': aligned_last,
               'board_rows_after_read_only_visit': writes,
               'sixth_board_preserved_after_card_exit': True, 'first_board_preserved_after_comparison_exit': True}
     (output / 'board-compare-scroll-result.json').write_text(json.dumps(result, indent=2) + '\n')
@@ -171,10 +190,12 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--screen', choices=['phone', 'wide'], required=True)
     parser.add_argument('--read-only', action='store_true')
+    parser.add_argument('--aligned-last', action='store_true')
     args = parser.parse_args()
     sizes = {'phone': (648, 1420, 270), 'wide': (1500, 1050, 160)}
     try:
-        run(args.apk, args.schema_json, args.output, *sizes[args.screen], read_only=args.read_only)
+        run(args.apk, args.schema_json, args.output, *sizes[args.screen],
+            read_only=args.read_only, aligned_last=args.aligned_last)
     except BaseException as error:
         (args.output / 'board-compare-scroll-failure.json').write_text(json.dumps({'type': type(error).__name__, 'message': str(error)}, ensure_ascii=False))
         try:
