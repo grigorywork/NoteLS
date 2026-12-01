@@ -61,8 +61,26 @@ def lock_from_drawer():
     ui.tap_when_ready("Заблокировать")
 
 
+def tap_notebook_in_drawer():
+    def find(root, ancestors=()):
+        for node in root:
+            path=(*ancestors,node)
+            if node.get("text")==workspace.NOTEBOOK:
+                clickable=next((it for it in reversed(path) if it.get("clickable")=="true" and ui.bounds(it)),None)
+                if clickable is not None:
+                    return clickable
+            found=find(node,path)
+            if found is not None:
+                return found
+        return None
+
+    root=ui.wait_for_root(ui.PACKAGE, lambda root: find(root) is not None,
+                          description="clickable Work notebook inside the drawer")
+    click(find(root))
+
+
 def open_with_password():
-    ui.tap_when_ready(workspace.NOTEBOOK)
+    tap_notebook_in_drawer()
     ui.wait_for_control(f"Открыть «{workspace.NOTEBOOK}»")
     pass_dialog()
     ui.wait_for_control(workspace.OBJECT)
@@ -88,9 +106,10 @@ def run(apk, schema, output):
     ui.tap_when_ready("Действия с блокнотом")
     ui.tap_when_ready("Защитить паролем")
     pass_dialog(setup=True)
-    ui.tap_when_ready(workspace.NOTEBOOK)
+    tap_notebook_in_drawer()
     ui.wait_for_control(workspace.OBJECT)
     lock_from_drawer()
+    ui.snapshot("00-protected-notebook-locked", ui.PACKAGE, required_text=workspace.NOTEBOOK)
     open_with_password()
     ui.snapshot("01-protected-object-index", ui.PACKAGE, required_text=workspace.OBJECT)
     ui.tap_when_ready(workspace.OBJECT)
@@ -105,7 +124,7 @@ def run(apk, schema, output):
     assert not present(root, workspace.OBJECT) and not present(root, PRIVATE_RECIPIENT)
     assert not any(present(root, task) for task in workspace.TASKS)
     ui.tap_when_ready("Меню")
-    ui.tap_when_ready(workspace.NOTEBOOK)
+    tap_notebook_in_drawer()
     root = ui.wait_for_control(f"Открыть «{workspace.NOTEBOOK}»")
     assert not present(root, workspace.OBJECT) and not present(root, PRIVATE_RECIPIENT)
     ui.snapshot("03-auth-required-after-restart", ui.PACKAGE, required_text=f"Открыть «{workspace.NOTEBOOK}»")
