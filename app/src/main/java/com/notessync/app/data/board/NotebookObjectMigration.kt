@@ -44,5 +44,6 @@ internal val notebookObjectMigration = object : Migration(22, 23) {
             """CREATE INDEX IF NOT EXISTS index_notebook_object_assignments_notebookId_objectId
                ON notebook_object_assignments(notebookId, objectId)"""
         )
+        db.execSQL("CREATE TABLE IF NOT EXISTS board_templates (id TEXT NOT NULL PRIMARY KEY, payload TEXT NOT NULL)")
     }
 }

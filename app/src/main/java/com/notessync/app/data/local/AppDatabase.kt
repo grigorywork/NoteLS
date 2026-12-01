@@ -35,7 +35,8 @@ import com.notessync.app.data.backup.BackupManager
         com.notessync.app.data.local.entity.ObjectBoardEntity::class,
         com.notessync.app.data.local.entity.NotebookObjectModeEntity::class,
         com.notessync.app.data.local.entity.NotebookObjectEntity::class,
-        com.notessync.app.data.local.entity.NotebookObjectAssignmentEntity::class
+        com.notessync.app.data.local.entity.NotebookObjectAssignmentEntity::class,
+        com.notessync.app.data.local.dao.BoardTemplateEntity::class
     ],
     version = 23,
     exportSchema = true
@@ -47,6 +48,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun drawingDao(): com.notessync.app.data.local.dao.NoteDrawingDao
     abstract fun objectBoardDao(): com.notessync.app.data.local.dao.ObjectBoardDao
     internal abstract fun notebookObjectDao(): com.notessync.app.data.local.dao.NotebookObjectDao
+    internal abstract fun boardTemplateDao(): com.notessync.app.data.local.dao.BoardTemplateDao
     abstract fun noteDao(): NoteDao
     abstract fun notebookDao(): NotebookDao
     abstract fun tagDao(): TagDao
@@ -236,7 +238,7 @@ abstract class AppDatabase : RoomDatabase() {
                     // A notification after actual DB changes, with no polling or service.
                     database.invalidationTracker.addObserver(object : InvalidationTracker.Observer(
                         "notes", "notebooks", "tags", "note_tag_cross_ref", "attachments", "custom_quotes", "quote_library_state", "note_drawings", "object_boards",
-                        "notebook_object_modes", "notebook_objects", "notebook_object_assignments"
+                        "notebook_object_modes", "notebook_objects", "notebook_object_assignments", "board_templates"
                     ) {
                         override fun onInvalidated(tables: Set<String>) { BackupManager.noteChanged() }
                     })

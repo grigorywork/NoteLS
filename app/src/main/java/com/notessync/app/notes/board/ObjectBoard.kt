@@ -26,7 +26,8 @@ data class BoardColumn(
     val revision: BoardRevision,
     val deleted: Boolean = false,
     @EncodeDefault(EncodeDefault.Mode.NEVER) val color: String? = null,
-    @EncodeDefault(EncodeDefault.Mode.NEVER) val role: BoardColumnRole? = null
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val role: BoardColumnRole? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val templateColumnId: String? = null
 )
 
 @OptIn(ExperimentalSerializationApi::class)
@@ -106,7 +107,7 @@ data class ObjectBoard(
 
 // A deleted column UUID is never reused. Restore is expressed as a new column.
 private val columnOrder = compareBy(BoardColumn::deleted, BoardColumn::revision, BoardColumn::position,
-    BoardColumn::name, BoardColumn::color, BoardColumn::role)
+    BoardColumn::name, BoardColumn::color, BoardColumn::role, BoardColumn::templateColumnId)
 private val placementOrder = compareBy(
     BoardPlacement::revision, BoardPlacement::deleted, BoardPlacement::position, BoardPlacement::columnId,
     BoardPlacement::queueRank
@@ -124,7 +125,8 @@ private val queueRankCharacters = Regex("[0-9a-z]+")
 private fun isBoardUuid(value: String): Boolean = boardUuid.matches(value)
 private fun BoardRevision.isValid(): Boolean = counter > 0 && isBoardUuid(replicaId)
 private fun BoardColumn.isValid(): Boolean = isBoardUuid(id) && name.isNotBlank() && name.length <= 120 &&
-    (color.isNullOrEmpty() || boardColor.matches(color)) && revision.isValid()
+    (color.isNullOrEmpty() || boardColor.matches(color)) &&
+    (templateColumnId == null || isBoardUuid(templateColumnId)) && revision.isValid()
 private fun BoardPlacement.isValid(): Boolean =
     isBoardUuid(noteId) && (columnId == null || isBoardUuid(columnId)) && revision.isValid() &&
         (queueRank == null || (queueRank.length <= MAX_QUEUE_RANK_LENGTH && !queueRank.endsWith('0') &&

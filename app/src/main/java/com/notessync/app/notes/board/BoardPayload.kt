@@ -68,7 +68,8 @@ internal object BoardPayloads {
         }
     }
 
-    private fun hasWorkflow(board: ObjectBoard): Boolean = board.columns.values.any { it.role != null } ||
+    private fun hasWorkflow(board: ObjectBoard): Boolean =
+        board.columns.values.any { it.role != null || it.templateColumnId != null } ||
         board.placements.values.any { it.queueRank != null }
 
     fun merge(local: String, incoming: String): String {

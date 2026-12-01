@@ -15,9 +15,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelStore
 import com.notessync.app.data.local.AppDatabase
+import com.notessync.app.data.board.NotebookObjectStore
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.i18n.UiLanguage
+import com.notessync.app.notes.board.BoardPayload
+import com.notessync.app.notes.board.BoardPayloads
+import com.notessync.app.notes.board.documentStageNames
 import com.notessync.app.settings.BackupFrequency
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.ui.notes.NoteFilter
@@ -28,6 +32,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.Assert.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -91,6 +96,34 @@ class NotebookObjectsUiTest {
         compose.onNodeWithText("Список").performClick()
         await("Старый акт")
         compose.onNodeWithText("Старый акт").assertIsDisplayed()
+    }
+
+    @Test fun `documents template opens from board overflow and persists all five stages`() {
+        val db = AppDatabase.get(context)
+        val (book, objectId) = runBlocking {
+            val newBook = NotebookEntity(name = "Работа")
+            val book = newBook.copy(id = db.notebookDao().upsert(newBook))
+            val store = NotebookObjectStore(context, db)
+            check(store.setMode(book, true) { true })
+            book to requireNotNull(store.create(book, "Школа") { true }).id
+        }
+        val model = NotesViewModel(context).also {
+            models.put("home", it)
+            it.selectFilter(NoteFilter.Notebook(book.id, book.name))
+        }
+        compose.setContent {
+            MaterialTheme { NotesListScreen({}, {}, {}, {}, {}, { _, _ -> }, viewModel = model) }
+        }
+        await("Школа")
+        compose.onNodeWithText("Школа").performClick()
+        await("Без колонки")
+        compose.onNodeWithContentDescription("Действия с доской").performClick()
+        compose.onNode(hasText("Шаблоны") and hasAnyAncestor(isPopup())).performClick()
+        compose.onNodeWithText("Применить к доске").performClick()
+        await("В очереди")
+        val stored = runBlocking { requireNotNull(db.notebookObjectDao().get(book.id, objectId)?.boardPayload) }
+        val board = (BoardPayloads.decode(stored) as BoardPayload.Editable).board
+        assertEquals(documentStageNames, board.visibleColumns().map { it.name })
     }
 
     private fun await(label: String) = compose.waitUntil(10_000) {
