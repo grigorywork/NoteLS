@@ -44,6 +44,7 @@ def main():
         assert available_artifact(latest), "The candidate archive has expired"
     else:
         candidate_code = json.loads(args.metadata.read_text())["elements"][0]["versionCode"]
+        assert candidate_code >= codes[-1], "The candidate would downgrade a verified release"
 
     previous = max((release for release in releases if release["version_code"] < candidate_code),
                    key=lambda release: release["version_code"], default=None)
