@@ -15,15 +15,15 @@
   "designs_requested": 5,
   "designs_generated": 5,
   "live_CI": {
-    "kind": "fourth_exact_candidate_focused",
-    "run_id": 46581546844,
+    "kind": "fourth_exact_candidate_native",
+    "run_id": 46582993032,
     "status": "in_progress",
-    "source": "2919ec0dc767ccca7aec8a95301b39e52ca2b9e0",
-    "product_commit": "7bc4b9124e1392fa04a7e6dca867c7565fe6195e"
+    "source": "6f3504530c3545da747a068640570b9831347dc5",
+    "input_focused_run": 46581546844
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T05:18:36.938613+00:00",
+  "updated_at": "2026-12-01T05:30:17.693184+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -507,7 +507,7 @@
     },
     "optimization": {
       "status": "in_progress",
-      "active_millis": 5701275,
+      "active_millis": 6374389,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -598,6 +598,19 @@
           ],
           "ended_utc": "2026-12-01T05:12:26.405+00:00",
           "active_ms": 935830
+        },
+        {
+          "phase": "optimization",
+          "started_utc": "2026-12-01T05:13:57.386+00:00",
+          "evidence": [
+            "Evaluate exact Android retry of measured loading and large-drawing behavior, then implement the last tested performance improvements.",
+            "Recorded exact large-drawing baseline with 64 preserved plus 12 new strokes and actual undo/redo; old device-clock reference had complete timing, other arms aborted and remain unpaired. Applied validated scoped drawing and board completion improvements, dispatched focused 46581546844 and prepared same-emulator candidate proof.",
+            "Verified final source SQL against seven accepted and seven denied state transitions across three document sizes, 209 host probe regressions, and exact packaged 1x1 calendar artwork/target dimensions after board changes. Prepared exact reverse edge and task-clock native verification.",
+            "Validated original API28/35 board geometry against approved modal width and accessible palettes, tracked 25 concurrent SQL write/rollback scenarios, and measured original drawing undo/redo pixels to preserve the same output through path reuse.",
+            "Excluded the remaining focused CI wait after completing the technical checks."
+          ],
+          "ended_utc": "2026-12-01T05:25:10.500+00:00",
+          "active_ms": 673114
         }
       ],
       "verified_focused_candidate": {
@@ -808,6 +821,33 @@
           "ADB connection interrupted candidate series",
           "prior implementation timed out observing a comparison after input"
         ]
+      },
+      "fourth_focused_candidate": {
+        "product_commit": "7bc4b9124e1392fa04a7e6dca867c7565fe6195e",
+        "workflow_source": "2919ec0dc767ccca7aec8a95301b39e52ca2b9e0",
+        "run_id": 46581546844,
+        "tests": 133,
+        "test_classes": 34,
+        "failures": 0,
+        "ignored": 0,
+        "lint_errors": 0,
+        "lint_warnings": 29,
+        "report_artifact_id": 15454449359,
+        "report_archive_sha256": "9a644a3866ffda6a94b36e4dfcf8879df36ae50d3db88c5872cb443602d2049f",
+        "apk_artifact_id": 15454414504,
+        "apk_sha256": "6b71fc686c4be0a3cd4ebc439d94a4a18ad1d3d86b4c83a53c0320190b69c071",
+        "schema_artifact_id": 15454794025,
+        "compiled_room_export_with_original_shape": true
+      },
+      "terminal_exact_sql_checks": {
+        "accepted_and_denied_cases_each": 7,
+        "text_sizes_checked": 3,
+        "large_document_hex_bytes_removed_from_reads": 960080,
+        "simultaneous_completion_pairs": 25,
+        "only_one_applied_per_pair": true,
+        "rollback_and_concurrent_text_edit_verified_on_host": true,
+        "model_fixtures_retained_field_values": true,
+        "host_sqlite": "3.53.1"
       }
     }
   }
