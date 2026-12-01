@@ -1,4 +1,5 @@
 name: Signed NoteLS APK
+run-name: ${{ inputs.verify_existing && 'Verify shipped NoteLS upgrade' || 'Sign NoteLS APK' }}
 
 on:
   workflow_run:
@@ -6,9 +7,15 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      verify_existing:
+        description: Test the last two verified APKs without building or signing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: signed-notels-main
@@ -19,7 +26,8 @@ jobs:
     timeout-minutes: 5
     # Never expose signing Secrets to a pull request, including a fork branch named main.
     if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' &&
+       (github.ref == 'refs/heads/main' || inputs.verify_existing)) ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
@@ -44,12 +52,13 @@ jobs:
     needs: identity
     if: needs.identity.outputs.ready == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Require existing signing Secrets and pinned certificate
+        if: inputs.verify_existing != true
         env:
           NOTELS_SIGNING_MATERIAL: ${{ secrets.NOTELS_SIGNING_MATERIAL }}
         run: |
@@ -60,9 +69,12 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        if: inputs.verify_existing != true
       - name: Build and lint release
+        if: inputs.verify_existing != true
         run: ./gradlew :app:lintRelease :app:assembleRelease --console=plain --max-workers=2 --no-daemon
       - name: Verify signing guards with disposable test keys
+        if: inputs.verify_existing != true
         run: >-
           python3 scripts/test_sign_apk.py
           --apk app/build/outputs/apk/release/app-release-unsigned.apk
@@ -70,6 +82,7 @@ jobs:
           --tools "$ANDROID_HOME/build-tools/35.0.0"
           --keytool "$JAVA_HOME/bin/keytool"
       - name: Sign with the existing permanent key and verify its identity
+        if: inputs.verify_existing != true
         env:
           NOTELS_SIGNING_MATERIAL: ${{ secrets.NOTELS_SIGNING_MATERIAL }}
           NOTELS_SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -78,7 +91,90 @@ jobs:
           --apk app/build/outputs/apk/release/app-release-unsigned.apk
           --metadata app/build/outputs/apk/release/output-metadata.json
           --tools "$ANDROID_HOME/build-tools/35.0.0"
+      - name: Select the previous verified release
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFY_EXISTING: ${{ inputs.verify_existing }}
+        run: |
+          if [ "$VERIFY_EXISTING" = true ]; then
+            python3 scripts/release_upgrade_inputs.py --verify-existing
+          else
+            python3 scripts/release_upgrade_inputs.py --metadata app/build/outputs/apk/release/output-metadata.json
+          fi
+      - name: Download the previously verified APK
+        if: steps.previous.outputs.rebuild_previous == 'false'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.previous_run }}
+          name: NoteLS-permanent-signature-${{ steps.previous.outputs.previous_source }}
+          path: previous-signed-apk
+      - name: Download the candidate APK for the release replay
+        if: inputs.verify_existing == true
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.candidate_run }}
+          name: NoteLS-permanent-signature-${{ steps.previous.outputs.candidate_source }}
+          path: signed-release-apk
+      - name: Check out the previous release if its verified APK has expired
+        if: steps.previous.outputs.rebuild_previous == 'true' && inputs.verify_existing != true
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.previous.outputs.previous_source }}
+          path: previous-release-source
+          persist-credentials: false
+      - name: Rebuild the previous release for the private emulator test
+        if: steps.previous.outputs.rebuild_previous == 'true' && inputs.verify_existing != true
+        working-directory: previous-release-source
+        run: ./gradlew :app:assembleRelease --console=plain --max-workers=2 --no-daemon
+      - name: Sign the rebuilt test input with the permanent key
+        if: steps.previous.outputs.rebuild_previous == 'true' && inputs.verify_existing != true
+        env:
+          NOTELS_SIGNING_MATERIAL: ${{ secrets.NOTELS_SIGNING_MATERIAL }}
+          NOTELS_SOURCE_SHA: ${{ steps.previous.outputs.previous_source }}
+        run: >-
+          python3 scripts/sign_apk.py
+          --apk previous-release-source/app/build/outputs/apk/release/app-release-unsigned.apk
+          --metadata previous-release-source/app/build/outputs/apk/release/output-metadata.json
+          --output previous-signed-apk
+          --tools "$ANDROID_HOME/build-tools/35.0.0"
+      - name: Enable emulator KVM access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Upgrade an installed release and check its saved data
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PREVIOUS_CODE: ${{ steps.previous.outputs.previous_code }}
+          CANDIDATE_CODE: ${{ steps.previous.outputs.candidate_code }}
+          PREVIOUS_APK_SHA: ${{ steps.previous.outputs.previous_apk_sha256 }}
+          CANDIDATE_APK_SHA: ${{ steps.previous.outputs.candidate_apk_sha256 }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: >-
+            python3 scripts/release_upgrade_probe.py
+            --previous-code "$PREVIOUS_CODE"
+            --candidate-code "$CANDIDATE_CODE"
+            --previous-apk-sha256 "$PREVIOUS_APK_SHA"
+            --candidate-apk-sha256 "$CANDIDATE_APK_SHA"
+            --output release-upgrade-proof
+      - name: Save upgrade test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-upgrade-proof-${{ github.run_id }}
+          path: release-upgrade-proof/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
+        if: inputs.verify_existing != true
         with:
           name: NoteLS-permanent-signature-${{ github.event.workflow_run.head_sha || github.sha }}
           path: signed-release-apk/

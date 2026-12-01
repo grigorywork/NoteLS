@@ -1,0 +1,16 @@
+[
+  {
+    "version_code": 96,
+    "source": "232c27fd7862bd9adbd913364d252519e9a09f0e",
+    "signed_run": 46394256051,
+    "artifact": 15365709533,
+    "apk_sha256": "33f5855f9d27f6fba39f6c767975c50d727c2f79b52308af98f02c7fb04c47d6"
+  },
+  {
+    "version_code": 97,
+    "source": "e3893fad7880d1fcab60c8db8c5f9edd86022269",
+    "signed_run": 46593645143,
+    "artifact": 15459933741,
+    "apk_sha256": "d425abb0cb23bf59540c81874526d99583a3a4aba89768e65c1d6d5400ab66de"
+  }
+]
