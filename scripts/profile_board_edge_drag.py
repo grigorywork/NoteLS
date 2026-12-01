@@ -27,11 +27,36 @@ class EdgeDrag(drawing_input.DrawingInput):
             coords.y = y1 + (y2-y1)*index/16f;''',
             'index==10 ?': 'index==16 ?',
             'mouse && index < 10': 'mouse && index < 16',
-            'if(index<10)SystemClock.sleep(index == 0 ? 16 + hold : 16);':
-                'if(index<16)SystemClock.sleep(index == 0 ? 16 + hold : (index == 8 ? 4600 : 16));',
         }
         original = drawing_input.JAVA
         source = original
+        substitutions['private void injectStroke(UiAutomation automation) {'] = '''
+    private void captureEdge(UiAutomation automation, String name) {
+        android.graphics.Bitmap image = automation.takeScreenshot();
+        if (image == null) throw new IllegalStateException("Cannot capture the held drag");
+        java.io.File file = new java.io.File(getContext().getFilesDir(), "edge-" + nonce + "-" + name + ".png");
+        try (java.io.FileOutputStream stream = new java.io.FileOutputStream(file)) {
+            if (!image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream))
+                throw new IllegalStateException("Cannot encode the held drag");
+        } catch (java.io.IOException error) {
+            throw new IllegalStateException("Cannot save the held drag", error);
+        } finally { image.recycle(); }
+    }
+    private void injectStroke(UiAutomation automation) {'''
+        substitutions['if(index<10)SystemClock.sleep(index == 0 ? 16 + hold : 16);'] = '''
+            if (index == 0) {
+                long firstMove = SystemClock.uptimeMillis() + 16 + hold;
+                SystemClock.sleep(hold - 50);
+                captureEdge(automation, "before-motion");
+                SystemClock.sleep(Math.max(0L, firstMove - SystemClock.uptimeMillis()));
+            } else if (index == 8) {
+                long resume = SystemClock.uptimeMillis() + 4600;
+                SystemClock.sleep(250);
+                captureEdge(automation, "edge-start");
+                SystemClock.sleep(Math.max(0L, resume - 500 - SystemClock.uptimeMillis()));
+                captureEdge(automation, "edge-end");
+                SystemClock.sleep(Math.max(0L, resume - SystemClock.uptimeMillis()));
+            } else if (index < 16) SystemClock.sleep(16);'''
         for old, new in substitutions.items():
             assert source.count(old) == 1, old
             source = source.replace(old, new)
@@ -41,15 +66,22 @@ class EdgeDrag(drawing_input.DrawingInput):
         finally:
             drawing_input.JAVA = original
 
-    def drag_through_edge(self, start, end, edge):
+    def drag_through_edge(self, start, end, edge, output):
         nonce = uuid4().hex
         args = ['-e', 'nonce', nonce, '-e', 'operation', 'stroke', '-e', 'tool', 'finger',
                 '-e', 'ending', 'up', '-e', 'hold', '700', '-e', 'edge', edge]
         for field, number in zip(('x1', 'y1', 'x2', 'y2'), (*start, *end), strict=True):
             args.extend(('-e', field, number))
         result = ui.adb('shell', 'am', 'instrument', '-w', *args, live.PACKAGE + '/.ProbeInstrumentation')
+        (output / 'edge-input.txt').write_text(result)
         for marker in ('INSTRUMENTATION_CODE: -1', 'status=success', 'nonce=' + nonce, 'tool=finger', 'ending=up'):
             assert marker in result, result
+        for label in ('before-motion', 'edge-start', 'edge-end'):
+            path = f'/data/user/0/{live.PACKAGE}/files/edge-{nonce}-{label}.png'
+            pixels = ui.adb('exec-out', 'cat', path, binary=True)
+            assert pixels.startswith(b'\x89PNG\r\n\x1a\n'), label
+            (output / f'drag-held-{label}.png').write_bytes(pixels)
+            ui.adb('shell', 'rm', path)
         return {'nonce': nonce, 'start': start, 'end': end, 'edge': edge, 'held_at_edge_ms': 4_600}
 
 
@@ -101,21 +133,38 @@ def run(apk, schema, output):
     x, y = board.center(root, board.TASK)
     # At the far end, the final standard column fills 380 px at the right. The
     # last custom column has an approximately 140 px visible strip on the left.
-    event = helper.drag_through_edge((x, y), (84, y), 532)
-    ui.wait_for_root(ui.PACKAGE, lambda tree: ui.match_path(tree, 'Приёмка') and ui.match_path(tree, 'Выполненные'),
-                     description='drag scroll exposed the previously hidden final column')
-    ui.snapshot('board-after-edge-drag', expected_package=ui.PACKAGE, required_text='Приёмка')
+    event = helper.drag_through_edge((x, y), (84, y), 515, output)
+    failure = None
+    try:
+        edge = ui.wait_for_root(ui.PACKAGE, lambda tree: (path := ui.match_path(tree, 'Выполненные')) and ui.bounds(path[-1]),
+                                description='held drag scroll reaches the far end of the board')
+        ui.snapshot('board-at-far-edge-after-drop', expected_package=ui.PACKAGE, required_text='Выполненные')
+        _, header_y = board.center(edge, 'Выполненные')
+        # The target cell is partially clipped at edge. Reveal its first card after the drop.
+        ui.adb('shell', 'input', 'swipe', 80, header_y, 340, header_y, 540)
+        board.verify_placement(board.TASK, 'Приёмка')
+        ui.snapshot('board-after-edge-drag', expected_package=ui.PACKAGE, required_text=board.TASK)
+    except AssertionError as error:
+        failure = error
+        ui.snapshot('board-edge-drag-failed', expected_package=ui.PACKAGE)
     ui.adb('shell', 'am', 'force-stop', ui.PACKAGE)
     check = output / 'observed-db'
     db, _, _ = running.copy_database(check)
     try:
         payload = db.execute('SELECT payload FROM object_boards WHERE notebookId=?', (owner,)).fetchone()[0]
-        placement = json.loads(payload)['board']['placements'][identity]
-        assert placement['columnId'] == destination and not placement['deleted'], placement
-        assert db.execute('SELECT isCompleted,notebookId FROM notes WHERE syncId=?', (identity,)).fetchone() == (0, owner)
+        placement = json.loads(payload)['board']['placements'].get(identity)
+        row = db.execute('SELECT isCompleted,notebookId FROM notes WHERE syncId=?', (identity,)).fetchone()
+        persisted = placement is not None and placement['columnId'] == destination and not placement['deleted']
     finally:
         db.close()
         shutil.rmtree(check)
+    (output / 'edge-storage-observed.json').write_text(json.dumps({
+        'destination_placement_persisted': persisted, 'source_record_still_open': row == (0, owner),
+        'placement': placement, 'input': event}, indent=2) + '\n')
+    assert row == (0, owner), row
+    if failure is not None:
+        raise failure
+    assert persisted, placement
     result = {'status': 'success', 'api': api, 'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
               'origin': 'Без колонки', 'destination': 'Приёмка', 'custom_column_count': 4,
               'persisted_in_original_notebook': True, 'event': event}

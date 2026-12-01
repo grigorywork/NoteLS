@@ -142,7 +142,8 @@ def run(apk, schema, output, trials):
     compare = []
     for _ in range(trials):
         ui.tap_when_ready('Список')
-        ui.wait_for_control('Поиск заметок')
+        ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, 'Поиск заметок') and load.note_visible(root, 1),
+                         description='the same notebook is loaded in the ordinary note list before timing')
         reopen.append(helper.measure('single'))
         load.select_comparison(range(1, len(load.BOOKS)))
         ui.wait_for_control('Сравнить')
@@ -154,7 +155,8 @@ def run(apk, schema, output, trials):
                'first_board_ms': cold, 'single_board_ms': reopen, 'compare_six_ms': compare,
                'median_single_ms': median(reopen), 'median_comparison_ms': median(compare),
                'fixture': fixture, 'device_monotonic_clock': True, 'includes_adb_transport': False,
-               'includes_accessibility_observation': True, 'physical_device': False}
+               'includes_accessibility_observation': True, 'ordinary_note_list_loaded_before_toggle': True,
+               'physical_device': False}
     (output / 'device-board-latency-result.json').write_text(json.dumps(outcome, indent=2) + '\n')
     print(json.dumps(outcome))
 

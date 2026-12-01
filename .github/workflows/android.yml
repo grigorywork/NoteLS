@@ -76,15 +76,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46570313453
+          run-id: 46573748538
           name: NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE
-          path: ink-reference-apk
-      - name: Verify the previous stroke preview APK
+          path: previous-apk
+      - name: Verify the preceding board implementation APK
         run: |
-          cd ink-reference-apk
+          cd previous-apk
           sha256sum --strict -c SHA256SUMS
-          grep -Fx 'Источник: 7c7d571b07ef71f5326916eca09fdf0a1af214a8' README.txt
-          printf '%s  %s\n' '32ff3ce915f76051715d912cc2034d413e126d03e615e2258dae7ffab401dd19' NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk | sha256sum --strict -c -
+          grep -Fx 'Источник: 402aadb3abf8ba48bfa69c5db539b9967120e3c7' README.txt
+          printf '%s  %s\n' '11c9518bf03d080652481c5ad9e301750659202a03913c4dc6c410f47970d0c0' NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk | sha256sum --strict -c -
       - name: Enable emulator KVM access
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -100,7 +100,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
           script: |
-            bash scripts/verify_board_optimization.sh checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk reference-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk ink-reference-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk app/schemas/com.notessync.app.data.local.AppDatabase/22.json optimization-proof
+            bash scripts/verify_board_optimization.sh checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk reference-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk previous-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk app/schemas/com.notessync.app.data.local.AppDatabase/22.json optimization-proof
       - uses: actions/upload-artifact@v4
         if: always()
         with:

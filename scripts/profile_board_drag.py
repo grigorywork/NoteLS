@@ -49,12 +49,12 @@ def seed(schema, output):
                 note = identifier(f'{index}-{number}')
                 running.insert(database, 'notes', {'syncId': note, 'notebookId': owner, 'title': f'Card {index}-{number:02d}',
                                                   'isTask': 1, 'updatedAt': number + 20})
-                if column_id:
-                    # Keep an ordinary append visible in each destination with the other cards nearby.
-                    position = number if number < 4 else (index * 100 + number)
-                    placement_column = column_id if number < 4 else background_column
-                    placements[note] = {'noteId': note, 'columnId': placement_column, 'position': position,
-                                        'revision': {'counter': 3 + number, 'replicaId': replica}, 'deleted': False}
+                # Persist four neighbours in each destination, including the unassigned lane.
+                # A normal append must be visible there when the test returns.
+                position = number if number < 4 else (index * 100 + number)
+                placement_column = column_id if number < 4 else background_column
+                placements[note] = {'noteId': note, 'columnId': placement_column, 'position': position,
+                                    'revision': {'counter': 3 + number, 'replicaId': replica}, 'deleted': False}
         running.insert(database, 'object_boards', {'notebookId': owner, 'payload': json.dumps({
             'version': 1, 'board': {'columns': columns, 'placements': placements}
         }, ensure_ascii=False)})
