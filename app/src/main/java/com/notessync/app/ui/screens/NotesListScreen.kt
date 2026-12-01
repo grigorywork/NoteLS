@@ -6,10 +6,15 @@ import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.ui.board.NotebookBoardPane
 import com.notessync.app.ui.board.BoardWorkspaceToolbar
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import com.notessync.app.i18n.uiText
@@ -108,7 +113,7 @@ import com.notessync.app.ui.notes.NotesViewModel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun NotesListScreen(
     onOpenSettings: () -> Unit,
@@ -488,8 +493,17 @@ fun NotesListScreen(
                     }
                     if (visibleBoards.size > 1) {
                         BoxWithConstraints(Modifier.fillMaxSize()) {
-                            val paneWidth = (maxWidth / 2).coerceAtLeast(288.dp)
-                            LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val gap = 4.dp
+                            val paneWidth = ((maxWidth - gap) / 2).coerceAtLeast(288.dp)
+                            val trailingSpace = if (paneWidth * 2 + gap > maxWidth)
+                                (maxWidth - paneWidth).coerceAtLeast(0.dp) else 0.dp
+                            val comparisonScroll = rememberLazyListState()
+                            LazyRow(
+                                Modifier.fillMaxSize(), state = comparisonScroll,
+                                contentPadding = PaddingValues(end = trailingSpace),
+                                horizontalArrangement = Arrangement.spacedBy(gap),
+                                flingBehavior = rememberSnapFlingBehavior(comparisonScroll, SnapPosition.Start)
+                            ) {
                                 items(visibleBoards, key = { it.syncId }) { owner ->
                                     pane(owner, Modifier.width(paneWidth).fillMaxHeight())
                                 }

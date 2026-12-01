@@ -55,38 +55,34 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
 
     suspend fun duplicate(expected: NotebookEntity, active: () -> Boolean, card: NoteCardEntry): Boolean {
         val replica = withContext(Dispatchers.IO) { SyncIdentity.id(context) }
-        return db.withTransaction {
-            val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction false
-            val access = db.noteDao().getAccess(card.id) ?: return@withTransaction false
-            val board = editableBoard(db.objectBoardDao().get(owner.id)) ?: return@withTransaction false
+        val hasCalendarDate = db.withTransaction {
+            val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction null
+            val access = db.noteDao().getAccess(card.id) ?: return@withTransaction null
+            val board = editableBoard(db.objectBoardDao().get(owner.id)) ?: return@withTransaction null
             val protection = ProtectionSession.state.value
             if (!active() || !sameOwner(expected, owner, protection) ||
-                !access.canUseCard(card, owner.id, protection)) return@withTransaction false
-            val source = db.noteDao().getById(card.id) ?: return@withTransaction false
-            val freshProtection = ProtectionSession.state.value
-            if (!active() || !sameOwner(expected, owner, freshProtection) ||
-                !access.canUseCard(card, owner.id, freshProtection)) return@withTransaction false
+                !access.canUseCard(card, owner.id, protection)) return@withTransaction null
             val now = System.currentTimeMillis()
             val identity = UUID.randomUUID().toString()
-            val copied = source.copy(id = 0, syncId = identity, createdAt = now, updatedAt = now, dirty = true,
-                isCompleted = false, taskCompletedAt = null, reminderAt = null, taskElapsedMillis = 0,
-                taskTimerStartedAt = null, taskCountdownMillis = 0, taskCountdownEndAt = null)
-            val newId = db.noteDao().upsert(copied)
-            db.tagDao().copyNoteTags(source.id, newId)
-            db.attachmentDao().getByNoteId(source.id).forEach {
+            val newId = db.noteDao().copyBoardNote(card.id, card.syncId, owner.id, identity, now)
+            if (newId <= 0) return@withTransaction null
+            db.tagDao().copyNoteTags(card.id, newId)
+            db.attachmentDao().getByNoteId(card.id).forEach {
                 db.attachmentDao().upsert(it.copy(id = 0, noteId = newId, syncId = UUID.randomUUID().toString()))
             }
-            val subtasks = db.subtaskDao().get(source.id).map { row ->
+            val subtasks = db.subtaskDao().get(card.id).map { row ->
                 row.item().copy(elapsedMillis = 0, startedAt = null, countdownMillis = 0,
                     countdownEndAt = null, countdownFinishedAt = null)
             }
             if (subtasks.isNotEmpty()) replaceSubtasks(db, newId, subtasks)
-            db.drawingDao().get(source.id)?.let { replaceDrawing(db, newId, it.data) }
-            val column = board.visibleColumnId(source.syncId)
+            db.drawingDao().get(card.id)?.let { replaceDrawing(db, newId, it.data) }
+            val column = board.visibleColumnId(card.syncId)
             val next = board.placeAtEnd(identity, column, board.nextRevision(replica))
             db.objectBoardDao().put(ObjectBoardEntity(owner.id, BoardPayloads.encode(next)))
-            true
-        }
+            !owner.isProtected && !access.isProtected && db.noteDao().getCalendarDay(newId) != null
+        } ?: return false
+        if (hasCalendarDate) runCatching { CalendarWidgetProvider.refreshAll(context) }
+        return true
     }
 
     suspend fun toggleCompletion(expected: NotebookEntity, active: () -> Boolean, card: NoteCardEntry,
