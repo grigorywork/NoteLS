@@ -88,6 +88,9 @@ def verify(apk, new_schema, output):
 
     wait_for_board()
     ui.tap_when_ready(LEGACY_NOTE)
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, 'Закрыть карточку')
+                     and any(node.get('text') == LEGACY_NOTE and node.get('class') == 'android.widget.EditText'
+                             for node in root.iter()), description='the original note opens in the card editor')
     ui.wait_for_control(LEGACY_BODY)
     ui.wait_for_control('Полотно рисунка')
     ui.snapshot('migrated-room21-drawing', expected_package=ui.PACKAGE, required_text=LEGACY_BODY)
