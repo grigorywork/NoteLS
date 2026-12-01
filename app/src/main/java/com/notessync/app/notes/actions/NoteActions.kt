@@ -62,6 +62,7 @@ class NoteActions(context: Context, private val db: AppDatabase = AppDatabase.ge
                         discardedFiles.addAll(db.attachmentDao().getByNoteId(note.id).map { it.filePath })
                         db.attachmentDao().deleteByNoteId(note.id)
                         db.tagDao().detachAllFromNote(note.id)
+                        db.boardStageFactDao().deleteForNote(note.syncId)
                     }
                     if (action in setOf(Action.TRASH, Action.RESTORE, Action.PURGE) &&
                         (note.reminderAt != null || note.taskCountdownEndAt != null)) com.notessync.app.reminders.AlarmReconciler.requireRecovery(app)

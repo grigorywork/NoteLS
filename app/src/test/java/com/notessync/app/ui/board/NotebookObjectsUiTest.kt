@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.Bundle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.SavedStateHandle
 import com.notessync.app.data.local.AppDatabase
+import com.notessync.app.data.board.BoardStageFactPayload
 import com.notessync.app.data.board.NotebookObjectStore
 import com.notessync.app.data.board.ObjectBoardStore
 import com.notessync.app.data.local.entity.NoteEntity
@@ -173,7 +175,7 @@ class NotebookObjectsUiTest {
     @Test fun `analytics input from board overflow saves details without moving the card`() {
         val db = AppDatabase.get(context)
         val columnId = UUID.randomUUID().toString()
-        val (book, objectId) = runBlocking {
+        val (book, objectId, note) = runBlocking {
             val newBook = NotebookEntity(name = "Работа")
             val book = newBook.copy(id = db.notebookDao().upsert(newBook))
             val task = NoteEntity(notebookId = book.id, title = "Комплект документов", isTask = true)
@@ -186,7 +188,7 @@ class NotebookObjectsUiTest {
                 board.putColumn(BoardColumn(columnId, "Сдано", 0, revision, role = BoardColumnRole.HANDOVER))
                     .placeAtEnd(task.syncId, columnId, revision)
             })
-            book to objectId
+            Triple(book, objectId, task.copy(id = noteId))
         }
         val model = NotesViewModel(context).also {
             models.put("home", it)
@@ -201,14 +203,31 @@ class NotebookObjectsUiTest {
         compose.onNodeWithContentDescription("Действия с доской").performClick()
         compose.onNode(hasText("Аналитика") and hasAnyAncestor(isPopup())).performClick()
         await("Сейчас на этапах")
-        compose.onNodeWithText("Внести данные").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText("Внести данные").fetchSemanticsNodes().any {
+                !it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled)
+            }
+        }
+        compose.onNodeWithText("Внести данные").assertIsEnabled().performClick()
         compose.onNodeWithTag("board-fact-recipient").performTextInput("Технадзор")
         compose.onNodeWithTag("board-fact-comment").performTextInput("Рег. № 17")
         compose.onNodeWithText("Сохранить").performClick()
         await("Сейчас на этапах")
         val stored = runBlocking { requireNotNull(db.notebookObjectDao().get(book.id, objectId)?.boardPayload) }
         val board = (BoardPayloads.decode(stored) as BoardPayload.Editable).board
-        val fact = board.facts.values.single()
+        val fact = runBlocking {
+            val row = requireNotNull(db.boardStageFactDao().get(book.id, objectId, note.syncId, columnId))
+            BoardStageFactPayload.decode(row.payload)
+        }
+        org.junit.Assert.assertTrue(board.facts.isEmpty())
+        await("Сохранённые данные")
+        compose.onNodeWithText("Технадзор").assertIsDisplayed()
+        compose.onNodeWithText("Рег. № 17").performClick()
+        compose.onNodeWithTag("board-fact-recipient").assertIsDisplayed()
+        runBlocking { db.noteDao().update(note.copy(isProtected = true)) }
+        await("Сейчас на этапах")
+        compose.onNodeWithText("Технадзор").assertDoesNotExist()
+        compose.onNodeWithTag("board-fact-recipient").assertDoesNotExist()
         assertEquals("Технадзор", fact.recipient)
         assertEquals("Рег. № 17", fact.comment)
         assertEquals(columnId, board.visibleColumnId(fact.noteId))

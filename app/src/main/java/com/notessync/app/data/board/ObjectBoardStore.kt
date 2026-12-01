@@ -14,7 +14,9 @@ import com.notessync.app.notes.NotebookTarget
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.BoardStageFact
 import com.notessync.app.notes.board.ObjectBoard
+import com.notessync.app.notes.board.boardFactOrder
 import com.notessync.app.reminders.AlarmReconciler
 import com.notessync.app.security.ProtectionSession
 import com.notessync.app.security.ProtectionState
@@ -22,10 +24,57 @@ import com.notessync.app.sync.auto.SyncIdentity
 import com.notessync.app.ui.tasks.TaskCompletion
 import com.notessync.app.widget.CalendarWidgetProvider
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
 internal class ObjectBoardStore(private val context: Context, private val db: AppDatabase) {
+    fun observeFacts(owner: NotebookEntity, objectId: String?, protection: ProtectionState) =
+        db.boardStageFactDao().observe(
+            owner.id, owner.syncId, objectId.orEmpty(), owner.id in protection.notebookIds, protection.taskSyncIds.toList()
+        ).distinctUntilChanged().map { rows -> rows.map(BoardStageFactPayload::decode) }.flowOn(Dispatchers.Default)
+
+    suspend fun saveFact(
+        expected: NotebookEntity,
+        active: () -> Boolean,
+        card: NoteCardEntry,
+        objectId: String?,
+        columnId: String,
+        expectedFact: BoardStageFact?,
+        date: Long?,
+        recipient: String,
+        comment: String
+    ): Boolean {
+        val replica = withContext(Dispatchers.IO) { SyncIdentity.id(context) }
+        return db.withTransaction {
+            val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction false
+            val board = readBoard(owner.id, objectId) ?: return@withTransaction false
+            val access = db.noteDao().getAccess(card.id) ?: return@withTransaction false
+            val task = db.noteDao().getTaskMetadata(card.id)
+            val member = isMember(owner.id, card.syncId, objectId)
+            val dao = db.boardStageFactDao()
+            val row = dao.get(owner.id, objectId.orEmpty(), card.syncId, columnId)
+            val imported = board.facts["${card.syncId}/$columnId"]
+            val current = listOfNotNull(row?.let { BoardStageFactPayload.decode(it.payload) }, imported)
+                .maxWithOrNull(boardFactOrder)
+            val protection = ProtectionSession.state.value
+            if (!active() || !member || !sameOwner(expected, owner, protection) ||
+                !access.canUseCard(card, owner.id, protection) || task?.isTask != true ||
+                board.columns[columnId]?.deleted != false || current != expectedFact
+            ) return@withTransaction false
+            if (current?.dateEpochDay == date && current?.recipient.orEmpty() == recipient &&
+                current?.comment.orEmpty() == comment
+            ) return@withTransaction true
+            val counter = current?.revision?.counter ?: 0L
+            if (counter == Long.MAX_VALUE) return@withTransaction false
+            val value = BoardStageFact(card.syncId, columnId, date, recipient, comment, BoardRevision(counter + 1, replica))
+            dao.put(BoardStageFactPayload.row(owner.id, objectId, value))
+            true
+        }
+    }
+
     suspend fun canOpen(expected: NotebookEntity, card: NoteCardEntry, objectId: String? = null): Boolean = db.withTransaction {
         val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction false
         val access = db.noteDao().getAccess(card.id) ?: return@withTransaction false

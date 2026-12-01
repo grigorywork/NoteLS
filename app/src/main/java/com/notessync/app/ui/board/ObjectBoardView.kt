@@ -120,9 +120,7 @@ internal fun ObjectBoardView(
     val columnBorder = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant.copy(alpha = .50f))
     val workflow = columns.any { it.templateColumnId != null }
     val (completed, active) = remember(notes, board, workflow) {
-        notes.partition {
-            it.isTask && it.isCompleted && (!workflow || board.visibleColumnId(it.syncId) == null)
-        }
+        notes.partition { isCompletedBoardCard(board, workflow, it) }
     }
     val notesByIdentity = remember(notes) { notes.associateBy(NoteCardEntry::identity) }
     val cards = remember(active, board) {
@@ -173,7 +171,7 @@ internal fun ObjectBoardView(
     fun drop(card: NoteCardEntry, destination: String?) {
         when {
             destination == COMPLETED_COLUMN -> if (card.isTask && !card.isCompleted) onComplete(card)
-            card.isTask && card.isCompleted && (!workflow || board.visibleColumnId(card.syncId) == null) ->
+            isCompletedBoardCard(board, workflow, card) ->
                 onMoveCompleted(card, destination)
             else -> moveCard(card, destination)
         }
@@ -580,6 +578,9 @@ internal sealed interface BoardCountdown {
 }
 
 internal fun boardColumnWidth(container: Dp): Dp = (container - 36.dp).coerceIn(220.dp, 304.dp)
+
+internal fun isCompletedBoardCard(board: ObjectBoard, workflow: Boolean, card: NoteCardEntry) =
+    card.isTask && card.isCompleted && (!workflow || board.visibleColumnId(card.syncId) == null)
 
 private const val COMPLETED_COLUMN = "completed"
 private val completedColumn = BoardColumn(COMPLETED_COLUMN, "", Long.MAX_VALUE, BoardRevision(0, ""))

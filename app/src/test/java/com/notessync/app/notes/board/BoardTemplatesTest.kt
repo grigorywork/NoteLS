@@ -54,5 +54,27 @@ class BoardTemplatesTest {
         assertEquals(populated.placements[note], updated.placements[note])
     }
 
+    @Test fun independentlyAppliedTemplatesConvergeAndDeletedStagesGetFreshIdentities() {
+        val empty = ObjectBoard()
+        val preview = empty.planTemplate(template)
+        val scope = uuid(30)
+        val project = uuid(31)
+        val generated = empty.stableTemplateColumnIds(scope, project, template, preview)
+        assertFalse(generated == empty.stableTemplateColumnIds(scope, uuid(32), template, preview))
+        val first = requireNotNull(empty.applyTemplate(template, preview, emptyMap(), generated, BoardRevision(1, replica)))
+        val second = requireNotNull(empty.applyTemplate(template, preview, emptyMap(),
+            empty.stableTemplateColumnIds(scope, project, template, preview), BoardRevision(1, uuid(99))))
+        assertEquals(documentStageNames, first.merge(second).visibleColumns().map { it.name })
+
+        val removed = first.visibleColumns().first()
+        val tombstoned = first.putColumn(removed.copy(deleted = true, revision = first.nextRevision(replica)))
+        val newPreview = tombstoned.planTemplate(template)
+        val ids = tombstoned.stableTemplateColumnIds(scope, project, template, newPreview)
+        assertFalse(removed.id in ids.values)
+        val reapplied = requireNotNull(tombstoned.applyTemplate(template, newPreview, emptyMap(), ids, tombstoned.nextRevision(replica)))
+        assertTrue(reapplied.columns.getValue(removed.id).deleted)
+        assertEquals(documentStageNames, reapplied.visibleColumns().map { it.name })
+    }
+
     private fun uuid(value: Int) = "10000000-0000-0000-0000-" + value.toString().padStart(12, '0')
 }

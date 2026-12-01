@@ -41,7 +41,7 @@ object BackupManager {
     private val tables = listOf(
         "notebooks", "tags", "notes", "note_tag_cross_ref", "attachments", "custom_quotes",
         "quote_library_state", "note_subtasks", "note_drawings", "object_boards",
-        "notebook_object_modes", "notebook_objects", "notebook_object_assignments", "board_templates"
+        "notebook_object_modes", "notebook_objects", "notebook_object_assignments", "board_templates", "board_stage_facts"
     )
 
     fun noteChanged() { revision.incrementAndGet() }
@@ -191,6 +191,7 @@ object BackupManager {
                     com.notessync.app.data.board.validateBoardSnapshot(packed) { job.ensureActive() }
                     com.notessync.app.data.board.validateNotebookObjectSnapshot(packed) { job.ensureActive() }
                     com.notessync.app.data.board.validateBoardTemplates(packed) { job.ensureActive() }
+                    com.notessync.app.data.board.validateBoardStageFactSnapshot(packed) { job.ensureActive() }
                     val count = packed.query("SELECT COUNT(*) FROM notes WHERE isDeleted = 0").use {
                         check(it.moveToFirst()); it.getLong(0)
                     }

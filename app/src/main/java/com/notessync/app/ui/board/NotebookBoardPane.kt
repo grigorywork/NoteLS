@@ -18,12 +18,12 @@ import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.notes.board.BoardPlacement
-import com.notessync.app.notes.board.BoardStageFact
 import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.QueueTarget
 import com.notessync.app.notes.board.applyTemplate
 import com.notessync.app.notes.board.moveInQueue
-import com.notessync.app.notes.board.putFact
+import com.notessync.app.notes.board.boardFactOrder
+import com.notessync.app.notes.board.stableTemplateColumnIds
 import com.notessync.app.security.ProtectionState
 import com.notessync.app.security.visibleNotes
 import com.notessync.app.ui.notes.NoteSort
@@ -35,7 +35,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 @Composable
 internal fun NotebookBoardPane(
@@ -164,9 +163,9 @@ internal fun NotebookBoardPane(
                         saved
                     },
                     apply = { template, preview, destinations ->
-                        val newIds = template.columns.associate { it.id to UUID.randomUUID().toString() }
                         var mapped = false
                         val saved = edit(null) { board, revision ->
+                            val newIds = board.stableTemplateColumnIds(owner.syncId, objectId, template, preview)
                             val updated = board.applyTemplate(template, preview, destinations, newIds, revision)
                             mapped = updated != null
                             updated ?: board
@@ -184,19 +183,30 @@ internal fun NotebookBoardPane(
                     val rows by flow.collectAsStateWithLifecycle(emptyList())
                     remember(rows, notebooks, protection) { visibleNotes(rows, notebooks, protection) }
                 }
-                BoardAnalyticsDialog(currentPayload.board, analysisCards, dismiss = { showAnalytics = false }) {
-                        task, stage, expected, date, recipient, comment ->
-                    var written = false
-                    val saved = edit(task) { board, revision ->
-                        val fact = BoardStageFact(task.syncId, stage.id, date, recipient, comment, revision)
-                        if (board.columns[stage.id]?.deleted != false || board.facts[fact.key] != expected) board
-                        else {
-                            written = true
-                            board.putFact(fact)
+                val factsFlow = remember(owner.id, owner.syncId, objectId, protection) { store.observeFacts(owner, objectId, protection) }
+                val storedFacts by factsFlow.collectAsStateWithLifecycle(initialValue = null)
+                val inlineFacts = currentPayload.board.facts
+                val facts = remember(storedFacts, inlineFacts) {
+                    storedFacts?.let { values ->
+                        val merged = inlineFacts.toMutableMap()
+                        for (value in values) {
+                            val previous = merged[value.key]
+                            if (previous == null || boardFactOrder.compare(value, previous) > 0) merged[value.key] = value
                         }
+                        merged
                     }
-                    if (saved && !written && currentActive()) onError()
-                    saved && written
+                }
+                BoardAnalyticsDialog(currentPayload.board, analysisCards, facts, dismiss = { showAnalytics = false }) {
+                        task, stage, expected, date, recipient, comment ->
+                    val saved = try {
+                        store.saveFact(owner, { currentActive() }, task, objectId, stage.id, expected, date, recipient, comment)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        false
+                    }
+                    if (!saved && currentActive()) onError()
+                    saved
                 }
             }
         }

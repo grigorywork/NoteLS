@@ -104,14 +104,14 @@ class RoomSyncDataSource(
                     tags[row.note.id].orEmpty().map { it.name }, files[row.note.id].orEmpty(), row.linkedNotebookDiary, children[row.note.id].orEmpty().map { it.item() },
                     if (row.note.isPurged) "" else row.linkedDrawingData))
             }
-            Triple(notebooks, notes, captureWorkspaceChanges(workspaceRows))
+            Triple(notebooks, notes, workspaceRows)
         }
         val notes = ArrayList<NoteDto>(snapshot.second.size)
         for (row in snapshot.second) {
             currentCoroutineContext().ensureActive()
             notes.add(row.note.toDto(row.notebook, row.tags, row.files.mapNotNull { it.toDto(row.note.syncId) }, row.diary, row.subtasks, row.drawing))
         }
-        ChangeSet(notebooks = snapshot.first, notes = notes, workspace = snapshot.third)
+        ChangeSet(notebooks = snapshot.first, notes = notes, workspace = captureWorkspaceChanges(snapshot.third))
     }
 
     override suspend fun applyChanges(changes: ChangeSet): ApplyStats = withContext(Dispatchers.IO) {
@@ -152,6 +152,7 @@ class RoomSyncDataSource(
                     if (entity.isDeleted) db.noteDao().detachDeletedNotebook(storedId)
                     if (diary && local?.isDiary == false) {
                         db.objectBoardDao().delete(storedId)
+                        db.boardStageFactDao().deleteForNotebook(storedId)
                         val objects = db.notebookObjectDao()
                         objects.deleteAssignments(storedId)
                         objects.deleteObjects(storedId)
@@ -289,6 +290,7 @@ class RoomSyncDataSource(
             db.noteDao().update(entity)
             existing.id
         }
+        if (entity.isPurged) db.boardStageFactDao().deleteForNote(entity.syncId)
         val children = if (entity.isPurged) emptyList() else (dto.subtasks ?: db.subtaskDao().get(localId).map { it.item() })
             .let { rows -> if (entity.isDeleted || (entity.isTask && entity.isCompleted)) rows.map { it.paused(System.currentTimeMillis()) } else rows }
         com.notessync.app.data.subtasks.replaceSubtasks(db, localId, children)

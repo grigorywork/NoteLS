@@ -2,14 +2,22 @@ package com.notessync.app.sync.android
 
 import android.app.Application
 import androidx.room.Room
+import androidx.room.withTransaction
+import com.notessync.app.data.board.BoardStageFactPayload
 import com.notessync.app.data.board.BoardTemplateStore
+import com.notessync.app.data.board.ObjectBoardStore
 import com.notessync.app.data.board.NotebookObjectStore
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NotebookEntity
+import com.notessync.app.notes.actions.NoteActions
+import com.notessync.app.notes.board.BoardColumn
 import com.notessync.app.notes.board.BoardColumnRole
+import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.BoardStageFact
 import com.notessync.app.notes.board.BoardTemplateColumn
 import com.notessync.app.sync.protocol.ChangeSet
+import com.notessync.app.security.ProtectionState
 import com.notessync.app.sync.protocol.SyncMessage
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -76,5 +84,63 @@ class WorkspaceSyncTest {
         assertTrue(objects.move(book, noteId, task.syncId, null) { true })
         receiver.applyChanges(sender.getChangesSince(Long.MAX_VALUE))
         assertNull(requireNotNull(right.notebookObjectDao().assignment(task.syncId)).objectId)
+    }
+
+    @Test fun disjointFactsConvergeAndPurgedTasksCannotRecoverThemFromAnOlderPacket() = runBlocking {
+        val seed = NotebookEntity(name = "Работа")
+        val owner = seed.copy(id = left.notebookDao().upsert(seed))
+        val objects = NotebookObjectStore(context, left)
+        assertTrue(objects.setMode(owner, true) { true })
+        val project = requireNotNull(objects.create(owner, "Школа") { true }).id
+        val stage = UUID.randomUUID().toString()
+        val leftBoard = ObjectBoardStore(context, left)
+        assertTrue(leftBoard.edit(owner, { true }, objectId = project) { board, revision ->
+            board.putColumn(BoardColumn(stage, "Сдано", 0, revision, role = BoardColumnRole.HANDOVER))
+        })
+        val tasks = List(750) { item -> NoteEntity(notebookId = owner.id, title = "Task ${item + 1}", isTask = true) }
+        left.withTransaction {
+            for (note in tasks) {
+                val id = left.noteDao().upsert(note)
+                check(objects.move(owner, id, note.syncId, project) { true })
+            }
+        }
+        val sender = RoomSyncDataSource(context, left)
+        val receiver = RoomSyncDataSource(context, right)
+        receiver.applyChanges(sender.getChangesSince(0))
+        val other = requireNotNull(right.notebookDao().getBySyncId(owner.syncId))
+        val revisions = List(2) { BoardRevision(1, UUID.randomUUID().toString()) }
+        val expected = tasks.mapIndexed { item, task ->
+            BoardStageFact(task.syncId, stage, 20_797L, "Recipient ${item + 1}", "x".repeat(500), revisions[item / 375])
+        }
+        left.boardStageFactDao().put(expected.take(375).map { BoardStageFactPayload.row(owner.id, project, it) })
+        right.boardStageFactDao().put(expected.drop(375).map { BoardStageFactPayload.row(other.id, project, it) })
+
+        suspend fun packet(source: RoomSyncDataSource): ChangeSet {
+            val encoded = SyncMessage.encode(SyncMessage.Changes(source.getChangesSince(Long.MAX_VALUE)))
+            return (SyncMessage.decode(encoded) as SyncMessage.Changes).set
+        }
+
+        val leftPacket = packet(sender)
+        val rightPacket = packet(receiver)
+        assertEquals(375, leftPacket.workspace?.notebooks?.single()?.facts?.size)
+        assertEquals(375, rightPacket.workspace?.notebooks?.single()?.facts?.size)
+        sender.applyChanges(rightPacket)
+        receiver.applyChanges(leftPacket)
+        assertEquals(expected.toSet(), leftBoard.observeFacts(owner, project, ProtectionState()).first().toSet())
+        assertEquals(expected.toSet(), ObjectBoardStore(context, right).observeFacts(other, project, ProtectionState()).first().toSet())
+
+        val old = packet(sender)
+        val purged = requireNotNull(left.noteDao().getBySyncId(tasks.first().syncId))
+        val actions = NoteActions(context, left)
+        assertEquals(1, actions.apply(setOf(purged.id), NoteActions.Action.TRASH))
+        assertEquals(1, actions.apply(setOf(purged.id), NoteActions.Action.PURGE))
+        assertNull(left.boardStageFactDao().get(owner.id, project, purged.syncId, stage))
+        receiver.applyChanges(packet(sender))
+        assertNull(right.boardStageFactDao().get(other.id, project, purged.syncId, stage))
+        sender.applyChanges(old)
+        receiver.applyChanges(old)
+        assertNull(left.boardStageFactDao().get(owner.id, project, purged.syncId, stage))
+        assertNull(right.boardStageFactDao().get(other.id, project, purged.syncId, stage))
+        assertEquals(749, leftBoard.observeFacts(owner, project, ProtectionState()).first().size)
     }
 }

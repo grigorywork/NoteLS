@@ -1,6 +1,7 @@
 package com.notessync.app.sync.android
 
 import androidx.room.withTransaction
+import com.notessync.app.data.board.BoardStageFactPayload
 import com.notessync.app.data.board.BoardTemplatePayload
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.dao.BoardTemplateEntity
@@ -10,7 +11,9 @@ import com.notessync.app.data.local.entity.NotebookObjectEntity
 import com.notessync.app.data.local.entity.NotebookObjectModeEntity
 import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.boardFactOrder
 import com.notessync.app.sync.protocol.BoardTemplateDto
+import com.notessync.app.sync.protocol.NotebookBoardFactDto
 import com.notessync.app.sync.protocol.NotebookObjectAssignmentDto
 import com.notessync.app.sync.protocol.NotebookObjectDto
 import com.notessync.app.sync.protocol.NotebookWorkspaceDto
@@ -33,6 +36,9 @@ internal fun captureWorkspaceChanges(snapshot: List<WorkspaceSyncRow>): Workspac
                 },
                 assignments = group.filter { it.kind == 2 }.map {
                     NotebookObjectAssignmentDto(requireNotNull(it.id), it.parentObject, it.revision())
+                },
+                facts = group.filter { it.kind == 4 }.map {
+                    NotebookBoardFactDto(it.parentObject, BoardStageFactPayload.decode(requireNotNull(it.payload)))
                 }
             )
         },
@@ -95,6 +101,33 @@ internal suspend fun AppDatabase.applyWorkspaceChanges(workspace: WorkspaceChang
                 wrote
             }
             bookChanged = bookChanged || updated
+        }
+        for ((scope, facts) in book.facts.groupBy { it.objectId to it.fact.columnId }) {
+            val (objectId, columnId) = scope
+            for (group in facts.chunked(64)) {
+                val updated = updateWorkspace(book.notebookSyncId) { owner ->
+                    if (objectId != null && dao.objectOwners(listOf(objectId)).singleOrNull()?.notebookId != owner) {
+                        return@updateWorkspace false
+                    }
+                    val storage = boardStageFactDao()
+                    val noteIds = group.map { it.fact.noteId }.distinct()
+                    val purged = storage.purgedNotes(noteIds).toHashSet()
+                    val existing = storage.getForStage(owner, objectId.orEmpty(), columnId, noteIds)
+                        .associateBy { it.noteSyncId }
+                    val writes = group.mapNotNull { entry ->
+                        val fact = entry.fact
+                        if (fact.noteId in purged) return@mapNotNull null
+                        val previous = existing[fact.noteId]
+                        if (previous != null && boardFactOrder.compare(fact, BoardStageFactPayload.decode(previous.payload)) <= 0) {
+                            return@mapNotNull null
+                        }
+                        BoardStageFactPayload.row(owner, objectId, fact)
+                    }
+                    if (writes.isNotEmpty()) storage.put(writes)
+                    writes.isNotEmpty()
+                }
+                bookChanged = bookChanged || updated
+            }
         }
         if (bookChanged) changed.add(book.notebookSyncId)
     }
