@@ -447,51 +447,55 @@ fun NotesListScreen(
                     )
                     val visibleBoards = if (!boardStarted) emptyList() else if (comparison.isEmpty()) listOfNotNull(boardOwner)
                         else comparison.mapNotNull { syncId -> readableBoards.firstOrNull { it.syncId == syncId } }
-                    BoxWithConstraints(Modifier.fillMaxSize()) {
-                        val paneWidth = if (visibleBoards.size > 1) (maxWidth / 2).coerceAtLeast(288.dp) else maxWidth
-                        LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            userScrollEnabled = visibleBoards.size > 1) {
-                            items(visibleBoards, key = { it.syncId }) { owner ->
-                                key(owner.syncId, boardProtection, query, sort, listSession) {
-                                    Column(Modifier.width(paneWidth).fillMaxHeight()) {
-                                        if (comparison.isNotEmpty()) {
-                                            Text(owner.name, Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                                style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                                        }
-                                        NotebookBoardPane(
-                                            owner, boardDatabase, boardStore, viewModel, notebooks, boardProtection,
-                                            query, sort, taskTime, { boardActive(owner) },
-                                            onDeadlineChanged = { deadline ->
-                                                if (deadline == null) boardDeadlines.remove(owner.syncId)
-                                                else boardDeadlines[owner.syncId] = deadline
-                                            },
-                                            onError = { performBoardAction { false } },
-                                            onCreate = { column, task -> openBoardEntry(owner, column, task) },
-                                            onOpen = { note ->
-                                                performBoardAction {
-                                                    if (!boardActive(owner) || !boardStore.canOpen(owner, note) || !boardActive(owner)) false
-                                                    else {
-                                                        if (onOpenBoardEntry != null) onOpenBoardEntry(owner, note)
-                                                        else onOpenEditor(note.id, note.isTask)
-                                                        true
-                                                    }
-                                                }
-                                            },
-                                            onDuplicate = { card ->
-                                                performBoardAction { boardStore.duplicate(owner, { boardActive(owner) }, card) }
-                                            },
-                                            onComplete = { card ->
-                                                performBoardAction { boardStore.toggleCompletion(owner, { boardActive(owner) }, card) }
-                                            },
-                                            onMoveCompleted = { card, column ->
-                                                performBoardAction { boardStore.toggleCompletion(owner, { boardActive(owner) }, card, true, column) }
-                                            }
-                                        )
-                                    }
+                    val pane: @Composable (NotebookEntity, Modifier) -> Unit = { owner, modifier ->
+                        key(owner.syncId, boardProtection, query, sort, listSession) {
+                            Column(modifier) {
+                                if (comparison.isNotEmpty()) {
+                                    Text(owner.name, Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        style = MaterialTheme.typography.titleSmall, maxLines = 1)
                                 }
+                                NotebookBoardPane(
+                                    owner, boardDatabase, boardStore, viewModel, notebooks, boardProtection,
+                                    query, sort, taskTime, { boardActive(owner) },
+                                    onDeadlineChanged = { deadline ->
+                                        if (deadline == null) boardDeadlines.remove(owner.syncId)
+                                        else boardDeadlines[owner.syncId] = deadline
+                                    },
+                                    onError = { performBoardAction { false } },
+                                    onCreate = { column, task -> openBoardEntry(owner, column, task) },
+                                    onOpen = { note ->
+                                        performBoardAction {
+                                            if (!boardActive(owner) || !boardStore.canOpen(owner, note) || !boardActive(owner)) false
+                                            else {
+                                                if (onOpenBoardEntry != null) onOpenBoardEntry(owner, note)
+                                                else onOpenEditor(note.id, note.isTask)
+                                                true
+                                            }
+                                        }
+                                    },
+                                    onDuplicate = { card ->
+                                        performBoardAction { boardStore.duplicate(owner, { boardActive(owner) }, card) }
+                                    },
+                                    onComplete = { card ->
+                                        performBoardAction { boardStore.toggleCompletion(owner, { boardActive(owner) }, card) }
+                                    },
+                                    onMoveCompleted = { card, column ->
+                                        performBoardAction { boardStore.toggleCompletion(owner, { boardActive(owner) }, card, true, column) }
+                                    }
+                                )
                             }
                         }
                     }
+                    if (visibleBoards.size > 1) {
+                        BoxWithConstraints(Modifier.fillMaxSize()) {
+                            val paneWidth = (maxWidth / 2).coerceAtLeast(288.dp)
+                            LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                items(visibleBoards, key = { it.syncId }) { owner ->
+                                    pane(owner, Modifier.width(paneWidth).fillMaxHeight())
+                                }
+                            }
+                        }
+                    } else visibleBoards.singleOrNull()?.let { pane(it, Modifier.fillMaxSize()) }
                     return@Column
                 }
 
