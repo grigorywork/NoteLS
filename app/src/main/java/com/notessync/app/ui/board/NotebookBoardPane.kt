@@ -198,15 +198,13 @@ internal fun NotebookBoardPane(
                 }
                 BoardAnalyticsDialog(currentPayload.board, analysisCards, facts, dismiss = { showAnalytics = false }) {
                         task, stage, expected, date, recipient, comment ->
-                    val saved = try {
+                    try {
                         store.saveFact(owner, { currentActive() }, task, objectId, stage.id, expected, date, recipient, comment)
                     } catch (error: CancellationException) {
                         throw error
                     } catch (_: Exception) {
                         false
                     }
-                    if (!saved && currentActive()) onError()
-                    saved
                 }
             }
         }
