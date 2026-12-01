@@ -111,12 +111,13 @@ def run(apk, schema, output):
     ui.tap_when_ready('Толстая линия')
     ui.tap_when_ready('Рисовать')
     pad = paper()
-    ui.snapshot('board-paper-before-long-ink', expected_package=ui.PACKAGE, required_text='Полотно рисунка')
+    ui.snapshot('board-paper-before-long-ink', expected_package=ui.PACKAGE, required_text=board.NOTE)
     ui.adb('shell', 'dumpsys', 'gfxinfo', ui.PACKAGE, 'reset')
     event = helper.ink(pad, 640, 'up')
     time.sleep(.2)
     frames = report_frames(output)
-    ui.snapshot('board-paper-after-long-ink', expected_package=ui.PACKAGE, required_text='Полотно рисунка')
+    paper()
+    ui.snapshot('board-paper-after-long-ink', expected_package=ui.PACKAGE, required_text=board.NOTE)
     cancelled = helper.ink(pad, 180, 'cancel')
     row = read_drawing(*row_identity)
     vectors = drawing.vectors(row, 1)
@@ -127,7 +128,8 @@ def run(apk, schema, output):
     assert max(p['x'] for p in points) - min(p['x'] for p in points) >= 2_500
     assert max(p['y'] for p in points) - min(p['y'] for p in points) >= 1_000
     open_card()
-    ui.snapshot('board-paper-after-reopen', expected_package=ui.PACKAGE, required_text='Полотно рисунка')
+    paper()
+    ui.snapshot('board-paper-after-reopen', expected_package=ui.PACKAGE, required_text=board.NOTE)
     assert read_drawing(*row_identity) == row
     geometry = [[p['x'], p['y']] for p in points]
     result = {'status': 'success', 'api': api, 'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),

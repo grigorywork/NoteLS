@@ -73,6 +73,18 @@ jobs:
           sha256sum --strict -c SHA256SUMS
           grep -Fx 'Источник: 99a135d04d91271ac6c28a89a720e98c4cf50d55' README.txt
           printf '%s  %s\n' '3d5e977c34a5fffb0263110adbb9f09c6c3cfa10bdafdf29f0a80f5802926a2d' NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk | sha256sum --strict -c -
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46570313453
+          name: NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE
+          path: ink-reference-apk
+      - name: Verify the previous stroke preview APK
+        run: |
+          cd ink-reference-apk
+          sha256sum --strict -c SHA256SUMS
+          grep -Fx 'Источник: 7c7d571b07ef71f5326916eca09fdf0a1af214a8' README.txt
+          printf '%s  %s\n' '32ff3ce915f76051715d912cc2034d413e126d03e615e2258dae7ffab401dd19' NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk | sha256sum --strict -c -
       - name: Enable emulator KVM access
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -88,7 +100,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
           script: |
-            bash scripts/verify_board_optimization.sh checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk reference-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk app/schemas/com.notessync.app.data.local.AppDatabase/22.json optimization-proof
+            bash scripts/verify_board_optimization.sh checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk reference-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk ink-reference-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk app/schemas/com.notessync.app.data.local.AppDatabase/22.json optimization-proof
       - uses: actions/upload-artifact@v4
         if: always()
         with:

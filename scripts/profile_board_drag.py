@@ -37,6 +37,9 @@ def seed(schema, output):
         replica = identifier('replica')
         columns = {}
         placements = {}
+        background_column = identifier('background')
+        columns[background_column] = {'id': background_column, 'name': 'Фон', 'position': 3,
+                                      'revision': {'counter': 3, 'replicaId': replica}, 'deleted': False}
         for index, name in enumerate(COLUMNS):
             column_id = identifier(name) if index else None
             if column_id:
@@ -46,9 +49,11 @@ def seed(schema, output):
                 note = identifier(f'{index}-{number}')
                 running.insert(database, 'notes', {'syncId': note, 'notebookId': owner, 'title': f'Card {index}-{number:02d}',
                                                   'isTask': 1, 'updatedAt': number + 20})
-                # The moving card's low UUID keeps it visible when placement ties at Long.MAX_VALUE.
                 if column_id:
-                    placements[note] = {'noteId': note, 'columnId': column_id, 'position': 2**63 - 1,
+                    # Keep an ordinary append visible in each destination with the other cards nearby.
+                    position = number if number < 4 else (index * 100 + number)
+                    placement_column = column_id if number < 4 else background_column
+                    placements[note] = {'noteId': note, 'columnId': placement_column, 'position': position,
                                         'revision': {'counter': 3 + number, 'replicaId': replica}, 'deleted': False}
         running.insert(database, 'object_boards', {'notebookId': owner, 'payload': json.dumps({
             'version': 1, 'board': {'columns': columns, 'placements': placements}
@@ -110,9 +115,13 @@ def run(apk, schema, output):
         time.sleep(.25)  # Existing finite card-placement animation is settled before resetting graphics counters.
         ui.adb('shell', 'dumpsys', 'gfxinfo', ui.PACKAGE, 'reset')
         event = input_helper.drag(tool, (start_x, start_y, target_x, start_y), hold=700 if tool == 'finger' else 0)
-        root = board.verify_placement(board.TASK, destination)
         raw = ui.adb('shell', 'dumpsys', 'gfxinfo', ui.PACKAGE, 'framestats')
         (output / f'{index}-{tool}-framestats.txt').write_text(raw)
+        try:
+            root = board.verify_placement(board.TASK, destination)
+        except AssertionError:
+            ui.snapshot(f'{index}-{tool}-failed-placement', expected_package=ui.PACKAGE)
+            raise
         durations = duration_samples(raw)
         assert len(durations) >= 4, durations
         measurements.append({'destination': destination, 'event': event, 'frames': len(durations),
