@@ -17,6 +17,7 @@ import com.notessync.app.sync.crypto.PairingSecret
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.FrameTransport
+import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.qr.SyncQr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

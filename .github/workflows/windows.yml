@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - 'desktop/**'
+      - 'scripts/windows_port_phone_probe.py'
       - '.github/workflows/windows.yml'
       - 'gradle/wrapper/**'
       - 'app/src/main/java/com/notessync/app/notes/board/**'
@@ -22,6 +23,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: notels-windows-${{ github.ref }}
@@ -55,6 +57,31 @@ jobs:
           if ($process.ExitCode -ne 0) { throw ("NoteLS exited with " + $process.ExitCode) }
           $result = Get-Content -Raw (Join-Path $data 'window-ready.txt')
           if ($result.Trim() -ne 'NoteLS Windows ready') { throw 'Missing packaged GUI evidence.' }
+      - name: Install MSI and launch the installed application
+        shell: pwsh
+        run: |
+          $msi = @(Get-ChildItem desktop/build/compose/binaries/main/msi/*.msi)
+          if ($msi.Count -ne 1) { throw 'Expected one Windows MSI.' }
+          $log = Join-Path $env:RUNNER_TEMP 'NoteLS MSI.log'
+          $arguments = '/i "' + $msi[0].FullName + '" /qn /norestart /l*v "' + $log + '"'
+          $installer = Start-Process msiexec.exe -ArgumentList $arguments -Wait -PassThru
+          if ($installer.ExitCode -ne 0) {
+            Get-Content $log -Tail 60
+            throw ('Windows Installer exited with ' + $installer.ExitCode)
+          }
+          $app = Get-Item (Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe')
+          $data = Join-Path $env:RUNNER_TEMP 'NoteLS installed smoke'
+          New-Item -ItemType Directory -Force $data | Out-Null
+          $env:NOTELS_SMOKE_PATH = $data
+          $process = Start-Process -FilePath $app.FullName -ArgumentList '--smoke' -PassThru
+          if (-not $process.WaitForExit(45000)) {
+            Stop-Process -Id $process.Id -Force
+            throw 'The installed NoteLS window did not finish its smoke check.'
+          }
+          if ($process.ExitCode -ne 0) { throw ('Installed NoteLS exited with ' + $process.ExitCode) }
+          if ((Get-Content -Raw (Join-Path $data 'window-ready.txt')).Trim() -ne 'NoteLS Windows ready') {
+            throw 'Missing installed GUI evidence.'
+          }
       - name: Upload Windows test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -73,3 +100,46 @@ jobs:
           name: NoteLS-Windows-x64-portable
           path: desktop/build/compose/binaries/main/app/NoteLS/
           if-no-files-found: error
+
+  android-peer:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46700969250
+          artifact-ids: 15517419030
+          path: android-release
+      - name: Verify the Android release and enable emulator KVM access
+        run: |
+          apk=android-release/NoteLS-1.10.75-code98-permanent-signature.apk
+          printf '%s  %s\n' ad6c1569e42933c7539e8835595022a3a5c20156ecdc1a74829706fb186f786f "$apk" | sha256sum --check
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | grep -Fx "Signer #1 certificate SHA-256 digest: $(cat .github/signing-certificate.sha256)"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: python3 scripts/windows_port_phone_probe.py --apk android-release/NoteLS-1.10.75-code98-permanent-signature.apk --output peer-evidence
+      - name: Upload signed Android peer results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoteLS-Windows-Android-peer
+          path: |
+            peer-evidence/
+            desktop/build/reports/tests/androidPeerTest/

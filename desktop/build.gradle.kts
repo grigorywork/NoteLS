@@ -97,9 +97,22 @@ compose.desktop {
             modules("java.desktop", "java.logging", "jdk.crypto.ec", "jdk.unsupported")
             windows {
                 menuGroup = "NoteLS"
+                iconFile.set(project.file("src/main/resources/notels.ico"))
                 shortcut = true
                 upgradeUuid = "d1f4466a-678f-46a1-b67e-96a1a5d48e8f"
             }
         }
     }
+}
+
+tasks.test {
+    exclude("**/AndroidPeerTest.class")
+}
+
+tasks.register<Test>("androidPeerTest") {
+    val testSuite = sourceSets.named("test")
+    testClassesDirs = testSuite.get().output.classesDirs
+    classpath = testSuite.get().runtimeClasspath
+    include("**/AndroidPeerTest.class")
+    outputs.upToDateWhen { false }
 }
