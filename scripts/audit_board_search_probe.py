@@ -74,9 +74,42 @@ def run(apk, schema, output):
     ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, SIMILAR) and not editable(root, MARKER) and
                      not ui.match_path(root, 'Закрыть поиск'), description='Board search closes and all same-notebook cards return')
     ui.snapshot('board-search-closed', expected_package=ui.PACKAGE, required_text=SIMILAR)
+    root = ui.wait_for_control('Аналитика')
+    controls = [node for node in root.iter() if node.get('content-desc') == 'Аналитика' and ui.bounds(node)]
+    assert len(controls) == 1, 'Expected one existing Analytics entry point in Board mode'
+    board.click(controls[0])
+    ui.wait_for_control('Сводка')
+    ui.wait_for_control('Всего записей')
+    ui.snapshot('existing-analytics-opened-from-board', expected_package=ui.PACKAGE, required_text='Аналитика')
+    ui.tap_when_ready('Назад')
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, SIMILAR) and ui.match_path(root, board.WORK)
+                     and not ui.match_path(root, 'Сводка'), description='analytics returns to the original board')
+    ui.tap_when_ready(NOTE)
+    ui.wait_for_control('Закрыть карточку')
+    ui.tap_when_ready('Вставить')
+    ui.tap_when_ready('Блокнот')
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, board.SECOND) and ui.match_path(root, 'Без блокнота'),
+                     description='the original editor offers a real second notebook')
+    ui.tap_when_ready(board.SECOND)
+    root = ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, 'Блокнот') or ui.match_path(root, 'Закрыть карточку'),
+                            description='note remains in its editor after assignment')
+    if not ui.match_path(root, 'Закрыть карточку'):
+        ui.adb('shell', 'input', 'keyevent', 'BACK')
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, 'Закрыть карточку') and ui.match_path(root, board.SECOND),
+                     description='open card now belongs to the selected notebook')
+    ui.tap_when_ready('Закрыть карточку')
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, SIMILAR) and not ui.match_path(root, NOTE),
+                     description='assigned note no longer appears on its source board')
+    ui.tap_when_ready(board.WORK)
+    ui.tap_when_ready(board.SECOND)
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, NOTE) and ui.match_path(root, board.SECOND_NOTE),
+                     description='preserved note opens on its destination notebook board')
+    ui.snapshot('note-assigned-to-second-notebook', expected_package=ui.PACKAGE, required_text=NOTE)
     result = {'status': 'success', 'api': sdk, 'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
               'search_preserves_literal_punctuation': True, 'matches_underlying_task_body': True,
-              'first_edge_only_hides_ime': True, 'other_notebook_remains_excluded': True}
+              'first_edge_only_hides_ime': True, 'other_notebook_remains_excluded': True,
+              'single_existing_analytics_entry_and_same_board_on_return': True,
+              'note_moves_to_other_notebook_through_existing_editor': True}
     (output / 'board-search-result.json').write_text(json.dumps(result, indent=2) + '\n')
 
 
