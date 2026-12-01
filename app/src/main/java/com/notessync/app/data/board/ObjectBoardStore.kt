@@ -88,30 +88,45 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
     suspend fun toggleCompletion(expected: NotebookEntity, active: () -> Boolean, card: NoteCardEntry,
         moveToColumn: Boolean = false, columnId: String? = null): Boolean {
         val replica = if (moveToColumn) withContext(Dispatchers.IO) { SyncIdentity.id(context) } else null
-        val changed = db.withTransaction {
-            val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction false
-            val access = db.noteDao().getAccess(card.id) ?: return@withTransaction false
-            val note = db.noteDao().getById(card.id) ?: return@withTransaction false
+        val hasCalendarDate = db.withTransaction {
+            val noteDao = db.noteDao()
+            val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction null
+            val access = noteDao.getAccess(card.id) ?: return@withTransaction null
+            val task = noteDao.getTaskMetadata(card.id) ?: return@withTransaction null
             val session = ProtectionSession.state.value
-            if (!active() || !sameOwner(expected, owner, session) ||
-                !access.canUseCard(card, owner.id, session) || !note.isTask || note.isCompleted != card.isCompleted)
-                return@withTransaction false
-            if (moveToColumn) {
-                if (!note.isCompleted) return@withTransaction false
-                val board = editableBoard(db.objectBoardDao().get(owner.id)) ?: return@withTransaction false
-                if (columnId != null && board.columns[columnId]?.deleted != false) return@withTransaction false
-                val moved = board.placeAtEnd(note.syncId, columnId, board.nextRevision(requireNotNull(replica)))
-                db.objectBoardDao().put(ObjectBoardEntity(owner.id, BoardPayloads.encode(moved)))
-            }
-            if (note.reminderAt != null || note.taskCountdownEndAt != null) AlarmReconciler.requireRecovery(context)
-            db.noteDao().update(TaskCompletion.toggle(note))
-            true
+            if (!active() || !sameOwner(expected, owner, session) || !access.canUseCard(card, owner.id, session) ||
+                !task.isTask || task.isCompleted != card.isCompleted) return@withTransaction null
+            val placement = if (moveToColumn) {
+                if (!task.isCompleted) return@withTransaction null
+                val board = editableBoard(db.objectBoardDao().get(owner.id)) ?: return@withTransaction null
+                if (columnId != null && board.columns[columnId]?.deleted != false) return@withTransaction null
+                val moved = board.placeAtEnd(task.syncId, columnId, board.nextRevision(requireNotNull(replica)))
+                ObjectBoardEntity(owner.id, BoardPayloads.encode(moved))
+            } else null
+            if (task.reminderAt != null || task.taskCountdownEndAt != null) AlarmReconciler.requireRecovery(context)
+            val freshSession = ProtectionSession.state.value
+            if (!active() || !sameOwner(expected, owner, freshSession) ||
+                !access.canUseCard(card, owner.id, freshSession)) return@withTransaction null
+            val now = System.currentTimeMillis()
+            val updated = TaskCompletion.toggle(task, now)
+            val changed = noteDao.setBoardCompletion(task.id, task.syncId, owner.id, updated.isCompleted,
+                updated.taskCompletedAt, updated.reminderAt, updated.taskElapsedMillis, updated.taskTimerStartedAt,
+                updated.taskCountdownMillis, updated.taskCountdownEndAt, now) == 1
+            if (!changed) return@withTransaction null
+            if (updated.isCompleted) noteDao.pauseSubtasks(task.id, now)
+            if (placement != null) db.objectBoardDao().put(placement)
+            !owner.isProtected && !access.isProtected && noteDao.getCalendarDay(task.id) != null
+        } ?: return false
+        try {
+            AlarmReconciler.refreshNotes(context, db, setOf(card.id))
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // Durable alarm recovery can retry after a transient scheduler failure.
+        } finally {
+            if (hasCalendarDate) runCatching { CalendarWidgetProvider.refreshAll(context) }
         }
-        if (changed) {
-            runCatching { AlarmReconciler.refreshNotes(context, db, setOf(card.id)) }
-            CalendarWidgetProvider.refreshAll(context)
-        }
-        return changed
+        return true
     }
 
     private fun sameOwner(expected: NotebookEntity, current: NotebookEntity, protection: ProtectionState): Boolean =
