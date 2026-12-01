@@ -76,12 +76,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
           script: |
-            set -e
-            board_status=0
-            python3 scripts/audit_board_load_probe.py --apk checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/22.json --output audit-native-proof/board-load-api35 || board_status=$?
-            deadline_status=0
-            python3 scripts/audit_board_compare_deadline_probe.py --apk checked-apk/NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/22.json --output audit-native-proof/comparison-deadline-api35 || deadline_status=$?
-            test "$board_status" -eq 0 && test "$deadline_status" -eq 0
+            python3 scripts/run_board_comparison_audits.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
