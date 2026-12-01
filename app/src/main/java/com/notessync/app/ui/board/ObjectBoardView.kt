@@ -9,10 +9,13 @@ import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.platform.LocalDensity
@@ -33,6 +36,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
@@ -75,8 +80,11 @@ import com.notessync.app.data.local.model.NoteCardEntry
 import com.notessync.app.data.local.model.NoteIdentity
 import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.board.BoardColumn
+import com.notessync.app.notes.board.BoardColumnRole
 import com.notessync.app.notes.board.BoardRevision
 import com.notessync.app.notes.board.ObjectBoard
+import com.notessync.app.notes.board.QueueTarget
+import com.notessync.app.notes.board.moveInQueue
 import java.util.UUID
 
 internal typealias BoardEdit = (ObjectBoard, BoardRevision) -> ObjectBoard
@@ -94,6 +102,7 @@ internal fun ObjectBoardView(
     onDuplicate: (NoteCardEntry) -> Unit = {},
     onMoveCompleted: (NoteCardEntry, String?) -> Unit = { _, _ -> },
     onMoveToObject: ((NoteCardEntry) -> Unit)? = null,
+    onQueueMove: ((NoteCardEntry, String, QueueTarget) -> Unit)? = null,
     deadlineNow: Long = System.currentTimeMillis()
 ) {
     val columns = remember(board) { board.visibleColumns() }
@@ -118,6 +127,8 @@ internal fun ObjectBoardView(
     }
     val columnBounds = remember { mutableStateMapOf<String?, Rect>() }
     val cardBounds = remember { mutableMapOf<NoteIdentity, BoardCardBounds>() }
+    val handleBounds = remember { mutableMapOf<NoteIdentity, Rect>() }
+    val columnLists = remember { mutableStateMapOf<String, Pair<LazyListState, Rect>>() }
     val scroll = rememberLazyListState()
     var dragging by remember { mutableStateOf<BoardDrag?>(null) }
     var dragPoint by remember { mutableStateOf(Offset.Zero) }
@@ -149,6 +160,28 @@ internal fun ObjectBoardView(
     }
     val dropCard by rememberUpdatedState<(NoteCardEntry, String?) -> Unit>(::drop)
     val latestCards by rememberUpdatedState(notesByIdentity)
+    val latestQueueColumns by rememberUpdatedState(columns.filter { it.role == BoardColumnRole.QUEUE }.mapTo(hashSetOf()) { it.id })
+    val queueMove by rememberUpdatedState<(NoteCardEntry, String, QueueTarget) -> Unit>(
+        onQueueMove ?: { card, column, target ->
+            edit(card) { current, revision -> current.moveInQueue(card.syncId, column, target, revision) }
+        }
+    )
+    fun queueGuide(columnId: String, moving: NoteIdentity): Pair<NoteIdentity, Boolean>? {
+        val anchors = cardBounds.values.filter {
+            it.identity != moving && it.columnId == columnId && it.identity in latestCards
+        }.sortedBy { it.bounds.top }
+        val following = anchors.firstOrNull { dragPoint.y < it.bounds.center.y }
+        return following?.let { it.identity to true } ?: anchors.lastOrNull()?.let { it.identity to false }
+    }
+    val dropGuide by remember {
+        derivedStateOf {
+            val moving = dragging?.identity ?: return@derivedStateOf null
+            val queue = columnBounds.entries.firstNotNullOfOrNull { (column, rect) ->
+                column?.takeIf { it in latestQueueColumns && dragPoint in rect }
+            } ?: return@derivedStateOf null
+            if (latestCards[moving]?.isCompleted != false) null else queueGuide(queue, moving)
+        }
+    }
     val edge = with(density) { 38.dp.toPx() }
     val scrollDirection by remember(edge, scroll) {
         derivedStateOf {
@@ -168,6 +201,25 @@ internal fun ObjectBoardView(
             if (scroll.scrollBy(scrollDirection * scrollSpeed) == 0f) break
         }
     }
+    val verticalScroll by remember(edge) {
+        derivedStateOf {
+            if (dragging?.identity?.let(latestCards::containsKey) != true) return@derivedStateOf null
+            columnLists.values.firstNotNullOfOrNull { (state, bounds) ->
+                if (!bounds.contains(dragPoint)) null else when {
+                    dragPoint.y < bounds.top + edge && state.canScrollBackward -> state to -1
+                    dragPoint.y > bounds.bottom - edge && state.canScrollForward -> state to 1
+                    else -> null
+                }
+            }
+        }
+    }
+    LaunchedEffect(activeDrag?.identity, verticalScroll, scrollSpeed) {
+        val (list, direction) = verticalScroll ?: return@LaunchedEffect
+        while (true) {
+            withFrameNanos { }
+            if (list.scrollBy(direction * scrollSpeed) == 0f) break
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         TextButton(onClick = { rename = null; naming = true }, modifier = Modifier.align(Alignment.End)) {
             Icon(Icons.Default.Add, null)
@@ -181,7 +233,7 @@ internal fun ObjectBoardView(
                 val down = awaitFirstDown(requireUnconsumed = false)
                 val point = boardOrigin + down.position
                 val source = cardBounds.values.firstOrNull { point in it.bounds } ?: return@awaitEachGesture
-                val start = if (down.type == PointerType.Mouse) {
+                val start = if (down.type == PointerType.Mouse || handleBounds[source.identity]?.contains(point) == true) {
                     awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
                 } else awaitLongPressOrCancellation(down.id)
                 if (start == null) return@awaitEachGesture
@@ -197,7 +249,15 @@ internal fun ObjectBoardView(
                         currentEvent.changes.filter { it.changedToUp() }.forEach { it.consume() }
                         val target = columnBounds.entries.firstOrNull { dragPoint in it.value }
                         val latest = latestCards[source.identity]
-                        if (target != null && target.key != source.columnId && latest != null) dropCard(latest, target.key)
+                        if (target != null && latest != null) {
+                            val destination = target.key
+                            if (destination != null && destination in latestQueueColumns && !latest.isCompleted) {
+                                val position = queueGuide(destination, source.identity)?.let { (anchor, before) ->
+                                    if (before) QueueTarget.Before(anchor.syncId) else QueueTarget.After(anchor.syncId)
+                                } ?: QueueTarget.Last
+                                queueMove(latest, destination, position)
+                            } else if (destination != source.columnId) dropCard(latest, destination)
+                        }
                     }
                 } finally { dragging = null }
             }
@@ -208,9 +268,12 @@ internal fun ObjectBoardView(
                 state = scroll, userScrollEnabled = dragging == null,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(listOf(null) + columns + completedColumn, key = { it?.id ?: "unassigned" }) { column ->
+                val displayed = if (latestQueueColumns.isEmpty()) listOf(null) + columns + completedColumn
+                    else columns + listOf(null, completedColumn)
+                items(displayed, key = { it?.id ?: "unassigned" }) { column ->
                     val columnId = column?.id
                     val isCompletedColumn = columnId == COMPLETED_COLUMN
+                    val isQueue = column?.role == BoardColumnRole.QUEUE
                     val orderedCards = if (isCompletedColumn) completed else cards[columnId].orEmpty()
                     val highlighted by remember(columnId) {
                         derivedStateOf {
@@ -218,8 +281,11 @@ internal fun ObjectBoardView(
                                 columnBounds[columnId]?.contains(dragPoint) == true
                         }
                     }
-                    DisposableEffect(columnId) {
-                        onDispose { columnBounds.remove(columnId) }
+                    DisposableEffect(columnId, isQueue) {
+                        onDispose {
+                            columnBounds.remove(columnId)
+                            if (columnId != null) columnLists.remove(columnId)
+                        }
                     }
                     Surface(
                         modifier = Modifier.width(columnWidth).fillMaxHeight().onGloballyPositioned {
@@ -263,6 +329,16 @@ internal fun ObjectBoardView(
                                     }) { option ->
                                         option(Icons.Default.Edit, uiText("Переименовать")) { rename = column; naming = true }
                                         option(Icons.Default.Palette, uiText("Цвет колонки")) { colorOpen = true }
+                                        if (column.role == null || isQueue) {
+                                            option(Icons.Default.DragIndicator, uiText(if (isQueue) "Обычная колонка" else "Сделать очередью")) {
+                                                edit(null) { fresh, revision ->
+                                                    val current = fresh.columns[column.id]?.takeUnless { it.deleted } ?: return@edit fresh
+                                                    if (current.role != column.role) fresh else fresh.putColumn(current.copy(
+                                                        role = if (isQueue) null else BoardColumnRole.QUEUE, revision = revision
+                                                    ))
+                                                }
+                                            }
+                                        }
                                         option(Icons.Default.VerticalAlignTop, uiText("В начало")) { edit(null) { fresh, revision ->
                                             val current = fresh.columns[columnId]?.takeUnless { it.deleted } ?: return@edit fresh
                                             val minimum = fresh.visibleColumns().firstOrNull()?.position ?: 0L
@@ -277,11 +353,16 @@ internal fun ObjectBoardView(
                                     }
                                 }
                             }
-                            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), userScrollEnabled = dragging == null) {
-                                items(orderedCards, key = { it.identity() }) { note ->
+                            val listState = rememberLazyListState()
+                            val listModifier = if (columnId != null && isQueue) Modifier.onGloballyPositioned {
+                                columnLists[columnId] = listState to it.boundsInRoot()
+                            } else Modifier
+                            LazyColumn(listModifier, state = listState, verticalArrangement = Arrangement.spacedBy(6.dp),
+                                userScrollEnabled = dragging == null) {
+                                itemsIndexed(orderedCards, key = { _, note -> note.identity() }) { index, note ->
                                     val identity = note.identity()
                                     key(identity) {
-                                        DisposableEffect(identity) { onDispose { cardBounds.remove(identity) } }
+                                        DisposableEffect(identity) { onDispose { cardBounds.remove(identity); handleBounds.remove(identity) } }
                                         val placement = if (animate) Modifier.animateItem(
                                             fadeInSpec = tween(160), placementSpec = tween(160), fadeOutSpec = null
                                         ) else Modifier
@@ -289,7 +370,14 @@ internal fun ObjectBoardView(
                                             note = note,
                                             background = cardBackground,
                                             deadlineNow = deadlineNow,
-                                            modifier = placement.onGloballyPositioned {
+                                            modifier = placement.testTag("board-card-${note.syncId}").drawWithContent {
+                                                drawContent()
+                                                val guide = dropGuide
+                                                if (guide?.first == identity) {
+                                                    val y = if (guide.second) 1.dp.toPx() else size.height - 1.dp.toPx()
+                                                    drawLine(colors.primary, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
+                                                }
+                                            }.onGloballyPositioned {
                                                 cardBounds[identity] = BoardCardBounds(identity, columnId,
                                                     it.boundsInRoot(), it.localToRoot(Offset.Zero), it.size.width)
                                             }.graphicsLayer { alpha = if (dragging?.identity == identity) 0.45f else 1f },
@@ -299,7 +387,21 @@ internal fun ObjectBoardView(
                                             onMove = { moveTarget = identity },
                                             onMoveToObject = onMoveToObject?.let { move -> { move(note) } },
                                             onTimer = { onTimer(note) },
-                                            onCountdown = { countdownTarget = identity }
+                                            onCountdown = { countdownTarget = identity },
+                                            queueNumber = if (isQueue) index + 1 else null,
+                                            onHandlePosition = { handleBounds[identity] = it },
+                                            queueOptions = if (isQueue && columnId != null) buildList {
+                                                if (index > 0) {
+                                                    add("В начало очереди" to { queueMove(note, columnId, QueueTarget.First) })
+                                                    val previous = orderedCards[index - 1].syncId
+                                                    add("На позицию выше" to { queueMove(note, columnId, QueueTarget.Before(previous)) })
+                                                }
+                                                if (index < orderedCards.lastIndex) {
+                                                    val next = orderedCards[index + 1].syncId
+                                                    add("На позицию ниже" to { queueMove(note, columnId, QueueTarget.After(next)) })
+                                                    add("В конец очереди" to { queueMove(note, columnId, QueueTarget.Last) })
+                                                }
+                                            } else emptyList()
                                         )
                                     }
                                 }

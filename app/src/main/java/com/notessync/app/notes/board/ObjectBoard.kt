@@ -14,6 +14,9 @@ data class BoardRevision(val counter: Long, val replicaId: String) : Comparable<
         compareValuesBy(this, other, BoardRevision::counter, BoardRevision::replicaId)
 }
 
+@Serializable
+enum class BoardColumnRole { QUEUE, SIGNED, HANDOVER }
+
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class BoardColumn(
@@ -22,16 +25,19 @@ data class BoardColumn(
     val position: Long,
     val revision: BoardRevision,
     val deleted: Boolean = false,
-    @EncodeDefault(EncodeDefault.Mode.NEVER) val color: String? = null
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val color: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val role: BoardColumnRole? = null
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class BoardPlacement(
     val noteId: String,
     val columnId: String?,
     val position: Long,
     val revision: BoardRevision,
-    val deleted: Boolean = false
+    val deleted: Boolean = false,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val queueRank: String? = null
 )
 
 /** The enclosing notebook owns this board. Note membership stays in the note record. */
@@ -49,7 +55,14 @@ data class ObjectBoard(
 
     fun orderedNoteIds(memberIds: Collection<String>, columnId: String?): List<String> =
         memberIds.filter { visibleColumnId(it) == columnId }
-            .sortedWith(compareBy({ placements[it]?.takeUnless(BoardPlacement::deleted)?.position ?: Long.MAX_VALUE }, { it }))
+            .sortedWith(compareBy(
+                { placements[it]?.takeUnless(BoardPlacement::deleted)?.position ?: Long.MAX_VALUE },
+                { placements[it]?.takeUnless(BoardPlacement::deleted)?.let { placement ->
+                    if (columnId != null && columns[columnId]?.role == BoardColumnRole.QUEUE) placement.orderRank()
+                    else placement.queueRank
+                }.orEmpty() },
+                { it }
+            ))
 
     fun nextRevision(replicaId: String): BoardRevision {
         require(isBoardUuid(replicaId))
@@ -72,6 +85,9 @@ data class ObjectBoard(
     }
 
     fun placeAtEnd(noteId: String, columnId: String?, revision: BoardRevision): ObjectBoard {
+        if (columnId != null && columns[columnId]?.role == BoardColumnRole.QUEUE) {
+            return moveInQueue(noteId, columnId, QueueTarget.Last, revision)
+        }
         val last = placements.values.asSequence().filter { !it.deleted && visibleColumnId(it.noteId) == columnId }
             .maxOfOrNull { it.position } ?: -1L
         val position = if (last == Long.MAX_VALUE) last else last + 1
@@ -90,9 +106,10 @@ data class ObjectBoard(
 
 // A deleted column UUID is never reused. Restore is expressed as a new column.
 private val columnOrder = compareBy(BoardColumn::deleted, BoardColumn::revision, BoardColumn::position,
-    BoardColumn::name, BoardColumn::color)
+    BoardColumn::name, BoardColumn::color, BoardColumn::role)
 private val placementOrder = compareBy(
-    BoardPlacement::revision, BoardPlacement::deleted, BoardPlacement::position, BoardPlacement::columnId
+    BoardPlacement::revision, BoardPlacement::deleted, BoardPlacement::position, BoardPlacement::columnId,
+    BoardPlacement::queueRank
 )
 
 private fun preferredColumn(candidate: BoardColumn, current: BoardColumn?): BoardColumn =
@@ -103,9 +120,12 @@ private fun preferredPlacement(candidate: BoardPlacement, current: BoardPlacemen
 
 private val boardUuid = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 private val boardColor = Regex("[a-z][a-z0-9_-]{0,15}")
+private val queueRankCharacters = Regex("[0-9a-z]+")
 private fun isBoardUuid(value: String): Boolean = boardUuid.matches(value)
 private fun BoardRevision.isValid(): Boolean = counter > 0 && isBoardUuid(replicaId)
 private fun BoardColumn.isValid(): Boolean = isBoardUuid(id) && name.isNotBlank() && name.length <= 120 &&
     (color.isNullOrEmpty() || boardColor.matches(color)) && revision.isValid()
 private fun BoardPlacement.isValid(): Boolean =
-    isBoardUuid(noteId) && (columnId == null || isBoardUuid(columnId)) && revision.isValid()
+    isBoardUuid(noteId) && (columnId == null || isBoardUuid(columnId)) && revision.isValid() &&
+        (queueRank == null || (queueRank.length <= MAX_QUEUE_RANK_LENGTH && !queueRank.endsWith('0') &&
+            queueRankCharacters.matches(queueRank)))
