@@ -15,12 +15,12 @@
   "designs_requested": 5,
   "designs_generated": 5,
   "live_CI": {
-    "run_id": 46560155352,
-    "phase": "Android legacy Room migration, card scrolling and widened drawing input"
+    "run_id": 46562360028,
+    "phase": "encrypted backup integrity and widget data audit"
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T02:21:49.922725+00:00",
+  "updated_at": "2026-12-01T02:39:33.448123+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -137,7 +137,7 @@
     },
     "audit": {
       "status": "in_progress",
-      "active_millis": 3906672,
+      "active_millis": 4892401,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -245,6 +245,18 @@
           ],
           "ended_utc": "2026-12-01T02:21:07.303+00:00",
           "active_ms": 355117
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T02:22:15.969+00:00",
+          "evidence": [
+            "Prepare the independent wire and backup bounds check while the Android migration rerun is still active.",
+            "Verified migration Room 21 to 22 in actual Android including exact drawing and subtask storage. Replayed corrected in-card viewport bounds on the failure screenshot. Confirmed direct source for missing automatic sync notifications, wire convergence and merged capacity preservation in 46560720867.",
+            "Audited identities at actual widget access and restore, compiled AppWidget manifest and lint classifications, foreground sync coalescing, and backup-at-stop. Staged runtime Calendar draft proof and planned narrow fixes without changing product.",
+            "Verified full original Android migration, widened ink coordinate and timer render evidence. Replayed exact phone checkbox geometry. Prepared independent actual widget draft and board selection recovery fixtures; pause for checkpoint."
+          ],
+          "ended_utc": "2026-12-01T02:38:41.698+00:00",
+          "active_ms": 985729
         }
       ],
       "reproductions": [
@@ -282,6 +294,15 @@
           "passed": 15,
           "duplicate_rollback": true,
           "replica_merge_seed_count": 96
+        },
+        {
+          "run_id": 46560720867,
+          "report_artifact_id": 15445828058,
+          "tests": 10,
+          "passed": 9,
+          "same_board_converges_with_different_local_ids": true,
+          "board_only_foreground_auto_sync_emission": false,
+          "oversized_aggregate_preserved_existing_board": true
         }
       ],
       "native_evidence": [
@@ -332,6 +353,29 @@
           "proof_artifact_id": 15445791257,
           "existing_drawing_visible_in_card": true,
           "reason_for_failed_job": "The drawing initially filled the card scroll viewport above its editable text."
+        },
+        {
+          "run_id": 46560155352,
+          "proof_artifact_id": 15446006898,
+          "populated_room_21_migrates_to_22": true,
+          "original_note_drawing_subtask_time_preserved": true,
+          "board_placement_preserved_after_move": true
+        },
+        {
+          "run_id": 46561568221,
+          "proof_artifact_id": 15445174981,
+          "widened_card_drawing_keeps_original_ink_and_owner": true,
+          "wider_ink_range": [
+            12312,
+            13692
+          ],
+          "paper_width": 15000,
+          "stopwatch_and_countdown_advance": true,
+          "frames_in_seven_second_windows": {
+            "countdown_paused": 7,
+            "countdown_running": 81
+          },
+          "comparison_run_pending": "Modify swipe length on wide and validate one-pixel checkbox overlap at 270 dpi."
         }
       ],
       "host_sql_cases": {
