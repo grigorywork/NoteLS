@@ -313,7 +313,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     if (objectItem != null) Text(book?.name.orEmpty(), style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(objectItem?.name ?: book?.name ?: section.label(),
-                        style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 if (hasAccess && scoped && book?.isDiary != true) {
                     if (objectIndex) Button(onClick = { overlay = Overlay.ObjectName(requireNotNull(noteParent)) }) {

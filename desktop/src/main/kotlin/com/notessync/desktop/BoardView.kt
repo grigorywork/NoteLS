@@ -104,8 +104,9 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
             board.orderedNoteIds(cards.map { it.syncId }, column).map(byId::getValue)
         }
     }
-    val lanes = remember(board) { listOf(Lane(null, unplaced(), null)) +
-        board.visibleColumns().map { Lane(it.id, it.name, it) } }
+    val lanes = remember(board) {
+        board.visibleColumns().map { Lane(it.id, it.name, it) } + Lane(null, unplaced(), null)
+    }
     val geometry = remember { BoardGeometry() }
     var hovering by remember { mutableStateOf<Drop?>(null) }
     var dragging by remember { mutableStateOf<String?>(null) }
@@ -130,8 +131,8 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                             }
                             if (lane.column != null) MenuButton(t("Меню колонки", "Column menu"), buildList {
                                 add(t("Изменить", "Edit") to { onColumn(lane.column) })
-                                if (index > 1) add(t("Левее", "Move left") to { orderColumn(lane.column, -1) })
-                                if (index < lanes.lastIndex) add(t("Правее", "Move right") to { orderColumn(lane.column, 1) })
+                                if (index > 0) add(t("Левее", "Move left") to { orderColumn(lane.column, -1) })
+                                if (index < lanes.lastIndex - 1) add(t("Правее", "Move right") to { orderColumn(lane.column, 1) })
                             })
                         }
                         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {

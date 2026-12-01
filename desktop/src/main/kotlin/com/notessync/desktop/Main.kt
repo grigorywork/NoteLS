@@ -1,9 +1,8 @@
 package com.notessync.desktop
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.LaunchedEffect
@@ -14,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.notessync.app.i18n.UiLanguage
@@ -24,6 +24,7 @@ import com.notessync.app.notes.board.documentStageNames
 import com.notessync.app.notes.board.planTemplate
 import kotlinx.coroutines.delay
 import java.awt.Dimension
+import java.awt.GraphicsEnvironment
 import java.awt.Rectangle
 import java.awt.Robot
 import java.nio.file.Files
@@ -77,13 +78,28 @@ fun main(args: Array<String>) {
     val snapshot = if (smoke) seedSmoke(store) else null
     Runtime.getRuntime().addShutdownHook(Thread(store::close))
     application(exitProcessOnExit = true) {
-        val windowState = rememberWindowState(width = 1180.dp, height = 780.dp)
+        val workArea = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
+        val availableWidth = (workArea.width - 24).coerceAtLeast(1)
+        val availableHeight = (workArea.height - 24).coerceAtLeast(1)
+        val width = minOf(1180, availableWidth)
+        val height = minOf(780, availableHeight)
+        val windowState = rememberWindowState(
+            position = WindowPosition.Absolute(
+                (workArea.x + (workArea.width - width) / 2).dp,
+                (workArea.y + (workArea.height - height) / 2).dp
+            ),
+            width = width.dp,
+            height = height.dp
+        )
         Window(onCloseRequest = ::exitApplication, title = "NoteLS", state = windowState) {
             val library by store.library.collectAsState()
-            remember(window) { window.minimumSize = Dimension(720, 440); true }
+            remember(window) {
+                window.minimumSize = Dimension(minOf(720, availableWidth), minOf(440, availableHeight))
+                true
+            }
             val colors = if (library.dark) dark else light
             MaterialTheme(colorScheme = colors) {
-                Box(Modifier.fillMaxSize().background(colors.background)) {
+                Surface(Modifier.fillMaxSize(), color = colors.background, contentColor = colors.onBackground) {
                     NoteLS(store, library, minimized = windowState.isMinimized, startBook = snapshot?.book,
                         startObject = snapshot?.objectId)
                 }
@@ -91,12 +107,13 @@ fun main(args: Array<String>) {
             if (smoke) LaunchedEffect(window) {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15)
                 while (!window.isShowing && System.nanoTime() < deadline) delay(50)
-                check(window.isShowing && window.width >= 720)
+                check(window.isShowing && window.width >= window.minimumSize.width)
                 window.toFront()
                 delay(750)
                 val origin = window.locationOnScreen
-                val image = Robot(window.graphicsConfiguration.device)
-                    .createScreenCapture(Rectangle(origin.x, origin.y, window.width, window.height))
+                val bounds = Rectangle(origin.x, origin.y, window.width, window.height)
+                check(workArea.contains(bounds)) { "Window $bounds exceeds the available area $workArea" }
+                val image = Robot(window.graphicsConfiguration.device).createScreenCapture(bounds)
                 check(ImageIO.write(image, "png", directory.resolve("window.png").toFile()))
                 Files.writeString(directory.resolve("window-ready.txt"), if (snapshot?.reopened == true)
                     "NoteLS Windows library reopened" else "NoteLS Windows ready")
