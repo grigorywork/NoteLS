@@ -9,6 +9,10 @@ import com.notessync.app.data.local.entity.NotebookObjectAssignmentEntity
 import com.notessync.app.data.local.entity.NotebookObjectEntity
 import com.notessync.app.data.local.entity.NotebookObjectModeEntity
 import com.notessync.app.notes.NotebookTarget
+import com.notessync.app.notes.board.BoardColumnRole
+import com.notessync.app.notes.board.BoardPayload
+import com.notessync.app.notes.board.BoardPayloads
+import com.notessync.app.notes.board.BoardPlacement
 import com.notessync.app.security.ProtectionSession
 import com.notessync.app.sync.auto.SyncIdentity
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +66,8 @@ internal class NotebookObjectStore(private val context: Context, private val db:
             val target = destinationId?.let { objects.get(notebook.id, it) }
             val note = db.noteDao().getAccess(noteId) ?: return@withTransaction false
             val current = objects.assignment(noteSyncId)
+            val previous = current?.takeIf { it.notebookId == notebook.id && it.objectId != destinationId }
+                ?.objectId?.let { objects.get(notebook.id, it) }
             if (!active() || mode?.enabled != true || !allows(notebook, stored) ||
                 (destinationId != null && target?.deleted != false) ||
                 (expectedSourceId != null && (current == null || current.notebookId != notebook.id || current.objectId != expectedSourceId)) ||
@@ -69,6 +75,27 @@ internal class NotebookObjectStore(private val context: Context, private val db:
                 !note.allowed(noteId, noteSyncId, ProtectionSession.state.value)
             ) return@withTransaction false
             if (current == null || current.notebookId != notebook.id || current.objectId != destinationId) {
+                previous?.let { source ->
+                    val raw = source.boardPayload ?: return@let
+                    val board = (BoardPayloads.decode(raw) as? BoardPayload.Editable)?.board
+                    if (board != null && board.placements[noteSyncId]?.deleted == false) {
+                        val moved = board.putPlacement(BoardPlacement(
+                            noteSyncId, null, 0, board.nextRevision(replicaId), deleted = true
+                        ))
+                        objects.updateBoard(notebook.id, source.id, BoardPayloads.encode(moved))
+                    }
+                }
+                target?.let { destination ->
+                    val raw = destination.boardPayload ?: return@let
+                    val board = (BoardPayloads.decode(raw) as? BoardPayload.Editable)?.board
+                    if (board != null) {
+                        val queue = board.visibleColumns().firstOrNull { it.role == BoardColumnRole.QUEUE }?.id
+                        if (queue != null || board.placements[noteSyncId]?.deleted == false) {
+                            val moved = board.placeAtEnd(noteSyncId, queue, board.nextRevision(replicaId))
+                            if (moved != board) objects.updateBoard(notebook.id, destination.id, BoardPayloads.encode(moved))
+                        }
+                    }
+                }
                 objects.putAssignment(NotebookObjectAssignmentEntity(
                     noteSyncId, notebook.id, destinationId, nextCounter(current?.revisionCounter), replicaId
                 ))

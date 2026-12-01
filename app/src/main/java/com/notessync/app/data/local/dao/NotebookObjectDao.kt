@@ -10,6 +10,7 @@ import com.notessync.app.data.local.entity.NotebookObjectModeEntity
 import kotlinx.coroutines.flow.Flow
 
 internal data class NotebookObjectSummary(val id: String, val name: String)
+internal data class NotebookObjectOwner(val id: String, val notebookId: Long)
 
 @Dao
 internal interface NotebookObjectDao {
@@ -52,6 +53,24 @@ internal interface NotebookObjectDao {
 
     @Query("SELECT * FROM notebook_object_assignments WHERE noteSyncId = :noteSyncId")
     suspend fun assignment(noteSyncId: String): NotebookObjectAssignmentEntity?
+
+    @Query("SELECT * FROM notebook_objects WHERE id IN (:ids)")
+    suspend fun objectsByIds(ids: List<String>): List<NotebookObjectEntity>
+
+    @Query("SELECT id, notebookId FROM notebook_objects WHERE id IN (:ids)")
+    suspend fun objectOwners(ids: List<String>): List<NotebookObjectOwner>
+
+    @Query("SELECT * FROM notebook_object_assignments WHERE noteSyncId IN (:ids)")
+    suspend fun assignmentsByIds(ids: List<String>): List<NotebookObjectAssignmentEntity>
+
+    @Query("DELETE FROM notebook_object_assignments WHERE notebookId = :notebookId")
+    suspend fun deleteAssignments(notebookId: Long)
+
+    @Query("DELETE FROM notebook_objects WHERE notebookId = :notebookId")
+    suspend fun deleteObjects(notebookId: Long)
+
+    @Query("DELETE FROM notebook_object_modes WHERE notebookId = :notebookId")
+    suspend fun deleteMode(notebookId: Long)
 
     @Query(
         """SELECT EXISTS (

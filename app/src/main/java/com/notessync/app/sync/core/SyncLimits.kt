@@ -13,6 +13,7 @@ internal object SyncLimits {
         }
     }
     fun changes(set: ChangeSet) {
+        set.workspace?.let(::validateWorkspaceChanges)
         for (book in set.notebooks) if (book.isDiary == true) {
             require(!book.deleted && book.isProtected && com.notessync.app.notes.diary.DiaryPrivacy.validCredentials(book.passwordHash, book.passwordSalt)) { "Invalid diary metadata" }
         }

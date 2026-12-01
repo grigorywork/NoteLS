@@ -49,6 +49,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun objectBoardDao(): com.notessync.app.data.local.dao.ObjectBoardDao
     internal abstract fun notebookObjectDao(): com.notessync.app.data.local.dao.NotebookObjectDao
     internal abstract fun boardTemplateDao(): com.notessync.app.data.local.dao.BoardTemplateDao
+    internal abstract fun workspaceSyncDao(): com.notessync.app.data.local.dao.WorkspaceSyncDao
     abstract fun noteDao(): NoteDao
     abstract fun notebookDao(): NotebookDao
     abstract fun tagDao(): TagDao

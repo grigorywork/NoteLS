@@ -105,12 +105,15 @@ def main():
     launch()
     ui.wait_for_control(TITLE)
     ui.snapshot("before", expected_package=ui.PACKAGE, required_text=TITLE)
+    previous_pss = ui.pss_kib()
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
 
     install = ui.adb("install", "-r", candidate)
     assert install.strip().endswith("Success"), install
     require_installed_code(args.candidate_code)
     launch()
+    ui.wait_for_control(TITLE)
+    candidate_pss = ui.pss_kib()
     ui.tap_when_ready(TITLE)
     ui.wait_for_control(BODY)
     assert ui.prefs().get("theme_mode") == "DARK"
@@ -126,6 +129,10 @@ def main():
         "candidate": {"version_code": args.candidate_code, "apk_sha256": candidate_hash},
         "note_preserved": True,
         "appearance_preserved": True,
+        "home_pss": {
+            "previous": previous_pss, "candidate": candidate_pss,
+            "difference_kib": candidate_pss["median_kib"] - previous_pss["median_kib"],
+        },
     }
     (args.output / "upgrade-result.json").write_text(json.dumps(result, indent=2) + "\n")
 
