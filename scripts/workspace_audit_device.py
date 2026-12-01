@@ -62,6 +62,12 @@ def has_control(root, label):
     return bool(path and ui.bounds(path[-1]))
 
 
+def open_work_via_drawer():
+    ui.tap_when_ready("Меню")
+    ui.adb("shell", "input", "swipe", 203, 680, 203, 420, 320)
+    ui.tap_when_ready(workspace.NOTEBOOK)
+
+
 def current_board(fixture, object_id):
     connection, _, _ = running.copy_database(fixture)
     try:
@@ -133,17 +139,18 @@ def run(apk, schema, output):
     ui.tap_when_ready("Выбрать блокнот")
     ui.tap_when_ready(LEGACY)
     ui.wait_for_control("Legacy fixture note")
-    ui.tap_when_ready("Меню")
-    ui.tap_when_ready(workspace.NOTEBOOK)
-    root = ui.wait_for_root(ui.PACKAGE, lambda root: has_control(root, workspace.OBJECT) or has_control(root, QUEUE_FIRST),
-                            description="selected object notebook settles from an open legacy board")
-    opens_objects_from_legacy = has_control(root, workspace.OBJECT)
+    open_work_via_drawer()
     ui.snapshot("04-work-selected-from-legacy-board", ui.PACKAGE)
+    root = ui.wait_for_root(
+        ui.PACKAGE,
+        lambda root: has_control(root, workspace.OBJECT) or has_control(root, "Queue task 55"),
+        description="selected object notebook settles from an open legacy board",
+    )
+    opens_objects_from_legacy = has_control(root, workspace.OBJECT)
 
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     start_notes()
-    ui.tap_when_ready("Меню")
-    ui.tap_when_ready(workspace.NOTEBOOK)
+    open_work_via_drawer()
     ui.tap_when_ready(workspace.OBJECT)
     root = ui.wait_for_control(QUEUE_THIRD)
     first_center = selection(QUEUE_FIRST, "Место в очереди")
