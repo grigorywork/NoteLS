@@ -151,4 +151,26 @@ class NotebookActivityNavigationTest {
         assertEquals(work.id, saved.notebookId)
         assertEquals("Исходный текст", saved.content)
     }
+
+    @Test fun `opening calendar from the board card keeps pending edits`() {
+        val db = AppDatabase.get(app)
+        val id = runBlocking {
+            db.noteDao().upsert(NoteEntity(notebookId = work.id, title = "Схема объекта", content = "Исходник"))
+        }
+        awaitNode(hasContentDescription("Доска"))
+        compose.onNodeWithContentDescription("Доска").performClick()
+        compose.onNodeWithText("Выбрать блокнот").performClick()
+        compose.onNodeWithTag("board-notebook-${work.id}").performClick()
+        awaitNode(hasText("Схема объекта"))
+        compose.onNodeWithText("Схема объекта").performClick()
+        awaitNode(hasTestTag("board-editor-card") and hasAnyDescendant(hasTestTag("editor-body")))
+        compose.onNodeWithTag("editor-body").performTextReplacement("Готовая схема")
+        compose.onNodeWithContentDescription("Действия").performClick()
+        assertEquals("The test must exercise pending autosave", "Исходник",
+            runBlocking { db.noteDao().getById(id)!!.content })
+        compose.onNodeWithText("Календарь").performClick()
+        awaitNode(hasContentDescription("Предыдущий месяц"))
+        assertEquals("Готовая схема", runBlocking { db.noteDao().getById(id)!!.content })
+    }
+
 }

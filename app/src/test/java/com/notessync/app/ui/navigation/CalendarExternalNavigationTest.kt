@@ -1,5 +1,6 @@
 package com.notessync.app.ui.navigation
 
+import kotlinx.coroutines.flow.first
 import android.app.Application
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -65,4 +66,18 @@ class CalendarExternalNavigationTest {
         compose.onNodeWithContentDescription("Назад").performClick(); await(hasText("Unsaved before calendar") and hasSetTextAction())
         compose.onNodeWithContentDescription("Назад").performClick(); await(hasContentDescription("Поиск заметок"))
     }
+
+    @Test fun `calendar widget never converts an untouched warm draft into a saved note`() {
+        val db = AppDatabase.get(RuntimeEnvironment.getApplication())
+        await(hasContentDescription("Предыдущий месяц"))
+        compose.onNodeWithContentDescription("Назад").performClick()
+        await(hasContentDescription("Новая заметка"))
+        compose.onNodeWithContentDescription("Новая заметка").performClick()
+        await(hasTestTag("editor-body"))
+        launchAgain()
+        await(hasContentDescription("Предыдущий месяц"))
+        val saved = runBlocking { db.noteDao().observeAll().first() }
+        assertEquals(listOf(note.id), saved.map { it.id })
+    }
+
 }

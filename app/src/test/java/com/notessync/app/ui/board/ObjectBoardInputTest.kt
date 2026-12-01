@@ -1,5 +1,8 @@
 package com.notessync.app.ui.board
 
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import android.app.Application
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -101,4 +104,36 @@ class ObjectBoardInputTest {
             assertEquals(destination, board.visibleColumnId(card.syncId))
         }
     }
+
+    @Test fun unplacedCardsKeepTheSelectedListSort() {
+        val second = card.copy(id = 2, syncId = "10000000-0000-0000-0000-000000000004", title = "First result")
+        val first = card.copy(isTask = false, title = "Second result")
+        compose.setContent {
+            NoteSyncTheme(darkTheme = false, dynamicColor = false) {
+                ObjectBoardView(board, listOf(second, first), edit = { _, _ -> }, onCreate = { _, _ -> },
+                    onOpen = {}, onComplete = {}, onTimer = {}, onCountdown = { _, _ -> })
+            }
+        }
+        assertTrue(compose.onNodeWithText(second.title).fetchSemanticsNode().boundsInRoot.top <
+            compose.onNodeWithText(first.title).fetchSemanticsNode().boundsInRoot.top)
+    }
+
+    @Test fun replacingTheRowDoesNotRetargetAnOpenMoveDialog() {
+        var entries by mutableStateOf(listOf(card))
+        compose.setContent {
+            NoteSyncTheme(darkTheme = false, dynamicColor = false) {
+                ObjectBoardView(board, entries, edit = { _, _ -> }, onCreate = { _, _ -> },
+                    onOpen = {}, onComplete = {}, onTimer = {}, onCountdown = { _, _ -> })
+            }
+        }
+        compose.onNodeWithContentDescription("Действия с карточкой").performClick()
+        compose.onNodeWithText("Перенести в…").performClick()
+        compose.onNodeWithText("Перенести в…").assertExists()
+        compose.runOnIdle {
+            entries = listOf(card.copy(title = "Replacement", syncId = "10000000-0000-0000-0000-000000000004"))
+        }
+        compose.onNodeWithText("Перенести в…").assertDoesNotExist()
+        compose.onNodeWithText("Replacement").assertExists()
+    }
+
 }
