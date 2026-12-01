@@ -207,7 +207,10 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
         if (!canEdit()) return
         try {
             val next = change()
-            Drawings.encode(next)
+            // Valid editable strokes fit the canonical byte limit by their point, coordinate and ID bounds.
+            // The save path still encodes and checks the full payload off the UI thread.
+            if (next.document != null) Drawings.checked(next.document)
+            else if (next.unsupported.isNotEmpty()) Drawings.decode(next.unsupported)
             edit { drawing = next }
         } catch (error: DrawingException) {
             report(if (error.problem == DrawingProblem.LIMIT) EditorMessage.DRAWING_LIMIT else EditorMessage.DRAWING_CHANGED)
