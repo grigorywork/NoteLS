@@ -18,10 +18,12 @@ import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.notes.board.BoardPlacement
+import com.notessync.app.notes.board.BoardStageFact
 import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.QueueTarget
 import com.notessync.app.notes.board.applyTemplate
 import com.notessync.app.notes.board.moveInQueue
+import com.notessync.app.notes.board.putFact
 import com.notessync.app.security.ProtectionState
 import com.notessync.app.security.visibleNotes
 import com.notessync.app.ui.notes.NoteSort
@@ -63,6 +65,7 @@ internal fun NotebookBoardPane(
     val context = LocalContext.current
     val templates = remember(database, context) { BoardTemplateStore(context, database) }
     var showTemplates by remember(owner.syncId, objectId, showList) { mutableStateOf(false) }
+    var showAnalytics by remember(owner.syncId, objectId, showList) { mutableStateOf(false) }
     val currentActive by rememberUpdatedState(active)
     val reportDeadline by rememberUpdatedState(onDeadlineChanged)
     val boardFlow = remember(owner.id, owner.syncId, objectId, protection, showList) {
@@ -142,6 +145,7 @@ internal fun NotebookBoardPane(
                 onMoveToObject = onMoveToObject,
                 onQueueMove = { card, column, target -> scope.launch { reorder(card, column, target) } },
                 onTemplates = { showTemplates = true },
+                onAnalytics = { showAnalytics = true },
                 deadlineNow = deadlineNow)
             if (showTemplates && !showList && currentActive()) {
                 val flow = remember(templates) { templates.observe() }
@@ -171,6 +175,29 @@ internal fun NotebookBoardPane(
                         saved && mapped
                     }
                 )
+            }
+            if (showAnalytics && !showList && currentActive()) {
+                val analysisCards = if (search.isBlank()) cards else {
+                    val flow = remember(owner.id, owner.syncId, objectId, sort, protection) {
+                        model.boardCards(owner, "", sort, protection, objectId)
+                    }
+                    val rows by flow.collectAsStateWithLifecycle(emptyList())
+                    remember(rows, notebooks, protection) { visibleNotes(rows, notebooks, protection) }
+                }
+                BoardAnalyticsDialog(currentPayload.board, analysisCards, dismiss = { showAnalytics = false }) {
+                        task, stage, expected, date, recipient, comment ->
+                    var written = false
+                    val saved = edit(task) { board, revision ->
+                        val fact = BoardStageFact(task.syncId, stage.id, date, recipient, comment, revision)
+                        if (board.columns[stage.id]?.deleted != false || board.facts[fact.key] != expected) board
+                        else {
+                            written = true
+                            board.putFact(fact)
+                        }
+                    }
+                    if (saved && !written && currentActive()) onError()
+                    saved && written
+                }
             }
         }
         is BoardPayload.Unsupported -> Text(uiText("Для просмотра доски обновите NoteLS"), Modifier.padding(16.dp))

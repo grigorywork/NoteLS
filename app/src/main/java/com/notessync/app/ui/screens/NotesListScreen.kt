@@ -415,8 +415,10 @@ fun NotesListScreen(
                         }
                     },
                     actions = {
-                        IconButton(onClick = onOpenAnalytics) {
-                            Icon(Icons.Default.QueryStats, contentDescription = uiText("Аналитика"))
+                        if (!showBoard && (selectedObject == null || objectList)) {
+                            IconButton(onClick = onOpenAnalytics) {
+                                Icon(Icons.Default.QueryStats, contentDescription = uiText("Аналитика"))
+                            }
                         }
                         IconButton(onClick = onOpenSync) {
                             Icon(Icons.Default.Sync, contentDescription = uiText("Синхронизация"))

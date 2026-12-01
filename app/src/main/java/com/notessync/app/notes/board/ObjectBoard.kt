@@ -42,10 +42,12 @@ data class BoardPlacement(
 )
 
 /** The enclosing notebook owns this board. Note membership stays in the note record. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ObjectBoard(
     val columns: Map<String, BoardColumn> = emptyMap(),
-    val placements: Map<String, BoardPlacement> = emptyMap()
+    val placements: Map<String, BoardPlacement> = emptyMap(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val facts: Map<String, BoardStageFact> = emptyMap()
 ) {
     fun visibleColumns(): List<BoardColumn> =
         columns.values.filterNot { it.deleted }.sortedWith(compareBy(BoardColumn::position, BoardColumn::id))
@@ -69,7 +71,8 @@ data class ObjectBoard(
         require(isBoardUuid(replicaId))
         val counter = maxOf(
             columns.values.maxOfOrNull { it.revision.counter } ?: 0L,
-            placements.values.maxOfOrNull { it.revision.counter } ?: 0L
+            placements.values.maxOfOrNull { it.revision.counter } ?: 0L,
+            facts.values.maxOfOrNull { it.revision.counter } ?: 0L
         )
         check(counter < Long.MAX_VALUE)
         return BoardRevision(counter + 1, replicaId)
@@ -97,12 +100,16 @@ data class ObjectBoard(
 
     fun merge(other: ObjectBoard): ObjectBoard = ObjectBoard(
         columns = columns + other.columns.mapValues { (id, value) -> preferredColumn(value, columns[id]) },
-        placements = placements + other.placements.mapValues { (id, value) -> preferredPlacement(value, placements[id]) }
+        placements = placements + other.placements.mapValues { (id, value) -> preferredPlacement(value, placements[id]) },
+        facts = facts + other.facts.mapValues { (id, value) ->
+            facts[id]?.let { maxOf(it, value, boardFactOrder) } ?: value
+        }
     )
 
     fun isValid(): Boolean =
         columns.all { (id, column) -> id == column.id && column.isValid() } &&
-            placements.all { (id, placement) -> id == placement.noteId && placement.isValid() }
+            placements.all { (id, placement) -> id == placement.noteId && placement.isValid() } &&
+            facts.all { (key, fact) -> key == fact.key && fact.valid() }
 }
 
 // A deleted column UUID is never reused. Restore is expressed as a new column.
@@ -122,8 +129,8 @@ private fun preferredPlacement(candidate: BoardPlacement, current: BoardPlacemen
 private val boardUuid = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 private val boardColor = Regex("[a-z][a-z0-9_-]{0,15}")
 private val queueRankCharacters = Regex("[0-9a-z]+")
-private fun isBoardUuid(value: String): Boolean = boardUuid.matches(value)
-private fun BoardRevision.isValid(): Boolean = counter > 0 && isBoardUuid(replicaId)
+internal fun isBoardUuid(value: String): Boolean = boardUuid.matches(value)
+internal fun BoardRevision.isValid(): Boolean = counter > 0 && isBoardUuid(replicaId)
 private fun BoardColumn.isValid(): Boolean = isBoardUuid(id) && name.isNotBlank() && name.length <= 120 &&
     (color.isNullOrEmpty() || boardColor.matches(color)) &&
     (templateColumnId == null || isBoardUuid(templateColumnId)) && revision.isValid()
