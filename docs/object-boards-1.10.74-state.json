@@ -16,13 +16,13 @@
   "designs_generated": 5,
   "live_CI": {
     "kind": "exact_candidate_optimization_native",
-    "run_id": 46571647810,
+    "run_id": 46574978278,
     "status": "in_progress",
-    "input_focused_run": 46570313453
+    "input_focused_run": 46573748538
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T03:58:34.963382+00:00",
+  "updated_at": "2026-12-01T04:22:12.408308+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -506,7 +506,7 @@
     },
     "optimization": {
       "status": "in_progress",
-      "active_millis": 1388722,
+      "active_millis": 2415198,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -523,6 +523,19 @@
           ],
           "ended_utc": "2026-12-01T03:46:57.811+00:00",
           "active_ms": 1388722
+        },
+        {
+          "phase": "optimization",
+          "started_utc": "2026-12-01T03:47:52.823+00:00",
+          "evidence": [
+            "Continue with analysis of live EditorDrawing preview allocation and real long-stroke timing. Existing pending ink copies the whole point list on every movement and rebuilds the preview Path on every draw.",
+            "Identified and modeled long-ink hot path; prepared incremental UI Path and measured theoretical 2098176 point-reference copies at a 2048-point stroke. Added a disposable native ink benchmark with actual move/cancel, persistent geometry and frame timing.",
+            "Verified focused 46570313453 source 7c7d571 with 87 tests and lint 0/29; prepared and dispatched exact-APK API35 46571647810. Derived owner-only attachment SQL matched 46 cases with duplicate/purge ordering, projected 38.16MB less full text under the fixture; metadata-only board stopwatch SQL preserved unrelated stored values across 12 scenarios.",
+            "Prepared independent edge-autoscroll Android probe and two-Room automatic sync integration with isolated board commits, real paired loopback traffic, convergence and quiet detection. Product source remains frozen under 46571647810.",
+            "Closed second optimization interval with source-level COW and stopwatch benchmark contracts, 87-test inspected report, exact debug APK digest, and next verified draft patches. Native 46571647810 still live; subsequent waiting is excluded."
+          ],
+          "ended_utc": "2026-12-01T04:04:59.299+00:00",
+          "active_ms": 1026476
         }
       ],
       "verified_focused_candidate": {
@@ -550,7 +563,56 @@
         "after_median_sql_read_ms": 11.8679,
         "timed_samples": 35
       },
-      "uncompiled_test_fixture_attempt": 46569641960
+      "uncompiled_test_fixture_attempt": 46569641960,
+      "first_native_candidate": {
+        "run_id": 46571647810,
+        "proof_artifact_id": 15451801030,
+        "archive_sha256": "fa4fcd457ea1e018d0a9152779528de1071c72c1c8fba076bc6fad5417f6aa81",
+        "apk_sha256": "32ff3ce915f76051715d912cc2034d413e126d03e615e2258dae7ffab401dd19",
+        "actual_api": 35,
+        "passed_functional_scenarios": 11,
+        "original_pngs": 53,
+        "bound_success_reports": 16,
+        "read_only_rows_phone_and_wide": 0,
+        "render_frames_reference_candidate": [
+          113,
+          14
+        ],
+        "emulator_action_to_observation_ms": {
+          "initial_single": [
+            1487.71,
+            915.55
+          ],
+          "warm_single": [
+            391.93,
+            459.82
+          ],
+          "compare_six": [
+            966.18,
+            555.7
+          ]
+        },
+        "diagnostic_retry_needed": [
+          "candidate-moving-card-frames",
+          "candidate-long-ink-reference",
+          "reference-moving-card-frames"
+        ]
+      },
+      "latest_focused_candidate": {
+        "product_commit": "1c2882606855fc5a4260437ddde60971d671646a",
+        "workflow_source": "402aadb3abf8ba48bfa69c5db539b9967120e3c7",
+        "run_id": 46573748538,
+        "tests": 120,
+        "failures": 0,
+        "ignored": 0,
+        "lint_errors": 0,
+        "lint_warnings": 29,
+        "report_artifact_id": 15452591218,
+        "report_archive_sha256": "1309ee75957f4a98e3d08a5fbcbc0f9c5f3bb7e5fb279612ac11a922f038b0a4",
+        "debug_apk_artifact_id": 15452377305,
+        "schema_artifact_id": 15452432015,
+        "isolated_board_edits_succeeded_using_two_live_room_engines_and_reached_quiet": true
+      }
     }
   }
 }
