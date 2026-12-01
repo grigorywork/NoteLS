@@ -1,12 +1,12 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "ready_for_normal_full_and_signed_release",
+  "status": "closed_verified",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
   "branch": "codex/object-boards-1.10.74",
-  "last_verified_installer": "1.10.73",
+  "last_verified_installer": "1.10.74",
   "board_scope": "ordinary notebooks with separate boards, a notebook picker from the main screen and a side-by-side comparison",
   "windows_portability_required": true,
   "future_PC_phone_sync_required": true,
@@ -17,7 +17,7 @@
   "live_CI": null,
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T05:44:43.098358+00:00",
+  "updated_at": "2026-12-01T08:01:59.379379+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -909,6 +909,108 @@
         "compiled_task_guard_and_editor_optimization_checked": true,
         "user_device_result_inferred": false,
         "original_pngs_visual_reviewed": 27
+      }
+    },
+    "release": {
+      "status": "verified",
+      "verified_at": "2026-12-01T08:01:59.379379+00:00",
+      "installer": "https://github.com/grigorywork/NoteLS/actions/runs/46593645143/artifacts/15459933741",
+      "android_emulators": [
+        28,
+        35
+      ],
+      "full_class_count": 286,
+      "original_test_identities_retained": 1285,
+      "first_full_failure": {
+        "run": 46585235808,
+        "tests": 1324,
+        "failed": 2
+      },
+      "fixture_diagnostic": {
+        "run": 46589290018,
+        "tests": 14,
+        "failed": 0
+      },
+      "primary": {
+        "run": 46597303527,
+        "artifact": 15463432345,
+        "probe_source": "f54e59dfa5a5aec7e1c2e6ca59553403423191a9",
+        "archive_sha256": "6a259a971232fa114581c361c5765afc70ac5024e81638f96e44c187c459b320",
+        "archive_bytes": 18775510,
+        "qemu_root_checks": 26,
+        "native_reports": 26,
+        "original_pngs_reviewed": 115,
+        "original_pngs_archived": 151,
+        "visual_review_sha256": "6511ea685a628d005461c880ce38b36cb80f8b0b353fc7864b196df0fc2d8b7f",
+        "url": "https://github.com/grigorywork/NoteLS/actions/runs/46597303527/artifacts/15463432345"
+      },
+      "critical": {
+        "run": 46601348355,
+        "artifact": 15463664756,
+        "probe_source": "2d08e13ec1c69cea9d54bd22ab0caa5f3828b84f",
+        "archive_sha256": "9eb4a573f145fd7c0088c327a239c834c3effda43b39505bf56d910b02f9cdf4",
+        "archive_bytes": 5737704,
+        "qemu_root_checks": 12,
+        "native_reports": 12,
+        "original_pngs_reviewed": 68,
+        "original_pngs_archived": 68,
+        "visual_review_sha256": "de8ab039af7bc40891299d01420cce8d028e46b2cf5aeea4ba347d2d0aa6db3e",
+        "url": "https://github.com/grigorywork/NoteLS/actions/runs/46601348355/artifacts/15463664756"
+      },
+      "verified_apk": {
+        "source": "e3893fad7880d1fcab60c8db8c5f9edd86022269",
+        "version": "1.10.74",
+        "code": 97,
+        "room": 22,
+        "room_identity": "c3583d9124e229d151cff09c8766910b",
+        "package": "com.notessync.app",
+        "apk_sha256": "d425abb0cb23bf59540c81874526d99583a3a4aba89768e65c1d6d5400ab66de",
+        "apk_bytes": 31450752,
+        "signers": 1,
+        "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+        "verified_signature_schemes": [
+          2,
+          3
+        ],
+        "room_schema_sha256": "21cfb7f51f4e443875d8cf65f7d3d352ce0718940ed94995e5175ce559cae341",
+        "compiled_room_tables": 10,
+        "compiled_room_ddl": 27,
+        "dex_sha256": {
+          "classes.dex": "df4461c5b1c06d6c2be23607702323f6e606da61183830efc5de1e79d0cfb508"
+        },
+        "calendar_widget_compiled_art_sha256": "5cbabb81e3ddca6f324933dbc0451d9df7ca4ca856d5e8d113bc0ebdbece97b3",
+        "non_debuggable": true,
+        "min_sdk": 26,
+        "target_sdk": 35,
+        "report_archive": {
+          "id": 15460676752,
+          "sha256": "9c2fd801e37a98b06ae84c029bade00e752b0367c4be83b9cd3ff3b9ed6a20fc",
+          "bytes": 2895824,
+          "run": 46590049822
+        },
+        "room_archive": {
+          "id": 15459604524,
+          "sha256": "f2b3a57f6896cc1a339f2665577deb90b351662c59bfe0e5dddb93297af0b8e3",
+          "bytes": 38301,
+          "run": 46590049822
+        },
+        "signed_archive": {
+          "id": 15459933741,
+          "sha256": "2ad9814ff4c5e45d7a90f9ddc29b691be234fe3337eafcf9f909858ccd9e3001",
+          "bytes": 19335009,
+          "run": 46593645143
+        },
+        "tests": {
+          "tests": 1324,
+          "failures": 0,
+          "ignored": 0
+        },
+        "lint": {
+          "Fatal": 0,
+          "Error": 0,
+          "Warning": 29,
+          "Information": 2
+        }
       }
     }
   }
