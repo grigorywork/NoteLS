@@ -77,7 +77,7 @@ class DiaryActivityUiTest {
         await { exists(hasContentDescription("Меню")) }
         compose.onNodeWithContentDescription("Меню").performClick()
         compose.onNodeWithContentDescription("Разделы заметок").performClick()
-        compose.onNodeWithText("Дневник").performClick()
+        compose.onNode(hasText("Дневник") and hasAnyAncestor(isPopup())).performClick()
         await { exists(hasTestTag("diary-password")) }
     }
     private fun enter(password: String) {
