@@ -76,15 +76,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46573748538
+          run-id: 46577678753
           name: NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE
           path: previous-apk
       - name: Verify the preceding board implementation APK
         run: |
           cd previous-apk
           sha256sum --strict -c SHA256SUMS
-          grep -Fx 'Источник: 402aadb3abf8ba48bfa69c5db539b9967120e3c7' README.txt
-          printf '%s  %s\n' '11c9518bf03d080652481c5ad9e301750659202a03913c4dc6c410f47970d0c0' NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk | sha256sum --strict -c -
+          grep -Fx 'Источник: 720eb494266866a5c7cc7ea1908d68889155d6e8' README.txt
+          printf '%s  %s\n' '85ff7185139a744d778ec48be20005fd986fe5110c618109d2f84f53f80175dd' NoteLS-1.10.74-code97-cloud-debug-NOT-UPDATE.apk | sha256sum --strict -c -
       - name: Enable emulator KVM access
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

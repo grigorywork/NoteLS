@@ -67,6 +67,7 @@ class EdgeDrag(drawing_input.DrawingInput):
             drawing_input.JAVA = original
 
     def drag_through_edge(self, start, end, edge, output):
+        output.mkdir(parents=True, exist_ok=True)
         nonce = uuid4().hex
         args = ['-e', 'nonce', nonce, '-e', 'operation', 'stroke', '-e', 'tool', 'finger',
                 '-e', 'ending', 'up', '-e', 'hold', '700', '-e', 'edge', edge]
@@ -110,7 +111,7 @@ def seed(schema, output):
         shutil.rmtree(path)
 
 
-def run(apk, schema, output):
+def run(apk, schema, output, round_trip=False):
     output.mkdir(parents=True, exist_ok=True)
     ui.OUT = output
     ui.root_device()
@@ -135,6 +136,8 @@ def run(apk, schema, output):
     # last custom column has an approximately 140 px visible strip on the left.
     event = helper.drag_through_edge((x, y), (84, y), 515, output)
     failure = None
+    expected_placement = destination
+    return_event = None
     try:
         edge = ui.wait_for_root(ui.PACKAGE, lambda tree: (path := ui.match_path(tree, 'Выполненные')) and ui.bounds(path[-1]),
                                 description='held drag scroll reaches the far end of the board')
@@ -142,8 +145,14 @@ def run(apk, schema, output):
         _, header_y = board.center(edge, 'Выполненные')
         # The target cell is partially clipped at edge. Reveal its first card after the drop.
         ui.adb('shell', 'input', 'swipe', 80, header_y, 340, header_y, 540)
-        board.verify_placement(board.TASK, 'Приёмка')
+        placed = board.verify_placement(board.TASK, 'Приёмка')
         ui.snapshot('board-after-edge-drag', expected_package=ui.PACKAGE, required_text=board.TASK)
+        if round_trip:
+            start = board.center(placed, board.TASK)
+            return_event = helper.drag_through_edge(start, (200, start[1]), 25, output / 'return-to-start')
+            expected_placement = None
+            board.verify_placement(board.TASK, 'Без колонки')
+            ui.snapshot('board-after-return-to-start', expected_package=ui.PACKAGE, required_text=board.TASK)
     except AssertionError as error:
         failure = error
         ui.snapshot('board-edge-drag-failed', expected_package=ui.PACKAGE)
@@ -154,7 +163,7 @@ def run(apk, schema, output):
         payload = db.execute('SELECT payload FROM object_boards WHERE notebookId=?', (owner,)).fetchone()[0]
         placement = json.loads(payload)['board']['placements'].get(identity)
         row = db.execute('SELECT isCompleted,notebookId FROM notes WHERE syncId=?', (identity,)).fetchone()
-        persisted = placement is not None and placement['columnId'] == destination and not placement['deleted']
+        persisted = placement is not None and placement['columnId'] == expected_placement and not placement['deleted']
     finally:
         db.close()
         shutil.rmtree(check)
@@ -167,7 +176,7 @@ def run(apk, schema, output):
     assert persisted, placement
     result = {'status': 'success', 'api': api, 'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
               'origin': 'Без колонки', 'destination': 'Приёмка', 'custom_column_count': 4,
-              'persisted_in_original_notebook': True, 'event': event}
+              'persisted_in_original_notebook': True, 'event': event, 'return_event': return_event}
     (output / 'edge-drag-result.json').write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n')
 
 
@@ -176,8 +185,9 @@ def main():
     parser.add_argument('--apk', type=Path, required=True)
     parser.add_argument('--schema-json', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--round-trip', action='store_true')
     args = parser.parse_args()
-    run(args.apk, args.schema_json, args.output)
+    run(args.apk, args.schema_json, args.output, round_trip=args.round_trip)
 
 
 if __name__ == '__main__':

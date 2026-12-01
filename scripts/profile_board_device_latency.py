@@ -144,17 +144,23 @@ def run(apk, schema, output, trials):
     ui.tap_when_ready('Выбрать блокнот')
     ui.wait_for_control(load.BOOKS[0])
     cold = helper.measure('cold')
+    trace = output / 'device-timing-progress.jsonl'
+    trace.write_text(json.dumps({'mode': 'first_board', 'elapsed_ms': cold}) + '\n')
     ui.snapshot('device-clock-first-board', expected_package=ui.PACKAGE, required_text='Без колонки')
     reopen = []
     compare = []
-    for _ in range(trials):
+    for trial in range(1, trials + 1):
         ui.tap_when_ready('Список')
         ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, 'Поиск заметок') and load.note_visible(root, 1),
                          description='the same notebook is loaded in the ordinary note list before timing')
         reopen.append(helper.measure('single'))
+        with trace.open('a') as events:
+            events.write(json.dumps({'mode': 'single', 'trial': trial, 'elapsed_ms': reopen[-1]}) + '\n')
         load.select_comparison(range(1, len(load.BOOKS)))
         ui.wait_for_control('Сравнить')
         compare.append(helper.measure('compare'))
+        with trace.open('a') as events:
+            events.write(json.dumps({'mode': 'compare', 'trial': trial, 'elapsed_ms': compare[-1]}) + '\n')
         ui.tap_when_ready('Закрыть сравнение')
         ui.wait_for_root(ui.PACKAGE, lambda root: load.note_visible(root, 1) and not load.note_visible(root, 2),
                          description='return to a single board')
