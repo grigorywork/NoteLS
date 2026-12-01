@@ -1,7 +1,7 @@
 {
   "stage": 98,
   "name": "Object boards",
-  "status": "stage_three_native_functions_verified_layout_polish_check_running",
+  "status": "three_implementation_stages_verified_refactor_pending",
   "candidate_version": "1.10.74",
   "candidate_code": 97,
   "baseline": "861ac3fd8b18ef696e6d0e8727f5dfad4fb6e345",
@@ -14,13 +14,10 @@
   "product_implementation_started": true,
   "designs_requested": 5,
   "designs_generated": 5,
-  "live_CI": {
-    "run_id": 46543301798,
-    "phase": "focused board layout checks"
-  },
+  "live_CI": null,
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T00:13:53.604234+00:00",
+  "updated_at": "2026-12-01T00:36:45.303706+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -33,18 +30,18 @@
     "reason": "Notebook filter requires a name; compare the selected notebook by ID."
   },
   "last_completed_focused_run": {
-    "run_id": 46540437531,
-    "product_commit": "77d64ce",
-    "workflow_sha": "6bf124800340a4ea7d88331a0c870c7f612d61b1",
+    "run_id": 46543301798,
+    "product_commit": "1e6da71",
+    "workflow_sha": "3677b7c705d933a46fb2c001ba6c98a597237f9d",
     "conclusion": "success",
     "tests": 24,
     "failures": 0,
     "ignored": 0,
     "lint_errors": 0,
     "lint_warnings": 35,
-    "test_reports_artifact_id": 15437001835,
-    "apk_artifact_id": 15436248282,
-    "room_schema_artifact_id": 15435823555
+    "test_reports_artifact_id": 15438810483,
+    "apk_artifact_id": 15438276637,
+    "room_schema_artifact_id": 15438281674
   },
   "failed_focused_run": {
     "run_id": 46444389629,
@@ -61,12 +58,15 @@
     "artifact_id": 15391678186,
     "apk": "packageDebug failed before APK publication"
   },
-  "user_stage": 1,
+  "user_stage": 3,
   "stage_order": [
-    "drawing_toolbar_icons",
-    "task_record_hours_minutes",
-    "note_formatting_icons",
-    "notebook_board"
+    "editor_settings",
+    "android_widgets",
+    "notebook_board",
+    "refactor",
+    "audit",
+    "optimization",
+    "signed_release"
   ],
   "task_record_duration_example": "1ч00м",
   "last_editor_report": {
@@ -106,12 +106,12 @@
       "native_run": 46532268823
     },
     "notebook_board": {
-      "status": "layout_polish_validation",
-      "focused_run": 46540437531,
-      "native_run": 46542140687,
-      "native_artifact": 15436174180,
-      "original_screens_reviewed": 22,
-      "polish_run": 46543301798
+      "status": "verified",
+      "focused_run": 46543301798,
+      "native_run": 46545588763,
+      "native_artifact": 15438179328,
+      "original_screens_reviewed": 26,
+      "apk_sha256": "53a9212b416d94ce41c93ca115abef1f7865fc5df642b639cea07650ef10acd4"
     },
     "refactor": {
       "status": "pending"
