@@ -120,6 +120,9 @@ class NotebookObjectsUiTest {
         compose.onNodeWithContentDescription("Действия с доской").performClick()
         compose.onNode(hasText("Шаблоны") and hasAnyAncestor(isPopup())).performClick()
         compose.onNodeWithText("Применить к доске").performClick()
+        compose.waitUntil(10_000) {
+            runBlocking { db.notebookObjectDao().get(book.id, objectId)?.boardPayload != null }
+        }
         await("В очереди")
         val stored = runBlocking { requireNotNull(db.notebookObjectDao().get(book.id, objectId)?.boardPayload) }
         val board = (BoardPayloads.decode(stored) as BoardPayload.Editable).board

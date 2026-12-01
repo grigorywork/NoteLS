@@ -132,6 +132,12 @@ internal fun ObjectBoardView(
     val handleBounds = remember { mutableMapOf<NoteIdentity, Rect>() }
     val columnLists = remember { mutableStateMapOf<String, Pair<LazyListState, Rect>>() }
     val scroll = rememberLazyListState()
+    val firstWorkflowColumn = columns.firstOrNull()?.takeIf {
+        it.templateColumnId != null || it.role == BoardColumnRole.QUEUE
+    }?.id
+    LaunchedEffect(firstWorkflowColumn) {
+        if (firstWorkflowColumn != null) scroll.scrollToItem(0)
+    }
     var dragging by remember { mutableStateOf<BoardDrag?>(null) }
     var dragPoint by remember { mutableStateOf(Offset.Zero) }
     val activeDrag = dragging?.takeIf { it.identity in notesByIdentity }
