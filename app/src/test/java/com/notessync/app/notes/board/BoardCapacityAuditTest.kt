@@ -50,4 +50,19 @@ class BoardCapacityAuditTest {
         assertTrue("The whole-board cap rejects separate valid edits during actual production merge", rejected is IllegalArgumentException)
         println("Actual current JSON sizes: ${encodedLeft.encodeToByteArray().size}, ${encodedRight.encodeToByteArray().size}")
     }
+    @Test
+    fun twoOfflineApplicationsOfTheDefaultTemplateDuplicateEveryStage() {
+        val template = documentBoardTemplate("Документы", documentStageNames)
+        val base = ObjectBoard()
+        val preview = base.planTemplate(template)
+        val leftIds = template.columns.mapIndexed { index, stage -> stage.id to stableId(100L + index) }.toMap()
+        val rightIds = template.columns.mapIndexed { index, stage -> stage.id to stableId(200L + index) }.toMap()
+        val left = requireNotNull(base.applyTemplate(template, preview, emptyMap(), leftIds, BoardRevision(1, stableId(1))))
+        val right = requireNotNull(base.applyTemplate(template, preview, emptyMap(), rightIds, BoardRevision(1, stableId(2))))
+        val joined = left.merge(right)
+        assertEquals(joined, right.merge(left))
+        assertEquals(template.columns.size * 2, joined.visibleColumns().size)
+        assertTrue(joined.visibleColumns().groupingBy { it.templateColumnId }.eachCount().values.all { it == 2 })
+    }
+
 }

@@ -141,6 +141,23 @@ class NotebookObjectsAuditUiTest {
         assertTrue(persisted.contains(beforePurge))
     }
 
+    @Test fun `draft legacy records without sync ids cannot enter objects mode or be assigned`() = runBlocking {
+        val db = AppDatabase.get(context)
+        val oldBook = NotebookEntity(syncId = "", name = "Pre-sync workbook")
+        val owner = oldBook.copy(id = db.notebookDao().upsert(oldBook))
+        val objects = NotebookObjectStore(context, db)
+        org.junit.Assert.assertFalse(objects.setMode(owner, true) { true })
+
+        val newBook = NotebookEntity(name = "Identified workbook")
+        val current = newBook.copy(id = db.notebookDao().upsert(newBook))
+        val old = NoteEntity(syncId = "", notebookId = current.id, title = "Pre-sync note", isTask = true)
+        val note = old.copy(id = db.noteDao().upsert(old))
+        assertTrue(objects.setMode(current, true) { true })
+        val target = requireNotNull(objects.create(current, "Old data audit") { true })
+        org.junit.Assert.assertFalse(objects.move(current, note.id, note.syncId, target.id) { true })
+        assertEquals(note, db.noteDao().getById(note.id))
+    }
+
     private fun await(label: String) = compose.waitUntil(10_000) {
         ShadowSystemClock.advanceBy(Duration.ofMillis(350))
         compose.waitForIdle()
