@@ -15,12 +15,12 @@
   "designs_requested": 5,
   "designs_generated": 5,
   "live_CI": {
-    "run_id": 46556549337,
-    "phase": "actual Android audit of six-board load and comparison deadline"
+    "run_id": 46560155352,
+    "phase": "Android legacy Room migration, card scrolling and widened drawing input"
   },
   "new_automation_created": false,
   "previous_audit_and_optimization_closed_unchanged": true,
-  "updated_at": "2026-12-01T01:54:24.447234+00:00",
+  "updated_at": "2026-12-01T02:21:49.922725+00:00",
   "templates_required": false,
   "user_example_object": "Школа · Юбилейная, 3",
   "handoff_requested": true,
@@ -137,7 +137,7 @@
     },
     "audit": {
       "status": "in_progress",
-      "active_millis": 2751043,
+      "active_millis": 3906672,
       "target_millis": 7200000,
       "intervals": [
         {
@@ -210,6 +210,41 @@
           ],
           "ended_utc": "2026-12-01T01:54:24.421+00:00",
           "active_ms": 263117
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T01:56:31.618+00:00",
+          "evidence": [
+            "Classify completed board comparison baseline and secondary natural deadline, then verify actual animated moves.",
+            "Verified positive Android six-notebook workload and negative natural deadline evidence from 46556549337. Prepared actual animation and 320dp / enlarged font checks with exact production colour labels.",
+            "Independently decoded and examined actual 70-frame drag recording, with both pointer modes verified and same-APK runtime. Prepared exact narrow-board and font audit while preserving all source.",
+            "Verified Android 15 narrow 320dp / 1.4x font proof, all fixed/extra toolbar controls and seven colours. Prepared actual populated legacy Room upgrade and independent duplicate rollback fault fixture.",
+            "Verified narrow Android Board controls and prepared Android Room 21 library upgrade plus merge/rollback fault tests. Pause until the actual migration runner is ready."
+          ],
+          "ended_utc": "2026-12-01T02:06:17.419+00:00",
+          "active_ms": 585801
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T02:08:12.193+00:00",
+          "evidence": [
+            "Classify actual Android schema upgrade and run distinct merge convergence and duplicate rollback tests.",
+            "Reviewed legacy Android proof of preserved board/body, child and 1ч00м task. Staged follow-up to capture exact old note editor failure. Prepared two Room replicas with different local IDs for real wire round-trip checks.",
+            "Conservative close at last confirmed work before context compaction."
+          ],
+          "ended_utc": "2026-12-01T02:11:46.904+00:00",
+          "active_ms": 214711
+        },
+        {
+          "phase": "audit",
+          "started_utc": "2026-12-01T02:15:12.186+00:00",
+          "evidence": [
+            "Validated convergence and previous rollback logs, continue testing task and drawing guarantees from the active board.",
+            "Verified 15 passing merge and rollback tests; examined actual original legacy card screenshot showing the drawing above a clipped text body and corrected the scroll in the diagnostic script. Simulated 288 SQLite board query cases and checked owner UUID reuse, deletion and protected notebook access.",
+            "Prepared independent six-board scrolling verification; pause to save the evidence ledger and keep the running Android job out of the elapsed total."
+          ],
+          "ended_utc": "2026-12-01T02:21:07.303+00:00",
+          "active_ms": 355117
         }
       ],
       "reproductions": [
@@ -239,6 +274,14 @@
           "proof_artifact_id": 15442168514,
           "api": 35,
           "reproduced_flaw": "widget editor restored a replacement note under the same numeric row ID"
+        },
+        {
+          "run_id": 46558756332,
+          "report_artifact_id": 15444397791,
+          "tests": 15,
+          "passed": 15,
+          "duplicate_rollback": true,
+          "replica_merge_seed_count": 96
         }
       ],
       "native_evidence": [
@@ -257,8 +300,46 @@
           "actual_nested_edge_sequence_passed": true,
           "live_widget_privacy_passed": true,
           "reason_for_failed_job": "Runner starts a separate shell for each script line and lost the local status variables."
+        },
+        {
+          "run_id": 46556549337,
+          "proof_artifact_id": 15443712994,
+          "compared_notebooks": 6,
+          "synthetic_notes": 750,
+          "single_median_ms": 525,
+          "comparison_median_ms": 1249,
+          "secondary_deadline_refreshed": false
+        },
+        {
+          "run_id": 46557301899,
+          "proof_artifact_id": 15443484146,
+          "actual_animated_drag_modes": [
+            "finger",
+            "mouse"
+          ],
+          "video_frames": 70,
+          "reason_for_failed_job": "Missing ffprobe in the runner after proof collection."
+        },
+        {
+          "run_id": 46557682419,
+          "proof_artifact_id": 15443328781,
+          "width_dp": 320,
+          "font_scale": 1.4,
+          "reachable_palette_controls": 7
+        },
+        {
+          "run_id": 46559597405,
+          "proof_artifact_id": 15445791257,
+          "existing_drawing_visible_in_card": true,
+          "reason_for_failed_job": "The drawing initially filled the card scroll viewport above its editable text."
         }
-      ]
+      ],
+      "host_sql_cases": {
+        "cases": 288,
+        "emitted_row_instances_in_comparison": 19725,
+        "replaced_owner_excluded": true,
+        "sqlite_version": "3.53.1"
+      }
     },
     "optimization": {
       "status": "pending",
