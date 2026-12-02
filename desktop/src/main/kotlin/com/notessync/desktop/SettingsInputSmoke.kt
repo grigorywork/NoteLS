@@ -26,8 +26,8 @@ internal suspend fun exerciseSettingsMouse(window: Window, store: DesktopStore, 
     val transform = window.graphicsConfiguration.defaultTransform
     val location = window.locationOnScreen
     val client = window.insets
-    suspend fun click(target: Rect) = withContext(Dispatchers.IO) {
-        check(!target.isEmpty)
+    suspend fun click(label: String, target: Rect) = withContext(Dispatchers.IO) {
+        check(!target.isEmpty) { "$label has no visible mouse target" }
         val point = target.center
         robot.mouseMove(location.x + client.left + (point.x / transform.scaleX).roundToInt(),
             location.y + client.top + (point.y / transform.scaleY).roundToInt())
@@ -35,9 +35,10 @@ internal suspend fun exerciseSettingsMouse(window: Window, store: DesktopStore, 
         Thread.sleep(70)
         robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
     }
-    click(geometry.appearance)
+    withTimeout(4500) { while (geometry.appearance.isEmpty) delay(40) }
+    click("Appearance", geometry.appearance)
     withTimeout(4500) { while (geometry.animations.isEmpty) delay(40) }
     delay(230)
-    click(geometry.animations)
+    click("Interface animations", geometry.animations)
     withTimeout(4500) { while (store.current.settings.animations) delay(40) }
 }

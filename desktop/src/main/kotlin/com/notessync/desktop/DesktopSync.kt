@@ -11,6 +11,7 @@ import com.notessync.app.sync.core.SyncResources
 import com.notessync.app.sync.core.SyncResult
 import com.notessync.app.sync.core.SyncSession
 import com.notessync.app.sync.core.SyncVersion
+import com.notessync.app.sync.core.SyncWorkGate
 import com.notessync.app.sync.core.VerifiedAttachmentSink
 import com.notessync.app.sync.crypto.PairingHandshake
 import com.notessync.app.sync.crypto.PairingSecret
@@ -19,6 +20,7 @@ import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.FrameTransport
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.qr.SyncQr
+import com.notessync.app.sync.trust.TrustedPeers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -149,20 +151,21 @@ internal fun lanAddresses() = NetworkInterface.getNetworkInterfaces()?.toList().
     .map { it.hostAddress }
     .filter(SyncQr::localAddress).distinct().sorted()
 
-internal suspend fun connectToPhone(store: DesktopStore, payload: SyncQr.Payload, owned: SyncResources): SyncResult =
+internal suspend fun connectToPhone(store: DesktopStore, payload: SyncQr.Payload, owned: SyncResources,
+    known: TrustedPeers? = null): SyncResult =
     withContext(Dispatchers.IO) {
         require(SyncQr.localAddress(payload.ip) && PairingSecret.valid(payload.code) && payload.port == SyncQr.PORT)
         val socket = owned.own(Socket())
         socket.connect(InetSocketAddress(payload.ip, payload.port), 10_000)
         try {
-            exchange(store, socket, payload.code, true)
+            exchange(store, socket, payload.code, true, known = known)
         } finally {
             owned.release(socket)
         }
     }
 
 internal suspend fun waitForPhone(store: DesktopStore, ip: String, code: String, owned: SyncResources,
-    connected: suspend () -> Unit = {}): SyncResult =
+    known: TrustedPeers? = null, connected: suspend () -> Unit = {}): SyncResult =
     withContext(Dispatchers.IO) {
         require(SyncQr.localAddress(ip) && PairingSecret.valid(code))
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(SyncQr.TTL_MS)
@@ -186,7 +189,7 @@ internal suspend fun waitForPhone(store: DesktopStore, ip: String, code: String,
                     check(System.nanoTime() < deadline)
                     owned.release(server)
                     connected()
-                    return@withContext exchange(store, socket, code, false, crypto)
+                    return@withContext exchange(store, socket, code, false, crypto, known)
                 } finally {
                     owned.release(socket)
                 }
@@ -202,15 +205,32 @@ internal suspend fun exchange(
     socket: Socket,
     secret: String,
     client: Boolean,
-    established: com.notessync.app.sync.crypto.SessionCrypto? = null
-): SyncResult {
+    established: com.notessync.app.sync.crypto.SessionCrypto? = null,
+    known: TrustedPeers? = null
+): SyncResult = SyncWorkGate.transfer(automatic = false) {
+    val started = System.currentTimeMillis()
     socket.tcpNoDelay = true
     socket.soTimeout = 5_000
     val input = socket.getInputStream()
     val output = socket.getOutputStream()
     val crypto = established ?: PairingHandshake.establish(input, output, secret, client)
     socket.soTimeout = 120_000
+    val trusted = known?.takeIf { it.state.value.let { state -> state.ready && state.available } }
+    val context = currentCoroutineContext()
     val session = SyncSession(FrameTransport(input, output, crypto), DesktopSyncSource(store),
-        store.current.deviceId, "NoteLS Windows", { Long.MIN_VALUE })
-    return if (client) session.runAsClient() else session.runAsServer()
+        store.current.deviceId, desktopDeviceName(), { Long.MIN_VALUE },
+        onProgress = { context.ensureActive() }, trustedPairing = trusted != null)
+    val result = if (client) session.runAsClient() else session.runAsServer()
+    if (trusted != null && session.peerSupportsTrust) {
+        context.ensureActive()
+        try {
+            trusted.pair(session.peerId, session.peerName, crypto.resumptionSecret(),
+                socket.inetAddress.hostAddress.orEmpty(), started)
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
+            // A completed data exchange is still usable if the Windows credential store failed.
+        }
+    }
+    result
 }

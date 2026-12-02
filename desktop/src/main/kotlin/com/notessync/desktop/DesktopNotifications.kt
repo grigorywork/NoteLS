@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.notessync.app.sync.protocol.NoteDto
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.awt.MenuItem
 import java.awt.PopupMenu
 import java.awt.SystemTray
@@ -52,15 +54,17 @@ internal fun DesktopReminders(store: DesktopStore, library: Library, tray: Deskt
                 if (remaining <= 0) break
                 delay(minOf(remaining, 60_000L))
             }
-            synchronized(store) {
-                val fresh = store.current
-                val note = fresh.notes[alert.id] ?: return@synchronized
-                if (!fresh.settings.notifications || alert !in note.reminders(started) || !delivered.add(alert)) return@synchronized
-                val owner = fresh.notebooks[note.notebookSyncId]
-                val hidden = note.isProtected || note.diary == true || owner?.needsPassword() == true ||
-                    (owner == null && note.notebookSyncId != null)
-                val text = if (hidden) t("Защищённая запись", "Protected item") else displayTitle(note).take(120)
-                tray.notify(if (alert.countdown) t("Время вышло", "Time is up") else t("Напоминание", "Reminder"), text)
+            withContext(Dispatchers.IO) {
+                synchronized(store) {
+                    val fresh = store.current
+                    val note = fresh.notes[alert.id] ?: return@synchronized
+                    if (!fresh.settings.notifications || alert !in note.reminders(started) || !delivered.add(alert)) return@synchronized
+                    val owner = fresh.notebooks[note.notebookSyncId]
+                    val hidden = note.isProtected || note.diary == true || owner?.needsPassword() == true ||
+                        (owner == null && note.notebookSyncId != null)
+                    val text = if (hidden) t("Защищённая запись", "Protected item") else displayTitle(note).take(120)
+                    tray.notify(if (alert.countdown) t("Время вышло", "Time is up") else t("Напоминание", "Reminder"), text)
+                }
             }
         }
     }

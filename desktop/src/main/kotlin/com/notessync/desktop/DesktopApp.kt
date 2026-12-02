@@ -81,6 +81,7 @@ import com.notessync.app.notes.board.QueueTarget
 import com.notessync.app.notes.diary.DiaryPrivacy
 import com.notessync.app.security.PasswordProtector
 import com.notessync.app.security.PasswordRecord
+import com.notessync.app.sync.core.SyncWorkGate
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookDto
 import kotlinx.coroutines.CancellationException
@@ -163,7 +164,8 @@ private sealed interface Overlay {
 @Composable
 internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, startBook: String?,
     startObject: String? = null, startDrawer: Boolean = false, startSettings: Boolean = false,
-    boardGeometry: BoardGeometry? = null, settingsGeometry: SettingsMouseGeometry? = null) {
+    boardGeometry: BoardGeometry? = null, settingsGeometry: SettingsMouseGeometry? = null,
+    automatic: DesktopAutomaticSync? = null) {
     val commands = remember(store) { WorkspaceCommands(store) }
     val scope = rememberCoroutineScope()
     var section by remember { mutableStateOf(if (startBook == null) Section.ALL else Section.BOOK) }
@@ -188,20 +190,24 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     val access = Access(unlockedBooks, unlockedNotes)
 
     fun perform(after: () -> Unit = {}, forBook: String? = null, forNote: String? = null,
-        onFailure: (() -> Unit)? = null, action: () -> Unit) {
+        onFailure: (() -> Unit)? = null, exclusiveSync: Boolean = false, action: () -> Unit) {
         if (writing) return
         val token = generation.get()
+        val lease = if (exclusiveSync) SyncWorkGate.pauseAutomatic() else null
         writing = true
         scope.launch {
             try {
                 withContext(Dispatchers.IO) {
-                    synchronized(store) {
-                        check(generation.get() == token)
-                        val fresh = store.current
-                        if (forBook != null) check(fresh.notebooks[forBook]?.let { !it.deleted && access.book(it) } == true)
-                        if (forNote != null) check(access.note(fresh, forNote))
-                        action()
+                    val edit = {
+                        synchronized(store) {
+                            check(generation.get() == token)
+                            val fresh = store.current
+                            if (forBook != null) check(fresh.notebooks[forBook]?.let { !it.deleted && access.book(it) } == true)
+                            if (forNote != null) check(access.note(fresh, forNote))
+                            action()
+                        }
                     }
+                    if (exclusiveSync) SyncWorkGate.transfer(automatic = false) { edit() } else edit()
                 }
                 if (generation.get() == token) after()
             } catch (cancel: CancellationException) {
@@ -214,8 +220,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 }
             } finally {
                 writing = false
+                lease?.close()
             }
-        }
+        }.invokeOnCompletion { lease?.close() }
     }
 
     fun unlocked(book: NotebookDto) = access.book(book)
@@ -810,14 +817,16 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     }
                 })
         }
-        is Overlay.Sync -> SyncDialog(store) { if (dialog.fromSettings) overlay = Overlay.Settings else dismiss() }
+        is Overlay.Sync -> SyncDialog(store, automatic, settings.autoSync, setAutoEnabled = { enabled ->
+            perform { store.edit { it.copy(preferences = it.settings.copy(autoSync = enabled)) } }
+        }) { if (dialog.fromSettings) overlay = Overlay.Settings else dismiss() }
         Overlay.Settings -> Unit
         is Overlay.Backup -> BackupDialog(dialog.path, dialog.restore, writing, dialog.error,
             dismiss = { overlay = Overlay.Settings }) { password ->
             perform(after = {
                 if (dialog.restore) chooseSection(Section.ALL)
                 overlay = Overlay.BackupComplete(dialog.restore)
-            }, onFailure = { overlay = dialog.copy(error = true) }) {
+            }, onFailure = { overlay = dialog.copy(error = true) }, exclusiveSync = true) {
                 val chars = password.toCharArray()
                 try {
                     val manager = DesktopBackup(store)

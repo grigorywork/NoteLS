@@ -83,6 +83,7 @@ internal data class DesktopSettings(
     val hideCheckedItems: Boolean = false,
     val notifications: Boolean = true,
     val keepInTray: Boolean = false,
+    val autoSync: Boolean = true,
     val calendarFont: AppFont? = null,
     val calendarTextSize: CalendarTextSize = CalendarTextSize.NORMAL
 ) {
@@ -139,6 +140,10 @@ internal fun SettingsScreen(
                 expanded == SettingsSection.APPEARANCE, settings.animations,
                 headerModifier = if (probe == null) Modifier else Modifier.onGloballyPositioned { probe.appearance = it.boundsInRoot() },
                 toggle = { expanded = expanded.toggle(SettingsSection.APPEARANCE) }) {
+                SettingsSwitch(t("Анимации интерфейса", "Interface animations"), settings.animations, !busy,
+                    switchModifier = if (probe == null) Modifier else Modifier.onGloballyPositioned { probe.animations = it.boundsInRoot() }) { value ->
+                    update { it.copy(animations = value) }
+                }
                 SettingsChoice(t("Тема", "Theme"), settings.theme, themes, !busy) { value -> update { it.copy(theme = value) } }
                 SettingsChoice(t("Акцентный цвет", "Accent color"), settings.accent, accents, !busy) { value -> update { it.copy(accent = value) } }
                 SettingsChoice(t("Шрифт", "Font"), settings.font, fonts, !busy) { value -> update { it.copy(font = value) } }
@@ -159,10 +164,6 @@ internal fun SettingsScreen(
                     SettingsSlider(t("Матовость", "Frost"), settings.glass.frost, !busy) { value ->
                         update { it.copy(glassFrost = value) }
                     }
-                }
-                SettingsSwitch(t("Анимации интерфейса", "Interface animations"), settings.animations, !busy,
-                    switchModifier = if (probe == null) Modifier else Modifier.onGloballyPositioned { probe.animations = it.boundsInRoot() }) { value ->
-                    update { it.copy(animations = value) }
                 }
             }
             SettingsGroup(t("Редактор", "Editor"), Icons.Default.Edit,

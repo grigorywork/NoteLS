@@ -43,6 +43,9 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/sync/protocol/*.kt",
             "$sharedPackage/sync/crypto/*.kt",
             "$sharedPackage/sync/core/*.kt",
+            "$sharedPackage/sync/auto/AutoNetwork.kt",
+            "$sharedPackage/sync/auto/AutomaticEngine.kt",
+            "$sharedPackage/sync/trust/TrustedPeers.kt",
             "$sharedPackage/sync/qr/SyncQr.kt",
             "$sharedPackage/i18n/UiStrings.kt",
             "$sharedPackage/i18n/UiCatalog.kt",
@@ -157,6 +160,8 @@ dependencies {
     runtimeOnly("org.slf4j:slf4j-nop:1.7.36")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("net.java.dev.jna:jna-platform:5.16.0")
+    implementation("org.jmdns:jmdns:3.5.10")
     testImplementation(kotlin("test-junit"))
 }
 

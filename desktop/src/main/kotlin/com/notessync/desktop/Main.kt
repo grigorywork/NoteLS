@@ -10,6 +10,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -79,6 +80,8 @@ fun main(args: Array<String>) {
     application(exitProcessOnExit = true) {
         val library by store.library.collectAsState()
         val settings = library.settings
+        val scope = rememberCoroutineScope()
+        val automatic = remember(store) { if (smoke) null else DesktopAutomaticSync(store, scope) }
         var visible by remember { mutableStateOf(true) }
         var tray by remember { mutableStateOf<DesktopTray?>(null) }
         val workArea = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
@@ -95,6 +98,8 @@ fun main(args: Array<String>) {
             height = height.dp
         )
         SideEffect { UiStrings.language = settings.language ?: systemLanguage() }
+        DisposableEffect(automatic) { onDispose { automatic?.close() } }
+        SideEffect { automatic?.open(visible && !windowState.isMinimized) }
         DisposableEffect(settings.notifications, settings.keepInTray, settings.language) {
             val nativeTray = if (smoke || !settings.notifications && !settings.keepInTray) null
                 else DesktopTray.open(show = { visible = true; windowState.isMinimized = false }, exit = ::exitApplication)
@@ -119,7 +124,7 @@ fun main(args: Array<String>) {
                         startBook = snapshot?.book?.takeIf { smokeView == "objects" || smokeView == "board" || dragSmoke || glassSmoke },
                         startObject = snapshot?.objectId?.takeIf { smokeView == "board" || dragSmoke || glassSmoke },
                         startDrawer = smokeView == "drawer", startSettings = smokeView == "settings" || settingsSmoke,
-                        boardGeometry = boardGeometry, settingsGeometry = settingsGeometry)
+                        boardGeometry = boardGeometry, settingsGeometry = settingsGeometry, automatic = automatic)
                 }
             }
             if (smoke) LaunchedEffect(window) {

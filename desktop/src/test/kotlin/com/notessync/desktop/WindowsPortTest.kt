@@ -47,6 +47,28 @@ import kotlin.test.assertTrue
 class WindowsPortTest {
     @get:Rule val folder = TemporaryFolder()
 
+    @Test fun rememberedPeerUsesWindowsAccountEncryptionAndCanBeRevoked() = runBlocking {
+        if (!com.sun.jna.Platform.isWindows()) return@runBlocking
+        val directory = folder.newFolder().toPath()
+        val file = directory.resolve("trusted-peers.dpapi")
+        val original = DesktopTrustedPeers(directory)
+        val id = uuid()
+        val key = com.notessync.app.sync.crypto.PairingSecret.generate()
+        original.load()
+        assertTrue(original.state.value.available)
+        original.pair(id, "Phone", key, "192.168.10.2", 10)
+        val before = assertNotNull(original.get(id))
+        assertFalse(Files.readAllBytes(file).toString(Charsets.ISO_8859_1).contains(key))
+        val reopened = DesktopTrustedPeers(directory)
+        reopened.load()
+        assertTrue(reopened.current(id, before.revision))
+        assertEquals(before, reopened.get(id))
+        reopened.forget(id)
+        assertFalse(reopened.current(id, before.revision))
+        assertFalse(Files.exists(file))
+        assertTrue(reopened.state.value.peers.isEmpty())
+    }
+
     @Test fun attachmentEditsPublishBytesAndKeepSharedImagesUntilTheLastOwnerIsRemoved() = store { desktop, commands ->
         val directory = folder.newFolder().toPath()
         val png = directory.resolve("fixture.png")

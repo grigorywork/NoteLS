@@ -2,22 +2,26 @@ package com.notessync.desktop
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -26,8 +30,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
+import com.notessync.app.sync.auto.AutoPhase
 import com.notessync.app.sync.core.SyncResources
 import com.notessync.app.sync.core.SyncResult
+import com.notessync.app.sync.core.SyncWorkGate
 import com.notessync.app.sync.crypto.PairingSecret
 import com.notessync.app.sync.qr.SyncQr
 import kotlinx.coroutines.CancellationException
@@ -42,7 +48,8 @@ private data class Invitation(val ip: String, val secret: String) {
 }
 
 @Composable
-internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
+internal fun SyncDialog(store: DesktopStore, automatic: DesktopAutomaticSync?, autoEnabled: Boolean,
+    setAutoEnabled: (Boolean) -> Unit, dismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var ip by remember { mutableStateOf("") }
     var key by remember { mutableStateOf("") }
@@ -78,6 +85,7 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
     fun start(local: Invitation? = null, block: suspend (SyncResources) -> SyncResult) {
         if (busy) return
         val owned = SyncResources()
+        val pause = SyncWorkGate.pauseAutomatic()
         current = owned
         invitation = local
         busy = true
@@ -101,6 +109,7 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
                     "Sync did not finish. Check the network, pairing key and library size.")
             } finally {
                 owned.close()
+                pause.close()
                 deadline.cancel()
                 if (current === owned) {
                     busy = false
@@ -109,6 +118,7 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
                 }
             }
         }
+        worker?.invokeOnCompletion { pause.close() }
     }
 
     val manual = SyncQr.localAddress(ip.trim()) && PairingSecret.valid(key.trim())
@@ -121,6 +131,7 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
         Text(t("Код даёт выбранному устройству доступ к обмену всеми записями, включая защищённые.",
             "The pairing key lets the selected device sync all items, including protected ones."),
             style = MaterialTheme.typography.bodySmall)
+        if (automatic != null) AutoSyncPanel(automatic, autoEnabled, busy, setAutoEnabled)
         val shown = invitation
         if (shown != null) {
             Text(t("Отсканируйте QR-код в NoteLS на телефоне. Ключ действует пять минут.",
@@ -133,7 +144,7 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
                 Button(onClick = {
                     val local = Invitation(address, PairingSecret.generate())
                     start(local) { owner ->
-                        waitForPhone(store, local.ip, local.secret, owner) {
+                        waitForPhone(store, local.ip, local.secret, owner, automatic?.peers) {
                             withContext(Dispatchers.Main) { if (current === owner) invitation = null }
                         }
                     }
@@ -148,7 +159,7 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
             Button(onClick = {
                 val payload = SyncQr.Payload(ip.trim(), SyncQr.PORT, key.trim())
                 key = ""
-                start { connectToPhone(store, payload, it) }
+                start { connectToPhone(store, payload, it, automatic?.peers) }
             }, enabled = manual) { Text(t("Подключиться", "Connect")) }
         } else Text(t("Идёт защищённый обмен…", "Secure sync in progress…"))
         if (busy) TextButton(onClick = ::cancel) { Text(t("Прервать обмен", "Cancel sync")) }
@@ -157,6 +168,64 @@ internal fun SyncDialog(store: DesktopStore, dismiss: () -> Unit) {
             Text(t("Обмен завершён. Отправлено записей — ${done.sentNotes}, принято — ${done.receivedNotes}, конфликтных копий — ${done.conflicts}.",
                 "Sync complete. Sent ${done.sentNotes}, received ${done.receivedNotes}, conflict copies ${done.conflicts}."))
         }
+    }
+}
+
+@Composable
+private fun AutoSyncPanel(automatic: DesktopAutomaticSync, enabled: Boolean, busy: Boolean, update: (Boolean) -> Unit) {
+    val trust by automatic.peers.state.collectAsState()
+    val status by automatic.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    var pending by remember { mutableStateOf<String?>(null) }
+    var failure by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(t("Автосинхронизация", "Automatic sync"), Modifier.weight(1f))
+        Switch(enabled, update, enabled = !busy)
+    }
+    val label = when (status.phase) {
+        AutoPhase.LOADING -> t("Загрузка устройств", "Loading devices")
+        AutoPhase.PAUSED -> t("Автообмен приостановлен", "Automatic sync paused")
+        AutoPhase.DISABLED -> t("Автообмен выключен", "Automatic sync is off")
+        AutoPhase.PAIR_FIRST -> t("Сначала свяжите устройства вручную", "Pair the devices first")
+        AutoPhase.NO_WIFI -> t("Нет подключения к локальной сети", "No local network connection")
+        AutoPhase.WAITING -> t("Ожидание доверенных устройств", "Waiting for trusted devices")
+        AutoPhase.SYNCING -> t("Идёт обмен", "Sync in progress")
+        AutoPhase.SUCCESS -> t("Обмен завершён", "Sync complete")
+        AutoPhase.ERROR -> t("Автообмен не завершился", "Automatic sync did not finish")
+        AutoPhase.UNAVAILABLE -> t("Хранилище доверенных устройств недоступно", "Trusted device storage is unavailable")
+    }
+    Text(if (status.peer.isBlank()) label else "$label · ${status.peer}",
+        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    if (trust.peers.isNotEmpty()) {
+        Text(t("Доверенные устройства", "Trusted devices"), style = MaterialTheme.typography.titleSmall)
+        for (peer in trust.peers) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(peer.name.ifBlank { t("Устройство NoteLS", "NoteLS device") }, Modifier.weight(1f))
+                TextButton(onClick = { pending = peer.id }, enabled = !busy) {
+                    Text(t("Забыть", "Forget"))
+                }
+            }
+        }
+        TextButton(onClick = automatic::syncNow, enabled = enabled && !busy) { Text(t("Обменяться сейчас", "Sync now")) }
+    }
+    if (failure) Text(t("Не удалось удалить доверенное устройство.", "The trusted device could not be removed."),
+        color = MaterialTheme.colorScheme.error)
+    val target = trust.peers.firstOrNull { it.id == pending }
+    if (target != null) {
+        Form(t("Забыть устройство?", "Forget device?"), { pending = null }, confirm = {
+            pending = null
+            scope.launch {
+                try {
+                    automatic.forget(target.id)
+                    failure = false
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (_: Exception) {
+                    failure = true
+                }
+            }
+        }, confirmLabel = t("Забыть", "Forget")) { Text(target.name) }
     }
 }
 
