@@ -1,0 +1,158 @@
+name: Audit verified NoteLS board packages
+
+on:
+  push:
+    branches: [codex/notels-board-cycle-audit-20261202]
+    paths: [.github/workflows/board-cycle-audit.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46955607950
+          name: NoteLS-Windows-x64-portable
+          path: published/portable
+      - name: Verify exact Windows package and observe storage
+        shell: pwsh
+        run: |
+          $exe = Get-Item published/portable/NoteLS.exe
+          $jar = Get-ChildItem published/portable/app/NoteLS-Desktop-*.jar
+          if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne '4c57d60bd22f09f4effb9abbd45c97f3d0a2fc6714ef9f08f47464e085a56755') { throw 'Unexpected executable' }
+          if ((Get-FileHash $jar -Algorithm SHA256).Hash -ne '3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98') { throw 'Unexpected release JAR' }
+          python -m pip install JPype1==1.6.0
+          if ($LASTEXITCODE -ne 0) { throw 'Could not prepare JPype' }
+          python scripts/audit_template_identity_windows.py --jars published/portable/app --output evidence/windows/stage-identity.json
+          if ($LASTEXITCODE -ne 0) { throw 'Template observation did not complete' }
+      - name: Recheck settled board capture on the portable executable
+        shell: pwsh
+        run: |
+          $exe = Get-Item published/portable/NoteLS.exe
+          $data = Join-Path $env:RUNNER_TEMP 'NoteLS board audit'
+          $env:NOTELS_SMOKE_PATH = $data
+          $env:NOTELS_SMOKE_THEME = 'LIGHT'
+          foreach ($case in @('board-drag', 'board-reopen')) {
+            $env:NOTELS_SMOKE_VIEW = $case
+            Remove-Item (Join-Path $data 'window-ready.txt') -ErrorAction SilentlyContinue
+            $process = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke' -PassThru
+            if (-not $process.WaitForExit(45000)) {
+              Stop-Process -Id $process.Id -Force
+              throw "Portable board $case timed out"
+            }
+            if ($process.ExitCode -ne 0) { throw "Portable board $case exited with $($process.ExitCode)" }
+            $expected = if ($case -eq 'board-reopen') { 'NoteLS Windows library reopened' } else { 'NoteLS Windows ready' }
+            if ((Get-Content -Raw (Join-Path $data 'window-ready.txt')).Trim() -ne $expected) { throw "Missing native $case evidence" }
+            Copy-Item (Join-Path $data 'window.png') "evidence/windows/$case.png"
+          }
+          foreach ($name in @('mouse-hold.png', 'editor.png', 'mouse-proof.txt')) {
+            Copy-Item (Join-Path $data $name) "evidence/windows/$name"
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: noteLS-board-cycle-audit-windows
+          path: evidence/windows/
+          if-no-files-found: error
+
+  android:
+    needs: windows
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - api: 28
+            target: default
+          - api: 35
+            target: google_apis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46963900466
+          name: NoteLS-permanent-signature-3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe
+          path: published/android
+      - uses: actions/download-artifact@v4
+        if: matrix.api == 35
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46927348312
+          name: NoteLS-permanent-signature-72da35eef287c71d3d32163deb1cb774a825d72a
+          path: published/previous-android
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46955607950
+          name: NoteLS-Windows-x64-portable
+          path: published/portable
+      - name: Bind exact Android and Windows packages and prepare KVM
+        env:
+          AUDIT_API: ${{ matrix.api }}
+        run: |
+          set -euo pipefail
+          pin=$(cat .github/signing-certificate.sha256)
+          printf '%s  %s\n' 89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1 published/android/NoteLS-1.10.79-code100-permanent-signature.apk | sha256sum --check
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs published/android/NoteLS-1.10.79-code100-permanent-signature.apk | grep -Fx "Signer #1 certificate SHA-256 digest: $pin"
+          if [ "$AUDIT_API" = 35 ]; then
+            printf '%s  %s\n' 7e429e93b7edd032de108a836b43685098a83a63cf1c9dc15504394a99f42ee2 published/previous-android/NoteLS-1.10.78-code99-permanent-signature.apk | sha256sum --check
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs published/previous-android/NoteLS-1.10.78-code99-permanent-signature.apk | grep -Fx "Signer #1 certificate SHA-256 digest: $pin"
+          fi
+          printf '%s  %s\n' 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 published/portable/app/NoteLS-Desktop-*.jar | sha256sum --check
+          curl --fail --silent --show-error --output sqlite-natives-linux.jar https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/3.54.1.0/sqlite-jdbc-3.54.1.0-natives-linux.jar
+          printf '%s  %s\n' fc7c39087617c708cecec40e7ff13b15c5cf4eb9c8524d8429c96a4c9b5d9487 sqlite-natives-linux.jar | sha256sum --check
+          python -m pip install JPype1==1.6.0
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          AUDIT_API: ${{ matrix.api }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: |
+            set -e
+            apk=published/android/NoteLS-1.10.79-code100-permanent-signature.apk
+            failure=0
+            python scripts/audit_template_identity_android.py --apk "$apk" --output evidence/template || failure=1
+            python scripts/audit_android_sync_budget.py --apk "$apk" --output evidence/sync --optimized --driver sqlite-natives-linux.jar || failure=1
+            if [ "$AUDIT_API" = 35 ]; then
+              python scripts/audit_android_idle_memory.py --previous published/previous-android/NoteLS-1.10.78-code99-permanent-signature.apk --candidate "$apk" --output evidence/memory || failure=1
+            fi
+            exit "$failure"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: noteLS-board-cycle-audit-android${{ matrix.api }}
+          path: evidence/
+          if-no-files-found: error
