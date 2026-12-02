@@ -46,9 +46,10 @@ internal interface BoardStageFactDao {
              AND (:boardId = '' OR EXISTS (
                SELECT 1 FROM notebook_objects o
                JOIN notebook_object_modes m ON m.notebookId = o.notebookId
-               JOIN notebook_object_assignments a ON a.objectId = o.id AND a.notebookId = o.notebookId
-               WHERE o.id = :boardId AND o.notebookId = f.notebookId AND o.deleted = 0 AND m.enabled = 1
-                 AND a.noteSyncId = f.noteSyncId
+               WHERE o.id = :boardId AND o.notebookId = :notebookId AND o.deleted = 0 AND m.enabled = 1
+             ) AND EXISTS (
+               SELECT 1 FROM notebook_object_assignments a
+               WHERE a.objectId = :boardId AND a.notebookId = f.notebookId AND a.noteSyncId = f.noteSyncId
              ))"""
     )
     fun observe(notebookId: Long, syncId: String, boardId: String, allowProtected: Boolean,

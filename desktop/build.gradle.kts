@@ -7,7 +7,9 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val desktopVersion = "1.10.77"
+val desktopVersion = "1.10.78"
+val sqliteDriver = "org.xerial:sqlite-jdbc:3.54.1.0"
+val windowsHost = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
 val androidSources = layout.projectDirectory.dir("../app/src/main/java")
 val sharedPackage = "com/notessync/app"
 val templateStore = androidSources.file("$sharedPackage/data/board/BoardTemplateStore.kt")
@@ -171,8 +173,11 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation("com.google.zxing:core:3.5.3")
-    implementation("org.xerial:sqlite-jdbc:3.54.1.0")
-    runtimeOnly("org.slf4j:slf4j-nop:1.7.36")
+    if (windowsHost) {
+        implementation("$sqliteDriver:without-natives")
+        runtimeOnly("$sqliteDriver:natives-windows")
+    } else implementation(sqliteDriver)
+    runtimeOnly("org.slf4j:slf4j-nop:2.0.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("net.java.dev.jna:jna-platform:5.16.0")

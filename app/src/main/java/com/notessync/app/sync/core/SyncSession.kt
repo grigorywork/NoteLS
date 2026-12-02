@@ -6,6 +6,7 @@ import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.FrameTransport
 import com.notessync.app.sync.protocol.FrameTransport.Companion.CHUNK_BYTES
 import com.notessync.app.sync.protocol.FrameTransport.Frame
+import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.SyncMessage
 import java.io.EOFException
 import kotlinx.coroutines.currentCoroutineContext
@@ -57,6 +58,7 @@ class SyncSession(
         private set
     var peerSupportsTrust: Boolean = false
         private set
+    private var peerSupportsBatchedChanges = false
 
     private val offeredAttachments = mutableSetOf<String>()
     private var pendingAcknowledgements = SyncAcknowledgements()
@@ -109,7 +111,8 @@ class SyncSession(
 
     private suspend fun handshake() {
         onProgress(SyncProgress(SyncPhase.HANDSHAKE))
-        transport.sendMessage(SyncMessage.Hello(deviceId = deviceId, deviceName = deviceName, trustedPairing = trustedPairing))
+        transport.sendMessage(SyncMessage.Hello(deviceId = deviceId, deviceName = deviceName,
+            trustedPairing = trustedPairing, batchedChanges = true))
         when (val msg = readMessage()) {
             is SyncMessage.Hello -> {
                 if (msg.protocol != SyncMessage.PROTOCOL_VERSION) {
@@ -121,6 +124,7 @@ class SyncSession(
                 peerName = msg.deviceName
                 peerId = msg.deviceId
                 peerSupportsTrust = msg.trustedPairing
+                peerSupportsBatchedChanges = msg.batchedChanges
             }
             is SyncMessage.Error -> throw SyncException(uiText("Другая сторона: %1\$s", (msg.message)))
             else -> throw SyncException(uiText("Ожидалось приветствие"))
@@ -132,7 +136,8 @@ class SyncSession(
         val changes = dataSource.getChangesSince(lastSyncAt())
         SyncLimits.changes(changes)
         for (note in changes.notes) for (attachment in note.attachments) offeredAttachments.add(attachment.syncId)
-        transport.sendMessage(SyncMessage.Changes(changes))
+        if (peerSupportsBatchedChanges) sendBatchedChanges(transport, changes)
+        else transport.sendMessage(SyncMessage.Changes(changes))
         transport.sendMessage(SyncMessage.ChangesDone)
         pendingAcknowledgements = SyncAcknowledgements(changes.notes.map { SyncVersion(it.syncId, it.updatedAt) },
             changes.notebooks.map { SyncVersion(it.syncId, it.updatedAt) })
@@ -141,16 +146,34 @@ class SyncSession(
 
     private suspend fun receiveChanges(): ApplyStats {
         onProgress(SyncProgress(SyncPhase.EXCHANGING_CHANGES))
-        return when (val msg = readMessage()) {
-            is SyncMessage.Changes -> {
-                SyncLimits.changes(msg.set)
-                when (readMessage()) {
-                    is SyncMessage.ChangesDone -> dataSource.applyChanges(msg.set)
-                    else -> throw SyncException(uiText("Синхронизация прервана"))
-                }
-            }
+        val phaseStart = transport.bytesReceived.get()
+        val first = when (val msg = readMessage()) {
+            is SyncMessage.Changes -> msg.set
             is SyncMessage.Error -> throw SyncException(uiText("Другая сторона: %1\$s", (msg.message)))
             else -> throw SyncException(uiText("Ожидался пакет изменений"))
+        }
+        var combinedNotes: MutableList<NoteDto>? = null
+        var batches = 1
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            when (val next = readMessage()) {
+                SyncMessage.ChangesDone -> {
+                    val changes = combinedNotes?.let { first.copy(notes = it) } ?: first
+                    SyncLimits.changes(changes)
+                    return dataSource.applyChanges(changes)
+                }
+                is SyncMessage.Changes -> {
+                    batches += 1
+                    if (!peerSupportsBatchedChanges || next.set.notebooks.isNotEmpty() || next.set.workspace != null ||
+                        next.set.notes.isEmpty() || batches > MAX_CHANGE_BATCHES ||
+                        transport.bytesReceived.get() - phaseStart > MAX_BATCHED_CHANGES_BYTES) {
+                        throw SyncException(uiText("Синхронизация прервана"))
+                    }
+                    val notes = combinedNotes ?: first.notes.toMutableList().also { combinedNotes = it }
+                    notes.addAll(next.set.notes)
+                }
+                else -> throw SyncException(uiText("Синхронизация прервана"))
+            }
         }
     }
 

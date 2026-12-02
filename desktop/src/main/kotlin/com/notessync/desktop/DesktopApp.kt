@@ -331,6 +331,8 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     val noteParent = book?.syncId?.takeIf { inBook }
     val project = noteParent?.let(library::project)
     val objectMode = project?.mode?.enabled == true
+    val assignedObjects = if (objectMode && hasAccess) remember(project) { project?.assignedObjectsByNote().orEmpty() }
+    else emptyMap()
     val objects = if (objectMode && hasAccess) project?.objects.orEmpty().filterNot { it.deleted }.sortedBy { it.name.lowercase() }
     else emptyList()
     val objectItem = objects.firstOrNull { it.id == selectedObject }
@@ -355,7 +357,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
             when (section) {
                 Section.TRASH -> note.deleted
                 Section.BOOK, Section.DIARY -> !note.deleted && note.notebookSyncId == selectedBook &&
-                    (objectId == null || library.objectFor(note) == objectId) &&
+                    (objectId == null || assignedObjects[note.syncId] == objectId) &&
                     (!allTasks || note.isTask)
                 Section.ALL -> !note.deleted
                 Section.TASKS -> !note.deleted && note.isTask
@@ -530,10 +532,10 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     }
                     TextButton(onClick = { allTasks = true; search = "" }) { Text(t("Все задачи блокнота", "All notebook tasks")) }
                     if (objects.size > 12) SearchField(search, { search = it }, t("Поиск объектов", "Find objects"))
-                    val counts = remember(library, noteParent, unlockedNotes) {
+                    val counts = remember(library, noteParent, unlockedNotes, unlockedBooks) {
                         library.notes.values.asSequence().filter { it.notebookSyncId == noteParent &&
                             it.isTask && !it.deleted && it.purged != true && canRead(it) }
-                            .mapNotNull(library::objectFor).groupingBy { it }.eachCount()
+                            .mapNotNull { assignedObjects[it.syncId] }.groupingBy { it }.eachCount()
                     }
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(objects.filter { it.name.contains(search.trim(), true) }, key = { it.id }) { entry ->

@@ -55,6 +55,18 @@ internal fun Library.objectFor(note: NoteDto): String? = note.notebookSyncId?.le
         ?.takeIf { objectBelongs(book, it) }
 }
 
+internal fun NotebookWorkspaceDto.assignedObjectsByNote(): Map<String, String?> {
+    val liveObjects = objects.filterNot { it.deleted }.mapTo(hashSetOf()) { it.id }
+    val byNote = HashMap<String, String?>()
+    for (assignment in assignments) {
+        // A legacy duplicate assignment must still use the first row, including an explicit removal.
+        if (assignment.noteSyncId !in byNote) {
+            byNote[assignment.noteSyncId] = assignment.objectId?.takeIf { it in liveObjects }
+        }
+    }
+    return byNote
+}
+
 internal fun Library.availableTemplates() = workspace.templates
     .map { BoardTemplatePayload.decode(it.id, it.payload) }
     .filterNot { it.deleted }.sortedBy { it.name }

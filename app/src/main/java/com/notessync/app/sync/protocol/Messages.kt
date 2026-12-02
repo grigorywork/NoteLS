@@ -1,5 +1,7 @@
 package com.notessync.app.sync.protocol
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -96,13 +98,15 @@ data class ChangeSet(
 @Serializable
 sealed interface SyncMessage {
 
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     @SerialName("hello")
     data class Hello(
         val deviceId: String,
         val deviceName: String,
         val protocol: Int = PROTOCOL_VERSION,
-        val trustedPairing: Boolean = false
+        val trustedPairing: Boolean = false,
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val batchedChanges: Boolean = false
     ) : SyncMessage
 
     @Serializable

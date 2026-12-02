@@ -16,6 +16,8 @@ import com.notessync.app.sync.crypto.PairingSecret
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.NotebookDto
+import com.notessync.app.sync.protocol.NotebookObjectAssignmentDto
+import com.notessync.app.sync.protocol.NotebookObjectDto
 import com.notessync.app.sync.protocol.NotebookWorkspaceDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
@@ -46,6 +48,29 @@ import kotlin.test.assertTrue
 
 class WindowsPortTest {
     @get:Rule val folder = TemporaryFolder()
+
+    @Test fun objectIndexPreservesFirstAssignmentInOlderLibraries() {
+        val device = uuid()
+        val revision = BoardRevision(1, device)
+        val book = uuid()
+        val live = uuid()
+        val deleted = uuid()
+        val expected = listOf(live, null, null, null, null)
+        val notes = List(expected.size) {
+            NoteDto(uuid(), "Task $it", "", false, false, 1, 1, notebookSyncId = book, isTask = true)
+        }
+        val project = NotebookWorkspaceDto(book, objects = listOf(
+            NotebookObjectDto(live, "Open", false, revision),
+            NotebookObjectDto(deleted, "Deleted", true, revision)
+        ), assignments = listOf(null to live, deleted to live, uuid() to live).flatMapIndexed { index, (first, next) ->
+            val id = notes[index + 1].syncId
+            listOf(NotebookObjectAssignmentDto(id, first, revision), NotebookObjectAssignmentDto(id, next, revision))
+        } + NotebookObjectAssignmentDto(notes.first().syncId, live, revision))
+        val library = Library(device, workspace = WorkspaceChanges(notebooks = listOf(project)))
+        val index = project.assignedObjectsByNote()
+        assertEquals(expected, notes.map { index[it.syncId] })
+        assertEquals(notes.map(library::objectFor), notes.map { index[it.syncId] })
+    }
 
     @Test fun rememberedPeerUsesWindowsAccountEncryptionAndCanBeRevoked() = runBlocking {
         if (!com.sun.jna.Platform.isWindows()) return@runBlocking
