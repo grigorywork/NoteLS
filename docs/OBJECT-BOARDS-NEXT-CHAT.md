@@ -1,5 +1,9 @@
 # Продолжение работы над NoteLS
 
+## Windows x64 1.10.78 · 2 декабря 2026
+
+Проверенная сборка с исходника `7e2308ca60ff74bba26857a0f16cc350996f1de3`. Прошли 27 тестов, установка поверх 1.10.77, перенос задач мышью и обмен с подписанным Android 1.10.75. Архивы примерно на 9,1 МиБ меньше. [Инструкция](notels-windows.md) · [MSI](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15627282604) · [Переносимая сборка](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15627262725)
+
 ## Windows x64 1.10.77 · 2 декабря 2026
 
 Готовая сборка выполнена из ветки `codex/notels-windows-parity`, исходник `dfce424de2c4e84881792ef6b51717c131a46867`. Проверены перетаскивание и прокрутка доски, сохранение из редактора, настройка анимаций и открытие библиотек Windows 1.10.75 и 1.10.76. Подписанный Android 1.10.75 получил задачу через автоматически возобновлённый сеанс. [Инструкция](notels-windows.md) · [MSI](https://github.com/grigorywork/NoteLS/actions/runs/46889220601/artifacts/15609250228) · [Переносимая сборка](https://github.com/grigorywork/NoteLS/actions/runs/46889220601/artifacts/15609015446).

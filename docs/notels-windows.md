@@ -1,4 +1,21 @@
-# NoteLS 1.10.77 для Windows x64
+# NoteLS для Windows x64
+
+## NoteLS 1.10.78
+
+- [Установщик MSI в ZIP](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15627282604). Распакуйте архив и откройте `NoteLS-1.10.78.msi`.
+- [Переносимая сборка в ZIP](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15627262725). Распакуйте всю папку и откройте `NoteLS.exe`.
+
+Оба архива стали примерно на 9,1 МиБ меньше. Версия SQLite прежняя. В поставку входят нативные библиотеки SQLite для Windows. При открытии списка объектов и доски назначения задач берутся из индекса выбранного блокнота.
+
+На Windows Server 2022 прошли все 27 тестов. Проверены установка поверх 1.10.77, открытие библиотеки, перенос мышью, сохранение из редактора и настройка анимаций. Ручной и автоматический обмен с Android 1.10.75 прошли на подписанном APK в эмуляторе. Установщик Windows выпущен без цифровой подписи. [Сборка](https://github.com/grigorywork/NoteLS/actions/runs/46920139648) · [Windows](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15627097869) · [Обмен с Android](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15630325011)
+
+| Файл | SHA-256 |
+|---|---|
+| ZIP с MSI | `74b89c61a133508aafcc11abc0939b510d07114c65bbd01511fb7342a09ad285` |
+| `NoteLS-1.10.78.msi` | `a52620693f94367e6f8d51baf3fa8d0feb6f3a2d0d47fb3448acaab4d0f6bb88` |
+| Переносимая сборка ZIP | `7f2cef4d40297e024bda8b63e0a7f5e53a474e80f2e528013b7593e283644a9b` |
+
+## NoteLS 1.10.77
 
 - [Установщик MSI в ZIP](https://github.com/grigorywork/NoteLS/actions/runs/46889220601/artifacts/15609250228). Распакуйте архив и откройте `NoteLS-1.10.77.msi`.
 - [Переносимая сборка в ZIP](https://github.com/grigorywork/NoteLS/actions/runs/46889220601/artifacts/15609015446). Распакуйте всю папку и откройте `NoteLS.exe`.
