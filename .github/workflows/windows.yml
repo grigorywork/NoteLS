@@ -6,7 +6,7 @@ on:
       audit:
         description: Original distribution to verify
         type: choice
-        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, windows-reference]
+        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, windows-reference]
         default: windows-installer
 
 permissions:
@@ -265,6 +265,59 @@ jobs:
         with:
           name: ${{ inputs.audit == 'android-object-load' && format('shipped-android-1.10.75-object-load-{0}', matrix.api) || 'shipped-android-1.10.75-visual-reference' }}
           path: android-reference/
+          if-no-files-found: warn
+
+  android-sync-budget:
+    if: inputs.audit == 'android-sync-budget'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46700969250
+          name: NoteLS-permanent-signature-57097c85f19f1b64bb4610c2f227773fc819a19f
+          path: published/android
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46889220601
+          name: NoteLS-Windows-x64-portable
+          path: published/portable
+      - name: Verify the shipped packages and enable the emulator
+        run: |
+          apk=published/android/NoteLS-1.10.75-code98-permanent-signature.apk
+          printf '%s  %s\n' ad6c1569e42933c7539e8835595022a3a5c20156ecdc1a74829706fb186f786f "$apk" | sha256sum --check
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | grep -Fx "Signer #1 certificate SHA-256 digest: $(cat .github/signing-certificate.sha256)"
+          printf '%s  %s\n' c00f4cc0a51671eef407ce3c489c873ab2b1490b7338d1667403d9b2c6bc1d50 published/portable/app/NoteLS-Desktop-*.jar | sha256sum --check
+          python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/notels-jpype" jpype1==1.6.0
+          echo "PYTHONPATH=$RUNNER_TEMP/notels-jpype" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: python3 scripts/audit_android_sync_budget.py --apk published/android/NoteLS-1.10.75-code98-permanent-signature.apk --output sync-budget-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shipped-android-1.10.75-sync-budget-${{ matrix.api }}
+          path: sync-budget-evidence/
           if-no-files-found: warn
 
   windows-reference:

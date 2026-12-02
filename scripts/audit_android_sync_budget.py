@@ -1,0 +1,155 @@
+"""Measure the published Android APK sending a large library to the exact Windows core."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+
+import jpype
+
+from drawing_input_probe import DrawingInput
+from release_notebook_board_probe import start_notes
+from release_subtasks_probe import replace_database
+import release_running_task_probe as running
+import release_settings_gc_probe as ui
+from release_workspace_probe import new_id
+from windows_port_phone_probe import tap_field
+
+
+MARKER = "SyncBudgetPeerMarker"
+TITLE_PREFIX = "SyncBudgetNote "
+BODY_SIZE = 200_000
+
+
+def seed(folder, notes):
+    ui.adb("shell", "pm", "clear", ui.PACKAGE)
+    start_notes()
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    db, remote, target = running.copy_database(folder)
+    assert db.execute("PRAGMA user_version").fetchone() == (23,)
+    body = "z" * BODY_SIZE
+    updated = int(time.time() * 1000)
+    for index in range(notes):
+        running.insert(db, "notes", {"syncId": new_id(), "title": f"{TITLE_PREFIX}{index}",
+            "content": body, "createdAt": updated, "updatedAt": updated + index})
+    replace_database(db, target, remote)
+    start_notes()
+
+
+def submit_phone(secret):
+    ui.tap_when_ready("Синхронизация")
+    ui.tap_when_ready("Ввести код вручную")
+    tap_field(ui.wait_for_control("Начать синхронизацию"), 0)
+    ui.adb("shell", "input", "text", "10.0.2.2")
+    form = ui.wait_for_root(ui.PACKAGE, lambda root: any(
+        node.get("text") == "10.0.2.2" and ui.bounds(node) for node in root.iter()
+    ), description="address entered")
+    tap_field(form, 1)
+    entered = subprocess.run(["adb", "shell", "input", "text", secret], capture_output=True, timeout=40)
+    assert entered.returncode == 0, "Could not enter the fixture pairing key"
+    ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    ui.tap_when_ready("Начать синхронизацию")
+
+
+def exchange(store, listener, secret):
+    load = jpype.JClass
+    coroutine = load("kotlinx.coroutines.BuildersKt")
+    context = load("kotlin.coroutines.EmptyCoroutineContext").INSTANCE
+    function = load("kotlin.jvm.functions.Function2")
+    sync = load("com.notessync.desktop.DesktopSyncKt")
+    sock = listener.accept()
+    try:
+        action = jpype.JProxy(function, dict(invoke=lambda _, cont: sync.exchange(store, sock, secret, False, None, None, cont)))
+        result = coroutine.runBlocking(context, action)
+        return {"received_notes": result.getReceivedNotes(), "received_wire_bytes": result.getBytesReceived()}
+    except jpype.JException as error:
+        return {"peer_error_type": str(error.getClass().getName())}
+    finally:
+        sock.close()
+
+
+def measure(pool, folder, count):
+    seed(folder / "android", count)
+    load = jpype.JClass
+    path = load("java.nio.file.Path").of(str(folder / "desktop"))
+    store = load("com.notessync.desktop.DesktopStore")(path)
+    server = None
+    try:
+        commands = load("com.notessync.desktop.WorkspaceCommands")(store)
+        fields = load("com.notessync.desktop.EditorFields")()
+        commands.saveNote(None, None, None, False, MARKER, "Small reverse direction", None, None, None, fields)
+        address = load("java.net.InetAddress").getByName("127.0.0.1")
+        server = load("java.net.ServerSocket")(47383, 1, address)
+        server.setSoTimeout(90_000)
+        secret = load("com.notessync.app.sync.crypto.PairingSecret").INSTANCE.generate()
+        peer = pool.submit(exchange, store, server, secret)
+        submit_phone(secret)
+        done, failed = "Готово", "Синхронизация не удалась"
+        completion = ui.wait_for_root(ui.PACKAGE, lambda root: (
+            ui.match_path(root, failed) is not None or (
+                ui.match_path(root, done) is not None
+                and any("NoteLS Windows" in node.get("text", "") for node in root.iter())
+            )
+        ), seconds=90, description="terminal sync result")
+        label = failed if ui.match_path(completion, failed) is not None else done
+        ui.snapshot(f"sync-{count}", expected_package=ui.PACKAGE, required_text=label)
+        result = peer.result(timeout=25)
+        result.update({"phone_result": "error" if label == failed else "completed", "offered_notes": count,
+            "windows_stored_notes": store.getCurrent().getNotes().size() - 1})
+    finally:
+        if server is not None:
+            server.close()
+        store.close()
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    db, _, _ = running.copy_database(folder / "verified")
+    try:
+        result["android_stored_notes"] = db.execute("SELECT count(*) FROM notes WHERE title LIKE ? AND length(content)=?",
+            (TITLE_PREFIX + "%", BODY_SIZE)).fetchone()[0]
+        result["android_accepted_reverse_note"] = db.execute("SELECT count(*) FROM notes WHERE title=?", (MARKER,)).fetchone() == (1,)
+        result["android_integrity"] = db.execute("PRAGMA quick_check").fetchone()[0]
+    finally:
+        db.close()
+    return result
+
+
+def sha256(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--apk", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    ui.OUT = args.output.resolve()
+    ui.OUT.mkdir(exist_ok=True, parents=True)
+    desktop_app = Path("published/portable/app")
+    desktop_jar, = desktop_app.glob("NoteLS-Desktop-*.jar")
+    jpype.startJVM(classpath=list(map(str, desktop_app.glob("*.jar"))), convertStrings=True)
+    ui.root_device()
+    ui.adb("install", "-g", args.apk)
+    hierarchy = DrawingInput()
+    hierarchy.prepare()
+    ui.tree = hierarchy.tree
+    report = {"apk_sha256": sha256(args.apk), "windows_core_sha256": sha256(desktop_jar),
+        "api": int(ui.adb("shell", "getprop", "ro.build.version.sdk")), "body_bytes_per_note": BODY_SIZE,
+        "source": "Android client", "cases": []}
+    with tempfile.TemporaryDirectory(prefix="notels-sync-budget-") as temp, ThreadPoolExecutor(1) as pool:
+        for count in (166, 170):
+            report["cases"].append(measure(pool, Path(temp) / str(count), count))
+            (ui.OUT / "result.json").write_text(json.dumps(report, indent=2) + "\n")
+    under, over = report["cases"]
+    assert under["phone_result"] == "completed" and under["windows_stored_notes"] == 166, under
+    assert over["phone_result"] == "error" and over["windows_stored_notes"] == 0, over
+    for result in report["cases"]:
+        assert result["android_integrity"] == "ok" and result["android_accepted_reverse_note"], result
+        assert result["android_stored_notes"] == result["offered_notes"], result
+
+
+if __name__ == "__main__":
+    main()
