@@ -6,7 +6,7 @@
 
 В `main` интегрирован чистый вариант вместе с проверенными изменениями редактора Windows. Проверка рефакторинга завершена. На Android прошли 1 353 теста, lint и оба нативных прогона на Android 9 и 15. Подписанный APK 1.10.80, код 101, установлен поверх кода 100 на Android 15. Тестовая заметка и тема сохранились. Схема Room 23 совпала побайтно. [APK](https://github.com/grigorywork/NoteLS/actions/runs/46981034395/artifacts/15660912537) · [Основной прогон](https://github.com/grigorywork/NoteLS/actions/runs/46982735314) · [Контрольный прогон](https://github.com/grigorywork/NoteLS/actions/runs/46986711807) · [Windows EXE](https://github.com/grigorywork/NoteLS/actions/runs/46965958865/artifacts/15654575615)
 
-Открыт этап аудита Android и Windows. Стартовые счётчики аудита и исправлений равны нулю. На каждый этап отведено четыре активных часа. Рефакторинг учтён отдельно. [Журнал](notels-calendar-module-cycle-2026-12-03.json)
+Идёт аудит Android и Windows. Короткие прогоны завершились успешно. Длительный прогон выполняет сценарии последовательно на Android и Windows. Вручную проверены размеры пакетов, очередь доски, сроки и аналитика. На каждый этап отведено четыре активных часа. Рефакторинг учтён отдельно. [Прогон аудита](https://github.com/grigorywork/NoteLS/actions/runs/46989876028) · [Журнал](notels-calendar-module-cycle-2026-12-03.json)
 
 ## Рефакторинг Android и Windows · 3 декабря 2026
 

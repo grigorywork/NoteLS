@@ -514,9 +514,206 @@
     "closure_evidence": "Проверены отключение и удаление генератора на Android и Windows, полный Android, оригинальный подписанный APK и обновление, основной и контрольный нативные прогоны."
   },
   "audit": {
-    "active_ms": 0,
+    "active_ms": 262596,
     "target_active_ms": 14400000,
-    "intervals": []
+    "intervals": [
+      {
+        "scope": "Аудит размера Windows-сборки и ресурсной нагрузки новых значков редактора",
+        "started_at_utc": "2026-12-02T22:47:24.305+00:00",
+        "ended_at_utc": "2026-12-02T22:47:32.513+00:00",
+        "active_ms": 8208,
+        "evidence": "Получены исходные метаданные двух Windows portable архивов. Изменение desktop Gradle добавило compose.materialIconsExtended. Для установления причины требуется сверка точных файлов в обоих архивах."
+      },
+      {
+        "scope": "Трассировка создания дат и сроков Windows от экрана до файла и синхронизации",
+        "started_at_utc": "2026-12-02T22:47:47.120+00:00",
+        "ended_at_utc": "2026-12-02T22:48:09.240+00:00",
+        "active_ms": 22120,
+        "evidence": "Прослежены выбор и очистка срока, отдельный календарный dayKey, свежесть существующего редактора и сохранение timezone-aware timestamp. Зафиксирована гипотеза для проверки перехода на летнее время в диалоге Windows."
+      },
+      {
+        "scope": "Побайтовая сверка Windows portable и идентификация выросшей зависимости",
+        "started_at_utc": "2026-12-02T22:48:21.263+00:00",
+        "ended_at_utc": "2026-12-02T22:48:41.226+00:00",
+        "active_ms": 19963,
+        "evidence": "Подтверждена регрессия Windows portable: прирост 36 097 295 байт, из них 36 068 449 приходится на полный JAR значков. Доказательства включают хеши двух ZIP, JAR и ссылки приложения на конкретные классы."
+      },
+      {
+        "scope": "Аудит пограничных дат Windows и реакций на переходы часового пояса",
+        "started_at_utc": "2026-12-02T22:48:53.979+00:00",
+        "ended_at_utc": "2026-12-02T22:49:08.664+00:00",
+        "active_ms": 14685,
+        "evidence": "Сверены пути сохранения сроков Android/Windows. Оба используют LocalDateTime.atZone. Существующие проверки dayBounds и CountdownTarget используют другие точки входа. Команда jshell недоступна в PATH, проверка JVM и UI ещё не выполнена."
+      },
+      {
+        "scope": "Независимая JVM-проверка расчёта локального срока на переходе летнего времени",
+        "started_at_utc": "2026-12-02T22:49:30.397+00:00",
+        "ended_at_utc": "2026-12-02T22:49:44.190+00:00",
+        "active_ms": 13793,
+        "evidence": "На JDK 21 воспроизведены точные вычисления atZone: Berlin 2027-03-28 02:30 отображается после записи 03:30, Berlin 2027-10-31 02:30 выбирает первое смещение, Apia 2011-12-30 23:59 смещает дату на 31 декабря. Проверка Java API подтверждает путь обоих редакторов, отдельный UI-прогон ещё не проведён."
+      },
+      {
+        "scope": "Аудит сохранения срока при старой версии протокола и отложенном подтверждении обмена",
+        "started_at_utc": "2026-12-02T22:49:51.938+00:00",
+        "ended_at_utc": "2026-12-02T22:50:10.445+00:00",
+        "active_ms": 18507,
+        "evidence": "Прослежен wire-срок: отсутствующая оболочка старого клиента сохраняет существующее значение, явный null снимает срок, устаревший ACK сравнивает версию. Проверка источника выявила различие Windows/Android на точной временной границе и отсутствие обработчика ручной смены часов у окна Windows."
+      },
+      {
+        "scope": "Проверка Android обновления и оценки памяти на нескольких сохранённых нативных прогонах",
+        "started_at_utc": "2026-12-02T22:50:23.885+00:00",
+        "ended_at_utc": "2026-12-02T22:50:36.519+00:00",
+        "active_ms": 12634,
+        "evidence": "В обновлении 100→101 разница медиан PSS 9 663 KiB при разных порядках снимка и замера. Предыдущее обновление показало сопоставимый разрыв, а отдельный ABBA других APK только 52 KiB. Число 100→101 оставлено как наблюдение без вывода о регрессии памяти."
+      },
+      {
+        "scope": "Трассировка перемещения и отмены порядка карточек Android и Windows",
+        "started_at_utc": "2026-12-02T22:50:51.625+00:00",
+        "ended_at_utc": "2026-12-02T22:51:53.906+00:00",
+        "active_ms": 62281,
+        "evidence": "На реальном JAR Windows 1.10.80 общий код очереди перестал менять порядок на движении 1124. Три синтетические карточки, две поочерёдно перетаскиваются сразу после первой. Два ранга достигли 256 символов; код очереди общий с Android. Проверены вызывающие пути и текущие тесты Undo."
+      },
+      {
+        "scope": "Аудит видимости закрытых карточек, сроков и диаграмм объектов",
+        "started_at_utc": "2026-12-02T22:52:09.180+00:00",
+        "ended_at_utc": "2026-12-02T22:52:31.355+00:00",
+        "active_ms": 22174,
+        "evidence": "Прослежены свежая проверка записи и родителя, закрытие текста карточки, подсчёт календаря и запросы дедлайнов. На Windows закрытая отдельная задача может появляться обезличенной в Просроченных, а календарный день её не считает. Проверка в UI остаётся отдельной."
+      },
+      {
+        "scope": "Аудит полей даты в аналитике объектов и проверка сохранения этапов",
+        "started_at_utc": "2026-12-02T22:53:21.141+00:00",
+        "ended_at_utc": "2026-12-02T22:53:48.233+00:00",
+        "active_ms": 27091,
+        "evidence": "Windows 1.10.80 хранит валидные по общему кодеку даты этапа 0000-06-15 и +10000-01-01, но действующий optionalDate их отвергает, что блокирует сохранение других полей. Проверено на классах выпущенного JAR. Поля аналитики и напоминания Windows ещё показывают YYYY-MM-DD, дата аналитики Android открывает другой пикер."
+      },
+      {
+        "scope": "Сверка действий и доступных подписей значков редакторов Windows и Android",
+        "started_at_utc": "2026-12-02T22:54:04.311+00:00",
+        "ended_at_utc": "2026-12-02T22:54:18.064+00:00",
+        "active_ms": 13753,
+        "evidence": "Сопоставлены значки B/I/U/S, размер, цвет, выравнивание и Undo/Redo с Android. На Windows визуальные значки имеют tooltip и contentDescription, сохранение и поиск имеют существующие клавиатурные пути. Проверка чтения screen reader остаётся вне выполненной сверки."
+      },
+      {
+        "scope": "Сверка сроков и времени на карточке, в редакторе и системном напоминании",
+        "started_at_utc": "2026-12-02T22:54:34.847+00:00",
+        "ended_at_utc": "2026-12-02T22:54:40.894+00:00",
+        "active_ms": 6046,
+        "evidence": "Windows сохраняет срок и использует для списка Просроченные, но срок не отображается на карточках списка/доски, где Android показывает TaskDeadlineLabel. Напоминание и обратный отсчёт независимы от срока на обеих платформах."
+      },
+      {
+        "scope": "Аудит пакетирования DesktopStore, резервных копий и восстановления файлов",
+        "started_at_utc": "2026-12-02T22:54:58.634+00:00",
+        "ended_at_utc": "2026-12-02T22:55:11.397+00:00",
+        "active_ms": 12763,
+        "evidence": "Прослежены singleton-блокировка DesktopStore, валидация архива перед editWithAttachments, SQLite до публикации снимка, хеш legacy файла до удаления, освобождение лишних блобов и защита при прерывании. Путь резервной копии проверяется в отдельном Windows workload."
+      },
+      {
+        "scope": "Сверка учёта завершённых задач и устаревших правок аналитики между платформами",
+        "started_at_utc": "2026-12-02T22:55:23.750+00:00",
+        "ended_at_utc": "2026-12-02T22:55:32.329+00:00",
+        "active_ms": 8578,
+        "evidence": "На Windows аналитика группирует все прочитанные карточки без отдельной строки завершённых. Android отделяет завершённые в зависимости от шаблона. Оба пути повторно проверяют доступ к карточке и версию факта перед записью."
+      }
+    ],
+    "open_interval": null,
+    "smoke": {
+      "run": 46988456437,
+      "head": "2b6982e72051a66382f310fe313b973a19230487",
+      "android": {
+        "archive": 15663799913,
+        "archive_sha256": "4ecfc0938503a36272ea491ab51b0886d06b440b3fbc99267855d573aef6f533",
+        "active_ms_excluded_from_total": 60075,
+        "scenarios": 12,
+        "iterations": 639
+      },
+      "windows": {
+        "platform": "WINDOWS_AUDIT",
+        "started_at_utc": "2026-12-02T22:54:52.236582100Z",
+        "ended_at_utc": "2026-12-02T22:55:37.714254400Z",
+        "active_ms": 45408,
+        "excluded_ms": 0,
+        "iterations": 58,
+        "cases": [
+          15,
+          15,
+          14,
+          14
+        ],
+        "seed": 202612031,
+        "heartbeats": 4,
+        "archive": 15664433615,
+        "archive_sha256": "d4ee4bf42312343e80c9d3591b80efa53c930d7969782b9bed0c498eca17c861",
+        "active_ms_excluded_from_total": 45408
+      }
+    },
+    "findings": [
+      {
+        "state": "confirmed",
+        "scope": "Windows portable",
+        "evidence": "windows-portable-icon-bloat.json",
+        "older_artifact": 15637516881,
+        "candidate_artifact": 15654050725,
+        "portable_size_increase_bytes": 36097295,
+        "extended_material_icons_compressed_bytes": 36068449,
+        "extended_icon_class_count": 11105,
+        "used_extended_icon_classes": 21,
+        "evidence_sha256": "8054dcf38d87a5bc201b1870444e7dbd8b16f60bbf5162c754f6bc989bfc0abd"
+      },
+      {
+        "state": "confirmed_on_compiled_shared_logic",
+        "scope": "Android/Windows queue reorder",
+        "evidence": "queue-rank-exhaustion.log",
+        "product_artifact": 15654050725,
+        "first_unchanged_operation": 1124,
+        "rank_lengths": [
+          34,
+          256,
+          256
+        ],
+        "evidence_sha256": "0ad6f19e0c1046a3093912f782386e6e491069d021e5d4fcfcc3c06936caea32",
+        "reproduction": "From the released Windows portable classes put three synthetic task IDs in one queue, starting with first, B, A. Alternate moving A before B and B before A, with first fixed. After 1123 successful moves, the next call leaves the order unchanged."
+      },
+      {
+        "state": "confirmed_on_source_and_jvm",
+        "scope": "Android/Windows deadline during a clock-change gap",
+        "evidence": "Europe/Berlin 2027-03-28 02:30 → 03:30; Pacific/Apia 2011-12-30 23:59 → 2011-12-31 23:59. UI not exercised."
+      },
+      {
+        "state": "confirmed_on_compiled_shared_logic_and_windows_parser",
+        "scope": "Windows stage date preservation",
+        "evidence": "stage-date-roundtrip.log",
+        "cases": [
+          "+10000-01-01",
+          "0000-06-15"
+        ],
+        "evidence_sha256": "7bb050f1fa5753d39dc37bdf2e15ae08017639b70a915b4ea211fd1d03c1f6d3"
+      },
+      {
+        "state": "confirmed_on_source",
+        "scope": "Windows task list and board",
+        "evidence": "Compared the Windows NoteRow and board card paths with Android TaskDeadlineLabel. Windows stores and filters the deadline but does not display it on either card."
+      },
+      {
+        "state": "confirmed_on_source",
+        "scope": "Windows icon parity",
+        "evidence": "The font control uses TextFields on Windows, whereas Android uses FontDownload."
+      },
+      {
+        "state": "confirmed_on_source",
+        "scope": "Board analytics filters and completion",
+        "evidence": "Android query intentionally uses unfiltered task cards even when board search is active. Windows calculates totals from matching, which includes the search query. Windows also uses a different completion grouping."
+      }
+    ],
+    "workload": {
+      "head": "086174a6d8b84c6d0eb385c964cd3962d3931de9",
+      "source": "291d9cae4dc3b8e4b1e4a9499e64e5c3b0cf2f3a",
+      "android_target_ms": 7200000,
+      "windows_target_ms": 6938000,
+      "clock": "Only successful measured scenario activity. Sequential jobs; no smoke, parallel or idle time included.",
+      "run": 46989876028,
+      "status": "in_progress"
+    }
   },
   "fix_and_verify": {
     "active_ms": 0,
