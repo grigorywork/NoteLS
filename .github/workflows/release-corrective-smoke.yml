@@ -1,29 +1,21 @@
 name: Corrective NoteLS release smoke
 on:
-  workflow_dispatch:
-    inputs:
-      source:
-        description: Exact successful main FULL and Signed source
-        required: true
-        type: string
-      signed_run_id:
-        description: Existing successful Signed NoteLS APK run
-        required: true
-        type: string
+  push:
+    branches: ['codex/notels-board-refactor-native-20261202']
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: corrective-release-${{ inputs.source }}
+  group: corrective-release-3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe
   cancel-in-progress: false
 jobs:
   critical:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'grigorywork/NoteLS' && github.ref == 'refs/heads/codex/notels-board-refactor-native-20261202'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      EXPECTED_SOURCE: ${{ inputs.source }}
-      SIGNED_RUN_ID: ${{ inputs.signed_run_id }}
+      EXPECTED_SOURCE: 3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe
+      SIGNED_RUN_ID: '46963900466'
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
