@@ -6,7 +6,7 @@ on:
       audit:
         description: Original distribution to verify
         type: choice
-        options: [windows-installer, android-peer, android-reference, windows-reference]
+        options: [windows-installer, windows-upgrade, android-peer, android-reference, windows-reference]
         default: windows-installer
 
 permissions:
@@ -15,31 +15,44 @@ permissions:
 
 jobs:
   shipped-installer:
-    if: inputs.audit == 'windows-installer'
+    if: inputs.audit == 'windows-installer' || inputs.audit == 'windows-upgrade'
     runs-on: windows-2022
     timeout-minutes: 12
     steps:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46764207547
+          run-id: ${{ inputs.audit == 'windows-upgrade' && 46889220601 || 46764207547 }}
           name: NoteLS-Windows-x64-installer
           path: published/installer
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46764207547
+          run-id: ${{ inputs.audit == 'windows-upgrade' && 46889220601 || 46764207547 }}
           name: NoteLS-Windows-x64-portable
           path: published/portable
+      - uses: actions/download-artifact@v4
+        if: inputs.audit == 'windows-upgrade'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46764207547
+          name: NoteLS-Windows-x64-installer
+          path: published/previous-installer
       - name: Check published MSI and portable startup, reopen, and uninstall
         shell: pwsh
+        env:
+          UPGRADE_CHECK: ${{ inputs.audit == 'windows-upgrade' }}
         run: |
           $ErrorActionPreference = 'Stop'
           Set-StrictMode -Version Latest
-          $artifact = (Get-Item 'published/installer/NoteLS-1.10.75.msi').FullName
+          $upgrade = $env:UPGRADE_CHECK -eq 'true'
+          $version = if ($upgrade) { '1.10.77' } else { '1.10.75' }
+          $artifact = (Get-Item "published/installer/NoteLS-$version.msi").FullName
           $portable = (Get-Item 'published/portable/NoteLS.exe').FullName
-          $expectedMsi = '2f37bda0c12eb9a864c2841d1899864e5e6e9a9d691999e5df857b9e317cde5f'
-          $expectedExe = 'fdcb6171384ce7a4b0e5c5cc6dccdc8aeeadb662de8fa33a3ed534cb1ce641a4'
+          $expectedMsi = if ($upgrade) { '4290be7eae4d257d34eb6d4331437d29ff734a5bd6c0c86521d9a64217eb0574' }
+            else { '2f37bda0c12eb9a864c2841d1899864e5e6e9a9d691999e5df857b9e317cde5f' }
+          $expectedExe = if ($upgrade) { 'e523f7c1a6e651d691729aa40a0cc7a2bcdf61ddb6b93fdcd0e4fd3304f6ae2c' }
+            else { 'fdcb6171384ce7a4b0e5c5cc6dccdc8aeeadb662de8fa33a3ed534cb1ce641a4' }
           function FileHash($Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
           if ((FileHash $artifact) -ne $expectedMsi) { throw 'Unexpected shipped MSI' }
           if ((FileHash $portable) -ne $expectedExe) { throw 'Unexpected shipped portable executable' }
@@ -51,7 +64,8 @@ jobs:
           $database = Join-Path $data 'library.sqlite3'
           $ready = Join-Path $data 'window-ready.txt'
           $report = [ordered]@{
-            source = 'b23d6abd43d76540c70efff69f55272e4996d407'
+            source = if ($upgrade) { 'dfce424de2c4e84881792ef6b51717c131a46867' } else { 'b23d6abd43d76540c70efff69f55272e4996d407' }
+            version = $version
             shippedMsiSha256 = $expectedMsi
             shippedExeSha256 = $expectedExe
             msiSignature = (Get-AuthenticodeSignature -LiteralPath $artifact).Status.ToString()
@@ -111,10 +125,42 @@ jobs:
             if ($operation.ExitCode -ne 0) { throw "MSI operation $Mode failed with $($operation.ExitCode)" }
             return $timer.ElapsedMilliseconds
           }
-          OpenNoteLS $portable 'portable-fresh' 'NoteLS Windows ready'
+          if ($upgrade) {
+            $previous = (Get-Item 'published/previous-installer/NoteLS-1.10.75.msi').FullName
+            if ((FileHash $previous) -ne '2f37bda0c12eb9a864c2841d1899864e5e6e9a9d691999e5df857b9e317cde5f') {
+              throw 'Unexpected previous MSI'
+            }
+            $previousLog = Join-Path $evidence 'msi-previous.log'
+            $operation = Start-Process msiexec.exe -ArgumentList "/i `"$previous`" /qn /norestart /l*v `"$previousLog`"" -PassThru -Wait
+            if ($operation.ExitCode -ne 0) { throw "Previous MSI failed with $($operation.ExitCode)" }
+            OpenNoteLS $installed 'previous-installed' 'NoteLS Windows ready'
+          } else {
+            OpenNoteLS $portable 'portable-fresh' 'NoteLS Windows ready'
+          }
           $report['installMs'] = RunMsi 'i'
           if ((FileHash $installed) -ne $expectedExe) { throw 'Installed and portable executable bytes differ' }
           OpenNoteLS $installed 'installed-reopen' 'NoteLS Windows library reopened'
+          if ($upgrade) {
+            $normal = Start-Process -FilePath $installed -PassThru
+            try {
+              $end = [DateTime]::UtcNow.AddSeconds(12)
+              $window = $null
+              while ([DateTime]::UtcNow -lt $end -and -not $window) {
+                $window = Get-Process -Name 'NoteLS' -ErrorAction SilentlyContinue |
+                  Where-Object { $_.MainWindowTitle -eq 'NoteLS' -and 'jvm.dll' -in @($_.Modules.ModuleName) } |
+                  Select-Object -First 1
+                if (-not $window) { Start-Sleep -Milliseconds 100 }
+              }
+              if (-not $window) { throw 'Normal startup did not show a native NoteLS window' }
+              $report['normalStartup'] = [ordered]@{
+                pid = $window.Id; privateBytes = $window.PrivateMemorySize64; workingSetBytes = $window.WorkingSet64
+              }
+              if (-not $window.CloseMainWindow() -or -not $window.WaitForExit(10000)) { throw 'Normal window did not close' }
+              if ($window.ExitCode -ne 0) { throw 'Normal Windows startup did not exit cleanly' }
+            } finally {
+              if (-not $normal.HasExited) { Stop-Process -Id $normal.Id -Force }
+            }
+          }
           $before = FileHash $database
           $report['uninstallMs'] = RunMsi 'x'
           if (Test-Path -LiteralPath $installed) { throw 'MSI left the installed launcher' }
@@ -124,7 +170,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shipped-windows-1.10.75-audit
+          name: ${{ inputs.audit == 'windows-upgrade' && 'shipped-windows-1.10.77-audit' || 'shipped-windows-1.10.75-audit' }}
           path: probe-evidence/
           if-no-files-found: warn
 
