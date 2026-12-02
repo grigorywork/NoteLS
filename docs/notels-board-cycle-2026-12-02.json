@@ -1,0 +1,130 @@
+{
+  "base": "442e6c15d92fce38dee01a912db055c7f8dad740",
+  "refactor_source": "2643413f9ec5020031e1e6559d6cfca1901dd8b5",
+  "phase": "refactor",
+  "open_interval": null,
+  "clock": "Monotonic non-overlapping intervals. CI waits, idle time and unmeasured intervals excluded.",
+  "refactor": {
+    "target_active_ms": null,
+    "active_ms": 165133,
+    "intervals": [
+      {
+        "scope": "Выделение общего кодека и проверка эквивалентности до фиксации исходников",
+        "started_at_utc": "2026-12-02T19:44:37.062+00:00",
+        "ended_at_utc": "2026-12-02T19:45:24.000+00:00",
+        "active_ms": 46938,
+        "excluded_ms": 0,
+        "evidence": "Локальный вывод начала рабочей ветки и время git commit 2643413 с округлением конца вниз до секунды."
+      },
+      {
+        "scope": "Проверка эквивалентности общей сериализации и подготовка привязки результатов CI",
+        "started_at_utc": "2026-12-02T19:50:00.794+00:00",
+        "ended_at_utc": "2026-12-02T19:51:07.413+00:00",
+        "active_ms": 66619,
+        "excluded_ms": 0,
+        "evidence": "Verified Windows reports ZIP, 27 JUnit successes, and 16 original screenshots. Blank post-drag capture also occurs in the prior distribution archive."
+      },
+      {
+        "scope": "Подготовка отдельного Android-прогона тестов доски, шаблонов, синхронизации, архива и сборки",
+        "started_at_utc": "2026-12-02T19:52:08.669+00:00",
+        "ended_at_utc": "2026-12-02T19:52:37.822+00:00",
+        "active_ms": 29152,
+        "excluded_ms": 0,
+        "evidence": "Target revision 74a6d4fc50da94c5693914402d6e3d6455e658ca differs by the temporary Android workflow only."
+      },
+      {
+        "scope": "Проверка двустороннего обмена с предыдущим подписанным APK и фиксация контрольной точки",
+        "started_at_utc": "2026-12-02T19:56:14.654+00:00",
+        "ended_at_utc": "2026-12-02T19:56:37.078+00:00",
+        "active_ms": 22424,
+        "excluded_ms": 0,
+        "evidence": "Verified peer artifact 15646559872 and visually reviewed all four originals. Native Android focused workflow 46957554075 dispatched after Windows completed."
+      }
+    ],
+    "windows": {
+      "run": 46955607950,
+      "tests_artifact": 15646262013,
+      "tests": 27,
+      "failures": 0,
+      "skipped": 0,
+      "observed_original_png": 16,
+      "native_windows_job": "success",
+      "peer_job": "success",
+      "post_drag_capture": "Пустая область колонок также видна в исходном прогоне 46935250228. Сохранение после перезапуска подтверждено автоматическими проверками и отдельным кадром.",
+      "peer_android": "1.10.75, API 35",
+      "peer_artifact": 15646559872,
+      "portable_artifact": 15645438041,
+      "msi_artifact": 15646237089,
+      "peer_original_png": 4,
+      "peer_ui_observation": "На кадре с завершением ручного обмена одновременно виден статус отдельного автообмена «Ошибка обмена». Возобновлённый сеанс и двусторонняя передача подтвердились в следующих шагах.",
+      "evidence": {
+        "windows-refactor-tests": {
+          "id": 15646262013,
+          "run": 46955607950,
+          "source": "2643413f9ec5020031e1e6559d6cfca1901dd8b5",
+          "archive_sha256": "5e600b64c93df224e7028c0192cc0acd9990ccab2771c2e10488ea0baca5d466",
+          "archive_bytes": 488907,
+          "tests": 27,
+          "failures": 0,
+          "ignored": 0,
+          "png_sha256": {
+            "test-evidence/installed-board-DARK.png": "55bb80987801c2601c8866ad8a7bba6b94ea7b0f4df5f8ed75f22251ae0984fe",
+            "test-evidence/installed-board-drag.png": "53a400fea61a9ec96abc0c7ee70f99b21dc901450ead929475dc346c958f20c6",
+            "test-evidence/installed-board-LIGHT.png": "d67545b395ba0e00031c06c909c420f47d7e389aa264a82d16c69d7d76d95a8d",
+            "test-evidence/installed-board-reopen.png": "f3ef476a808b4d3274e02ae047e0d5ee04e9b500f942f1852aaa55ec1c1ed96a",
+            "test-evidence/installed-drawer-LIGHT.png": "58ae434b09fd16e216d456fd79d366ab571fa1f02717ae424ca2d66d08964ac4",
+            "test-evidence/installed-editor.png": "0f892d36cd7ba03027e83e11b3c27f927023f31a030cb31eb4f0d955cd2e99f4",
+            "test-evidence/installed-glass-LIGHT.png": "03f4a0648c1d6c0cced98b856c1425c2f63dde531c859c67709903a0de9eab8b",
+            "test-evidence/installed-home-LIGHT.png": "83e86d926430917901f1791f84078f4c7d5cb8f3712100b05e1fa11d738ee71f",
+            "test-evidence/installed-mouse-hold.png": "306f0fe01b9a3bd7923e072c1065d8a098b5cc21c7f234844c49cbd28b32c53b",
+            "test-evidence/installed-objects-LIGHT.png": "a865db153315f0da077f3d6e71bbf19a8e828f64c3717e1535d99ca680a1267b",
+            "test-evidence/installed-preview-upgrade.png": "d67545b395ba0e00031c06c909c420f47d7e389aa264a82d16c69d7d76d95a8d",
+            "test-evidence/installed-settings-edit.png": "f666304f4a440e043362eb72aca220ced72e89598dd91cf2d33f5b8e20104f69",
+            "test-evidence/installed-settings-LIGHT.png": "8df98a2b0e7c66ecfce8d29659b467b9310fdaa887ff3ffb3c52f0024fafa6da",
+            "test-evidence/installed-settings-reopen.png": "810330b93e2ff631ad84d8cf76b1c75ba3b58d7ebd686449e1a28f9e995e0cff",
+            "test-evidence/installed-window.png": "d67545b395ba0e00031c06c909c420f47d7e389aa264a82d16c69d7d76d95a8d",
+            "test-evidence/portable-window.png": "27717c57d957d2c0e825bfc08676d0e4b0f7ca31d50474a69c9d00c2b54bde86"
+          },
+          "checked_at_utc": "2026-12-02T19:50:31.520236+00:00"
+        },
+        "windows-refactor-peer": {
+          "id": 15646559872,
+          "run": 46955607950,
+          "source": "2643413f9ec5020031e1e6559d6cfca1901dd8b5",
+          "archive_sha256": "af6d2b691124d4f6fedf49873d14eb534a620741ced20b94c8f6c8e1bd5b0a29",
+          "archive_bytes": 481969,
+          "tests": 1,
+          "failures": 0,
+          "ignored": 0,
+          "png_sha256": {
+            "peer-evidence/phone-imported-automatic-task.png": "1dda44f518cb3535bad14c9c428ebb4f4d90197fa8c13794d2abaf6a474f65ce",
+            "peer-evidence/phone-imported-desktop-queue.png": "51c348ff0016993a33ec86ac30888b1c396d2ca192ce1d4304dca11886d9baff",
+            "peer-evidence/phone-imported-desktop-task.png": "1edf81e488331876e9881360613d393ce248e858f698fa489bf41ca527152fd4",
+            "peer-evidence/phone-sync-complete.png": "57c693a35f74cca95afa9034534dde0941c18e555686f4965aa0661b489c6383"
+          },
+          "reports": {
+            "peer-evidence/automatic-roundtrip.txt": "Signed Android and Windows resumed the paired session",
+            "peer-evidence/desktop-roundtrip.txt": "PhoneInteropSynthetic received by desktop",
+            "peer-evidence/trusted-pairing.txt": "The signed Android peer negotiated trusted pairing"
+          }
+        }
+      }
+    },
+    "android_target": {
+      "run": 46957554075,
+      "status": "in_progress",
+      "app_source": "2643413f9ec5020031e1e6559d6cfca1901dd8b5",
+      "workflow_source": "74a6d4fc50da94c5693914402d6e3d6455e658ca"
+    }
+  },
+  "audit": {
+    "target_active_ms": 14400000,
+    "active_ms": 0,
+    "intervals": []
+  },
+  "fix_and_verify": {
+    "target_active_ms": 14400000,
+    "active_ms": 0,
+    "intervals": []
+  }
+}

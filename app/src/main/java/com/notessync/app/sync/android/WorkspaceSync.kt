@@ -2,7 +2,6 @@ package com.notessync.app.sync.android
 
 import androidx.room.withTransaction
 import com.notessync.app.data.board.BoardStageFactPayload
-import com.notessync.app.data.board.BoardTemplatePayload
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.dao.BoardTemplateEntity
 import com.notessync.app.data.local.dao.WorkspaceSyncRow
@@ -11,6 +10,7 @@ import com.notessync.app.data.local.entity.NotebookObjectEntity
 import com.notessync.app.data.local.entity.NotebookObjectModeEntity
 import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.BoardTemplatePayload
 import com.notessync.app.notes.board.boardFactOrder
 import com.notessync.app.sync.protocol.BoardTemplateDto
 import com.notessync.app.sync.protocol.NotebookBoardFactDto

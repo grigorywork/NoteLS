@@ -1,8 +1,8 @@
 package com.notessync.desktop
 
-import com.notessync.app.data.board.BoardTemplatePayload
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardPayloads
+import com.notessync.app.notes.board.BoardTemplatePayload
 import com.notessync.app.notes.board.boardFactOrder
 import com.notessync.app.notes.diary.DiaryPrivacy
 import com.notessync.app.sync.core.ApplyStats

@@ -12,7 +12,6 @@ val sqliteDriver = "org.xerial:sqlite-jdbc:3.54.1.0"
 val windowsHost = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
 val androidSources = layout.projectDirectory.dir("../app/src/main/java")
 val sharedPackage = "com/notessync/app"
-val templateStore = androidSources.file("$sharedPackage/data/board/BoardTemplateStore.kt")
 val diaryPrivacy = androidSources.file("$sharedPackage/notes/diary/DiaryPrivacy.kt")
 val taskDeadline = androidSources.file("$sharedPackage/ui/tasks/TaskDeadline.kt")
 val settingsRepository = androidSources.file("$sharedPackage/settings/SettingsRepository.kt")
@@ -62,20 +61,17 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/i18n/English*.kt"
         )
     }
-    inputs.files(templateStore, diaryPrivacy, taskDeadline, settingsRepository, glassSource, taskPriority)
+    inputs.files(diaryPrivacy, taskDeadline, settingsRepository, glassSource, taskPriority)
     into(layout.buildDirectory.dir("generated/shared-kotlin"))
     doLast {
-        // These two pure declarations currently share files with Android-only adapters.
-        val template = templateStore.asFile.readText()
-            .substringAfter("internal object BoardTemplatePayload", "")
-            .substringBefore("internal fun validateBoardTemplates")
+        // These declarations currently share files with Android-only adapters.
         val diary = diaryPrivacy.asFile.readText()
             .substringAfter("    fun validCredentials", "")
             .substringBefore("\n}")
         val deadlines = taskDeadline.asFile.readText()
             .substringAfter("object TaskDeadlines", "")
             .substringBefore("/** Recheck cached rows")
-        require(template.isNotBlank() && diary.isNotBlank() && deadlines.isNotBlank())
+        require(diary.isNotBlank() && deadlines.isNotBlank())
         val generated = destinationDir.resolve(sharedPackage)
         val appFont = settingsRepository.asFile.readText().substringAfter("enum class AppFont", "")
             .substringBefore("// Этап 37: стиль интерфейса")
@@ -116,20 +112,6 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
                     "import com.notessync.app.settings.GlassAppearance\n" +
                     "import com.notessync.app.settings.GlassTint\n\n" +
                     "object GlassAlphas$alphas" + "fun glassBaseColor$palette" + "fun ColorScheme.glassified$layers"
-            )
-        }
-        generated.resolve("data/board/BoardTemplatePayload.kt").apply {
-            parentFile.mkdirs()
-            writeText(
-                """
-                package com.notessync.app.data.board
-
-                import com.notessync.app.data.json.JsonDepth
-                import com.notessync.app.notes.board.BoardTemplate
-                import kotlinx.serialization.json.Json
-
-                internal object BoardTemplatePayload$template
-                """.trimIndent()
             )
         }
         generated.resolve("notes/diary/DiaryPrivacy.kt").apply {
