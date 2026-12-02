@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
@@ -80,7 +80,7 @@ internal fun SettingsDialog(
     Form(t("Настройки", "Settings"), dismiss) {
         val languages = listOf(null to t("Системный", "System")) + UiLanguage.entries.map { it to it.nativeName }
         SettingsChoice(t("Язык", "Language"), settings.language, languages, !busy) { value -> update { it.copy(language = value) } }
-        SettingsGroup(t("Внешний вид", "Appearance"), Icons.Default.Palette,
+        SettingsGroup(t("Внешний вид", "Appearance"), Icons.Default.Settings,
             expanded == SettingsSection.APPEARANCE, settings.animations,
             toggle = { expanded = expanded.toggle(SettingsSection.APPEARANCE) }) {
             SettingsChoice(t("Тема", "Theme"), settings.theme, themes, !busy) { value -> update { it.copy(theme = value) } }
@@ -118,7 +118,7 @@ internal fun SettingsDialog(
             SettingsChoice(t("Размер текста календаря", "Calendar text size"), settings.calendarTextSize,
                 CalendarTextSize.entries.zip(sizes.map { it.second }), !busy) { value -> update { it.copy(calendarTextSize = value) } }
         }
-        SettingsGroup(t("Синхронизация", "Synchronization"), Icons.Default.Sync,
+        SettingsGroup(t("Синхронизация", "Synchronization"), Icons.Default.Refresh,
             expanded == SettingsSection.SYNC, settings.animations,
             toggle = { expanded = expanded.toggle(SettingsSection.SYNC) }) {
             TextButton(onClick = openSync, enabled = !busy) {
@@ -141,7 +141,7 @@ private fun SettingsGroup(label: String, icon: ImageVector, expanded: Boolean, a
                 horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
                 Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+                Icon(if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, null)
             }
             val fields: @Composable () -> Unit = {
                 Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 10.dp),

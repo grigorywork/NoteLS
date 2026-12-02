@@ -3,6 +3,7 @@ package com.notessync.desktop
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.HorizontalScrollbar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -31,7 +32,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -368,8 +368,13 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                                                 geometry.handles[key] = it.boundsInRoot()
                                             }.pointerHoverIcon(PointerIcon(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR))),
                                                 contentAlignment = Alignment.Center) {
-                                                Icon(Icons.Default.DragIndicator, t("Перетащить карточку", "Drag task"),
-                                                    Modifier.size(19.dp), tint = colors.onSurfaceVariant)
+                                                Canvas(Modifier.size(18.dp).menuDescription(t("Перетащить карточку", "Drag task"))) {
+                                                    for (row in 0..2) for (column in 0..1) {
+                                                        val x = center.x + (column - .5f) * 5.dp.toPx()
+                                                        val y = center.y + (row - 1) * 5.dp.toPx()
+                                                        drawCircle(colors.onSurfaceVariant, 1.65.dp.toPx(), Offset(x, y))
+                                                    }
+                                                }
                                             }
                                             MenuButton(t("Действия задачи", "Task actions"), buildList {
                                                 add(t("Открыть", "Open") to { onOpen(note) })
