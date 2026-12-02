@@ -1,8 +1,8 @@
 package com.notessync.app.sync.core
 
-import com.notessync.app.data.board.BoardTemplatePayload
 import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.notes.board.BoardRevision
+import com.notessync.app.notes.board.BoardTemplatePayload
 import com.notessync.app.notes.board.valid
 import com.notessync.app.sync.protocol.WorkspaceChanges
 

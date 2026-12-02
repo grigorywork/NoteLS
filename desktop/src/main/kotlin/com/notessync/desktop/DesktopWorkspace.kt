@@ -1,6 +1,5 @@
 package com.notessync.desktop
 
-import com.notessync.app.data.board.BoardTemplatePayload
 import com.notessync.app.notes.board.BoardColumn
 import com.notessync.app.notes.board.BoardColumnRole
 import com.notessync.app.notes.board.BoardPayload
@@ -10,6 +9,7 @@ import com.notessync.app.notes.board.BoardRevision
 import com.notessync.app.notes.board.BoardStageFact
 import com.notessync.app.notes.board.BoardTemplate
 import com.notessync.app.notes.board.BoardTemplateColumn
+import com.notessync.app.notes.board.BoardTemplatePayload
 import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.QueueTarget
 import com.notessync.app.notes.board.applyTemplate
