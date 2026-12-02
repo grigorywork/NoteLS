@@ -7,7 +7,7 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val desktopVersion = "1.10.78"
+val desktopVersion = "1.10.79"
 val sqliteDriver = "org.xerial:sqlite-jdbc:3.54.1.0"
 val windowsHost = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
 val androidSources = layout.projectDirectory.dir("../app/src/main/java")

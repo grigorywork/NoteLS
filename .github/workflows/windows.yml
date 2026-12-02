@@ -48,9 +48,14 @@ on:
         type: boolean
         default: false
       verify_preview:
-        description: Upgrade the preceding Windows 1.10.77 release
+        description: Upgrade the selected previous Windows release
         type: boolean
         default: false
+      preview_version:
+        description: Installed Windows version for verify_preview
+        type: choice
+        options: ['1.10.77', '1.10.78']
+        default: '1.10.77'
 
 permissions:
   contents: read
@@ -121,15 +126,20 @@ jobs:
         if: inputs.verify_preview
         with:
           github-token: ${{ github.token }}
-          run-id: 46889220601
+          run-id: ${{ inputs.preview_version == '1.10.78' && 46920139648 || 46889220601 }}
           name: NoteLS-Windows-x64-installer
           path: preview-windows
-      - name: Install and seed Windows 1.10.77
+      - name: Install and seed the previous Windows release
         if: inputs.verify_preview
         shell: pwsh
+        env:
+          PREVIEW_VERSION: ${{ inputs.preview_version }}
         run: |
-          $msi = Get-Item preview-windows/NoteLS-1.10.77.msi
-          $expected = '4290be7eae4d257d34eb6d4331437d29ff734a5bd6c0c86521d9a64217eb0574'
+          $msi = Get-Item "preview-windows/NoteLS-$env:PREVIEW_VERSION.msi"
+          $expected = @{
+            '1.10.77' = '4290be7eae4d257d34eb6d4331437d29ff734a5bd6c0c86521d9a64217eb0574'
+            '1.10.78' = 'a52620693f94367e6f8d51baf3fa8d0feb6f3a2d0d47fb3448acaab4d0f6bb88'
+          }[$env:PREVIEW_VERSION]
           if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected preview MSI' }
           $arguments = '/i "' + $msi.FullName + '" /qn /norestart'
           $installer = Start-Process msiexec.exe -ArgumentList $arguments -Wait -PassThru
@@ -170,7 +180,7 @@ jobs:
             throw 'Missing installed GUI evidence.'
           }
           Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/installed-window.png
-      - name: Reopen the Windows 1.10.77 library with the new MSI
+      - name: Reopen the previous Windows library with the new MSI
         if: inputs.verify_preview
         shell: pwsh
         run: |

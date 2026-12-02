@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
@@ -111,7 +112,7 @@ fun main(args: Array<String>) {
         DesktopAutoBackup(store, settings, active = !smoke)
         Window(onCloseRequest = {
             if (settings.keepInTray && tray != null) visible = false else exitApplication()
-        }, title = "NoteLS", state = windowState, visible = visible) {
+        }, title = "NoteLS", icon = painterResource("notels-tray.png"), state = windowState, visible = visible) {
             remember(window) {
                 window.minimumSize = Dimension(minOf(720, availableWidth), minOf(440, availableHeight))
                 true
@@ -132,6 +133,7 @@ fun main(args: Array<String>) {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15)
                 while (!window.isShowing && System.nanoTime() < deadline) delay(50)
                 check(window.isShowing && window.width >= window.minimumSize.width)
+                check(window.iconImages.isNotEmpty()) { "The NoteLS window is missing its branded icon" }
                 window.toFront()
                 delay(750)
                 if (dragSmoke) {
