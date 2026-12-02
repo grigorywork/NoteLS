@@ -1,5 +1,12 @@
 # NoteLS для Windows x64
 
+## NoteLS 1.10.79
+
+- [Установщик MSI в ZIP](https://github.com/grigorywork/NoteLS/actions/runs/46935250228/artifacts/15637491963). Распакуйте архив и откройте `NoteLS-1.10.79.msi`.
+- [Переносимая сборка в ZIP](https://github.com/grigorywork/NoteLS/actions/runs/46935250228/artifacts/15637516881). Распакуйте папку целиком и запустите `NoteLS.exe`.
+
+В заголовке окна отображается та же фирменная иконка NoteLS, которая используется в ярлыке. На Windows Server 2022 прошли установка поверх 1.10.78 с сохранением библиотеки, перетаскивание задач и тесты настроек. Установщик выпущен без цифровой подписи. [Сборка](https://github.com/grigorywork/NoteLS/actions/runs/46935250228) · [Снимки и тесты](https://github.com/grigorywork/NoteLS/actions/runs/46935250228/artifacts/15637183838) · [Контрольные суммы](notels-distribution-2026-12-02-verification.json)
+
 ## NoteLS 1.10.78
 
 - [Установщик MSI в ZIP](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15627282604). Распакуйте архив и откройте `NoteLS-1.10.78.msi`.
@@ -8,6 +15,8 @@
 Оба архива стали примерно на 9,1 МиБ меньше. Версия SQLite прежняя. В поставку входят нативные библиотеки SQLite для Windows. При открытии списка объектов и доски назначения задач берутся из индекса выбранного блокнота.
 
 На Windows Server 2022 прошли все 27 тестов. Проверены установка поверх 1.10.77, открытие библиотеки, перенос мышью, сохранение из редактора и настройка анимаций. Ручной и автоматический обмен с Android 1.10.75 прошли на подписанном APK в эмуляторе. Установщик Windows выпущен без цифровой подписи. [Сборка](https://github.com/grigorywork/NoteLS/actions/runs/46920139648) · [Windows](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15627097869) · [Обмен с Android](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15630325011)
+
+В переносимой версии 1.10.78 отдельно проверено раскрытие раздела «Внешний вид» мышью. С включёнными анимациями зафиксировано восемь промежуточных состояний. С выключенными переход произошёл сразу. Настройка сохранилась после повторного запуска. [Снимки и отчёт](https://github.com/grigorywork/NoteLS/actions/runs/46934646033/artifacts/15637164064)
 
 | Файл | SHA-256 |
 |---|---|

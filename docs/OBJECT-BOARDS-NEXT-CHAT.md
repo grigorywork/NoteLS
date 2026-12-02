@@ -1,5 +1,21 @@
 # Продолжение работы над NoteLS
 
+## Windows x64 1.10.79 · 2 декабря 2026
+
+Фирменная иконка NoteLS отображается в заголовке окна. Проверены переносимая версия и прямая установка поверх 1.10.78 с сохранением доски. Прошли все 27 тестов Windows, перенос мышью, сохранение из редактора и настройка анимаций. [MSI](https://github.com/grigorywork/NoteLS/actions/runs/46935250228/artifacts/15637491963) · [Переносимая сборка](https://github.com/grigorywork/NoteLS/actions/runs/46935250228/artifacts/15637516881) · [Снимки и тесты](https://github.com/grigorywork/NoteLS/actions/runs/46935250228/artifacts/15637183838)
+
+Обмен 170 длинными заметками в каждом направлении повторно проверен на подписанном Android 1.10.78 и ядре Windows 1.10.79 на Linux JVM. Проверка SQLite и сравнение текста после повторного открытия прошли на обоих API. [Android 9](https://github.com/grigorywork/NoteLS/actions/runs/46937033079/artifacts/15637239661) · [Android 15](https://github.com/grigorywork/NoteLS/actions/runs/46938448503/artifacts/15638956705)
+
+## Android 1.10.78 · 2 декабря 2026
+
+Продолжать из `main` репозитория `grigorywork/NoteLS`. Выпущен подписанный APK версии 1.10.78, код 99, Room 23. Все 1 353 теста прошли. На Android 9 и 15 проверены доска, редактор, настройки, напоминания, защита записей и виджеты. Обновление с 1.10.75 на Android 15 сохранило заметку и выбранную тему. [APK в ZIP](https://github.com/grigorywork/NoteLS/actions/runs/46927348312/artifacts/15632334413) · [Обновление](https://github.com/grigorywork/NoteLS/actions/runs/46927348312/artifacts/15633916067) · [Основной прогон](https://github.com/grigorywork/NoteLS/actions/runs/46929798520/artifacts/15634750456) · [Дополнительный прогон](https://github.com/grigorywork/NoteLS/actions/runs/46933613541/artifacts/15636363571)
+
+Android и Windows 1.10.78 делят большие зашифрованные изменения на порции. На Android 9 и 15 передано по 170 заметок размером 200 000 байт в каждом направлении. Повторное открытие подтвердило сохранность текста и встречной заметки. Проверка использовала подписанный APK и ядро Windows 1.10.78 на Linux JVM. Обмен с Android 1.10.75 использует прежний формат. [Android 9](https://github.com/grigorywork/NoteLS/actions/runs/46934214398/artifacts/15636044298) · [Android 15](https://github.com/grigorywork/NoteLS/actions/runs/46934214398/artifacts/15635217261)
+
+Завершены три активных часа аудита и три активных часа оптимизации. В проверке запросов аналитики прежняя и новая версии вернули одинаковые результаты в 8,7 млн сравнений. Параллельная нагрузочная проверка Windows завершила 55 082 зашифрованных обмена и 27 541 повторное открытие библиотеки. [Журнал проверок](notels-distribution-2026-12-02-verification.json)
+
+Формат доски по-прежнему ограничивает размер записи объекта 256 КиБ. Очень большая очередь или результат слияния могут превысить этот лимит. При воспроизведении на Windows 1.10.77 отклонённое добавление сохранило исходные заметки и назначения после перезапуска.
+
 ## Windows x64 1.10.78 · 2 декабря 2026
 
 Проверенная сборка с исходника `7e2308ca60ff74bba26857a0f16cc350996f1de3`. Прошли 27 тестов, установка поверх 1.10.77, перенос задач мышью и обмен с подписанным Android 1.10.75. Архивы примерно на 9,1 МиБ меньше. [Инструкция](notels-windows.md) · [MSI](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15627282604) · [Переносимая сборка](https://github.com/grigorywork/NoteLS/actions/runs/46920139648/artifacts/15627262725)

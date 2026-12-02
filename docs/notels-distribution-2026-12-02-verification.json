@@ -1,0 +1,619 @@
+{
+  "latest_versions": {
+    "android": "1.10.78",
+    "windows": "1.10.79"
+  },
+  "audit": {
+    "required_active_ns": 10800000000000,
+    "previous_verified_ns": 4171700000000,
+    "resumed_start_utc": "2026-12-02T13:24:12.836400106Z",
+    "finished_utc": "2026-12-02T15:14:42.723027499Z",
+    "verified_active_ns": 10800740070418,
+    "primary_release": "Windows 1.10.77 shared desktop JAR",
+    "primary_moves": 36443232,
+    "primary_merges": 2711550,
+    "parallel_durability": {
+      "time": "2026-12-02T15:14:42.634086+00:00",
+      "active_ns": 6629226868578,
+      "cases": 22901,
+      "clock_and_move_cases": 229010,
+      "sync_sessions": 45802,
+      "restores": 5726,
+      "reopens": 22901
+    },
+    "android_1_10_75_api35_reproduced_memory_failure": {
+      "run": 46897225460,
+      "artifact": 15614886305,
+      "archive_sha256": "f0990640912ac75effc3e7512db9c041d3dc862b1342a29b18d2d6fa3d7d5955"
+    },
+    "board_document_limit_bytes": 262144,
+    "board_document_limit_probe": {
+      "queue_ranked": {
+        "accepted_count": 870,
+        "accepted_utf8_bytes": 262060,
+        "first_rejected_count": 871
+      },
+      "older_placements_without_rank": {
+        "accepted_count": 1039,
+        "accepted_utf8_bytes": 262080,
+        "first_rejected_count": 1040
+      },
+      "disjoint_merge": {
+        "status": "exceeds_document_limit",
+        "left_count": 435,
+        "right_count": 436,
+        "left_bytes": 131125,
+        "right_bytes": 131537
+      },
+      "windows_save_on_full_object": {
+        "result": "new_task_rejected",
+        "notes_and_assignments_unchanged_after_reopen": true,
+        "workspace_payload_bytes": 262060
+      }
+    }
+  },
+  "optimization": {
+    "required_active_ns": 10800000000000,
+    "verified_active_ns": 10800520442998,
+    "finished_utc": "2026-12-02T18:20:55.294370+00:00",
+    "clock": "Active measured workload only. Implementation, CI, startup, idle and overlapping tests excluded.",
+    "room_query_intervals": [
+      {
+        "fixture": [
+          750,
+          3000,
+          10000
+        ],
+        "source": "79007596235b2544985c6e69bed50171c44f100f",
+        "first_result_utc": "2026-12-02T15:20:31.050984+00:00",
+        "utc": "2026-12-02T15:53:32.238877+00:00",
+        "active_ns": 1980775281212,
+        "compared_scopes": 1629957,
+        "matched_rows": 129632466,
+        "baseline_sql_ns": 1244615948036,
+        "optimized_sql_ns": 648251740296
+      },
+      {
+        "fixture": [
+          750,
+          3000,
+          10000
+        ],
+        "source": "7e2308ca60ff74bba26857a0f16cc350996f1de3",
+        "first_result_utc": "2026-12-02T15:53:48.519822+00:00",
+        "utc": "2026-12-02T18:16:37.121007+00:00",
+        "active_ns": 8566671179957,
+        "compared_scopes": 6964962,
+        "matched_rows": 524322642,
+        "baseline_sql_ns": 5691728855037,
+        "optimized_sql_ns": 2477721938514
+      },
+      {
+        "fixture": [
+          751,
+          2991,
+          18000
+        ],
+        "source": "7e2308ca60ff74bba26857a0f16cc350996f1de3",
+        "first_result_utc": "2026-12-02T18:16:42.191617+00:00",
+        "utc": "2026-12-02T18:20:55.294370+00:00",
+        "active_ns": 253073981829,
+        "compared_scopes": 118812,
+        "matched_rows": 40205556,
+        "baseline_sql_ns": 162701882452,
+        "optimized_sql_ns": 80682013839
+      }
+    ],
+    "room_query_host_sqlite_version": "3.53.1",
+    "room_10000_task_fixture": {
+      "previous": {
+        "": 851431,
+        "first": 1858165,
+        "deleted": 780033,
+        "missing": 570032
+      },
+      "candidate": {
+        "": 851433,
+        "first": 1121830,
+        "deleted": 47,
+        "missing": 42
+      }
+    },
+    "windows_parallel_durability": {
+      "time": "2026-12-02T18:15:06.767047+00:00",
+      "active_ns": 7836392206523,
+      "cases": 27541,
+      "clock_and_move_cases": 275410,
+      "sync_sessions": 55082,
+      "restores": 6886,
+      "reopens": 27541
+    },
+    "windows_lookup_benchmark": [
+      {
+        "tasks": 500,
+        "ordinary_notes": 3000,
+        "previous_median_ms": 37.598,
+        "indexed_median_ms": 30.465
+      },
+      {
+        "tasks": 2991,
+        "ordinary_notes": 18000,
+        "previous_median_ms": 433.207,
+        "indexed_median_ms": 130.66
+      },
+      {
+        "tasks": 10000,
+        "ordinary_notes": 18000,
+        "previous_median_ms": 1666.074,
+        "indexed_median_ms": 168.274
+      }
+    ],
+    "windows_core_benchmark_platform": "Linux JRE with vendor Linux SQLite native from the same upstream version"
+  },
+  "windows": {
+    "source": "7e2308ca60ff74bba26857a0f16cc350996f1de3",
+    "windows_run": 46920139648,
+    "same_msi_and_portable_core": true,
+    "only_windows_sqlite_natives": true,
+    "sqlite_version": "3.54.1.0",
+    "slf4j_version": "2.0.7",
+    "desktop_jar_sha256": "066cd7d2c0391212dec5e1060432a39fb65c4d0e7801f7f43cf0598692c3079f",
+    "installer_zip": {
+      "bytes": 78141840,
+      "sha256": "74b89c61a133508aafcc11abc0939b510d07114c65bbd01511fb7342a09ad285",
+      "old_bytes": 87676085,
+      "saved_bytes": 9534245,
+      "artifact": 15627282604
+    },
+    "portable_zip": {
+      "bytes": 79226244,
+      "sha256": "7f2cef4d40297e024bda8b63e0a7f5e53a474e80f2e528013b7593e283644a9b",
+      "old_bytes": 88747462,
+      "saved_bytes": 9521218,
+      "artifact": 15627262725
+    },
+    "msi": {
+      "bytes": 79437119,
+      "sha256": "a52620693f94367e6f8d51baf3fa8d0feb6f3a2d0d47fb3448acaab4d0f6bb88",
+      "old_bytes": 88968301,
+      "saved_bytes": 9531182
+    },
+    "exe": {
+      "bytes": 626176,
+      "sha256": "ed0e6eee4a87efd307ba92decf67287409b76a6bb82b9db97d62cf23ce17a9be"
+    },
+    "version": "1.10.78",
+    "tests": 27,
+    "installer_signed": false,
+    "native": {
+      "run": 46920139648,
+      "artifact": 15627097869,
+      "archive_sha256": "17f7a2d6c8ac94b7fe50c702e4e45b7d4561cf16fbcf20ca8580b4b7e170f4b7",
+      "direct_upgrade_from": "1.10.77",
+      "os": "Windows Server 2022"
+    },
+    "motion": {
+      "run": 46934646033,
+      "artifact": 15637164064,
+      "archive_sha256": "5eabbad0a3d560c4e783b3a6abf0d9a5aeae4cd2d8e0644009aba1f2c7217379",
+      "os": "Microsoft Windows Server 2022 Datacenter",
+      "version": "1.10.78",
+      "enabled": {
+        "unique_intermediate": 8,
+        "classifications": {
+          "before": [
+            0,
+            1,
+            2
+          ],
+          "intermediate": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "after": [
+            11,
+            12,
+            13
+          ]
+        }
+      },
+      "disabled": {
+        "unique_intermediate": 0,
+        "classifications": {
+          "before": [
+            0
+          ],
+          "intermediate": [],
+          "after": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      }
+    },
+    "android_1_10_75_peer": {
+      "run": 46920139648,
+      "artifact": 15630325011,
+      "archive_sha256": "75d0caeedf36d5bd7d11be8b36937c5e106721b9402e83a55653176b9124a500"
+    }
+  },
+  "android": {
+    "source": "72da35eef287c71d3d32163deb1cb774a825d72a",
+    "apk_sha256": "7e429e93b7edd032de108a836b43685098a83a63cf1c9dc15504394a99f42ee2",
+    "archive_sha256": "31ba8c69e7bfe696d6e5f2028156c887fe2201057796b6fdc9494b8066fe348a",
+    "archive_size_bytes": 19439666,
+    "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+    "code": 99,
+    "version": "1.10.78",
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "non_debuggable": true,
+    "signed_schemes": [
+      2,
+      3
+    ],
+    "changed_compiled_dex": true,
+    "compiled_resources_sha256": "5e215810393667947a3ccab04273c71dff87373c87b2838b3276fd7cd759d87b",
+    "room_version": 23,
+    "room_identity": "a240c4cfba7417958f7cb407ee917e15",
+    "full": {
+      "tests": 1353,
+      "failures": 0,
+      "ignored": 0,
+      "lint": "0 errors, 29 warnings",
+      "full_run": 46922739397,
+      "batched_change_regression_tests": 3,
+      "room_version": 23,
+      "room_identity": "a240c4cfba7417958f7cb407ee917e15",
+      "room_export_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
+      "room_entities": 15
+    },
+    "signed": {
+      "run": 46927348312,
+      "artifact": 15632334413
+    },
+    "upgrade": {
+      "run": 46927348312,
+      "artifact": 15633916067,
+      "archive_sha256": "7bfe0bf1bb1afe6c3538075df0655c2ff700bc4c8fb38c693aa6f8c2070bbd2a",
+      "prior_version_code": 98,
+      "api": 35,
+      "original_upgrade_pss_median_kib": [
+        37459,
+        46493
+      ]
+    },
+    "native": {
+      "run": 46929798520,
+      "artifact": 15634750456,
+      "archive_sha256": "22247effacacf9d811990f1a5f80949662a37bdf9fdcbdd1e0d00946c2d5a087",
+      "apis": [
+        28,
+        35
+      ],
+      "verified_original_png": 170
+    },
+    "corrective": {
+      "run": 46933613541,
+      "artifact": 15636363571,
+      "archive_sha256": "a0a826844e5fbb3dc1f7e2b4d59d452af248f0f4cab1a5ac164b0a5d80603929",
+      "apis": [
+        28,
+        35
+      ],
+      "verified_original_png": 68
+    },
+    "corrective_device_offline": {
+      "run": 46932705149,
+      "artifact": 15635975485,
+      "archive_sha256": "6699173a03263c23b6e857de9ac1e17242b2cff251be55ccd2b14fb1721ae11c",
+      "api": 35
+    }
+  },
+  "optimized_android_windows_interop": {
+    "run": 46934214398,
+    "windows_core_platform": "Linux JRE with matching vendor SQLite native",
+    "android_platform": "Signed APK on Android 9 and Android 15 emulators",
+    "api_results": {
+      "28": {
+        "artifact": 15636044298,
+        "archive_bytes": 260608,
+        "archive_sha256": "7c23f342d0d8d3a87eab36ec4a31ff44448eaba1e2b73c6af32b2a486a88560b",
+        "result": {
+          "apk_sha256": "7e429e93b7edd032de108a836b43685098a83a63cf1c9dc15504394a99f42ee2",
+          "windows_core_sha256": "066cd7d2c0391212dec5e1060432a39fb65c4d0e7801f7f43cf0598692c3079f",
+          "api": 28,
+          "body_bytes_per_note": 200000,
+          "heap_growth_limit": "",
+          "source": "Android client",
+          "cases": [
+            {
+              "source": "android",
+              "received_notes": 170,
+              "received_wire_bytes": 34113732,
+              "phone_result": "completed",
+              "offered_notes": 170,
+              "windows_stored_notes": 170,
+              "windows_received_android_marker": false,
+              "android_stored_notes": 170,
+              "android_accepted_reverse_note": true,
+              "android_integrity": "ok"
+            },
+            {
+              "source": "windows",
+              "received_notes": 1,
+              "received_wire_bytes": 34115440,
+              "phone_result": "completed",
+              "offered_notes": 170,
+              "windows_stored_notes": 170,
+              "windows_received_android_marker": true,
+              "android_stored_notes": 170,
+              "android_accepted_reverse_note": true,
+              "android_integrity": "ok"
+            }
+          ]
+        },
+        "images": {
+          "android/sync-170.png": {
+            "width": 1080,
+            "height": 1920,
+            "sha256": "c95b90845049291471e8daddae6dd10ba77bff259ac356fa2cdad38007e14754"
+          },
+          "windows/sync-170.png": {
+            "width": 1080,
+            "height": 1920,
+            "sha256": "ff7f902c95a6e18cf64b41d32013436e1f663566adfeaba89bcc6e4dce40db9d"
+          }
+        }
+      },
+      "35": {
+        "artifact": 15635217261,
+        "archive_bytes": 334056,
+        "archive_sha256": "dbf015e7cae3d40784821d567481c86d2d60482bb23e1892337df76d9654584b",
+        "result": {
+          "apk_sha256": "7e429e93b7edd032de108a836b43685098a83a63cf1c9dc15504394a99f42ee2",
+          "windows_core_sha256": "066cd7d2c0391212dec5e1060432a39fb65c4d0e7801f7f43cf0598692c3079f",
+          "api": 35,
+          "body_bytes_per_note": 200000,
+          "heap_growth_limit": "192m",
+          "source": "Android client",
+          "cases": [
+            {
+              "source": "android",
+              "received_notes": 170,
+              "received_wire_bytes": 34113723,
+              "phone_result": "completed",
+              "offered_notes": 170,
+              "windows_stored_notes": 170,
+              "windows_received_android_marker": false,
+              "android_stored_notes": 170,
+              "android_accepted_reverse_note": true,
+              "android_integrity": "ok"
+            },
+            {
+              "source": "windows",
+              "received_notes": 1,
+              "received_wire_bytes": 34115431,
+              "phone_result": "completed",
+              "offered_notes": 170,
+              "windows_stored_notes": 170,
+              "windows_received_android_marker": true,
+              "android_stored_notes": 170,
+              "android_accepted_reverse_note": true,
+              "android_integrity": "ok"
+            }
+          ]
+        },
+        "images": {
+          "android/sync-170.png": {
+            "width": 1080,
+            "height": 1920,
+            "sha256": "54d011527dcc01a41a7c7bb9de00b929acae962da85479120419b26355a5afae"
+          },
+          "windows/sync-170.png": {
+            "width": 1080,
+            "height": 1920,
+            "sha256": "e6c7f424019701a1d7929228fc1fbb28ec7454bfbcc5895d7c6f43cd213ac561"
+          }
+        },
+        "memory": {
+          "api": 35,
+          "fixture": "one synthetic note",
+          "apks": {
+            "previous": "ad6c1569e42933c7539e8835595022a3a5c20156ecdc1a74829706fb186f786f",
+            "candidate": "7e429e93b7edd032de108a836b43685098a83a63cf1c9dc15504394a99f42ee2"
+          },
+          "settled_medians_kib": {
+            "previous": 40180.5,
+            "candidate": 40331.5
+          },
+          "launches_per_apk": 6
+        }
+      }
+    }
+  },
+  "windows_title_icon_correction": {
+    "source": "1b88120761a6f77070298d836d8d1a47ad7793be",
+    "version": "1.10.79",
+    "run": 46935250228,
+    "release": {
+      "installer": {
+        "artifact": 15637491963,
+        "bytes": 78141782,
+        "sha256": "fab94c47dc2188cf6aeb4b3b00ca33dd6a95946c0b498aba6af280c4b809bf49",
+        "bytes_saved_from_1_10_77": 9534303
+      },
+      "portable": {
+        "artifact": 15637516881,
+        "bytes": 79226518,
+        "sha256": "09cf07d423337202968109dde64b70e60d7b5b476230e8507ab9a952354b7b45",
+        "bytes_saved_from_1_10_77": 9520944
+      },
+      "tests": {
+        "artifact": 15637183838,
+        "bytes": 490104,
+        "sha256": "4e43c4ed1e0a7aa430f9c4dd18d61d225e59b8d4a20a9aacab5a24bd0bbee24d",
+        "png_sha256": {
+          "portable-window.png": "2469fa275e62ee89b3724e207bde64731db9aa4f5afdd30fde321e9b4ddb670d",
+          "installed-window.png": "bdcb60d1adf341711c2bff18efa1703341bc23857d015f64e79162b29d905d1b",
+          "installed-preview-upgrade.png": "bdcb60d1adf341711c2bff18efa1703341bc23857d015f64e79162b29d905d1b"
+        },
+        "junit_totals": {
+          "tests": 27,
+          "failures": 0,
+          "ignored": 0
+        }
+      },
+      "legacy_peer": {
+        "artifact": 15638520286,
+        "bytes": 478142,
+        "sha256": "35813c04cf7677b05ef83d4d407f2c81726a6cccae419261576283b1377c14ae"
+      }
+    },
+    "msi_sha256": "1a6321ea41b333c6925f5cd8d14764f9744ff9f82309baac62933142e37a3782",
+    "exe_sha256": "4c57d60bd22f09f4effb9abbd45c97f3d0a2fc6714ef9f08f47464e085a56755",
+    "core_sha256": "5646a4d89cad4c7c8b40788057abe731f6440ac56194233d0fbd6942321b08fe",
+    "same_msi_and_portable_core": true,
+    "changed_classes_from_1_10_78": [
+      "com/notessync/desktop/MainKt$main$2$4$1$nativeTray$2.class",
+      "com/notessync/desktop/MainKt$main$2$6$2$1.class",
+      "com/notessync/desktop/MainKt$main$2$6$2.class",
+      "com/notessync/desktop/MainKt$main$2$6$3$1.class",
+      "com/notessync/desktop/MainKt$main$2$6.class",
+      "com/notessync/desktop/MainKt$main$2$invoke$lambda$13$lambda$12$$inlined$onDispose$1.class",
+      "com/notessync/desktop/MainKt$main$2$invoke$lambda$19$lambda$18$$inlined$onDispose$1.class",
+      "com/notessync/desktop/MainKt$main$2.class",
+      "com/notessync/desktop/MainKt.class",
+      "com/notessync/desktop/SmokeSelection.class"
+    ],
+    "preserves_installer_and_tray_icon_asset": true,
+    "windows_direct_upgrade_from": "1.10.78",
+    "native_os": "Windows Server 2022",
+    "interop_with_android_1_10_78": {
+      "windows_core_platform": "Linux JRE with matching vendor SQLite native",
+      "api_results": {
+        "28": {
+          "run": 46937033079,
+          "artifact": 15637239661,
+          "archive_sha256": "68e92904b2005c60d68dc7b74cbc7f339f8745a6da93178e5c609b534c73c4fe",
+          "result": {
+            "apk_sha256": "7e429e93b7edd032de108a836b43685098a83a63cf1c9dc15504394a99f42ee2",
+            "windows_core_sha256": "5646a4d89cad4c7c8b40788057abe731f6440ac56194233d0fbd6942321b08fe",
+            "api": 28,
+            "body_bytes_per_note": 200000,
+            "heap_growth_limit": "",
+            "source": "Android client",
+            "cases": [
+              {
+                "source": "android",
+                "received_notes": 170,
+                "received_wire_bytes": 34113732,
+                "phone_result": "completed",
+                "offered_notes": 170,
+                "windows_stored_notes": 170,
+                "windows_received_android_marker": false,
+                "android_stored_notes": 170,
+                "android_accepted_reverse_note": true,
+                "android_integrity": "ok"
+              },
+              {
+                "source": "windows",
+                "received_notes": 1,
+                "received_wire_bytes": 34115440,
+                "phone_result": "completed",
+                "offered_notes": 170,
+                "windows_stored_notes": 170,
+                "windows_received_android_marker": true,
+                "android_stored_notes": 170,
+                "android_accepted_reverse_note": true,
+                "android_integrity": "ok"
+              }
+            ]
+          },
+          "png_sha256": {
+            "android/sync-170.png": "24708d101d18a18f0dfb1de2e5d4afa88e2207d4c574e64ec566df6c78a24598",
+            "windows/sync-170.png": "7085f9ffa7a69f3bcf5ce9da5e7af7bdf413c60f3d27dcc639d7d6deeedf9541"
+          }
+        },
+        "35": {
+          "run": 46938448503,
+          "artifact": 15638956705,
+          "archive_sha256": "5fd2b9322c4fe78abe227733316741364d1064382ac60c5825c8006be841ea4f",
+          "result": {
+            "apk_sha256": "7e429e93b7edd032de108a836b43685098a83a63cf1c9dc15504394a99f42ee2",
+            "windows_core_sha256": "5646a4d89cad4c7c8b40788057abe731f6440ac56194233d0fbd6942321b08fe",
+            "api": 35,
+            "body_bytes_per_note": 200000,
+            "heap_growth_limit": "192m",
+            "source": "Android client",
+            "cases": [
+              {
+                "source": "android",
+                "received_notes": 170,
+                "received_wire_bytes": 34113723,
+                "phone_result": "completed",
+                "offered_notes": 170,
+                "windows_stored_notes": 170,
+                "windows_received_android_marker": false,
+                "android_stored_notes": 170,
+                "android_accepted_reverse_note": true,
+                "android_integrity": "ok"
+              },
+              {
+                "source": "windows",
+                "received_notes": 1,
+                "received_wire_bytes": 34115431,
+                "phone_result": "completed",
+                "offered_notes": 170,
+                "windows_stored_notes": 170,
+                "windows_received_android_marker": true,
+                "android_stored_notes": 170,
+                "android_accepted_reverse_note": true,
+                "android_integrity": "ok"
+              }
+            ]
+          },
+          "png_sha256": {
+            "android/sync-170.png": "72060e82275fa1d4abdbb4af100efcdf6123a7c4adda64682fbcce97f0cbb8c3",
+            "windows/sync-170.png": "e486d86135e1e7e051e12b1c4fb0558aea59c51ed6db02aae2ee10bb40f9db92"
+          },
+          "android_home_pss_abba": {
+            "api": 35,
+            "fixture": "one synthetic note",
+            "apks": {
+              "previous": "ad6c1569e42933c7539e8835595022a3a5c20156ecdc1a74829706fb186f786f",
+              "candidate": "7e429e93b7edd032de108a836b43685098a83a63cf1c9dc15504394a99f42ee2"
+            },
+            "settled_medians_kib": {
+              "previous": 38064.5,
+              "candidate": 38116.5
+            },
+            "launches_per_apk": 6
+          }
+        }
+      },
+      "api35_first_attempt": {
+        "run": 46937033079,
+        "job": 143661265130,
+        "result": "SDK system image installation failed reading the ZIP before emulator boot or APK launch"
+      }
+    }
+  }
+}
