@@ -137,7 +137,7 @@ jobs:
           $suite = if ($env:VERIFY_UPGRADE -eq 'true') { 'NoteLS Windows upgrade' } else { 'NoteLS Windows smoke' }
           $data = Join-Path $env:RUNNER_TEMP $suite
           $env:NOTELS_SMOKE_PATH = $data
-          foreach ($case in @('home-LIGHT', 'drawer-LIGHT', 'objects-LIGHT', 'board-LIGHT', 'settings-LIGHT', 'board-DARK')) {
+          foreach ($case in @('home-LIGHT', 'drawer-LIGHT', 'objects-LIGHT', 'board-LIGHT', 'settings-LIGHT', 'board-DARK', 'glass-LIGHT')) {
             $env:NOTELS_SMOKE_VIEW, $env:NOTELS_SMOKE_THEME = $case.Split('-')
             Remove-Item (Join-Path $data 'window-ready.txt')
             $process = Start-Process -FilePath $app.FullName -ArgumentList '--smoke' -PassThru
@@ -178,7 +178,34 @@ jobs:
             Copy-Item (Join-Path $data 'window.png') "desktop/build/test-evidence/installed-$case.png"
           }
           Copy-Item (Join-Path $data 'mouse-hold.png') desktop/build/test-evidence/installed-mouse-hold.png
+          Copy-Item (Join-Path $data 'editor.png') desktop/build/test-evidence/installed-editor.png
           Copy-Item (Join-Path $data 'mouse-proof.txt') desktop/build/test-evidence/mouse-proof.txt
+      - name: Change an appearance setting with the real mouse and reopen it
+        shell: pwsh
+        run: |
+          $app = Get-Item (Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe')
+          $data = Join-Path $env:RUNNER_TEMP 'NoteLS Windows settings'
+          $env:NOTELS_SMOKE_PATH = $data
+          $env:NOTELS_SMOKE_THEME = 'LIGHT'
+          foreach ($case in @('settings-edit', 'settings-reopen')) {
+            $env:NOTELS_SMOKE_VIEW = $case
+            Remove-Item (Join-Path $data 'window-ready.txt') -ErrorAction SilentlyContinue
+            $process = Start-Process -FilePath $app.FullName -ArgumentList '--smoke' -PassThru
+            if (-not $process.WaitForExit(45000)) {
+              Stop-Process -Id $process.Id -Force
+              if (Test-Path (Join-Path $data 'mouse-error.txt')) { Get-Content (Join-Path $data 'mouse-error.txt') }
+              throw "Installed NoteLS did not finish $case"
+            }
+            if ($process.ExitCode -ne 0) {
+              if (Test-Path (Join-Path $data 'mouse-error.txt')) { Get-Content (Join-Path $data 'mouse-error.txt') }
+              throw "Installed NoteLS failed at $case"
+            }
+            $expected = if ($case -eq 'settings-reopen') { 'NoteLS Windows library reopened' } else { 'NoteLS Windows ready' }
+            if ((Get-Content -Raw (Join-Path $data 'window-ready.txt')).Trim() -ne $expected) {
+              throw "Installed NoteLS did not verify $case"
+            }
+            Copy-Item (Join-Path $data 'window.png') "desktop/build/test-evidence/installed-$case.png"
+          }
       - name: Upload Windows test reports
         if: always()
         uses: actions/upload-artifact@v4

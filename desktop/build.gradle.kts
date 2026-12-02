@@ -14,6 +14,8 @@ val templateStore = androidSources.file("$sharedPackage/data/board/BoardTemplate
 val diaryPrivacy = androidSources.file("$sharedPackage/notes/diary/DiaryPrivacy.kt")
 val taskDeadline = androidSources.file("$sharedPackage/ui/tasks/TaskDeadline.kt")
 val settingsRepository = androidSources.file("$sharedPackage/settings/SettingsRepository.kt")
+val glassSource = androidSources.file("$sharedPackage/ui/theme/Glass.kt")
+val taskPriority = androidSources.file("$sharedPackage/ui/tasks/TaskPriority.kt")
 val sharedSources = tasks.register<Sync>("prepareSharedSources") {
     from(androidSources) {
         include(
@@ -33,6 +35,7 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/ui/notes/text/FormattedText.kt",
             "$sharedPackage/security/PasswordProtector.kt",
             "$sharedPackage/data/json/JsonDepth.kt",
+            "$sharedPackage/settings/GlassAppearance.kt",
             "$sharedPackage/data/backup/crypto/BackupIdentity.kt",
             "$sharedPackage/data/backup/crypto/BackupEnvelope.kt",
             "$sharedPackage/data/backup/crypto/BackupEncryptedIO.kt",
@@ -46,7 +49,7 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/i18n/English*.kt"
         )
     }
-    inputs.files(templateStore, diaryPrivacy, taskDeadline, settingsRepository)
+    inputs.files(templateStore, diaryPrivacy, taskDeadline, settingsRepository, glassSource, taskPriority)
     into(layout.buildDirectory.dir("generated/shared-kotlin"))
     doLast {
         // These two pure declarations currently share files with Android-only adapters.
@@ -69,6 +72,30 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             writeText(
                 "package com.notessync.app.settings\n\nimport com.notessync.app.i18n.uiText\n" +
                     "import kotlinx.serialization.Serializable\n\n@Serializable\nenum class AppFont$appFont"
+            )
+        }
+        val glass = glassSource.asFile.readText()
+        val priorities = taskPriority.asFile.readText().substringAfter("enum class TaskPriority", "")
+            .substringBefore("@Composable")
+        require(priorities.isNotBlank())
+        generated.resolve("ui/tasks/TaskPriority.kt").apply {
+            parentFile.mkdirs()
+            writeText("package com.notessync.app.ui.tasks\n\nimport com.notessync.app.i18n.uiText\n\nenum class TaskPriority$priorities")
+        }
+        val alphas = glass.substringAfter("object GlassAlphas", "").substringBefore("data class GlassTheme")
+        val palette = glass.substringAfter("fun glassBaseColor", "").substringBefore("/** The platform effect")
+        val layers = glass.substringAfter("fun ColorScheme.glassified", "").substringBefore("fun Modifier.glassBorder")
+        require(alphas.isNotBlank() && palette.isNotBlank() && layers.isNotBlank())
+        generated.resolve("ui/theme/GlassPalette.kt").apply {
+            parentFile.mkdirs()
+            writeText(
+                "package com.notessync.app.ui.theme\n\n" +
+                    "import androidx.compose.material3.ColorScheme\n" +
+                    "import androidx.compose.ui.graphics.Color\n" +
+                    "import androidx.compose.ui.graphics.lerp\n" +
+                    "import com.notessync.app.settings.GlassAppearance\n" +
+                    "import com.notessync.app.settings.GlassTint\n\n" +
+                    "object GlassAlphas$alphas" + "fun glassBaseColor$palette" + "fun ColorScheme.glassified$layers"
             )
         }
         generated.resolve("data/board/BoardTemplatePayload.kt").apply {

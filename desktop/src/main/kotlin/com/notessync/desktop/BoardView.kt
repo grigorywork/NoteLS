@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -80,6 +81,7 @@ import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.QueueTarget
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.ui.tasks.taskColorOption
+import com.notessync.app.ui.tasks.TaskPriority
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import java.time.Instant
 import java.time.ZoneId
@@ -91,7 +93,7 @@ internal fun Modifier.menuDescription(label: String) = semantics { contentDescri
 private fun unplaced() = t("Без колонки", "Unplaced")
 
 @Composable
-internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, onOpen: () -> Unit, onDone: () -> Unit,
+internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPriority: Boolean, onOpen: () -> Unit, onDone: () -> Unit,
     actions: List<Pair<String, () -> Unit>>, modifier: Modifier = Modifier) {
     val palette = if (!readable) null else taskColorOptionOrNull(if (note.isTask) note.taskColor else note.noteColor)
     val colors = MaterialTheme.colorScheme
@@ -121,6 +123,7 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, onOpen: 
                             .format(Instant.ofEpochMilli(note.updatedAt))
                     }
                     Text(timestamp, color = subtitle, style = MaterialTheme.typography.bodySmall)
+                    if (showPriority) PriorityLabel(note)
                     TaskClockStatus(note, active)
                 }
             }
@@ -130,13 +133,24 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, onOpen: 
 }
 
 @Composable
+private fun PriorityLabel(note: NoteDto) {
+    val priority = TaskPriority.from(note.taskPriority)
+    if (!note.isTask || priority == TaskPriority.NONE) return
+    val dark = MaterialTheme.colorScheme.onSurface.luminance() > .5f
+    Text(priority.label, color = Color(if (dark) priority.dark else priority.light),
+        style = MaterialTheme.typography.labelSmall)
+}
+
+@Composable
 private fun readableAccent(accent: Color?, background: Color): Color {
-    val fallback = if (background.luminance() > .179f) Color(0xff191b22) else Color.White
-    return remember(accent, background, fallback) {
+    val backdrop = if (MaterialTheme.colorScheme.onSurface.luminance() > .5f) Color(0xff121318) else Color(0xfffaf8ff)
+    val opaque = background.compositeOver(backdrop)
+    val fallback = if (opaque.luminance() > .179f) Color(0xff191b22) else Color.White
+    return remember(accent, opaque, fallback) {
         if (accent == null) fallback else (0..20).asSequence().map { lerp(accent, fallback, it / 20f) }
             .firstOrNull {
                 val a = it.luminance()
-                val b = background.luminance()
+                val b = opaque.luminance()
                 (maxOf(a, b) + .05f) / (minOf(a, b) + .05f) >= 4.5f
             } ?: fallback
     }
@@ -182,7 +196,7 @@ internal class BoardGeometry {
 internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDto) -> Unit,
     onMove: (NoteDto, String?, QueueTarget?) -> Unit, onNew: (String?) -> Unit,
     onColumn: (BoardColumn) -> Unit, orderColumn: (BoardColumn, Int) -> Unit, onDone: (NoteDto) -> Unit,
-    enabled: Boolean, animate: Boolean, geometry: BoardGeometry, active: Boolean,
+    enabled: Boolean, animate: Boolean, geometry: BoardGeometry, active: Boolean, showPriority: Boolean,
     extraActions: (NoteDto) -> List<Pair<String, () -> Unit>>) {
     val byId = remember(notes) { notes.associateBy { it.syncId } }
     val ordered = remember(board, byId) {
@@ -363,6 +377,7 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                                                     color = taskAccent, style = MaterialTheme.typography.bodyLarge,
                                                     textDecoration = if (note.isCompleted) TextDecoration.LineThrough else null)
                                                 TaskClockStatus(note, active)
+                                                if (showPriority) PriorityLabel(note)
                                             }
                                             Box(Modifier.size(36.dp).onGloballyPositioned {
                                                 geometry.handles[key] = it.boundsInRoot()

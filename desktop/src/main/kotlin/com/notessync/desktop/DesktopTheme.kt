@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.Density
 import com.notessync.app.settings.AppFont
+import com.notessync.app.ui.theme.glassified
 import java.util.Locale
 
 private val light = lightColorScheme(
@@ -60,7 +61,7 @@ internal fun DesktopTheme(settings: DesktopSettings, content: @Composable () -> 
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val colors = remember(useDark, settings.accent) {
+    val classicColors = remember(useDark, settings.accent) {
         val base = if (useDark) dark else light
         val p = accents[settings.accent] ?: return@remember base
         val primary = Color(if (useDark) p.darkPrimary else p.lightPrimary)
@@ -71,11 +72,18 @@ internal fun DesktopTheme(settings: DesktopSettings, content: @Composable () -> 
             onPrimaryContainer = onContainer, secondary = primary, onSecondary = onPrimary,
             secondaryContainer = container, onSecondaryContainer = onContainer)
     }
+    val appearance = settings.glass
+    val colors = remember(classicColors, useDark, settings.glassStyle, appearance) {
+        if (settings.glassStyle) classicColors.glassified(useDark, appearance) else classicColors
+    }
     val typography = remember(settings.font) { desktopTypography(settings.font) }
     val density = LocalDensity.current
     val scale = settings.fontScale.takeIf(Float::isFinite)?.coerceIn(0.85f, 1.5f) ?: 1f
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * scale)) {
-        MaterialTheme(colorScheme = colors, typography = typography, content = content)
+        MaterialTheme(colorScheme = colors, typography = typography) {
+            if (settings.glassStyle) DesktopGlass(appearance, useDark, colors.primary, content)
+            else content()
+        }
     }
 }
 

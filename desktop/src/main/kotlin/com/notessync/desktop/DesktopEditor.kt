@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -51,7 +54,9 @@ import com.notessync.app.ui.notes.md.ListAlphabet
 import com.notessync.app.ui.notes.md.MarkdownEdit
 import com.notessync.app.ui.notes.md.ParagraphEdit
 import com.notessync.app.ui.notes.text.FormattedTextTransformation
+import com.notessync.app.ui.notes.text.formattedPreview
 import com.notessync.app.ui.tasks.TaskDeadlines
+import com.notessync.app.ui.tasks.TaskPriority
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import com.notessync.app.ui.tasks.taskColorOptions
 import java.nio.file.Path
@@ -89,6 +94,7 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
     var finding by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var misses by remember { mutableStateOf(false) }
+    var preview by remember(note) { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
     val deadline = note?.taskDeadline?.at?.let { Instant.ofEpochMilli(it).atZone(zone) }
     val originalDate = deadline?.toLocalDate()?.toString().orEmpty()
@@ -101,6 +107,17 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
     var color by remember(note) { mutableStateOf(originalColor) }
     var tags by remember(note) { mutableStateOf(note?.tagNames.orEmpty()) }
     var newTag by remember(note) { mutableStateOf("") }
+    val originalPriority = note?.taskPriority ?: 0
+    var priority by remember(note) { mutableStateOf(originalPriority) }
+    val taskDraft = remember(note, task) { note ?: NoteDto("", "", "", false, false, 0, 0, isTask = task) }
+    var timing by remember(note, task) { mutableStateOf(taskDraft) }
+    var countdown by remember(note, task) { mutableStateOf("00:25:00") }
+    val reminder = note?.reminderAt?.let { Instant.ofEpochMilli(it).atZone(zone) }
+    val initialReminderDate = reminder?.toLocalDate()?.toString().orEmpty()
+    val initialReminderTime = reminder?.toLocalTime()?.format(timeFormat) ?: "09:00"
+    var reminderOpen by remember(note) { mutableStateOf(reminder != null) }
+    var reminderDate by remember(note) { mutableStateOf(initialReminderDate) }
+    var reminderTime by remember(note) { mutableStateOf(initialReminderTime) }
 
     fun modify(kind: EditKind = EditKind.ATOMIC, edit: (EditorSnapshot) -> EditorSnapshot) {
         if (readOnly || busy) return
@@ -169,6 +186,12 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
     val candidate = if (parsedDate != null && parsedTime != null) parsedDate.atTime(parsedTime).atZone(zone).toInstant().toEpochMilli() else null
     val deadlineChanged = date != originalDate || (date.isNotBlank() && time != originalTime)
     val deadlineValid = !deadlineChanged || date.isBlank() || (candidate != null && TaskDeadlines.valid(candidate))
+    val reminderChanged = reminderDate != initialReminderDate || (reminderDate.isNotBlank() && reminderTime != initialReminderTime)
+    val dateToRemind = optionalDate(reminderDate)
+    val timeToRemind = reminderTime.takeIf { it.length == 5 }?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
+    val alarm = if (dateToRemind != null && timeToRemind != null)
+        dateToRemind.atTime(timeToRemind).atZone(zone).toInstant().toEpochMilli() else null
+    val validReminder = !reminderChanged || reminderDate.isBlank() || (alarm != null && alarm > System.currentTimeMillis())
     val fields = EditorFields(
         formatting = draft.formatting.takeIf { !readOnlyBody && (draft.content != initial.snapshot.content ||
             it != initial.snapshot.formatting) }?.encode(),
@@ -179,7 +202,10 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
             ?.let { runCatching { Drawings.encode(it) }.getOrNull() },
         attachments = AttachmentEdits(pendingMedia, removedMedia),
         color = color.takeIf { it != originalColor },
-        tags = tags.takeIf { it != note?.tagNames.orEmpty() }
+        tags = tags.takeIf { it != note?.tagNames.orEmpty() },
+        priority = priority.takeIf { task && it != originalPriority },
+        clocks = EditorClocks.of(timing).takeIf { task && it != EditorClocks.of(taskDraft) },
+        reminder = if (reminderChanged) TaskDeadlineDto(alarm) else null
     )
     val content = if (readOnlyBody) initial.content else draft.content
     val encodable = (draft.tables == initial.snapshot.tables || fields.tables != null) &&
@@ -188,7 +214,7 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
     val changed = note == null || draft.title != note.title || content != note.content || fields != EditorFields() || deadlineChanged
     val hasContent = note != null || draft.title.isNotBlank() || content.isNotBlank() || draft.tables.blocks.isNotEmpty() ||
         draft.subtasks.isNotEmpty() || draft.drawing.present || pendingMedia.isNotEmpty()
-    val saveEnabled = !readOnly && !busy && changed && hasContent && encodable && (!task || deadlineValid)
+    val saveEnabled = !readOnly && !busy && changed && hasContent && encodable && validReminder && (!task || deadlineValid)
     val formatToolbar: @Composable () -> Unit = {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             if (settings.editorHistory) {
@@ -199,7 +225,7 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
                     Text(t("Повторить", "Redo"))
                 }
             }
-            if (settings.advancedFormatting && !readOnlyBody) {
+            if (settings.advancedFormatting && !readOnlyBody && !preview) {
                 val selection = draft.cursor.content
                 val styles = draft.formatting.at(minOf(selection.start, selection.end), preferLeft = selection.start == selection.end)
                 for ((kind, label) in listOf(
@@ -243,7 +269,10 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
                     editLines { MarkdownEdit.toggleListKind(it, kind, if (russian) ListAlphabet.CYRILLIC else ListAlphabet.LATIN) }
                 }
             }
-            TextButton(onClick = { finding = !finding }) { Text(t("Найти", "Find")) }
+            TextButton(onClick = { preview = !preview; if (preview) finding = false }) {
+                Text(if (preview) t("Вернуться к тексту", "Back to text") else t("Чтение", "Reading view"))
+            }
+            if (!preview) TextButton(onClick = { finding = !finding }) { Text(t("Найти", "Find")) }
         }
     }
     Form(if (task) t("Задача", "Task") else t("Заметка", "Note"), dismiss,
@@ -293,22 +322,77 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
             }, Modifier.fillMaxWidth().then(shortcuts), singleLine = true, readOnly = readOnly,
             label = { Text(t("Заголовок", "Title")) })
         if (readOnlyBody && !readOnly) Text(t("Текст доступен для просмотра.", "The text is available for viewing."))
-        val formatting = remember(draft.formatting) { FormattedTextTransformation(draft.formatting) }
-        OutlinedTextField(TextFieldValue(draft.content, draft.cursor.content.textRange(), bodyComposition),
-            { value ->
-                if (readOnlyBody && value.text == draft.content) {
-                    draft = draft.copy(cursor = draft.cursor.copy(content = value.selection.editorSelection()))
-                } else changeBody(value)
-            }, Modifier.fillMaxWidth().heightIn(max = 240.dp).focusRequester(bodyFocus).then(shortcuts),
-            minLines = 5, maxLines = 12, readOnly = readOnlyBody,
-            visualTransformation = formatting,
-            label = { Text(t("Текст", "Text")) })
+        if (preview) {
+            val rendered = remember(draft.content, draft.formatting, settings.hideCheckedItems) {
+                formattedPreview(draft.content, draft.formatting, hideCompleted = settings.hideCheckedItems)
+            }
+            SelectionContainer {
+                Text(rendered, Modifier.fillMaxWidth().heightIn(max = 240.dp).verticalScroll(rememberScrollState()))
+            }
+        } else {
+            val formatting = remember(draft.formatting) { FormattedTextTransformation(draft.formatting) }
+            OutlinedTextField(TextFieldValue(draft.content, draft.cursor.content.textRange(), bodyComposition),
+                { value ->
+                    if (readOnlyBody && value.text == draft.content) {
+                        draft = draft.copy(cursor = draft.cursor.copy(content = value.selection.editorSelection()))
+                    } else changeBody(value)
+                }, Modifier.fillMaxWidth().heightIn(max = 240.dp).focusRequester(bodyFocus).then(shortcuts),
+                minLines = 5, maxLines = 12, readOnly = readOnlyBody, visualTransformation = formatting,
+                label = { Text(t("Текст", "Text")) })
+        }
         if (!settings.formattingAtTop) formatToolbar()
         if (task) {
             DateField(date, { date = it }, readOnly = readOnly, invalid = !deadlineValid)
             if (date.isNotBlank()) OutlinedTextField(time, { if (it.length <= 5) time = it }, Modifier.fillMaxWidth(),
                 singleLine = true, readOnly = readOnly, isError = parsedTime == null,
                 label = { Text(t("Время срока", "Deadline time") + " · HH:mm") })
+            if (settings.showTaskPriorities) {
+                Choice(TaskPriority.from(priority).label, TaskPriority.entries.map { it.value to it.label },
+                    enabled = !readOnly && !busy) { priority = it }
+            }
+            if (!readOnly && note?.isCompleted != true) {
+                val set = { command: ClockCommand, duration: Long -> timing = timing.changeClock(command, System.currentTimeMillis(), duration) }
+                TaskClockStatus(timing, active = true)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    val watch = timing.taskTimerStartedAt != null
+                    TextButton(onClick = { set(ClockCommand.TOGGLE_STOPWATCH, 0) }, enabled = !busy) {
+                        Text(if (watch) t("Пауза секундомера", "Pause stopwatch") else t("Запустить секундомер", "Start stopwatch"))
+                    }
+                    if (watch || timing.taskElapsedMillis > 0) TextButton(onClick = { set(ClockCommand.RESET_STOPWATCH, 0) },
+                        enabled = !busy) { Text(t("Сбросить секундомер", "Reset stopwatch")) }
+                }
+                val duration = countdownDuration(countdown)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(countdown, { if (it.length <= 8) countdown = it }, Modifier.weight(1f),
+                        label = { Text("HH:MM:SS") }, singleLine = true, enabled = !busy)
+                    TextButton(onClick = { duration?.let { set(ClockCommand.START_COUNTDOWN, it) } },
+                        enabled = duration != null && !busy) { Text(t("Обратный отсчёт", "Countdown")) }
+                }
+                if (timing.taskCountdownMillis > 0 || timing.taskCountdownEndAt != null) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        TextButton(onClick = { set(ClockCommand.TOGGLE_COUNTDOWN, 0) }, enabled = !busy) {
+                            Text(if (timing.taskCountdownEndAt != null) t("Пауза отсчёта", "Pause countdown")
+                                else t("Продолжить отсчёт", "Resume countdown"))
+                        }
+                        TextButton(onClick = { set(ClockCommand.CLEAR_COUNTDOWN, 0) }, enabled = !busy) {
+                            Text(t("Сбросить отсчёт", "Clear countdown"))
+                        }
+                    }
+                }
+            }
+        }
+        if (reminderOpen || !readOnly && note?.isCompleted != true) {
+            TextButton(onClick = { reminderOpen = !reminderOpen }) { Text(t("Напоминание", "Reminder")) }
+            if (reminderOpen) {
+                val reminderReadOnly = readOnly || note?.isCompleted == true
+                DateField(reminderDate, { reminderDate = it }, readOnly = reminderReadOnly, invalid = !validReminder,
+                    label = t("Дата напоминания", "Reminder date"))
+                if (reminderDate.isNotBlank()) OutlinedTextField(reminderTime, { if (it.length <= 5) reminderTime = it },
+                    Modifier.fillMaxWidth(), singleLine = true, readOnly = reminderReadOnly, isError = timeToRemind == null,
+                    label = { Text(t("Время напоминания", "Reminder time") + " · HH:mm") })
+                if (!validReminder) Text(t("Выберите дату и время в будущем.", "Choose a future date and time."),
+                    color = MaterialTheme.colorScheme.error)
+            }
         }
         Choice(t("Цвет карточки", "Card color") + " · " +
             (taskColorOptionOrNull(color)?.label ?: t("По умолчанию", "Default")),

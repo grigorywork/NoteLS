@@ -153,7 +153,7 @@ private sealed interface Overlay {
     data class ColumnEdit(val item: BoardColumn? = null) : Overlay
     data object Templates : Overlay
     data object Analytics : Overlay
-    data object Sync : Overlay
+    data class Sync(val fromSettings: Boolean = false) : Overlay
     data object Settings : Overlay
     data class Backup(val path: Path, val restore: Boolean, val error: Boolean = false) : Overlay
     data class BackupComplete(val restored: Boolean) : Overlay
@@ -163,7 +163,7 @@ private sealed interface Overlay {
 @Composable
 internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, startBook: String?,
     startObject: String? = null, startDrawer: Boolean = false, startSettings: Boolean = false,
-    boardGeometry: BoardGeometry? = null) {
+    boardGeometry: BoardGeometry? = null, settingsGeometry: SettingsMouseGeometry? = null) {
     val commands = remember(store) { WorkspaceCommands(store) }
     val scope = rememberCoroutineScope()
     var section by remember { mutableStateOf(if (startBook == null) Section.ALL else Section.BOOK) }
@@ -381,7 +381,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     }
 
     val newTaskOnly = allTasks || objectId != null || section in listOf(Section.TASKS, Section.OPEN, Section.LATE, Section.RUNNING)
-    val sync: () -> Unit = { lockAll(); overlay = Overlay.Sync }
+    val sync: () -> Unit = { lockAll(); overlay = Overlay.Sync() }
     val toggleBoard: (Boolean) -> Unit = { open ->
         showBoard = open
         search = ""
@@ -394,7 +394,12 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         toggleBoard(false)
     }
 
-    ModalNavigationDrawer(
+    val settingsPage = when (val screen = overlay) {
+        Overlay.Settings, is Overlay.Backup, is Overlay.BackupComplete -> true
+        is Overlay.Sync -> screen.fromSettings
+        else -> false
+    }
+    if (!settingsPage) ModalNavigationDrawer(
         drawerState = drawer,
         gesturesEnabled = false,
         modifier = Modifier.fillMaxSize().onPreviewKeyEvent { key ->
@@ -562,6 +567,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                             onDone = { note -> perform(forNote = note.syncId) { commands.toggleDone(note) } },
                             enabled = !writing && !minimized && overlay == null, animate = settings.animations,
                             geometry = boardGeometry ?: remember { BoardGeometry() }, active = !minimized,
+                            showPriority = settings.showTaskPriorities,
                             extraActions = { note ->
                                 buildList {
                                     add(t("Дублировать", "Duplicate") to {
@@ -589,7 +595,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         val readable = canRead(note)
                         val canAssign = readable && !note.deleted && note.isTask &&
                             note.notebookSyncId?.let { library.project(it).mode?.enabled } == true
-                        NoteRow(note, readable, active = !minimized, onOpen = { openNote(note) },
+                        NoteRow(note, readable, active = !minimized, showPriority = settings.showTaskPriorities, onOpen = { openNote(note) },
                             onDone = { perform(forNote = note.syncId) { commands.toggleDone(note) } },
                             actions = if (readable) buildList {
                                 if (canAssign) add(t("Объект…", "Assign object…") to { overlay = Overlay.Assign(note) })
@@ -643,6 +649,14 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     }
 
     fun dismiss() { overlay = null }
+    if (settingsPage) SettingsScreen(settings, writing, ::dismiss, openSync = {
+        lockAll()
+        overlay = Overlay.Sync(fromSettings = true)
+    }, backup = { restore ->
+        chooseBackup(restore)?.let { overlay = Overlay.Backup(it, restore) }
+    }, probe = settingsGeometry) { change ->
+        perform { store.edit { it.copy(preferences = change(it.settings)) } }
+    }
     when (val dialog = overlay) {
         Overlay.Book -> NameDialog(t("Новый блокнот", "New notebook"), "", ::dismiss) { name ->
             var id: String? = null
@@ -796,12 +810,8 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     }
                 })
         }
-        Overlay.Sync -> SyncDialog(store, ::dismiss)
-        Overlay.Settings -> SettingsDialog(settings, writing, ::dismiss, openSync = sync, backup = { restore ->
-            chooseBackup(restore)?.let { overlay = Overlay.Backup(it, restore) }
-        }) { change ->
-            perform { store.edit { it.copy(preferences = change(it.settings)) } }
-        }
+        is Overlay.Sync -> SyncDialog(store) { if (dialog.fromSettings) overlay = Overlay.Settings else dismiss() }
+        Overlay.Settings -> Unit
         is Overlay.Backup -> BackupDialog(dialog.path, dialog.restore, writing, dialog.error,
             dismiss = { overlay = Overlay.Settings }) { password ->
             perform(after = {

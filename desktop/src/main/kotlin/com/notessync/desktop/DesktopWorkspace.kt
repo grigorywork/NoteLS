@@ -159,8 +159,9 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
                         tablesData = fields.tables.orEmpty(), subtasks = fields.subtasks.orEmpty(),
                         pinned = false, purged = false, drawingData = fields.drawing.orEmpty(),
                         taskColor = fields.color?.takeIf { isTask } ?: "violet",
+                        taskPriority = if (isTask) fields.priority ?: 0 else 0,
                         noteColor = if (isTask) "" else fields.color.orEmpty(), tagNames = fields.tags.orEmpty())
-                    val saved = library.save(note)
+                    val saved = library.save(fields.applyTiming(note))
                     val assigned = if (notebook != null && objectId != null) saved.assign(notebook, id, objectId) else saved
                     if (column != null) {
                         check(isTask && notebook != null)
@@ -171,16 +172,18 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
                 } else {
                     check(!before.deleted && before.purged != true && library.notes[id] == before) { "Note was changed" }
                     check(before.content == content || before.textFormat.isEmpty() || fields.formatting != null)
-                    library.save(before.copy(title = title, content = content, taskDeadline = deadline,
+                    val edited = before.copy(title = title, content = content, taskDeadline = deadline,
                         textFormat = fields.formatting ?: before.textFormat,
                         tablesData = fields.tables ?: before.tablesData,
                         subtasks = fields.subtasks ?: before.subtasks,
                         drawingData = fields.drawing ?: before.drawingData,
                         taskColor = fields.color?.takeIf { before.isTask } ?: before.taskColor,
+                        taskPriority = fields.priority?.takeIf { before.isTask } ?: before.taskPriority,
                         noteColor = fields.color?.takeUnless { before.isTask } ?: before.noteColor,
                         tagNames = fields.tags ?: before.tagNames,
                         attachments = attachments,
-                        updatedAt = nextTime(before.updatedAt)))
+                        updatedAt = nextTime(before.updatedAt))
+                    library.save(fields.applyTiming(edited))
                 }
             }
             if (staged.isEmpty()) store.edit(edit) else store.editWithAttachments(staged, edit)

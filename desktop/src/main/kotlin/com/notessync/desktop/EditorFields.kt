@@ -8,6 +8,9 @@ import com.notessync.app.notes.tables.NoteTables
 import com.notessync.app.notes.text.FormatKind
 import com.notessync.app.notes.text.TextFormatting
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
+import com.notessync.app.ui.tasks.TaskPriority
+import com.notessync.app.sync.protocol.NoteDto
+import com.notessync.app.sync.protocol.TaskDeadlineDto
 import kotlinx.serialization.json.Json
 
 internal data class EditorFields(
@@ -17,7 +20,10 @@ internal data class EditorFields(
     val drawing: String? = null,
     val attachments: AttachmentEdits = AttachmentEdits(),
     val color: String? = null,
-    val tags: List<String>? = null
+    val tags: List<String>? = null,
+    val priority: Int? = null,
+    val clocks: EditorClocks? = null,
+    val reminder: TaskDeadlineDto? = null
 ) {
     fun requireValid(body: String) {
         formatting?.let { require(editableFormatting(it, body) != null) }
@@ -27,6 +33,15 @@ internal data class EditorFields(
         require(attachments.added.size <= MAX_PENDING_ATTACHMENTS)
         color?.let { require(it.isEmpty() || taskColorOptionOrNull(it) != null) }
         tags?.let { require(it.all(String::isNotBlank)) }
+        priority?.let { value -> require(TaskPriority.entries.any { it.value == value }) }
+        reminder?.at?.let { require(it > System.currentTimeMillis()) }
+    }
+
+    fun applyTiming(note: NoteDto): NoteDto {
+        val timed = clocks?.apply(note) ?: note
+        if (reminder == null) return timed
+        require(reminder.at == null || !timed.isTask || !timed.isCompleted)
+        return timed.copy(reminderAt = reminder.at)
     }
 }
 

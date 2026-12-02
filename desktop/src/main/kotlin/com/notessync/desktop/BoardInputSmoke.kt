@@ -11,6 +11,7 @@ import java.awt.Rectangle
 import java.awt.Robot
 import java.awt.Window
 import java.awt.event.InputEvent
+import java.awt.event.KeyEvent
 import java.nio.file.Files
 import javax.imageio.ImageIO
 import kotlin.math.roundToInt
@@ -48,10 +49,10 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
             Thread.sleep(16)
         }
     }
-    suspend fun sample(): Unit = withContext(Dispatchers.IO) {
+    suspend fun sample(name: String): Unit = withContext(Dispatchers.IO) {
         val bounds = Rectangle(location.x, location.y, window.width, window.height)
         val image = robot.createScreenCapture(bounds)
-        check(ImageIO.write(image, "png", store.directory.resolve("mouse-hold.png").toFile()))
+        check(ImageIO.write(image, "png", store.directory.resolve(name).toFile()))
     }
     suspend fun until(message: String, test: () -> Boolean) {
         try {
@@ -84,7 +85,7 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     delay(230)
     val title = center(geometry.titles.getValue(queue to register))
     val workDrop = center(geometry.lists.getValue(work).visible)
-    drag(title, workDrop, register) { sample() }
+    drag(title, workDrop, register) { sample("mouse-hold.png") }
     until("The mouse did not move the card to another column") { board().visibleColumnId(register) == work }
     delay(230)
 
@@ -105,6 +106,21 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         moveBetween(finalTitle + Offset(0f, 35f), outside)
     }
     check(board().visibleColumnId(register) == final) { "A drop outside the board changed the task" }
+    withContext(Dispatchers.IO) {
+        move(finalTitle)
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK)
+        Thread.sleep(60)
+        robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
+    }
+    fun editorShowing() = Window.getWindows().any { it !== window && it.isShowing && it.width > 300 && it.height > 200 }
+    until("The native click did not open the task editor", ::editorShowing)
+    delay(230)
+    sample("editor.png")
+    withContext(Dispatchers.IO) {
+        robot.keyPress(KeyEvent.VK_ESCAPE)
+        robot.keyRelease(KeyEvent.VK_ESCAPE)
+    }
+    until("The task editor did not close", { !editorShowing() })
     Files.writeString(store.directory.resolve("mouse-proof.txt"),
-        "Queue reorder, cross-column move, horizontal auto-scroll, and outside drop cancellation passed.\n")
+        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, and opening the editor passed.\n")
 }

@@ -3,11 +3,14 @@ package com.notessync.desktop
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -66,11 +69,18 @@ fun main(args: Array<String>) {
     UiStrings.language = store.current.settings.language ?: systemLanguage()
     val snapshot = if (smoke) seedSmoke(store) else null
     val smokeView = if (smoke) System.getenv("NOTELS_SMOKE_VIEW") ?: "board" else null
-    require(smokeView == null || smokeView in setOf("home", "drawer", "objects", "board", "settings", "board-drag", "board-reopen"))
+    require(smokeView == null || smokeView in setOf("home", "drawer", "objects", "board", "settings",
+        "board-drag", "board-reopen", "settings-edit", "settings-reopen", "glass"))
     val smokeTheme = if (smoke) System.getenv("NOTELS_SMOKE_THEME")?.let(ThemeMode::valueOf) else null
     val dragSmoke = smokeView == "board-drag" || smokeView == "board-reopen"
+    val settingsSmoke = smokeView == "settings-edit" || smokeView == "settings-reopen"
+    val glassSmoke = smokeView == "glass"
     Runtime.getRuntime().addShutdownHook(Thread(store::close))
     application(exitProcessOnExit = true) {
+        val library by store.library.collectAsState()
+        val settings = library.settings
+        var visible by remember { mutableStateOf(true) }
+        var tray by remember { mutableStateOf<DesktopTray?>(null) }
         val workArea = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
         val availableWidth = (workArea.width - 24).coerceAtLeast(1)
         val availableHeight = (workArea.height - 24).coerceAtLeast(1)
@@ -84,22 +94,32 @@ fun main(args: Array<String>) {
             width = width.dp,
             height = height.dp
         )
-        Window(onCloseRequest = ::exitApplication, title = "NoteLS", state = windowState) {
-            val library by store.library.collectAsState()
+        SideEffect { UiStrings.language = settings.language ?: systemLanguage() }
+        DisposableEffect(settings.notifications, settings.keepInTray, settings.language) {
+            val nativeTray = if (smoke || !settings.notifications && !settings.keepInTray) null
+                else DesktopTray.open(show = { visible = true; windowState.isMinimized = false }, exit = ::exitApplication)
+            tray = nativeTray
+            if (nativeTray == null) visible = true
+            onDispose { nativeTray?.close() }
+        }
+        DesktopReminders(store, library, tray, settings.notifications)
+        Window(onCloseRequest = {
+            if (settings.keepInTray && tray != null) visible = false else exitApplication()
+        }, title = "NoteLS", state = windowState, visible = visible) {
             remember(window) {
                 window.minimumSize = Dimension(minOf(720, availableWidth), minOf(440, availableHeight))
                 true
             }
-            val settings = library.settings
             val boardGeometry = remember { BoardGeometry() }.takeIf { dragSmoke }
-            SideEffect { UiStrings.language = settings.language ?: systemLanguage() }
-            DesktopTheme(if (smokeTheme == null) settings else settings.copy(theme = smokeTheme)) {
+            val settingsGeometry = remember { SettingsMouseGeometry() }.takeIf { settingsSmoke }
+            val appearance = if (smokeTheme == null) settings else settings.copy(theme = smokeTheme)
+            DesktopTheme(if (glassSmoke) appearance.copy(glassStyle = true, glassFrost = .4f) else appearance) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    NoteLS(store, library, minimized = windowState.isMinimized,
-                        startBook = snapshot?.book?.takeIf { smokeView == "objects" || smokeView == "board" || dragSmoke },
-                        startObject = snapshot?.objectId?.takeIf { smokeView == "board" || dragSmoke },
-                        startDrawer = smokeView == "drawer", startSettings = smokeView == "settings",
-                        boardGeometry = boardGeometry)
+                    NoteLS(store, library, minimized = windowState.isMinimized || !visible,
+                        startBook = snapshot?.book?.takeIf { smokeView == "objects" || smokeView == "board" || dragSmoke || glassSmoke },
+                        startObject = snapshot?.objectId?.takeIf { smokeView == "board" || dragSmoke || glassSmoke },
+                        startDrawer = smokeView == "drawer", startSettings = smokeView == "settings" || settingsSmoke,
+                        boardGeometry = boardGeometry, settingsGeometry = settingsGeometry)
                 }
             }
             if (smoke) LaunchedEffect(window) {
@@ -113,6 +133,15 @@ fun main(args: Array<String>) {
                     try {
                         exerciseBoardMouse(window, store, target.book, target.objectId, requireNotNull(boardGeometry),
                             reopen = smokeView == "board-reopen")
+                    } catch (failure: Exception) {
+                        Files.writeString(directory.resolve("mouse-error.txt"), failure.stackTraceToString())
+                        throw failure
+                    }
+                }
+                if (settingsSmoke) {
+                    try {
+                        exerciseSettingsMouse(window, store, requireNotNull(settingsGeometry),
+                            reopen = smokeView == "settings-reopen")
                     } catch (failure: Exception) {
                         Files.writeString(directory.resolve("mouse-error.txt"), failure.stackTraceToString())
                         throw failure

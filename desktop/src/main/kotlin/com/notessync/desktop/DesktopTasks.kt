@@ -27,6 +27,20 @@ internal enum class ClockCommand {
     TOGGLE_STOPWATCH, RESET_STOPWATCH, START_COUNTDOWN, TOGGLE_COUNTDOWN, CLEAR_COUNTDOWN
 }
 
+internal data class EditorClocks(val elapsed: Long, val started: Long?, val countdown: Long, val endAt: Long?) {
+    fun apply(note: NoteDto): NoteDto {
+        require(note.isTask && !note.isCompleted && !note.deleted && elapsed >= 0 && countdown >= 0 &&
+            (started == null || started > 0) && (endAt == null || endAt > 0))
+        return note.copy(taskElapsedMillis = elapsed, taskTimerStartedAt = started,
+            taskCountdownMillis = countdown, taskCountdownEndAt = endAt)
+    }
+
+    companion object {
+        fun of(note: NoteDto) = EditorClocks(note.taskElapsedMillis, note.taskTimerStartedAt,
+            note.taskCountdownMillis, note.taskCountdownEndAt)
+    }
+}
+
 internal fun NoteDto.changeClock(command: ClockCommand, now: Long, duration: Long = 0): NoteDto {
     check(isTask && !deleted && !isCompleted)
     return when (command) {
