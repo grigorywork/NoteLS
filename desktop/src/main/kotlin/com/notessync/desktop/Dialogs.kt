@@ -52,19 +52,12 @@ import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.planTemplate
 import com.notessync.app.security.MAX_PASSWORD_LENGTH
 import com.notessync.app.security.MIN_PASSWORD_LENGTH
-import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookObjectDto
-import com.notessync.app.sync.protocol.TaskDeadlineDto
-import com.notessync.app.ui.tasks.TaskDeadlines
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun NameDialog(title: String, initial: String, dismiss: () -> Unit, save: (String) -> Unit) {
@@ -114,65 +107,6 @@ internal fun PasswordDialog(busy: Boolean, dismiss: () -> Unit, save: (String) -
             singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             label = { Text(t("Повторите пароль", "Confirm password")) })
-    }
-}
-
-@Composable
-internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, dismiss: () -> Unit, reload: (() -> Unit)? = null,
-    onSave: (String, String, TaskDeadlineDto?) -> Unit, export: (AttachmentDto) -> Unit) {
-    val readOnlyBody = note?.hasPhoneEditorContent() == true || note?.deleted == true
-    val zone = ZoneId.systemDefault()
-    val initialDeadline = note?.taskDeadline?.at?.let { Instant.ofEpochMilli(it).atZone(zone) }
-    val currentDate = initialDeadline?.toLocalDate()?.toString().orEmpty()
-    val currentTime = initialDeadline?.toLocalTime()?.format(deadlineTimeFormat) ?: "23:59"
-    var title by remember(note?.syncId, note?.updatedAt) { mutableStateOf(note?.title.orEmpty()) }
-    var body by remember(note?.syncId, note?.updatedAt) { mutableStateOf(note?.content.orEmpty().let { if (readOnlyBody) it.take(20_000) else it }) }
-    var date by remember(note?.syncId, note?.updatedAt) { mutableStateOf(currentDate) }
-    var time by remember(note?.syncId, note?.updatedAt) { mutableStateOf(currentTime) }
-    val parsed = optionalDate(date)
-    val parsedTime = time.takeIf { it.length == 5 }?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
-    val candidate = if (parsed != null && parsedTime != null) parsed.atTime(parsedTime).atZone(zone).toInstant().toEpochMilli() else null
-    val deadlineChanged = date != currentDate || (date.isNotBlank() && time != currentTime)
-    val deadlineValid = !deadlineChanged || date.isBlank() || (candidate != null && TaskDeadlines.valid(candidate))
-    val canSave = !busy && reload == null && note?.deleted != true && (title.isNotBlank() || body.isNotBlank()) &&
-        (!task || deadlineValid) &&
-        (note == null || title != note.title || (!readOnlyBody && body != note.content) ||
-            deadlineChanged)
-    val titleLabel = if (task) t("Задача", "Task") else t("Заметка", "Note")
-    Form(titleLabel, dismiss, confirm = if (note?.deleted == true) null else ({
-        val deadline = when {
-            !task || !deadlineChanged -> note?.taskDeadline
-            else -> TaskDeadlineDto(candidate)
-        }
-        onSave(title, if (readOnlyBody) note?.content.orEmpty() else body, deadline)
-    }), enabled = canSave) {
-        if (reload != null) {
-            Text(t("Запись обновилась. Загрузите свежую версию перед сохранением.",
-                "This item changed. Reload the latest version before saving."))
-            TextButton(onClick = reload) { Text(t("Загрузить свежую версию", "Reload latest version")) }
-        }
-        OutlinedTextField(title, { if (it.length <= 512 || it.length < title.length) title = it },
-            Modifier.fillMaxWidth(), singleLine = true, readOnly = note?.deleted == true,
-            label = { Text(t("Заголовок", "Title")) })
-        if (readOnlyBody && note?.deleted != true) {
-            Text(t("Форматированный или длинный текст можно изменить на телефоне. Здесь доступен просмотр.",
-                "Edit formatted or long text on the phone. A preview is available here."),
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        OutlinedTextField(body, { if (it.length <= 200_000) body = it },
-            Modifier.fillMaxWidth().heightIn(max = 210.dp), minLines = 5, maxLines = 10, readOnly = readOnlyBody,
-            label = { Text(t("Текст", "Text")) })
-        if (task) {
-            DateField(date, { date = it }, readOnly = note?.deleted == true, invalid = !deadlineValid)
-            if (date.isNotBlank()) OutlinedTextField(time, { if (it.length <= 5) time = it }, Modifier.fillMaxWidth(),
-                singleLine = true, readOnly = note?.deleted == true, isError = parsedTime == null,
-                label = { Text(t("Время срока", "Deadline time") + " · HH:mm") })
-        }
-        note?.attachments?.forEachIndexed { index, meta ->
-            TextButton(onClick = { export(meta) }, enabled = !busy) {
-                Text(t("Сохранить вложение", "Save attachment") + " ${index + 1} · ${meta.mimeType}")
-            }
-        }
     }
 }
 
@@ -384,7 +318,7 @@ private fun StageFactEditor(note: NoteDto, column: BoardColumn, columns: List<Bo
     }
     Form(displayTitle(note), dismiss, confirm = { save(base, parsed, recipient, comment) },
         enabled = !busy && !invalid && latest == base) {
-        Choice(column.name, columns.map { it.id to it.name }, chooseStage)
+        Choice(column.name, columns.map { it.id to it.name }, select = chooseStage)
         if (latest != base) TextButton(onClick = { base = latest }) {
             Text(t("Загрузить свежие сведения", "Reload latest details"))
         }
@@ -396,14 +330,12 @@ private fun StageFactEditor(note: NoteDto, column: BoardColumn, columns: List<Bo
     }
 }
 
-private fun optionalDate(value: String): LocalDate? =
+internal fun optionalDate(value: String): LocalDate? =
     value.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         ?.takeIf { it.year in 1..9999 }
 
-private val deadlineTimeFormat = DateTimeFormatter.ofPattern("HH:mm")
-
 @Composable
-private fun DateField(value: String, change: (String) -> Unit, readOnly: Boolean = false, invalid: Boolean = false,
+internal fun DateField(value: String, change: (String) -> Unit, readOnly: Boolean = false, invalid: Boolean = false,
     label: String = t("Дата", "Date")) {
     OutlinedTextField(value, { if (it.length <= 10) change(it) }, Modifier.fillMaxWidth(), readOnly = readOnly,
         isError = invalid, singleLine = true, label = { Text("$label · YYYY-MM-DD") })
@@ -417,17 +349,17 @@ private fun RoleField(role: BoardColumnRole?, change: (BoardColumnRole?) -> Unit
         BoardColumnRole.HANDOVER -> t("Сдача", "Handover")
         null -> t("Обычная", "Standard")
     }
-    Choice(label(role), (listOf(null) + BoardColumnRole.entries).map { it to label(it) }, change)
+    Choice(label(role), (listOf(null) + BoardColumnRole.entries).map { it to label(it) }, select = change)
 }
 
 @Composable
-internal fun <T> Choice(label: String, choices: List<Pair<T, String>>, select: (T) -> Unit) {
+internal fun <T> Choice(label: String, choices: List<Pair<T, String>>, enabled: Boolean = true, select: (T) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box {
-        OutlinedButton(onClick = { expanded = true }) { Text("$label ▾") }
+        OutlinedButton(onClick = { expanded = true }, enabled = enabled) { Text("$label ▾") }
         DropdownMenu(expanded, { expanded = false }) {
             choices.forEach { (value, text) ->
-                DropdownMenuItem(text = { Text(text) }, onClick = { expanded = false; select(value) })
+                DropdownMenuItem(text = { Text(text) }, enabled = enabled, onClick = { expanded = false; select(value) })
             }
         }
     }

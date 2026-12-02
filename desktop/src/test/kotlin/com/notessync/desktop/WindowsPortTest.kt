@@ -70,6 +70,50 @@ class WindowsPortTest {
         }
     }
 
+    @Test fun desktopSettingsPersistSeparatelyFromAnExistingLibrary() {
+        val directory = folder.newFolder().toPath()
+        val legacy = Library(uuid(), dark = false)
+        Files.writeString(directory.resolve("library.json"), Json.encodeToString(Library.serializer(), legacy))
+        val chosen = DesktopSettings(theme = ThemeMode.DARK, accent = AccentColor.GREEN, fontScale = 1.15f,
+            layout = NotesLayout.GRID, formattingAtTop = true, archiveCompleted = true)
+        val note: String
+        DesktopStore(directory).use { store ->
+            assertEquals(ThemeMode.LIGHT, store.current.settings.theme)
+            note = WorkspaceCommands(store).saveNote(null, null, null, false, "Запись", "Текст", null)
+            store.edit { it.copy(preferences = chosen) }
+        }
+        DesktopStore(directory).use { store ->
+            assertEquals(chosen, store.current.settings)
+            assertEquals(legacy.deviceId, store.current.deviceId)
+            assertEquals("Текст", store.current.notes.getValue(note).content)
+            assertEquals(setOf(note), store.current.dirtyNotes)
+        }
+    }
+
+    @Test fun editorRetainsPhoneFieldsWhenOtherFieldsAreSaved() = store { store, commands ->
+        val body = "Формат 🚀"
+        val formatting = com.notessync.app.notes.text.TextFormatting()
+            .apply(0, 6, com.notessync.app.notes.text.FormatKind.BOLD, "1").encode()
+        val tables = com.notessync.app.notes.tables.NoteTables().add("table", 2, 2).encode()
+        val subtasks = listOf(com.notessync.app.notes.subtasks.Subtask("item", "Шаг"))
+        val id = commands.saveNote(null, null, null, false, "Запись", body, null,
+            fields = EditorFields(formatting, tables, subtasks, null))
+        val note = store.current.notes.getValue(id)
+        assertEquals(formatting, note.textFormat)
+        assertEquals(tables, note.tablesData)
+        assertEquals(subtasks, note.subtasks)
+        assertFails { commands.saveNote(note, null, null, false, note.title, "Обычный текст", null) }
+        val unknownDrawing = """{"version":99,"feature":"future"}"""
+        store.edit { it.copy(notes = it.notes + (id to note.copy(drawingData = unknownDrawing))) }
+        val current = store.current.notes.getValue(id)
+        commands.saveNote(current, null, null, false, "Новое название", body, null)
+        val edited = store.current.notes.getValue(id)
+        assertEquals(unknownDrawing, edited.drawingData)
+        assertEquals(tables, edited.tablesData)
+        assertEquals(formatting, edited.textFormat)
+        assertEquals(subtasks, edited.subtasks)
+    }
+
     @Test fun corruptFileIsReportedAndPreserved() {
         val path = folder.newFolder().toPath()
         val file = path.resolve("library.json")

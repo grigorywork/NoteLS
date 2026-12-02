@@ -3,14 +3,12 @@ package com.notessync.desktop
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
@@ -37,22 +35,12 @@ import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
 import javax.imageio.ImageIO
 
-internal val russian get() = Locale.getDefault().language == "ru"
+internal val russian get() = UiStrings.language == UiLanguage.RUSSIAN
 internal fun t(ru: String, en: String): String = if (russian) ru else en
+private fun systemLanguage() = if (Locale.getDefault().language == "ru") UiLanguage.RUSSIAN else UiLanguage.ENGLISH
 
 internal fun documentsTemplate() = documentBoardTemplate(t("Документы", "Documents"),
     if (russian) documentStageNames else listOf("In queue", "In progress", "To sign", "Signed", "Delivered"))
-
-private val dark = darkColorScheme(
-    primary = Color(0xff7de0dc), onPrimary = Color(0xff003737),
-    background = Color(0xff11191e), surface = Color(0xff182228),
-    surfaceVariant = Color(0xff243138), outlineVariant = Color(0xff35464d)
-)
-private val light = lightColorScheme(
-    primary = Color(0xff006a69), background = Color(0xfff5f8f7),
-    surface = Color(0xffffffff), surfaceVariant = Color(0xffe4eeee),
-    outlineVariant = Color(0xffcad9d9)
-)
 
 fun main(args: Array<String>) {
     val smoke = args.contentEquals(arrayOf("--smoke"))
@@ -61,7 +49,7 @@ fun main(args: Array<String>) {
         Locale.setDefault(Locale.forLanguageTag("ru-RU"))
         check(Month.DECEMBER.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()).equals("декабрь", true))
     }
-    UiStrings.language = if (russian) UiLanguage.RUSSIAN else UiLanguage.ENGLISH
+    UiStrings.language = systemLanguage()
     val directory = if (smoke) Path.of(requireNotNull(System.getenv("NOTELS_SMOKE_PATH"))) else dataDirectory()
     val store = try {
         DesktopStore(directory)
@@ -75,7 +63,11 @@ fun main(args: Array<String>) {
         }
         return
     }
+    UiStrings.language = store.current.settings.language ?: systemLanguage()
     val snapshot = if (smoke) seedSmoke(store) else null
+    val smokeView = if (smoke) System.getenv("NOTELS_SMOKE_VIEW") ?: "board" else null
+    require(smokeView == null || smokeView in setOf("home", "drawer", "objects", "board", "settings"))
+    val smokeTheme = if (smoke) System.getenv("NOTELS_SMOKE_THEME")?.let(ThemeMode::valueOf) else null
     Runtime.getRuntime().addShutdownHook(Thread(store::close))
     application(exitProcessOnExit = true) {
         val workArea = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
@@ -97,11 +89,14 @@ fun main(args: Array<String>) {
                 window.minimumSize = Dimension(minOf(720, availableWidth), minOf(440, availableHeight))
                 true
             }
-            val colors = if (library.dark) dark else light
-            MaterialTheme(colorScheme = colors) {
-                Surface(Modifier.fillMaxSize(), color = colors.background, contentColor = colors.onBackground) {
-                    NoteLS(store, library, minimized = windowState.isMinimized, startBook = snapshot?.book,
-                        startObject = snapshot?.objectId)
+            val settings = library.settings
+            SideEffect { UiStrings.language = settings.language ?: systemLanguage() }
+            DesktopTheme(if (smokeTheme == null) settings else settings.copy(theme = smokeTheme)) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    NoteLS(store, library, minimized = windowState.isMinimized,
+                        startBook = snapshot?.book?.takeIf { smokeView == "objects" || smokeView == "board" },
+                        startObject = snapshot?.objectId?.takeIf { smokeView == "board" },
+                        startDrawer = smokeView == "drawer", startSettings = smokeView == "settings")
                 }
             }
             if (smoke) LaunchedEffect(window) {

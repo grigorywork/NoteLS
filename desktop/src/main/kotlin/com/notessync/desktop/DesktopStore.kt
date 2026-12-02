@@ -26,8 +26,12 @@ internal data class Library(
     val workspace: WorkspaceChanges = WorkspaceChanges(),
     val dirtyNotes: Set<String> = emptySet(),
     val dark: Boolean = true,
-    val version: Int = 1
-)
+    val version: Int = 1,
+    val preferences: DesktopSettings? = null
+) {
+    val settings: DesktopSettings
+        get() = preferences ?: DesktopSettings(theme = if (dark) ThemeMode.DARK else ThemeMode.LIGHT)
+}
 
 internal fun uuid() = UUID.randomUUID().toString()
 
@@ -137,7 +141,3 @@ internal fun nextTime(previous: Long): Long {
 }
 
 internal fun NotebookDto.needsPassword() = isProtected || isDiary == true
-
-internal fun NoteDto.hasPhoneEditorContent() =
-    textFormat.isNotEmpty() || !tablesData.isNullOrEmpty() || !drawingData.isNullOrEmpty() ||
-        subtasks?.isNotEmpty() == true || content.length > 200_000

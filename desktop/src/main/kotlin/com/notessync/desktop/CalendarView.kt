@@ -15,18 +15,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.notessync.app.i18n.UiStrings
 import com.notessync.app.ui.calendar.CalendarMath
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
 
 @Composable
-internal fun CalendarView(month: YearMonth, selected: LocalDate, counts: Map<Long, Int>,
+internal fun CalendarView(month: YearMonth, selected: LocalDate, settings: DesktopSettings, counts: Map<Long, Int>,
     selectMonth: (YearMonth) -> Unit, selectDate: (LocalDate) -> Unit) {
-    val locale = Locale.getDefault()
+    val locale = UiStrings.locale
+    val font = remember(settings.calendarFont, settings.font) { desktopFont(settings.calendarFont ?: settings.font) }
+    val size = when (settings.calendarTextSize) {
+        CalendarTextSize.NORMAL -> 1f
+        CalendarTextSize.LARGE -> 1.15f
+        CalendarTextSize.EXTRA_LARGE -> 1.3f
+    }
+    val typography = MaterialTheme.typography
+    val titleStyle = typography.titleMedium.copy(fontFamily = font, fontSize = typography.titleMedium.fontSize * size)
+    val labelStyle = typography.labelMedium.copy(fontFamily = font, fontSize = typography.labelMedium.fontSize * size)
+    val bodyStyle = typography.bodyMedium.copy(fontFamily = font, fontSize = typography.bodyMedium.fontSize * size)
     val title = remember(month, locale) { month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)) }
     val cells = remember(month) { CalendarMath.grid(month) }
     Column(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -34,7 +44,7 @@ internal fun CalendarView(month: YearMonth, selected: LocalDate, counts: Map<Lon
             TextButton(onClick = { selectMonth(month.minusMonths(1)) }, enabled = month.year > 1 || month.monthValue > 1) {
                 Text("‹", Modifier.menuDescription(t("Предыдущий месяц", "Previous month")))
             }
-            Text(title, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
+            Text(title, Modifier.weight(1f), textAlign = TextAlign.Center, style = titleStyle)
             TextButton(onClick = { selectDate(LocalDate.now()) }) { Text(t("Сегодня", "Today")) }
             TextButton(onClick = { selectMonth(month.plusMonths(1)) }, enabled = month.year < 9999 || month.monthValue < 12) {
                 Text("›", Modifier.menuDescription(t("Следующий месяц", "Next month")))
@@ -43,7 +53,7 @@ internal fun CalendarView(month: YearMonth, selected: LocalDate, counts: Map<Lon
         Row(Modifier.fillMaxWidth()) {
             DayOfWeek.entries.forEach {
                 Text(it.getDisplayName(TextStyle.SHORT, locale), Modifier.weight(1f), textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    style = labelStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         cells.chunked(7).forEach { week ->
@@ -60,7 +70,7 @@ internal fun CalendarView(month: YearMonth, selected: LocalDate, counts: Map<Lon
                         }, shape = MaterialTheme.shapes.small) {
                         Text(if (count > 0) "${cell.date.dayOfMonth} · $count" else "${cell.date.dayOfMonth}",
                             Modifier.padding(vertical = 5.dp).menuDescription(cell.date.toString()), textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.bodyMedium)
+                            style = bodyStyle)
                     }
                 }
             }

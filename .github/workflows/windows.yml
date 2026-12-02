@@ -15,6 +15,9 @@ on:
       - 'app/src/main/java/com/notessync/app/data/board/BoardTemplateStore.kt'
       - 'app/src/main/java/com/notessync/app/data/json/JsonDepth.kt'
       - 'app/src/main/java/com/notessync/app/notes/drawing/NoteDrawing.kt'
+      - 'app/src/main/java/com/notessync/app/notes/history/EditorHistory.kt'
+      - 'app/src/main/java/com/notessync/app/notes/tables/NoteTables.kt'
+      - 'app/src/main/java/com/notessync/app/notes/text/TextFormatting.kt'
       - 'app/src/main/java/com/notessync/app/notes/diary/DiaryPrivacy.kt'
       - 'app/src/main/java/com/notessync/app/notes/subtasks/Subtasks.kt'
       - 'app/src/main/java/com/notessync/app/security/PasswordProtector.kt'
@@ -22,8 +25,17 @@ on:
       - 'app/src/main/java/com/notessync/app/ui/calendar/CalendarMath.kt'
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskDeadline.kt'
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskTimer.kt'
+      - 'app/src/main/java/com/notessync/app/ui/tasks/TaskPalette.kt'
+      - 'app/src/main/java/com/notessync/app/settings/SettingsRepository.kt'
+      - 'app/src/main/res/font/**'
+      - 'app/src/main/assets/font-licenses/**'
       - 'app/src/main/java/com/notessync/app/i18n/**'
   workflow_dispatch:
+    inputs:
+      verify_upgrade:
+        description: Upgrade an installation of Windows 1.10.75
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -63,6 +75,33 @@ jobs:
           if ($result.Trim() -ne 'NoteLS Windows ready') { throw 'Missing packaged GUI evidence.' }
           New-Item -ItemType Directory -Force desktop/build/test-evidence | Out-Null
           Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/portable-window.png
+      - uses: actions/download-artifact@v4
+        if: inputs.verify_upgrade
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46764207547
+          name: NoteLS-Windows-x64-installer
+          path: published-windows
+      - name: Install and seed the previous Windows release
+        if: inputs.verify_upgrade
+        shell: pwsh
+        run: |
+          $msi = Get-Item published-windows/NoteLS-1.10.75.msi
+          $expected = '2f37bda0c12eb9a864c2841d1899864e5e6e9a9d691999e5df857b9e317cde5f'
+          if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected previous MSI' }
+          $arguments = '/i "' + $msi.FullName + '" /qn /norestart'
+          $installer = Start-Process msiexec.exe -ArgumentList $arguments -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw 'Previous MSI did not install' }
+          $env:NOTELS_SMOKE_PATH = Join-Path $env:RUNNER_TEMP 'NoteLS Windows upgrade'
+          $exe = Get-Item (Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe')
+          $old = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke' -PassThru
+          if (-not $old.WaitForExit(45000)) {
+            Stop-Process -Id $old.Id -Force
+            throw 'Previous Windows release failed to open the fixture'
+          }
+          if ($old.ExitCode -ne 0) { throw 'Previous Windows release failed to create the fixture' }
+          $ready = Get-Content -Raw (Join-Path $env:NOTELS_SMOKE_PATH 'window-ready.txt')
+          if ($ready.Trim() -ne 'NoteLS Windows ready') { throw 'Previous Windows fixture is missing' }
       - name: Install MSI and launch the installed application
         shell: pwsh
         run: |
@@ -89,6 +128,29 @@ jobs:
             throw 'Missing installed GUI evidence.'
           }
           Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/installed-window.png
+      - name: Capture the installed desktop screens and verify the upgraded library
+        shell: pwsh
+        env:
+          VERIFY_UPGRADE: ${{ inputs.verify_upgrade }}
+        run: |
+          $app = Get-Item (Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe')
+          $suite = if ($env:VERIFY_UPGRADE -eq 'true') { 'NoteLS Windows upgrade' } else { 'NoteLS Windows smoke' }
+          $data = Join-Path $env:RUNNER_TEMP $suite
+          $env:NOTELS_SMOKE_PATH = $data
+          foreach ($case in @('home-LIGHT', 'drawer-LIGHT', 'objects-LIGHT', 'board-LIGHT', 'settings-LIGHT', 'board-DARK')) {
+            $env:NOTELS_SMOKE_VIEW, $env:NOTELS_SMOKE_THEME = $case.Split('-')
+            Remove-Item (Join-Path $data 'window-ready.txt')
+            $process = Start-Process -FilePath $app.FullName -ArgumentList '--smoke' -PassThru
+            if (-not $process.WaitForExit(45000)) {
+              Stop-Process -Id $process.Id -Force
+              throw "Installed NoteLS did not show $case"
+            }
+            if ($process.ExitCode -ne 0) { throw "Installed NoteLS failed at $case" }
+            if ((Get-Content -Raw (Join-Path $data 'window-ready.txt')).Trim() -ne 'NoteLS Windows library reopened') {
+              throw 'The installed app did not preserve the library'
+            }
+            Copy-Item (Join-Path $data 'window.png') "desktop/build/test-evidence/installed-$case.png"
+          }
       - name: Upload Windows test reports
         if: always()
         uses: actions/upload-artifact@v4

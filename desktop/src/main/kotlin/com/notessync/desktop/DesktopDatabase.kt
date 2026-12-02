@@ -35,10 +35,11 @@ internal class DesktopDatabase(directory: Path) : Closeable {
             statement("PRAGMA synchronous = FULL")
             statement("PRAGMA secure_delete = ON")
             statement("PRAGMA max_page_count = 65536")
+            statement("CREATE TABLE IF NOT EXISTS desktop_preferences (id INTEGER PRIMARY KEY CHECK(id = 1), payload TEXT NOT NULL)")
             initial = when (schemaVersion()) {
                 0 -> {
                     val old = readLegacy()
-                    val library = old?.first ?: Library(uuid())
+                    val library = old?.first ?: Library(uuid(), preferences = DesktopSettings())
                     transaction {
                         statement("""
                             CREATE TABLE library_rows (
@@ -51,6 +52,7 @@ internal class DesktopDatabase(directory: Path) : Closeable {
                         """.trimIndent())
                         statement("PRAGMA user_version = 1")
                         insertHeader(library, old?.second)
+                        library.preferences?.let(::writePreferences)
                         persistRows(Library(library.deviceId), library)
                     }
                     val migrated = old?.second
@@ -71,6 +73,11 @@ internal class DesktopDatabase(directory: Path) : Closeable {
         if (before.dark != after.dark) {
             val header = readHeader().copy(dark = after.dark)
             writeOne(HEADER, "settings", json.encodeToString(Header.serializer(), header))
+        }
+        if (before.preferences != after.preferences) {
+            val settings = after.preferences
+            if (settings == null) statement("DELETE FROM desktop_preferences WHERE id = 1")
+            else writePreferences(settings)
         }
         persistRows(before, after)
     }
@@ -146,7 +153,21 @@ internal class DesktopDatabase(directory: Path) : Closeable {
             }
         }
         header.legacySha?.let(::removeMigratedLegacy)
-        return Library(header.deviceId, books, notes, WorkspaceChanges(projects, templates), dirty, header.dark)
+        return Library(header.deviceId, books, notes, WorkspaceChanges(projects, templates), dirty, header.dark,
+            preferences = readPreferences())
+    }
+
+    private fun readPreferences(): DesktopSettings? = connection.createStatement().use { query ->
+        query.executeQuery("SELECT payload FROM desktop_preferences WHERE id = 1").use {
+            if (it.next()) json.decodeFromString(DesktopSettings.serializer(), JsonDepth.bounded(it.getString(1))) else null
+        }
+    }
+
+    private fun writePreferences(settings: DesktopSettings) {
+        connection.prepareStatement("INSERT OR REPLACE INTO desktop_preferences (id,payload) VALUES (1,?)").use {
+            it.setString(1, json.encodeToString(DesktopSettings.serializer(), settings))
+            it.executeUpdate()
+        }
     }
 
     private fun insertHeader(library: Library, legacySha: String?) {

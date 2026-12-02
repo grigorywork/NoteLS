@@ -12,15 +12,20 @@ val sharedPackage = "com/notessync/app"
 val templateStore = androidSources.file("$sharedPackage/data/board/BoardTemplateStore.kt")
 val diaryPrivacy = androidSources.file("$sharedPackage/notes/diary/DiaryPrivacy.kt")
 val taskDeadline = androidSources.file("$sharedPackage/ui/tasks/TaskDeadline.kt")
+val settingsRepository = androidSources.file("$sharedPackage/settings/SettingsRepository.kt")
 val sharedSources = tasks.register<Sync>("prepareSharedSources") {
     from(androidSources) {
         include(
             "$sharedPackage/notes/board/*.kt",
             "$sharedPackage/notes/drawing/NoteDrawing.kt",
+            "$sharedPackage/notes/history/EditorHistory.kt",
+            "$sharedPackage/notes/tables/NoteTables.kt",
+            "$sharedPackage/notes/text/TextFormatting.kt",
             "$sharedPackage/notes/subtasks/Subtasks.kt",
             "$sharedPackage/tasks/running/RunningTaskEntry.kt",
             "$sharedPackage/ui/calendar/CalendarMath.kt",
             "$sharedPackage/ui/tasks/TaskTimer.kt",
+            "$sharedPackage/ui/tasks/TaskPalette.kt",
             "$sharedPackage/security/PasswordProtector.kt",
             "$sharedPackage/data/json/JsonDepth.kt",
             "$sharedPackage/sync/protocol/*.kt",
@@ -32,7 +37,7 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/i18n/English*.kt"
         )
     }
-    inputs.files(templateStore, diaryPrivacy, taskDeadline)
+    inputs.files(templateStore, diaryPrivacy, taskDeadline, settingsRepository)
     into(layout.buildDirectory.dir("generated/shared-kotlin"))
     doLast {
         // These two pure declarations currently share files with Android-only adapters.
@@ -47,6 +52,16 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             .substringBefore("/** Recheck cached rows")
         require(template.isNotBlank() && diary.isNotBlank() && deadlines.isNotBlank())
         val generated = destinationDir.resolve(sharedPackage)
+        val appFont = settingsRepository.asFile.readText().substringAfter("enum class AppFont", "")
+            .substringBefore("// Этап 37: стиль интерфейса")
+        require(appFont.isNotBlank())
+        generated.resolve("settings/AppFont.kt").apply {
+            parentFile.mkdirs()
+            writeText(
+                "package com.notessync.app.settings\n\nimport com.notessync.app.i18n.uiText\n" +
+                    "import kotlinx.serialization.Serializable\n\n@Serializable\nenum class AppFont$appFont"
+            )
+        }
         generated.resolve("data/board/BoardTemplatePayload.kt").apply {
             parentFile.mkdirs()
             writeText(
@@ -109,13 +124,24 @@ dependencies {
     testImplementation(kotlin("test-junit"))
 }
 
+tasks.processResources {
+    from("../app/src/main/res/font") {
+        include("*.ttf")
+        into("fonts")
+    }
+    from("../app/src/main/assets/font-licenses") {
+        include("*.txt")
+        into("font-licenses")
+    }
+}
+
 compose.desktop {
     application {
         mainClass = "com.notessync.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "NoteLS"
-            packageVersion = "1.10.75"
+            packageVersion = "1.10.76"
             description = "NoteLS for Windows"
             vendor = "NoteLS"
             modules("java.desktop", "java.logging", "java.sql", "jdk.crypto.ec", "jdk.localedata", "jdk.unsupported")

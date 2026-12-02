@@ -119,9 +119,12 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
         content: String,
         deadline: TaskDeadlineDto?,
         column: String? = null,
-        dayKey: Long? = null
+        dayKey: Long? = null,
+        fields: EditorFields = EditorFields()
     ): String {
         require(TaskDeadlines.valid(deadline?.at)) { "Invalid task deadline" }
+        require(before?.content == content || content.length <= 200_000)
+        fields.requireValid(content)
         val id = before?.syncId ?: uuid()
         store.edit { library ->
             if (before == null) {
@@ -130,8 +133,9 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
                 val stamp = nextTime(0)
                 val note = NoteDto(id, title, content, false, false, stamp, stamp, notebook,
                     dayKey = dayKey, isTask = isTask, isCompleted = false, taskDeadline = deadline,
-                    diary = book?.isDiary == true, tablesData = "", subtasks = emptyList(),
-                    pinned = false, purged = false, noteColor = "", drawingData = "")
+                    diary = book?.isDiary == true, textFormat = fields.formatting.orEmpty(),
+                    tablesData = fields.tables.orEmpty(), subtasks = fields.subtasks.orEmpty(),
+                    pinned = false, purged = false, noteColor = "", drawingData = fields.drawing.orEmpty())
                 val saved = library.save(note)
                 val assigned = if (notebook != null && objectId != null) saved.assign(notebook, id, objectId) else saved
                 if (column != null) {
@@ -142,8 +146,12 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
                 } else assigned
             } else {
                 check(!before.deleted && before.purged != true && library.notes[id] == before) { "Note was changed" }
-                check(!before.hasPhoneEditorContent() || before.content == content)
+                check(before.content == content || before.textFormat.isEmpty() || fields.formatting != null)
                 library.save(before.copy(title = title, content = content, taskDeadline = deadline,
+                    textFormat = fields.formatting ?: before.textFormat,
+                    tablesData = fields.tables ?: before.tablesData,
+                    subtasks = fields.subtasks ?: before.subtasks,
+                    drawingData = fields.drawing ?: before.drawingData,
                     updatedAt = nextTime(before.updatedAt)))
             }
         }
