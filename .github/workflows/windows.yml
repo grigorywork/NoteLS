@@ -1,6 +1,13 @@
 name: NoteLS Windows
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      audit:
+        description: Original distribution to verify
+        type: choice
+        options: [windows-installer, android-peer]
+        default: windows-installer
 
 permissions:
   contents: read
@@ -8,6 +15,7 @@ permissions:
 
 jobs:
   shipped-installer:
+    if: inputs.audit == 'windows-installer'
     runs-on: windows-2022
     timeout-minutes: 12
     steps:
@@ -118,4 +126,53 @@ jobs:
         with:
           name: shipped-windows-1.10.75-audit
           path: probe-evidence/
+          if-no-files-found: warn
+
+  packaged-peer:
+    if: inputs.audit == 'android-peer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46764207547
+          name: NoteLS-Windows-x64-portable
+          path: published/portable
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46700969250
+          name: NoteLS-permanent-signature-57097c85f19f1b64bb4610c2f227773fc819a19f
+          path: published/android
+      - name: Validate the exact release APK and JAR and compile the test caller
+        run: |
+          apk=published/android/NoteLS-1.10.75-code98-permanent-signature.apk
+          printf '%s  %s\n' ad6c1569e42933c7539e8835595022a3a5c20156ecdc1a74829706fb186f786f "$apk" | sha256sum --check
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | grep -Fx "Signer #1 certificate SHA-256 digest: $(cat .github/signing-certificate.sha256)"
+          printf '%s  %s\n' 9fa5ddae274c48fc1c58fd2847bc51450a985bbcbdc43a8c9cebd6e2f891a909 published/portable/app/NoteLS-Desktop-6074988b23b169fe7697aaa6e02fe7.jar | sha256sum --check
+          mkdir -p peer-classes
+          javac -cp 'published/portable/app/*' -d peer-classes scripts/ShippedDesktopPeer.java
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: python3 scripts/audit_shipped_windows_peer.py --apk published/android/NoteLS-1.10.75-code98-permanent-signature.apk --output peer-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shipped-windows-and-android-1.10.75-audit
+          path: peer-evidence/
           if-no-files-found: warn
