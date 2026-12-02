@@ -406,6 +406,13 @@ jobs:
           name: NoteLS-permanent-signature-${{ inputs.signed_source }}
           path: published/android
       - uses: actions/download-artifact@v4
+        if: matrix.api == 35
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46700969250
+          name: NoteLS-permanent-signature-57097c85f19f1b64bb4610c2f227773fc819a19f
+          path: published/previous-android
+      - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.windows_run }}
@@ -420,6 +427,10 @@ jobs:
           [[ "$APK_SHA256" =~ ^[0-9a-f]{64}$ && "$WINDOWS_CORE_SHA256" =~ ^[0-9a-f]{64}$ ]]
           printf '%s  %s\n' "$APK_SHA256" "$apk" | sha256sum --check
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | grep -Fx "Signer #1 certificate SHA-256 digest: $(cat .github/signing-certificate.sha256)"
+          if [ '${{ matrix.api }}' = 35 ]; then
+            previous=published/previous-android/NoteLS-1.10.75-code98-permanent-signature.apk
+            printf '%s  %s\n' ad6c1569e42933c7539e8835595022a3a5c20156ecdc1a74829706fb186f786f "$previous" | sha256sum --check
+          fi
           printf '%s  %s\n' "$WINDOWS_CORE_SHA256" published/portable/app/NoteLS-Desktop-*.jar | sha256sum --check
           curl --fail --silent --show-error --output sqlite-natives-linux.jar 'https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/3.54.1.0/sqlite-jdbc-3.54.1.0-natives-linux.jar'
           printf '%s  %s\n' fc7c39087617c708cecec40e7ff13b15c5cf4eb9c8524d8429c96a4c9b5d9487 sqlite-natives-linux.jar | sha256sum --check
@@ -436,7 +447,9 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: python3 scripts/audit_android_sync_budget.py --apk published/android/NoteLS-1.10.78-code99-permanent-signature.apk --output optimized-sync --optimized --driver sqlite-natives-linux.jar
+          script: |
+            python3 scripts/audit_android_sync_budget.py --apk published/android/NoteLS-1.10.78-code99-permanent-signature.apk --output optimized-sync --optimized --driver sqlite-natives-linux.jar
+            if [ '${{ matrix.api }}' = 35 ]; then python3 scripts/audit_android_idle_memory.py --previous published/previous-android/NoteLS-1.10.75-code98-permanent-signature.apk --candidate published/android/NoteLS-1.10.78-code99-permanent-signature.apk --output optimized-sync/memory; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
