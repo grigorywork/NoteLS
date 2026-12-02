@@ -23,6 +23,11 @@ on:
       windows_core_sha256:
         description: Independently verified Windows core JAR SHA-256 for optimized interop
         type: string
+      optimized_api:
+        description: Android API for a targeted optimized interop retry
+        type: choice
+        options: ['both', '35']
+        default: 'both'
 
 permissions:
   contents: read
@@ -391,7 +396,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [28, 35]
+        api: ${{ fromJSON(inputs.optimized_api == '35' && '[35]' || '[28,35]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
