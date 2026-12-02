@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -17,12 +18,35 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
+import androidx.compose.material.icons.automirrored.filled.FormatIndentIncrease
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.BorderColor
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.FormatBold
+import androidx.compose.material.icons.filled.FormatColorText
+import androidx.compose.material.icons.filled.FormatItalic
+import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.FormatUnderlined
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ShortText
+import androidx.compose.material.icons.filled.StrikethroughS
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -47,6 +72,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,6 +112,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicBoolean
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -95,7 +123,7 @@ private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings: DesktopSettings, dismiss: () -> Unit,
-    reload: (() -> Unit)? = null, onSave: (String, String, TaskDeadlineDto?, EditorFields) -> Unit,
+    calendarDay: LocalDate? = null, reload: (() -> Unit)? = null, onSave: (String, String, TaskDeadlineDto?, EditorFields) -> Unit,
     export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>, dataDirectory: Path,
     openMedia: (AttachmentDto) -> Path, boardProbe: BoardGeometry? = null) {
     val initial = remember(note) {
@@ -126,9 +154,11 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     var discard by remember(note) { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
     val deadline = note?.taskDeadline?.at?.let { Instant.ofEpochMilli(it).atZone(zone) }
-    val originalDate = deadline?.toLocalDate()?.toString().orEmpty()
+    val originalDate = deadline?.toLocalDate()
     val originalTime = deadline?.toLocalTime()?.format(timeFormat) ?: "23:59"
-    var date by remember(note) { mutableStateOf(originalDate) }
+    var date by remember(note, task, calendarDay) {
+        mutableStateOf(if (task) taskEditorDate(note, calendarDay, LocalDate.now(zone), zone) else originalDate)
+    }
     var time by remember(note) { mutableStateOf(originalTime) }
     var pendingMedia by remember(note) { mutableStateOf(emptyList<Path>()) }
     var removedMedia by remember(note) { mutableStateOf(emptySet<String>()) }
@@ -231,11 +261,10 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         }
     }
 
-    val parsedDate = optionalDate(date)
     val parsedTime = time.takeIf { it.length == 5 }?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
-    val candidate = if (parsedDate != null && parsedTime != null) parsedDate.atTime(parsedTime).atZone(zone).toInstant().toEpochMilli() else null
-    val deadlineChanged = date != originalDate || (date.isNotBlank() && time != originalTime)
-    val deadlineValid = !deadlineChanged || date.isBlank() || (candidate != null && TaskDeadlines.valid(candidate))
+    val candidate = date?.let { day -> parsedTime?.let { day.atTime(it).atZone(zone).toInstant().toEpochMilli() } }
+    val deadlineChanged = date != originalDate || (date != null && time != originalTime)
+    val deadlineValid = !deadlineChanged || date == null || (candidate != null && TaskDeadlines.valid(candidate))
     val reminderChanged = reminderDate != initialReminderDate || (reminderDate.isNotBlank() && reminderTime != initialReminderTime)
     val dateToRemind = optionalDate(reminderDate)
     val timeToRemind = reminderTime.takeIf { it.length == 5 }?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
@@ -277,47 +306,42 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     }
     val formatToolbar: @Composable () -> Unit = {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            if (settings.editorHistory) {
-                TextButton(onClick = { undo(false) }, enabled = history.canUndo && !readOnly && !busy) {
-                    Text(t("Отменить", "Undo"))
-                }
-                TextButton(onClick = { undo(true) }, enabled = history.canRedo && !readOnly && !busy) {
-                    Text(t("Повторить", "Redo"))
-                }
-            }
             if (settings.advancedFormatting && !readOnlyBody && !preview) {
                 val selection = draft.cursor.content
                 val styles = draft.formatting.at(minOf(selection.start, selection.end), preferLeft = selection.start == selection.end)
-                for ((kind, label) in listOf(
-                    FormatKind.BOLD to t("Жирный", "Bold"), FormatKind.ITALIC to t("Курсив", "Italic"),
-                    FormatKind.UNDERLINE to t("Подчеркнуть", "Underline"), FormatKind.STRIKE to t("Зачеркнуть", "Strikethrough")
+                for ((kind, icon, label) in listOf(
+                    Triple(FormatKind.BOLD, Icons.Default.FormatBold, t("Жирный", "Bold")),
+                    Triple(FormatKind.ITALIC, Icons.Default.FormatItalic, t("Курсив", "Italic")),
+                    Triple(FormatKind.UNDERLINE, Icons.Default.FormatUnderlined, t("Подчеркнуть", "Underline")),
+                    Triple(FormatKind.STRIKE, Icons.Default.StrikethroughS, t("Зачеркнуть", "Strikethrough"))
                 )) {
                     val active = (draft.cursor.pending[kind] ?: styles[kind]) == "1"
-                    TextButton(onClick = { applyFormat(kind, if (active) "0" else "1") }, enabled = !busy) {
-                        Text(label, color = if (active) MaterialTheme.colorScheme.tertiary else Color.Unspecified)
-                    }
+                    EditorTool(icon, label, enabled = !busy, active = active) { applyFormat(kind, if (active) "0" else "1") }
                 }
-                Choice(t("Размер", "Size"), listOf(14, 16, 20, 24, 32, 48).map { it to it.toString() }, enabled = !busy) {
+                Choice(t("Размер", "Size"), listOf(14, 16, 20, 24, 32, 48).map { it to it.toString() },
+                    enabled = !busy, icon = Icons.Default.FormatSize) {
                     applyFormat(FormatKind.SIZE, it.toString())
                 }
-                Choice(t("Шрифт", "Font"), AppFont.entries.map { it to it.label }, enabled = !busy) {
+                Choice(t("Шрифт", "Font"), AppFont.entries.map { it to it.label }, enabled = !busy, icon = Icons.Default.TextFields) {
                     applyFormat(FormatKind.FONT, it.name)
                 }
                 Choice(t("Выравнивание", "Alignment"), listOf(
                     "START" to t("Слева", "Left"), "CENTER" to t("По центру", "Center"),
-                    "END" to t("Справа", "Right"), "JUSTIFY" to t("По ширине", "Justified")), enabled = !busy) {
+                    "END" to t("Справа", "Right"), "JUSTIFY" to t("По ширине", "Justified")),
+                    enabled = !busy, icon = Icons.AutoMirrored.Filled.FormatAlignLeft) {
                     applyParagraph(FormatKind.ALIGN, it)
                 }
-                Choice(t("Отступ", "Indent"), (0..4).map { it to it.toString() }, enabled = !busy) {
+                Choice(t("Отступ", "Indent"), (0..4).map { it to it.toString() },
+                    enabled = !busy, icon = Icons.AutoMirrored.Filled.FormatIndentIncrease) {
                     applyParagraph(FormatKind.INDENT, it.toString())
                 }
-                Choice(t("Цвет текста", "Text color"), formatColors(), enabled = !busy) {
+                Choice(t("Цвет текста", "Text color"), formatColors(), enabled = !busy, icon = Icons.Default.FormatColorText) {
                     applyFormat(FormatKind.COLOR, it)
                 }
-                Choice(t("Выделение", "Highlight"), highlights(), enabled = !busy) {
+                Choice(t("Выделение", "Highlight"), highlights(), enabled = !busy, icon = Icons.Default.BorderColor) {
                     applyFormat(FormatKind.HIGHLIGHT, it)
                 }
-                Choice(t("Заголовок", "Heading"), (1..3).map { it to "H$it" }, enabled = !busy) { level ->
+                Choice(t("Заголовок", "Heading"), (1..3).map { it to "H$it" }, enabled = !busy, icon = Icons.Default.ShortText) { level ->
                     editLines { MarkdownEdit.toggleLinePrefix(it, "#".repeat(level) + " ") }
                 }
                 Choice(t("Список", "List"), listOf(
@@ -325,32 +349,40 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                     MarkdownEdit.ListKind.NUMBER to t("Нумерация", "Numbered"),
                     MarkdownEdit.ListKind.LETTER to t("Буквы", "Letters"),
                     MarkdownEdit.ListKind.CHECKLIST to t("Чек-лист", "Checklist")
-                ), enabled = !busy) { kind ->
+                ), enabled = !busy, icon = Icons.AutoMirrored.Filled.FormatListBulleted) { kind ->
                     editLines { MarkdownEdit.toggleListKind(it, kind, if (russian) ListAlphabet.CYRILLIC else ListAlphabet.LATIN) }
                 }
             }
-            TextButton(onClick = { preview = !preview; if (preview) finding = false }) {
-                Text(if (preview) t("Вернуться к тексту", "Back to text") else t("Чтение", "Reading view"))
+            EditorTool(if (preview) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                if (preview) t("Вернуться к тексту", "Back to text") else t("Чтение", "Reading view")) {
+                preview = !preview
+                if (preview) finding = false
             }
-            if (!preview) TextButton(onClick = { finding = !finding }) { Text(t("Найти", "Find")) }
+            if (!preview) EditorTool(Icons.Default.Search, t("Найти в тексте", "Find in text"), active = finding) { finding = !finding }
             if (settings.transformEnabled && !readOnlyBody && !preview) {
                 val selection = draft.cursor.content
                 val selected = selection.start != selection.end
                 val start = if (selected) minOf(selection.start, selection.end) else 0
                 val end = if (selected) maxOf(selection.start, selection.end) else draft.content.length
-                TextButton(onClick = { transform = TransformSelection(draft.content, start, end) },
+                EditorTool(Icons.Default.AutoFixHigh, t("Преобразовать текст", "Transform text"),
                     enabled = !busy && end - start in 1..TransformLimits.INPUT) {
-                    Text(t("Преобразовать текст…", "Transform text…"))
+                    transform = TransformSelection(draft.content, start, end)
                 }
             }
         }
     }
     EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), ::back, save,
-        canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true) {
+        canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true, historyActions = {
+            if (settings.editorHistory) {
+                EditorTool(Icons.AutoMirrored.Filled.Undo, t("Отменить", "Undo"), history.canUndo && !readOnly && !busy) { undo(false) }
+                EditorTool(Icons.AutoMirrored.Filled.Redo, t("Повторить", "Redo"), history.canRedo && !readOnly && !busy) { undo(true) }
+            }
+        }) {
         DisposableEffect(boardProbe, note?.syncId) {
             onDispose {
                 boardProbe?.editorId = null
                 boardProbe?.editorTitle = null
+                boardProbe?.editorToday = androidx.compose.ui.geometry.Rect.Zero
             }
         }
         SideEffect { boardProbe?.editorTitle = draft.title }
@@ -422,9 +454,10 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         }
         if (!settings.formattingAtTop) formatToolbar()
         if (task) {
-            DateField(date, { date = it }, readOnly = readOnly, invalid = !deadlineValid)
-            if (date.isNotBlank()) OutlinedTextField(time, { if (it.length <= 5) time = it }, Modifier.fillMaxWidth(),
-                singleLine = true, readOnly = readOnly, isError = parsedTime == null,
+            TaskDateField(date, enabled = !readOnly && !busy, settings = settings, zone = zone,
+                reportTodayBounds = boardProbe?.let { probe -> { bounds -> probe.editorToday = bounds } }) { date = it }
+            if (date != null) OutlinedTextField(time, { if (it.length <= 5) time = it }, Modifier.fillMaxWidth(),
+                singleLine = true, readOnly = readOnly || busy, isError = !deadlineValid,
                 label = { Text(t("Время срока", "Deadline time") + " · HH:mm") })
             if (settings.showTaskPriorities) {
                 Choice(TaskPriority.from(priority).label, TaskPriority.entries.map { it.value to it.label },
@@ -608,7 +641,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditorPage(title: String, back: () -> Unit, save: () -> Unit, canSave: Boolean,
-    canGoBack: Boolean, showSave: Boolean, content: @Composable () -> Unit) {
+    canGoBack: Boolean, showSave: Boolean, historyActions: @Composable () -> Unit, content: @Composable () -> Unit) {
     val keys = Modifier.onPreviewKeyEvent { key ->
         if (key.type != KeyEventType.KeyDown) false
         else if (key.key == Key.Escape && canGoBack) {
@@ -622,10 +655,11 @@ private fun EditorPage(title: String, back: () -> Unit, save: () -> Unit, canSav
     Scaffold(keys.fillMaxSize(), topBar = {
         TopAppBar(title = { Text(title) }, navigationIcon = {
             IconButton(onClick = back, enabled = canGoBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Назад", "Back"))
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Назад", "Back"), Modifier.size(20.dp))
             }
         }, actions = {
-            if (showSave) TextButton(onClick = save, enabled = canSave) { Text(t("Сохранить", "Save")) }
+            historyActions()
+            if (showSave) EditorTool(Icons.Default.Check, t("Сохранить", "Save"), enabled = canSave, action = save)
         })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -635,6 +669,19 @@ private fun EditorPage(title: String, back: () -> Unit, save: () -> Unit, canSav
 
 private data class EditorInitial(val content: String, val format: TextFormatting?, val tables: NoteTables?,
     val drawing: DrawingState?, val subtasksEditable: Boolean, val snapshot: EditorSnapshot)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun EditorTool(icon: ImageVector, label: String, enabled: Boolean = true, active: Boolean = false,
+    action: () -> Unit) {
+    TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(label) } }, state = rememberTooltipState()) {
+        IconButton(onClick = action, enabled = enabled, modifier = Modifier.semantics { selected = active }) {
+            Icon(icon, label, Modifier.size(20.dp),
+                tint = if (enabled && active) MaterialTheme.colorScheme.tertiary else androidx.compose.material3.LocalContentColor.current)
+        }
+    }
+}
 
 private fun TextRange.editorSelection() = EditorSelection(start, end)
 private fun EditorSelection.textRange() = TextRange(start, end)

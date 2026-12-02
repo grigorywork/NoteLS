@@ -30,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -354,10 +355,15 @@ private fun RoleField(role: BoardColumnRole?, change: (BoardColumnRole?) -> Unit
 }
 
 @Composable
-internal fun <T> Choice(label: String, choices: List<Pair<T, String>>, enabled: Boolean = true, select: (T) -> Unit) {
+internal fun <T> Choice(label: String, choices: List<Pair<T, String>>, enabled: Boolean = true,
+    icon: ImageVector? = null, select: (T) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box {
-        OutlinedButton(onClick = { expanded = true }, enabled = enabled) { Text("$label ▾") }
+        if (icon == null) {
+            OutlinedButton(onClick = { expanded = true }, enabled = enabled) { Text("$label ▾") }
+        } else {
+            EditorTool(icon, label, enabled) { expanded = true }
+        }
         DropdownMenu(expanded, { expanded = false }) {
             choices.forEach { (value, text) ->
                 DropdownMenuItem(text = { Text(text) }, enabled = enabled, onClick = { expanded = false; select(value) })

@@ -7,7 +7,7 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val desktopVersion = "1.10.79"
+val desktopVersion = "1.10.80"
 val sqliteDriver = "org.xerial:sqlite-jdbc:3.54.1.0"
 val windowsHost = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
 val androidSources = layout.projectDirectory.dir("../app/src/main/java")
@@ -154,6 +154,7 @@ kotlin {
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
+    implementation(compose.materialIconsExtended)
     implementation("com.google.zxing:core:3.5.3")
     if (windowsHost) {
         implementation("$sqliteDriver:without-natives")
@@ -184,7 +185,7 @@ compose.desktop {
         mainClass = "com.notessync.desktop.MainKt"
         jvmArgs += listOf("-Dnotels.version=$desktopVersion")
         nativeDistributions {
-            targetFormats(TargetFormat.Msi)
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "NoteLS"
             packageVersion = desktopVersion
             description = "NoteLS for Windows"
