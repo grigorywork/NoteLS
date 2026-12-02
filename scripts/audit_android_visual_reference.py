@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 
+from drawing_input_probe import DrawingInput
 from release_notebook_board_probe import set_screen, start_notes
 from release_subtasks_probe import replace_database
 import release_running_task_probe as running
@@ -80,16 +81,29 @@ def main():
     ui.root_device()
     ui.adb("install", "-g", str(args.apk))
     ui.adb("shell", "pm", "clear", ui.PACKAGE)
-    set_screen(1000, 704, 160)
-    start_notes()
-    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
-    with tempfile.TemporaryDirectory(prefix="notels-visual-reference-") as temp:
-        seed(Path(temp))
-    capture(False)
-    capture(True)
-    result = {"status": "pass", "apk_sha256": hashlib.sha256(args.apk.read_bytes()).hexdigest(),
-              "display": ui.adb("shell", "wm", "size").strip(), "screenshots": len(list(ui.OUT.glob("*.png")))}
-    (ui.OUT / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+    hierarchy = DrawingInput()
+    hierarchy.prepare()
+    ui.tree = hierarchy.tree
+    try:
+        set_screen(1000, 704, 160)
+        start_notes()
+        ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+        with tempfile.TemporaryDirectory(prefix="notels-visual-reference-") as temp:
+            seed(Path(temp))
+        capture(False)
+        capture(True)
+        result = {"status": "pass", "apk_sha256": hashlib.sha256(args.apk.read_bytes()).hexdigest(),
+                  "display": ui.adb("shell", "wm", "size").strip(), "screenshots": len(list(ui.OUT.glob("*.png")))}
+        (ui.OUT / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+    except Exception:
+        try:
+            ui.snapshot("failure")
+        except Exception:
+            pass
+        raise
+    finally:
+        ui.adb("shell", "wm", "size", "reset")
+        ui.adb("shell", "wm", "density", "reset")
 
 
 if __name__ == "__main__":
