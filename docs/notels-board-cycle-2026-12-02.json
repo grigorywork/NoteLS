@@ -821,8 +821,2027 @@
   },
   "audit": {
     "target_active_ms": 14400000,
-    "active_ms": 0,
-    "intervals": []
+    "active_ms": 5430024,
+    "intervals": [
+      {
+        "scope": "Аудит переносимой модели доски и сохранения очереди на Android и Windows",
+        "started_at_utc": "2026-12-02T21:28:19.029+00:00",
+        "ended_at_utc": "2026-12-02T21:31:42.072+00:00",
+        "active_ms": 203042,
+        "excluded_ms": 0,
+        "evidence": "Reviewed shared board core and both storage callers. Pilot ran on the verified Windows package JAR and reproduced template column UUID reassignment with a same-name stage. Queue and replica controls passed."
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:31:42.671+00:00",
+        "ended_at_utc": "2026-12-02T21:31:47.716+00:00",
+        "active_ms": 5040,
+        "excluded_ms": 0,
+        "evidence": "Pilot at exact package JAR 3c893264 with accepted and rejected board sizes",
+        "workload_id": "core-boundary-pilot"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:31:57.855+00:00",
+        "ended_at_utc": "2026-12-02T21:32:57.910+00:00",
+        "active_ms": 60006,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:32:57.912+00:00",
+        "ended_at_utc": "2026-12-02T21:33:57.974+00:00",
+        "active_ms": 60011,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:33:57.974+00:00",
+        "ended_at_utc": "2026-12-02T21:34:58.047+00:00",
+        "active_ms": 60024,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:34:58.048+00:00",
+        "ended_at_utc": "2026-12-02T21:35:58.099+00:00",
+        "active_ms": 60003,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:35:58.099+00:00",
+        "ended_at_utc": "2026-12-02T21:36:58.178+00:00",
+        "active_ms": 60027,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:36:58.178+00:00",
+        "ended_at_utc": "2026-12-02T21:37:58.309+00:00",
+        "active_ms": 60066,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:37:58.309+00:00",
+        "ended_at_utc": "2026-12-02T21:38:58.410+00:00",
+        "active_ms": 60029,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:38:58.410+00:00",
+        "ended_at_utc": "2026-12-02T21:39:58.513+00:00",
+        "active_ms": 60050,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:39:58.513+00:00",
+        "ended_at_utc": "2026-12-02T21:40:58.587+00:00",
+        "active_ms": 60019,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:40:58.587+00:00",
+        "ended_at_utc": "2026-12-02T21:41:58.654+00:00",
+        "active_ms": 60017,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:41:58.655+00:00",
+        "ended_at_utc": "2026-12-02T21:42:58.765+00:00",
+        "active_ms": 60060,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:42:58.765+00:00",
+        "ended_at_utc": "2026-12-02T21:43:58.849+00:00",
+        "active_ms": 60033,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:43:58.850+00:00",
+        "ended_at_utc": "2026-12-02T21:44:58.938+00:00",
+        "active_ms": 60037,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:44:58.938+00:00",
+        "ended_at_utc": "2026-12-02T21:45:58.997+00:00",
+        "active_ms": 60012,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:45:58.997+00:00",
+        "ended_at_utc": "2026-12-02T21:46:59.057+00:00",
+        "active_ms": 60012,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:46:59.058+00:00",
+        "ended_at_utc": "2026-12-02T21:47:59.146+00:00",
+        "active_ms": 60038,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:47:59.147+00:00",
+        "ended_at_utc": "2026-12-02T21:48:59.223+00:00",
+        "active_ms": 60019,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:48:59.224+00:00",
+        "ended_at_utc": "2026-12-02T21:49:59.281+00:00",
+        "active_ms": 60007,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:49:59.281+00:00",
+        "ended_at_utc": "2026-12-02T21:50:59.409+00:00",
+        "active_ms": 60076,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:50:59.409+00:00",
+        "ended_at_utc": "2026-12-02T21:51:59.491+00:00",
+        "active_ms": 60031,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:51:59.491+00:00",
+        "ended_at_utc": "2026-12-02T21:52:59.589+00:00",
+        "active_ms": 60050,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:52:59.589+00:00",
+        "ended_at_utc": "2026-12-02T21:53:59.649+00:00",
+        "active_ms": 60007,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:53:59.649+00:00",
+        "ended_at_utc": "2026-12-02T21:54:59.709+00:00",
+        "active_ms": 60009,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:54:59.709+00:00",
+        "ended_at_utc": "2026-12-02T21:55:59.802+00:00",
+        "active_ms": 60043,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:55:59.802+00:00",
+        "ended_at_utc": "2026-12-02T21:56:59.860+00:00",
+        "active_ms": 60008,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:56:59.861+00:00",
+        "ended_at_utc": "2026-12-02T21:58:00.013+00:00",
+        "active_ms": 60102,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:58:00.013+00:00",
+        "ended_at_utc": "2026-12-02T21:59:00.099+00:00",
+        "active_ms": 60032,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T21:59:00.100+00:00",
+        "ended_at_utc": "2026-12-02T22:00:00.210+00:00",
+        "active_ms": 60061,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:00:00.210+00:00",
+        "ended_at_utc": "2026-12-02T22:01:00.262+00:00",
+        "active_ms": 60002,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:01:00.263+00:00",
+        "ended_at_utc": "2026-12-02T22:02:00.326+00:00",
+        "active_ms": 60014,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:02:00.326+00:00",
+        "ended_at_utc": "2026-12-02T22:03:00.381+00:00",
+        "active_ms": 60003,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:03:00.381+00:00",
+        "ended_at_utc": "2026-12-02T22:04:00.439+00:00",
+        "active_ms": 60009,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:04:00.439+00:00",
+        "ended_at_utc": "2026-12-02T22:05:00.537+00:00",
+        "active_ms": 60046,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:05:00.537+00:00",
+        "ended_at_utc": "2026-12-02T22:06:00.621+00:00",
+        "active_ms": 60029,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:06:00.621+00:00",
+        "ended_at_utc": "2026-12-02T22:07:00.685+00:00",
+        "active_ms": 60013,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:07:00.686+00:00",
+        "ended_at_utc": "2026-12-02T22:08:00.777+00:00",
+        "active_ms": 60040,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:08:00.777+00:00",
+        "ended_at_utc": "2026-12-02T22:09:00.857+00:00",
+        "active_ms": 60024,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:09:00.858+00:00",
+        "ended_at_utc": "2026-12-02T22:10:00.959+00:00",
+        "active_ms": 60046,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:10:00.959+00:00",
+        "ended_at_utc": "2026-12-02T22:11:01.027+00:00",
+        "active_ms": 60010,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:11:01.028+00:00",
+        "ended_at_utc": "2026-12-02T22:12:01.107+00:00",
+        "active_ms": 60028,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:12:01.107+00:00",
+        "ended_at_utc": "2026-12-02T22:13:01.220+00:00",
+        "active_ms": 60059,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:13:01.222+00:00",
+        "ended_at_utc": "2026-12-02T22:14:01.297+00:00",
+        "active_ms": 60027,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:14:01.297+00:00",
+        "ended_at_utc": "2026-12-02T22:15:01.347+00:00",
+        "active_ms": 60002,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:15:01.347+00:00",
+        "ended_at_utc": "2026-12-02T22:16:01.414+00:00",
+        "active_ms": 60019,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:16:01.414+00:00",
+        "ended_at_utc": "2026-12-02T22:17:01.468+00:00",
+        "active_ms": 60001,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:17:01.468+00:00",
+        "ended_at_utc": "2026-12-02T22:18:01.533+00:00",
+        "active_ms": 60016,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:18:01.534+00:00",
+        "ended_at_utc": "2026-12-02T22:19:01.615+00:00",
+        "active_ms": 60031,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:19:01.615+00:00",
+        "ended_at_utc": "2026-12-02T22:20:01.685+00:00",
+        "active_ms": 60015,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:20:01.685+00:00",
+        "ended_at_utc": "2026-12-02T22:21:01.786+00:00",
+        "active_ms": 60044,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:21:01.787+00:00",
+        "ended_at_utc": "2026-12-02T22:22:01.864+00:00",
+        "active_ms": 60026,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:22:01.864+00:00",
+        "ended_at_utc": "2026-12-02T22:23:01.936+00:00",
+        "active_ms": 60022,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:23:01.936+00:00",
+        "ended_at_utc": "2026-12-02T22:24:02.015+00:00",
+        "active_ms": 60028,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:24:02.015+00:00",
+        "ended_at_utc": "2026-12-02T22:25:02.127+00:00",
+        "active_ms": 60064,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:25:02.127+00:00",
+        "ended_at_utc": "2026-12-02T22:26:02.214+00:00",
+        "active_ms": 60039,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:26:02.214+00:00",
+        "ended_at_utc": "2026-12-02T22:27:02.341+00:00",
+        "active_ms": 60077,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:27:02.342+00:00",
+        "ended_at_utc": "2026-12-02T22:28:02.396+00:00",
+        "active_ms": 60008,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:28:02.396+00:00",
+        "ended_at_utc": "2026-12-02T22:29:02.460+00:00",
+        "active_ms": 60016,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:29:02.460+00:00",
+        "ended_at_utc": "2026-12-02T22:30:02.521+00:00",
+        "active_ms": 60016,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:30:02.521+00:00",
+        "ended_at_utc": "2026-12-02T22:31:02.608+00:00",
+        "active_ms": 60040,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:31:02.608+00:00",
+        "ended_at_utc": "2026-12-02T22:32:02.665+00:00",
+        "active_ms": 60006,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:32:02.665+00:00",
+        "ended_at_utc": "2026-12-02T22:33:02.719+00:00",
+        "active_ms": 60002,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:33:02.719+00:00",
+        "ended_at_utc": "2026-12-02T22:34:02.781+00:00",
+        "active_ms": 60008,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:34:02.782+00:00",
+        "ended_at_utc": "2026-12-02T22:35:02.834+00:00",
+        "active_ms": 60002,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:35:02.834+00:00",
+        "ended_at_utc": "2026-12-02T22:36:02.922+00:00",
+        "active_ms": 60040,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:36:02.922+00:00",
+        "ended_at_utc": "2026-12-02T22:37:02.993+00:00",
+        "active_ms": 60023,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:37:02.993+00:00",
+        "ended_at_utc": "2026-12-02T22:38:03.096+00:00",
+        "active_ms": 60043,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:38:03.097+00:00",
+        "ended_at_utc": "2026-12-02T22:39:03.166+00:00",
+        "active_ms": 60019,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:39:03.167+00:00",
+        "ended_at_utc": "2026-12-02T22:40:03.238+00:00",
+        "active_ms": 60023,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:40:03.238+00:00",
+        "ended_at_utc": "2026-12-02T22:41:03.313+00:00",
+        "active_ms": 60024,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:41:03.314+00:00",
+        "ended_at_utc": "2026-12-02T22:42:03.366+00:00",
+        "active_ms": 60006,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:42:03.366+00:00",
+        "ended_at_utc": "2026-12-02T22:43:03.449+00:00",
+        "active_ms": 60034,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:43:03.449+00:00",
+        "ended_at_utc": "2026-12-02T22:44:03.547+00:00",
+        "active_ms": 60050,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:44:03.547+00:00",
+        "ended_at_utc": "2026-12-02T22:45:03.686+00:00",
+        "active_ms": 60087,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:45:03.687+00:00",
+        "ended_at_utc": "2026-12-02T22:46:03.783+00:00",
+        "active_ms": 60046,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "started_at_utc": "2026-12-02T22:46:03.783+00:00",
+        "ended_at_utc": "2026-12-02T22:47:01.694+00:00",
+        "active_ms": 57861,
+        "excluded_ms": 0,
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "workload_id": "core-sustained-1"
+      },
+      {
+        "scope": "Published Windows board template core on host JVM",
+        "started_at_utc": "2026-12-02T22:47:58.718+00:00",
+        "ended_at_utc": "2026-12-02T22:48:59.556+00:00",
+        "active_ms": 60000,
+        "excluded_ms": 0,
+        "evidence": "Published Windows JAR 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201 on host JVM",
+        "workload_id": "template-controls-sustained"
+      },
+      {
+        "scope": "Published Windows board template core on host JVM",
+        "started_at_utc": "2026-12-02T22:48:59.556+00:00",
+        "ended_at_utc": "2026-12-02T22:50:00.389+00:00",
+        "active_ms": 60000,
+        "excluded_ms": 0,
+        "evidence": "Published Windows JAR 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201 on host JVM",
+        "workload_id": "template-controls-sustained"
+      },
+      {
+        "scope": "Published Windows board template core on host JVM",
+        "started_at_utc": "2026-12-02T22:50:00.389+00:00",
+        "ended_at_utc": "2026-12-02T22:51:01.289+00:00",
+        "active_ms": 60000,
+        "excluded_ms": 0,
+        "evidence": "Published Windows JAR 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201 on host JVM",
+        "workload_id": "template-controls-sustained"
+      },
+      {
+        "scope": "Published Windows board template core on host JVM",
+        "started_at_utc": "2026-12-02T22:51:01.289+00:00",
+        "ended_at_utc": "2026-12-02T22:52:02.129+00:00",
+        "active_ms": 60000,
+        "excluded_ms": 0,
+        "evidence": "Published Windows JAR 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201 on host JVM",
+        "workload_id": "template-controls-sustained"
+      },
+      {
+        "scope": "Published Windows board template core on host JVM",
+        "started_at_utc": "2026-12-02T22:52:02.130+00:00",
+        "ended_at_utc": "2026-12-02T22:53:03.027+00:00",
+        "active_ms": 59998,
+        "excluded_ms": 0,
+        "evidence": "Published Windows JAR 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201 on host JVM",
+        "workload_id": "template-controls-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T22:57:53.517+00:00",
+        "ended_at_utc": "2026-12-02T22:58:53.655+00:00",
+        "active_ms": 60133,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T22:58:53.655+00:00",
+        "ended_at_utc": "2026-12-02T22:59:53.899+00:00",
+        "active_ms": 60238,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T22:59:53.899+00:00",
+        "ended_at_utc": "2026-12-02T23:00:54.109+00:00",
+        "active_ms": 60205,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:00:54.109+00:00",
+        "ended_at_utc": "2026-12-02T23:01:54.751+00:00",
+        "active_ms": 60637,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:01:54.751+00:00",
+        "ended_at_utc": "2026-12-02T23:02:55.164+00:00",
+        "active_ms": 60408,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:02:55.165+00:00",
+        "ended_at_utc": "2026-12-02T23:03:55.216+00:00",
+        "active_ms": 60046,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:03:55.216+00:00",
+        "ended_at_utc": "2026-12-02T23:04:55.522+00:00",
+        "active_ms": 60300,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      }
+    ],
+    "measured_workloads": {
+      "core-boundary-pilot": {
+        "source": "2643413f9ec5020031e1e6559d6cfca1901dd8b5",
+        "scope": "NoteLS Windows package bytecode on host JVM. size_boundary, future_document",
+        "rows": 1,
+        "active_ns": 5040920269,
+        "outcomes": {
+          "size_boundary:union_above_limit": 53,
+          "future_document:passed": 77,
+          "size_boundary:union_passed": 25
+        },
+        "example_failures": {},
+        "evidence": "Pilot at exact package JAR 3c893264 with accepted and rejected board sizes",
+        "interval_report_sha256": "d93b7a3210b1c23555c3329dafe6f21eaba25928eb736a0ba29d7e508598e691"
+      },
+      "core-sustained-1": {
+        "source": "2643413f9ec5020031e1e6559d6cfca1901dd8b5",
+        "scope": "NoteLS Windows package bytecode on host JVM. queue_moves, replica_merge, size_boundary, future_document",
+        "rows": 75,
+        "active_ns": 4500013054897,
+        "outcomes": {
+          "queue_moves:passed": 40899,
+          "replica_merge:passed": 40898,
+          "size_boundary:union_above_limit": 28746,
+          "future_document:passed": 40898,
+          "size_boundary:union_passed": 12152
+        },
+        "example_failures": {},
+        "evidence": "Packaged JAR SHA256 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 from Windows artifact 15645438041",
+        "interval_report_sha256": "305998f2572d85ac4631448540fd2b925f55081e9e6b5aa8ffecb317079c87f5"
+      },
+      "template-controls-sustained": {
+        "source": "e2f232332ccc8f19231c0281353c4f05611fdc06",
+        "scope": "Published Windows board template core on host JVM",
+        "rows": 5,
+        "active_ns": 300000513819,
+        "outcomes": {
+          "mixed_bound_and_name_stages:exact_ids_preserved": 127898,
+          "mixed_bound_and_name_stages:exact_id_displaced": 353080
+        },
+        "example_failures": {},
+        "evidence": "Published Windows JAR 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201 on host JVM",
+        "interval_report_sha256": "b5c9a98fe64991d87a07f55a34b10a7fd69d7b6597c20b922a0284049785f1ee"
+      },
+      "persistence-linux-sustained": {
+        "source": "e2f232332ccc8f19231c0281353c4f05611fdc06",
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "rows": 7,
+        "active_ns": 421969126873,
+        "outcomes": {
+          "queue_persistence:passed": 359,
+          "archive_restore:passed": 359,
+          "peer_persistence:passed": 358
+        },
+        "example_failures": {},
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "interval_report_sha256": "5936be55d713efcb9a6cd50991a6b5db8c24f35fd78a59d580a86291803cd683"
+      }
+    },
+    "baseline_main": "e6ff441",
+    "other_main_activity": {
+      "new_head": "291d9cae4dc3b8e4b1e4a9499e64e5c3b0cf2f3a",
+      "android_full_run": 46975054441,
+      "shared_board_and_main_activity_source_changed": false,
+      "note": "Separately integrated calendar core and Windows editor. Existing audit packages remain artifact-bound. Refresh main again before a product fix.",
+      "android_signed_independently_verified": {
+        "id": 15660912537,
+        "run": 46981034395,
+        "source": "291d9cae4dc3b8e4b1e4a9499e64e5c3b0cf2f3a",
+        "archive_sha256": "a1e6f33b71a2aa582665c30d9e432bb2b65a7d19ffa06d4f1c4e6cbb4ab21ddb",
+        "archive_bytes": 19439768,
+        "badging": "package: name='com.notessync.app' versionCode='101' versionName='1.10.80' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+        "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+        "verified_schemes": [
+          2,
+          3
+        ],
+        "dex_sha256": {
+          "classes.dex": "121b211a231c06a558c6b73fd81af0ef3efb517c92e7d0c602cf8f840622edb1"
+        },
+        "resources_sha256": "5e215810393667947a3ccab04273c71dff87373c87b2838b3276fd7cd759d87b",
+        "apk_sha256": "b4a6d85c5dc65cc405780e9b730e8e1ab1eb31352a91780ea1a156e212995b2e",
+        "apk_bytes": 31549056,
+        "version": "1.10.80",
+        "code": 101,
+        "room": 23,
+        "room_identity": "a240c4cfba7417958f7cb407ee917e15",
+        "room_schema_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
+        "room_compiled_ddl": 35,
+        "checked_at_utc": "2026-12-02T22:16:33.450527+00:00"
+      },
+      "android_upgrade": {
+        "artifact": 15659618010,
+        "sha256": "4c196f6c70359de9a7d97dd4d3f39884b65330dcc53fa68307f4bbc0d9b7db0c",
+        "report": {
+          "status": "success",
+          "api": 35,
+          "package": "com.notessync.app",
+          "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+          "previous": {
+            "version_code": 100,
+            "apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1",
+            "original_artifact": true
+          },
+          "candidate": {
+            "version_code": 101,
+            "apk_sha256": "b4a6d85c5dc65cc405780e9b730e8e1ab1eb31352a91780ea1a156e212995b2e"
+          },
+          "note_preserved": true,
+          "appearance_preserved": true,
+          "home_pss": {
+            "previous": {
+              "readings_kib": [
+                33331,
+                37951,
+                37889
+              ],
+              "median_kib": 37889
+            },
+            "candidate": {
+              "readings_kib": [
+                43121,
+                47621,
+                47552
+              ],
+              "median_kib": 47552
+            },
+            "difference_kib": 9663
+          }
+        },
+        "originals_reviewed": [
+          "before.png",
+          "after.png"
+        ]
+      },
+      "sustained_android_artifact": 15660912537,
+      "android_primary_native": {
+        "run": 46982735314,
+        "artifact": 15662261797,
+        "conclusion": "success",
+        "archive_sha256": "56be3921ec285044b06492df8f5d8ce32afb1f470958f2c2dd56622acf92c64b",
+        "binding": {
+          "signed_run_id": "46981034395",
+          "source": "291d9cae4dc3b8e4b1e4a9499e64e5c3b0cf2f3a",
+          "apk_sha256": "b4a6d85c5dc65cc405780e9b730e8e1ab1eb31352a91780ea1a156e212995b2e",
+          "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+          "non_debuggable": true
+        },
+        "emulator_root_reports": 28,
+        "selected_originals_reviewed": [
+          "workspace-api28/03-reordered-queue.png",
+          "workspace-api35/10-wide-localized-calendar.png",
+          "workspace-api35/12-long-queue-drop.png"
+        ]
+      },
+      "android_corrective_native_run": 46986711807,
+      "android_corrective_native": {
+        "run": 46986711807,
+        "artifact": 15664152296,
+        "conclusion": "success"
+      },
+      "close_commit": "3700cae4d4865b9a2cccd5188a6eb52383d856f5"
+    },
+    "findings": {
+      "template_stage_identity": {
+        "status": "confirmed_windows_public_command_path",
+        "windows_proof": {
+          "id": 15656902930,
+          "run": 46976082405,
+          "source": "c34b24d1a86e4b433d91713daac2184b7aedcf09",
+          "archive_sha256": "e259a230e41dfaf562787f87a5bab502368329bdb2fcbeadbde43be3bfb954ab",
+          "archive_bytes": 535
+        },
+        "observation": {
+          "before": {
+            "columns": [
+              {
+                "id": "4cbe1cec-9840-362c-a705-c713f5fd2de6",
+                "role": "HANDOVER",
+                "stageId": "00000000-0000-0000-0000-000000000002",
+                "name": "Review stage"
+              }
+            ],
+            "cardColumn": "4cbe1cec-9840-362c-a705-c713f5fd2de6",
+            "fact": {
+              "columnId": "4cbe1cec-9840-362c-a705-c713f5fd2de6",
+              "comment": "Stage note before applying template"
+            }
+          },
+          "after_reopen": {
+            "columns": [
+              {
+                "id": "4cbe1cec-9840-362c-a705-c713f5fd2de6",
+                "role": "QUEUE",
+                "stageId": "00000000-0000-0000-0000-000000000001",
+                "name": "Review stage"
+              },
+              {
+                "id": "4b05cd44-04bf-3632-8a13-0945b8017f48",
+                "role": "HANDOVER",
+                "stageId": "00000000-0000-0000-0000-000000000002",
+                "name": "Review stage"
+              }
+            ],
+            "cardColumn": "4cbe1cec-9840-362c-a705-c713f5fd2de6",
+            "fact": {
+              "columnId": "4cbe1cec-9840-362c-a705-c713f5fd2de6",
+              "comment": "Stage note before applying template"
+            }
+          },
+          "sqlite_reopened": true,
+          "stable_stage_preserved": false,
+          "jar_sha256": "3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98",
+          "platform": "Windows Server 2022"
+        },
+        "android_fixture_check": "pending",
+        "exact_and_name_controls": {
+          "scope": "Published Windows board template core on host JVM",
+          "source": "e2f232332ccc8f19231c0281353c4f05611fdc06",
+          "started_at_utc": "2026-12-02T22:36:57.282+00:00",
+          "ended_at_utc": "2026-12-02T22:36:59.303+00:00",
+          "active_ns": 2000199004,
+          "total_active_ns": 2000199004,
+          "outcomes": {
+            "mixed_bound_and_name_stages:exact_ids_preserved": 255,
+            "mixed_bound_and_name_stages:exact_id_displaced": 719
+          },
+          "example_failures": {}
+        }
+      },
+      "android_status_clock": {
+        "status": "confirmed_on_released_apk_api28_api35",
+        "archive": 15656900084,
+        "apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1",
+        "cases": [
+          {
+            "file": "notebook-board-api28/01-board-phone.png",
+            "sha256": "2661385ce6b7cabcb63e961e5f089f4f43e9bfcefa77cd71f2ccdc6aa2e64798",
+            "contrast_ratio": 1.081,
+            "pixel_crop": [
+              74,
+              10,
+              157,
+              54
+            ]
+          },
+          {
+            "file": "notebook-board-api35/01-board-phone.png",
+            "sha256": "c3e4bba987b35e6bf7edfb6033cd18a35a893f639e60d71e789647cd0bce23af",
+            "contrast_ratio": 1.08,
+            "pixel_crop": [
+              12,
+              2,
+              68,
+              27
+            ]
+          }
+        ],
+        "root_cause": "MainActivity uses system dark/light for status bar foreground while Compose follows the application selection.",
+        "also_observed_code101": {
+          "artifact": 15659618010,
+          "frame": "after.png",
+          "apk_sha256": "b4a6d85c5dc65cc405780e9b730e8e1ab1eb31352a91780ea1a156e212995b2e",
+          "scope": "Dark NoteLS editor on API35; update retained theme and note.",
+          "clock_contrast_ratio": 1.08
+        },
+        "api28_contrast_matrix": [
+          {
+            "system_night": "no",
+            "app_theme": "LIGHT",
+            "clock_sample": [
+              36,
+              12,
+              110,
+              54
+            ],
+            "background": [
+              254,
+              247,
+              255
+            ],
+            "foreground": [
+              102,
+              99,
+              102
+            ],
+            "background_luminance": 0.9481235917565033,
+            "contrast_ratio": 5.637
+          },
+          {
+            "system_night": "no",
+            "app_theme": "DARK",
+            "clock_sample": [
+              36,
+              12,
+              110,
+              54
+            ],
+            "background": [
+              20,
+              18,
+              24
+            ],
+            "foreground": [
+              8,
+              7,
+              10
+            ],
+            "background_luminance": 0.006472828622060327,
+            "contrast_ratio": 1.081
+          },
+          {
+            "system_night": "yes",
+            "app_theme": "LIGHT",
+            "clock_sample": [
+              36,
+              12,
+              110,
+              54
+            ],
+            "background": [
+              254,
+              247,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255
+            ],
+            "background_luminance": 0.9481235917565033,
+            "contrast_ratio": 1.052
+          },
+          {
+            "system_night": "yes",
+            "app_theme": "DARK",
+            "clock_sample": [
+              36,
+              12,
+              110,
+              54
+            ],
+            "background": [
+              20,
+              18,
+              24
+            ],
+            "foreground": [
+              255,
+              255,
+              255
+            ],
+            "background_luminance": 0.006472828622060327,
+            "contrast_ratio": 18.593
+          }
+        ],
+        "api28_back_control": {
+          "artifact": 15661983177,
+          "frame": "appearance/system-yes-app-dark.png",
+          "background": [
+            24,
+            23,
+            26
+          ],
+          "foreground": [
+            10,
+            9,
+            10
+          ],
+          "contrast_ratio": 1.114
+        },
+        "api35_contrast_matrix": [
+          {
+            "system_night": "no",
+            "app_theme": "LIGHT",
+            "clock_sample": [
+              36,
+              12,
+              110,
+              54
+            ],
+            "background": [
+              250,
+              248,
+              255
+            ],
+            "foreground": [
+              100,
+              99,
+              102
+            ],
+            "background_luminance": 0.9467879678938796,
+            "contrast_ratio": 5.666
+          },
+          {
+            "system_night": "no",
+            "app_theme": "DARK",
+            "clock_sample": [
+              36,
+              12,
+              110,
+              54
+            ],
+            "background": [
+              18,
+              19,
+              24
+            ],
+            "foreground": [
+              7,
+              8,
+              10
+            ],
+            "background_luminance": 0.006602908273823319,
+            "contrast_ratio": 1.08
+          },
+          {
+            "system_night": "yes",
+            "app_theme": "LIGHT",
+            "clock_sample": [
+              36,
+              12,
+              110,
+              54
+            ],
+            "background": [
+              250,
+              248,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255
+            ],
+            "background_luminance": 0.9467879678938796,
+            "contrast_ratio": 1.053
+          },
+          {
+            "system_night": "yes",
+            "app_theme": "DARK",
+            "clock_sample": [
+              36,
+              12,
+              110,
+              54
+            ],
+            "background": [
+              18,
+              19,
+              24
+            ],
+            "foreground": [
+              255,
+              255,
+              255
+            ],
+            "background_luminance": 0.006602908273823319,
+            "contrast_ratio": 18.55
+          }
+        ]
+      },
+      "combined_board_size": {
+        "status": "known_cap_reproduced_in_shared_core",
+        "maximum_payload_bytes": 262144,
+        "effect": "Individual valid replicas with a larger combined state reject their merge. Standalone codec observation."
+      },
+      "dense_queue_stops_moving": {
+        "status": "reproduced_in_packaged_workspace_commands_and_shared_core",
+        "observation": {
+          "platform": "Linux",
+          "jar_sha256": "9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+          "cards": 4,
+          "first_effective_move_ignored": 1101,
+          "maximum_rank_length": 256,
+          "last_order_survived_reopen": true
+        },
+        "windows_artifact": 15654050725,
+        "reproduction": "Queue created through WorkspaceCommands with four cards, alternating the two middle cards after the first. Independent deterministic fixture failed on move 1125 with 2037-byte payload.",
+        "repetitions": [
+          {
+            "platform": "Linux",
+            "jar_sha256": "9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+            "cards": 4,
+            "first_effective_move_ignored": 1105,
+            "maximum_rank_length": 256,
+            "last_order_survived_reopen": true
+          },
+          {
+            "platform": "Linux",
+            "jar_sha256": "9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+            "cards": 4,
+            "first_effective_move_ignored": 1105,
+            "maximum_rank_length": 256,
+            "last_order_survived_reopen": true
+          },
+          {
+            "platform": "Linux",
+            "jar_sha256": "9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+            "cards": 4,
+            "first_effective_move_ignored": 1105,
+            "maximum_rank_length": 256,
+            "last_order_survived_reopen": true
+          },
+          {
+            "platform": "Linux",
+            "jar_sha256": "9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+            "cards": 4,
+            "first_effective_move_ignored": 1103,
+            "maximum_rank_length": 256,
+            "last_order_survived_reopen": true
+          },
+          {
+            "platform": "Linux",
+            "jar_sha256": "9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+            "cards": 4,
+            "first_effective_move_ignored": 1100,
+            "maximum_rank_length": 256,
+            "last_order_survived_reopen": true
+          }
+        ]
+      }
+    },
+    "native_attempts": [
+      {
+        "run": 46976082405,
+        "source": "c34b24d1a86e4b433d91713daac2184b7aedcf09",
+        "windows": {
+          "job": 143803801715,
+          "artifact": 15656902930,
+          "failure": "Portable native drag timed out. Separate stage identity probe completed before timeout."
+        },
+        "android_api28": {
+          "job": 143804841311,
+          "artifact": 15656193446,
+          "failure": "Emulator wrapper invoked each script line separately, discarding shell variables and rejecting multiline conditional."
+        },
+        "android_api35": {
+          "job": 143804841303,
+          "failure": "Same workflow shell defect. Did not credit native assertions."
+        }
+      },
+      {
+        "run": 46988346279,
+        "source": "cb806fc4ad7bb86db7507fb5ea3815ead7ccb06d",
+        "windows": {
+          "artifact": 15662872540,
+          "sha256": "08353a401cbfe2213d48bae4b552baa0b7da3098df3f18f96d828bd68d940223",
+          "stage_identity": {
+            "before": {
+              "columns": [
+                {
+                  "id": "461244e3-9d81-3152-9350-232077668d3b",
+                  "role": "HANDOVER",
+                  "stageId": "00000000-0000-0000-0000-000000000002",
+                  "name": "Review stage"
+                }
+              ],
+              "cardColumn": "461244e3-9d81-3152-9350-232077668d3b",
+              "fact": {
+                "columnId": "461244e3-9d81-3152-9350-232077668d3b",
+                "comment": "Stage note before applying template"
+              }
+            },
+            "after_reopen": {
+              "columns": [
+                {
+                  "id": "461244e3-9d81-3152-9350-232077668d3b",
+                  "role": "QUEUE",
+                  "stageId": "00000000-0000-0000-0000-000000000001",
+                  "name": "Review stage"
+                },
+                {
+                  "id": "7f1c8e35-9e23-3c47-a92f-5140c11d0429",
+                  "role": "HANDOVER",
+                  "stageId": "00000000-0000-0000-0000-000000000002",
+                  "name": "Review stage"
+                }
+              ],
+              "cardColumn": "461244e3-9d81-3152-9350-232077668d3b",
+              "fact": {
+                "columnId": "461244e3-9d81-3152-9350-232077668d3b",
+                "comment": "Stage note before applying template"
+              }
+            },
+            "sqlite_reopened": true,
+            "stable_stage_preserved": false,
+            "jar_sha256": "3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98",
+            "platform": "Windows Server 2022"
+          },
+          "mouse_proof": "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, and editor save-on-back passed.",
+          "originals_reviewed": {
+            "board-reopen.png": "a989e3fc463b3fa5b4ad806f3ad755d1f5c22c0b940182f4424795365348e2b2",
+            "board-drag.png": "1136a0643023c96b0682f307b9024b5304462bcf5a53260a1dedb238411e5f31",
+            "editor.png": "b0c9181067be65052c09d69f52a0affb52bac882e8014a5083d1f5ed68e54c9c",
+            "mouse-hold.png": "04a850c283e65d5b2e3f580d1e763160157f9d95bd4e6e7d0da95c9aaf929b33"
+          },
+          "limitation": "Board-drag frame immediately after editor close showed toolbar with no visible lanes. Mouse hold, editor, and reopened board have expected content; production persistence and gesture assertions passed."
+        },
+        "android28": {
+          "artifact": 15661983177,
+          "sha256": "d123a439d40e43452d2f88b4b5d16fcea7fa93973b677a2882a6bfa8a5dd27ba",
+          "synchronization": {
+            "apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1",
+            "windows_core_sha256": "3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98",
+            "api": 28,
+            "body_bytes_per_note": 200000,
+            "heap_growth_limit": "",
+            "source": "Android client",
+            "cases": [
+              {
+                "source": "android",
+                "received_notes": 170,
+                "received_wire_bytes": 34113732,
+                "phone_result": "completed",
+                "offered_notes": 170,
+                "windows_stored_notes": 170,
+                "windows_received_android_marker": false,
+                "android_stored_notes": 170,
+                "android_accepted_reverse_note": true,
+                "android_integrity": "ok"
+              },
+              {
+                "source": "windows",
+                "received_notes": 1,
+                "received_wire_bytes": 34115440,
+                "phone_result": "completed",
+                "offered_notes": 170,
+                "windows_stored_notes": 170,
+                "windows_received_android_marker": true,
+                "android_stored_notes": 170,
+                "android_accepted_reverse_note": true,
+                "android_integrity": "ok"
+              }
+            ]
+          },
+          "appearance": {
+            "api": 28,
+            "apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1",
+            "cases": [
+              {
+                "system_night": "no",
+                "app_theme": "LIGHT",
+                "clock_sample": [
+                  36,
+                  12,
+                  110,
+                  54
+                ],
+                "background": [
+                  254,
+                  247,
+                  255
+                ],
+                "foreground": [
+                  102,
+                  99,
+                  102
+                ],
+                "background_luminance": 0.9481235917565033,
+                "contrast_ratio": 5.637
+              },
+              {
+                "system_night": "no",
+                "app_theme": "DARK",
+                "clock_sample": [
+                  36,
+                  12,
+                  110,
+                  54
+                ],
+                "background": [
+                  20,
+                  18,
+                  24
+                ],
+                "foreground": [
+                  8,
+                  7,
+                  10
+                ],
+                "background_luminance": 0.006472828622060327,
+                "contrast_ratio": 1.081
+              },
+              {
+                "system_night": "yes",
+                "app_theme": "LIGHT",
+                "clock_sample": [
+                  36,
+                  12,
+                  110,
+                  54
+                ],
+                "background": [
+                  254,
+                  247,
+                  255
+                ],
+                "foreground": [
+                  255,
+                  255,
+                  255
+                ],
+                "background_luminance": 0.9481235917565033,
+                "contrast_ratio": 1.052
+              },
+              {
+                "system_night": "yes",
+                "app_theme": "DARK",
+                "clock_sample": [
+                  36,
+                  12,
+                  110,
+                  54
+                ],
+                "background": [
+                  20,
+                  18,
+                  24
+                ],
+                "foreground": [
+                  255,
+                  255,
+                  255
+                ],
+                "background_luminance": 0.006472828622060327,
+                "contrast_ratio": 18.593
+              }
+            ]
+          },
+          "template_roles_visible": {
+            "before": [],
+            "after": [
+              "Место в очереди"
+            ]
+          },
+          "originals_reviewed": {
+            "appearance/system-no-app-dark.png": "9bd0f8aa27f3e1cbd989a9fdadaf6db0d35e2e7c1ac1043e9260358b541ead20",
+            "appearance/system-no-app-light.png": "fb75104f293472ccc84bd70432a39b278a875e0ca5670a885a840bea4eb93020",
+            "appearance/system-yes-app-dark.png": "dccd364acbc4736eba65dd172e522c94bef5368a926e5731f177dff6e5ede20b",
+            "appearance/system-yes-app-light.png": "594277532589ae2699f8d503e78cfcc81e54805004a6631decd1ca394bbf7fcb",
+            "sync/android/sync-170.png": "ad8b445f769cff672763e0335a52971fca39a4fb46d48ac19fe9d3d658783dba",
+            "sync/windows/sync-170.png": "b993c51e282688ae719310094fc75c2696954fcf242413222868dba6da896ffc",
+            "template/after.png": "63e34f78075b79dd4ffae717c13305bc030ddb76a2f47e803a62c37d4c81f4cd",
+            "template/before.png": "9c6cf54654257f767993e35746ec617a2a94ee06cce083632f0fdb59d2d40dc2",
+            "template/selected-template.png": "57ecc88da09cda4e84abf0d1df444319f15ce6e41edf1746f878f6459f95159e"
+          },
+          "template_sqlite_comparison": "Literal before/after JSON assertion failed after completed UI scenario and quick_check. Fixture omits default deleted; the canonical board encoder always writes it. A retry compares normalized metadata and writes both snapshots before assertions.",
+          "three_button_back_contrast": {
+            "system_no_app_dark": 5.374,
+            "system_no_app_light": 5.707,
+            "system_yes_app_dark": 1.114,
+            "system_yes_app_light": 3.431
+          }
+        },
+        "conclusion": "failure from literal JSON fixture assertion on both Android jobs; Windows passed",
+        "android35": {
+          "artifact": 15664531268,
+          "sha256": "ed9847c8af6aca6779fababbb2d43d686c0502b38a74cbd026f933dd25229cd4",
+          "synchronization": {
+            "apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1",
+            "windows_core_sha256": "3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98",
+            "api": 35,
+            "body_bytes_per_note": 200000,
+            "heap_growth_limit": "192m",
+            "source": "Android client",
+            "cases": [
+              {
+                "source": "android",
+                "received_notes": 170,
+                "received_wire_bytes": 34113723,
+                "phone_result": "completed",
+                "offered_notes": 170,
+                "windows_stored_notes": 170,
+                "windows_received_android_marker": false,
+                "android_stored_notes": 170,
+                "android_accepted_reverse_note": true,
+                "android_integrity": "ok"
+              },
+              {
+                "source": "windows",
+                "received_notes": 1,
+                "received_wire_bytes": 34115431,
+                "phone_result": "completed",
+                "offered_notes": 170,
+                "windows_stored_notes": 170,
+                "windows_received_android_marker": true,
+                "android_stored_notes": 170,
+                "android_accepted_reverse_note": true,
+                "android_integrity": "ok"
+              }
+            ]
+          },
+          "appearance": {
+            "api": 35,
+            "apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1",
+            "cases": [
+              {
+                "system_night": "no",
+                "app_theme": "LIGHT",
+                "clock_sample": [
+                  36,
+                  12,
+                  110,
+                  54
+                ],
+                "background": [
+                  250,
+                  248,
+                  255
+                ],
+                "foreground": [
+                  100,
+                  99,
+                  102
+                ],
+                "background_luminance": 0.9467879678938796,
+                "contrast_ratio": 5.666
+              },
+              {
+                "system_night": "no",
+                "app_theme": "DARK",
+                "clock_sample": [
+                  36,
+                  12,
+                  110,
+                  54
+                ],
+                "background": [
+                  18,
+                  19,
+                  24
+                ],
+                "foreground": [
+                  7,
+                  8,
+                  10
+                ],
+                "background_luminance": 0.006602908273823319,
+                "contrast_ratio": 1.08
+              },
+              {
+                "system_night": "yes",
+                "app_theme": "LIGHT",
+                "clock_sample": [
+                  36,
+                  12,
+                  110,
+                  54
+                ],
+                "background": [
+                  250,
+                  248,
+                  255
+                ],
+                "foreground": [
+                  255,
+                  255,
+                  255
+                ],
+                "background_luminance": 0.9467879678938796,
+                "contrast_ratio": 1.053
+              },
+              {
+                "system_night": "yes",
+                "app_theme": "DARK",
+                "clock_sample": [
+                  36,
+                  12,
+                  110,
+                  54
+                ],
+                "background": [
+                  18,
+                  19,
+                  24
+                ],
+                "foreground": [
+                  255,
+                  255,
+                  255
+                ],
+                "background_luminance": 0.006602908273823319,
+                "contrast_ratio": 18.55
+              }
+            ]
+          },
+          "memory_abba": {
+            "api": 35,
+            "fixture": "one synthetic note",
+            "apks": {
+              "previous": "7e429e93b7edd032de108a836b43685098a83a63cf1c9dc15504394a99f42ee2",
+              "candidate": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1"
+            },
+            "settled_medians_kib": {
+              "previous": 38819.5,
+              "candidate": 38837.0
+            },
+            "samples": [
+              {
+                "package": "previous",
+                "install_sequence": 0,
+                "iteration": 0,
+                "immediate": {
+                  "readings_kib": [
+                    34466,
+                    38762,
+                    38706
+                  ],
+                  "median_kib": 38706
+                },
+                "settled": {
+                  "readings_kib": [
+                    41778,
+                    41758,
+                    41758
+                  ],
+                  "median_kib": 41758
+                }
+              },
+              {
+                "package": "previous",
+                "install_sequence": 0,
+                "iteration": 1,
+                "immediate": {
+                  "readings_kib": [
+                    33876,
+                    38685,
+                    38629
+                  ],
+                  "median_kib": 38629
+                },
+                "settled": {
+                  "readings_kib": [
+                    38908,
+                    38888,
+                    38884
+                  ],
+                  "median_kib": 38888
+                }
+              },
+              {
+                "package": "previous",
+                "install_sequence": 0,
+                "iteration": 2,
+                "immediate": {
+                  "readings_kib": [
+                    33596,
+                    38573,
+                    38517
+                  ],
+                  "median_kib": 38517
+                },
+                "settled": {
+                  "readings_kib": [
+                    38752,
+                    38728,
+                    38728
+                  ],
+                  "median_kib": 38728
+                }
+              },
+              {
+                "package": "candidate",
+                "install_sequence": 1,
+                "iteration": 0,
+                "immediate": {
+                  "readings_kib": [
+                    34444,
+                    38828,
+                    38772
+                  ],
+                  "median_kib": 38772
+                },
+                "settled": {
+                  "readings_kib": [
+                    41843,
+                    41823,
+                    41819
+                  ],
+                  "median_kib": 41823
+                }
+              },
+              {
+                "package": "candidate",
+                "install_sequence": 1,
+                "iteration": 1,
+                "immediate": {
+                  "readings_kib": [
+                    33654,
+                    38621,
+                    38561
+                  ],
+                  "median_kib": 38561
+                },
+                "settled": {
+                  "readings_kib": [
+                    38729,
+                    38709,
+                    38709
+                  ],
+                  "median_kib": 38709
+                }
+              },
+              {
+                "package": "candidate",
+                "install_sequence": 1,
+                "iteration": 2,
+                "immediate": {
+                  "readings_kib": [
+                    33793,
+                    38793,
+                    38741
+                  ],
+                  "median_kib": 38741
+                },
+                "settled": {
+                  "readings_kib": [
+                    38915,
+                    38887,
+                    38887
+                  ],
+                  "median_kib": 38887
+                }
+              },
+              {
+                "package": "candidate",
+                "install_sequence": 2,
+                "iteration": 0,
+                "immediate": {
+                  "readings_kib": [
+                    34471,
+                    38811,
+                    38755
+                  ],
+                  "median_kib": 38755
+                },
+                "settled": {
+                  "readings_kib": [
+                    41843,
+                    41823,
+                    41823
+                  ],
+                  "median_kib": 41823
+                }
+              },
+              {
+                "package": "candidate",
+                "install_sequence": 2,
+                "iteration": 1,
+                "immediate": {
+                  "readings_kib": [
+                    33767,
+                    38642,
+                    38570
+                  ],
+                  "median_kib": 38570
+                },
+                "settled": {
+                  "readings_kib": [
+                    38801,
+                    38781,
+                    38781
+                  ],
+                  "median_kib": 38781
+                }
+              },
+              {
+                "package": "candidate",
+                "install_sequence": 2,
+                "iteration": 2,
+                "immediate": {
+                  "readings_kib": [
+                    33817,
+                    38700,
+                    38640
+                  ],
+                  "median_kib": 38640
+                },
+                "settled": {
+                  "readings_kib": [
+                    38811,
+                    38787,
+                    38787
+                  ],
+                  "median_kib": 38787
+                }
+              },
+              {
+                "package": "previous",
+                "install_sequence": 3,
+                "iteration": 0,
+                "immediate": {
+                  "readings_kib": [
+                    34306,
+                    38673,
+                    38625
+                  ],
+                  "median_kib": 38625
+                },
+                "settled": {
+                  "readings_kib": [
+                    41689,
+                    41669,
+                    41669
+                  ],
+                  "median_kib": 41669
+                }
+              },
+              {
+                "package": "previous",
+                "install_sequence": 3,
+                "iteration": 1,
+                "immediate": {
+                  "readings_kib": [
+                    33654,
+                    38656,
+                    38600
+                  ],
+                  "median_kib": 38600
+                },
+                "settled": {
+                  "readings_kib": [
+                    38767,
+                    38751,
+                    38751
+                  ],
+                  "median_kib": 38751
+                }
+              },
+              {
+                "package": "previous",
+                "install_sequence": 3,
+                "iteration": 2,
+                "immediate": {
+                  "readings_kib": [
+                    33669,
+                    38651,
+                    38595
+                  ],
+                  "median_kib": 38595
+                },
+                "settled": {
+                  "readings_kib": [
+                    38758,
+                    38734,
+                    38734
+                  ],
+                  "median_kib": 38734
+                }
+              }
+            ]
+          },
+          "template_roles_visible": {
+            "before": [],
+            "after": [
+              "Место в очереди"
+            ]
+          },
+          "originals_reviewed": {
+            "appearance/system-no-app-dark.png": "d99130688466afa46116421de770a1e7e832326d50e9812e4630bd892857a6b0",
+            "appearance/system-no-app-light.png": "2bcff386402b816955d7bd6ed2e730d0efc2b87525ffeae796a45cc0d155b6fa",
+            "appearance/system-yes-app-dark.png": "55dcc2a9c68362115087abee31116fea0c9d20f6f015711d5258e9d16acdf629",
+            "appearance/system-yes-app-light.png": "f7d8d85870d866159342a53995b3983bce4beedec28c093f66eca6ee7b6dd8ec",
+            "sync/android/sync-170.png": "38538ed4e25562b9e0661751f31456fab8392ae451599656afe34abe1c7230f3",
+            "sync/windows/sync-170.png": "4946c8e98fb75cd4af5077172003f47301471258239ba7983d4443a76410f9e1",
+            "template/after.png": "43721b49f4a5c180b657dd5e2b2eefb84c51934ce134ab609fb63d2a20ed9148",
+            "template/before.png": "43d4ba4539b48237e83bffd121ae080618d5e5b19fb27059a18d6c70a7c9cf94",
+            "template/selected-template.png": "0d072c1ec59e9d1c45bae9f6fad351435a04baf1969334e03697bbea20c2fe30"
+          },
+          "template_sqlite_comparison": "Literal before/after JSON assertion failed after completed UI scenario and quick_check. Fixture omits default deleted; the canonical board encoder always writes it. A retry compares normalized metadata and writes both snapshots before assertions."
+        }
+      }
+    ],
+    "calendar_windows": {
+      "artifact": 15654050725,
+      "source": "e2f232332ccc8f19231c0281353c4f05611fdc06",
+      "scope": "exact Windows package core on host JVM against host Gregorian and IANA reference",
+      "observations": {
+        "months": 2412,
+        "grid_cells_checked": 101304,
+        "deadline_days_checked": 54795,
+        "daylight_short_days": 78,
+        "daylight_long_days": 80,
+        "zones": [
+          "UTC",
+          "Europe/Moscow",
+          "Europe/Vilnius",
+          "Europe/Dublin",
+          "Africa/Casablanca",
+          "America/Los_Angeles",
+          "America/New_York",
+          "America/St_Johns",
+          "America/Sao_Paulo",
+          "Asia/Kathmandu",
+          "Asia/Kolkata",
+          "Pacific/Kiritimati",
+          "Pacific/Auckland",
+          "Australia/Lord_Howe",
+          "Pacific/Apia"
+        ],
+        "zone_rule_mismatch_count": 0,
+        "first_zone_rule_mismatches": []
+      }
+    },
+    "refactor_pss_recheck": {
+      "artifact": 15664531268,
+      "api": 35,
+      "baseline_version_code": 99,
+      "candidate_version_code": 100,
+      "difference_kib": 17.5,
+      "conclusion": "The code99→100 single-upgrade PSS difference did not recur in matched settled ABBA runs."
+    },
+    "scheduling": {
+      "other_gradle_run": 46989876028,
+      "explanation": "Existing repository Gradle audit launched independently; active runs monitored. Timed persistence uses exact packaged Windows classes and corresponding native SQLite resource on the Linux JVM. The staged API28/35 checks use the verified code101 APK. No product fixes are in progress."
+    },
+    "checkpoint_utc": "2026-12-02T23:06:08.008136+00:00"
   },
   "fix_and_verify": {
     "target_active_ms": 14400000,
