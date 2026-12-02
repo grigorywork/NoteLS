@@ -6,7 +6,7 @@
   "clock": "Monotonic non-overlapping intervals. CI waits, idle time and unmeasured intervals excluded.",
   "refactor": {
     "target_active_ms": null,
-    "active_ms": 165133,
+    "active_ms": 218543,
     "intervals": [
       {
         "scope": "Выделение общего кодека и проверка эквивалентности до фиксации исходников",
@@ -39,6 +39,30 @@
         "active_ms": 22424,
         "excluded_ms": 0,
         "evidence": "Verified peer artifact 15646559872 and visually reviewed all four originals. Native Android focused workflow 46957554075 dispatched after Windows completed."
+      },
+      {
+        "scope": "Независимая проверка содержимого JAR из переносимой Windows-сборки",
+        "started_at_utc": "2026-12-02T19:58:45.061+00:00",
+        "ended_at_utc": "2026-12-02T19:58:57.155+00:00",
+        "active_ms": 12094,
+        "excluded_ms": 0,
+        "evidence": "Verified portable archive size and digest, codec class and references from the actual application JAR."
+      },
+      {
+        "scope": "Сравнение сериализации и предельных размеров на фактических байткодах двух Windows-сборок",
+        "started_at_utc": "2026-12-02T19:59:55.844+00:00",
+        "ended_at_utc": "2026-12-02T20:00:14.418+00:00",
+        "active_ms": 18574,
+        "excluded_ms": 0,
+        "evidence": "12 identical codec cases on exact Windows package JARs under host JVM. Included Unicode, tombstones, byte boundary and rejected invalid input."
+      },
+      {
+        "scope": "Проверка точного Android-прогона и запуск полной проверки того же кода",
+        "started_at_utc": "2026-12-02T20:02:15.037+00:00",
+        "ended_at_utc": "2026-12-02T20:02:37.779+00:00",
+        "active_ms": 22742,
+        "excluded_ms": 0,
+        "evidence": "Android focused build 46957554075 passed 34 tests, lint and debug packaging; Room 23 export matched. Same product tree integrated into main."
       }
     ],
     "windows": {
@@ -107,14 +131,126 @@
             "peer-evidence/desktop-roundtrip.txt": "PhoneInteropSynthetic received by desktop",
             "peer-evidence/trusted-pairing.txt": "The signed Android peer negotiated trusted pairing"
           }
+        },
+        "windows-refactor-portable": {
+          "id": 15645438041,
+          "run": 46955607950,
+          "source": "2643413f9ec5020031e1e6559d6cfca1901dd8b5",
+          "archive_sha256": "8856dbfaa2b2bc0d138765107806865b917d1c2deca162b34f10c51865e1d28d",
+          "archive_bytes": 79226473,
+          "jar": "app/NoteLS-Desktop-25aac9dc9856788462edb3d3c4a50cc.jar",
+          "jar_sha256": "3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98",
+          "codec_class": "com/notessync/app/notes/board/BoardTemplatePayload",
+          "verified_runtime_references": [
+            "com/notessync/desktop/DesktopWorkspaceKt.class",
+            "com/notessync/app/sync/core/WorkspaceValidationKt.class"
+          ]
+        }
+      },
+      "codec_compatibility": {
+        "host": "Linux JVM running the Windows distribution JARs",
+        "baseline": {
+          "id": 15637516881,
+          "run": 46935250228,
+          "source": "1b88120761a6f77070298d836d8d1a47ad7793be",
+          "archive_sha256": "09cf07d423337202968109dde64b70e60d7b5b476230e8507ab9a952354b7b45",
+          "archive_bytes": 79226518
+        },
+        "candidate": {
+          "id": 15645438041,
+          "run": 46955607950,
+          "source": "2643413f9ec5020031e1e6559d6cfca1901dd8b5",
+          "archive_sha256": "8856dbfaa2b2bc0d138765107806865b917d1c2deca162b34f10c51865e1d28d",
+          "archive_bytes": 79226473
+        },
+        "cases": {
+          "unicode_escaped_json": {
+            "result": "accepted",
+            "sha256": "105b8302b1e56c446bf3027b4338d2f88ff29ee3b0b1caaac949881972737076"
+          },
+          "max_columns_and_unicode_names": {
+            "result": "accepted",
+            "sha256": "aacfecef9dbbe6748bc9b1cefae7855bb4c22e25ce7f830c47cc02ad66fb9ea6"
+          },
+          "tombstone_roundtrip": {
+            "result": "accepted",
+            "sha256": "3f67db6dd9aee54a43bbf5a62630cf03d9693c00cd16e55ddc10126d1ec6cb16"
+          },
+          "utf8_exact_byte_limit": {
+            "result": "accepted",
+            "sha256": "73ff4e7db99cce3fa21d946140a40c418b932378aa6c7171220758e0111dcacb"
+          },
+          "utf8_one_byte_over": {
+            "result": "rejected",
+            "exception": "java.lang.IllegalArgumentException"
+          },
+          "empty_document": {
+            "result": "rejected",
+            "exception": "java.lang.IllegalArgumentException"
+          },
+          "mismatched_template_id": {
+            "result": "rejected",
+            "exception": "java.lang.IllegalArgumentException"
+          },
+          "duplicate_stage_id": {
+            "result": "rejected",
+            "exception": "java.lang.IllegalArgumentException"
+          },
+          "too_many_stages": {
+            "result": "rejected",
+            "exception": "java.lang.IllegalArgumentException"
+          },
+          "blank_name": {
+            "result": "rejected",
+            "exception": "java.lang.IllegalArgumentException"
+          },
+          "zero_revision": {
+            "result": "rejected",
+            "exception": "java.lang.IllegalArgumentException"
+          },
+          "unknown_json_member": {
+            "result": "rejected",
+            "exception": "kotlinx.serialization.json.internal.JsonDecodingException"
+          }
         }
       }
     },
     "android_target": {
       "run": 46957554075,
-      "status": "in_progress",
+      "status": "success",
       "app_source": "2643413f9ec5020031e1e6559d6cfca1901dd8b5",
-      "workflow_source": "74a6d4fc50da94c5693914402d6e3d6455e658ca"
+      "workflow_source": "74a6d4fc50da94c5693914402d6e3d6455e658ca",
+      "debug_apk_artifact": 15645729277,
+      "tests": {
+        "id": 15646567923,
+        "run": 46957554075,
+        "source": "74a6d4fc50da94c5693914402d6e3d6455e658ca",
+        "archive_sha256": "2f01ba1483c996a92b67e4b592ad8e6bb08e52bb8c160876fc98d92603fbcb3f",
+        "archive_bytes": 60554,
+        "tests": 34,
+        "failures": 0,
+        "ignored": 0,
+        "lint": {
+          "Fatal": 0,
+          "Error": 0,
+          "Warning": 30
+        },
+        "test_class_count": 11,
+        "checked_at_utc": "2026-12-02T20:02:15.121865+00:00"
+      },
+      "room": {
+        "id": 15645914125,
+        "run": 46957554075,
+        "source": "74a6d4fc50da94c5693914402d6e3d6455e658ca",
+        "archive_sha256": "330df1dd007607fcc9d6367757158e73a179f3946e32c5839cb2a80c1db1a089",
+        "archive_bytes": 41344,
+        "room_schema_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
+        "checked_at_utc": "2026-12-02T20:02:15.183616+00:00"
+      }
+    },
+    "main_integration": "f34648dbbeb14086e7f1f732dfd34e1dd325bdcc",
+    "android_full": {
+      "status": "requested_by_this_documentation_commit"
     }
   },
   "audit": {
