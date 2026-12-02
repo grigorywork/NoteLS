@@ -9,9 +9,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.awt.Rectangle
 import java.awt.Robot
-import java.awt.Toolkit
 import java.awt.Window
-import java.awt.datatransfer.StringSelection
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 import java.nio.file.Files
@@ -27,7 +25,7 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     val final = lanes.last()
     val register = store.current.notes.values.single { it.content == "Проверить комплект документов" }.syncId
     val other = store.current.notes.values.single { it.title == "Аксонометрия" }.syncId
-    val editedTitle = "Реестр · Windows"
+    val editedTitle = "4277"
     fun queueOrder() = board().orderedNoteIds(listOf(register, other).filter {
         board().visibleColumnId(it) == queue
     }, queue)
@@ -120,16 +118,29 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     }
     until("The native click did not open the task editor") { geometry.editorId == register }
     delay(230)
-    sample("editor.png")
+    val editorField = center(geometry.editorField)
     withContext(Dispatchers.IO) {
-        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(editedTitle), null)
+        move(editorField)
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK)
+        Thread.sleep(60)
+        robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
+        Thread.sleep(60)
         robot.keyPress(KeyEvent.VK_CONTROL)
         robot.keyPress(KeyEvent.VK_A)
         robot.keyRelease(KeyEvent.VK_A)
-        robot.keyPress(KeyEvent.VK_V)
-        robot.keyRelease(KeyEvent.VK_V)
         robot.keyRelease(KeyEvent.VK_CONTROL)
-        Thread.sleep(220)
+        Thread.sleep(60)
+        for (letter in editedTitle) {
+            val key = KeyEvent.getExtendedKeyCodeForChar(letter.code)
+            robot.keyPress(key)
+            Thread.sleep(40)
+            robot.keyRelease(key)
+            Thread.sleep(35)
+        }
+    }
+    until("The editor did not receive the title from the native keyboard") { geometry.editorTitle == editedTitle }
+    sample("editor.png")
+    withContext(Dispatchers.IO) {
         robot.keyPress(KeyEvent.VK_ESCAPE)
         robot.keyRelease(KeyEvent.VK_ESCAPE)
     }

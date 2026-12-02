@@ -170,6 +170,8 @@ internal class BoardGeometry {
     var viewport = Rect.Zero
     var draggedId: String? = null
     var editorId: String? = null
+    var editorField = Rect.Zero
+    var editorTitle: String? = null
     val lanes = mutableMapOf<String?, Rect>()
     val lists = mutableMapOf<String?, BoardList>()
     val cards = mutableMapOf<Pair<String?, String>, BoardCardBounds>()

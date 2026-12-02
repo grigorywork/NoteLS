@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -346,8 +348,12 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), ::back, save,
         canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true) {
         DisposableEffect(boardProbe, note?.syncId) {
-            onDispose { boardProbe?.editorId = null }
+            onDispose {
+                boardProbe?.editorId = null
+                boardProbe?.editorTitle = null
+            }
         }
+        SideEffect { boardProbe?.editorTitle = draft.title }
         LaunchedEffect(note) { titleFocus.requestFocus() }
         if (reload != null) {
             Text(t("Запись обновилась. Загрузите свежую версию перед сохранением.",
@@ -389,7 +395,10 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                     if (draft.title == value.text) titleComposition = value.composition
                 }
             }, Modifier.fillMaxWidth().focusRequester(titleFocus).then(shortcuts).then(if (boardProbe == null) Modifier else
-                Modifier.onGloballyPositioned { boardProbe.editorId = note?.syncId }),
+                Modifier.onGloballyPositioned {
+                    boardProbe.editorId = note?.syncId
+                    boardProbe.editorField = it.boundsInRoot()
+                }),
             singleLine = true, readOnly = readOnly,
             label = { Text(t("Заголовок", "Title")) })
         if (readOnlyBody && !readOnly) Text(t("Текст доступен для просмотра.", "The text is available for viewing."))
