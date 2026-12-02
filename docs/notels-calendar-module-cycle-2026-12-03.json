@@ -1,0 +1,150 @@
+{
+  "phase": "refactor",
+  "refactor": {
+    "active_ms": 532342,
+    "intervals": [
+      {
+        "scope": "Проверка отключения старой сборочной части и сохранение исходников",
+        "ended_at_utc": "2026-12-02T21:00:23.467140+00:00",
+        "active_ms": 177334,
+        "evidence": "Static source equivalence, published staged commit 2c64889840d434bd5dfcc948f6c0ec78fcfa0758, CI 46969384751.",
+        "started_at_utc": "2026-12-02T20:57:26.132470+00:00"
+      },
+      {
+        "scope": "Сверка подписанного Android APK и исходного нативного прогона перед завершением рефакторинга",
+        "started_at_utc": "2026-12-02T21:08:04.988+00:00",
+        "ended_at_utc": "2026-12-02T21:08:44.655+00:00",
+        "active_ms": 39667,
+        "evidence": "Проверены постоянная подпись и DEX APK 1.10.79 и сохранено исходное отрицательное доказательство Android 15: системный диалог Pixel Launcher перекрыл NoteLS в прогоне 46966554069."
+      },
+      {
+        "scope": "Проверка артефакта Android с отключённой сборочной частью",
+        "started_at_utc": "2026-12-02T21:09:02.101+00:00",
+        "ended_at_utc": "2026-12-02T21:09:26.277+00:00",
+        "active_ms": 24175,
+        "evidence": "Проверен архив 15654553764: четыре класса Android-тестов прошли, lint без ошибок, Room 23 совпал, JAR содержит календарь и сроки."
+      },
+      {
+        "scope": "Сверка Windows и удаление отключённого генератора",
+        "started_at_utc": "2026-12-02T21:12:30.154+00:00",
+        "ended_at_utc": "2026-12-02T21:15:07.358+00:00",
+        "active_ms": 157203,
+        "evidence": "Проверены 28 Windows-тестов и запуск с отключённым генератором, удалён код генератора, чистый этап 4bd422e опубликован и проверяется прогоном 46972209420."
+      },
+      {
+        "scope": "Сверка артефакта Android после удаления генератора",
+        "started_at_utc": "2026-12-02T21:24:58.517+00:00",
+        "ended_at_utc": "2026-12-02T21:25:12.056+00:00",
+        "active_ms": 13539,
+        "evidence": "Чистая Android-ревизия отработала 21 тест без ошибок, lint без ошибок, Room 23 побайтно совпал. Архив 15657615994."
+      },
+      {
+        "scope": "Сверка чистой Windows-сборки и подготовка интеграции в main",
+        "started_at_utc": "2026-12-02T21:28:09.198+00:00",
+        "ended_at_utc": "2026-12-02T21:30:09.622+00:00",
+        "active_ms": 120424,
+        "evidence": "Чистая Windows-сборка запущена, 28 тестов прошли, проверены архив 15657691235, исходный PNG и отсутствие старого файла. Проверенная ветка интегрирована в main коммитом 8d8ef34."
+      }
+    ],
+    "open_interval": null,
+    "stages": {
+      "disabled": {
+        "source": "2c64889840d434bd5dfcc948f6c0ec78fcfa0758",
+        "diagnostic_source": "c16b5d9034bb82063d1787695d453033a7e0d6c3",
+        "run": 46969384751,
+        "conclusion": "success",
+        "android": {
+          "kind": "android",
+          "archive_sha256": "06d0db4c5a7b9d6b57c7f8dacc9e469deda889bef1fcfe8dffb9d72b21179548",
+          "tests": 21,
+          "failures": 0,
+          "ignored": 0,
+          "classes": [
+            "com/notessync/app/ui/calendar/CalendarMath.class",
+            "com/notessync/app/ui/tasks/TaskDeadlines.class"
+          ],
+          "lint_errors": 0,
+          "schema_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
+          "artifact": 15654553764
+        },
+        "windows": {
+          "kind": "windows",
+          "archive_sha256": "2d86a4ef2544e110fdbb22f2ecdfaddc24efd71db96336b3d3f42a96bbd9c2c5",
+          "tests": 28,
+          "failures": 0,
+          "ignored": 0,
+          "classes": [
+            "com/notessync/app/ui/calendar/CalendarMath.class",
+            "com/notessync/app/ui/tasks/TaskDeadlines.class"
+          ],
+          "portable_window_png_sha256": "b026a9778db4a204c5b3bc903ef4f8b742fa819d5fcbb7137e15b7c3323a96d3",
+          "artifact": 15655362099
+        }
+      },
+      "removed": {
+        "source": "4bd422e1c946c12bc70fe7ed445a3846f58c3be9",
+        "diagnostic_source": "b4b12474aa1563e085ff4b8d7d897eb8a00c01df",
+        "run": 46972209420,
+        "conclusion": "success",
+        "android": {
+          "kind": "android",
+          "archive_sha256": "d778ab85c1bd1fb59726a4ba4d2d4db79794f0d4895b8222856507b049a7239b",
+          "tests": 21,
+          "failures": 0,
+          "ignored": 0,
+          "classes": [
+            "com/notessync/app/ui/calendar/CalendarMath.class",
+            "com/notessync/app/ui/tasks/TaskDeadlines.class"
+          ],
+          "lint_errors": 0,
+          "schema_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
+          "artifact": 15657615994
+        },
+        "windows": {
+          "kind": "windows",
+          "archive_sha256": "0a8c65ced99832530d331cbe6a18fd85a95f17abc60bec04428d9a8e0c7d86f8",
+          "tests": 28,
+          "failures": 0,
+          "ignored": 0,
+          "classes": [
+            "com/notessync/app/ui/calendar/CalendarMath.class",
+            "com/notessync/app/ui/tasks/TaskDeadlines.class"
+          ],
+          "portable_window_png_sha256": "2469fa275e62ee89b3724e207bde64731db9aa4f5afdd30fde321e9b4ddb670d",
+          "artifact": 15657691235
+        }
+      }
+    },
+    "prior_android_native_negative": {
+      "run": 46966554069,
+      "artifact": 15651998272,
+      "signed_apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1",
+      "capture_sha256": "f1182f675aaee48ca97fbbb339da3a4ab461ad53cfdcea55ba2d011cba0aa0b1",
+      "observed": "Pixel Launcher ANR system dialog overlays NoteLS in the fresh failure capture of Android 15. The app screen and overflow button are visible behind it. This is negative evidence; the launcher in-app check did not run through."
+    },
+    "main_integration": "8d8ef341eb84c143fd47bae0265d3b3d35df9087",
+    "android_full": {
+      "status": "requested_by_this_documentation_commit"
+    }
+  },
+  "audit": {
+    "active_ms": 0,
+    "target_active_ms": 14400000,
+    "intervals": []
+  },
+  "fix_and_verify": {
+    "active_ms": 0,
+    "target_active_ms": 14400000,
+    "intervals": []
+  },
+  "base": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
+  "windows_date_exe": {
+    "source": "e2f232332ccc8f19231c0281353c4f05611fdc06",
+    "documentation": "08df5d39f7e36f85cf088b361e7a9aa49e6b2845",
+    "run": 46965958865,
+    "artifact": 15654575615,
+    "version": "1.10.80",
+    "sha256": "5039934fed68166dc1973f93b16525397111972628cd9456659a3aca79ebbf32"
+  },
+  "clock": "Интервалы измерены монотонным таймером. Ожидание CI, простой и время без открытого интервала не засчитаны."
+}
