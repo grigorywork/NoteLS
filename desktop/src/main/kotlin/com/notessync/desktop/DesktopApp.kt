@@ -81,7 +81,6 @@ import com.notessync.app.notes.board.QueueTarget
 import com.notessync.app.notes.diary.DiaryPrivacy
 import com.notessync.app.security.PasswordProtector
 import com.notessync.app.security.PasswordRecord
-import com.notessync.app.sync.core.SyncWorkGate
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookDto
 import kotlinx.coroutines.CancellationException
@@ -193,7 +192,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         onFailure: (() -> Unit)? = null, exclusiveSync: Boolean = false, action: () -> Unit) {
         if (writing) return
         val token = generation.get()
-        val lease = if (exclusiveSync) SyncWorkGate.pauseAutomatic() else null
+        val lease = if (exclusiveSync) store.syncGate.pauseAutomatic() else null
         writing = true
         scope.launch {
             try {
@@ -207,7 +206,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                             action()
                         }
                     }
-                    if (exclusiveSync) SyncWorkGate.transfer(automatic = false) { edit() } else edit()
+                    if (exclusiveSync) store.syncGate.transfer(automatic = false) { edit() } else edit()
                 }
                 if (generation.get() == token) after()
             } catch (cancel: CancellationException) {

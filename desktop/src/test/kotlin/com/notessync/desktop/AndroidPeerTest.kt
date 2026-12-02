@@ -90,7 +90,7 @@ class AndroidPeerTest {
                         }
                         val phases = MutableStateFlow(AutoPhase.PAIR_FIRST)
                         val engine = AutomaticEngine(this, network, known, DesktopSyncSource(desktop), desktop.current.deviceId,
-                            "NoteLS Windows", flowOf(Unit), { phases.value = it.phase })
+                            "NoteLS Windows", flowOf(Unit), { phases.value = it.phase }, workGate = desktop.syncGate)
                         try {
                             engine.start()
                             withTimeout(45_000) { phases.first { it == AutoPhase.SUCCESS } }

@@ -1,5 +1,6 @@
 package com.notessync.desktop
 
+import com.notessync.app.sync.core.SyncTransferGate
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookDto
@@ -44,6 +45,7 @@ internal fun dataDirectory(): Path {
 
 /** A process holds the directory lock for its lifetime. Only committed snapshots reach collectors. */
 internal class DesktopStore(val directory: Path) : Closeable {
+    val syncGate = SyncTransferGate()
     private val lockChannel: FileChannel
     private val database: DesktopDatabase
     private val state: MutableStateFlow<Library>

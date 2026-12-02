@@ -11,7 +11,6 @@ import com.notessync.app.sync.core.SyncResources
 import com.notessync.app.sync.core.SyncResult
 import com.notessync.app.sync.core.SyncSession
 import com.notessync.app.sync.core.SyncVersion
-import com.notessync.app.sync.core.SyncWorkGate
 import com.notessync.app.sync.core.VerifiedAttachmentSink
 import com.notessync.app.sync.crypto.PairingHandshake
 import com.notessync.app.sync.crypto.PairingSecret
@@ -207,7 +206,7 @@ internal suspend fun exchange(
     client: Boolean,
     established: com.notessync.app.sync.crypto.SessionCrypto? = null,
     known: TrustedPeers? = null
-): SyncResult = SyncWorkGate.transfer(automatic = false) {
+): SyncResult = store.syncGate.transfer(automatic = false) {
     val started = System.currentTimeMillis()
     socket.tcpNoDelay = true
     socket.soTimeout = 5_000

@@ -33,7 +33,6 @@ import com.google.zxing.qrcode.QRCodeWriter
 import com.notessync.app.sync.auto.AutoPhase
 import com.notessync.app.sync.core.SyncResources
 import com.notessync.app.sync.core.SyncResult
-import com.notessync.app.sync.core.SyncWorkGate
 import com.notessync.app.sync.crypto.PairingSecret
 import com.notessync.app.sync.qr.SyncQr
 import kotlinx.coroutines.CancellationException
@@ -85,7 +84,7 @@ internal fun SyncDialog(store: DesktopStore, automatic: DesktopAutomaticSync?, a
     fun start(local: Invitation? = null, block: suspend (SyncResources) -> SyncResult) {
         if (busy) return
         val owned = SyncResources()
-        val pause = SyncWorkGate.pauseAutomatic()
+        val pause = store.syncGate.pauseAutomatic()
         current = owned
         invitation = local
         busy = true

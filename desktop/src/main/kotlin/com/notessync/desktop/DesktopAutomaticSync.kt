@@ -3,7 +3,6 @@ package com.notessync.desktop
 import com.notessync.app.sync.auto.AutoPhase
 import com.notessync.app.sync.auto.AutoStatus
 import com.notessync.app.sync.auto.AutomaticEngine
-import com.notessync.app.sync.core.SyncWorkGate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +22,7 @@ import kotlinx.coroutines.launch
 import java.io.Closeable
 import java.util.concurrent.atomic.AtomicReference
 
-internal class DesktopAutomaticSync(store: DesktopStore, parent: CoroutineScope) : Closeable {
+internal class DesktopAutomaticSync(private val store: DesktopStore, parent: CoroutineScope) : Closeable {
     val peers = DesktopTrustedPeers(store.directory)
     private val job = SupervisorJob(parent.coroutineContext[kotlinx.coroutines.Job])
     private val scope = CoroutineScope(parent.coroutineContext + job + Dispatchers.IO)
@@ -40,7 +39,7 @@ internal class DesktopAutomaticSync(store: DesktopStore, parent: CoroutineScope)
         scope.launch { peers.load() }
         scope.launch {
             combine(visible, store.library.map { it.settings.autoSync }.distinctUntilChanged(), peers.state,
-                SyncWorkGate.pauses, retry) { open, enabled, trust, paused, step ->
+                store.syncGate.pauses, retry) { open, enabled, trust, paused, step ->
                 Eligibility(open, enabled, trust.ready, trust.available, trust.peers.map { it.id to it.revision }.sortedBy { it.first },
                     paused > 0, step)
             }.distinctUntilChanged().collectLatest { eligibility ->
@@ -66,7 +65,7 @@ internal class DesktopAutomaticSync(store: DesktopStore, parent: CoroutineScope)
                             .distinctUntilChanged().map { Unit }
                         engine = AutomaticEngine(scope, DesktopAutoNetwork(address), peers, DesktopSyncSource(store),
                             store.current.deviceId, desktopDeviceName(), changes,
-                            report = { if (running.get() === engine) status.value = it })
+                            report = { if (running.get() === engine) status.value = it }, workGate = store.syncGate)
                         running.set(engine)
                         try {
                             engine.start()
@@ -96,7 +95,7 @@ internal class DesktopAutomaticSync(store: DesktopStore, parent: CoroutineScope)
     }
 
     suspend fun forget(id: String) {
-        SyncWorkGate.pauseAutomatic().use { peers.forget(id) }
+        store.syncGate.pauseAutomatic().use { peers.forget(id) }
     }
 
     override fun close() { scope.cancel() }
