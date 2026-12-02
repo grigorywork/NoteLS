@@ -94,10 +94,11 @@ internal fun UnlockDialog(verify: (String) -> Boolean, dismiss: () -> Unit, unlo
 }
 
 @Composable
-internal fun PasswordDialog(busy: Boolean, dismiss: () -> Unit, save: (String) -> Unit) {
+internal fun PasswordDialog(busy: Boolean, dismiss: () -> Unit, title: String = t("Пароль блокнота", "Notebook password"),
+    save: (String) -> Unit) {
     var secret by remember { mutableStateOf("") }
     var repeat by remember { mutableStateOf("") }
-    Form(t("Пароль блокнота", "Notebook password"), dismiss, confirm = { save(secret) },
+    Form(title, dismiss, confirm = { save(secret) },
         enabled = !busy && secret.length >= MIN_PASSWORD_LENGTH && secret == repeat) {
         OutlinedTextField(secret, { if (it.length <= MAX_PASSWORD_LENGTH) secret = it }, Modifier.fillMaxWidth(),
             singleLine = true, visualTransformation = PasswordVisualTransformation(),

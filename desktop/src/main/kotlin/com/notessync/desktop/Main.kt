@@ -66,8 +66,9 @@ fun main(args: Array<String>) {
     UiStrings.language = store.current.settings.language ?: systemLanguage()
     val snapshot = if (smoke) seedSmoke(store) else null
     val smokeView = if (smoke) System.getenv("NOTELS_SMOKE_VIEW") ?: "board" else null
-    require(smokeView == null || smokeView in setOf("home", "drawer", "objects", "board", "settings"))
+    require(smokeView == null || smokeView in setOf("home", "drawer", "objects", "board", "settings", "board-drag", "board-reopen"))
     val smokeTheme = if (smoke) System.getenv("NOTELS_SMOKE_THEME")?.let(ThemeMode::valueOf) else null
+    val dragSmoke = smokeView == "board-drag" || smokeView == "board-reopen"
     Runtime.getRuntime().addShutdownHook(Thread(store::close))
     application(exitProcessOnExit = true) {
         val workArea = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
@@ -90,13 +91,15 @@ fun main(args: Array<String>) {
                 true
             }
             val settings = library.settings
+            val boardGeometry = remember { BoardGeometry() }.takeIf { dragSmoke }
             SideEffect { UiStrings.language = settings.language ?: systemLanguage() }
             DesktopTheme(if (smokeTheme == null) settings else settings.copy(theme = smokeTheme)) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     NoteLS(store, library, minimized = windowState.isMinimized,
-                        startBook = snapshot?.book?.takeIf { smokeView == "objects" || smokeView == "board" },
-                        startObject = snapshot?.objectId?.takeIf { smokeView == "board" },
-                        startDrawer = smokeView == "drawer", startSettings = smokeView == "settings")
+                        startBook = snapshot?.book?.takeIf { smokeView == "objects" || smokeView == "board" || dragSmoke },
+                        startObject = snapshot?.objectId?.takeIf { smokeView == "board" || dragSmoke },
+                        startDrawer = smokeView == "drawer", startSettings = smokeView == "settings",
+                        boardGeometry = boardGeometry)
                 }
             }
             if (smoke) LaunchedEffect(window) {
@@ -105,6 +108,16 @@ fun main(args: Array<String>) {
                 check(window.isShowing && window.width >= window.minimumSize.width)
                 window.toFront()
                 delay(750)
+                if (dragSmoke) {
+                    val target = requireNotNull(snapshot)
+                    try {
+                        exerciseBoardMouse(window, store, target.book, target.objectId, requireNotNull(boardGeometry),
+                            reopen = smokeView == "board-reopen")
+                    } catch (failure: Exception) {
+                        Files.writeString(directory.resolve("mouse-error.txt"), failure.stackTraceToString())
+                        throw failure
+                    }
+                }
                 val origin = window.locationOnScreen
                 val bounds = Rectangle(origin.x, origin.y, window.width, window.height)
                 check(workArea.contains(bounds)) { "Window $bounds exceeds the available area $workArea" }

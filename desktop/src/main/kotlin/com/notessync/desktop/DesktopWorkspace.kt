@@ -174,6 +174,17 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
         it.copy(pinned = it.pinned != true, updatedAt = nextTime(it.updatedAt))
     }
 
+    fun notePassword(note: NoteDto, password: PasswordRecord?) = changeNote(note) {
+        check(!it.deleted)
+        it.copy(isProtected = password != null, passwordHash = password?.hash, passwordSalt = password?.salt,
+            updatedAt = nextTime(it.updatedAt))
+    }
+
+    fun updateClock(note: NoteDto, command: ClockCommand, duration: Long = 0) = changeNote(note) {
+        val changed = it.changeClock(command, System.currentTimeMillis(), duration)
+        if (changed == it) it else changed.copy(updatedAt = nextTime(it.updatedAt))
+    }
+
     fun moveToNotebook(note: NoteDto, notebook: String?) = store.edit { library ->
         check(library.notes[note.syncId] == note && !note.deleted && note.purged != true && note.diary != true)
         note.notebookSyncId?.let { library.writableBook(it) }

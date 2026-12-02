@@ -1,9 +1,16 @@
 package com.notessync.desktop
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.HorizontalScrollbar
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,16 +19,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -31,27 +41,39 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import java.awt.Cursor
+import kotlin.math.roundToInt
 import com.notessync.app.notes.board.BoardColumn
 import com.notessync.app.notes.board.BoardColumnRole
 import com.notessync.app.notes.board.ObjectBoard
@@ -69,8 +91,8 @@ internal fun Modifier.menuDescription(label: String) = semantics { contentDescri
 private fun unplaced() = t("Без колонки", "Unplaced")
 
 @Composable
-internal fun NoteRow(note: NoteDto, readable: Boolean, onOpen: () -> Unit, onDone: () -> Unit,
-    actions: List<Pair<String, () -> Unit>>) {
+internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, onOpen: () -> Unit, onDone: () -> Unit,
+    actions: List<Pair<String, () -> Unit>>, modifier: Modifier = Modifier) {
     val palette = if (!readable) null else taskColorOptionOrNull(if (note.isTask) note.taskColor else note.noteColor)
     val colors = MaterialTheme.colorScheme
     val background = when {
@@ -80,7 +102,7 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, onOpen: () -> Unit, onDon
     }
     val accent = readableAccent(palette?.accent, background)
     val subtitle = readableAccent(colors.onSurfaceVariant, background)
-    Surface(Modifier.fillMaxWidth().clickable(onClick = onOpen), color = background, shape = MaterialTheme.shapes.medium) {
+    Surface(modifier.fillMaxWidth().clickable(onClick = onOpen), color = background, shape = MaterialTheme.shapes.medium) {
         Row(Modifier.padding(start = if (note.isTask && readable) 4.dp else 12.dp, end = 2.dp, top = 5.dp, bottom = 5.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (note.isTask && readable && !note.deleted) Checkbox(note.isCompleted, { onDone() },
@@ -99,6 +121,7 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, onOpen: () -> Unit, onDon
                             .format(Instant.ofEpochMilli(note.updatedAt))
                     }
                     Text(timestamp, color = subtitle, style = MaterialTheme.typography.bodySmall)
+                    TaskClockStatus(note, active)
                 }
             }
             if (actions.isNotEmpty()) MenuButton(t("Действия записи", "Item actions"), actions)
@@ -122,20 +145,35 @@ private fun readableAccent(accent: Color?, background: Color): Color {
 internal fun displayTitle(note: NoteDto) = note.title.ifBlank { t("Без названия", "Untitled") }
 
 private data class Lane(val id: String?, val name: String, val column: BoardColumn?)
-private data class Drop(val column: String?, val target: QueueTarget?)
-private class BoardGeometry {
-    val lanes = mutableMapOf<String?, Rect>()
-    val cards = mutableMapOf<Pair<String?, String>, Rect>()
+internal data class BoardTarget(val column: String?, val position: QueueTarget? = null)
+internal data class BoardList(val state: LazyListState, val visible: Rect)
+internal data class BoardCardBounds(val visible: Rect, val origin: Offset, val width: Int)
+private data class BoardDrag(val note: NoteDto, val source: String?, val grab: Offset, val width: Int)
+private data class ScrollStep(val list: LazyListState, val direction: Int)
 
-    fun drop(point: Offset, dragged: String, columns: Map<String, BoardColumn>): Drop? {
+internal class BoardGeometry {
+    var origin = Offset.Zero
+    var viewport = Rect.Zero
+    var draggedId: String? = null
+    val lanes = mutableMapOf<String?, Rect>()
+    val lists = mutableMapOf<String?, BoardList>()
+    val cards = mutableMapOf<Pair<String?, String>, BoardCardBounds>()
+    val titles = mutableMapOf<Pair<String?, String>, Rect>()
+    val handles = mutableMapOf<Pair<String?, String>, Rect>()
+
+    fun source(point: Offset) = handles.entries.firstOrNull { it.value.contains(point) }?.key
+        ?: titles.entries.firstOrNull { it.value.contains(point) }?.key
+
+    fun drop(point: Offset, dragged: NoteDto, columns: Map<String, BoardColumn>): BoardTarget? {
+        if (!viewport.contains(point)) return null
         val lane = lanes.entries.firstOrNull { !it.value.isEmpty && it.value.contains(point) } ?: return null
         val id = lane.key
-        if (id == null || columns[id]?.role != BoardColumnRole.QUEUE) return Drop(id, null)
+        if (id == null || columns[id]?.role != BoardColumnRole.QUEUE || dragged.isCompleted) return BoardTarget(id)
         val displayed = cards.entries.asSequence().filter {
-            it.key.first == id && it.key.second != dragged && !it.value.isEmpty
-        }.sortedBy { it.value.center.y }.toList()
-        val before = displayed.firstOrNull { point.y < it.value.center.y }
-        return Drop(id, if (before != null) QueueTarget.Before(before.key.second)
+            it.key.first == id && it.key.second != dragged.syncId && !it.value.visible.isEmpty
+        }.sortedBy { it.value.visible.center.y }.toList()
+        val before = displayed.firstOrNull { point.y < it.value.visible.center.y }
+        return BoardTarget(id, if (before != null) QueueTarget.Before(before.key.second)
             else displayed.lastOrNull()?.let { QueueTarget.After(it.key.second) } ?: QueueTarget.Last)
     }
 }
@@ -143,9 +181,11 @@ private class BoardGeometry {
 @Composable
 internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDto) -> Unit,
     onMove: (NoteDto, String?, QueueTarget?) -> Unit, onNew: (String?) -> Unit,
-    onColumn: (BoardColumn) -> Unit, orderColumn: (BoardColumn, Int) -> Unit, onDone: (NoteDto) -> Unit) {
-    val ordered = remember(board, notes) {
-        val byId = notes.associateBy { it.syncId }
+    onColumn: (BoardColumn) -> Unit, orderColumn: (BoardColumn, Int) -> Unit, onDone: (NoteDto) -> Unit,
+    enabled: Boolean, animate: Boolean, geometry: BoardGeometry, active: Boolean,
+    extraActions: (NoteDto) -> List<Pair<String, () -> Unit>>) {
+    val byId = remember(notes) { notes.associateBy { it.syncId } }
+    val ordered = remember(board, byId) {
         notes.groupBy { board.visibleColumnId(it.syncId) }.mapValues { (column, cards) ->
             board.orderedNoteIds(cards.map { it.syncId }, column).map(byId::getValue)
         }
@@ -154,53 +194,161 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
     val lanes = remember(board, unplacedLabel) {
         board.visibleColumns().map { Lane(it.id, it.name, it) } + Lane(null, unplacedLabel, null)
     }
-    val geometry = remember { BoardGeometry() }
-    var hovering by remember { mutableStateOf<Drop?>(null) }
-    var dragging by remember { mutableStateOf<String?>(null) }
+    val latestNotes by rememberUpdatedState(byId)
+    val latestBoard by rememberUpdatedState(board)
+    val latestMove by rememberUpdatedState(onMove)
+    var dragging by remember { mutableStateOf<BoardDrag?>(null) }
+    var point by remember { mutableStateOf(Offset.Zero) }
+    var hovering by remember { mutableStateOf<BoardTarget?>(null) }
     val horizontal = rememberLazyListState()
+    val density = LocalDensity.current
+    val edge = with(density) { 38.dp.toPx() }
+    val speed = with(density) { 10.dp.toPx() }
     val colors = MaterialTheme.colorScheme
     val laneColor = lerp(colors.surface, colors.surfaceVariant, .25f)
     val cardColor = lerp(colors.surface, colors.surfaceVariant, .43f)
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-    val columnWidth = (maxWidth - 36.dp).coerceIn(220.dp, 304.dp)
+
+    LaunchedEffect(dragging?.note?.syncId, edge, speed) {
+        val drag = dragging ?: return@LaunchedEffect
+        while (true) {
+            withFrameNanos { }
+            val viewport = geometry.viewport
+            val position = point
+            val h = when {
+                position.y !in viewport.top..viewport.bottom -> 0
+                position.x in viewport.left..(viewport.left + edge) && horizontal.canScrollBackward -> -1
+                position.x in (viewport.right - edge)..viewport.right && horizontal.canScrollForward -> 1
+                else -> 0
+            }
+            if (h != 0) horizontal.scrollBy(h * speed)
+            val vertical = geometry.lists.values.firstNotNullOfOrNull { (list, visible) ->
+                if (!visible.contains(position)) null
+                else if (position.y < visible.top + edge && list.canScrollBackward) ScrollStep(list, -1)
+                else if (position.y > visible.bottom - edge && list.canScrollForward) ScrollStep(list, 1)
+                else null
+            }
+            vertical?.let { it.list.scrollBy(it.direction * speed) }
+            hovering = geometry.drop(position, drag.note, latestBoard.columns)
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
-        LazyRow(state = horizontal, modifier = Modifier.fillMaxWidth().weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            itemsIndexed(lanes, key = { _, lane -> lane.id ?: "unplaced" }) { index, lane ->
-                DisposableEffect(lane.id) { onDispose { geometry.lanes.remove(lane.id) } }
-                val laneCards = ordered[lane.id].orEmpty()
-                val columnColor = taskColorOptionOrNull(lane.column?.color)?.accent?.let { lerp(laneColor, it, .21f) }
-                    ?: laneColor
-                Surface(Modifier.width(columnWidth).fillMaxHeight().onGloballyPositioned {
-                    geometry.lanes[lane.id] = it.boundsInRoot()
-                }, shape = MaterialTheme.shapes.medium, color = columnColor,
-                    border = BorderStroke(1.dp, if (hovering?.let { it.column == lane.id } == true)
-                        colors.primary else colors.outlineVariant.copy(alpha = .5f))) {
-                    Column(Modifier.fillMaxSize().padding(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(lane.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
-                                maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(laneCards.size.toString(), style = MaterialTheme.typography.labelSmall)
-                            IconButton(onClick = { onNew(lane.id) }) {
-                                Icon(Icons.Default.Add, t("Новая задача", "New task"))
-                            }
-                            if (lane.column != null) MenuButton(t("Меню колонки", "Column menu"), buildList {
-                                add(t("Изменить", "Edit") to { onColumn(lane.column) })
-                                if (index > 0) add(t("Левее", "Move left") to { orderColumn(lane.column, -1) })
-                                if (index < lanes.lastIndex - 1) add(t("Правее", "Move right") to { orderColumn(lane.column, 1) })
-                            })
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned {
+            geometry.origin = it.localToRoot(Offset.Zero)
+            geometry.viewport = it.boundsInRoot()
+        }.pointerInput(geometry, enabled) {
+            if (!enabled) return@pointerInput
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                if (down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
+                val initial = geometry.origin + down.position
+                val key = geometry.source(initial) ?: return@awaitEachGesture
+                val card = geometry.cards[key] ?: return@awaitEachGesture
+                val note = latestNotes[key.second] ?: return@awaitEachGesture
+                val fromHandle = geometry.handles[key]?.contains(initial) == true
+                val start = if (fromHandle || down.type == PointerType.Mouse) {
+                    awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                } else awaitLongPressOrCancellation(down.id)
+                if (start == null) return@awaitEachGesture
+                start.consume()
+                val preview = BoardDrag(note, key.first, initial - card.origin, card.width)
+                point = geometry.origin + start.position
+                dragging = preview
+                geometry.draggedId = note.syncId
+                hovering = geometry.drop(point, note, latestBoard.columns)
+                try {
+                    val released = drag(start.id) { change ->
+                        point = geometry.origin + change.position
+                        hovering = geometry.drop(point, note, latestBoard.columns)
+                        change.consume()
+                    }
+                    if (released) {
+                        val up = currentEvent.changes.firstOrNull { it.id == start.id && it.changedToUp() }
+                        val target = geometry.drop(up?.let { geometry.origin + it.position } ?: point,
+                            note, latestBoard.columns)
+                        up?.consume()
+                        if (target != null && latestNotes[note.syncId] == note &&
+                            (target.column != preview.source || target.position != null)) {
+                            latestMove(note, target.column, target.position)
                         }
-                        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            itemsIndexed(laneCards, key = { _, note -> note.syncId }) { position, note ->
-                                val key = lane.id to note.syncId
-                                DisposableEffect(key) { onDispose { geometry.cards.remove(key) } }
-                                val taskHue = taskColorOption(note.taskColor).accent
-                                val taskBackground = if (dragging == note.syncId) colors.secondaryContainer
-                                    else lerp(cardColor, taskHue, if (note.isCompleted) .25f else .15f)
-                                val taskAccent = readableAccent(taskHue, taskBackground)
-                                Surface(Modifier.fillMaxWidth().onGloballyPositioned {
-                                    geometry.cards[key] = it.boundsInRoot()
-                                }, shape = MaterialTheme.shapes.medium, color = taskBackground) {
+                    }
+                } finally {
+                    hovering = null
+                    dragging = null
+                    geometry.draggedId = null
+                }
+            }
+        }) {
+            val columnWidth = (maxWidth - 36.dp).coerceIn(220.dp, 304.dp)
+            LazyRow(state = horizontal, modifier = Modifier.fillMaxSize(), userScrollEnabled = dragging == null,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                itemsIndexed(lanes, key = { _, lane -> lane.id ?: "unplaced" }) { index, lane ->
+                    DisposableEffect(lane.id) {
+                        onDispose {
+                            geometry.lanes.remove(lane.id)
+                            geometry.lists.remove(lane.id)
+                        }
+                    }
+                    val listState = rememberLazyListState()
+                    val laneCards = ordered[lane.id].orEmpty()
+                    val columnColor = taskColorOptionOrNull(lane.column?.color)?.accent?.let { lerp(laneColor, it, .21f) }
+                        ?: laneColor
+                    val targeted = hovering?.let { it.column == lane.id } == true
+                    val nextBorder = if (targeted) colors.primary else colors.outlineVariant.copy(alpha = .5f)
+                    val border = if (animate) animateColorAsState(nextBorder, tween(120)).value else nextBorder
+                    val lanePlacement = if (animate) Modifier.animateItem(fadeInSpec = tween(160),
+                        placementSpec = tween(180), fadeOutSpec = null) else Modifier
+                    Surface(lanePlacement.width(columnWidth).fillMaxHeight().onGloballyPositioned {
+                        geometry.lanes[lane.id] = it.boundsInRoot()
+                    }, shape = MaterialTheme.shapes.medium, color = columnColor,
+                        border = BorderStroke(if (targeted) 2.dp else 1.dp, border)) {
+                        Column(Modifier.fillMaxSize().padding(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(lane.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(laneCards.size.toString(), style = MaterialTheme.typography.labelSmall)
+                                IconButton(onClick = { onNew(lane.id) }) {
+                                    Icon(Icons.Default.Add, t("Новая задача", "New task"))
+                                }
+                                if (lane.column != null) MenuButton(t("Меню колонки", "Column menu"), buildList {
+                                    add(t("Изменить", "Edit") to { onColumn(lane.column) })
+                                    if (index > 0) add(t("Левее", "Move left") to { orderColumn(lane.column, -1) })
+                                    if (index < lanes.lastIndex - 1) add(t("Правее", "Move right") to { orderColumn(lane.column, 1) })
+                                })
+                            }
+                            LazyColumn(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned {
+                                geometry.lists[lane.id] = BoardList(listState, it.boundsInRoot())
+                            }, state = listState, userScrollEnabled = dragging == null,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                itemsIndexed(laneCards, key = { _, note -> note.syncId }) { position, note ->
+                                    val key = lane.id to note.syncId
+                                    DisposableEffect(key) {
+                                        onDispose {
+                                            geometry.cards.remove(key)
+                                            geometry.titles.remove(key)
+                                            geometry.handles.remove(key)
+                                        }
+                                    }
+                                    val taskHue = taskColorOption(note.taskColor).accent
+                                    val taskBackground = lerp(cardColor, taskHue, if (note.isCompleted) .25f else .15f)
+                                    val taskAccent = readableAccent(taskHue, taskBackground)
+                                    val placement = if (animate) Modifier.animateItem(fadeInSpec = tween(160),
+                                        placementSpec = tween(180), fadeOutSpec = null) else Modifier
+                                    Surface(placement.fillMaxWidth().onGloballyPositioned {
+                                        geometry.cards[key] = BoardCardBounds(it.boundsInRoot(),
+                                            it.localToRoot(Offset.Zero), it.size.width)
+                                    }.graphicsLayer {
+                                        alpha = if (dragging?.note?.syncId == note.syncId) .40f else 1f
+                                    }.drawWithContent {
+                                        drawContent()
+                                        val target = hovering?.takeIf { it.column == lane.id }?.position
+                                        val before = (target as? QueueTarget.Before)?.noteId == note.syncId
+                                        val after = (target as? QueueTarget.After)?.noteId == note.syncId
+                                        if (before || after) {
+                                            val y = if (before) 1.dp.toPx() else size.height - 1.dp.toPx()
+                                            drawLine(colors.primary, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
+                                        }
+                                    }, shape = MaterialTheme.shapes.medium, color = taskBackground) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             if (lane.column?.role == BoardColumnRole.QUEUE) {
                                                 Text("${position + 1}", Modifier.padding(start = 8.dp),
@@ -208,31 +356,32 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                                             }
                                             Checkbox(note.isCompleted, { onDone(note) },
                                                 Modifier.menuDescription(t("Отметить выполнение", "Toggle completion")))
-                                            Text(displayTitle(note), Modifier.weight(1f).clickable { onOpen(note) }.padding(vertical = 8.dp),
-                                                maxLines = 3, overflow = TextOverflow.Ellipsis, color = taskAccent,
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                textDecoration = if (note.isCompleted) TextDecoration.LineThrough else null)
-                                            DragHandle(note.syncId, onPosition = { point ->
-                                                dragging = note.syncId
-                                                hovering = geometry.drop(point, note.syncId, board.columns)
-                                            }, onEnd = { dropped ->
-                                                val target = hovering
-                                                dragging = null
-                                                hovering = null
-                                                if (dropped && target != null && (target.column != lane.id || target.target != null)) {
-                                                    onMove(note, target.column, target.target)
-                                                }
-                                            })
+                                            Column(Modifier.weight(1f).onGloballyPositioned {
+                                                geometry.titles[key] = it.boundsInRoot()
+                                            }.clickable { onOpen(note) }.padding(vertical = 8.dp)) {
+                                                Text(displayTitle(note), maxLines = 3, overflow = TextOverflow.Ellipsis,
+                                                    color = taskAccent, style = MaterialTheme.typography.bodyLarge,
+                                                    textDecoration = if (note.isCompleted) TextDecoration.LineThrough else null)
+                                                TaskClockStatus(note, active)
+                                            }
+                                            Box(Modifier.size(36.dp).onGloballyPositioned {
+                                                geometry.handles[key] = it.boundsInRoot()
+                                            }.pointerHoverIcon(PointerIcon(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR))),
+                                                contentAlignment = Alignment.Center) {
+                                                Icon(Icons.Default.DragIndicator, t("Перетащить карточку", "Drag task"),
+                                                    Modifier.size(19.dp), tint = colors.onSurfaceVariant)
+                                            }
                                             MenuButton(t("Действия задачи", "Task actions"), buildList {
                                                 add(t("Открыть", "Open") to { onOpen(note) })
                                                 add((if (note.isCompleted) t("Вернуть в работу", "Reopen") else t("Выполнить", "Complete")) to { onDone(note) })
-                                                if (lane.column?.role == BoardColumnRole.QUEUE && position > 0) {
+                                                addAll(extraActions(note))
+                                                if (lane.column?.role == BoardColumnRole.QUEUE && !note.isCompleted && position > 0) {
                                                     add(t("Выше в очереди", "Move up in queue") to {
                                                         onMove(note, lane.id, QueueTarget.Before(laneCards[position - 1].syncId))
                                                     })
                                                     add(t("В начало очереди", "Move to front") to { onMove(note, lane.id, QueueTarget.First) })
                                                 }
-                                                if (lane.column?.role == BoardColumnRole.QUEUE && position < laneCards.lastIndex) {
+                                                if (lane.column?.role == BoardColumnRole.QUEUE && !note.isCompleted && position < laneCards.lastIndex) {
                                                     add(t("Ниже в очереди", "Move down in queue") to {
                                                         onMove(note, lane.id, QueueTarget.After(laneCards[position + 1].syncId))
                                                     })
@@ -243,37 +392,24 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                                                 }
                                             })
                                         }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+            dragging?.let { preview ->
+                Surface(Modifier.offset {
+                    val position = point - geometry.origin - preview.grab
+                    IntOffset(position.x.roundToInt(), position.y.roundToInt())
+                }.width(with(density) { preview.width.toDp() }), shape = MaterialTheme.shapes.medium,
+                    color = colors.primaryContainer, shadowElevation = 8.dp) {
+                    Text(displayTitle(preview.note), Modifier.padding(12.dp), maxLines = 2,
+                        overflow = TextOverflow.Ellipsis, color = colors.onPrimaryContainer)
+                }
+            }
         }
         HorizontalScrollbar(rememberScrollbarAdapter(horizontal), Modifier.fillMaxWidth().padding(top = 5.dp))
-    }
-    }
-}
-
-@Composable
-private fun DragHandle(id: String, onPosition: (Offset) -> Unit, onEnd: (Boolean) -> Unit) {
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    val update by rememberUpdatedState(onPosition)
-    val finish by rememberUpdatedState(onEnd)
-    Box(Modifier.size(28.dp).onGloballyPositioned { origin = it.positionInRoot() }
-        .menuDescription(t("Порядок карточки", "Drag task"))
-        .pointerInput(id) {
-            var point = Offset.Zero
-            detectDragGestures(
-                onDragStart = { point = origin + it; update(point) },
-                onDragEnd = { finish(true) },
-                onDragCancel = { finish(false) }
-            ) { change, amount ->
-                change.consume()
-                point += amount
-                update(point)
-            }
-        }, contentAlignment = Alignment.Center) {
-        Text("⠿", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
