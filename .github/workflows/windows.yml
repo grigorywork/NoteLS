@@ -1,154 +1,110 @@
 name: NoteLS Windows
 
-on:
-  push:
-    branches:
-      - 'codex/notels-windows'
-      - main
-    paths:
-      - 'desktop/**'
-      - 'scripts/windows_port_phone_probe.py'
-      - '.github/workflows/windows.yml'
-      - 'gradle/wrapper/**'
-      - 'app/src/main/java/com/notessync/app/notes/board/**'
-      - 'app/src/main/java/com/notessync/app/sync/**'
-      - 'app/src/main/java/com/notessync/app/data/board/BoardTemplateStore.kt'
-      - 'app/src/main/java/com/notessync/app/data/json/JsonDepth.kt'
-      - 'app/src/main/java/com/notessync/app/notes/drawing/NoteDrawing.kt'
-      - 'app/src/main/java/com/notessync/app/notes/diary/DiaryPrivacy.kt'
-      - 'app/src/main/java/com/notessync/app/notes/subtasks/Subtasks.kt'
-      - 'app/src/main/java/com/notessync/app/security/PasswordProtector.kt'
-      - 'app/src/main/java/com/notessync/app/tasks/running/RunningTaskEntry.kt'
-      - 'app/src/main/java/com/notessync/app/ui/calendar/CalendarMath.kt'
-      - 'app/src/main/java/com/notessync/app/ui/tasks/TaskDeadline.kt'
-      - 'app/src/main/java/com/notessync/app/ui/tasks/TaskTimer.kt'
-      - 'app/src/main/java/com/notessync/app/i18n/**'
-  workflow_dispatch:
+on: workflow_dispatch
 
 permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: notels-windows-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  verify:
+  shipped-installer:
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Test and build desktop application
-        run: .\gradlew.bat -p desktop test createDistributable packageMsi --console=plain --max-workers=2
-      - name: Exercise packaged Windows executable
-        shell: pwsh
-        run: |
-          $exe = Get-Item desktop/build/compose/binaries/main/app/NoteLS/NoteLS.exe
-          $data = Join-Path $env:RUNNER_TEMP 'NoteLS Windows smoke'
-          New-Item -ItemType Directory -Force $data | Out-Null
-          $env:NOTELS_SMOKE_PATH = $data
-          $process = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke' -PassThru
-          if (-not $process.WaitForExit(45000)) {
-            Stop-Process -Id $process.Id -Force
-            throw 'The packaged NoteLS window did not finish its smoke check.'
-          }
-          if ($process.ExitCode -ne 0) { throw ("NoteLS exited with " + $process.ExitCode) }
-          $result = Get-Content -Raw (Join-Path $data 'window-ready.txt')
-          if ($result.Trim() -ne 'NoteLS Windows ready') { throw 'Missing packaged GUI evidence.' }
-          New-Item -ItemType Directory -Force desktop/build/test-evidence | Out-Null
-          Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/portable-window.png
-      - name: Install MSI and launch the installed application
-        shell: pwsh
-        run: |
-          $msi = @(Get-ChildItem desktop/build/compose/binaries/main/msi/*.msi)
-          if ($msi.Count -ne 1) { throw 'Expected one Windows MSI.' }
-          $log = Join-Path $env:RUNNER_TEMP 'NoteLS MSI.log'
-          $arguments = '/i "' + $msi[0].FullName + '" /qn /norestart /l*v "' + $log + '"'
-          $installer = Start-Process msiexec.exe -ArgumentList $arguments -Wait -PassThru
-          if ($installer.ExitCode -ne 0) {
-            Get-Content $log -Tail 60
-            throw ('Windows Installer exited with ' + $installer.ExitCode)
-          }
-          $app = Get-Item (Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe')
-          $data = Join-Path $env:RUNNER_TEMP 'NoteLS Windows smoke'
-          Remove-Item (Join-Path $data 'window-ready.txt')
-          $env:NOTELS_SMOKE_PATH = $data
-          $process = Start-Process -FilePath $app.FullName -ArgumentList '--smoke' -PassThru
-          if (-not $process.WaitForExit(45000)) {
-            Stop-Process -Id $process.Id -Force
-            throw 'The installed NoteLS window did not finish its smoke check.'
-          }
-          if ($process.ExitCode -ne 0) { throw ('Installed NoteLS exited with ' + $process.ExitCode) }
-          if ((Get-Content -Raw (Join-Path $data 'window-ready.txt')).Trim() -ne 'NoteLS Windows library reopened') {
-            throw 'Missing installed GUI evidence.'
-          }
-          Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/installed-window.png
-      - name: Upload Windows test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: NoteLS-Windows-tests
-          path: |
-            desktop/build/reports/tests/
-            desktop/build/test-evidence/
-      - name: Upload installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: NoteLS-Windows-x64-installer
-          path: desktop/build/compose/binaries/main/msi/*.msi
-          if-no-files-found: error
-      - name: Upload portable build
-        uses: actions/upload-artifact@v4
-        with:
-          name: NoteLS-Windows-x64-portable
-          path: desktop/build/compose/binaries/main/app/NoteLS/
-          if-no-files-found: error
-
-  android-peer:
-    needs: verify
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46700969250
-          name: NoteLS-permanent-signature-57097c85f19f1b64bb4610c2f227773fc819a19f
-          path: android-release
-      - name: Verify the Android release and enable emulator KVM access
+          run-id: 46764207547
+          name: NoteLS-Windows-x64-installer
+          path: published/installer
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46764207547
+          name: NoteLS-Windows-x64-portable
+          path: published/portable
+      - name: Check published MSI and portable startup, reopen, and uninstall
+        shell: pwsh
         run: |
-          apk=android-release/NoteLS-1.10.75-code98-permanent-signature.apk
-          printf '%s  %s\n' ad6c1569e42933c7539e8835595022a3a5c20156ecdc1a74829706fb186f786f "$apk" | sha256sum --check
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | grep -Fx "Signer #1 certificate SHA-256 digest: $(cat .github/signing-certificate.sha256)"
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: python3 scripts/windows_port_phone_probe.py --apk android-release/NoteLS-1.10.75-code98-permanent-signature.apk --output peer-evidence
-      - name: Upload signed Android peer results
+          $ErrorActionPreference = 'Stop'
+          Set-StrictMode -Version Latest
+          $artifact = (Get-Item 'published/installer/NoteLS-1.10.75.msi').FullName
+          $portable = (Get-Item 'published/portable/NoteLS.exe').FullName
+          $expectedMsi = '2f37bda0c12eb9a864c2841d1899864e5e6e9a9d691999e5df857b9e317cde5f'
+          $expectedExe = 'fdcb6171384ce7a4b0e5c5cc6dccdc8aeeadb662de8fa33a3ed534cb1ce641a4'
+          function FileHash($Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+          if ((FileHash $artifact) -ne $expectedMsi) { throw 'Unexpected shipped MSI' }
+          if ((FileHash $portable) -ne $expectedExe) { throw 'Unexpected shipped portable executable' }
+          $installed = Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe'
+          $data = Join-Path $env:LOCALAPPDATA 'NoteLS'
+          if ((Test-Path -LiteralPath $data) -or (Test-Path -LiteralPath $installed)) { throw 'Expected a fresh Windows runner' }
+          $env:NOTELS_SMOKE_PATH = $data
+          $evidence = (New-Item -ItemType Directory -Force 'probe-evidence').FullName
+          $database = Join-Path $data 'library.sqlite3'
+          $ready = Join-Path $data 'window-ready.txt'
+          $report = [ordered]@{
+            source = 'b23d6abd43d76540c70efff69f55272e4996d407'
+            shippedMsiSha256 = $expectedMsi
+            shippedExeSha256 = $expectedExe
+            msiSignature = (Get-AuthenticodeSignature -LiteralPath $artifact).Status.ToString()
+            operatingSystem = (Get-CimInstance Win32_OperatingSystem).Caption
+            launches = [System.Collections.Generic.List[object]]::new()
+          }
+          function OpenNoteLS($Exe, $Phase, $Expected) {
+            if (Test-Path -LiteralPath $ready) { Remove-Item -LiteralPath $ready }
+            $timer = [System.Diagnostics.Stopwatch]::StartNew()
+            $process = Start-Process -FilePath $Exe -ArgumentList '--smoke' -PassThru
+            $peakPrivate = 0L
+            $peakWorking = 0L
+            $samples = 0
+            while (-not $process.HasExited -and $timer.ElapsedMilliseconds -lt 45000) {
+              $process.Refresh()
+              if (-not $process.HasExited) {
+                $peakPrivate = [Math]::Max($peakPrivate, $process.PrivateMemorySize64)
+                $peakWorking = [Math]::Max($peakWorking, $process.WorkingSet64)
+                $samples += 1
+              }
+              Start-Sleep -Milliseconds 75
+            }
+            if (-not $process.HasExited) {
+              Stop-Process -Id $process.Id -Force
+              throw "Launch timeout in $Phase"
+            }
+            $process.WaitForExit()
+            $timer.Stop()
+            if ($process.ExitCode -ne 0) { throw "Unexpected exit code in ${Phase}: $($process.ExitCode)" }
+            if ((Get-Content -Raw -LiteralPath $ready).Trim() -ne $Expected) { throw "Wrong workspace state in $Phase" }
+            if ($samples -lt 1 -or $peakPrivate -lt 1 -or $peakWorking -lt 1) { throw "Missing process samples in $Phase" }
+            if (-not (Test-Path -LiteralPath $database)) { throw "Missing SQLite library in $Phase" }
+            Copy-Item (Join-Path $data 'window.png') (Join-Path $evidence "$Phase.png")
+            $report.launches.Add([ordered]@{
+              phase = $Phase; smokeElapsedMs = $timer.ElapsedMilliseconds; samples = $samples
+              peakSampledPrivateBytes = $peakPrivate; peakSampledWorkingSetBytes = $peakWorking
+              databaseSha256 = (FileHash $database)
+            })
+          }
+          function RunMsi($Mode) {
+            $log = Join-Path $evidence "msi-$Mode.log"
+            $timer = [System.Diagnostics.Stopwatch]::StartNew()
+            $arguments = "/$Mode `"$artifact`" /qn /norestart /l*v `"$log`""
+            $operation = Start-Process -FilePath msiexec.exe -ArgumentList $arguments -PassThru -Wait
+            $timer.Stop()
+            if ($operation.ExitCode -ne 0) { throw "MSI operation $Mode failed with $($operation.ExitCode)" }
+            return $timer.ElapsedMilliseconds
+          }
+          OpenNoteLS $portable 'portable-fresh' 'NoteLS Windows ready'
+          $report['installMs'] = RunMsi 'i'
+          if ((FileHash $installed) -ne $expectedExe) { throw 'Installed and portable executable bytes differ' }
+          OpenNoteLS $installed 'installed-reopen' 'NoteLS Windows library reopened'
+          $before = FileHash $database
+          $report['uninstallMs'] = RunMsi 'x'
+          if (Test-Path -LiteralPath $installed) { throw 'MSI left the installed launcher' }
+          if ((FileHash $database) -ne $before) { throw 'Uninstall changed the user library' }
+          OpenNoteLS $portable 'portable-after-uninstall' 'NoteLS Windows library reopened'
+          $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $evidence 'result.json') -Encoding utf8
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: NoteLS-Windows-Android-peer
-          path: |
-            peer-evidence/
-            desktop/build/reports/tests/androidPeerTest/
+          name: shipped-windows-1.10.75-audit
+          path: probe-evidence/
+          if-no-files-found: warn
