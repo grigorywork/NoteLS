@@ -106,21 +106,22 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         moveBetween(finalTitle + Offset(0f, 35f), outside)
     }
     check(board().visibleColumnId(register) == final) { "A drop outside the board changed the task" }
+    delay(180)
+    val clickTitle = center(geometry.titles.getValue(final to register))
     withContext(Dispatchers.IO) {
-        move(finalTitle)
+        move(clickTitle)
         robot.mousePress(InputEvent.BUTTON1_DOWN_MASK)
         Thread.sleep(60)
         robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
     }
-    fun editorShowing() = Window.getWindows().any { it !== window && it.isShowing && it.width > 300 && it.height > 200 }
-    until("The native click did not open the task editor", ::editorShowing)
+    until("The native click did not open the task editor") { geometry.editorId == register }
     delay(230)
     sample("editor.png")
     withContext(Dispatchers.IO) {
         robot.keyPress(KeyEvent.VK_ESCAPE)
         robot.keyRelease(KeyEvent.VK_ESCAPE)
     }
-    until("The task editor did not close", { !editorShowing() })
+    until("The task editor did not close") { geometry.editorId == null }
     Files.writeString(store.directory.resolve("mouse-proof.txt"),
         "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, and opening the editor passed.\n")
 }

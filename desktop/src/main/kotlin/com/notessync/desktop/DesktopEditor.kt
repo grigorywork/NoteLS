@@ -14,6 +14,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +31,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,7 +74,7 @@ private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
 @Composable
 internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings: DesktopSettings, dismiss: () -> Unit,
     reload: (() -> Unit)? = null, onSave: (String, String, TaskDeadlineDto?, EditorFields) -> Unit,
-    export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>) {
+    export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>, boardProbe: BoardGeometry? = null) {
     val initial = remember(note) {
         val content = note?.content.orEmpty()
         val format = editableFormatting(note?.textFormat.orEmpty(), content)
@@ -280,6 +282,9 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
             val nextDeadline = if (task && deadlineChanged) TaskDeadlineDto(candidate) else note?.taskDeadline
             onSave(draft.title, content, nextDeadline, fields)
         }), enabled = saveEnabled) {
+        DisposableEffect(boardProbe, note?.syncId) {
+            onDispose { boardProbe?.editorId = null }
+        }
         if (reload != null) {
             Text(t("Запись обновилась. Загрузите свежую версию перед сохранением.",
                 "This item changed. Reload the latest version before saving."))
@@ -319,7 +324,9 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
                         cursor = it.cursor.copy(title = value.selection.editorSelection(), field = EditorField.TITLE)) }
                     if (draft.title == value.text) titleComposition = value.composition
                 }
-            }, Modifier.fillMaxWidth().then(shortcuts), singleLine = true, readOnly = readOnly,
+            }, Modifier.fillMaxWidth().then(shortcuts).then(if (boardProbe == null) Modifier else
+                Modifier.onGloballyPositioned { boardProbe.editorId = note?.syncId }),
+            singleLine = true, readOnly = readOnly,
             label = { Text(t("Заголовок", "Title")) })
         if (readOnlyBody && !readOnly) Text(t("Текст доступен для просмотра.", "The text is available for viewing."))
         if (preview) {

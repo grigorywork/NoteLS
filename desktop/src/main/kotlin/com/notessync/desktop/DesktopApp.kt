@@ -756,7 +756,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 }
                 if (picker.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) picker.selectedFiles.map { it.toPath() }
                 else emptyList()
-            })
+            }, boardProbe = boardGeometry)
         }
         is Overlay.Assign -> if (canRead(dialog.note)) {
             val entries = library.project(requireNotNull(dialog.note.notebookSyncId)).objects.filterNot { it.deleted }
