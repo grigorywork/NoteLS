@@ -6,7 +6,7 @@ on:
       audit:
         description: Original distribution to verify
         type: choice
-        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, android-sync-budget-api35, windows-reference]
+        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, android-sync-budget-api35, windows-reference, windows-motion]
         default: windows-installer
 
 permissions:
@@ -343,4 +343,26 @@ jobs:
         with:
           name: shipped-windows-1.10.75-visual-reference
           path: visual-evidence/
+          if-no-files-found: warn
+
+  windows-motion:
+    if: inputs.audit == 'windows-motion'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46889220601
+          name: NoteLS-Windows-x64-portable
+          path: published/portable
+      - name: Record actual Windows appearance animation frames
+        shell: pwsh
+        run: ./scripts/audit_shipped_windows_motion.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shipped-windows-1.10.77-motion
+          path: motion-evidence/
           if-no-files-found: warn
