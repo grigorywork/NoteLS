@@ -6,7 +6,8 @@ on:
       audit:
         description: Original distribution to verify
         type: choice
-        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, android-sync-budget-api35, android-sync-memory, windows-reference, windows-motion, optimized-interop]
+        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, android-sync-budget-api35, android-sync-memory, windows-reference, windows-motion, windows-motion-optimized, optimized-interop]
+        default: windows-installer
       signed_run:
         description: Signed Android workflow run for optimized interop
         type: string
@@ -22,7 +23,6 @@ on:
       windows_core_sha256:
         description: Independently verified Windows core JAR SHA-256 for optimized interop
         type: string
-        default: windows-installer
 
 permissions:
   contents: read
@@ -361,7 +361,7 @@ jobs:
           if-no-files-found: warn
 
   windows-motion:
-    if: inputs.audit == 'windows-motion'
+    if: inputs.audit == 'windows-motion' || inputs.audit == 'windows-motion-optimized'
     runs-on: windows-2022
     timeout-minutes: 12
     steps:
@@ -369,16 +369,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46889220601
+          run-id: ${{ inputs.audit == 'windows-motion-optimized' && 46920139648 || 46889220601 }}
           name: NoteLS-Windows-x64-portable
           path: published/portable
       - name: Record actual Windows appearance animation frames
         shell: pwsh
-        run: ./scripts/audit_shipped_windows_motion.ps1
+        env:
+          NOTELS_MOTION_VERSION: ${{ inputs.audit == 'windows-motion-optimized' && '1.10.78' || '1.10.77' }}
+        run: ./scripts/audit_shipped_windows_motion.ps1 -Version $env:NOTELS_MOTION_VERSION
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shipped-windows-1.10.77-motion
+          name: shipped-windows-${{ inputs.audit == 'windows-motion-optimized' && '1.10.78' || '1.10.77' }}-motion
           path: motion-evidence/
           if-no-files-found: warn
 

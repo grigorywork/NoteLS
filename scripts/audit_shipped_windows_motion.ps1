@@ -1,8 +1,18 @@
+[CmdletBinding()]
+param([ValidateSet('1.10.77', '1.10.78')][string] $Version = '1.10.77')
+
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $exe = (Get-Item 'published/portable/NoteLS.exe').FullName
-$expected = 'e523f7c1a6e651d691729aa40a0cc7a2bcdf61ddb6b93fdcd0e4fd3304f6ae2c'
+$expected = if ($Version -eq '1.10.78') { 'ed0e6eee4a87efd307ba92decf67287409b76a6bb82b9db97d62cf23ce17a9be' }
+    else { 'e523f7c1a6e651d691729aa40a0cc7a2bcdf61ddb6b93fdcd0e4fd3304f6ae2c' }
 if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected Windows release' }
+$core = @(Get-ChildItem 'published/portable/app/NoteLS-Desktop-*.jar' -File)
+if ($core.Count -ne 1) { throw 'Expected one Windows application JAR' }
+$coreSha = (Get-FileHash -LiteralPath $core[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($Version -eq '1.10.78' -and $coreSha -ne '066cd7d2c0391212dec5e1060432a39fb65c4d0e7801f7f43cf0598692c3079f') {
+    throw 'Unexpected Windows application JAR'
+}
 $data = Join-Path $env:LOCALAPPDATA 'NoteLS'
 if (Test-Path -LiteralPath $data) { throw 'Expected a fresh Windows runner' }
 $env:NOTELS_SMOKE_PATH = $data
@@ -102,7 +112,7 @@ try {
     Start-Sleep -Milliseconds 400
     $disabled = CaptureExpansion 'disabled'
     $os = (Get-CimInstance Win32_OperatingSystem).Caption
-    [ordered]@{ executableSha256 = $expected; operatingSystem = $os; width = $width; height = $height;
+    [ordered]@{ version = $Version; executableSha256 = $expected; coreSha256 = $coreSha; operatingSystem = $os; width = $width; height = $height;
         enabled = $enabled; disabled = $disabled } | ConvertTo-Json -Depth 8 |
         Set-Content -LiteralPath (Join-Path $evidence 'result.json') -Encoding utf8
 } finally {
