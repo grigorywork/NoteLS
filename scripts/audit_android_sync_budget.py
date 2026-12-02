@@ -23,22 +23,26 @@ from windows_port_phone_probe import tap_field
 
 
 MARKER = "SyncBudgetPeerMarker"
+ANDROID_MARKER = "SyncBudgetAndroidMarker"
 TITLE_PREFIX = "SyncBudgetNote "
 BODY_SIZE = 200_000
+BODY = "z" * BODY_SIZE
 SUBMIT = "Начать синхронизацию"
 
 
-def seed(folder, notes):
+def seed(folder, notes, marker=False):
     ui.adb("shell", "pm", "clear", ui.PACKAGE)
     start_notes()
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     db, remote, target = running.copy_database(folder)
     assert db.execute("PRAGMA user_version").fetchone() == (23,)
-    body = "z" * BODY_SIZE
     updated = int(time.time() * 1000)
     for index in range(notes):
         running.insert(db, "notes", {"syncId": new_id(), "title": f"{TITLE_PREFIX}{index}",
-            "content": body, "createdAt": updated, "updatedAt": updated + index})
+            "content": BODY, "createdAt": updated, "updatedAt": updated + index})
+    if marker:
+        running.insert(db, "notes", {"syncId": new_id(), "title": ANDROID_MARKER,
+            "content": "Small reverse direction", "createdAt": updated, "updatedAt": updated})
     replace_database(db, target, remote)
     start_notes()
 
@@ -103,8 +107,8 @@ def verify_storage(folder):
     db, _, _ = running.copy_database(folder / "verified")
     try:
         return {
-            "android_stored_notes": db.execute("SELECT count(*) FROM notes WHERE title LIKE ? AND length(content)=?",
-                (TITLE_PREFIX + "%", BODY_SIZE)).fetchone()[0],
+            "android_stored_notes": db.execute("SELECT count(*) FROM notes WHERE title LIKE ? AND content=?",
+                (TITLE_PREFIX + "%", BODY)).fetchone()[0],
             "android_accepted_reverse_note": db.execute("SELECT count(*) FROM notes WHERE title=?", (MARKER,)).fetchone() == (1,),
             "android_integrity": db.execute("PRAGMA quick_check").fetchone()[0],
         }
@@ -112,8 +116,8 @@ def verify_storage(folder):
         db.close()
 
 
-def measure(pool, folder, count, expect_oom=False):
-    seed(folder / "android", count)
+def measure(pool, folder, count, expect_oom=False, desktop_source=False):
+    seed(folder / "android", 0 if desktop_source else count, marker=desktop_source)
     load = jpype.JClass
     path = load("java.nio.file.Path").of(str(folder / "desktop"))
     store = load("com.notessync.desktop.DesktopStore")(path)
@@ -136,6 +140,9 @@ def measure(pool, folder, count, expect_oom=False):
         commands = load("com.notessync.desktop.WorkspaceCommands")(store)
         fields = load("com.notessync.desktop.EditorFields")()
         commands.saveNote(None, None, None, False, MARKER, "Small reverse direction", None, None, None, fields)
+        if desktop_source:
+            for index in range(count):
+                commands.saveNote(None, None, None, False, f"{TITLE_PREFIX}{index}", BODY, None, None, None, fields)
         address = load("java.net.InetAddress").getByName("127.0.0.1")
         server = load("java.net.ServerSocket")(47383, 1, address)
         server.setSoTimeout(90_000)
@@ -146,8 +153,10 @@ def measure(pool, folder, count, expect_oom=False):
         label = failed if ui.match_path(completion, failed) is not None else done
         ui.snapshot(f"sync-{count}", expected_package=ui.PACKAGE, required_text=label)
         result = peer.result(timeout=25)
+        stored = list(store.getCurrent().getNotes().values())
         result.update({"phone_result": "error" if label == failed else "completed", "offered_notes": count,
-            "windows_stored_notes": store.getCurrent().getNotes().size() - 1})
+            "windows_stored_notes": sum(note.getTitle().startswith(TITLE_PREFIX) and note.getContent() == BODY for note in stored),
+            "windows_received_android_marker": any(note.getTitle() == ANDROID_MARKER for note in stored)})
     except Exception:
         crash_record, details = crash_details()
         diagnosis = {"offered_notes": count, "observed_controls": sorted(observed), "accepted_socket": accepted.is_set(),
@@ -176,12 +185,17 @@ def main():
     parser.add_argument("--apk", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--memory", action="store_true", help="Reproduce and record the previously observed Android 15 crash")
+    parser.add_argument("--optimized", action="store_true", help="Require a successful 170-note sync in both directions")
+    parser.add_argument("--driver", type=Path, help="Same-version Linux SQLite driver resources for the Windows package")
     args = parser.parse_args()
     ui.OUT = args.output.resolve()
     ui.OUT.mkdir(exist_ok=True, parents=True)
     desktop_app = Path("published/portable/app")
     desktop_jar, = desktop_app.glob("NoteLS-Desktop-*.jar")
-    jpype.startJVM(classpath=list(map(str, desktop_app.glob("*.jar"))), convertStrings=True)
+    jars = list(map(str, desktop_app.glob("*.jar")))
+    if args.driver:
+        jars.append(str(args.driver))
+    jpype.startJVM(classpath=jars, convertStrings=True)
     ui.root_device()
     ui.adb("install", "-g", args.apk)
     ui.adb("shell", "logcat", "-b", "crash", "-c")
@@ -193,6 +207,21 @@ def main():
         "heap_growth_limit": ui.adb("shell", "getprop", "dalvik.vm.heapgrowthlimit").strip(),
         "source": "Android client", "cases": []}
     assert not args.memory or report["api"] == 35
+    assert not (args.memory and args.optimized)
+    if args.optimized:
+        with tempfile.TemporaryDirectory(prefix="notels-sync-optimized-") as temp, ThreadPoolExecutor(1) as pool:
+            for from_desktop in (False, True):
+                source = "windows" if from_desktop else "android"
+                ui.OUT = args.output.resolve() / source
+                ui.OUT.mkdir(exist_ok=True, parents=True)
+                case = measure(pool, Path(temp) / source, 170, desktop_source=from_desktop)
+                report["cases"].append({"source": source, **case})
+                (args.output / "result.json").write_text(json.dumps(report, indent=2) + "\n")
+                assert case["phone_result"] == "completed" and case["android_integrity"] == "ok", case
+                assert case["android_stored_notes"] == case["windows_stored_notes"] == 170, case
+                assert case["android_accepted_reverse_note"], case
+                assert not from_desktop or case["windows_received_android_marker"], case
+        return
     counts = (80, 166) if args.memory else (166, 170)
     with tempfile.TemporaryDirectory(prefix="notels-sync-budget-") as temp, ThreadPoolExecutor(1) as pool:
         for count in counts:

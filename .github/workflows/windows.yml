@@ -6,7 +6,22 @@ on:
       audit:
         description: Original distribution to verify
         type: choice
-        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, android-sync-budget-api35, android-sync-memory, windows-reference, windows-motion]
+        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, android-sync-budget-api35, android-sync-memory, windows-reference, windows-motion, optimized-interop]
+      signed_run:
+        description: Signed Android workflow run for optimized interop
+        type: string
+      signed_source:
+        description: Exact Android source commit for optimized interop
+        type: string
+      apk_sha256:
+        description: Independently verified Android package SHA-256 for optimized interop
+        type: string
+      windows_run:
+        description: Published Windows workflow run for optimized interop
+        type: string
+      windows_core_sha256:
+        description: Independently verified Windows core JAR SHA-256 for optimized interop
+        type: string
         default: windows-installer
 
 permissions:
@@ -365,4 +380,66 @@ jobs:
         with:
           name: shipped-windows-1.10.77-motion
           path: motion-evidence/
+          if-no-files-found: warn
+
+  optimized-interop:
+    if: inputs.audit == 'optimized-interop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.signed_run }}
+          name: NoteLS-permanent-signature-${{ inputs.signed_source }}
+          path: published/android
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.windows_run }}
+          name: NoteLS-Windows-x64-portable
+          path: published/portable
+      - name: Verify the exact optimized binaries and enable KVM
+        env:
+          APK_SHA256: ${{ inputs.apk_sha256 }}
+          WINDOWS_CORE_SHA256: ${{ inputs.windows_core_sha256 }}
+        run: |
+          apk=published/android/NoteLS-1.10.78-code99-permanent-signature.apk
+          [[ "$APK_SHA256" =~ ^[0-9a-f]{64}$ && "$WINDOWS_CORE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$APK_SHA256" "$apk" | sha256sum --check
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | grep -Fx "Signer #1 certificate SHA-256 digest: $(cat .github/signing-certificate.sha256)"
+          printf '%s  %s\n' "$WINDOWS_CORE_SHA256" published/portable/app/NoteLS-Desktop-*.jar | sha256sum --check
+          curl --fail --silent --show-error --output sqlite-natives-linux.jar 'https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/3.54.1.0/sqlite-jdbc-3.54.1.0-natives-linux.jar'
+          printf '%s  %s\n' fc7c39087617c708cecec40e7ff13b15c5cf4eb9c8524d8429c96a4c9b5d9487 sqlite-natives-linux.jar | sha256sum --check
+          python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/notels-jpype" jpype1==1.6.0
+          echo "PYTHONPATH=$RUNNER_TEMP/notels-jpype" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: python3 scripts/audit_android_sync_budget.py --apk published/android/NoteLS-1.10.78-code99-permanent-signature.apk --output optimized-sync --optimized --driver sqlite-natives-linux.jar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: optimized-1.10.78-sync-${{ matrix.api }}
+          path: optimized-sync/
           if-no-files-found: warn
