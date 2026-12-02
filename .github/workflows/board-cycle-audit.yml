@@ -51,7 +51,12 @@ jobs:
             Remove-Item (Join-Path $data 'window-ready.txt') -ErrorAction SilentlyContinue
             $process = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke' -PassThru
             if (-not $process.WaitForExit(45000)) {
+              $process.Refresh()
               Stop-Process -Id $process.Id -Force
+              foreach ($name in @('mouse-error.txt', 'mouse-proof.txt', 'mouse-hold.png', 'editor.png', 'window.png')) {
+                $path = Join-Path $data $name
+                if (Test-Path $path) { Copy-Item $path "evidence/windows/$case-$name" }
+              }
               throw "Portable board $case timed out"
             }
             if ($process.ExitCode -ne 0) { throw "Portable board $case exited with $($process.ExitCode)" }
@@ -126,7 +131,7 @@ jobs:
           printf '%s  %s\n' 3c893264fd1bd1d45bb13b225d1dbd6babb531b33b3ed8bf45332f81aa53ef98 published/portable/app/NoteLS-Desktop-*.jar | sha256sum --check
           curl --fail --silent --show-error --output sqlite-natives-linux.jar https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/3.54.1.0/sqlite-jdbc-3.54.1.0-natives-linux.jar
           printf '%s  %s\n' fc7c39087617c708cecec40e7ff13b15c5cf4eb9c8524d8429c96a4c9b5d9487 sqlite-natives-linux.jar | sha256sum --check
-          python -m pip install JPype1==1.6.0
+          python -m pip install JPype1==1.6.0 Pillow==11.3.0
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -140,16 +145,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: |
-            set -e
-            apk=published/android/NoteLS-1.10.79-code100-permanent-signature.apk
-            failure=0
-            python scripts/audit_template_identity_android.py --apk "$apk" --output evidence/template || failure=1
-            python scripts/audit_android_sync_budget.py --apk "$apk" --output evidence/sync --optimized --driver sqlite-natives-linux.jar || failure=1
-            if [ "$AUDIT_API" = 35 ]; then
-              python scripts/audit_android_idle_memory.py --previous published/previous-android/NoteLS-1.10.78-code99-permanent-signature.apk --candidate "$apk" --output evidence/memory || failure=1
-            fi
-            exit "$failure"
+          script: bash scripts/audit_board_cycle_android.sh '${{ matrix.api }}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
