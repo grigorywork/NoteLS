@@ -9,7 +9,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.awt.Rectangle
 import java.awt.Robot
+import java.awt.Toolkit
 import java.awt.Window
+import java.awt.datatransfer.StringSelection
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 import java.nio.file.Files
@@ -23,8 +25,9 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     val queue = lanes.first()
     val work = lanes[1]
     val final = lanes.last()
-    val register = store.current.notes.values.single { it.title == "Реестр" }.syncId
+    val register = store.current.notes.values.single { it.content == "Проверить комплект документов" }.syncId
     val other = store.current.notes.values.single { it.title == "Аксонометрия" }.syncId
+    val editedTitle = "Реестр · Windows"
     fun queueOrder() = board().orderedNoteIds(listOf(register, other).filter {
         board().visibleColumnId(it) == queue
     }, queue)
@@ -32,6 +35,7 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         check(board().visibleColumnId(register) == final && queueOrder() == listOf(other)) {
             "The mouse drop did not survive reopening NoteLS"
         }
+        check(store.current.notes.getValue(register).title == editedTitle) { "The edit did not survive reopening NoteLS" }
         return
     }
 
@@ -118,10 +122,19 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     delay(230)
     sample("editor.png")
     withContext(Dispatchers.IO) {
+        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(editedTitle), null)
+        robot.keyPress(KeyEvent.VK_CONTROL)
+        robot.keyPress(KeyEvent.VK_A)
+        robot.keyRelease(KeyEvent.VK_A)
+        robot.keyPress(KeyEvent.VK_V)
+        robot.keyRelease(KeyEvent.VK_V)
+        robot.keyRelease(KeyEvent.VK_CONTROL)
+        Thread.sleep(220)
         robot.keyPress(KeyEvent.VK_ESCAPE)
         robot.keyRelease(KeyEvent.VK_ESCAPE)
     }
     until("The task editor did not close") { geometry.editorId == null }
+    check(store.current.notes.getValue(register).title == editedTitle) { "The editor did not save its title when going back" }
     Files.writeString(store.directory.resolve("mouse-proof.txt"),
-        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, and opening the editor passed.\n")
+        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, and editor save-on-back passed.\n")
 }

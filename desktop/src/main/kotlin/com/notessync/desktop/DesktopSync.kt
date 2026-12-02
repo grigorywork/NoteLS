@@ -118,16 +118,21 @@ internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyn
     }
 
     fun exportAttachment(note: NoteDto, meta: AttachmentDto, destination: Path) {
-        check(store.current.notes[note.syncId] == note && meta in note.attachments && fileAvailable(meta))
+        val source = verifiedAttachment(note, meta)
         val dir = requireNotNull(destination.toAbsolutePath().parent)
         val temp = Files.createTempFile(dir, ".notels-export-", ".tmp")
         try {
-            Files.copy(attachmentPath(meta), temp, REPLACE_EXISTING)
+            Files.copy(source, temp, REPLACE_EXISTING)
             require(Files.newInputStream(temp).use { Hashing.sha256Hex(it, meta.sizeBytes) } == meta.sha256)
             Files.move(temp, destination, ATOMIC_MOVE, REPLACE_EXISTING)
         } finally {
             Files.deleteIfExists(temp)
         }
+    }
+
+    fun verifiedAttachment(note: NoteDto, meta: AttachmentDto): Path {
+        check(store.current.notes[note.syncId] == note && meta in note.attachments && fileAvailable(meta))
+        return attachmentPath(meta)
     }
 
     private fun attachment(id: String) = store.current.notes.values.asSequence()

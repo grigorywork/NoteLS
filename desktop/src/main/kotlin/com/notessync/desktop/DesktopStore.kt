@@ -1,6 +1,7 @@
 package com.notessync.desktop
 
 import com.notessync.app.sync.core.SyncTransferGate
+
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookDto
@@ -127,6 +128,10 @@ internal class DesktopStore(val directory: Path) : Closeable {
             }
             Files.list(directory).use { items ->
                 items.filter { LEGACY_TEMP.matches(it.fileName.toString()) }.forEach(::deleteOwned)
+            }
+            val audioDrafts = directory.resolve(AUDIO_DRAFT_DIRECTORY)
+            if (Files.isDirectory(audioDrafts, NOFOLLOW_LINKS)) Files.list(audioDrafts).use { items ->
+                items.filter { audioDraftName.matches(it.fileName.toString()) }.forEach(::deleteOwned)
             }
         }
     }

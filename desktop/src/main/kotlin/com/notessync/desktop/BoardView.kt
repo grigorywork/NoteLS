@@ -197,7 +197,7 @@ internal class BoardGeometry {
 internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDto) -> Unit,
     onMove: (NoteDto, String?, QueueTarget?) -> Unit, onNew: (String?) -> Unit,
     onColumn: (BoardColumn) -> Unit, orderColumn: (BoardColumn, Int) -> Unit, onDone: (NoteDto) -> Unit,
-    enabled: Boolean, animate: Boolean, geometry: BoardGeometry, active: Boolean, showPriority: Boolean,
+    enabled: Boolean, animate: Boolean, geometry: BoardGeometry, active: Boolean, horizontal: LazyListState, showPriority: Boolean,
     extraActions: (NoteDto) -> List<Pair<String, () -> Unit>>) {
     val byId = remember(notes) { notes.associateBy { it.syncId } }
     val ordered = remember(board, byId) {
@@ -215,7 +215,6 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
     var dragging by remember { mutableStateOf<BoardDrag?>(null) }
     var point by remember { mutableStateOf(Offset.Zero) }
     var hovering by remember { mutableStateOf<BoardTarget?>(null) }
-    val horizontal = rememberLazyListState()
     val density = LocalDensity.current
     val edge = with(density) { 38.dp.toPx() }
     val speed = with(density) { 10.dp.toPx() }

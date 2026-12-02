@@ -108,6 +108,7 @@ fun main(args: Array<String>) {
             onDispose { nativeTray?.close() }
         }
         DesktopReminders(store, library, tray, settings.notifications)
+        DesktopAutoBackup(store, settings, active = !smoke)
         Window(onCloseRequest = {
             if (settings.keepInTray && tray != null) visible = false else exitApplication()
         }, title = "NoteLS", state = windowState, visible = visible) {

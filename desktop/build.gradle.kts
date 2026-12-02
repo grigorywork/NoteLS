@@ -7,7 +7,7 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val desktopVersion = "1.10.76"
+val desktopVersion = "1.10.77"
 val androidSources = layout.projectDirectory.dir("../app/src/main/java")
 val sharedPackage = "com/notessync/app"
 val templateStore = androidSources.file("$sharedPackage/data/board/BoardTemplateStore.kt")
@@ -40,12 +40,20 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/data/backup/crypto/BackupEnvelope.kt",
             "$sharedPackage/data/backup/crypto/BackupEncryptedIO.kt",
             "$sharedPackage/data/backup/crypto/EncryptedBackupStreams.kt",
+            "$sharedPackage/data/backup/BackupPolicy.kt",
             "$sharedPackage/sync/protocol/*.kt",
             "$sharedPackage/sync/crypto/*.kt",
             "$sharedPackage/sync/core/*.kt",
             "$sharedPackage/sync/auto/AutoNetwork.kt",
             "$sharedPackage/sync/auto/AutomaticEngine.kt",
             "$sharedPackage/sync/trust/TrustedPeers.kt",
+            "$sharedPackage/ai/TextTransform.kt",
+            "$sharedPackage/ai/TransformSession.kt",
+            "$sharedPackage/ai/OpenAiTransport.kt",
+            "$sharedPackage/ai/GroqQwenTransport.kt",
+            "$sharedPackage/ai/FreeModelsTransport.kt",
+            "$sharedPackage/voice/TextStructurer.kt",
+            "$sharedPackage/audio/AudioCapture.kt",
             "$sharedPackage/sync/qr/SyncQr.kt",
             "$sharedPackage/i18n/UiStrings.kt",
             "$sharedPackage/i18n/UiCatalog.kt",
@@ -76,6 +84,13 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
                 "package com.notessync.app.settings\n\nimport com.notessync.app.i18n.uiText\n" +
                     "import kotlinx.serialization.Serializable\n\n@Serializable\nenum class AppFont$appFont"
             )
+        }
+        val backupFrequency = settingsRepository.asFile.readText().substringAfter("enum class BackupFrequency", "")
+            .substringBefore("\n}").takeIf { it.isNotBlank() } ?: error("Missing backup frequency options")
+        generated.resolve("settings/BackupFrequency.kt").apply {
+            parentFile.mkdirs()
+            writeText("package com.notessync.app.settings\n\nimport com.notessync.app.i18n.uiText\n\n" +
+                "enum class BackupFrequency$backupFrequency\n}")
         }
         val glass = glassSource.asFile.readText()
         val priorities = taskPriority.asFile.readText().substringAfter("enum class TaskPriority", "")
@@ -162,6 +177,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("net.java.dev.jna:jna-platform:5.16.0")
     implementation("org.jmdns:jmdns:3.5.10")
+    implementation("org.json:json:20250107")
     testImplementation(kotlin("test-junit"))
 }
 

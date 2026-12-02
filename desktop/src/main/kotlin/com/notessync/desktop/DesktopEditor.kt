@@ -1,23 +1,36 @@
 package com.notessync.desktop
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +49,9 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.notessync.app.ai.TransformLimits
+import com.notessync.app.audio.AudioCaptureMessage
+import com.notessync.app.audio.AudioCapturePhase
 import com.notessync.app.data.json.JsonDepth
 import com.notessync.app.notes.drawing.DrawingState
 import com.notessync.app.notes.drawing.Drawings
@@ -61,7 +77,11 @@ import com.notessync.app.ui.tasks.TaskDeadlines
 import com.notessync.app.ui.tasks.TaskPriority
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import com.notessync.app.ui.tasks.taskColorOptions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicBoolean
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -72,9 +92,10 @@ private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings: DesktopSettings, dismiss: () -> Unit,
+internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings: DesktopSettings, dismiss: () -> Unit,
     reload: (() -> Unit)? = null, onSave: (String, String, TaskDeadlineDto?, EditorFields) -> Unit,
-    export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>, boardProbe: BoardGeometry? = null) {
+    export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>, dataDirectory: Path,
+    openMedia: (AttachmentDto) -> Path, boardProbe: BoardGeometry? = null) {
     val initial = remember(note) {
         val content = note?.content.orEmpty()
         val format = editableFormatting(note?.textFormat.orEmpty(), content)
@@ -93,10 +114,14 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
     var bodyComposition by remember(note) { mutableStateOf<TextRange?>(null) }
     var error by remember(note) { mutableStateOf(false) }
     val bodyFocus = remember { FocusRequester() }
+    val titleFocus = remember { FocusRequester() }
     var finding by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var misses by remember { mutableStateOf(false) }
     var preview by remember(note) { mutableStateOf(false) }
+    var transform by remember(note) { mutableStateOf<TransformSelection?>(null) }
+    var mediaPreview by remember(note) { mutableStateOf<MediaPreviewRequest?>(null) }
+    var discard by remember(note) { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
     val deadline = note?.taskDeadline?.at?.let { Instant.ofEpochMilli(it).atZone(zone) }
     val originalDate = deadline?.toLocalDate()?.toString().orEmpty()
@@ -105,6 +130,27 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
     var time by remember(note) { mutableStateOf(originalTime) }
     var pendingMedia by remember(note) { mutableStateOf(emptyList<Path>()) }
     var removedMedia by remember(note) { mutableStateOf(emptySet<String>()) }
+    var recorded by remember(note) { mutableStateOf(emptySet<Path>()) }
+    val liveEditor = remember(note) { AtomicBoolean(true) }
+    val canRecord by rememberUpdatedState(!readOnly && !busy && settings.audioRecording)
+    val recorder = remember(note, dataDirectory) { desktopRecorder(dataDirectory) { path ->
+        withContext(Dispatchers.Main) {
+            if (!liveEditor.get() || !canRecord || pendingMedia.size >= MAX_PENDING_ATTACHMENTS) false
+            else {
+                pendingMedia = pendingMedia + path
+                recorded = recorded + path
+                true
+            }
+        }
+    } }
+    val audio by recorder.state.collectAsState()
+    DisposableEffect(recorder) {
+        onDispose {
+            liveEditor.set(false)
+            recorder.cancel().invokeOnCompletion { recorder.close() }
+            recorded.forEach { runCatching { Files.deleteIfExists(it) } }
+        }
+    }
     val originalColor = if (task) note?.taskColor ?: "violet" else note?.noteColor.orEmpty()
     var color by remember(note) { mutableStateOf(originalColor) }
     var tags by remember(note) { mutableStateOf(note?.tagNames.orEmpty()) }
@@ -216,7 +262,17 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
     val changed = note == null || draft.title != note.title || content != note.content || fields != EditorFields() || deadlineChanged
     val hasContent = note != null || draft.title.isNotBlank() || content.isNotBlank() || draft.tables.blocks.isNotEmpty() ||
         draft.subtasks.isNotEmpty() || draft.drawing.present || pendingMedia.isNotEmpty()
-    val saveEnabled = !readOnly && !busy && changed && hasContent && encodable && validReminder && (!task || deadlineValid)
+    val saveEnabled = !readOnly && !busy && !audio.busy && changed && hasContent && encodable && validReminder && (!task || deadlineValid)
+    val save: () -> Unit = {
+        val nextDeadline = if (task && deadlineChanged) TaskDeadlineDto(candidate) else note?.taskDeadline
+        onSave(draft.title, content, nextDeadline, fields)
+    }
+    fun back() {
+        if (busy || audio.busy) return
+        if (saveEnabled) save()
+        else if (changed && hasContent && !readOnly) discard = true
+        else dismiss()
+    }
     val formatToolbar: @Composable () -> Unit = {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             if (settings.editorHistory) {
@@ -275,16 +331,24 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 Text(if (preview) t("Вернуться к тексту", "Back to text") else t("Чтение", "Reading view"))
             }
             if (!preview) TextButton(onClick = { finding = !finding }) { Text(t("Найти", "Find")) }
+            if (settings.transformEnabled && !readOnlyBody && !preview) {
+                val selection = draft.cursor.content
+                val selected = selection.start != selection.end
+                val start = if (selected) minOf(selection.start, selection.end) else 0
+                val end = if (selected) maxOf(selection.start, selection.end) else draft.content.length
+                TextButton(onClick = { transform = TransformSelection(draft.content, start, end) },
+                    enabled = !busy && end - start in 1..TransformLimits.INPUT) {
+                    Text(t("Преобразовать текст…", "Transform text…"))
+                }
+            }
         }
     }
-    Form(if (task) t("Задача", "Task") else t("Заметка", "Note"), dismiss,
-        confirm = if (note?.deleted == true) null else ({
-            val nextDeadline = if (task && deadlineChanged) TaskDeadlineDto(candidate) else note?.taskDeadline
-            onSave(draft.title, content, nextDeadline, fields)
-        }), enabled = saveEnabled) {
+    EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), ::back, save,
+        canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true) {
         DisposableEffect(boardProbe, note?.syncId) {
             onDispose { boardProbe?.editorId = null }
         }
+        LaunchedEffect(note) { titleFocus.requestFocus() }
         if (reload != null) {
             Text(t("Запись обновилась. Загрузите свежую версию перед сохранением.",
                 "This item changed. Reload the latest version before saving."))
@@ -324,7 +388,7 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
                         cursor = it.cursor.copy(title = value.selection.editorSelection(), field = EditorField.TITLE)) }
                     if (draft.title == value.text) titleComposition = value.composition
                 }
-            }, Modifier.fillMaxWidth().then(shortcuts).then(if (boardProbe == null) Modifier else
+            }, Modifier.fillMaxWidth().focusRequester(titleFocus).then(shortcuts).then(if (boardProbe == null) Modifier else
                 Modifier.onGloballyPositioned { boardProbe.editorId = note?.syncId }),
             singleLine = true, readOnly = readOnly,
             label = { Text(t("Заголовок", "Title")) })
@@ -442,6 +506,11 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 TextButton(onClick = { export(meta) }, enabled = !busy, modifier = Modifier.weight(1f)) {
                     Text(t("Сохранить вложение", "Save attachment") + " ${index + 1} · ${meta.mimeType}")
                 }
+                if (previewableMedia(meta.mimeType) && reload == null) {
+                    TextButton(onClick = { mediaPreview = MediaPreviewRequest(meta.mimeType) { openMedia(meta) } }, enabled = !busy) {
+                        Text(t("Открыть", "Open"))
+                    }
+                }
                 if (!readOnly) TextButton(onClick = { removedMedia = removedMedia + meta.syncId }, enabled = !busy) {
                     Text(t("Удалить", "Remove"))
                 }
@@ -449,8 +518,20 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
         }
         pendingMedia.forEach { path ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(path.fileName.toString(), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TextButton(onClick = { pendingMedia = pendingMedia - path }, enabled = !busy) {
+                Text(if (path in recorded) t("Аудиозапись", "Recording") else path.fileName.toString(),
+                    Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                path.mediaMime()?.takeIf(::previewableMedia)?.let { mime ->
+                    TextButton(onClick = { mediaPreview = MediaPreviewRequest(mime) { path } }, enabled = !busy) {
+                        Text(t("Открыть", "Open"))
+                    }
+                }
+                TextButton(onClick = {
+                    if (path in recorded) {
+                        runCatching { Files.deleteIfExists(path) }
+                        recorded = recorded - path
+                    }
+                    pendingMedia = pendingMedia - path
+                }, enabled = !busy && !audio.busy) {
                     Text(t("Удалить", "Remove"))
                 }
             }
@@ -460,10 +541,86 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 val selection = (pendingMedia + selectMedia()).distinct()
                 if (selection.size <= MAX_PENDING_ATTACHMENTS) pendingMedia = selection
                 else error = true
-            }, enabled = !busy && pendingMedia.size < MAX_PENDING_ATTACHMENTS) {
+            }, enabled = !busy && !audio.busy && pendingMedia.size < MAX_PENDING_ATTACHMENTS) {
                 Text(t("Добавить фото или аудио…", "Add photo or audio…"))
             }
+            if (settings.audioRecording || audio.busy) FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                when (audio.phase) {
+                    AudioCapturePhase.IDLE -> TextButton(onClick = recorder::start,
+                        enabled = canRecord && pendingMedia.size < MAX_PENDING_ATTACHMENTS) {
+                        Text(t("Записать аудио", "Record audio"))
+                    }
+                    AudioCapturePhase.PREPARING, AudioCapturePhase.SAVING ->
+                        Text(t("Подготовка аудио…", "Preparing audio…"))
+                    AudioCapturePhase.RECORDING -> TextButton(onClick = { recorder.finish() }) {
+                        Text(t("Остановить запись", "Stop recording"))
+                    }
+                }
+                if (audio.busy) TextButton(onClick = { recorder.cancel() }) { Text(t("Отменить запись", "Cancel recording")) }
+                when (audio.message) {
+                    AudioCaptureMessage.PERMISSION, AudioCaptureMessage.RECORD_FAILED ->
+                        Text(t("Микрофон недоступен. Проверьте устройство ввода Windows.", "Check the Windows microphone."),
+                            color = MaterialTheme.colorScheme.error)
+                    AudioCaptureMessage.SAVE_FAILED, AudioCaptureMessage.LOW_STORAGE ->
+                        Text(t("Не удалось сохранить аудио.", "Audio could not be saved."), color = MaterialTheme.colorScheme.error)
+                    AudioCaptureMessage.LIMIT_SAVED, AudioCaptureMessage.INTERRUPTED_SAVED ->
+                        Text(t("Запись добавлена во вложения.", "Recording added to the attachments."))
+                    null -> Unit
+                }
+            }
         }
+    }
+    if (discard) Form(t("Закрыть без сохранения?", "Close without saving?"), { discard = false },
+        confirm = dismiss, confirmLabel = t("Закрыть", "Close")) {
+        Text(t("Проверьте выделенные поля, чтобы сохранить правки.", "Check the highlighted fields to save your edits."))
+    }
+    mediaPreview?.let { request -> DesktopMediaPreview(request) { mediaPreview = null } }
+    transform?.let { source ->
+        val valid = { !readOnlyBody && !busy && draft.content == source.body }
+        DesktopTransformDialog(source, settings, dataDirectory, valid = valid,
+            dismiss = { transform = null }, accept = { result ->
+                if (!valid()) false else {
+                    val next = source.body.replaceRange(source.start, source.end, result)
+                    if (next.length > BODY_LIMIT) false else {
+                        modify { current ->
+                            val format = current.formatting.edited(current.content, next, source.start, source.end)
+                            current.copy(content = next, formatting = format, cursor = current.cursor.copy(
+                                content = EditorSelection(source.start, source.start + result.length),
+                                field = EditorField.CONTENT, pending = emptyMap()))
+                        }
+                        bodyComposition = null
+                        draft.content == next
+                    }
+                }
+            })
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditorPage(title: String, back: () -> Unit, save: () -> Unit, canSave: Boolean,
+    canGoBack: Boolean, showSave: Boolean, content: @Composable () -> Unit) {
+    val keys = Modifier.onPreviewKeyEvent { key ->
+        if (key.type != KeyEventType.KeyDown) false
+        else if (key.key == Key.Escape && canGoBack) {
+            back()
+            true
+        } else if (key.isCtrlPressed && key.key == Key.S && canSave) {
+            save()
+            true
+        } else false
+    }
+    Scaffold(keys.fillMaxSize(), topBar = {
+        TopAppBar(title = { Text(title) }, navigationIcon = {
+            IconButton(onClick = back, enabled = canGoBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Назад", "Back"))
+            }
+        }, actions = {
+            if (showSave) TextButton(onClick = save, enabled = canSave) { Text(t("Сохранить", "Save")) }
+        })
+    }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
     }
 }
 

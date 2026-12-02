@@ -15,12 +15,13 @@ import java.nio.file.Path
 
 @Composable
 internal fun BackupDialog(file: Path, restore: Boolean, busy: Boolean, error: Boolean, dismiss: () -> Unit,
-    submit: (String) -> Unit) {
+    submit: (String, Boolean) -> Unit) {
     var password by remember(file) { mutableStateOf("") }
     var repeated by remember(file) { mutableStateOf("") }
+    var automatic by remember(file) { mutableStateOf(false) }
     val title = if (restore) t("Восстановить копию", "Restore backup") else t("Создать копию", "Create backup")
     val enabled = !busy && if (restore) password.isNotEmpty() else password.length >= 8 && password == repeated
-    Form(title, { if (!busy) dismiss() }, confirm = { submit(password) }, enabled = enabled,
+    Form(title, { if (!busy) dismiss() }, confirm = { submit(password, automatic && !restore) }, enabled = enabled,
         confirmLabel = if (restore) t("Восстановить", "Restore") else t("Создать", "Create")) {
         Text(file.fileName.toString())
         if (restore) Text(t("Копия заменит текущую библиотеку Windows, включая настройки.",
@@ -33,6 +34,8 @@ internal fun BackupDialog(file: Path, restore: Boolean, busy: Boolean, error: Bo
         if (!restore) OutlinedTextField(repeated, { if (it.length <= 256) repeated = it }, Modifier.fillMaxWidth(),
             enabled = !busy, singleLine = true, visualTransformation = PasswordVisualTransformation(),
             label = { Text(t("Повторите пароль", "Confirm password")) })
+        if (!restore) SettingsSwitch(t("Использовать этот пароль для автоматических копий",
+            "Use this password for future automatic backups"), automatic, !busy) { automatic = it }
         if (error) Text(
             if (restore) t("Не удалось восстановить копию. Проверьте файл и пароль.",
                 "Could not restore the backup. Check the file and password.")

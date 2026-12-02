@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,11 +50,18 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import com.notessync.app.i18n.UiLanguage
+import com.notessync.app.ai.AiProvider
+import com.notessync.app.ai.TransformConfig
 import com.notessync.app.settings.AppFont
+import com.notessync.app.settings.BackupFrequency
 import com.notessync.app.settings.GlassAppearance
 import com.notessync.app.settings.GlassBackdrop
 import com.notessync.app.settings.GlassTint
 import kotlinx.serialization.Serializable
+import java.nio.file.Path
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 internal enum class ThemeMode { SYSTEM, LIGHT, DARK }
 internal enum class NotesLayout { LIST, GRID }
@@ -84,10 +92,18 @@ internal data class DesktopSettings(
     val notifications: Boolean = true,
     val keepInTray: Boolean = false,
     val autoSync: Boolean = true,
+    val audioRecording: Boolean = true,
+    val backupFrequency: BackupFrequency = BackupFrequency.EVERY_10_DAYS,
+    val lastAutoBackupAt: Long = 0,
+    val autoBackupConfiguredAt: Long = 0,
+    val transformEnabled: Boolean = false,
+    val transformProvider: AiProvider = AiProvider.LOCAL_RULES,
+    val transformModel: String = "",
     val calendarFont: AppFont? = null,
     val calendarTextSize: CalendarTextSize = CalendarTextSize.NORMAL
 ) {
     val glass get() = GlassAppearance(glassTransparency, glassFrost, glassTint, glassBackdrop).safe()
+    val transformConfig get() = TransformConfig(transformEnabled, transformProvider, transformProvider.fixedModel ?: transformModel)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,6 +115,7 @@ internal fun SettingsScreen(
     openSync: () -> Unit,
     backup: (Boolean) -> Unit,
     probe: SettingsMouseGeometry? = null,
+    dataDirectory: Path,
     update: ((DesktopSettings) -> DesktopSettings) -> Unit
 ) {
     val fonts = AppFont.entries.map { it to it.label }
@@ -211,6 +228,21 @@ internal fun SettingsScreen(
                     Text(t("Синхронизация по Wi-Fi", "Wi-Fi synchronization"))
                 }
             }
+            SettingsGroup(t("Преобразователь текста", "Text transformer"), Icons.Default.Edit,
+                expanded == SettingsSection.TRANSFORM, settings.animations,
+                toggle = { expanded = expanded.toggle(SettingsSection.TRANSFORM) }) {
+                TransformSettings(settings, dataDirectory, busy, update)
+            }
+            SettingsGroup(t("Голос и аудио", "Voice and audio"), Icons.Default.Call,
+                expanded == SettingsSection.VOICE, settings.animations,
+                toggle = { expanded = expanded.toggle(SettingsSection.VOICE) }) {
+                SettingsSwitch(t("Запись аудио в заметку", "Record audio in notes"), settings.audioRecording, !busy) { value ->
+                    update { it.copy(audioRecording = value) }
+                }
+                Text(t("Для диктовки поставьте курсор в текст заметки и нажмите Win+H.",
+                    "Place the cursor in the note and press Win+H to use Windows voice typing."),
+                    style = MaterialTheme.typography.bodySmall)
+            }
             SettingsGroup(t("Резервное копирование", "Backup"), Icons.Default.Lock,
                 expanded == SettingsSection.BACKUP, settings.animations,
                 toggle = { expanded = expanded.toggle(SettingsSection.BACKUP) }) {
@@ -219,6 +251,22 @@ internal fun SettingsScreen(
                 }
                 TextButton(onClick = { backup(true) }, enabled = !busy) {
                     Text(t("Восстановить из копии Windows", "Restore a Windows backup"))
+                }
+                SettingsChoice(t("Частота автоматических копий", "Automatic backup frequency"), settings.backupFrequency,
+                    BackupFrequency.entries.map { it to it.label }, !busy) { value ->
+                    update { it.copy(backupFrequency = value) }
+                }
+                if (settings.backupFrequency != BackupFrequency.MANUAL) {
+                    if (settings.autoBackupConfiguredAt <= 0) Text(
+                        t("При создании защищённой копии выберите этот пароль для автоматических копий.",
+                            "Choose a password for automatic backups when creating an encrypted copy."),
+                        style = MaterialTheme.typography.bodySmall)
+                    else if (settings.lastAutoBackupAt > 0) {
+                        val date = Instant.ofEpochMilli(settings.lastAutoBackupAt).atZone(ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
+                        Text(t("Последняя защищённая копия", "Last encrypted backup") + " · $date",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
             SettingsGroup(t("О программе", "About"), Icons.Default.Info,
@@ -231,7 +279,7 @@ internal fun SettingsScreen(
     }
 }
 
-private enum class SettingsSection { APPEARANCE, EDITOR, TASKS, SYNC, BACKUP, ABOUT }
+private enum class SettingsSection { APPEARANCE, EDITOR, TASKS, TRANSFORM, VOICE, SYNC, BACKUP, ABOUT }
 
 private fun SettingsSection?.toggle(section: SettingsSection) = if (this == section) null else section
 
@@ -258,7 +306,7 @@ private fun SettingsGroup(label: String, icon: ImageVector, expanded: Boolean, a
 
 
 @Composable
-private fun <T> SettingsChoice(label: String, selected: T, choices: List<Pair<T, String>>, enabled: Boolean, change: (T) -> Unit) {
+internal fun <T> SettingsChoice(label: String, selected: T, choices: List<Pair<T, String>>, enabled: Boolean, change: (T) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium)
         Choice(choices.firstOrNull { it.first == selected }?.second ?: label, choices, enabled = enabled, select = change)
@@ -266,7 +314,7 @@ private fun <T> SettingsChoice(label: String, selected: T, choices: List<Pair<T,
 }
 
 @Composable
-private fun SettingsSwitch(label: String, checked: Boolean, enabled: Boolean, switchModifier: Modifier = Modifier,
+internal fun SettingsSwitch(label: String, checked: Boolean, enabled: Boolean, switchModifier: Modifier = Modifier,
     change: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

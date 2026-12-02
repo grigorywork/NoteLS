@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
@@ -341,6 +342,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         if (hasAccess && showBoard && noteParent != null) library.decodedBoard(noteParent, objectId) else null
     }
     val board = (payload as? BoardPayload.Editable)?.board
+    val boardScroll = remember(noteParent, objectId) { LazyListState() }
     val matching = if (!hasAccess || objectIndex) emptyList() else remember(library.notes, library.notebooks, project,
         section, selectedBook, objectId, unlockedBooks, unlockedNotes, search, clock, allTasks, showBoard, settings.archiveCompleted) {
         val query = search.trim()
@@ -405,7 +407,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         is Overlay.Sync -> screen.fromSettings
         else -> false
     }
-    if (!settingsPage) ModalNavigationDrawer(
+    val editor = overlay as? Overlay.Editor
+    val editorPage = editor?.let { it.note?.let(::canRead) ?: hasAccess } == true
+    if (!settingsPage && !editorPage) ModalNavigationDrawer(
         drawerState = drawer,
         gesturesEnabled = false,
         modifier = Modifier.fillMaxSize().onPreviewKeyEvent { key ->
@@ -573,6 +577,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                             onDone = { note -> perform(forNote = note.syncId) { commands.toggleDone(note) } },
                             enabled = !writing && !minimized && overlay == null, animate = settings.animations,
                             geometry = boardGeometry ?: remember { BoardGeometry() }, active = !minimized,
+                            horizontal = boardScroll,
                             showPriority = settings.showTaskPriorities,
                             extraActions = { note ->
                                 buildList {
@@ -659,8 +664,8 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         lockAll()
         overlay = Overlay.Sync(fromSettings = true)
     }, backup = { restore ->
-        chooseBackup(restore)?.let { overlay = Overlay.Backup(it, restore) }
-    }, probe = settingsGeometry) { change ->
+        chooseBackup(restore, store.directory)?.let { overlay = Overlay.Backup(it, restore) }
+    }, probe = settingsGeometry, dataDirectory = store.directory) { change ->
         perform { store.edit { it.copy(preferences = change(it.settings)) } }
     }
     when (val dialog = overlay) {
@@ -732,7 +737,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         is Overlay.Editor -> if ((dialog.note == null && hasAccess) || (dialog.note != null && canRead(dialog.note))) {
             val current = dialog.note?.let { library.notes[it.syncId] }
             val changed = current != dialog.note
-            EditorDialog(dialog.note, dialog.task, writing, settings, ::dismiss,
+            EditorScreen(dialog.note, dialog.task, writing, settings, ::dismiss,
                 reload = if (changed && current != null) { { overlay = Overlay.Editor(current, current.isTask) } } else null,
                 onSave = { title, content, deadline, fields ->
                 perform(after = ::dismiss, forBook = noteParent, forNote = dialog.note?.syncId) {
@@ -762,6 +767,12 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 }
                 if (picker.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) picker.selectedFiles.map { it.toPath() }
                 else emptyList()
+            }, dataDirectory = store.directory, openMedia = { meta ->
+                synchronized(store) {
+                    val note = requireNotNull(dialog.note)
+                    check(access.note(store.current, note.syncId))
+                    DesktopSyncSource(store).verifiedAttachment(note, meta)
+                }
             }, boardProbe = boardGeometry)
         }
         is Overlay.Assign -> if (canRead(dialog.note)) {
@@ -821,7 +832,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         }) { if (dialog.fromSettings) overlay = Overlay.Settings else dismiss() }
         Overlay.Settings -> Unit
         is Overlay.Backup -> BackupDialog(dialog.path, dialog.restore, writing, dialog.error,
-            dismiss = { overlay = Overlay.Settings }) { password ->
+            dismiss = { overlay = Overlay.Settings }) { password, automaticBackups ->
             perform(after = {
                 if (dialog.restore) chooseSection(Section.ALL)
                 overlay = Overlay.BackupComplete(dialog.restore)
@@ -829,7 +840,8 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 val chars = password.toCharArray()
                 try {
                     val manager = DesktopBackup(store)
-                    if (dialog.restore) manager.restore(dialog.path, chars) else manager.save(dialog.path, chars)
+                    if (dialog.restore) manager.restore(dialog.path, chars)
+                    else manager.save(dialog.path, chars, useForAutomatic = automaticBackups)
                 } finally {
                     chars.fill('\u0000')
                 }
@@ -849,12 +861,14 @@ private fun WorkspaceTab(label: String, selected: Boolean, activate: () -> Unit)
     else OutlinedButton(onClick = activate, shape = MaterialTheme.shapes.small) { Text(label) }
 }
 
-private fun chooseBackup(restore: Boolean): Path? {
+private fun chooseBackup(restore: Boolean, library: Path): Path? {
     val picker = JFileChooser()
     picker.fileFilter = javax.swing.filechooser.FileNameExtensionFilter(t("Копия NoteLS для Windows", "NoteLS Windows backup"),
         DesktopBackup.SUFFIX.removePrefix("."))
     picker.isAcceptAllFileFilterUsed = false
     if (restore) {
+        val automatic = library.resolve(DesktopBackup.AUTOMATIC_DIR)
+        if (Files.isDirectory(automatic)) picker.currentDirectory = automatic.toFile()
         return if (picker.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) picker.selectedFile.toPath() else null
     }
     picker.selectedFile = java.io.File("NoteLS-${LocalDate.now()}${DesktopBackup.SUFFIX}")
@@ -953,7 +967,17 @@ private fun attachmentSuffix(mime: String) = when (mime) {
     "image/png" -> ".png"
     "image/jpeg" -> ".jpg"
     "image/webp" -> ".webp"
+    "image/gif" -> ".gif"
+    "image/bmp" -> ".bmp"
+    "image/heic" -> ".heic"
+    "image/heif" -> ".heif"
     "audio/mp4" -> ".m4a"
+    "audio/wav", "audio/x-wav", "audio/wave" -> ".wav"
+    "audio/mpeg" -> ".mp3"
+    "audio/aac" -> ".aac"
+    "audio/ogg" -> ".ogg"
+    "audio/flac" -> ".flac"
+    "audio/amr" -> ".amr"
     "application/pdf" -> ".pdf"
     else -> ".bin"
 }

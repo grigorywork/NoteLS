@@ -27,14 +27,55 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 internal class DesktopBackup(private val store: DesktopStore) {
-    fun save(destination: Path, password: CharArray) {
+    fun save(destination: Path, password: CharArray, useForAutomatic: Boolean = false) {
+        val identity = BackupIdentity.create(password)
+        writeArchive(destination, identity, automatic = false)
+        if (useForAutomatic) {
+            val content = json.encodeToString(BackupIdentity.serializer(), identity)
+            val profile = store.directory.resolve(PROFILE)
+            val temp = Files.createTempFile(store.directory, ".backup-profile-", ".tmp")
+            try {
+                Files.writeString(temp, content)
+                FileChannel.open(temp, WRITE).use { it.force(true) }
+                Files.move(temp, profile, ATOMIC_MOVE, REPLACE_EXISTING)
+                store.edit { current ->
+                    current.copy(preferences = current.settings.copy(autoBackupConfiguredAt = nextTime(current.settings.autoBackupConfiguredAt),
+                        lastAutoBackupAt = System.currentTimeMillis()))
+                }
+            } finally {
+                runCatching { Files.deleteIfExists(temp) }
+            }
+        }
+    }
+
+    fun createAutomatic() {
+        val root = store.directory.toRealPath()
+        val directory = root.resolve(AUTOMATIC_DIR)
+        Files.createDirectories(directory)
+        require(Files.isDirectory(directory, NOFOLLOW_LINKS) && directory.toRealPath().parent == root)
+        val profile = root.resolve(PROFILE)
+        val encoded = Files.newInputStream(profile, NOFOLLOW_LINKS).use { it.readNBytes(16_385) }
+        require(encoded.size in 1..16_384)
+        val identity = json.decodeFromString(BackupIdentity.serializer(), JsonDepth.bounded(encoded.toString(Charsets.UTF_8)))
+        identity.validate()
+        val created = System.currentTimeMillis()
+        val file = directory.resolve("notels-auto-$created-${uuid()}$SUFFIX")
+        writeArchive(file, identity, automatic = true)
+        store.edit { it.copy(preferences = it.settings.copy(lastAutoBackupAt = created)) }
+        Files.list(directory).use { paths ->
+            paths.filter { AUTO_NAME.matches(it.fileName.toString()) && Files.isRegularFile(it, NOFOLLOW_LINKS) }
+                .sorted(Comparator.reverseOrder()).skip(5).forEach { runCatching { Files.deleteIfExists(it) } }
+        }
+    }
+
+    private fun writeArchive(destination: Path, identity: BackupIdentity, automatic: Boolean) {
         val target = destination.toAbsolutePath().normalize()
         val directory = requireNotNull(target.parent).toRealPath()
-        require(!directory.startsWith(store.directory.toRealPath()))
+        if (automatic) require(directory == store.directory.toRealPath().resolve(AUTOMATIC_DIR))
+        else require(!directory.startsWith(store.directory.toRealPath()))
         require(target.fileName.toString().endsWith(SUFFIX, ignoreCase = true))
         val temp = Files.createTempFile(directory, ".notels-backup-", ".tmp")
         try {
-            val identity = BackupIdentity.create(password)
             synchronized(store) {
                 val library = store.current
                 val manifest = json.encodeToString(Library.serializer(), library).toByteArray(Charsets.UTF_8)
@@ -82,7 +123,12 @@ internal class DesktopBackup(private val store: DesktopStore) {
                     }
                 }
             }
-            store.editWithAttachments(staged) { current -> restored.copy(deviceId = current.deviceId) }
+            store.editWithAttachments(staged) { current ->
+                val local = current.settings
+                val preferences = if (restored.preferences == null && local.autoBackupConfiguredAt <= 0) null
+                    else restored.settings.copy(autoBackupConfiguredAt = local.autoBackupConfiguredAt, lastAutoBackupAt = local.lastAutoBackupAt)
+                restored.copy(deviceId = current.deviceId, preferences = preferences)
+            }
         } finally {
             staged.forEach { runCatching { Files.deleteIfExists(it.file) } }
         }
@@ -134,6 +180,9 @@ internal class DesktopBackup(private val store: DesktopStore) {
 
     companion object {
         const val SUFFIX = ".notels-win"
+        const val AUTOMATIC_DIR = "automatic-copies"
+        private const val PROFILE = "backup-protection.json"
+        private val AUTO_NAME = Regex("notels-auto-[0-9]+-[0-9a-f-]{36}\\.notels-win")
         private const val MANIFEST = "windows-library-v1.json"
         private const val MAX_MANIFEST = 192 * 1024 * 1024
         private const val MAX_ATTACHMENTS_BYTES = 2L * 1024 * 1024 * 1024

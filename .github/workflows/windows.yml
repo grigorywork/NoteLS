@@ -35,6 +35,9 @@ on:
       - 'app/src/main/java/com/notessync/app/ui/theme/Glass.kt'
       - 'app/src/main/java/com/notessync/app/settings/GlassAppearance.kt'
       - 'app/src/main/java/com/notessync/app/settings/SettingsRepository.kt'
+      - 'app/src/main/java/com/notessync/app/ai/**'
+      - 'app/src/main/java/com/notessync/app/audio/AudioCapture.kt'
+      - 'app/src/main/java/com/notessync/app/voice/TextStructurer.kt'
       - 'app/src/main/res/font/**'
       - 'app/src/main/assets/font-licenses/**'
       - 'app/src/main/java/com/notessync/app/i18n/**'
@@ -42,6 +45,10 @@ on:
     inputs:
       verify_upgrade:
         description: Upgrade an installation of Windows 1.10.75
+        type: boolean
+        default: false
+      verify_preview:
+        description: Upgrade the tested Windows 1.10.76 preview
         type: boolean
         default: false
 
@@ -110,6 +117,33 @@ jobs:
           if ($old.ExitCode -ne 0) { throw 'Previous Windows release failed to create the fixture' }
           $ready = Get-Content -Raw (Join-Path $env:NOTELS_SMOKE_PATH 'window-ready.txt')
           if ($ready.Trim() -ne 'NoteLS Windows ready') { throw 'Previous Windows fixture is missing' }
+      - uses: actions/download-artifact@v4
+        if: inputs.verify_preview
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46881289648
+          name: NoteLS-Windows-x64-installer
+          path: preview-windows
+      - name: Install and seed the Windows 1.10.76 preview
+        if: inputs.verify_preview
+        shell: pwsh
+        run: |
+          $msi = Get-Item preview-windows/NoteLS-1.10.76.msi
+          $expected = '9e98a98f7a7c964d5f33f012ef7ffef1328f92a9bcbb928e6d52c8ae4fd104f9'
+          if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected preview MSI' }
+          $arguments = '/i "' + $msi.FullName + '" /qn /norestart'
+          $installer = Start-Process msiexec.exe -ArgumentList $arguments -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw ('Preview MSI did not install. Code ' + $installer.ExitCode) }
+          $env:NOTELS_SMOKE_PATH = Join-Path $env:RUNNER_TEMP 'NoteLS Windows preview upgrade'
+          $exe = Get-Item (Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe')
+          $preview = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke' -PassThru
+          if (-not $preview.WaitForExit(45000)) {
+            Stop-Process -Id $preview.Id -Force
+            throw 'The preview did not open the fixture'
+          }
+          if ($preview.ExitCode -ne 0) { throw 'The preview did not create its fixture' }
+          $ready = Get-Content -Raw (Join-Path $env:NOTELS_SMOKE_PATH 'window-ready.txt')
+          if ($ready.Trim() -ne 'NoteLS Windows ready') { throw 'Preview fixture is missing' }
       - name: Install MSI and launch the installed application
         shell: pwsh
         run: |
@@ -136,6 +170,24 @@ jobs:
             throw 'Missing installed GUI evidence.'
           }
           Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/installed-window.png
+      - name: Reopen the Windows 1.10.76 preview library with the new MSI
+        if: inputs.verify_preview
+        shell: pwsh
+        run: |
+          $data = Join-Path $env:RUNNER_TEMP 'NoteLS Windows preview upgrade'
+          $env:NOTELS_SMOKE_PATH = $data
+          Remove-Item (Join-Path $data 'window-ready.txt')
+          $app = Get-Item (Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe')
+          $process = Start-Process -FilePath $app.FullName -ArgumentList '--smoke' -PassThru
+          if (-not $process.WaitForExit(45000)) {
+            Stop-Process -Id $process.Id -Force
+            throw 'The new MSI did not reopen the preview library'
+          }
+          if ($process.ExitCode -ne 0) { throw 'The new MSI failed with the preview library' }
+          if ((Get-Content -Raw (Join-Path $data 'window-ready.txt')).Trim() -ne 'NoteLS Windows library reopened') {
+            throw 'The preview library did not survive the upgrade'
+          }
+          Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/installed-preview-upgrade.png
       - name: Capture the installed desktop screens and verify the upgraded library
         shell: pwsh
         env:

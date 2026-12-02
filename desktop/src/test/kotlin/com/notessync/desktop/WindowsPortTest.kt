@@ -132,6 +132,24 @@ class WindowsPortTest {
         }
     }
 
+    @Test fun automaticCopiesKeepFiveArchivesAndReuseTheConfiguredBackupPassword() = store { desktop, commands ->
+        val directory = folder.newFolder().toPath()
+        val password = "automatic fixture password".toCharArray()
+        val manager = DesktopBackup(desktop)
+        val id = commands.saveNote(null, null, null, false, "Saved", "Body", null)
+        manager.save(directory.resolve("manual${DesktopBackup.SUFFIX}"), password, useForAutomatic = true)
+        assertTrue(desktop.current.settings.autoBackupConfiguredAt > 0)
+        repeat(6) { manager.createAutomatic() }
+        val copies = desktop.directory.resolve(DesktopBackup.AUTOMATIC_DIR)
+        val archives = Files.list(copies).use { it.sorted().toList() }
+        assertEquals(5, archives.size)
+        val before = desktop.current.notes.getValue(id)
+        commands.saveNote(before, null, null, false, "Changed", "Body", null)
+        manager.restore(archives.last(), password)
+        assertEquals("Saved", desktop.current.notes.getValue(id).title)
+        assertTrue(desktop.current.settings.autoBackupConfiguredAt > 0)
+    }
+
     @Test fun savesNotesAndReopensWithoutCreatingAnotherIdentity() {
         val path = folder.newFolder().toPath()
         val book: String

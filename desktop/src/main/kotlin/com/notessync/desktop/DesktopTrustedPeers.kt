@@ -30,13 +30,13 @@ internal interface PeerCipher {
     fun decrypt(bytes: ByteArray): ByteArray
 }
 
-private object WindowsPeerCipher : PeerCipher {
+internal object WindowsDataProtection : PeerCipher {
     override val available get() = Platform.isWindows() && runCatching { Crypt32.INSTANCE }.isSuccess
     override fun encrypt(bytes: ByteArray): ByteArray = Crypt32Util.cryptProtectData(bytes)
     override fun decrypt(bytes: ByteArray): ByteArray = Crypt32Util.cryptUnprotectData(bytes)
 }
 
-internal class DesktopTrustedPeers(directory: Path, private val cipher: PeerCipher = WindowsPeerCipher) : TrustedPeers {
+internal class DesktopTrustedPeers(directory: Path, private val cipher: PeerCipher = WindowsDataProtection) : TrustedPeers {
     private val file = directory.resolve("trusted-peers.dpapi")
     private val serializer = ListSerializer(TrustedPeer.serializer())
     private val mutex = Mutex()
