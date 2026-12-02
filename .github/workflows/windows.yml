@@ -6,7 +6,7 @@ on:
       audit:
         description: Original distribution to verify
         type: choice
-        options: [windows-installer, windows-upgrade, android-peer, android-reference, windows-reference]
+        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, windows-reference]
         default: windows-installer
 
 permissions:
@@ -228,9 +228,13 @@ jobs:
           if-no-files-found: warn
 
   android-reference:
-    if: inputs.audit == 'android-reference'
+    if: inputs.audit == 'android-reference' || inputs.audit == 'android-object-load'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ fromJSON(inputs.audit == 'android-object-load' && '[28,35]' || '[35]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -249,17 +253,17 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: python3 scripts/audit_android_visual_reference.py --apk published/android/NoteLS-1.10.75-code98-permanent-signature.apk --output android-reference
+          script: python3 scripts/${{ inputs.audit == 'android-object-load' && 'audit_android_object_load' || 'audit_android_visual_reference' }}.py --apk published/android/NoteLS-1.10.75-code98-permanent-signature.apk --output android-reference
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shipped-android-1.10.75-visual-reference
+          name: ${{ inputs.audit == 'android-object-load' && format('shipped-android-1.10.75-object-load-{0}', matrix.api) || 'shipped-android-1.10.75-visual-reference' }}
           path: android-reference/
           if-no-files-found: warn
 
