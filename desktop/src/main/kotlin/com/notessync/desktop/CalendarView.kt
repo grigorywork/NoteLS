@@ -25,7 +25,7 @@ import java.time.format.TextStyle
 
 @Composable
 internal fun CalendarView(month: YearMonth, selected: LocalDate, settings: DesktopSettings, counts: Map<Long, Int>,
-    selectMonth: (YearMonth) -> Unit, selectDate: (LocalDate) -> Unit) {
+    selectMonth: (YearMonth) -> Unit, selectDate: (LocalDate) -> Unit, years: IntRange = 1..9999) {
     val locale = UiStrings.locale
     val font = remember(settings.calendarFont, settings.font) { desktopFont(settings.calendarFont ?: settings.font) }
     val size = when (settings.calendarTextSize) {
@@ -41,12 +41,12 @@ internal fun CalendarView(month: YearMonth, selected: LocalDate, settings: Deskt
     val cells = remember(month) { CalendarMath.grid(month) }
     Column(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { selectMonth(month.minusMonths(1)) }, enabled = month.year > 1 || month.monthValue > 1) {
+            TextButton(onClick = { selectMonth(month.minusMonths(1)) }, enabled = month.minusMonths(1).year in years) {
                 Text("‹", Modifier.menuDescription(t("Предыдущий месяц", "Previous month")))
             }
             Text(title, Modifier.weight(1f), textAlign = TextAlign.Center, style = titleStyle)
-            TextButton(onClick = { selectDate(LocalDate.now()) }) { Text(t("Сегодня", "Today")) }
-            TextButton(onClick = { selectMonth(month.plusMonths(1)) }, enabled = month.year < 9999 || month.monthValue < 12) {
+            TextButton(onClick = { selectDate(LocalDate.now()) }, enabled = LocalDate.now().year in years) { Text(t("Сегодня", "Today")) }
+            TextButton(onClick = { selectMonth(month.plusMonths(1)) }, enabled = month.plusMonths(1).year in years) {
                 Text("›", Modifier.menuDescription(t("Следующий месяц", "Next month")))
             }
         }
@@ -61,7 +61,7 @@ internal fun CalendarView(month: YearMonth, selected: LocalDate, settings: Deskt
                 week.forEach { cell ->
                     val count = counts[cell.date.toEpochDay()] ?: 0
                     Surface(onClick = { selectDate(cell.date) }, modifier = Modifier.weight(1f),
-                        enabled = cell.date.year in 1..9999,
+                        enabled = cell.date.year in years,
                         color = if (selected == cell.date) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                         contentColor = when {
                             selected == cell.date -> MaterialTheme.colorScheme.onPrimaryContainer

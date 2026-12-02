@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - 'desktop/**'
+      - 'shared/calendar-core/**'
       - 'scripts/windows_port_phone_probe.py'
       - '.github/workflows/windows.yml'
       - 'gradle/wrapper/**'
@@ -24,8 +25,6 @@ on:
       - 'app/src/main/java/com/notessync/app/notes/subtasks/Subtasks.kt'
       - 'app/src/main/java/com/notessync/app/security/PasswordProtector.kt'
       - 'app/src/main/java/com/notessync/app/tasks/running/RunningTaskEntry.kt'
-      - 'app/src/main/java/com/notessync/app/ui/calendar/CalendarMath.kt'
-      - 'app/src/main/java/com/notessync/app/ui/tasks/TaskDeadline.kt'
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskTimer.kt'
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskPalette.kt'
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskPriority.kt'
@@ -43,6 +42,10 @@ on:
       - 'app/src/main/java/com/notessync/app/i18n/**'
   workflow_dispatch:
     inputs:
+      verify_exe:
+        description: Run the installation and native checks through the EXE setup
+        type: boolean
+        default: false
       verify_upgrade:
         description: Upgrade an installation of Windows 1.10.75
         type: boolean
@@ -54,7 +57,7 @@ on:
       preview_version:
         description: Installed Windows version for verify_preview
         type: choice
-        options: ['1.10.77', '1.10.78']
+        options: ['1.10.77', '1.10.78', '1.10.79']
         default: '1.10.77'
 
 permissions:
@@ -77,7 +80,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - name: Test and build desktop application
-        run: .\gradlew.bat -p desktop test createDistributable packageMsi --console=plain --max-workers=2
+        run: .\gradlew.bat -p desktop test createDistributable packageMsi packageExe --console=plain --max-workers=2
       - name: Exercise packaged Windows executable
         shell: pwsh
         run: |
@@ -126,7 +129,7 @@ jobs:
         if: inputs.verify_preview
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.preview_version == '1.10.78' && 46920139648 || 46889220601 }}
+          run-id: ${{ inputs.preview_version == '1.10.79' && 46935250228 || inputs.preview_version == '1.10.78' && 46920139648 || 46889220601 }}
           name: NoteLS-Windows-x64-installer
           path: preview-windows
       - name: Install and seed the previous Windows release
@@ -139,6 +142,7 @@ jobs:
           $expected = @{
             '1.10.77' = '4290be7eae4d257d34eb6d4331437d29ff734a5bd6c0c86521d9a64217eb0574'
             '1.10.78' = 'a52620693f94367e6f8d51baf3fa8d0feb6f3a2d0d47fb3448acaab4d0f6bb88'
+            '1.10.79' = '1a6321ea41b333c6925f5cd8d14764f9744ff9f82309baac62933142e37a3782'
           }[$env:PREVIEW_VERSION]
           if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected preview MSI' }
           $arguments = '/i "' + $msi.FullName + '" /qn /norestart'
@@ -154,16 +158,25 @@ jobs:
           if ($preview.ExitCode -ne 0) { throw 'The preview did not create its fixture' }
           $ready = Get-Content -Raw (Join-Path $env:NOTELS_SMOKE_PATH 'window-ready.txt')
           if ($ready.Trim() -ne 'NoteLS Windows ready') { throw 'Preview fixture is missing' }
-      - name: Install MSI and launch the installed application
+      - name: Install and launch the installed application
         shell: pwsh
+        env:
+          VERIFY_EXE: ${{ inputs.verify_exe }}
         run: |
-          $msi = @(Get-ChildItem desktop/build/compose/binaries/main/msi/*.msi)
-          if ($msi.Count -ne 1) { throw 'Expected one Windows MSI.' }
-          $log = Join-Path $env:RUNNER_TEMP 'NoteLS MSI.log'
-          $arguments = '/i "' + $msi[0].FullName + '" /qn /norestart /l*v "' + $log + '"'
-          $installer = Start-Process msiexec.exe -ArgumentList $arguments -Wait -PassThru
+          $log = Join-Path $env:RUNNER_TEMP 'NoteLS install.log'
+          $options = '/qn /norestart /l*v "' + $log + '"'
+          if ($env:VERIFY_EXE -eq 'true') {
+            $setup = @(Get-ChildItem desktop/build/compose/binaries/main/exe/*.exe)
+            if ($setup.Count -ne 1) { throw 'Expected one Windows EXE setup.' }
+            $installer = Start-Process -FilePath $setup[0].FullName -ArgumentList $options -Wait -PassThru
+          } else {
+            $msi = @(Get-ChildItem desktop/build/compose/binaries/main/msi/*.msi)
+            if ($msi.Count -ne 1) { throw 'Expected one Windows MSI.' }
+            $arguments = '/i "' + $msi[0].FullName + '" ' + $options
+            $installer = Start-Process msiexec.exe -ArgumentList $arguments -Wait -PassThru
+          }
           if ($installer.ExitCode -ne 0) {
-            Get-Content $log -Tail 60
+            if (Test-Path $log) { Get-Content $log -Tail 60 }
             throw ('Windows Installer exited with ' + $installer.ExitCode)
           }
           $app = Get-Item (Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe')
@@ -180,7 +193,7 @@ jobs:
             throw 'Missing installed GUI evidence.'
           }
           Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/installed-window.png
-      - name: Reopen the previous Windows library with the new MSI
+      - name: Reopen the previous Windows library with the new installer
         if: inputs.verify_preview
         shell: pwsh
         run: |
@@ -191,9 +204,9 @@ jobs:
           $process = Start-Process -FilePath $app.FullName -ArgumentList '--smoke' -PassThru
           if (-not $process.WaitForExit(45000)) {
             Stop-Process -Id $process.Id -Force
-            throw 'The new MSI did not reopen the preview library'
+            throw 'The new installer did not reopen the preview library'
           }
-          if ($process.ExitCode -ne 0) { throw 'The new MSI failed with the preview library' }
+          if ($process.ExitCode -ne 0) { throw 'The new installer failed with the preview library' }
           if ((Get-Content -Raw (Join-Path $data 'window-ready.txt')).Trim() -ne 'NoteLS Windows library reopened') {
             throw 'The preview library did not survive the upgrade'
           }
@@ -289,6 +302,12 @@ jobs:
         with:
           name: NoteLS-Windows-x64-installer
           path: desktop/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
+      - name: Upload Windows EXE setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoteLS-Windows-x64-setup-exe
+          path: desktop/build/compose/binaries/main/exe/*.exe
           if-no-files-found: error
       - name: Upload portable build
         uses: actions/upload-artifact@v4

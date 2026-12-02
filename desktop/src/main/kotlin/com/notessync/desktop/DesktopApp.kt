@@ -147,7 +147,7 @@ private sealed interface Overlay {
     data class NotePassword(val note: NoteDto, val remove: Boolean = false) : Overlay
     data class Countdown(val note: NoteDto) : Overlay
     data class Unlock(val credentials: Credentials, val onSuccess: () -> Unit) : Overlay
-    data class Editor(val note: NoteDto?, val task: Boolean, val column: String? = null) : Overlay
+    data class Editor(val note: NoteDto?, val task: Boolean, val column: String? = null, val day: LocalDate? = null) : Overlay
     data class Assign(val note: NoteDto) : Overlay
     data class MoveNotebook(val note: NoteDto) : Overlay
     data class Purge(val note: NoteDto) : Overlay
@@ -411,6 +411,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     }
     val editor = overlay as? Overlay.Editor
     val editorPage = editor?.let { it.note?.let(::canRead) ?: hasAccess } == true
+    fun newEntry(task: Boolean, column: String? = null) {
+        overlay = Overlay.Editor(null, task, column, day.takeIf { section == Section.CALENDAR })
+    }
     if (!settingsPage && !editorPage) ModalNavigationDrawer(
         drawerState = drawer,
         gesturesEnabled = false,
@@ -421,7 +424,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 true
             } else if (key.isCtrlPressed && key.key == Key.N && !drawer.isOpen &&
                 canAdd && overlay == null && !writing) {
-                overlay = Overlay.Editor(null, newTaskOnly)
+                newEntry(newTaskOnly)
                 true
             } else false
         },
@@ -480,15 +483,15 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 if (canAdd && !showBoard) {
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         if (!newTaskOnly) {
-                            SmallFloatingActionButton(onClick = { overlay = Overlay.Editor(null, true) },
+                            SmallFloatingActionButton(onClick = { newEntry(true) },
                                 containerColor = MaterialTheme.colorScheme.secondaryContainer) {
                                 Icon(Icons.Default.Check, t("Новая задача", "New task"))
                             }
-                            FloatingActionButton(onClick = { overlay = Overlay.Editor(null, false) }) {
+                            FloatingActionButton(onClick = { newEntry(false) }) {
                                 Icon(Icons.Default.Add, t("Новая заметка", "New note"))
                             }
                         } else {
-                            FloatingActionButton(onClick = { overlay = Overlay.Editor(null, true) }) {
+                            FloatingActionButton(onClick = { newEntry(true) }) {
                                 Icon(Icons.Default.Add, t("Новая задача", "New task"))
                             }
                         }
@@ -573,7 +576,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         }
                         Spacer(Modifier.height(8.dp))
                         BoardView(board, taskList, ::openNote, ::move,
-                            onNew = { overlay = Overlay.Editor(null, task = true, column = it) },
+                            onNew = { newEntry(true, it) },
                             onColumn = { overlay = Overlay.ColumnEdit(it) },
                             orderColumn = { column, offset -> perform(forBook = noteParent) { commands.orderColumn(noteParent, objectId, column, offset) } },
                             onDone = { note -> perform(forNote = note.syncId) { commands.toggleDone(note) } },
@@ -739,12 +742,12 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         is Overlay.Editor -> if ((dialog.note == null && hasAccess) || (dialog.note != null && canRead(dialog.note))) {
             val current = dialog.note?.let { library.notes[it.syncId] }
             val changed = current != dialog.note
-            EditorScreen(dialog.note, dialog.task, writing, settings, ::dismiss,
+            EditorScreen(dialog.note, dialog.task, writing, settings, ::dismiss, calendarDay = dialog.day,
                 reload = if (changed && current != null) { { overlay = Overlay.Editor(current, current.isTask) } } else null,
                 onSave = { title, content, deadline, fields ->
                 perform(after = ::dismiss, forBook = noteParent, forNote = dialog.note?.syncId) {
                     commands.saveNote(dialog.note, noteParent, objectId, dialog.task, title, content, deadline, dialog.column,
-                        dayKey = day.toEpochDay().takeIf { section == Section.CALENDAR }, fields = fields)
+                        dayKey = dialog.day?.toEpochDay(), fields = fields)
                 }
             }, export = { meta ->
                 val picker = JFileChooser()

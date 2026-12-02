@@ -13,6 +13,10 @@ import java.awt.Window
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 import java.nio.file.Files
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import javax.imageio.ImageIO
 import kotlin.math.roundToInt
 
@@ -26,6 +30,8 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     val register = store.current.notes.values.single { it.content == "Проверить комплект документов" }.syncId
     val other = store.current.notes.values.single { it.title == "Аксонометрия" }.syncId
     val editedTitle = "4277"
+    val zone = ZoneId.systemDefault()
+    fun storedDeadline() = store.current.notes.getValue(register).taskDeadline?.at?.let { Instant.ofEpochMilli(it).atZone(zone) }
     fun queueOrder() = board().orderedNoteIds(listOf(register, other).filter {
         board().visibleColumnId(it) == queue
     }, queue)
@@ -34,6 +40,7 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
             "The mouse drop did not survive reopening NoteLS"
         }
         check(store.current.notes.getValue(register).title == editedTitle) { "The edit did not survive reopening NoteLS" }
+        check(storedDeadline()?.toLocalTime() == LocalTime.of(23, 59)) { "The due date did not survive reopening NoteLS" }
         return
     }
 
@@ -139,6 +146,15 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         }
     }
     until("The editor did not receive the title from the native keyboard") { geometry.editorTitle == editedTitle }
+    until("The editor did not show the quick date action") { !geometry.editorToday.isEmpty }
+    val today = LocalDate.now(zone)
+    withContext(Dispatchers.IO) {
+        move(center(geometry.editorToday))
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK)
+        Thread.sleep(60)
+        robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
+    }
+    delay(180)
     sample("editor.png")
     withContext(Dispatchers.IO) {
         robot.keyPress(KeyEvent.VK_ESCAPE)
@@ -146,6 +162,8 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     }
     until("The task editor did not close") { geometry.editorId == null }
     check(store.current.notes.getValue(register).title == editedTitle) { "The editor did not save its title when going back" }
+    val savedDeadline = requireNotNull(storedDeadline()) { "The Today action did not save a due date" }
+    check(savedDeadline.toLocalDate() in setOf(today, LocalDate.now(zone)) && savedDeadline.toLocalTime() == LocalTime.of(23, 59))
     Files.writeString(store.directory.resolve("mouse-proof.txt"),
-        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, and editor save-on-back passed.\n")
+        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, editor save-on-back, and fast due date selection passed.\n")
 }

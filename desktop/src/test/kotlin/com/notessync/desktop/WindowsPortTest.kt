@@ -36,6 +36,7 @@ import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.sql.DriverManager
 import java.time.LocalDate
+import java.time.ZoneOffset
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -48,6 +49,20 @@ import kotlin.test.assertTrue
 
 class WindowsPortTest {
     @get:Rule val folder = TemporaryFolder()
+
+    @Test fun taskEditorUsesCalendarOrTodayForNewTasksAndPreservesSavedDates() {
+        val today = LocalDate.of(2026, 12, 2)
+        val selected = today.plusDays(2)
+        val zone = ZoneOffset.ofHours(3)
+        val note = NoteDto(uuid(), "Задача", "", false, false, 1, 2, isTask = true)
+        assertEquals(today, taskEditorDate(null, null, today, zone))
+        assertEquals(selected, taskEditorDate(null, selected, today, zone))
+        assertNull(taskEditorDate(null, LocalDate.of(2101, 1, 1), today, zone))
+        assertNull(taskEditorDate(note, selected, today, zone))
+        val earlier = today.minusDays(1)
+        val stored = earlier.atStartOfDay().toInstant(zone).toEpochMilli()
+        assertEquals(earlier, taskEditorDate(note.copy(taskDeadline = TaskDeadlineDto(stored)), selected, today, zone))
+    }
 
     @Test fun objectIndexPreservesFirstAssignmentInOlderLibraries() {
         val device = uuid()

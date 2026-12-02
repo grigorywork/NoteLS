@@ -7,13 +7,12 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val desktopVersion = "1.10.79"
+val desktopVersion = "1.10.80"
 val sqliteDriver = "org.xerial:sqlite-jdbc:3.54.1.0"
 val windowsHost = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
 val androidSources = layout.projectDirectory.dir("../app/src/main/java")
 val sharedPackage = "com/notessync/app"
 val diaryPrivacy = androidSources.file("$sharedPackage/notes/diary/DiaryPrivacy.kt")
-val taskDeadline = androidSources.file("$sharedPackage/ui/tasks/TaskDeadline.kt")
 val settingsRepository = androidSources.file("$sharedPackage/settings/SettingsRepository.kt")
 val glassSource = androidSources.file("$sharedPackage/ui/theme/Glass.kt")
 val taskPriority = androidSources.file("$sharedPackage/ui/tasks/TaskPriority.kt")
@@ -28,7 +27,6 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/notes/search/NoteTextSearch.kt",
             "$sharedPackage/notes/subtasks/Subtasks.kt",
             "$sharedPackage/tasks/running/RunningTaskEntry.kt",
-            "$sharedPackage/ui/calendar/CalendarMath.kt",
             "$sharedPackage/ui/tasks/TaskTimer.kt",
             "$sharedPackage/ui/tasks/TaskPalette.kt",
             "$sharedPackage/ui/notes/md/*.kt",
@@ -61,17 +59,14 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/i18n/English*.kt"
         )
     }
-    inputs.files(diaryPrivacy, taskDeadline, settingsRepository, glassSource, taskPriority)
+    inputs.files(diaryPrivacy, settingsRepository, glassSource, taskPriority)
     into(layout.buildDirectory.dir("generated/shared-kotlin"))
     doLast {
         // These declarations currently share files with Android-only adapters.
         val diary = diaryPrivacy.asFile.readText()
             .substringAfter("    fun validCredentials", "")
             .substringBefore("\n}")
-        val deadlines = taskDeadline.asFile.readText()
-            .substringAfter("object TaskDeadlines", "")
-            .substringBefore("/** Recheck cached rows")
-        require(diary.isNotBlank() && deadlines.isNotBlank())
+        require(diary.isNotBlank())
         val generated = destinationDir.resolve(sharedPackage)
         val appFont = settingsRepository.asFile.readText().substringAfter("enum class AppFont", "")
             .substringBefore("// Этап 37: стиль интерфейса")
@@ -128,19 +123,6 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
                 """.trimIndent()
             )
         }
-        generated.resolve("ui/tasks/TaskDeadlines.kt").apply {
-            parentFile.mkdirs()
-            writeText(
-                """
-                package com.notessync.app.ui.tasks
-
-                import java.time.Instant
-                import java.time.ZoneId
-
-                object TaskDeadlines$deadlines
-                """.trimIndent()
-            )
-        }
     }
 }
 
@@ -152,8 +134,10 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":calendar-core"))
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
+    implementation(compose.materialIconsExtended)
     implementation("com.google.zxing:core:3.5.3")
     if (windowsHost) {
         implementation("$sqliteDriver:without-natives")
@@ -184,7 +168,7 @@ compose.desktop {
         mainClass = "com.notessync.desktop.MainKt"
         jvmArgs += listOf("-Dnotels.version=$desktopVersion")
         nativeDistributions {
-            targetFormats(TargetFormat.Msi)
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "NoteLS"
             packageVersion = desktopVersion
             description = "NoteLS for Windows"
