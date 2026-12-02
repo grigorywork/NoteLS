@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
@@ -62,6 +64,7 @@ internal fun SettingsDialog(
     busy: Boolean,
     dismiss: () -> Unit,
     openSync: () -> Unit,
+    backup: (Boolean) -> Unit,
     update: ((DesktopSettings) -> DesktopSettings) -> Unit
 ) {
     val fonts = AppFont.entries.map { it to it.label }
@@ -125,10 +128,26 @@ internal fun SettingsDialog(
                 Text(t("Синхронизация по Wi-Fi", "Wi-Fi synchronization"))
             }
         }
+        SettingsGroup(t("Резервное копирование", "Backup"), Icons.Default.Lock,
+            expanded == SettingsSection.BACKUP, settings.animations,
+            toggle = { expanded = expanded.toggle(SettingsSection.BACKUP) }) {
+            TextButton(onClick = { backup(false) }, enabled = !busy) {
+                Text(t("Создать защищённую копию", "Create an encrypted backup"))
+            }
+            TextButton(onClick = { backup(true) }, enabled = !busy) {
+                Text(t("Восстановить из копии Windows", "Restore a Windows backup"))
+            }
+        }
+        SettingsGroup(t("О программе", "About"), Icons.Default.Info,
+            expanded == SettingsSection.ABOUT, settings.animations,
+            toggle = { expanded = expanded.toggle(SettingsSection.ABOUT) }) {
+            Text("NoteLS " + System.getProperty("notels.version", ""), style = MaterialTheme.typography.titleSmall)
+            Text(t("Разработчик", "Developer") + " · MSS9LN")
+        }
     }
 }
 
-private enum class SettingsSection { APPEARANCE, EDITOR, TASKS, SYNC }
+private enum class SettingsSection { APPEARANCE, EDITOR, TASKS, SYNC, BACKUP, ABOUT }
 
 private fun SettingsSection?.toggle(section: SettingsSection) = if (this == section) null else section
 

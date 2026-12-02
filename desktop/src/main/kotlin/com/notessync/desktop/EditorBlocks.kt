@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -50,6 +51,9 @@ import com.notessync.app.notes.subtasks.Subtask
 import com.notessync.app.notes.subtasks.Subtasks
 import com.notessync.app.notes.tables.NoteTables
 import com.notessync.app.notes.tables.TableCellRef
+import com.notessync.app.notes.tables.TableFormatScope
+import com.notessync.app.notes.text.FormatKind
+import com.notessync.app.ui.notes.text.tableCellTextStyle
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -88,12 +92,42 @@ internal fun EditorTables(tables: NoteTables, editable: Boolean, change: ((NoteT
         }
     }
     if (expanded && table != null) key(table.id) {
+        var cell by remember { mutableStateOf<TableCellRef?>(null) }
+        var scope by remember { mutableStateOf(TableFormatScope.CELL) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             val label = t("Таблица", "Table")
             if (tables.blocks.size > 1) Choice(label, tables.blocks.mapIndexed { index, item ->
                 item.id to "$label ${index + 1}"
             }) { selected = it }
             if (editable) TextButton(onClick = { change { it.remove(table.id) } }) { Text(t("Удалить таблицу", "Remove table")) }
+        }
+        cell?.takeIf { editable }?.let { active ->
+            val scopes = listOf(TableFormatScope.CELL to t("Ячейка", "Cell"), TableFormatScope.ROW to t("Строка", "Row"),
+                TableFormatScope.COLUMN to t("Колонка", "Column"), TableFormatScope.TABLE to t("Таблица", "Table"))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Choice(scopes.first { it.first == scope }.second, scopes) { scope = it }
+                Choice(t("Начертание", "Text style"), listOf(FormatKind.BOLD to t("Жирный", "Bold"),
+                    FormatKind.ITALIC to t("Курсив", "Italic"), FormatKind.UNDERLINE to t("Подчеркнуть", "Underline"),
+                    FormatKind.STRIKE to t("Зачеркнуть", "Strikethrough"))) { kind ->
+                    val next = if (table.styleAt(active.row, active.column)[kind] == "1") null else "1"
+                    change { it.formatCells(active, scope, kind, next) }
+                }
+                Choice(t("Цвет текста", "Text color"), formatColors()) { color ->
+                    change { it.formatCells(active, scope, FormatKind.COLOR, color) }
+                }
+                Choice(t("Фон", "Fill"), highlights()) { fill ->
+                    change { it.formatCells(active, scope, FormatKind.HIGHLIGHT, fill) }
+                }
+                Choice(t("Ширина", "Width"), listOf(80, 120, 160, 240, 320, 480, 600).map { it to it.toString() }) { width ->
+                    change { it.resizeColumn(table.id, active.column, width) }
+                }
+                Choice(t("Высота", "Height"), listOf(64, 80, 100, 140, 180, 260, 400).map { it to it.toString() }) { height ->
+                    change { it.resizeRow(table.id, active.row, height) }
+                }
+                TextButton(onClick = { change { it.clearStyles(active, scope) } }) {
+                    Text(t("Сбросить формат", "Clear formatting"))
+                }
+            }
         }
         val horizontal = rememberScrollState()
         val base = MaterialTheme.typography.bodyMedium
@@ -104,17 +138,12 @@ internal fun EditorTables(tables: NoteTables, editable: Boolean, change: ((NoteT
                 itemsIndexed(table.cells) { row, cells ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         cells.forEachIndexed { column, text ->
-                            val style = base.merge(editorSpan(table.styleAt(row, column)).let { span ->
-                                androidx.compose.ui.text.TextStyle(
-                                    color = span.color, background = span.background, fontWeight = span.fontWeight,
-                                    fontSize = span.fontSize, fontStyle = span.fontStyle,
-                                    fontFamily = span.fontFamily, textDecoration = span.textDecoration
-                                )
-                            })
+                            val style = tableCellTextStyle(base, table.styleAt(row, column))
                             OutlinedTextField(text, { value ->
                                 if (value.length <= NoteTables.MAX_CELL_TEXT)
                                     change { it.editCell(TableCellRef(table.id, row, column), value) }
                             }, Modifier.width(table.columnWidths[column].dp).height(table.rowHeights[row].dp)
+                                .onFocusChanged { if (it.isFocused) cell = TableCellRef(table.id, row, column) }
                                 .menuDescription(t("Ячейка", "Cell") + " ${row + 1}, ${column + 1}"),
                                 textStyle = style, readOnly = !editable)
                         }

@@ -3,6 +3,7 @@ package com.notessync.desktop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -25,20 +27,10 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.notessync.app.data.json.JsonDepth
 import com.notessync.app.notes.drawing.DrawingState
 import com.notessync.app.notes.drawing.Drawings
@@ -55,7 +47,14 @@ import com.notessync.app.settings.AppFont
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
+import com.notessync.app.ui.notes.md.ListAlphabet
+import com.notessync.app.ui.notes.md.MarkdownEdit
+import com.notessync.app.ui.notes.md.ParagraphEdit
+import com.notessync.app.ui.notes.text.FormattedTextTransformation
 import com.notessync.app.ui.tasks.TaskDeadlines
+import com.notessync.app.ui.tasks.taskColorOptionOrNull
+import com.notessync.app.ui.tasks.taskColorOptions
+import java.nio.file.Path
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -68,7 +67,7 @@ private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
 @Composable
 internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings: DesktopSettings, dismiss: () -> Unit,
     reload: (() -> Unit)? = null, onSave: (String, String, TaskDeadlineDto?, EditorFields) -> Unit,
-    export: (AttachmentDto) -> Unit) {
+    export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>) {
     val initial = remember(note) {
         val content = note?.content.orEmpty()
         val format = editableFormatting(note?.textFormat.orEmpty(), content)
@@ -96,6 +95,12 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
     val originalTime = deadline?.toLocalTime()?.format(timeFormat) ?: "23:59"
     var date by remember(note) { mutableStateOf(originalDate) }
     var time by remember(note) { mutableStateOf(originalTime) }
+    var pendingMedia by remember(note) { mutableStateOf(emptyList<Path>()) }
+    var removedMedia by remember(note) { mutableStateOf(emptySet<String>()) }
+    val originalColor = if (task) note?.taskColor ?: "violet" else note?.noteColor.orEmpty()
+    var color by remember(note) { mutableStateOf(originalColor) }
+    var tags by remember(note) { mutableStateOf(note?.tagNames.orEmpty()) }
+    var newTag by remember(note) { mutableStateOf("") }
 
     fun modify(kind: EditKind = EditKind.ATOMIC, edit: (EditorSnapshot) -> EditorSnapshot) {
         if (readOnly || busy) return
@@ -111,14 +116,10 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
         error = false
     }
 
-    fun changeBody(value: TextFieldValue, atomic: Boolean = false) {
+    fun changeBody(value: TextFieldValue) {
         if (readOnlyBody || value.text.length > BODY_LIMIT) return
         val selection = draft.cursor.content
-        val kind = when {
-            atomic -> EditKind.ATOMIC
-            bodyComposition != null || value.composition != null -> EditKind.COMPOSITION
-            else -> EditKind.INPUT
-        }
+        val kind = if (bodyComposition != null || value.composition != null) EditKind.COMPOSITION else EditKind.INPUT
         modify(kind) {
             val format = it.formatting.edited(it.content, value.text, selection.start, selection.end, it.cursor.pending)
             it.copy(content = value.text, formatting = format,
@@ -135,6 +136,22 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
             if (start == end) it.copy(cursor = it.cursor.copy(pending = it.cursor.pending + (kind to value)))
             else it.copy(formatting = it.formatting.apply(start, end, kind, value))
         }
+    }
+
+    fun applyParagraph(kind: FormatKind, value: String) {
+        val range = ParagraphEdit.bounds(TextFieldValue(draft.content, draft.cursor.content.textRange()))
+        if (range.isEmpty()) applyFormat(kind, value)
+        else modify { it.copy(formatting = it.formatting.apply(range.first, range.last + 1, kind, value)) }
+    }
+
+    fun editLines(change: (TextFieldValue) -> TextFieldValue) {
+        modify { current ->
+            val next = change(TextFieldValue(current.content, current.cursor.content.textRange()))
+            if (next.text.length > BODY_LIMIT) return@modify current
+            current.copy(content = next.text, formatting = current.formatting.editedLines(current.content, next.text),
+                cursor = current.cursor.copy(content = next.selection.editorSelection(), field = EditorField.CONTENT, pending = emptyMap()))
+        }
+        bodyComposition = null
     }
 
     fun undo(redo: Boolean) {
@@ -159,15 +176,18 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
             ?.let { runCatching { it.encode() }.getOrNull() },
         subtasks = draft.subtasks.takeIf { initial.subtasksEditable && it != initial.snapshot.subtasks },
         drawing = draft.drawing.takeIf { initial.drawing != null && it != initial.snapshot.drawing }
-            ?.let { runCatching { Drawings.encode(it) }.getOrNull() }
+            ?.let { runCatching { Drawings.encode(it) }.getOrNull() },
+        attachments = AttachmentEdits(pendingMedia, removedMedia),
+        color = color.takeIf { it != originalColor },
+        tags = tags.takeIf { it != note?.tagNames.orEmpty() }
     )
     val content = if (readOnlyBody) initial.content else draft.content
     val encodable = (draft.tables == initial.snapshot.tables || fields.tables != null) &&
         (draft.drawing == initial.snapshot.drawing || fields.drawing != null) &&
         (fields.formatting?.length ?: 0) <= 250_000
     val changed = note == null || draft.title != note.title || content != note.content || fields != EditorFields() || deadlineChanged
-    val hasContent = draft.title.isNotBlank() || content.isNotBlank() || draft.tables.blocks.isNotEmpty() ||
-        draft.subtasks.isNotEmpty() || draft.drawing.present
+    val hasContent = note != null || draft.title.isNotBlank() || content.isNotBlank() || draft.tables.blocks.isNotEmpty() ||
+        draft.subtasks.isNotEmpty() || draft.drawing.present || pendingMedia.isNotEmpty()
     val saveEnabled = !readOnly && !busy && changed && hasContent && encodable && (!task || deadlineValid)
     val formatToolbar: @Composable () -> Unit = {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -197,13 +217,30 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 Choice(t("Шрифт", "Font"), AppFont.entries.map { it to it.label }, enabled = !busy) {
                     applyFormat(FormatKind.FONT, it.name)
                 }
-                Choice(t("Список", "List"), listOf("• " to t("Маркеры", "Bullets"),
-                    "1. " to t("Нумерация", "Numbered"), "- [ ] " to t("Чек-лист", "Checklist")), enabled = !busy) { prefix ->
-                    val start = minOf(selection.start, selection.end)
-                    val end = maxOf(selection.start, selection.end)
-                    val inserted = prefix + draft.content.substring(start, end)
-                    changeBody(TextFieldValue(draft.content.replaceRange(start, end, inserted),
-                        TextRange(start + inserted.length)), atomic = true)
+                Choice(t("Выравнивание", "Alignment"), listOf(
+                    "START" to t("Слева", "Left"), "CENTER" to t("По центру", "Center"),
+                    "END" to t("Справа", "Right"), "JUSTIFY" to t("По ширине", "Justified")), enabled = !busy) {
+                    applyParagraph(FormatKind.ALIGN, it)
+                }
+                Choice(t("Отступ", "Indent"), (0..4).map { it to it.toString() }, enabled = !busy) {
+                    applyParagraph(FormatKind.INDENT, it.toString())
+                }
+                Choice(t("Цвет текста", "Text color"), formatColors(), enabled = !busy) {
+                    applyFormat(FormatKind.COLOR, it)
+                }
+                Choice(t("Выделение", "Highlight"), highlights(), enabled = !busy) {
+                    applyFormat(FormatKind.HIGHLIGHT, it)
+                }
+                Choice(t("Заголовок", "Heading"), (1..3).map { it to "H$it" }, enabled = !busy) { level ->
+                    editLines { MarkdownEdit.toggleLinePrefix(it, "#".repeat(level) + " ") }
+                }
+                Choice(t("Список", "List"), listOf(
+                    MarkdownEdit.ListKind.BULLET to t("Маркеры", "Bullets"),
+                    MarkdownEdit.ListKind.NUMBER to t("Нумерация", "Numbered"),
+                    MarkdownEdit.ListKind.LETTER to t("Буквы", "Letters"),
+                    MarkdownEdit.ListKind.CHECKLIST to t("Чек-лист", "Checklist")
+                ), enabled = !busy) { kind ->
+                    editLines { MarkdownEdit.toggleListKind(it, kind, if (russian) ListAlphabet.CYRILLIC else ListAlphabet.LATIN) }
                 }
             }
             TextButton(onClick = { finding = !finding }) { Text(t("Найти", "Find")) }
@@ -256,7 +293,7 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
             }, Modifier.fillMaxWidth().then(shortcuts), singleLine = true, readOnly = readOnly,
             label = { Text(t("Заголовок", "Title")) })
         if (readOnlyBody && !readOnly) Text(t("Текст доступен для просмотра.", "The text is available for viewing."))
-        val formatted = remember(draft.content, draft.formatting) { styledContent(draft.content, draft.formatting) }
+        val formatting = remember(draft.formatting) { FormattedTextTransformation(draft.formatting) }
         OutlinedTextField(TextFieldValue(draft.content, draft.cursor.content.textRange(), bodyComposition),
             { value ->
                 if (readOnlyBody && value.text == draft.content) {
@@ -264,7 +301,7 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 } else changeBody(value)
             }, Modifier.fillMaxWidth().heightIn(max = 240.dp).focusRequester(bodyFocus).then(shortcuts),
             minLines = 5, maxLines = 12, readOnly = readOnlyBody,
-            visualTransformation = VisualTransformation { TransformedText(formatted, OffsetMapping.Identity) },
+            visualTransformation = formatting,
             label = { Text(t("Текст", "Text")) })
         if (!settings.formattingAtTop) formatToolbar()
         if (task) {
@@ -272,6 +309,30 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
             if (date.isNotBlank()) OutlinedTextField(time, { if (it.length <= 5) time = it }, Modifier.fillMaxWidth(),
                 singleLine = true, readOnly = readOnly, isError = parsedTime == null,
                 label = { Text(t("Время срока", "Deadline time") + " · HH:mm") })
+        }
+        Choice(t("Цвет карточки", "Card color") + " · " +
+            (taskColorOptionOrNull(color)?.label ?: t("По умолчанию", "Default")),
+            listOf("" to t("По умолчанию", "Default")) + taskColorOptions.map { it.key to it.label },
+            enabled = !readOnly && !busy) { color = it }
+        if (!readOnly || tags.isNotEmpty()) {
+            Text(t("Теги", "Tags"), style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                tags.forEach { name ->
+                    if (readOnly) Text("#$name")
+                    else TextButton(onClick = { tags = tags - name }, enabled = !busy) { Text("#$name ×") }
+                }
+            }
+            if (!readOnly) {
+                val name = newTag.trim()
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(newTag, { if (it.length <= 128) newTag = it }, Modifier.weight(1f),
+                        label = { Text(t("Новый тег", "New tag")) }, enabled = !busy, singleLine = true)
+                    TextButton(onClick = { tags = tags + name; newTag = "" },
+                        enabled = !busy && name.isNotEmpty() && tags.none { it.equals(name, ignoreCase = true) }) {
+                        Text(t("Добавить", "Add"))
+                    }
+                }
+            }
         }
         if (settings.showTables && initial.tables != null) {
             EditorTables(draft.tables, !readOnly && !busy) { edit -> modify { it.copy(tables = edit(it.tables)) } }
@@ -282,9 +343,34 @@ internal fun EditorDialog(note: NoteDto?, task: Boolean, busy: Boolean, settings
         if (initial.drawing?.unsupported?.isEmpty() == true) EditorDrawing(draft.drawing, !readOnly && !busy) { drawing ->
             modify { it.copy(drawing = drawing) }
         }
-        note?.attachments?.forEachIndexed { index, meta ->
-            TextButton(onClick = { export(meta) }, enabled = !busy) {
-                Text(t("Сохранить вложение", "Save attachment") + " ${index + 1} · ${meta.mimeType}")
+        if (!readOnly || note?.attachments?.isNotEmpty() == true) {
+            Text(t("Вложения", "Attachments"), style = MaterialTheme.typography.titleSmall)
+        }
+        note?.attachments?.filterNot { it.syncId in removedMedia }?.forEachIndexed { index, meta ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { export(meta) }, enabled = !busy, modifier = Modifier.weight(1f)) {
+                    Text(t("Сохранить вложение", "Save attachment") + " ${index + 1} · ${meta.mimeType}")
+                }
+                if (!readOnly) TextButton(onClick = { removedMedia = removedMedia + meta.syncId }, enabled = !busy) {
+                    Text(t("Удалить", "Remove"))
+                }
+            }
+        }
+        pendingMedia.forEach { path ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(path.fileName.toString(), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextButton(onClick = { pendingMedia = pendingMedia - path }, enabled = !busy) {
+                    Text(t("Удалить", "Remove"))
+                }
+            }
+        }
+        if (!readOnly) {
+            TextButton(onClick = {
+                val selection = (pendingMedia + selectMedia()).distinct()
+                if (selection.size <= MAX_PENDING_ATTACHMENTS) pendingMedia = selection
+                else error = true
+            }, enabled = !busy && pendingMedia.size < MAX_PENDING_ATTACHMENTS) {
+                Text(t("Добавить фото или аудио…", "Add photo or audio…"))
             }
         }
     }
@@ -296,25 +382,14 @@ private data class EditorInitial(val content: String, val format: TextFormatting
 private fun TextRange.editorSelection() = EditorSelection(start, end)
 private fun EditorSelection.textRange() = TextRange(start, end)
 
-private fun styledContent(text: String, formatting: TextFormatting): AnnotatedString = buildAnnotatedString {
-    append(text)
-    for (run in formatting.runs()) {
-        if (run.start < text.length) addStyle(editorSpan(run.values), run.start, minOf(run.end, text.length))
-    }
-}
+internal fun formatColors() = listOf(
+    null to t("Авто", "Automatic"), "FF111111" to t("Чёрный", "Black"), "FFFFFFFF" to t("Белый", "White"),
+    "FFB3261E" to t("Красный", "Red"), "FF005BC1" to t("Синий", "Blue"),
+    "FF006E1C" to t("Зелёный", "Green"), "FF6750A4" to t("Фиолетовый", "Violet")
+)
 
-internal fun editorSpan(values: Map<FormatKind, String>): SpanStyle {
-    val decorations = buildList {
-        if (values[FormatKind.UNDERLINE] == "1") add(TextDecoration.Underline)
-        if (values[FormatKind.STRIKE] == "1") add(TextDecoration.LineThrough)
-    }
-    return SpanStyle(
-        color = values[FormatKind.COLOR]?.toLongOrNull(16)?.let { Color(it) } ?: Color.Unspecified,
-        background = values[FormatKind.HIGHLIGHT]?.toLongOrNull(16)?.let { Color(it) } ?: Color.Unspecified,
-        fontWeight = if (values[FormatKind.BOLD] == "1") FontWeight.Bold else null,
-        fontStyle = if (values[FormatKind.ITALIC] == "1") FontStyle.Italic else null,
-        textDecoration = decorations.takeIf { it.isNotEmpty() }?.let(TextDecoration::combine),
-        fontSize = values[FormatKind.SIZE]?.toIntOrNull()?.sp ?: TextUnit.Unspecified,
-        fontFamily = values[FormatKind.FONT]?.let { desktopFont(AppFont.valueOf(it)) }
-    )
-}
+internal fun highlights() = listOf(
+    null to t("Без выделения", "None"), "FFFFE082" to t("Жёлтый", "Yellow"),
+    "FFA9E6D2" to t("Мятный", "Mint"), "FFB9D9FF" to t("Синий", "Blue"),
+    "FFFFC1D9" to t("Розовый", "Pink")
+)

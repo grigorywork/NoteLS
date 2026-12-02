@@ -91,6 +91,29 @@ internal class DesktopStore(val directory: Path) : Closeable {
         }
     }
 
+    @Synchronized
+    fun editWithAttachments(staged: List<StagedAttachment>, transform: (Library) -> Library): Library {
+        check(!closed)
+        val before = state.value
+        val after = transform(before)
+        val placements = mutableSetOf<String>()
+        try {
+            for ((file, meta) in staged) {
+                require(file.parent == files && after.notes[meta.noteSyncId]?.attachments?.contains(meta) == true)
+                val destination = files.resolve(meta.sha256)
+                if (!destination.containsAttachment(meta)) {
+                    Files.move(file, destination, ATOMIC_MOVE, REPLACE_EXISTING)
+                    placements += meta.sha256
+                }
+            }
+            return edit { after }
+        } catch (failure: Throwable) {
+            for (note in state.value.notes.values) for (meta in note.attachments) placements.remove(meta.sha256)
+            placements.forEach { deleteOwned(files.resolve(it)) }
+            throw failure
+        }
+    }
+
     private fun cleanInterruptedWrites(initial: Library) {
         runCatching {
             val live = initial.notes.values.flatMap { it.attachments }.mapTo(hashSetOf()) { it.sha256 }

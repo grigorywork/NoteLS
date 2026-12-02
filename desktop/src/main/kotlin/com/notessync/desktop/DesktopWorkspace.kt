@@ -31,6 +31,7 @@ import com.notessync.app.sync.protocol.NotebookDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
 import com.notessync.app.sync.protocol.WorkspaceModeDto
 import com.notessync.app.ui.tasks.TaskDeadlines
+import java.nio.file.Files
 import java.time.LocalDate
 
 internal fun Library.project(book: String) =
@@ -63,6 +64,17 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
         val id = uuid()
         val book = NotebookDto(id, validName(name), false, nextTime(0), isDiary = false)
         store.edit { it.copy(notebooks = it.notebooks + (id to book)) }
+        return id
+    }
+
+    fun createDiary(password: PasswordRecord): String {
+        val id = uuid()
+        val book = NotebookDto(id, "Дневник", false, nextTime(0), isProtected = true,
+            passwordHash = password.hash, passwordSalt = password.salt, isDiary = true)
+        store.edit { library ->
+            check(library.notebooks.values.none { !it.deleted && it.isDiary == true })
+            library.copy(notebooks = library.notebooks + (id to book))
+        }
         return id
     }
 
@@ -126,34 +138,54 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
         require(before?.content == content || content.length <= 200_000)
         fields.requireValid(content)
         val id = before?.syncId ?: uuid()
-        store.edit { library ->
-            if (before == null) {
-                val book = notebook?.let { library.notebooks[it]?.takeUnless(NotebookDto::deleted) ?: error("Missing notebook") }
-                check(library.objectBelongs(notebook.orEmpty(), objectId) && (objectId == null || isTask))
-                val stamp = nextTime(0)
-                val note = NoteDto(id, title, content, false, false, stamp, stamp, notebook,
-                    dayKey = dayKey, isTask = isTask, isCompleted = false, taskDeadline = deadline,
-                    diary = book?.isDiary == true, textFormat = fields.formatting.orEmpty(),
-                    tablesData = fields.tables.orEmpty(), subtasks = fields.subtasks.orEmpty(),
-                    pinned = false, purged = false, noteColor = "", drawingData = fields.drawing.orEmpty())
-                val saved = library.save(note)
-                val assigned = if (notebook != null && objectId != null) saved.assign(notebook, id, objectId) else saved
-                if (column != null) {
-                    check(isTask && notebook != null)
-                    assigned.changeBoard(notebook, objectId) { board, revision ->
-                        board.placeAtEnd(id, column, revision).also { check(it.visibleColumnId(id) == column) }
-                    }
-                } else assigned
-            } else {
-                check(!before.deleted && before.purged != true && library.notes[id] == before) { "Note was changed" }
-                check(before.content == content || before.textFormat.isEmpty() || fields.formatting != null)
-                library.save(before.copy(title = title, content = content, taskDeadline = deadline,
-                    textFormat = fields.formatting ?: before.textFormat,
-                    tablesData = fields.tables ?: before.tablesData,
-                    subtasks = fields.subtasks ?: before.subtasks,
-                    drawingData = fields.drawing ?: before.drawingData,
-                    updatedAt = nextTime(before.updatedAt)))
+        val removals = fields.attachments.removed
+        val originalAttachments = before?.attachments.orEmpty()
+        require(removals.all { removed -> originalAttachments.any { it.syncId == removed } })
+        val staged = mutableListOf<StagedAttachment>()
+        try {
+            for (file in fields.attachments.added) {
+                staged.add(stageAttachment(file, store.files, id))
             }
+            val attachments = if (!fields.attachments.hasChanges) originalAttachments
+                else originalAttachments.filterNot { it.syncId in removals } + staged.map { it.meta }
+            val edit: (Library) -> Library = { library ->
+                if (before == null) {
+                    val book = notebook?.let { library.notebooks[it]?.takeUnless(NotebookDto::deleted) ?: error("Missing notebook") }
+                    check(library.objectBelongs(notebook.orEmpty(), objectId) && (objectId == null || isTask))
+                    val stamp = nextTime(0)
+                    val note = NoteDto(id, title, content, false, false, stamp, stamp, notebook,
+                        dayKey = dayKey, isTask = isTask, isCompleted = false, taskDeadline = deadline,
+                        diary = book?.isDiary == true, textFormat = fields.formatting.orEmpty(), attachments = attachments,
+                        tablesData = fields.tables.orEmpty(), subtasks = fields.subtasks.orEmpty(),
+                        pinned = false, purged = false, drawingData = fields.drawing.orEmpty(),
+                        taskColor = fields.color?.takeIf { isTask } ?: "violet",
+                        noteColor = if (isTask) "" else fields.color.orEmpty(), tagNames = fields.tags.orEmpty())
+                    val saved = library.save(note)
+                    val assigned = if (notebook != null && objectId != null) saved.assign(notebook, id, objectId) else saved
+                    if (column != null) {
+                        check(isTask && notebook != null)
+                        assigned.changeBoard(notebook, objectId) { board, revision ->
+                            board.placeAtEnd(id, column, revision).also { check(it.visibleColumnId(id) == column) }
+                        }
+                    } else assigned
+                } else {
+                    check(!before.deleted && before.purged != true && library.notes[id] == before) { "Note was changed" }
+                    check(before.content == content || before.textFormat.isEmpty() || fields.formatting != null)
+                    library.save(before.copy(title = title, content = content, taskDeadline = deadline,
+                        textFormat = fields.formatting ?: before.textFormat,
+                        tablesData = fields.tables ?: before.tablesData,
+                        subtasks = fields.subtasks ?: before.subtasks,
+                        drawingData = fields.drawing ?: before.drawingData,
+                        taskColor = fields.color?.takeIf { before.isTask } ?: before.taskColor,
+                        noteColor = fields.color?.takeUnless { before.isTask } ?: before.noteColor,
+                        tagNames = fields.tags ?: before.tagNames,
+                        attachments = attachments,
+                        updatedAt = nextTime(before.updatedAt)))
+                }
+            }
+            if (staged.isEmpty()) store.edit(edit) else store.editWithAttachments(staged, edit)
+        } finally {
+            staged.forEach { runCatching { Files.deleteIfExists(it.file) } }
         }
         return id
     }
@@ -183,6 +215,26 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
     fun updateClock(note: NoteDto, command: ClockCommand, duration: Long = 0) = changeNote(note) {
         val changed = it.changeClock(command, System.currentTimeMillis(), duration)
         if (changed == it) it else changed.copy(updatedAt = nextTime(it.updatedAt))
+    }
+
+    fun duplicateBoardCard(book: String, objectId: String?, note: NoteDto) = store.edit { library ->
+        library.requireBoardMember(book, objectId, note.syncId)
+        check(library.notes[note.syncId] == note)
+        val id = uuid()
+        val now = nextTime(0)
+        val copy = note.copy(syncId = id, createdAt = now, updatedAt = now, isCompleted = false,
+            taskCompletedAt = null, reminderAt = null, taskElapsedMillis = 0, taskTimerStartedAt = null,
+            taskCountdownMillis = 0, taskCountdownEndAt = null,
+            attachments = note.attachments.map { it.copy(syncId = uuid(), noteSyncId = id) },
+            subtasks = note.subtasks?.map {
+                it.copy(elapsedMillis = 0, startedAt = null, countdownMillis = 0,
+                    countdownEndAt = null, countdownFinishedAt = null)
+            })
+        val saved = library.save(copy)
+        val assigned = if (objectId == null) saved else saved.assign(book, id, objectId)
+        assigned.changeBoard(book, objectId) { board, revision ->
+            board.placeAtEnd(id, board.visibleColumnId(note.syncId), revision)
+        }
     }
 
     fun moveToNotebook(note: NoteDto, notebook: String?) = store.edit { library ->

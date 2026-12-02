@@ -7,19 +7,26 @@ import com.notessync.app.notes.subtasks.Subtasks
 import com.notessync.app.notes.tables.NoteTables
 import com.notessync.app.notes.text.FormatKind
 import com.notessync.app.notes.text.TextFormatting
+import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import kotlinx.serialization.json.Json
 
 internal data class EditorFields(
     val formatting: String? = null,
     val tables: String? = null,
     val subtasks: List<Subtask>? = null,
-    val drawing: String? = null
+    val drawing: String? = null,
+    val attachments: AttachmentEdits = AttachmentEdits(),
+    val color: String? = null,
+    val tags: List<String>? = null
 ) {
     fun requireValid(body: String) {
         formatting?.let { require(editableFormatting(it, body) != null) }
         tables?.let { require(NoteTables.decode(JsonDepth.bounded(it)) != null) }
         subtasks?.let { Subtasks.checked(it) }
         drawing?.let { require(Drawings.decode(it).unsupported.isEmpty()) }
+        require(attachments.added.size <= MAX_PENDING_ATTACHMENTS)
+        color?.let { require(it.isEmpty() || taskColorOptionOrNull(it) != null) }
+        tags?.let { require(it.all(String::isNotBlank)) }
     }
 }
 

@@ -7,6 +7,7 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
+val desktopVersion = "1.10.76"
 val androidSources = layout.projectDirectory.dir("../app/src/main/java")
 val sharedPackage = "com/notessync/app"
 val templateStore = androidSources.file("$sharedPackage/data/board/BoardTemplateStore.kt")
@@ -21,13 +22,21 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/notes/history/EditorHistory.kt",
             "$sharedPackage/notes/tables/NoteTables.kt",
             "$sharedPackage/notes/text/TextFormatting.kt",
+            "$sharedPackage/notes/search/NoteTextSearch.kt",
             "$sharedPackage/notes/subtasks/Subtasks.kt",
             "$sharedPackage/tasks/running/RunningTaskEntry.kt",
             "$sharedPackage/ui/calendar/CalendarMath.kt",
             "$sharedPackage/ui/tasks/TaskTimer.kt",
             "$sharedPackage/ui/tasks/TaskPalette.kt",
+            "$sharedPackage/ui/notes/md/*.kt",
+            "$sharedPackage/ui/notes/text/FormatStyles.kt",
+            "$sharedPackage/ui/notes/text/FormattedText.kt",
             "$sharedPackage/security/PasswordProtector.kt",
             "$sharedPackage/data/json/JsonDepth.kt",
+            "$sharedPackage/data/backup/crypto/BackupIdentity.kt",
+            "$sharedPackage/data/backup/crypto/BackupEnvelope.kt",
+            "$sharedPackage/data/backup/crypto/BackupEncryptedIO.kt",
+            "$sharedPackage/data/backup/crypto/EncryptedBackupStreams.kt",
             "$sharedPackage/sync/protocol/*.kt",
             "$sharedPackage/sync/crypto/*.kt",
             "$sharedPackage/sync/core/*.kt",
@@ -138,10 +147,11 @@ tasks.processResources {
 compose.desktop {
     application {
         mainClass = "com.notessync.desktop.MainKt"
+        jvmArgs += listOf("-Dnotels.version=$desktopVersion")
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "NoteLS"
-            packageVersion = "1.10.76"
+            packageVersion = desktopVersion
             description = "NoteLS for Windows"
             vendor = "NoteLS"
             modules("java.desktop", "java.logging", "java.sql", "jdk.crypto.ec", "jdk.localedata", "jdk.unsupported")

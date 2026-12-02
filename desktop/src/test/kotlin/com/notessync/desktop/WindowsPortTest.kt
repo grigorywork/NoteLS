@@ -30,9 +30,11 @@ import org.junit.rules.TemporaryFolder
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.sql.DriverManager
 import java.time.LocalDate
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -44,6 +46,69 @@ import kotlin.test.assertTrue
 
 class WindowsPortTest {
     @get:Rule val folder = TemporaryFolder()
+
+    @Test fun attachmentEditsPublishBytesAndKeepSharedImagesUntilTheLastOwnerIsRemoved() = store { desktop, commands ->
+        val directory = folder.newFolder().toPath()
+        val png = directory.resolve("fixture.png")
+        val invalid = directory.resolve("unsupported.txt")
+        assertTrue(ImageIO.write(BufferedImage(3, 2, BufferedImage.TYPE_INT_ARGB), "png", png.toFile()))
+        assertFails {
+            commands.saveNote(null, null, null, false, "Rejected", "", null,
+                fields = EditorFields(attachments = AttachmentEdits(added = listOf(png, invalid))))
+        }
+        assertTrue(desktop.current.notes.isEmpty())
+        assertEquals(0L, Files.list(desktop.files).use { it.count() })
+        val fields = EditorFields(attachments = AttachmentEdits(added = listOf(png)))
+        val first = commands.saveNote(null, null, null, false, "First", "", null, fields = fields)
+        val second = commands.saveNote(null, null, null, false, "Second", "", null, fields = fields)
+        val original = Files.readAllBytes(png)
+        val meta = desktop.current.notes.getValue(first).attachments.single()
+        val blob = desktop.files.resolve(meta.sha256)
+        assertContentEquals(original, Files.readAllBytes(blob))
+        for (id in listOf(first, second)) {
+            val note = desktop.current.notes.getValue(id)
+            commands.saveNote(note, null, null, false, note.title, "", null,
+                fields = EditorFields(attachments = AttachmentEdits(removed = setOf(note.attachments.single().syncId))))
+            assertTrue(desktop.current.notes.getValue(id).attachments.isEmpty())
+            assertEquals(id == first, Files.exists(blob))
+        }
+    }
+
+    @Test fun encryptedWindowsBackupRestoresSettingsAndFilesAndRejectsBadPasswordsOrTruncation() {
+        val directory = folder.newFolder().toPath()
+        val archive = directory.resolve("test${DesktopBackup.SUFFIX}")
+        val path = folder.newFolder().toPath()
+        DesktopStore(path).use { desktop ->
+            val commands = WorkspaceCommands(desktop)
+            val source = directory.resolve("fixture.png")
+            assertTrue(ImageIO.write(BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB), "png", source.toFile()))
+            val settings = DesktopSettings(animations = false, accent = AccentColor.GREEN)
+            desktop.edit { it.copy(preferences = settings) }
+            val id = commands.saveNote(null, null, null, false, "Original", "", null,
+                fields = EditorFields(attachments = AttachmentEdits(added = listOf(source))))
+            val expected = desktop.current
+            val backup = DesktopBackup(desktop)
+            val password = "backup test fixture".toCharArray()
+            backup.save(archive, password)
+            val bytes = Files.readAllBytes(archive)
+            assertEquals("NoteLSB1", bytes.copyOf(8).toString(Charsets.US_ASCII))
+            val bad = directory.resolve("truncated${DesktopBackup.SUFFIX}")
+            Files.write(bad, bytes.copyOf(bytes.size - 1))
+            val original = expected.notes.getValue(id)
+            val meta = original.attachments.single()
+            commands.saveNote(original, null, null, false, "Edited", "", null,
+                fields = EditorFields(attachments = AttachmentEdits(removed = setOf(meta.syncId))))
+            val changed = desktop.current
+            assertFalse(Files.exists(desktop.files.resolve(meta.sha256)))
+            assertFails { backup.restore(archive, "incorrect test password".toCharArray()) }
+            assertFails { backup.restore(bad, password) }
+            assertEquals(changed, desktop.current)
+            assertEquals(0L, Files.list(desktop.files).use { it.count() })
+            backup.restore(archive, password)
+            assertEquals(expected, desktop.current)
+            assertContentEquals(Files.readAllBytes(source), Files.readAllBytes(desktop.files.resolve(meta.sha256)))
+        }
+    }
 
     @Test fun savesNotesAndReopensWithoutCreatingAnotherIdentity() {
         val path = folder.newFolder().toPath()

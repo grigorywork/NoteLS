@@ -88,6 +88,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.nio.file.Files
+import java.nio.file.Path
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.concurrent.atomic.AtomicLong
@@ -137,6 +139,7 @@ private data class Access(val books: Map<String, Credentials>, val notes: Map<St
 
 private sealed interface Overlay {
     data object Book : Overlay
+    data object Diary : Overlay
     data class ObjectName(val book: String, val item: com.notessync.app.sync.protocol.NotebookObjectDto? = null) : Overlay
     data class RenameBook(val book: NotebookDto) : Overlay
     data class BookPassword(val book: NotebookDto) : Overlay
@@ -152,6 +155,8 @@ private sealed interface Overlay {
     data object Analytics : Overlay
     data object Sync : Overlay
     data object Settings : Overlay
+    data class Backup(val path: Path, val restore: Boolean, val error: Boolean = false) : Overlay
+    data class BackupComplete(val restored: Boolean) : Overlay
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -182,7 +187,8 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
 
     val access = Access(unlockedBooks, unlockedNotes)
 
-    fun perform(after: () -> Unit = {}, forBook: String? = null, forNote: String? = null, action: () -> Unit) {
+    fun perform(after: () -> Unit = {}, forBook: String? = null, forNote: String? = null,
+        onFailure: (() -> Unit)? = null, action: () -> Unit) {
         if (writing) return
         val token = generation.get()
         writing = true
@@ -201,8 +207,11 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (_: Exception) {
-                if (generation.get() == token) message = t("Данные изменились или действие недоступно. Проверьте выбранную запись.",
-                    "The data changed or the action is unavailable. Check the selected item.")
+                if (generation.get() == token) {
+                    if (onFailure != null) onFailure()
+                    else message = t("Данные изменились или действие недоступно. Проверьте выбранную запись.",
+                        "The data changed or the action is unavailable. Check the selected item.")
+                }
             } finally {
                 writing = false
             }
@@ -356,8 +365,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 section != Section.TRASH && note.isTask && note.isCompleted) return@filter false
             val notebook = library.notebooks[note.notebookSyncId]
             val visibleParent = note.notebookSyncId == null || (notebook != null && unlocked(notebook))
-            visibleParent && (query.isBlank() || (canRead(note) &&
-                (note.title.contains(query, true) || note.content.contains(query, true))))
+                visibleParent && (query.isBlank() || (canRead(note) &&
+                    (note.title.contains(query, true) || note.content.contains(query, true) ||
+                        note.tagNames.any { it.contains(query, true) })))
         }.sortedWith(compareByDescending<NoteDto> { it.pinned == true }.thenByDescending { it.updatedAt }).toList()
     }
 
@@ -489,8 +499,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 if (inBook && !hasAccess) {
                     if (section == Section.DIARY && book == null) {
                         val diaries = library.notebooks.values.filter { !it.deleted && it.isDiary == true }
-                        if (diaries.isEmpty()) EmptyState(t("Дневник появится после синхронизации с телефоном.",
-                            "Your diary appears here after syncing with your phone."))
+                        if (diaries.isEmpty()) Button(onClick = { overlay = Overlay.Diary }) {
+                            Text(t("Создать дневник", "Create diary"))
+                        }
                         diaries.forEach { Button(onClick = { openBook(it) }) { Text(t("Открыть дневник", "Open diary")) } }
                     } else if (book != null) Button(onClick = { openBook(book) }) { Text(t("Разблокировать", "Unlock")) }
                     else EmptyState(t("Выберите блокнот.", "Select a notebook."))
@@ -551,7 +562,19 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                             onDone = { note -> perform(forNote = note.syncId) { commands.toggleDone(note) } },
                             enabled = !writing && !minimized && overlay == null, animate = settings.animations,
                             geometry = boardGeometry ?: remember { BoardGeometry() }, active = !minimized,
-                            extraActions = ::clockActions)
+                            extraActions = { note ->
+                                buildList {
+                                    add(t("Дублировать", "Duplicate") to {
+                                        perform(forBook = noteParent, forNote = note.syncId) {
+                                            commands.duplicateBoardCard(noteParent, objectId, note)
+                                        }
+                                    })
+                                    if (objectMode) add(t("Переместить в объект…", "Move to object…") to {
+                                        overlay = Overlay.Assign(note)
+                                    })
+                                    addAll(clockActions(note))
+                                }
+                            })
                     }
                 } else {
                     val calendar = section == Section.CALENDAR
@@ -624,6 +647,17 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         Overlay.Book -> NameDialog(t("Новый блокнот", "New notebook"), "", ::dismiss) { name ->
             var id: String? = null
             perform(after = { store.current.notebooks[id]?.let(::openBook) }) { id = commands.createNotebook(name) }
+        }
+        Overlay.Diary -> PasswordDialog(writing, ::dismiss, t("Пароль дневника", "Diary password")) { password ->
+            var id: String? = null
+            perform(after = {
+                val diary = store.current.notebooks[id]
+                if (diary != null) {
+                    chooseSection(Section.DIARY)
+                    selectedBook = diary.syncId
+                    unlockedBooks = mapOf(diary.syncId to diary.credentials())
+                }
+            }) { id = commands.createDiary(PasswordProtector.create(password)) }
         }
         is Overlay.ObjectName -> if (hasAccess && noteParent == dialog.book) {
             NameDialog(if (dialog.item == null) t("Новый объект", "New object") else t("Название объекта", "Object name"),
@@ -698,6 +732,16 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         }
                     }
                 }
+            }, selectMedia = {
+                val picker = JFileChooser()
+                picker.isMultiSelectionEnabled = true
+                picker.isAcceptAllFileFilterUsed = false
+                picker.fileFilter = object : javax.swing.filechooser.FileFilter() {
+                    override fun accept(file: java.io.File) = file.isDirectory || file.toPath().mediaMime() != null
+                    override fun getDescription() = t("Фото и аудио", "Photos and audio")
+                }
+                if (picker.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) picker.selectedFiles.map { it.toPath() }
+                else emptyList()
             })
         }
         is Overlay.Assign -> if (canRead(dialog.note)) {
@@ -753,8 +797,29 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 })
         }
         Overlay.Sync -> SyncDialog(store, ::dismiss)
-        Overlay.Settings -> SettingsDialog(settings, writing, ::dismiss, openSync = sync) { change ->
+        Overlay.Settings -> SettingsDialog(settings, writing, ::dismiss, openSync = sync, backup = { restore ->
+            chooseBackup(restore)?.let { overlay = Overlay.Backup(it, restore) }
+        }) { change ->
             perform { store.edit { it.copy(preferences = change(it.settings)) } }
+        }
+        is Overlay.Backup -> BackupDialog(dialog.path, dialog.restore, writing, dialog.error,
+            dismiss = { overlay = Overlay.Settings }) { password ->
+            perform(after = {
+                if (dialog.restore) chooseSection(Section.ALL)
+                overlay = Overlay.BackupComplete(dialog.restore)
+            }, onFailure = { overlay = dialog.copy(error = true) }) {
+                val chars = password.toCharArray()
+                try {
+                    val manager = DesktopBackup(store)
+                    if (dialog.restore) manager.restore(dialog.path, chars) else manager.save(dialog.path, chars)
+                } finally {
+                    chars.fill('\u0000')
+                }
+            }
+        }
+        is Overlay.BackupComplete -> {
+            val label = if (dialog.restored) t("Копия восстановлена", "Backup restored") else t("Копия сохранена", "Backup saved")
+            Form(label, { overlay = Overlay.Settings }) {}
         }
         null -> Unit
     }
@@ -764,6 +829,25 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
 private fun WorkspaceTab(label: String, selected: Boolean, activate: () -> Unit) {
     if (selected) FilledTonalButton(onClick = activate, shape = MaterialTheme.shapes.small) { Text(label) }
     else OutlinedButton(onClick = activate, shape = MaterialTheme.shapes.small) { Text(label) }
+}
+
+private fun chooseBackup(restore: Boolean): Path? {
+    val picker = JFileChooser()
+    picker.fileFilter = javax.swing.filechooser.FileNameExtensionFilter(t("Копия NoteLS для Windows", "NoteLS Windows backup"),
+        DesktopBackup.SUFFIX.removePrefix("."))
+    picker.isAcceptAllFileFilterUsed = false
+    if (restore) {
+        return if (picker.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) picker.selectedFile.toPath() else null
+    }
+    picker.selectedFile = java.io.File("NoteLS-${LocalDate.now()}${DesktopBackup.SUFFIX}")
+    if (picker.showSaveDialog(null) != JFileChooser.APPROVE_OPTION) return null
+    val selected = picker.selectedFile.toPath()
+    val target = if (selected.fileName.toString().endsWith(DesktopBackup.SUFFIX, ignoreCase = true)) selected
+        else selected.resolveSibling(selected.fileName.toString() + DesktopBackup.SUFFIX)
+    if (Files.exists(target) && javax.swing.JOptionPane.showConfirmDialog(null,
+            t("Заменить существующий файл?", "Replace the existing file?"),
+            "NoteLS", javax.swing.JOptionPane.YES_NO_OPTION) != javax.swing.JOptionPane.YES_OPTION) return null
+    return target
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
