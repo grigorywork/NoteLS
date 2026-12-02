@@ -155,8 +155,12 @@ jobs:
               $report['normalStartup'] = [ordered]@{
                 pid = $window.Id; privateBytes = $window.PrivateMemorySize64; workingSetBytes = $window.WorkingSet64
               }
+              $null = $window.Handle
               if (-not $window.CloseMainWindow() -or -not $window.WaitForExit(10000)) { throw 'Normal window did not close' }
-              if ($window.ExitCode -ne 0) { throw 'Normal Windows startup did not exit cleanly' }
+              if (-not $normal.WaitForExit(10000)) { throw 'Normal launcher did not exit' }
+              $report['normalStartup']['launcherExitCode'] = $normal.ExitCode
+              $report['normalStartup']['windowExitCode'] = $window.ExitCode
+              if ($normal.ExitCode -ne 0) { throw "Normal Windows launcher exited with $($normal.ExitCode)" }
             } finally {
               if (-not $normal.HasExited) { Stop-Process -Id $normal.Id -Force }
             }
