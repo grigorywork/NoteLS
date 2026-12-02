@@ -57,12 +57,22 @@ jobs:
             $peakPrivate = 0L
             $peakWorking = 0L
             $samples = 0
+            $applicationPids = [System.Collections.Generic.HashSet[int]]::new()
             while (-not $process.HasExited -and $timer.ElapsedMilliseconds -lt 45000) {
               $process.Refresh()
               if (-not $process.HasExited) {
-                $peakPrivate = [Math]::Max($peakPrivate, $process.PrivateMemorySize64)
-                $peakWorking = [Math]::Max($peakWorking, $process.WorkingSet64)
-                $samples += 1
+                $windows = @(Get-Process | Where-Object { $_.MainWindowTitle -eq 'NoteLS' })
+                foreach ($window in $windows) {
+                  try {
+                    if ($window.HasExited -or 'jvm.dll' -notin @($window.Modules.ModuleName)) { continue }
+                    $peakPrivate = [Math]::Max($peakPrivate, $window.PrivateMemorySize64)
+                    $peakWorking = [Math]::Max($peakWorking, $window.WorkingSet64)
+                    $samples += 1
+                    $null = $applicationPids.Add($window.Id)
+                  } catch [System.ComponentModel.Win32Exception] {
+                    if (-not $window.HasExited) { throw }
+                  }
+                }
               }
               Start-Sleep -Milliseconds 75
             }
@@ -79,6 +89,7 @@ jobs:
             Copy-Item (Join-Path $data 'window.png') (Join-Path $evidence "$Phase.png")
             $report.launches.Add([ordered]@{
               phase = $Phase; smokeElapsedMs = $timer.ElapsedMilliseconds; samples = $samples
+              launcherPid = $process.Id; applicationPids = @($applicationPids | Sort-Object)
               peakSampledPrivateBytes = $peakPrivate; peakSampledWorkingSetBytes = $peakWorking
               databaseSha256 = (FileHash $database)
             })
