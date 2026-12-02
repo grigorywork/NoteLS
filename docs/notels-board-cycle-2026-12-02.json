@@ -1,12 +1,12 @@
 {
   "base": "442e6c15d92fce38dee01a912db055c7f8dad740",
   "refactor_source": "2643413f9ec5020031e1e6559d6cfca1901dd8b5",
-  "phase": "refactor",
+  "phase": "audit",
   "open_interval": null,
   "clock": "Monotonic non-overlapping intervals. CI waits, idle time and unmeasured intervals excluded.",
   "refactor": {
     "target_active_ms": null,
-    "active_ms": 218543,
+    "active_ms": 626742,
     "intervals": [
       {
         "scope": "Выделение общего кодека и проверка эквивалентности до фиксации исходников",
@@ -63,6 +63,62 @@
         "active_ms": 22742,
         "excluded_ms": 0,
         "evidence": "Android focused build 46957554075 passed 34 tests, lint and debug packaging; Room 23 export matched. Same product tree integrated into main."
+      },
+      {
+        "scope": "Проверка условий привязки Android-артефактов к подписанной сборке",
+        "started_at_utc": "2026-12-02T20:03:37.355+00:00",
+        "ended_at_utc": "2026-12-02T20:03:45.475+00:00",
+        "active_ms": 8120,
+        "excluded_ms": 0,
+        "evidence": "Calibrated archive verifier against exact previous signed APK and native reports; checked 28 root reports and presence of 170 original images."
+      },
+      {
+        "scope": "Проверка общей реализации в DEX целевой Android-сборки",
+        "started_at_utc": "2026-12-02T20:04:22.145+00:00",
+        "ended_at_utc": "2026-12-02T20:04:23.449+00:00",
+        "active_ms": 1304,
+        "excluded_ms": 0,
+        "evidence": "Verified target debug APK provenance, DEX shared codec descriptor and Room identity."
+      },
+      {
+        "scope": "Проверка полных отчётов Android и экспорта Room",
+        "started_at_utc": "2026-12-02T20:29:11.586+00:00",
+        "ended_at_utc": "2026-12-02T20:29:11.868+00:00",
+        "active_ms": 281,
+        "excluded_ms": 0,
+        "evidence": "Verified full Android reports and matching Room 23 export from the exact integration source."
+      },
+      {
+        "scope": "Независимая проверка подписи, DEX, ресурсов, схемы Room и обновления Android",
+        "started_at_utc": "2026-12-02T20:44:30.232+00:00",
+        "ended_at_utc": "2026-12-02T20:44:58.716+00:00",
+        "active_ms": 28483,
+        "excluded_ms": 0,
+        "evidence": "Verified new signed archive, v2/v3 with pinned certificate, resources, DEX, 35 compiled Room DDL, successful Android 15 upgrade and two original screenshots."
+      },
+      {
+        "scope": "Разбор ошибки первого нативного прогона и сверка доказательств",
+        "started_at_utc": "2026-12-02T20:55:12.619+00:00",
+        "ended_at_utc": "2026-12-02T20:55:50.071+00:00",
+        "active_ms": 37451,
+        "excluded_ms": 0,
+        "evidence": "API 28 smoke completed. API 35 blocked by the system Pixel Launcher ANR overlay; verified original screenshot. Requested retry of identical APK and assertions."
+      },
+      {
+        "scope": "Осмотр снимков успешной проверки подписанного APK на Android 9 и 15",
+        "started_at_utc": "2026-12-02T21:17:06.600+00:00",
+        "ended_at_utc": "2026-12-02T21:21:27.985+00:00",
+        "active_ms": 261384,
+        "excluded_ms": 0,
+        "evidence": "Visually reviewed 170 original PNG files of the verified primary Android archive, including both API levels and notebook board, workspace, editor, widgets, notifications, and protection scenarios."
+      },
+      {
+        "scope": "Сверка дополнительных сценариев Android 9 и 15 и закрытие рефакторинга",
+        "started_at_utc": "2026-12-02T21:26:44.928+00:00",
+        "ended_at_utc": "2026-12-02T21:27:56.104+00:00",
+        "active_ms": 71176,
+        "excluded_ms": 0,
+        "evidence": "Verified artifact digest, Room schema and twelve positive API28/API35 reports. Reviewed the 68 originals with 10 exact duplicate files grouped by SHA-256."
       }
     ],
     "windows": {
@@ -246,12 +302,522 @@
         "archive_bytes": 41344,
         "room_schema_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
         "checked_at_utc": "2026-12-02T20:02:15.183616+00:00"
+      },
+      "debug_proof": {
+        "id": 15645729277,
+        "run": 46957554075,
+        "source": "74a6d4fc50da94c5693914402d6e3d6455e658ca",
+        "archive_sha256": "24fad83041a7c0bcb7603486b492375b3693458e4c8c306ab09f66c5bdee794b",
+        "archive_bytes": 42004989,
+        "apk_sha256": "e24b1d72869cc3d6d544e7de864b205b3179d9ad9caa2661242156e900554baf",
+        "dex_files": 19,
+        "codec": "Lcom/notessync/app/notes/board/BoardTemplatePayload;",
+        "room_identity": "a240c4cfba7417958f7cb407ee917e15"
       }
     },
     "main_integration": "f34648dbbeb14086e7f1f732dfd34e1dd325bdcc",
     "android_full": {
-      "status": "requested_by_this_documentation_commit"
-    }
+      "status": "success",
+      "run": 46958867939,
+      "source": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
+      "tests": {
+        "id": 15648648108,
+        "run": 46958867939,
+        "source": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
+        "archive_sha256": "0830bcc428ec7894fe90aa541c5be5b6be5d20016ec3d89d0a93bfa6de1531bd",
+        "archive_bytes": 2909649,
+        "tests": 1353,
+        "failures": 0,
+        "ignored": 0,
+        "lint": {
+          "Fatal": 0,
+          "Error": 0,
+          "Warning": 30
+        },
+        "test_class_count": 295,
+        "checked_at_utc": "2026-12-02T20:29:11.667363+00:00"
+      },
+      "room": {
+        "id": 15649487506,
+        "run": 46958867939,
+        "source": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
+        "archive_sha256": "ffe19d077fb1f373d7d716a2e539d45bc8614b02b7c26e1266ca2a8a83625ee8",
+        "archive_bytes": 41344,
+        "room_schema_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
+        "checked_at_utc": "2026-12-02T20:29:11.783684+00:00"
+      },
+      "debug_apk_artifact": 15650172108
+    },
+    "android_signed": {
+      "status": "success",
+      "run": 46963900466,
+      "apk": {
+        "id": 15653240578,
+        "run": 46963900466,
+        "source": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
+        "archive_sha256": "44f153ff18171b4606ea497d80631d1fdbaf2377bfc18167159ebd8dbe8fe23a",
+        "archive_bytes": 19439773,
+        "badging": "package: name='com.notessync.app' versionCode='100' versionName='1.10.79' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+        "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+        "verified_schemes": [
+          2,
+          3
+        ],
+        "dex_sha256": {
+          "classes.dex": "6e28e3029599ada4f3934ebcf4bccc079a90144b653c2f3138a6e0791a30db49"
+        },
+        "resources_sha256": "5e215810393667947a3ccab04273c71dff87373c87b2838b3276fd7cd759d87b",
+        "apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1",
+        "apk_bytes": 31549056,
+        "version": "1.10.79",
+        "code": 100,
+        "room": 23,
+        "room_identity": "a240c4cfba7417958f7cb407ee917e15",
+        "room_schema_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
+        "room_compiled_ddl": 35,
+        "checked_at_utc": "2026-12-02T20:44:32.105269+00:00"
+      },
+      "upgrade": {
+        "id": 15654325435,
+        "run": 46963900466,
+        "source": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
+        "archive_sha256": "5d747884e6cf9d80325e8a3398061bfc47ef30aa8a49abbf5441672968a565cc",
+        "archive_bytes": 119071,
+        "png_sha256": {
+          "after.png": "e06342d4ee9de8103385614ee82f18db67c2f3eff359d9dbb72b66d277f84164",
+          "before.png": "9fdf0080add120a4c5e9fc9b3cdb382afd15d744c318d03964bc7460239dd8b3"
+        },
+        "result": {
+          "status": "success",
+          "api": 35,
+          "package": "com.notessync.app",
+          "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+          "previous": {
+            "version_code": 99,
+            "apk_sha256": "7e429e93b7edd032de108a836b43685098a83a63cf1c9dc15504394a99f42ee2",
+            "original_artifact": true
+          },
+          "candidate": {
+            "version_code": 100,
+            "apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1"
+          },
+          "note_preserved": true,
+          "appearance_preserved": true,
+          "home_pss": {
+            "previous": {
+              "readings_kib": [
+                33551,
+                37556,
+                37492
+              ],
+              "median_kib": 37492
+            },
+            "candidate": {
+              "readings_kib": [
+                43078,
+                47752,
+                47692
+              ],
+              "median_kib": 47692
+            },
+            "difference_kib": 10200
+          }
+        },
+        "root": {
+          "qemu_verified": true,
+          "uid": 0,
+          "root_returncode": 0,
+          "root_diagnostic": ""
+        }
+      },
+      "observed_upgrade_png": 2
+    },
+    "android_native": {
+      "primary_run": 46966554069,
+      "status": "success",
+      "primary_attempt1": {
+        "job": 143769014019,
+        "conclusion": "failure",
+        "artifact": 15651998272,
+        "api28": "success",
+        "api35": "Pixel Launcher system ANR obscured the application",
+        "failure_png": "launcher-api35/launcher-failure.png",
+        "signed_run": 46963900466,
+        "failure_png_sha256": "f1182f675aaee48ca97fbbb339da3a4ab461ad53cfdcea55ba2d011cba0aa0b1"
+      },
+      "primary_attempt2": {
+        "job": 143777003239,
+        "conclusion": "success",
+        "observed_original_png": 170,
+        "proof": {
+          "id": 15656900084,
+          "run": 46966554069,
+          "source": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
+          "archive_sha256": "1ea67a8bc21c5b1d9febe7ca4536456617c5a71848a3ac0f2cbc68df41b599dc",
+          "archive_bytes": 20411317,
+          "binding": {
+            "signed_run_id": "46963900466",
+            "source": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
+            "apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1",
+            "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+            "non_debuggable": true
+          },
+          "png_sha256": {
+            "accent_color-after-gc.png": "42ea33d60d0c209eb77ea94176c65b6e3145d9f5bae8b5af56f67e86f0bbed1a",
+            "calendar-typography-api28/calendar-font-menu-opened.png": "5c1bf2c678254ebb116446b100eea2d9aaca2c2c8ffa8e4653f416f37cd096c9",
+            "calendar-typography-api28/calendar-reset-320.png": "e2248015dba1de63bbae004364277e78d1ff68683109828e2a4cd29df6258afd",
+            "calendar-typography-api28/calendar-selected-320.png": "28aa531c3f86c79b061badaa41803eca48cb18a4cac53be1acd1d5795399e1b1",
+            "calendar-typography-api28/calendar-settings-reset-320.png": "ebc7281dec56cf27eee75ea679995d99dae7b976af8c0e760a46df174b0b0223",
+            "calendar-typography-api28/calendar-settings-selected-320.png": "3c8a94f00b7b3b91e8fd00417c2c0cd88dbc0fd3468869c1b9e6a6e5894cc72d",
+            "calendar-typography-api28/widget-font-menu-opened.png": "c4fd92fb24e882b1832cbf687e5b91e65d88d9ce52c3891c08d9f7dcb2af4df4",
+            "calendar-typography-api28/widget-month-default.png": "399081dbbd1741b262abadc07338dd35b973e39a1ae5c993cd4b58923741a400",
+            "calendar-typography-api28/widget-month-large-system.png": "6f7918605efd000a21ce61abef25a5aec171035ae8e3ab51e7fd1f9042d216f8",
+            "calendar-typography-api28/widget-month-monospace.png": "56dc9a96a402eb8403eb9fe59b4262498fafe3b2e995ea96a0843f76e05f4cd5",
+            "calendar-typography-api28/widget-month-reopened.png": "56dc9a96a402eb8403eb9fe59b4262498fafe3b2e995ea96a0843f76e05f4cd5",
+            "calendar-typography-api28/widget-month-reset-large.png": "ef29da6918f8d4fbf5c17c33499a766f0cc9904745b0aec3c0d7236cfe88ceaa",
+            "calendar-typography-api28/widget-settings-reset-large-320.png": "23a4be0d5cfff1c985ff2701560bc546c005a7de88ef1daee51fd1e664f919d1",
+            "calendar-typography-api28/widget-settings-selected-320.png": "3128eba9615df8c516b0d88881316c4bd3a8db85780357ab035149fef2f24ebb",
+            "calendar-typography-api28/widget-week-default.png": "7c7b15ec2e3162491ffdff7a6fef71ba72c649ad5cd7f7bea7ed2c3de0fe2376",
+            "calendar-typography-api28/widget-week-large-system.png": "cd273dcde8ab64258d623ccd5a8c0234e8dd7755bcdefe1a24790775cbfca9c9",
+            "calendar-typography-api28/widget-week-monospace.png": "14942e49a807eee5d4ac946b1a2f25fbb0db8f7e9ef4d3a89f86f1bbc1de1bcb",
+            "calendar-typography-api28/widget-week-reopened.png": "14942e49a807eee5d4ac946b1a2f25fbb0db8f7e9ef4d3a89f86f1bbc1de1bcb",
+            "calendar-typography-api28/widget-week-reset-large.png": "81f0d9b986f7c29d3304a2ef433734eeb3be808687878c0191acbf33063563b2",
+            "calendar-typography-api35/calendar-font-menu-opened.png": "333eca103bd8056cff81fb180c2190193650e68764fbb6091788e128b79c373f",
+            "calendar-typography-api35/calendar-reset-320.png": "090feccc91d489555828e3254a38d7112f0bae6b330ea2a6f42c7dc824ef7790",
+            "calendar-typography-api35/calendar-selected-320.png": "3b0cec6c72193d0cb8a58af07086d1ab213bec7ba15bbfa81e31a5e6cf40db79",
+            "calendar-typography-api35/calendar-settings-reset-320.png": "dbde3be2cbc38193e196c9de8f2c5d8f4a93a4604fc29423f4b10fe75716d0b0",
+            "calendar-typography-api35/calendar-settings-selected-320.png": "0253c4da4d8f0b67b715ad6ead16f994a385eca0a60b4b4807a5c2b2e45d6b2a",
+            "calendar-typography-api35/widget-font-menu-opened.png": "17477aaeb168aca81684cf29db92d305883360ac383e5a5881028c98ac5bf895",
+            "calendar-typography-api35/widget-month-default.png": "c4266c21ce9f778547519103ecc612af61100ffe3a9df7cd2ea8fc3b325949f7",
+            "calendar-typography-api35/widget-month-large-system.png": "4b9676fb68198e9a5caaaaddb6a753e8a40ed05cd85858f03eed826ae9982b45",
+            "calendar-typography-api35/widget-month-monospace.png": "0b78c2746880c121255aff26789555e24c6355b1d86f06109dd912e4493d466a",
+            "calendar-typography-api35/widget-month-reopened.png": "0b78c2746880c121255aff26789555e24c6355b1d86f06109dd912e4493d466a",
+            "calendar-typography-api35/widget-month-reset-large.png": "09c80b52ba2af82bcaac60b7ceba5f74526ca1ef89a7166c8468ecb64f4579bd",
+            "calendar-typography-api35/widget-settings-reset-large-320.png": "ea5a5784031271b62ce5b50fda04aa8debe46de33e0b2837cb6a2b93bdca59fe",
+            "calendar-typography-api35/widget-settings-selected-320.png": "1720bb760ae912e87d599a72e080b5855a1e0cc4f2c8568e8246c948b7fb5ca1",
+            "calendar-typography-api35/widget-week-default.png": "6fafcd79b37f29375a2167dc08ca8309396d6433afba2e567454d2044a994d1c",
+            "calendar-typography-api35/widget-week-large-system.png": "8b532d356c25133f39e31d5b7b33171288533c12c786ed4cce1d3a32e196c9ae",
+            "calendar-typography-api35/widget-week-monospace.png": "9602d31f16232d5b1def53ade4eb4adc65b9456c0c1cebca69e1ad5c6d577a80",
+            "calendar-typography-api35/widget-week-reopened.png": "9602d31f16232d5b1def53ade4eb4adc65b9456c0c1cebca69e1ad5c6d577a80",
+            "calendar-typography-api35/widget-week-reset-large.png": "abd599203248f9c4cbfe2dc8fbd88495486646fd799047e176ba2416a4b04588",
+            "dark-before-gc.png": "9f59aa17d9ab8a3863f7e8149917a3978961a347529d9d320203827e17ce7dd5",
+            "editor-access-api28/private-after.png": "acc0a81d6da64ee1cde001ab9c85d2b30b433a273ec3438516dc9cd8a0b942ad",
+            "editor-access-api28/private-before.png": "f3cf2f28ce3c00e236cb18aa0f7195ac0d8f130382d1b613c9063098e576a991",
+            "editor-access-api28/second-locked.png": "3bb0fb9a2b368603f304cc185fe9a62c4a41a7b8500baf35d11ab9f9a1700665",
+            "editor-access-api35/private-after.png": "cd05edf7d260cadd0fcf1dfcab5c359bcf2130f89d5a13c814d9ab75d9592815",
+            "editor-access-api35/private-before.png": "038e61a8712f04bfe628d908452d6e8f9364a5469892cc8eabe4da501b23ca84",
+            "editor-access-api35/second-locked.png": "79192cdaeedcf44215e4bd20a13b0a029a33e427daa60afd2e0ce7dddbf7612a",
+            "editor-dates-api28/dates-before.png": "0bb8fd5ef0787ad408b70db26e3c2ef4887971d305299ec4204db539d9854d24",
+            "editor-dates-api28/dates-edited.png": "dea8edeefd2f0981202aba65db7aa23bf88dd5dc700549b4eceaa264fe42c41e",
+            "editor-dates-api28/dates-hidden-by-keyboard.png": "499c5f3111b607b96c07d740c615f57fb19ec5404adaca964469f0a0364c8fa6",
+            "editor-dates-api28/dates-restarted.png": "0c84533992b9f2c09af35a13ef0d1fd03e3c046a6f5a1060c64cacbacd71f03f",
+            "editor-dates-api35/dates-before.png": "e0c02e4357fbfb52761bb8bea54aab1e6300b6fd5d3b3de51d62664140de9634",
+            "editor-dates-api35/dates-edited.png": "e00627b594910ef17e02ead7db984ffff938a6ad3c567282021eb3d80d322c99",
+            "editor-dates-api35/dates-hidden-by-keyboard.png": "1c75729fdedaabba5fbf889105978acbb734019beba42b06f64211f7f3718d4b",
+            "editor-dates-api35/dates-restarted.png": "6fa0389c3caa45056c5774eb7ef50c31942056e360f37bc33f298b0fad5d718f",
+            "editor-find-api28/find-after-stop.png": "08d01c2ebfa6c5d6a41c0e9edd29ef2115451ee0c82dfb8b6d22143db399eb1e",
+            "editor-find-api28/find-case-first.png": "541963847b00c8b94cff2469af1763ca788074275d49893e40e79a1982453dcc",
+            "editor-find-api28/find-case-last.png": "78e1ddbb5a97012332d7ef6fd064bde8512553eb858133804093480c9171df8e",
+            "editor-find-api28/find-cleared.png": "42fcfb3027c3f5bd32e8f7e01baf8b8aa1c6c9e4e512acc3cd3a4941c79e90f0",
+            "editor-find-api28/find-first.png": "ea8554344627b2f18d3e41192fe77814304ac880465c5fc0321942cc47ebea47",
+            "editor-find-api28/find-next.png": "d6e53e9b145e1445de801e615f36678d9a5779c66cf8819e93e2ba749af53a91",
+            "editor-find-api28/find-previous.png": "cdc4ac3185ee8dc47d7ab14f2e37457f360b03d516852413838ebe4ee05f48f1",
+            "editor-find-api28/find-reopened.png": "751572522b67a6dced5961caaa7b97fce0adf3ea5007b23200e80e0c6fc4a889",
+            "editor-find-api28/find-third.png": "cdc4ac3185ee8dc47d7ab14f2e37457f360b03d516852413838ebe4ee05f48f1",
+            "editor-find-api28/find-wrap.png": "ad6a93a4d6c265944fb91274a657db6fe58f04c7b4ebe285b9ee0bdd2f3cd421",
+            "editor-find-api35/find-after-stop.png": "9914bad28a37515f57c2b5d3522183fd6348b9c77f5e0a606ccc2d5f83ff1d75",
+            "editor-find-api35/find-case-first.png": "3bafd4e0048f1b9ca5e8f4738536c1dd10d02537b384aa35bdf0a9b7c6b31229",
+            "editor-find-api35/find-case-last.png": "a213abcf35f46738e225b18494bf6ee0c72c9cd220b39ce5cd624396fe4d9ca1",
+            "editor-find-api35/find-cleared.png": "75306ad91cf862617968ee1d289c843f5225e83eb3525c89bdeaf1de21fbc9da",
+            "editor-find-api35/find-first.png": "6ae82de3eac4555330c453fc2daa1e206e243b7561aa126d5bda2d6d8eb59e63",
+            "editor-find-api35/find-next.png": "a085a9699d020b13b87146e4cf5b41a87c3c017a0a7039930f41187a3a905246",
+            "editor-find-api35/find-previous.png": "55842527aac86aca8d8cf71d5c634ca42c789a1af27c938c3d4cc517ef8666d8",
+            "editor-find-api35/find-reopened.png": "b66488d0d2cb2333fc74542471ae163e535508c0ef6694109574ab48f5ca9c10",
+            "editor-find-api35/find-third.png": "077059d8ce201e883aae821335fd4158834150ece534eb8a7f4b398c092fe414",
+            "editor-find-api35/find-wrap.png": "e5b9c09256b476584ff249cca1fdbc48960e4142f16cae2128fd78a4b68c8967",
+            "font_scale-after-gc.png": "51bd0d8956850083b599b3d6e5f6248f070146cbf95da3fc29ce492dd4432dfe",
+            "home-system-back-api35/drawer-closed-by-edge.png": "fc022cf28cd4320c63a48ec7f2152741e21f9f0e72001f07ce961d143af0fdd8",
+            "home-system-back-api35/first-edge-keeps-notels-open.png": "057d47a4e0231129590d091082387a0e5e5343a18e07e4e0cf8dda38e361a50b",
+            "home-system-back-api35/second-edge-returns-to-launcher.png": "425078cfc8cde392aaa8ef39aabbbc5eeeb79d011d523a407c15473f2cba2d23",
+            "home-widgets-api28/calendar-button-1x1.png": "98a353f802898a1ce73f4ec2ccb2a6b2da3c8e861229c2ab81e6a5f377f6c39d",
+            "home-widgets-api28/calendar-opened-from-widget.png": "546202678af4ada85bdd11350da6cc64e2b716c4a3a2a9bce1235cbc686e4863",
+            "home-widgets-api28/new-note-from-widget.png": "3b687dce51f25c28fbc8fc7c599b236ef1803c9eea6f549f5313676287dd14c7",
+            "home-widgets-api28/note-opened-from-widget.png": "43ee1a076c5a97288a75c7dc8a0123928be7397c10db56371c0b0626f6de7c01",
+            "home-widgets-api28/notes-widget-scrolled.png": "982a615f9db908eb997dfddc5bcaeef1662ecce8a8c3c58aad5dbcadc63512cd",
+            "home-widgets-api28/notes-widget-top.png": "09e2cb5a9d8431babbdfe680df0de4b5e61a30655e5a935c9cbb1f4863653f3c",
+            "home-widgets-api35/calendar-button-1x1.png": "3b85244fc5917a7c0eb3fa5b89cc30a7e2f44625a899f37b938c0c3489999bd9",
+            "home-widgets-api35/calendar-opened-from-widget.png": "d086986eec49c6e841e3a3259338f0fefc2fd79cb219dfb09a8390c499d7f622",
+            "home-widgets-api35/new-note-from-widget.png": "212749f7b1aa7e0d7a8c1c76be471dae043eef8b4cf7657fbc43631a2c02beb2",
+            "home-widgets-api35/note-opened-from-widget.png": "f1d9678ae0eb5c0d4879fcfd5ae20a3a283ad9f6d2053c0264f58d0358051f8a",
+            "home-widgets-api35/notes-widget-scrolled.png": "bda2921353beb41c769cdd9115e734f26d390964ccb0c796f1b7857af771dc56",
+            "home-widgets-api35/notes-widget-top.png": "d64118cf22b8c6912979a2432c6f9567abdf54b53131ebb89ec1bd3bd22b1284",
+            "launcher-api28/launcher-FrostedIcon-selected.png": "81f95bb15a862fb3b003f6a54479ebab23dfdc7ce48a76d33443c5bed6b8721d",
+            "launcher-api28/launcher-GlassIcon-selected.png": "b2b4086f58a1d7406b1ab957ad3a3892c2e162099cc549c9027d0d911443e809",
+            "launcher-api28/launcher-PaperIcon-selected.png": "1154efeda639746591f77f0e34599277b8bb3d0b11958afec8f0c92b75f2dbf7",
+            "launcher-api35/launcher-FrostedIcon-selected.png": "1ee0bfef93d4782b3f6616ae7724ac51b00cf24710cf2e4685175cb89cff15fc",
+            "launcher-api35/launcher-GlassIcon-selected.png": "50406c66be661796b808fd2eadd5c318b16bf24ecd4c67817fe11cd43fc46790",
+            "launcher-api35/launcher-PaperIcon-selected.png": "2ab5e32bab8a95fbcfc1b394552a8ef7acfe7a7aed29c419590e8aefed773208",
+            "launcher-artwork-api28/icon-48.png": "b63934764d1670726876f721635032e4587a4bea8c11215baab8c0512d29c7c6",
+            "launcher-artwork-api28/icon-96.png": "80803132942441f7716b7e3ff32d1c0af4cb5e164659bb6f9128bc1edbbab31b",
+            "launcher-artwork-api28/icon-launcher.png": "4a99e2ef8850c4d8d8a2ace82346a9a19fff98db47fe8bda35e44e23118ad71f",
+            "launcher-artwork-api28/icon-planner.png": "4339c6206168c0e986c08648e7dfba3d7beb91ac32f21471ec805ba7bf11911f",
+            "launcher-artwork-api28/icon-settings-preview.png": "c0de6a9fd6e2555ec7bfedcab821021e709c3fb2023f012d437a18df3a8d10dc",
+            "launcher-artwork-api35/icon-48.png": "2598c1d372a793a0980bb0c263e894446d901aab633c3413504aadb407730262",
+            "launcher-artwork-api35/icon-96.png": "84c3a2f4cb3499a6dc5914114e4eead6c5e03c60fa3062e9d7b32713683795e4",
+            "launcher-artwork-api35/icon-launcher.png": "3beb9aefee03c13bc2c2dd949e06827dda775874461c6d5f44f6b82a7b4457b8",
+            "launcher-artwork-api35/icon-planner.png": "8e0335e538a300838c68c1ea934d0d4498d97d846ecebcf27f31ee6848e940b4",
+            "launcher-artwork-api35/icon-settings-preview.png": "cbc9343aaf7b10f990f9cd149e383251f0d524334a7f98bdfde31007264ac14e",
+            "note-drawing-api28/drawing-finger.png": "caaf68ef604cc28c9c83beaf68bc19ea5ca44e83e4aedca4bb9bb75e7d8273ed",
+            "note-drawing-api28/drawing-reopened.png": "078349b639cf81055b4fc9e496327af98eb9eb3810e244fd998d4aa53b64d6a8",
+            "note-drawing-api28/drawing-stylus.png": "d90bf5521b35d812a9c7aa45ee298034694125f72126d5d3fb28afe18246416d",
+            "note-drawing-api28/drawing-taller.png": "016a73f35143fe125e985eb1a55bb0131b3ab87fa94aba97ea6cb7bab2d1f5e0",
+            "note-drawing-api28/drawing-wider.png": "9ab82f6080c310165b09db127c6a26798431448b1d76b4082bf9e270593c6d3b",
+            "note-drawing-api35/drawing-finger.png": "dd4a9db96051b169678e9d174a740af1d5104e7ceaa3796fc1ed42e1d3e2bf2b",
+            "note-drawing-api35/drawing-reopened.png": "27363ff624af1f8949a99fd71b973a53cf1f7a4e6147dcf055b39138ee72b82e",
+            "note-drawing-api35/drawing-stylus.png": "c8851ebae24f5d634fd3d197476b164de3aa3ff256949aa0160aa272f1bc9a76",
+            "note-drawing-api35/drawing-taller.png": "519f576e718418cbef68bfdf27a53c39345d67dffe806cc78410e9dc07082153",
+            "note-drawing-api35/drawing-wider.png": "2a1bc74542318e5b6c277cd79e2d0e5b16f85db7e5d6a222d486a27a47c144f6",
+            "notebook-board-api28/01-board-phone.png": "2661385ce6b7cabcb63e961e5f089f4f43e9bfcefa77cd71f2ccdc6aa2e64798",
+            "notebook-board-api28/01-board-wide.png": "612289141385f235602b31c439dde24ea9903936770aa62b74384776b5827033",
+            "notebook-board-api28/01-compare-wide.png": "1ab99639f2654cbbb7ac7800b4279d15cba5cb6f41b490f2802bd094701445d6",
+            "notebook-board-api28/01-completed-wide.png": "232db4cb394001114f65755f6314c4b72304f0baa6785e860577956271410fce",
+            "notebook-board-api28/01-picker-phone.png": "d854802491becab8b88aef590e927e98586683dee6a3640d293c76e887f77b3a",
+            "notebook-board-api28/02-card-actions-phone.png": "06f29ed94350c2653759c520d24fb255ecc7b6c7178b4d0ada96dc7a167f480a",
+            "notebook-board-api28/03-editor-phone.png": "cfbd3dd1130c7f9d1af60197266e99a04271163858840ab3b22aac806e6b5ced",
+            "notebook-board-api28/03-editor-tools-phone.png": "90db52c072b759c102be4496347c29242e4e9fbf34aab8b807c979c6c70374b6",
+            "notebook-board-api28/03-task-editor-phone.png": "e18d5cf1b7ccb269f04a8ce039e7e23dfdb76f8d79234aaba8012b8c88c1b4e9",
+            "notebook-board-api28/03-task-editor-wide.png": "54b0fe6fe47b1013d354607d84e8d029c812224286ff3ce0e7f867306b54a62e",
+            "notebook-board-api28/03-task-tools-wide.png": "0e3a6b7a3fcb15501dcc584e417f27496f0dd564a8a6dc64557f68985ca3ea22",
+            "notebook-board-api28/04-column-color-wide.png": "ad16c8a3b02f935b534fcd679bee8b12a0d4b23250b72ed4ea25263e20066ed6",
+            "notebook-board-api28/05-note-color-phone.png": "5607c020cfe0d2cdcb7de4ff05aa00e067f32df62a59ac7e5d90e63a2a850792",
+            "notebook-board-api35/01-board-phone.png": "c3e4bba987b35e6bf7edfb6033cd18a35a893f639e60d71e789647cd0bce23af",
+            "notebook-board-api35/01-compare-wide.png": "c6a38993c5e0c605be317159bda794e408c1e3ea2f93e5a2122cc215b8dea4ab",
+            "notebook-board-api35/01-board-wide.png": "acaad744ddbbda7ed94625b029fae197fecbcc5f38c4a8dfa8f00e6df6591990",
+            "notebook-board-api35/01-completed-wide.png": "f5c20376c8331931730b407e93010783ce567f5631b0d9f200aac593183f23d1",
+            "notebook-board-api35/01-picker-phone.png": "881db87840f2a955ad70eea62880273c0588f0248f4a0c7f3a4658e7da292793",
+            "notebook-board-api35/02-card-actions-phone.png": "658cddced9eefec14c370a98912060f5a35acba78fe7e8ee2988253fc2b971ff",
+            "notebook-board-api35/03-editor-tools-phone.png": "147c5de40e89c67dedc488cb857d5ff12090a8ca098859c874bb7e6df16d3012",
+            "notebook-board-api35/03-editor-phone.png": "269bd99e5288520ea09ae722776ad1ec39c3351015efe96377ebb902e0349af4",
+            "notebook-board-api35/03-task-editor-phone.png": "6f685b389d68220529771f0e73250cd4bc101462d06e5efb0b03e81177b698d1",
+            "notebook-board-api35/03-task-editor-wide.png": "89eb8776ef52f4d2902ae7670b58a31dd8d8ecf6f0ca7a7180e45e5124ea8113",
+            "notebook-board-api35/03-task-tools-wide.png": "8a0d6211339da96d5102d92cdcf9574460ad09900c590c11db0cdf3177d8d146",
+            "notebook-board-api35/04-column-color-wide.png": "15d0c211b8b50680869b5e346e315571a8e621263c70e5f89214ea633452ef5e",
+            "notebook-board-api35/05-note-color-phone.png": "f843c0dc5cf434a4b8be987775e01f7157b7bfbe059dd62c6365c09570a4a164",
+            "running-api28/running-native.png": "74de17432dae62754e83715a64d6a515cbda2df459c1f3d37ff8a524b95063e7",
+            "running-api35/running-native.png": "8ed33ad4fcc5f67ccb2ff472a85f18c6f58f5ca2645e9bec3496f86327e8bcbf",
+            "subtasks-api28/subtask-inline-created.png": "f87c32a1bc3e91371b4508ccada6d8e6c3e8d2d6605cd43665b30612a50d6300",
+            "subtasks-api28/subtask-native.png": "8128befe5c683a55e15099627b1705f1bffafca0283b8aaed55ea11619be62a8",
+            "subtasks-api35/subtask-inline-created.png": "ca54b847333f6fcab4d62337bc0a6f6fe84143806561049f5b8d0d6324441877",
+            "subtasks-api35/subtask-native.png": "02bfca556c63504ea3a360f4920b5e604ef9456a7d443a627527b93c8a2bb00b",
+            "theme_mode-after-gc.png": "a89b90e64c26c02dc60989ad5ad5203b2f9cd75ec6cec6ca76fc04d15bf82a09",
+            "ui-motion-api28/motion-reopened-off.png": "465781b9bae53312fd379df81803955641f677c4df1696980fe57d188ca7f3b8",
+            "ui-motion-api28/motion-system-off.png": "97fedc7bee40d4949a7cdcab9075748543094c1b4ab58bebf5b33c6aa2efbf58",
+            "ui-motion-api35/motion-reopened-off.png": "6bf72d5a788d22cc16b881a1b55b3371e47fb5e8ecccf78a48ae05f59a0212fe",
+            "ui-motion-api35/motion-system-off.png": "b82f91ae3546900a3b63cf23bbb801d35821765a1f0eaffdee5aab0ae7a9d496",
+            "workspace-api28/01-objects.png": "3b6b8682ee2b19d14ada2c222e4cdf93ffb0e78ab465569f5cdad9fc7bb6e92a",
+            "workspace-api28/02-board-menu.png": "678864fcd7ea516835f10f9537ac3a3ca0d23f67e4374ed900ca87463b857dbf",
+            "workspace-api28/03-reordered-queue.png": "8279e731e415d607a99f6e9bbd8e9ce22a3e0991ecd6deb37fc218397744ee9f",
+            "workspace-api28/04-analytics.png": "11f1c36c22422db39e7dfd8ff9c0aec5606a36bd401b76b230eb7aaa4d55c9db",
+            "workspace-api28/05-manual-analytics.png": "70506611ba49978076b73c475c7823b7909b978fec241f618fcc513a6de538da",
+            "workspace-api28/06-narrow-date.png": "08e0271556d65be8f9c59bd9fade6d4b6dabb33b33d4766d947e17963a051e45",
+            "workspace-api28/07-saved-analytics.png": "13e23466543da4ba1125a0dd5171013b38e75ad89ad2fea936f4fd0a5fca1e33",
+            "workspace-api35/01-objects.png": "6a0fdfe1fce5a66294d8a7353663f37b7dd0368936d440f9503ff7628156ba37",
+            "workspace-api35/02-board-menu.png": "285ca8de0def363bf1f4bbde4e6ff60db73419bc9c390ba5a1432054ac362c70",
+            "workspace-api35/03-reordered-queue.png": "499a09d774ec4d0ff772899eaa133651313b828c631288b1f8ee8502b61cb5f9",
+            "workspace-api35/04-analytics.png": "cbd9b8f6135e5613dffab19372f143426c7c7de7c4c32d88011b767b9900b6f1",
+            "workspace-api35/05-manual-analytics.png": "3825b3bb1ead03174c3235004ec2d0a6b1465bef8a588bb42c2c9d9306f06cd8",
+            "workspace-api35/06-narrow-date.png": "926ddeb5b67ed6d7768c23f499fb16a7555ed6b3aeaac2b5c51419b8e04fdd05",
+            "workspace-api35/07-saved-analytics.png": "892c91422bcf1bd59bf9d23107f18a66c468b333d780ba6f60cd8abba50f4051",
+            "workspace-api35/08-large-workspace.png": "a2a19e313bcf2fba51d0eddbbbd5d7a4a0b5abf16b30c5bca187f8f74496d3a1",
+            "workspace-api35/09-board-in-large-workspace.png": "ccb055e7b53a1c3e32260224b012f95e59316a25a4f99ec4ace9eb699fd8f81e",
+            "workspace-api35/10-wide-localized-calendar.png": "4aded693551ad9b9a6258220de7d1a8a46877f1abeca4678c56705baba481e86",
+            "workspace-api35/11-search-object-destination.png": "f5a16def3aa189be527a620f1ad14513caf8ebabc8d9f9bf4f52d03552fff218",
+            "workspace-api35/12-long-queue-drop.png": "745d5f9766e8d1157116561cd8d84f3f6c9b36696fe5f59934b9a3b3ab21fc11"
+          },
+          "emulator_root_reports": 28,
+          "checked_at_utc": "2026-12-02T21:17:07.139382+00:00"
+        }
+      },
+      "corrective": {
+        "run": 46972573020,
+        "job": 143791058138,
+        "workflow_source": "d7c04c7c72d8887fe11fdaf92da97de169cf46ac",
+        "status": "success",
+        "observed_original_png": 68,
+        "identical_png_groups": [
+          [
+            "widget/api28/bound.png",
+            "widget/api28/date-after.png",
+            "widget/api28/time-after.png",
+            "widget/api28/zone-after.png"
+          ],
+          [
+            "widget/api28/date-stale.png",
+            "widget/api28/time-stale.png",
+            "widget/api28/zone-stale.png"
+          ],
+          [
+            "widget/api35/bound.png",
+            "widget/api35/date-after.png",
+            "widget/api35/time-after.png",
+            "widget/api35/zone-after.png"
+          ],
+          [
+            "widget/api35/date-stale.png",
+            "widget/api35/time-stale.png",
+            "widget/api35/zone-stale.png"
+          ]
+        ],
+        "proof": {
+          "id": 15656421502,
+          "run": 46972573020,
+          "source": "d7c04c7c72d8887fe11fdaf92da97de169cf46ac",
+          "archive_sha256": "2451cf2a819cd14673b42aeea396e152812e221f82413807b444a83cde707d70",
+          "archive_bytes": 5758618,
+          "binding": {
+            "source": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
+            "signed_run": "46963900466",
+            "signed_run_id": "46963900466",
+            "apk_sha256": "89e7f5b672cffdda0d17ffdc704142537613bed9d5757dd48f820e1032e8b9f1",
+            "certificate": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+            "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+            "min_sdk": 26,
+            "target_sdk": 35,
+            "version": "1.10.79",
+            "code": 100,
+            "room": 23,
+            "non_debuggable": true,
+            "status": "independent_input_verified_NOT_runtime_pass"
+          },
+          "png_sha256": {
+            "capacity/api28/large-home.png": "7f3ba8231a0b2344689d66afa505171548e9886aaa86aa35a6bf27898b6b2b45",
+            "capacity/api28/small-home.png": "fe9ca342c0ee7cc7bee6ce04e332ecae21b2e94a5cb4860ea76a5e0de6a31712",
+            "capacity/api35/large-home.png": "1ecce7b602c34cb0457a12817e96861b2a20458fcab88872831c16385bbac10b",
+            "capacity/api35/small-home.png": "b2347c88b470a4d3d545f46266eee454a8e481bf2b0732b254c417ed51ba6c15",
+            "large/api28/large-open.png": "577395c713d4b00feb605ccb7a9f795daf1e3f94f883c6abfbd809678ba08196",
+            "large/api28/small-open.png": "4b26e3a4bdf8ac36de85719cd02ab508f794667a7ea301500d55b849e33748c9",
+            "large/api35/large-open.png": "8d60032d36ed8aaa579593cbd88b6595e4d9f2b32e5e6f2683127e80c3613c80",
+            "large/api35/small-open.png": "17264c96e6eea2080de2f93cf35d12a59a245021357fb490ca5a910369659452",
+            "peer/api28/plain-control-after-favorite.png": "70cf68b336d767410c9852f97c1c1644f9026660a56051c9ef8a9f71bae2cf73",
+            "peer/api28/plain-control-first.png": "1324412bcd89f8048ea422be5b8de04bc8c24c33d78fe6db9cbb0e0ce76e9566",
+            "peer/api28/plain-peer-after-favorite.png": "5f538daa66dca02b958dfa16d61d7c8daa1cf01a491a25816e6eed8da41dd8df",
+            "peer/api28/plain-peer-first.png": "2a799badb59364ca0deaaeea0f3a792bcd4f283f25c4f7d068f18ebd6074d5fe",
+            "peer/api28/plain-peer-returned.png": "4de3c0709bdfad3caedc57c1bd5cd812bbad4b8a0104f320278254b8474d691d",
+            "peer/api28/plain-peer-second-saved.png": "04e3a55e12419ee8c2d3eaacbc4585132863cbc2b485b121530b4462247c281d",
+            "peer/api28/task-control-after-favorite.png": "a93bae35079596bfcb61f43fddc2d37f039b8d117a91b7ea3fa4f8663ed1312a",
+            "peer/api28/task-control-first.png": "a13b7163fccb0b15d0872e8be94259280041f49cf5c97863217fb56b1d73bda1",
+            "peer/api28/task-peer-after-favorite.png": "7f6b029a024168629333dc04efc5ed1c2c5765d384dc46aa1b05e5126fb3e1ae",
+            "peer/api28/task-peer-first.png": "a5b705950dfafc23178456b9b5aa9990894ee4d0083c7e30a4684d9b2dfcd592",
+            "peer/api28/task-peer-returned.png": "e23e31e05870c3d3f8aa8805f23ba3dc742c780cd2e1eea56cf2b63ce9746922",
+            "peer/api28/task-peer-second-saved.png": "284ae2a7a64a7a6014f05a1b795e5bb2382d8d027b68f57df0b889c876c26d33",
+            "peer/api35/plain-control-after-favorite.png": "8eed3f75c1fcdd16011073f11dc7752351ab83c32a64f41eca41cda58e23e51e",
+            "peer/api35/plain-control-first.png": "b7fc26635cffa8a84661f984eafd5eff10d205cbf4965779ee7306b7b987ceb7",
+            "peer/api35/plain-peer-after-favorite.png": "75fe280174ddb0334f5ff9534cfc35d931fd2ce447cc503ed56840921f217519",
+            "peer/api35/plain-peer-first.png": "758258a43d0a673861e3e69ff22a6a189179b55797e078452d2cc336215b3f50",
+            "peer/api35/plain-peer-returned.png": "6f38250e8f46c3c2a365452a490efa6d238c6f6f45a4df017b9cd9e5b201b69e",
+            "peer/api35/plain-peer-second-saved.png": "71b1a53d5ba13a260930e8ae28a0593d115b185423d1c93b616be0a3efda704a",
+            "peer/api35/task-control-after-favorite.png": "d668f9c4e2e210db887c8a457c19cb20cef96aea71de0d6d008d4d7444a1b7b5",
+            "peer/api35/task-control-first.png": "1c7766472594af890beae008e3b04f46c274a94521e3d54efbf9b3bd6bb209ce",
+            "peer/api35/task-peer-after-favorite.png": "31df2cf3eec9e38c2f81d7cff92c4a0247556994fc6077e16408862a998e2e5b",
+            "peer/api35/task-peer-first.png": "012cf12c03c0430b2d5e8b39bd038bb0c9706283439a4dd49cab627fe2050f73",
+            "peer/api35/task-peer-returned.png": "db7a96262bde927451064b2d079938988f34a2d6ae1c043782153a6e5aafaf65",
+            "peer/api35/task-peer-second-saved.png": "2e4262ce3840cd39e3bb51ba45fe74b577a9f8205c1fd2cc5bad6e6519ffee54",
+            "posted/api28/notifications-after.png": "3a4910be25814ead8200e3f03d3d5a14056b2d04c72ffd2a0ae48aadca15260c",
+            "posted/api28/notifications-before.png": "272c76f2610128d80c32ab153cf9e48e26a153cd0bdcb3d70aebbfd2a70bec31",
+            "posted/api28/protect-dialog.png": "73ed6ec304d577b1c94c18246cd8c9a04d4177426509abe07d8dbc9781210003",
+            "posted/api28/protected-menu.png": "654f792c3114a46f482fde165600ec2b3fe2cc448260938dd01408aa1de9f845",
+            "posted/api35/notifications-after.png": "acde5a616d4b0b3d5dfa1e783ae326c999ce4c06ad27b671426c089de0b0c0c4",
+            "posted/api35/notifications-before.png": "a156ebea841a261f24afd63ea65b4a12fea85cbfa4801d40875aa030b8de880f",
+            "posted/api35/protect-dialog.png": "19687eb62a62441ef9d3a382bc618f8150edc457ad9df2cba12a0a6d25efc8a3",
+            "posted/api35/protected-menu.png": "c8817dd589505aafe259c21cb8fa027c8e25c371b5f7f5e36f8ab2e3ddf97819",
+            "quick/api28/empty-caller.png": "5729f1d89d75a550bc5662937bc436846f295e94a8ac6d6e630605bb3cdf8894",
+            "quick/api28/empty-target.png": "5edefa9d5291cd3fa13f87a44c2c76a33e8ba91e7542bc3eff6c194bce2c644d",
+            "quick/api28/protected-caller.png": "9c22df705fbf5362a31b4b2ad57458e6eac29e4f5dd91db7aed02e864688ede9",
+            "quick/api28/protected-target.png": "310f0e197ca67e3a8a8d28f0bff38272712c6200b4071d6a428cdee1fafc7941",
+            "quick/api28/public-caller.png": "e464115d2a5e70eb816d7763940e9f5b94880152f28e28e3776d1afd7b829869",
+            "quick/api28/public-target.png": "7a77228d8419b0da9fd834684c3e19711ed39f4fb6a2f104df2f231a8f86fa4c",
+            "quick/api35/empty-caller.png": "951f376bc5f548a63037e37a29f0c8a0f3c53288a12f79a1985d3ffa7e96c2df",
+            "quick/api35/empty-target.png": "2b070495666412ed61c8065f743dd940d13f12312553207eb4e1ba5836d6a872",
+            "quick/api35/protected-caller.png": "da76fc0d7171b61a8c0c87a76a2570820db362e939b01289c788c4a15560e18e",
+            "quick/api35/protected-target.png": "824fcca8e43ad004580bb72657a87c4432055654867d621d3506cfc22f0a74fc",
+            "quick/api35/public-caller.png": "b52d29916f870f2988ad51c52638b5dacda3197bf9b61da71bfa467f7ad07ca5",
+            "quick/api35/public-target.png": "f07b1334dd82b97874a43c01fda054f922a4722ecde17126b273420d372e6316",
+            "widget/api28/bound.png": "c65afaab69ba82e77c64009ce5ee5ae0e4dc7cf44964530403463faee07de39b",
+            "widget/api28/date-after.png": "c65afaab69ba82e77c64009ce5ee5ae0e4dc7cf44964530403463faee07de39b",
+            "widget/api28/date-stale.png": "a5681bb4e3b03b120e043f7ebc745232ffaab8b3ebcf28a738888b8ae4f45eb6",
+            "widget/api28/deleted.png": "23667bbe88efacc8daf04a925908523901832476cb3efd8120faf6140d785351",
+            "widget/api28/time-after.png": "c65afaab69ba82e77c64009ce5ee5ae0e4dc7cf44964530403463faee07de39b",
+            "widget/api28/time-stale.png": "a5681bb4e3b03b120e043f7ebc745232ffaab8b3ebcf28a738888b8ae4f45eb6",
+            "widget/api28/zone-after.png": "c65afaab69ba82e77c64009ce5ee5ae0e4dc7cf44964530403463faee07de39b",
+            "widget/api28/zone-stale.png": "a5681bb4e3b03b120e043f7ebc745232ffaab8b3ebcf28a738888b8ae4f45eb6",
+            "widget/api35/bound.png": "eef187b760f38f4f4da0a60eec1b99bfc1756df843095d06c9423cd1e8d70b3a",
+            "widget/api35/date-after.png": "eef187b760f38f4f4da0a60eec1b99bfc1756df843095d06c9423cd1e8d70b3a",
+            "widget/api35/date-stale.png": "f3b3d3b27f191fb18bf3633da2cdacbcfdf34827bcd6775139da638383573e78",
+            "widget/api35/deleted.png": "4cc887c67bfc2a51e95d47faccfd59b5f71cff2aed5765d813153b80f8301411",
+            "widget/api35/time-after.png": "eef187b760f38f4f4da0a60eec1b99bfc1756df843095d06c9423cd1e8d70b3a",
+            "widget/api35/time-stale.png": "f3b3d3b27f191fb18bf3633da2cdacbcfdf34827bcd6775139da638383573e78",
+            "widget/api35/zone-after.png": "eef187b760f38f4f4da0a60eec1b99bfc1756df843095d06c9423cd1e8d70b3a",
+            "widget/api35/zone-stale.png": "f3b3d3b27f191fb18bf3633da2cdacbcfdf34827bcd6775139da638383573e78"
+          },
+          "emulator_root_reports": 12,
+          "room_schema_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
+          "reports": {
+            "large/api28/large-note-observations.json": {
+              "sha256": "af8b7f7eed289bcbb48cef1a386cee6fdf2879b22ae294fdfd8c378136219c31",
+              "status": "actual_corrective_probe_success_NOT_full_release_gate"
+            },
+            "quick/api28/quick-intent-observations.json": {
+              "sha256": "fc1d048e68de57d0ca265647a842f8417dd4c5fa98d54356aad6c208b7e9da49",
+              "status": "actual_corrective_probe_success_NOT_full_release_gate"
+            },
+            "peer/api28/peer-observations.json": {
+              "sha256": "448764f44f3023827c3a0c19d781c19013bef704d2224a19a566d5fac63e6519",
+              "status": "actual_corrective_probe_success_NOT_full_release_gate"
+            },
+            "posted/api28/posted-observations.json": {
+              "sha256": "e74c900c83ac1fb45c87a1c9ab0bdfb98ada289c9eddcbeace8c561d38a17782",
+              "status": "actual_corrective_probe_success_NOT_full_release_gate"
+            },
+            "capacity/api28/capacity-observations.json": {
+              "sha256": "ba1f330c0cb07cde57140b9b9cb42f40905fc0f2a98082cd8ef77801127d4340",
+              "status": "actual_corrective_probe_success_NOT_full_release_gate"
+            },
+            "widget/api28/widget-clock-result.json": {
+              "sha256": "f8c3eeff0a8764b5d88661b90ee5cbefe9e0cf28455119536bfcfa8e0fdcc843",
+              "status": "actual_widget_clock_corrective_success_NOT_full_release_gate"
+            },
+            "large/api35/large-note-observations.json": {
+              "sha256": "49cf8e288391a046c898d7cbaeb0c843499aff963e6b3e6d15c492a4f49febf5",
+              "status": "actual_corrective_probe_success_NOT_full_release_gate"
+            },
+            "quick/api35/quick-intent-observations.json": {
+              "sha256": "e3030334323abae0a843c0a991ce83025f1c44badad7a2be4b3504be18b74f5d",
+              "status": "actual_corrective_probe_success_NOT_full_release_gate"
+            },
+            "peer/api35/peer-observations.json": {
+              "sha256": "65d059ba079b22be92fe4892dc0fa315999cca2dee73605d52510f9da3e5f266",
+              "status": "actual_corrective_probe_success_NOT_full_release_gate"
+            },
+            "posted/api35/posted-observations.json": {
+              "sha256": "ddea85ca8ed0dcca98d58bc0c389751ea61e6fd6a276bcf3ff9254974a41d07a",
+              "status": "actual_corrective_probe_success_NOT_full_release_gate"
+            },
+            "capacity/api35/capacity-observations.json": {
+              "sha256": "a9a2c48374eac76a3f5d854e69d0261ce6973226f83ecafa4e3b3ab42d5fd66e",
+              "status": "actual_corrective_probe_success_NOT_full_release_gate"
+            },
+            "widget/api35/widget-clock-result.json": {
+              "sha256": "9fb2c84781acfd83b9c3005c7b0915deea245789069631b921b08daa26b1c914",
+              "status": "actual_widget_clock_corrective_success_NOT_full_release_gate"
+            }
+          },
+          "checked_at_utc": "2026-12-02T21:26:45.097213+00:00"
+        }
+      },
+      "emulator_root_reports": 40,
+      "observed_original_png": 238
+    },
+    "closed_at_utc": "2026-12-02T21:27:56.155+00:00"
   },
   "audit": {
     "target_active_ms": 14400000,
