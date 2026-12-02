@@ -13,4 +13,5 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "NoteSync"
-include(":app")
+include(":app", ":calendar-core")
+project(":calendar-core").projectDir = file("shared/calendar-core")

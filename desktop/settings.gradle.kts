@@ -12,3 +12,5 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "NoteLS-Desktop"
+include(":calendar-core")
+project(":calendar-core").projectDir = file("../shared/calendar-core")
