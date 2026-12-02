@@ -6,7 +6,7 @@ on:
       audit:
         description: Original distribution to verify
         type: choice
-        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, windows-reference]
+        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, android-sync-budget-api35, windows-reference]
         default: windows-installer
 
 permissions:
@@ -268,13 +268,13 @@ jobs:
           if-no-files-found: warn
 
   android-sync-budget:
-    if: inputs.audit == 'android-sync-budget'
+    if: inputs.audit == 'android-sync-budget' || inputs.audit == 'android-sync-budget-api35'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        api: [28, 35]
+        api: ${{ fromJSON(inputs.audit == 'android-sync-budget' && '[28,35]' || '[35]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+from threading import Event
 import time
 
 import jpype
@@ -23,6 +24,7 @@ from windows_port_phone_probe import tap_field
 MARKER = "SyncBudgetPeerMarker"
 TITLE_PREFIX = "SyncBudgetNote "
 BODY_SIZE = 200_000
+SUBMIT = "Начать синхронизацию"
 
 
 def seed(folder, notes):
@@ -43,7 +45,7 @@ def seed(folder, notes):
 def submit_phone(secret):
     ui.tap_when_ready("Синхронизация")
     ui.tap_when_ready("Ввести код вручную")
-    tap_field(ui.wait_for_control("Начать синхронизацию"), 0)
+    tap_field(ui.wait_for_control(SUBMIT), 0)
     ui.adb("shell", "input", "text", "10.0.2.2")
     form = ui.wait_for_root(ui.PACKAGE, lambda root: any(
         node.get("text") == "10.0.2.2" and ui.bounds(node) for node in root.iter()
@@ -52,22 +54,32 @@ def submit_phone(secret):
     entered = subprocess.run(["adb", "shell", "input", "text", secret], capture_output=True, timeout=40)
     assert entered.returncode == 0, "Could not enter the fixture pairing key"
     ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
-    ui.tap_when_ready("Начать синхронизацию")
+    def enabled(root):
+        path = ui.match_path(root, SUBMIT)
+        return path and any(node.get("clickable") == "true" and node.get("enabled") == "true"
+                            and ui.bounds(node) for node in path)
+    ui.wait_for_root(ui.PACKAGE, enabled, description="visible and enabled sync submit button")
+    ui.tap_when_ready(SUBMIT)
 
 
-def exchange(store, listener, secret):
+def exchange(store, listener, secret, accepted):
     load = jpype.JClass
     coroutine = load("kotlinx.coroutines.BuildersKt")
     context = load("kotlin.coroutines.EmptyCoroutineContext").INSTANCE
     function = load("kotlin.jvm.functions.Function2")
     sync = load("com.notessync.desktop.DesktopSyncKt")
-    sock = listener.accept()
+    try:
+        sock = listener.accept()
+    except jpype.JException as error:
+        return {"listener_error_type": str(error.getClass().getName())}
+    accepted.set()
     try:
         action = jpype.JProxy(function, dict(invoke=lambda _, cont: sync.exchange(store, sock, secret, False, None, None, cont)))
         result = coroutine.runBlocking(context, action)
         return {"received_notes": result.getReceivedNotes(), "received_wire_bytes": result.getBytesReceived()}
     except jpype.JException as error:
-        return {"peer_error_type": str(error.getClass().getName())}
+        cause = error.getCause()
+        return {"peer_error_type": str((cause if cause is not None else error).getClass().getName())}
     finally:
         sock.close()
 
@@ -78,6 +90,20 @@ def measure(pool, folder, count):
     path = load("java.nio.file.Path").of(str(folder / "desktop"))
     store = load("com.notessync.desktop.DesktopStore")(path)
     server = None
+    accepted = Event()
+    peer = None
+    observed = set()
+    done, failed = "Готово", "Синхронизация не удалась"
+
+    def terminal(root):
+        for label in ("Синхронизация", SUBMIT, "Обмен заметками…", "Подключение…", "Меню", done, failed):
+            if ui.match_path(root, label) is not None:
+                observed.add(label)
+        return ui.match_path(root, failed) is not None or (
+            ui.match_path(root, done) is not None
+            and any("NoteLS Windows" in node.get("text", "") for node in root.iter())
+        )
+
     try:
         commands = load("com.notessync.desktop.WorkspaceCommands")(store)
         fields = load("com.notessync.desktop.EditorFields")()
@@ -86,20 +112,23 @@ def measure(pool, folder, count):
         server = load("java.net.ServerSocket")(47383, 1, address)
         server.setSoTimeout(90_000)
         secret = load("com.notessync.app.sync.crypto.PairingSecret").INSTANCE.generate()
-        peer = pool.submit(exchange, store, server, secret)
+        peer = pool.submit(exchange, store, server, secret, accepted)
         submit_phone(secret)
-        done, failed = "Готово", "Синхронизация не удалась"
-        completion = ui.wait_for_root(ui.PACKAGE, lambda root: (
-            ui.match_path(root, failed) is not None or (
-                ui.match_path(root, done) is not None
-                and any("NoteLS Windows" in node.get("text", "") for node in root.iter())
-            )
-        ), seconds=90, description="terminal sync result")
+        completion = ui.wait_for_root(ui.PACKAGE, terminal, seconds=90, description="terminal sync result")
         label = failed if ui.match_path(completion, failed) is not None else done
         ui.snapshot(f"sync-{count}", expected_package=ui.PACKAGE, required_text=label)
         result = peer.result(timeout=25)
         result.update({"phone_result": "error" if label == failed else "completed", "offered_notes": count,
             "windows_stored_notes": store.getCurrent().getNotes().size() - 1})
+    except Exception:
+        crash = ui.adb("shell", "logcat", "-b", "crash", "-d")
+        diagnosis = {"offered_notes": count, "observed_controls": sorted(observed), "accepted_socket": accepted.is_set(),
+            "app_has_process": bool(running.process_id()), "app_crash_record": f"Process: {ui.PACKAGE}," in crash,
+            "out_of_memory_reported": f"Process: {ui.PACKAGE}," in crash and "OutOfMemoryError" in crash}
+        if peer is not None and peer.done():
+            diagnosis["peer"] = peer.result()
+        (ui.OUT / f"diagnosis-{count}.json").write_text(json.dumps(diagnosis, ensure_ascii=False, indent=2) + "\n")
+        raise
     finally:
         if server is not None:
             server.close()
@@ -133,6 +162,7 @@ def main():
     jpype.startJVM(classpath=list(map(str, desktop_app.glob("*.jar"))), convertStrings=True)
     ui.root_device()
     ui.adb("install", "-g", args.apk)
+    ui.adb("shell", "logcat", "-b", "crash", "-c")
     hierarchy = DrawingInput()
     hierarchy.prepare()
     ui.tree = hierarchy.tree
