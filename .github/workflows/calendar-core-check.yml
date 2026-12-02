@@ -1,0 +1,106 @@
+name: NoteLS calendar module cut check
+
+on:
+  push:
+    branches: [codex/notels-calendar-modules-check-20261202]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calendar-core-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare pinned Android test runtimes
+        run: python3 scripts/prepare_robolectric_runtime.py
+      - name: Test date behavior and assemble Android
+        run: >-
+          ./gradlew :app:testDebugUnitTest
+          --tests '*CalendarMathTest'
+          --tests '*TaskDeadlineClockTest'
+          --tests '*TaskDeadlineQueryTest'
+          --tests '*AnalyticsPeriodsTest'
+          :app:lintDebug :app:assembleDebug :calendar-core:jar --console=plain --max-workers=2 --no-daemon
+      - name: Verify that the shared module supplied the classes
+        run: |
+          mapfile -t jars < <(find shared/calendar-core/build/libs -maxdepth 1 -name '*.jar')
+          test "${#jars[@]}" = 1
+          jar tf "${jars[0]}" > calendar-core-classes.txt
+          grep -Fx 'com/notessync/app/ui/calendar/CalendarMath.class' calendar-core-classes.txt
+          grep -Fx 'com/notessync/app/ui/tasks/TaskDeadlines.class' calendar-core-classes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calendar-core-android
+          path: |
+            calendar-core-classes.txt
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.xml
+            app/schemas/
+
+  windows:
+    needs: android
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Write stale output from the old generation path
+        shell: pwsh
+        run: |
+          $directory = 'desktop/build/generated/shared-kotlin/com/notessync/app/ui/tasks'
+          New-Item -ItemType Directory -Force $directory | Out-Null
+          Set-Content (Join-Path $directory 'TaskDeadlines.kt') 'The old generated source must never reach the compiler'
+      - name: Test and package Windows
+        run: .\gradlew.bat -p desktop test createDistributable --console=plain --max-workers=2 --no-daemon
+      - name: Verify the module is packaged and start the executable
+        shell: pwsh
+        run: |
+          if (Test-Path 'desktop/build/generated/shared-kotlin/com/notessync/app/ui/tasks/TaskDeadlines.kt') {
+            throw 'The old generated source survived the build'
+          }
+          $exe = Get-Item desktop/build/compose/binaries/main/app/NoteLS/NoteLS.exe
+          $module = @(Get-ChildItem (Join-Path $exe.DirectoryName 'app') -Filter 'calendar-core*.jar')
+          if ($module.Count -ne 1) { throw 'Expected one packaged calendar core JAR' }
+          $classes = & jar tf $module[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to list packaged calendar core classes' }
+          foreach ($name in @('com/notessync/app/ui/calendar/CalendarMath.class','com/notessync/app/ui/tasks/TaskDeadlines.class')) {
+            if ($classes -cnotcontains $name) { throw ('Missing compiled class ' + $name) }
+          }
+          $data = Join-Path $env:RUNNER_TEMP 'NoteLS Calendar Module Smoke'
+          New-Item -ItemType Directory -Force $data | Out-Null
+          $env:NOTELS_SMOKE_PATH = $data
+          $process = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke' -PassThru
+          if (-not $process.WaitForExit(45000)) {
+            Stop-Process -Id $process.Id -Force
+            throw 'The packaged Windows application did not finish its smoke check'
+          }
+          if ($process.ExitCode -ne 0) { throw ('NoteLS exited with ' + $process.ExitCode) }
+          if ((Get-Content -Raw (Join-Path $data 'window-ready.txt')).Trim() -ne 'NoteLS Windows ready') {
+            throw 'Missing Windows window evidence'
+          }
+          New-Item -ItemType Directory -Force desktop/build/test-evidence | Out-Null
+          Copy-Item (Join-Path $data 'window.png') desktop/build/test-evidence/portable-window.png
+          Set-Content desktop/build/test-evidence/calendar-module.txt $classes
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calendar-core-windows
+          path: |
+            desktop/build/reports/tests/
+            desktop/build/test-evidence/
