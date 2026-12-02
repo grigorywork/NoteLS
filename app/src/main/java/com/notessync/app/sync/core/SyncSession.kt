@@ -152,14 +152,14 @@ class SyncSession(
             is SyncMessage.Error -> throw SyncException(uiText("Другая сторона: %1\$s", (msg.message)))
             else -> throw SyncException(uiText("Ожидался пакет изменений"))
         }
+        SyncLimits.changes(first)
         var combinedNotes: MutableList<NoteDto>? = null
         var batches = 1
         while (true) {
             currentCoroutineContext().ensureActive()
             when (val next = readMessage()) {
                 SyncMessage.ChangesDone -> {
-                    val changes = combinedNotes?.let { first.copy(notes = it) } ?: first
-                    SyncLimits.changes(changes)
+                    val changes = combinedNotes?.let { first.copy(notes = it).also(SyncLimits::changes) } ?: first
                     return dataSource.applyChanges(changes)
                 }
                 is SyncMessage.Changes -> {
