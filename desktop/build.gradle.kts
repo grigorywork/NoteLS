@@ -126,26 +126,6 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
     }
 }
 
-// Retained until both clients build successfully with calendar-core.
-fun writeLegacyTaskDeadlines(source: File, generated: File) {
-    val deadlines = source.readText().substringAfter("object TaskDeadlines", "")
-        .substringBefore("/** Recheck cached rows")
-    require(deadlines.isNotBlank())
-    generated.resolve("ui/tasks/TaskDeadlines.kt").apply {
-        parentFile.mkdirs()
-        writeText(
-            """
-            package com.notessync.app.ui.tasks
-
-            import java.time.Instant
-            import java.time.ZoneId
-
-            object TaskDeadlines$deadlines
-            """.trimIndent()
-        )
-    }
-}
-
 kotlin {
     jvmToolchain(17)
     sourceSets.main {

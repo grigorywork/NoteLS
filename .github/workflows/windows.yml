@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - 'desktop/**'
+      - 'shared/calendar-core/**'
       - 'scripts/windows_port_phone_probe.py'
       - '.github/workflows/windows.yml'
       - 'gradle/wrapper/**'
@@ -24,8 +25,6 @@ on:
       - 'app/src/main/java/com/notessync/app/notes/subtasks/Subtasks.kt'
       - 'app/src/main/java/com/notessync/app/security/PasswordProtector.kt'
       - 'app/src/main/java/com/notessync/app/tasks/running/RunningTaskEntry.kt'
-      - 'app/src/main/java/com/notessync/app/ui/calendar/CalendarMath.kt'
-      - 'app/src/main/java/com/notessync/app/ui/tasks/TaskDeadline.kt'
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskTimer.kt'
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskPalette.kt'
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskPriority.kt'
