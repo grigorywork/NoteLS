@@ -6,7 +6,7 @@ on:
       audit:
         description: Original distribution to verify
         type: choice
-        options: [windows-installer, android-peer, android-reference]
+        options: [windows-installer, android-peer, android-reference, windows-reference]
         default: windows-installer
 
 permissions:
@@ -211,4 +211,26 @@ jobs:
         with:
           name: shipped-android-1.10.75-visual-reference
           path: android-reference/
+          if-no-files-found: warn
+
+  windows-reference:
+    if: inputs.audit == 'windows-reference'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46764207547
+          name: NoteLS-Windows-x64-portable
+          path: published/portable
+      - name: Capture the original desktop home and object list
+        shell: pwsh
+        run: ./scripts/audit_shipped_windows_visual.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shipped-windows-1.10.75-visual-reference
+          path: visual-evidence/
           if-no-files-found: warn
