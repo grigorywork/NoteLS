@@ -29,6 +29,7 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
+import androidx.compose.material.icons.automirrored.filled.FormatAlignRight
 import androidx.compose.material.icons.automirrored.filled.FormatIndentIncrease
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.automirrored.filled.Redo
@@ -36,6 +37,8 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.BorderColor
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.FormatAlignCenter
+import androidx.compose.material.icons.filled.FormatAlignJustify
 import androidx.compose.material.icons.filled.FormatBold
 import androidx.compose.material.icons.filled.FormatColorText
 import androidx.compose.material.icons.filled.FormatItalic
@@ -328,7 +331,12 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 Choice(t("Выравнивание", "Alignment"), listOf(
                     "START" to t("Слева", "Left"), "CENTER" to t("По центру", "Center"),
                     "END" to t("Справа", "Right"), "JUSTIFY" to t("По ширине", "Justified")),
-                    enabled = !busy, icon = Icons.AutoMirrored.Filled.FormatAlignLeft) {
+                    enabled = !busy, icon = when (styles[FormatKind.ALIGN]) {
+                        "CENTER" -> Icons.Default.FormatAlignCenter
+                        "END" -> Icons.AutoMirrored.Filled.FormatAlignRight
+                        "JUSTIFY" -> Icons.Default.FormatAlignJustify
+                        else -> Icons.AutoMirrored.Filled.FormatAlignLeft
+                    }) {
                     applyParagraph(FormatKind.ALIGN, it)
                 }
                 Choice(t("Отступ", "Indent"), (0..4).map { it to it.toString() },
@@ -675,7 +683,7 @@ private data class EditorInitial(val content: String, val format: TextFormatting
 internal fun EditorTool(icon: ImageVector, label: String, enabled: Boolean = true, active: Boolean = false,
     action: () -> Unit) {
     TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = { PlainTooltip { Text(label) } }, state = rememberTooltipState()) {
+        tooltip = { PlainTooltip { Text(label) } }, state = rememberTooltipState(), focusable = false) {
         IconButton(onClick = action, enabled = enabled, modifier = Modifier.semantics { selected = active }) {
             Icon(icon, label, Modifier.size(20.dp),
                 tint = if (enabled && active) MaterialTheme.colorScheme.tertiary else androidx.compose.material3.LocalContentColor.current)
