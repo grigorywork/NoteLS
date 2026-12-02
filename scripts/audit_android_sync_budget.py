@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 from threading import Event
@@ -84,7 +85,34 @@ def exchange(store, listener, secret, accepted):
         sock.close()
 
 
-def measure(pool, folder, count):
+def crash_details():
+    crash = ui.adb("shell", "logcat", "-b", "crash", "-d", "-v", "raw")
+    failures = re.split(r"(?m)^FATAL EXCEPTION: .*$", crash)
+    matches = [failure for failure in failures if f"Process: {ui.PACKAGE}," in failure]
+    if not matches:
+        return False, []
+    frames = [line.strip() for line in matches[-1].splitlines() if re.fullmatch(
+        r"\s*at [\w.$<>]+\([\w.$ :]+\)", line)]
+    detail = next((line for line in matches[-1].splitlines()
+                  if line.startswith("java.lang.OutOfMemoryError: Failed to allocate ")), None)
+    return True, ([detail] + frames[:16]) if detail is not None else []
+
+
+def verify_storage(folder):
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    db, _, _ = running.copy_database(folder / "verified")
+    try:
+        return {
+            "android_stored_notes": db.execute("SELECT count(*) FROM notes WHERE title LIKE ? AND length(content)=?",
+                (TITLE_PREFIX + "%", BODY_SIZE)).fetchone()[0],
+            "android_accepted_reverse_note": db.execute("SELECT count(*) FROM notes WHERE title=?", (MARKER,)).fetchone() == (1,),
+            "android_integrity": db.execute("PRAGMA quick_check").fetchone()[0],
+        }
+    finally:
+        db.close()
+
+
+def measure(pool, folder, count, expect_oom=False):
     seed(folder / "android", count)
     load = jpype.JClass
     path = load("java.nio.file.Path").of(str(folder / "desktop"))
@@ -121,27 +149,20 @@ def measure(pool, folder, count):
         result.update({"phone_result": "error" if label == failed else "completed", "offered_notes": count,
             "windows_stored_notes": store.getCurrent().getNotes().size() - 1})
     except Exception:
-        crash = ui.adb("shell", "logcat", "-b", "crash", "-d")
+        crash_record, details = crash_details()
         diagnosis = {"offered_notes": count, "observed_controls": sorted(observed), "accepted_socket": accepted.is_set(),
-            "app_has_process": bool(running.process_id()), "app_crash_record": f"Process: {ui.PACKAGE}," in crash,
-            "out_of_memory_reported": f"Process: {ui.PACKAGE}," in crash and "OutOfMemoryError" in crash}
+            "app_has_process": bool(running.process_id()), "app_crash_record": crash_record, "out_of_memory": details}
         if peer is not None and peer.done():
             diagnosis["peer"] = peer.result()
         (ui.OUT / f"diagnosis-{count}.json").write_text(json.dumps(diagnosis, ensure_ascii=False, indent=2) + "\n")
-        raise
+        if not (expect_oom and accepted.is_set() and details and not diagnosis["app_has_process"]):
+            raise
+        result = {**diagnosis, "phone_result": "out_of_memory", "windows_stored_notes": store.getCurrent().getNotes().size() - 1}
     finally:
         if server is not None:
             server.close()
         store.close()
-    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
-    db, _, _ = running.copy_database(folder / "verified")
-    try:
-        result["android_stored_notes"] = db.execute("SELECT count(*) FROM notes WHERE title LIKE ? AND length(content)=?",
-            (TITLE_PREFIX + "%", BODY_SIZE)).fetchone()[0]
-        result["android_accepted_reverse_note"] = db.execute("SELECT count(*) FROM notes WHERE title=?", (MARKER,)).fetchone() == (1,)
-        result["android_integrity"] = db.execute("PRAGMA quick_check").fetchone()[0]
-    finally:
-        db.close()
+    result.update(verify_storage(folder))
     return result
 
 
@@ -154,6 +175,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apk", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--memory", action="store_true", help="Reproduce and record the previously observed Android 15 crash")
     args = parser.parse_args()
     ui.OUT = args.output.resolve()
     ui.OUT.mkdir(exist_ok=True, parents=True)
@@ -168,14 +190,18 @@ def main():
     ui.tree = hierarchy.tree
     report = {"apk_sha256": sha256(args.apk), "windows_core_sha256": sha256(desktop_jar),
         "api": int(ui.adb("shell", "getprop", "ro.build.version.sdk")), "body_bytes_per_note": BODY_SIZE,
+        "heap_growth_limit": ui.adb("shell", "getprop", "dalvik.vm.heapgrowthlimit").strip(),
         "source": "Android client", "cases": []}
+    assert not args.memory or report["api"] == 35
+    counts = (80, 166) if args.memory else (166, 170)
     with tempfile.TemporaryDirectory(prefix="notels-sync-budget-") as temp, ThreadPoolExecutor(1) as pool:
-        for count in (166, 170):
-            report["cases"].append(measure(pool, Path(temp) / str(count), count))
+        for count in counts:
+            report["cases"].append(measure(pool, Path(temp) / str(count), count, expect_oom=args.memory and count == 166))
             (ui.OUT / "result.json").write_text(json.dumps(report, indent=2) + "\n")
     under, over = report["cases"]
-    assert under["phone_result"] == "completed" and under["windows_stored_notes"] == 166, under
-    assert over["phone_result"] == "error" and over["windows_stored_notes"] == 0, over
+    assert under["phone_result"] == "completed" and under["windows_stored_notes"] == counts[0], under
+    expected_error = "out_of_memory" if args.memory else "error"
+    assert over["phone_result"] == expected_error and over["windows_stored_notes"] == 0, over
     for result in report["cases"]:
         assert result["android_integrity"] == "ok" and result["android_accepted_reverse_note"], result
         assert result["android_stored_notes"] == result["offered_notes"], result

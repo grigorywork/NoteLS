@@ -6,7 +6,7 @@ on:
       audit:
         description: Original distribution to verify
         type: choice
-        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, android-sync-budget-api35, windows-reference, windows-motion]
+        options: [windows-installer, windows-upgrade, android-peer, android-reference, android-object-load, android-sync-budget, android-sync-budget-api35, android-sync-memory, windows-reference, windows-motion]
         default: windows-installer
 
 permissions:
@@ -268,7 +268,7 @@ jobs:
           if-no-files-found: warn
 
   android-sync-budget:
-    if: inputs.audit == 'android-sync-budget' || inputs.audit == 'android-sync-budget-api35'
+    if: inputs.audit == 'android-sync-budget' || inputs.audit == 'android-sync-budget-api35' || inputs.audit == 'android-sync-memory'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -315,7 +315,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: python3 scripts/audit_android_sync_budget.py --apk published/android/NoteLS-1.10.75-code98-permanent-signature.apk --output sync-budget-evidence
+          script: python3 scripts/audit_android_sync_budget.py --apk published/android/NoteLS-1.10.75-code98-permanent-signature.apk --output sync-budget-evidence ${{ inputs.audit == 'android-sync-memory' && '--memory' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
