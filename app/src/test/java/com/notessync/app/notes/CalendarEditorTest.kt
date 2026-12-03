@@ -115,6 +115,23 @@ class CalendarEditorTest {
         assertEquals(615, updated.calendarMinute)
     }
 
+    @Test fun failedWeeklyCopyLeavesNoPartialSeries() = runBlocking {
+        val source = insert(NoteEntity(title = "Weekly source", content = "Keep the original"))
+        val start = LocalDate.of(2026, 12, 5).toEpochDay()
+        val targets = listOf(CalendarOccurrence(start, 615), CalendarOccurrence(start + 7, 615))
+        db.openHelper.writableDatabase.execSQL(
+            """CREATE TRIGGER reject_second_calendar_copy BEFORE INSERT ON notes
+               WHEN NEW.dayKey = ${start + 7}
+               BEGIN SELECT RAISE(ABORT, 'Calendar copy fixture'); END"""
+        )
+
+        assertTrue(runCatching {
+            NoteActions(app, db).copyToCalendar(source.id, source.syncId, targets) { true }
+        }.isFailure)
+        assertTrue(db.noteDao().getForDayRange(start, start + 7).isEmpty())
+        assertEquals(source, db.noteDao().getById(source.id))
+    }
+
     private suspend fun insert(note: NoteEntity): NoteEntity = note.copy(id = db.noteDao().upsert(note))
 
     private suspend fun open(note: NoteEntity): NoteEditorViewModel {
