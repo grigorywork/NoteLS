@@ -342,10 +342,6 @@ private fun StageFactEditor(note: NoteDto, column: BoardColumn, columns: List<Bo
     }
 }
 
-internal fun optionalDate(value: String): LocalDate? =
-    value.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        ?.takeIf { it.year in 1..9999 }
-
 @Composable
 private fun RoleField(role: BoardColumnRole?, change: (BoardColumnRole?) -> Unit) {
     fun label(value: BoardColumnRole?) = when (value) {

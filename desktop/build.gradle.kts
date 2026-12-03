@@ -166,7 +166,7 @@ dependencies {
     implementation("org.jetbrains.compose.material:material-icons-core:$materialIconsVersion")
     val extendedIcons = "org.jetbrains.compose.material:material-icons-extended-desktop:$materialIconsVersion"
     compileOnly(extendedIcons)
-    add(extendedIconLibrary.name, extendedIcons)
+    add(extendedIconLibrary.name, "$extendedIcons@jar")
     runtimeOnly(files(editorIcons))
     implementation("com.google.zxing:core:3.5.3")
     if (windowsHost) {

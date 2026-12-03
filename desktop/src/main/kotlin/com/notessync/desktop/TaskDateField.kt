@@ -119,7 +119,7 @@ internal fun CalendarDateField(date: LocalDate?, enabled: Boolean, settings: Des
         var month by remember(initial) { mutableStateOf(YearMonth.from(initial)) }
         var entering by remember(initial) { mutableStateOf(false) }
         var typed by remember(initial) { mutableStateOf(initial.toString()) }
-        val parsed = optionalDate(typed)?.takeIf { it.year in years }
+        val parsed = runCatching { LocalDate.parse(typed.trim()) }.getOrNull()?.takeIf { it.year in years }
         val select: (LocalDate) -> Unit = { change(it); pickerOpen = false }
         Form(t("Выбрать дату", "Choose a date"), dismiss = { pickerOpen = false },
             confirm = if (entering) ({ parsed?.let(select); Unit }) else null,

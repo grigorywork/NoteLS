@@ -478,7 +478,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 }),
                 singleLine = true, readOnly = readOnly || busy, isError = !deadlineValid,
                 supportingText = if (!deadlineValid && parsedTime != null) ({
-                    Text(t("На выбранную дату нельзя поставить срок в это время.", "This time is unavailable on the selected date."))
+                    Text(t("Выберите другое время для этой даты.", "Choose a different time for this date."))
                 }) else null,
                 label = { Text(t("Время срока", "Deadline time") + " · HH:mm") })
             if (settings.showTaskPriorities) {
