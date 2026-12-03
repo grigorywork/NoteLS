@@ -1,0 +1,36 @@
+name: Verify normal NoteLS Windows launch
+
+on:
+  push:
+    branches: [codex/notels-windows-normal-launch-20261203]
+    paths: [.github/workflows/windows-normal-release-launch.yml]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  launch:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47029011715
+          name: NoteLS-Windows-x64-portable
+          path: candidate-windows
+      - name: Open fresh and previously saved libraries outside smoke mode
+        shell: pwsh
+        run: ./scripts/verify_windows_normal_launch.ps1 -Portable candidate-windows -Output launch-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-windows-normal-launch
+          path: launch-evidence/
+          if-no-files-found: error
