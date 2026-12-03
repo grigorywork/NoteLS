@@ -176,6 +176,7 @@ internal class BoardGeometry {
     var editorClearDeadline = Rect.Zero
     var editorDeadlineTime = Rect.Zero
     var editorDeadlineTimeValue: String? = null
+    var editorDeadlineTimeFocused = false
     var editorTitle: String? = null
     val lanes = mutableMapOf<String?, Rect>()
     val lists = mutableMapOf<String?, BoardList>()

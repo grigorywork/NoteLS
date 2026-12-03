@@ -161,15 +161,23 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         !geometry.editorDeadlineTime.isEmpty && !geometry.editorClearDeadline.isEmpty
     }
     click(geometry.editorDeadlineTime)
-    withContext(Dispatchers.IO) {
-        robot.keyPress(KeyEvent.VK_CONTROL)
-        robot.keyPress(KeyEvent.VK_A)
-        robot.keyRelease(KeyEvent.VK_A)
-        robot.keyRelease(KeyEvent.VK_CONTROL)
-        robot.keyPress(KeyEvent.VK_BACK_SPACE)
-        robot.keyRelease(KeyEvent.VK_BACK_SPACE)
+    try {
+        until("The native mouse did not focus the deadline time field") { geometry.editorDeadlineTimeFocused }
+        withContext(Dispatchers.IO) {
+            fun press(key: Int) {
+                robot.keyPress(key)
+                Thread.sleep(40)
+                robot.keyRelease(key)
+                Thread.sleep(35)
+            }
+            press(KeyEvent.VK_HOME)
+            repeat(DEFAULT_DEADLINE_TIME.length) { press(KeyEvent.VK_DELETE) }
+        }
+        until("The native keyboard did not clear the deadline time") { geometry.editorDeadlineTimeValue == "" }
+    } catch (failure: IllegalStateException) {
+        sample("deadline-input-failure.png")
+        error("${failure.message}. Focus=${geometry.editorDeadlineTimeFocused}, time=${geometry.editorDeadlineTimeValue}")
     }
-    until("The native keyboard did not clear the deadline time") { geometry.editorDeadlineTimeValue == "" }
     click(geometry.editorClearDeadline)
     until("Clearing the deadline kept its time field visible") { geometry.editorDeadlineTimeValue == null }
     click(geometry.editorToday)
