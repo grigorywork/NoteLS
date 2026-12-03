@@ -112,6 +112,29 @@ class CompactEditorTest {
         assertEquals("Сохранить этот текст", vm.contentField.text)
         assertEquals(1, vm.tables!!.blocks.size)
     }
+    @Test fun calendarActionsFitInTheCompactNoteEditor() {
+        checkCalendarMenu(task = false)
+    }
+
+    @Test fun calendarActionsFitInTheCompactTaskEditor() {
+        checkCalendarMenu(task = true)
+    }
+
+    private fun checkCalendarMenu(task: Boolean) {
+        editor(task = task)
+        val viewport = compose.onNodeWithTag("viewport").fetchSemanticsNode().boundsInRoot
+        val icon = compose.onNodeWithTag("editor-calendar-day").assertIsDisplayed()
+        val bounds = icon.fetchSemanticsNode().boundsInRoot
+        assertTrue(bounds.left >= viewport.left && bounds.right <= viewport.right + 1f)
+        assertTrue(bounds.height >= 44 * density - 1)
+        icon.performClick()
+        compose.onNodeWithText("Назначить дату").assertIsDisplayed()
+        compose.onNodeWithText("Дублировать на день").assertIsDisplayed()
+        compose.onNodeWithText("Еженедельный повтор").performClick()
+        compose.onNodeWithText("Время · ЧЧ:ММ").assertIsDisplayed()
+        compose.onNodeWithText("Создать копии").assertIsEnabled()
+    }
+
     @Test fun `list menu changes real note input and Enter continues Cyrillic numbering`() {
         val vm = editor(task = false, text = "Первая")
         compose.onNodeWithContentDescription("Вид списка").performClick()

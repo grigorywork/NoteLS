@@ -36,9 +36,9 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
     val quickTransform = remember(context) { quickTransformAvailability(context) }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {
         TopAppBar(title = {
-            if (titleContent != null) titleContent()
-            else Column {
-                Text(uiText(if (viewModel.isTask) "Задача" else "Заметка"),
+            Column {
+                if (titleContent != null) titleContent()
+                else Text(uiText(if (viewModel.isTask) "Задача" else "Заметка"),
                     style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 viewModel.calendarDay?.let(::calendarDayLabel)?.let {
                     val time = com.notessync.app.ui.calendar.calendarTimeLabel(viewModel.calendarMinute)

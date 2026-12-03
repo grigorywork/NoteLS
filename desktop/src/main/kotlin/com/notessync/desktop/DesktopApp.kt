@@ -608,9 +608,10 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         selectMonth = { month = it; day = com.notessync.app.ui.calendar.CalendarMath.initialSelection(it, LocalDate.now()) },
                         selectDate = { day = it; month = YearMonth.from(it) })
                     SearchField(search, { search = it }, t("Поиск", "Search"))
-                    val visible = if (calendar) matching.filter { it.dayKey == day.toEpochDay() }
-                        .sortedBy { if (canRead(it)) it.calendarTime?.minute ?: -1 else -1 }
-                    else matching
+                    val visible = if (calendar) {
+                        matching.filter { it.dayKey == day.toEpochDay() }
+                            .sortedBy { if (canRead(it)) it.calendarTime?.minute ?: -1 else -1 }
+                    } else matching
                     if (visible.isEmpty()) EmptyState(t("Здесь пока пусто.", "Nothing here yet."))
                     val noteCard: @Composable (NoteDto, Modifier) -> Unit = { note, placement ->
                         val readable = canRead(note)
