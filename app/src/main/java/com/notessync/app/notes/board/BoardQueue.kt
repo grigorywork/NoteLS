@@ -41,20 +41,25 @@ internal fun ObjectBoard.moveInQueue(
     }
     val left = rest.getOrNull(index - 1)
     val right = rest.getOrNull(index)
-    val integer = freePosition(left?.position, right?.position)
-    val order = when {
-        integer != null -> rankBetween(null, null, noteId)
-        left == null -> rankBetween(null, requireNotNull(right).orderRank(), noteId)
-        right == null || left.position < right.position -> rankBetween(left.orderRank(), null, noteId)
-        else -> rankBetween(left.orderRank(), right.orderRank(), noteId)
-    } ?: return this
-    return putPlacement(BoardPlacement(
-        noteId = noteId,
-        columnId = columnId,
-        position = integer ?: (left ?: requireNotNull(right)).position,
-        revision = revision,
-        queueRank = order
-    ))
+    val position = freePosition(left?.position, right?.position) ?: (left ?: requireNotNull(right)).position
+    val lower = left?.takeIf { it.position == position }
+    val upper = right?.takeIf { it.position == position }
+    val lowerRank = lower?.orderRank()
+    val upperRank = upper?.orderRank()
+    val placement = BoardPlacement(noteId, columnId, position, revision)
+    val previous = old?.takeIf { it.columnId == columnId && !it.deleted }
+    val fromLeft = if (previous == null) target is QueueTarget.Before
+        else lower != null && queuePlacementOrder.compare(previous, lower) < 0
+    val rank = rankBetween(lowerRank, upperRank, noteId, fromLeft)
+    if (rank != null) return putPlacement(placement.copy(queueRank = rank))
+
+    // The existing note ID tie-break can still fit a card when both rank bounds are tight.
+    for (tiedRank in listOfNotNull(lowerRank, upperRank)) {
+        val tied = placement.copy(queueRank = tiedRank)
+        if ((lower == null || queuePlacementOrder.compare(lower, tied) < 0) &&
+            (upper == null || queuePlacementOrder.compare(tied, upper) < 0)) return putPlacement(tied)
+    }
+    error("No ordering rank available for the selected queue position")
 }
 
 private fun freePosition(left: Long?, right: Long?): Long? = when {
@@ -67,8 +72,8 @@ private fun freePosition(left: Long?, right: Long?): Long? = when {
     else -> null
 }
 
-/** The suffix makes independently inserted notes at one position sort in a stable order. */
-private fun rankBetween(lower: String?, upper: String?, noteId: String): String? {
+/** Normally use an ID suffix so independently inserted notes have distinct ranks. */
+private fun rankBetween(lower: String?, upper: String?, noteId: String, fromLeft: Boolean): String? {
     if (upper != null && lower.orEmpty() >= upper) return null
     val suffix = noteId.replace("-", "") + "1"
     val maxPrefix = MAX_QUEUE_RANK_LENGTH - suffix.length
@@ -83,5 +88,28 @@ private fun rankBetween(lower: String?, upper: String?, noteId: String): String?
         prefix.append(DIGITS[low])
         if (low < high) upperBound = null
     }
-    return null
+    // Use the nearest rank on the side the card came from, leaving room for repeated moves.
+    return when {
+        lower != null && (fromLeft || upper == null) -> rankAfter(lower)?.takeIf { upper == null || it < upper }
+        upper != null -> rankBefore(upper)?.takeIf { it > lower.orEmpty() }
+        else -> null
+    }
+}
+
+private fun rankBefore(upper: String): String? {
+    val prefix = upper.dropLast(1)
+    val previous = DIGITS[DIGITS.indexOf(upper.last()) - 1]
+    val remaining = MAX_QUEUE_RANK_LENGTH - upper.length
+    return when {
+        remaining > 0 -> prefix + previous + "z".repeat(remaining)
+        previous != '0' -> prefix + previous
+        else -> prefix.trimEnd('0').takeIf { it.isNotEmpty() }
+    }
+}
+
+private fun rankAfter(lower: String): String? {
+    if (lower.length < MAX_QUEUE_RANK_LENGTH) return lower + "0".repeat(MAX_QUEUE_RANK_LENGTH - lower.length - 1) + '1'
+    val index = lower.indexOfLast { it != DIGITS.last() }
+    if (index < 0) return null
+    return lower.take(index) + DIGITS[DIGITS.indexOf(lower[index]) + 1]
 }

@@ -1,5 +1,6 @@
 package com.notessync.desktop
 
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import com.notessync.app.notes.board.BoardPayload
@@ -182,6 +183,10 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     check(store.current.notes.getValue(register).title == editedTitle) { "The editor did not save its title when going back" }
     val savedDeadline = requireNotNull(storedDeadline()) { "The Today action did not save a due date" }
     check(savedDeadline.toLocalDate() in setOf(today, LocalDate.now(zone)) && savedDeadline.toLocalTime() == LocalTime.of(23, 59))
+    until("The board did not lay out after closing the editor") {
+        geometry.lanes.values.any { !it.isEmpty } && geometry.cards.values.any { !it.visible.isEmpty }
+    }
+    repeat(2) { withFrameNanos { } }
     Files.writeString(store.directory.resolve("mouse-proof.txt"),
         "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, editor save-on-back, and fast due date selection passed.\n")
 }
