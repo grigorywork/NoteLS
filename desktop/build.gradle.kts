@@ -7,7 +7,8 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val desktopVersion = "1.10.80"
+val desktopVersion = "1.10.82"
+val materialIconsVersion = "1.7.3"
 val sqliteDriver = "org.xerial:sqlite-jdbc:3.54.1.0"
 val windowsHost = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
 val androidSources = layout.projectDirectory.dir("../app/src/main/java")
@@ -133,11 +134,40 @@ kotlin {
     }
 }
 
+val extendedIconLibrary by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+
+val editorIcons = tasks.register<Jar>("editorIconsJar") {
+    archiveBaseName.set("notels-editor-icons")
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+    val iconPackage = "androidx/compose/material/icons"
+    from({ zipTree(extendedIconLibrary.singleFile) }) {
+        val filled = listOf(
+            "AutoFixHigh", "BorderColor", "Event", "FontDownload", "FormatAlignCenter", "FormatAlignJustify",
+            "FormatBold", "FormatColorText", "FormatItalic", "FormatSize", "FormatUnderlined", "ShortText",
+            "StrikethroughS", "Visibility", "VisibilityOff"
+        )
+        val mirrored = listOf(
+            "FormatAlignLeft", "FormatAlignRight", "FormatIndentIncrease", "FormatListBulleted", "Redo", "Undo"
+        )
+        include(filled.map { "$iconPackage/filled/${it}Kt.class" })
+        include(mirrored.map { "$iconPackage/automirrored/filled/${it}Kt.class" })
+    }
+    from("licenses/material-icons.txt") { into("META-INF") }
+}
+
 dependencies {
     implementation(project(":calendar-core"))
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
-    implementation(compose.materialIconsExtended)
+    implementation("org.jetbrains.compose.material:material-icons-core:$materialIconsVersion")
+    val extendedIcons = "org.jetbrains.compose.material:material-icons-extended-desktop:$materialIconsVersion"
+    compileOnly(extendedIcons)
+    add(extendedIconLibrary.name, "$extendedIcons@jar")
+    runtimeOnly(files(editorIcons))
     implementation("com.google.zxing:core:3.5.3")
     if (windowsHost) {
         implementation("$sqliteDriver:without-natives")

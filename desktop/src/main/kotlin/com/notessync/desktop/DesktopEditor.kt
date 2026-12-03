@@ -41,13 +41,13 @@ import androidx.compose.material.icons.filled.FormatAlignCenter
 import androidx.compose.material.icons.filled.FormatAlignJustify
 import androidx.compose.material.icons.filled.FormatBold
 import androidx.compose.material.icons.filled.FormatColorText
+import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.FormatUnderlined
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShortText
 import androidx.compose.material.icons.filled.StrikethroughS
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
@@ -64,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -100,12 +101,12 @@ import com.notessync.app.settings.AppFont
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
+import com.notessync.app.ui.tasks.TaskDeadlines
 import com.notessync.app.ui.notes.md.ListAlphabet
 import com.notessync.app.ui.notes.md.MarkdownEdit
 import com.notessync.app.ui.notes.md.ParagraphEdit
 import com.notessync.app.ui.notes.text.FormattedTextTransformation
 import com.notessync.app.ui.notes.text.formattedPreview
-import com.notessync.app.ui.tasks.TaskDeadlines
 import com.notessync.app.ui.tasks.TaskPriority
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import com.notessync.app.ui.tasks.taskColorOptions
@@ -116,7 +117,6 @@ import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicBoolean
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -158,7 +158,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     val zone = ZoneId.systemDefault()
     val deadline = note?.taskDeadline?.at?.let { Instant.ofEpochMilli(it).atZone(zone) }
     val originalDate = deadline?.toLocalDate()
-    val originalTime = deadline?.toLocalTime()?.format(timeFormat) ?: "23:59"
+    val originalTime = deadline?.toLocalTime()?.format(timeFormat) ?: DEFAULT_DEADLINE_TIME
     var date by remember(note, task, calendarDay) {
         mutableStateOf(if (task) taskEditorDate(note, calendarDay, LocalDate.now(zone), zone) else originalDate)
     }
@@ -196,7 +196,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     var timing by remember(note, task) { mutableStateOf(taskDraft) }
     var countdown by remember(note, task) { mutableStateOf("00:25:00") }
     val reminder = note?.reminderAt?.let { Instant.ofEpochMilli(it).atZone(zone) }
-    val initialReminderDate = reminder?.toLocalDate()?.toString().orEmpty()
+    val initialReminderDate = reminder?.toLocalDate()
     val initialReminderTime = reminder?.toLocalTime()?.format(timeFormat) ?: "09:00"
     var reminderOpen by remember(note) { mutableStateOf(reminder != null) }
     var reminderDate by remember(note) { mutableStateOf(initialReminderDate) }
@@ -264,16 +264,16 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         }
     }
 
-    val parsedTime = time.takeIf { it.length == 5 }?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
-    val candidate = date?.let { day -> parsedTime?.let { day.atTime(it).atZone(zone).toInstant().toEpochMilli() } }
+    val parsedTime = parseEditorTime(time)
+    val candidate = date?.let { day -> parsedTime?.let { taskDeadlineAt(day, it, zone) } }
     val deadlineChanged = date != originalDate || (date != null && time != originalTime)
-    val deadlineValid = !deadlineChanged || date == null || (candidate != null && TaskDeadlines.valid(candidate))
-    val reminderChanged = reminderDate != initialReminderDate || (reminderDate.isNotBlank() && reminderTime != initialReminderTime)
-    val dateToRemind = optionalDate(reminderDate)
-    val timeToRemind = reminderTime.takeIf { it.length == 5 }?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
-    val alarm = if (dateToRemind != null && timeToRemind != null)
-        dateToRemind.atTime(timeToRemind).atZone(zone).toInstant().toEpochMilli() else null
-    val validReminder = !reminderChanged || reminderDate.isBlank() || (alarm != null && alarm > System.currentTimeMillis())
+    val deadlineValid = !deadlineChanged || date == null || candidate != null
+    val chosenReminderDate = reminderDate
+    val reminderChanged = chosenReminderDate != initialReminderDate || (chosenReminderDate != null && reminderTime != initialReminderTime)
+    val timeToRemind = parseEditorTime(reminderTime)
+    val alarm = if (reminderChanged && chosenReminderDate != null && timeToRemind != null)
+        TaskDeadlines.localTimeMillis(chosenReminderDate, timeToRemind, zone) else null
+    val validReminder = !reminderChanged || chosenReminderDate == null || (alarm != null && alarm > System.currentTimeMillis())
     val fields = EditorFields(
         formatting = draft.formatting.takeIf { !readOnlyBody && (draft.content != initial.snapshot.content ||
             it != initial.snapshot.formatting) }?.encode(),
@@ -325,7 +325,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                     enabled = !busy, icon = Icons.Default.FormatSize) {
                     applyFormat(FormatKind.SIZE, it.toString())
                 }
-                Choice(t("Шрифт", "Font"), AppFont.entries.map { it to it.label }, enabled = !busy, icon = Icons.Default.TextFields) {
+                Choice(t("Шрифт", "Font"), AppFont.entries.map { it to it.label }, enabled = !busy, icon = Icons.Default.FontDownload) {
                     applyFormat(FormatKind.FONT, it.name)
                 }
                 Choice(t("Выравнивание", "Alignment"), listOf(
@@ -391,9 +391,16 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 boardProbe?.editorId = null
                 boardProbe?.editorTitle = null
                 boardProbe?.editorToday = androidx.compose.ui.geometry.Rect.Zero
+                boardProbe?.editorClearDeadline = androidx.compose.ui.geometry.Rect.Zero
+                boardProbe?.editorDeadlineTime = androidx.compose.ui.geometry.Rect.Zero
+                boardProbe?.editorDeadlineTimeValue = null
+                boardProbe?.editorDeadlineTimeFocused = false
             }
         }
-        SideEffect { boardProbe?.editorTitle = draft.title }
+        SideEffect {
+            boardProbe?.editorTitle = draft.title
+            boardProbe?.editorDeadlineTimeValue = time.takeIf { task && date != null }
+        }
         LaunchedEffect(note) { titleFocus.requestFocus() }
         if (reload != null) {
             Text(t("Запись обновилась. Загрузите свежую версию перед сохранением.",
@@ -463,9 +470,19 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         if (!settings.formattingAtTop) formatToolbar()
         if (task) {
             TaskDateField(date, enabled = !readOnly && !busy, settings = settings, zone = zone,
-                reportTodayBounds = boardProbe?.let { probe -> { bounds -> probe.editorToday = bounds } }) { date = it }
-            if (date != null) OutlinedTextField(time, { if (it.length <= 5) time = it }, Modifier.fillMaxWidth(),
+                reportTodayBounds = boardProbe?.let { probe -> { bounds -> probe.editorToday = bounds } },
+                reportClearBounds = boardProbe?.let { probe -> { bounds -> probe.editorClearDeadline = bounds } }) { selected ->
+                date = selected
+                if (selected != null && parseEditorTime(time) == null) time = DEFAULT_DEADLINE_TIME
+            }
+            if (date != null) OutlinedTextField(time, { if (it.length <= 5) time = it },
+                Modifier.fillMaxWidth().then(if (boardProbe == null) Modifier else Modifier
+                    .onFocusChanged { boardProbe.editorDeadlineTimeFocused = it.hasFocus }
+                    .onGloballyPositioned { boardProbe.editorDeadlineTime = it.boundsInRoot() }),
                 singleLine = true, readOnly = readOnly || busy, isError = !deadlineValid,
+                supportingText = if (!deadlineValid && parsedTime != null) ({
+                    Text(t("Выберите другое время для этой даты.", "Choose a different time for this date."))
+                }) else null,
                 label = { Text(t("Время срока", "Deadline time") + " · HH:mm") })
             if (settings.showTaskPriorities) {
                 Choice(TaskPriority.from(priority).label, TaskPriority.entries.map { it.value to it.label },
@@ -506,10 +523,12 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             TextButton(onClick = { reminderOpen = !reminderOpen }) { Text(t("Напоминание", "Reminder")) }
             if (reminderOpen) {
                 val reminderReadOnly = readOnly || note?.isCompleted == true
-                DateField(reminderDate, { reminderDate = it }, readOnly = reminderReadOnly, invalid = !validReminder,
-                    label = t("Дата напоминания", "Reminder date"))
-                if (reminderDate.isNotBlank()) OutlinedTextField(reminderTime, { if (it.length <= 5) reminderTime = it },
-                    Modifier.fillMaxWidth(), singleLine = true, readOnly = reminderReadOnly, isError = timeToRemind == null,
+                val reminderDateLabel = t("Дата напоминания", "Reminder date")
+                CalendarDateField(reminderDate, !reminderReadOnly && !busy, settings, zone, 1..9999,
+                    reminderDateLabel, t("Убрать напоминание", "Clear reminder"),
+                    selectedLabel = { "$reminderDateLabel · $it" }) { reminderDate = it }
+                if (reminderDate != null) OutlinedTextField(reminderTime, { if (it.length <= 5) reminderTime = it },
+                    Modifier.fillMaxWidth(), singleLine = true, readOnly = reminderReadOnly || busy, isError = timeToRemind == null,
                     label = { Text(t("Время напоминания", "Reminder time") + " · HH:mm") })
                 if (!validReminder) Text(t("Выберите дату и время в будущем.", "Choose a future date and time."),
                     color = MaterialTheme.colorScheme.error)

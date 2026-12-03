@@ -108,6 +108,7 @@ internal fun MutableMap<String, String>.addFeaturesEnglish() {
     put("Убрать срок", "Remove deadline")
     put("Время срока", "Deadline time")
     put("Срок не включает напоминание или таймер.", "A deadline does not enable a reminder or timer.")
+    put("Выберите другое время для этой даты.", "Choose a different time for this date.")
     put("Все приоритеты", "All priorities")
     put("Все теги", "All tags")
     put("Сбросить фильтры", "Reset filters")

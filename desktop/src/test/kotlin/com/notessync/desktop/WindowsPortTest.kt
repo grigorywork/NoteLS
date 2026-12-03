@@ -36,6 +36,8 @@ import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.sql.DriverManager
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZoneOffset
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -62,6 +64,18 @@ class WindowsPortTest {
         val earlier = today.minusDays(1)
         val stored = earlier.atStartOfDay().toInstant(zone).toEpochMilli()
         assertEquals(earlier, taskEditorDate(note.copy(taskDeadline = TaskDeadlineDto(stored)), selected, today, zone))
+    }
+
+    @Test fun deadlineKeepsTheSelectedLocalTimeAcrossClockChanges() {
+        val berlin = ZoneId.of("Europe/Berlin")
+        val time = LocalTime.of(2, 30)
+        assertNull(taskDeadlineAt(LocalDate.of(2027, 3, 28), time, berlin))
+        val overlap = LocalDate.of(2027, 10, 31)
+        assertEquals(overlap.atTime(time).toInstant(ZoneOffset.ofHours(2)).toEpochMilli(),
+            taskDeadlineAt(overlap, time, berlin))
+        val apia = ZoneId.of("Pacific/Apia")
+        assertNull(taskDeadlineAt(LocalDate.of(2011, 12, 30), LocalTime.of(23, 59), apia))
+        assertNull(taskDeadlineAt(LocalDate.MAX, time, berlin))
     }
 
     @Test fun objectIndexPreservesFirstAssignmentInOlderLibraries() {
@@ -440,6 +454,39 @@ class WindowsPortTest {
         val after = editable(store, book, objectId)
         assertEquals("Сдан заказчику", after.visibleColumns().single().name)
         assertEquals(after.visibleColumns().single().id, after.visibleColumnId(id))
+    }
+
+    @Test fun sameNamedTemplateStageKeepsTheCardAndStageDetailsAfterReopen() {
+        val directory = folder.newFolder().toPath()
+        val handover = BoardTemplateColumn(uuid(), "Согласование", BoardColumnRole.HANDOVER)
+        val queue = BoardTemplateColumn(uuid(), "Согласование", BoardColumnRole.QUEUE)
+        val (book, item, card) = DesktopStore(directory).use { store ->
+            val commands = WorkspaceCommands(store)
+            val book = commands.createNotebook("Работа")
+            commands.setObjectMode(book, true)
+            val item = commands.createObject(book, "Объект")
+            commands.saveTemplate(null, "Проверка", listOf(handover))
+            val initial = store.current.availableTemplates().single()
+            commands.applyTemplate(book, item, initial, editable(store, book, item).planTemplate(initial), emptyMap())
+            val column = editable(store, book, item).visibleColumns().single().id
+            val card = commands.saveNote(null, book, item, true, "Акт", "", null, column)
+            commands.saveFact(book, item, card, column, null, LocalDate.of(2026, 12, 3), "Получатель", "Передано")
+
+            commands.saveTemplate(initial, initial.name, listOf(queue, handover))
+            val updated = store.current.availableTemplates().single()
+            val plan = editable(store, book, item).planTemplate(updated)
+            assertEquals(mapOf(handover.id to column), plan.retained)
+            commands.applyTemplate(book, item, updated, plan, emptyMap())
+            Triple(book, item, card)
+        }
+        DesktopStore(directory).use { store ->
+            val board = editable(store, book, item)
+            assertEquals(listOf(queue.id, handover.id), board.visibleColumns().map { it.templateColumnId })
+            val retained = board.visibleColumns().last()
+            assertEquals(BoardColumnRole.HANDOVER, retained.role)
+            assertEquals(retained.id, board.visibleColumnId(card))
+            assertEquals("Передано", store.current.factsFor(book, item, board).getValue("$card/${retained.id}").comment)
+        }
     }
 
     @Test fun olderPeerPreservesWorkspaceAndPermanentDeletionWins() = store { store, commands ->

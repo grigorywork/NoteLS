@@ -54,6 +54,30 @@ class BoardTemplatesTest {
         assertEquals(populated.placements[note], updated.placements[note])
     }
 
+    @Test fun aSameNamedNewStageDoesNotTakeTheExistingStageOrItsData() {
+        val handover = BoardTemplateColumn(uuid(40), "Согласование", BoardColumnRole.HANDOVER)
+        val waiting = BoardTemplateColumn(uuid(41), "Согласование", BoardColumnRole.QUEUE)
+        val current = ObjectBoard().putColumn(BoardColumn(
+            oldColumn, handover.name, 0, BoardRevision(1, replica), role = handover.role,
+            templateColumnId = handover.id
+        )).placeAtEnd(note, oldColumn, BoardRevision(2, replica))
+        val fact = BoardStageFact(note, oldColumn, 20000, "Заказчик", "Передано", current.nextRevision(replica))
+        val board = current.putFact(fact)
+        val updated = template.copy(columns = listOf(waiting, handover))
+        val plan = board.planTemplate(updated)
+        assertEquals(mapOf(handover.id to oldColumn), plan.retained)
+        assertTrue(plan.removed.isEmpty())
+
+        val applied = requireNotNull(board.applyTemplate(
+            updated, plan, emptyMap(), mapOf(waiting.id to queue), board.nextRevision(replica)
+        ))
+        assertEquals(listOf(queue, oldColumn), applied.visibleColumns().map { it.id })
+        assertEquals(BoardColumnRole.QUEUE, applied.columns.getValue(queue).role)
+        assertEquals(BoardColumnRole.HANDOVER, applied.columns.getValue(oldColumn).role)
+        assertEquals(board.placements, applied.placements)
+        assertEquals(fact, applied.facts.getValue(fact.key))
+    }
+
     @Test fun independentlyAppliedTemplatesConvergeAndDeletedStagesGetFreshIdentities() {
         val empty = ObjectBoard()
         val preview = empty.planTemplate(template)

@@ -1,5 +1,6 @@
 package com.notessync.desktop
 
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import com.notessync.app.notes.board.BoardPayload
@@ -148,12 +149,39 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     until("The editor did not receive the title from the native keyboard") { geometry.editorTitle == editedTitle }
     until("The editor did not show the quick date action") { !geometry.editorToday.isEmpty }
     val today = LocalDate.now(zone)
-    withContext(Dispatchers.IO) {
-        move(center(geometry.editorToday))
+    suspend fun click(bounds: Rect) = withContext(Dispatchers.IO) {
+        move(center(bounds))
         robot.mousePress(InputEvent.BUTTON1_DOWN_MASK)
         Thread.sleep(60)
         robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
+        robot.waitForIdle()
     }
+    click(geometry.editorToday)
+    until("The deadline controls did not appear after selecting Today") {
+        !geometry.editorDeadlineTime.isEmpty && !geometry.editorClearDeadline.isEmpty
+    }
+    click(geometry.editorDeadlineTime)
+    try {
+        until("The native mouse did not focus the deadline time field") { geometry.editorDeadlineTimeFocused }
+        withContext(Dispatchers.IO) {
+            fun press(key: Int) {
+                robot.keyPress(key)
+                Thread.sleep(40)
+                robot.keyRelease(key)
+                Thread.sleep(35)
+            }
+            press(KeyEvent.VK_HOME)
+            repeat(DEFAULT_DEADLINE_TIME.length) { press(KeyEvent.VK_DELETE) }
+        }
+        until("The native keyboard did not clear the deadline time") { geometry.editorDeadlineTimeValue == "" }
+    } catch (failure: IllegalStateException) {
+        sample("deadline-input-failure.png")
+        error("${failure.message}. Focus=${geometry.editorDeadlineTimeFocused}, time=${geometry.editorDeadlineTimeValue}")
+    }
+    click(geometry.editorClearDeadline)
+    until("Clearing the deadline kept its time field visible") { geometry.editorDeadlineTimeValue == null }
+    click(geometry.editorToday)
+    until("The Today action did not restore the default time") { geometry.editorDeadlineTimeValue == DEFAULT_DEADLINE_TIME }
     delay(180)
     sample("editor.png")
     withContext(Dispatchers.IO) {
@@ -164,6 +192,10 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     check(store.current.notes.getValue(register).title == editedTitle) { "The editor did not save its title when going back" }
     val savedDeadline = requireNotNull(storedDeadline()) { "The Today action did not save a due date" }
     check(savedDeadline.toLocalDate() in setOf(today, LocalDate.now(zone)) && savedDeadline.toLocalTime() == LocalTime.of(23, 59))
+    until("The board did not lay out after closing the editor") {
+        geometry.lanes.values.any { !it.isEmpty } && geometry.cards.values.any { !it.visible.isEmpty }
+    }
+    repeat(2) { withFrameNanos { } }
     Files.writeString(store.directory.resolve("mouse-proof.txt"),
-        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, editor save-on-back, and fast due date selection passed.\n")
+        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, editor save-on-back, and Today after clearing a blank deadline passed.\n")
 }

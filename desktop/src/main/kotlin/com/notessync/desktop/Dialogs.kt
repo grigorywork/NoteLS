@@ -59,6 +59,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.ZoneId
 
 @Composable
 internal fun NameDialog(title: String, initial: String, dismiss: () -> Unit, save: (String) -> Unit) {
@@ -220,7 +221,7 @@ private fun TemplateEditor(template: BoardTemplate?, busy: Boolean, dismiss: () 
 }
 
 @Composable
-internal fun AnalyticsDialog(board: ObjectBoard, notes: List<NoteDto>, facts: Map<String, BoardStageFact>,
+internal fun AnalyticsDialog(board: ObjectBoard, notes: List<NoteDto>, facts: Map<String, BoardStageFact>, settings: DesktopSettings,
     busy: Boolean, dismiss: () -> Unit,
     save: (String, String, BoardStageFact?, LocalDate?, String, String, () -> Unit) -> Unit) {
     var selection by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -245,13 +246,19 @@ internal fun AnalyticsDialog(board: ObjectBoard, notes: List<NoteDto>, facts: Ma
         item != null -> {
             val (note, column) = item
             val latest = facts["${note.syncId}/${column.id}"]
-            StageFactEditor(note, column, columns, latest, busy, { selection = null },
+            StageFactEditor(note, column, columns, latest, settings, busy, { selection = null },
                 chooseStage = { selection = note.syncId to it }) { old, date, recipient, comment ->
                 save(note.syncId, column.id, old, date, recipient, comment) { selection = null }
             }
         }
         else -> {
-            val totals = remember(notes, board) { notes.groupingBy { board.visibleColumnId(it.syncId) }.eachCount() }
+            val (completed, totals) = remember(notes, board, columns) {
+                val workflow = columns.any { it.templateColumnId != null }
+                val (done, active) = notes.partition {
+                    it.isCompleted && (!workflow || board.visibleColumnId(it.syncId) == null)
+                }
+                done.size to active.groupingBy { board.visibleColumnId(it.syncId) }.eachCount()
+            }
             val saved = remember(byId, byColumn, facts) {
                 facts.values.filter { it.noteId in byId && it.columnId in byColumn &&
                     (it.dateEpochDay != null || it.recipient.isNotBlank() || it.comment.isNotBlank()) }
@@ -267,6 +274,7 @@ internal fun AnalyticsDialog(board: ObjectBoard, notes: List<NoteDto>, facts: Ma
                     items(columns, key = { it.id }) { column -> StageTotal(column.name, totals[column.id] ?: 0) }
                     val unplaced = totals[null] ?: 0
                     if (unplaced > 0) item { StageTotal(t("Без колонки", "Unplaced"), unplaced) }
+                    if (completed > 0) item { StageTotal(t("Выполненные", "Completed"), completed) }
                     if (saved.isNotEmpty()) item {
                         Text(t("Сохранённые данные", "Saved details"), Modifier.padding(top = 12.dp),
                             style = MaterialTheme.typography.titleSmall)
@@ -300,14 +308,15 @@ private fun StageTotal(label: String, count: Int) {
 
 @Composable
 private fun StageFactEditor(note: NoteDto, column: BoardColumn, columns: List<BoardColumn>,
-    latest: BoardStageFact?, busy: Boolean, dismiss: () -> Unit, chooseStage: (String) -> Unit,
+    latest: BoardStageFact?, settings: DesktopSettings, busy: Boolean, dismiss: () -> Unit, chooseStage: (String) -> Unit,
     save: (BoardStageFact?, LocalDate?, String, String) -> Unit) {
     var base by remember(note.syncId, column.id) { mutableStateOf(latest) }
-    var date by remember(note.syncId, column.id, base) { mutableStateOf(base?.dateEpochDay?.let { LocalDate.ofEpochDay(it).toString() }.orEmpty()) }
+    val zone = ZoneId.systemDefault()
+    var date by remember(note.syncId, column.id, base) {
+        mutableStateOf(if (base == null) LocalDate.now(zone) else base?.dateEpochDay?.let(LocalDate::ofEpochDay))
+    }
     var recipient by remember(note.syncId, column.id, base) { mutableStateOf(base?.recipient.orEmpty()) }
     var comment by remember(note.syncId, column.id, base) { mutableStateOf(base?.comment.orEmpty()) }
-    val parsed = optionalDate(date)
-    val invalid = date.isNotBlank() && parsed == null
     val dateLabel = when (column.role) {
         BoardColumnRole.SIGNED -> t("Дата подписания", "Signing date")
         BoardColumnRole.HANDOVER -> t("Дата сдачи", "Delivery date")
@@ -318,29 +327,19 @@ private fun StageFactEditor(note: NoteDto, column: BoardColumn, columns: List<Bo
         BoardColumnRole.HANDOVER -> t("Кому передали", "Delivered to")
         else -> t("Получатель", "Recipient")
     }
-    Form(displayTitle(note), dismiss, confirm = { save(base, parsed, recipient, comment) },
-        enabled = !busy && !invalid && latest == base) {
+    Form(displayTitle(note), dismiss, confirm = { save(base, date, recipient, comment) },
+        enabled = !busy && latest == base) {
         Choice(column.name, columns.map { it.id to it.name }, select = chooseStage)
         if (latest != base) TextButton(onClick = { base = latest }) {
             Text(t("Загрузить свежие сведения", "Reload latest details"))
         }
-        DateField(date, { date = it }, invalid = invalid, label = dateLabel)
+        CalendarDateField(date, !busy, settings, zone, 1..9999, dateLabel, t("Убрать дату", "Clear date"),
+            selectedLabel = { "$dateLabel · $it" }) { date = it }
         OutlinedTextField(recipient, { if (it.length <= BOARD_RECIPIENT_LIMIT) recipient = it }, Modifier.fillMaxWidth(),
             label = { Text(recipientLabel) }, singleLine = true)
         OutlinedTextField(comment, { if (it.length <= BOARD_COMMENT_LIMIT) comment = it }, Modifier.fillMaxWidth(),
             label = { Text(t("Комментарий", "Comment")) }, maxLines = 5)
     }
-}
-
-internal fun optionalDate(value: String): LocalDate? =
-    value.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        ?.takeIf { it.year in 1..9999 }
-
-@Composable
-internal fun DateField(value: String, change: (String) -> Unit, readOnly: Boolean = false, invalid: Boolean = false,
-    label: String = t("Дата", "Date")) {
-    OutlinedTextField(value, { if (it.length <= 10) change(it) }, Modifier.fillMaxWidth(), readOnly = readOnly,
-        isError = invalid, singleLine = true, label = { Text("$label · YYYY-MM-DD") })
 }
 
 @Composable
