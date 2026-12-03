@@ -1,24 +1,26 @@
 package com.notessync.app
 
-import android.graphics.Color
-import android.os.Bundle
 import android.content.Intent
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import kotlinx.coroutines.flow.MutableStateFlow
-import com.notessync.app.widget.WidgetNoteLinks
-import com.notessync.app.widget.WidgetNoteRequest
-import androidx.fragment.app.FragmentActivity
-import androidx.activity.compose.setContent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.os.Build
+import android.os.Bundle
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.settings.ThemeMode
 import com.notessync.app.ui.navigation.AppNavHost
 import com.notessync.app.ui.theme.NoteSyncTheme
+import com.notessync.app.widget.WidgetNoteLinks
+import com.notessync.app.widget.WidgetNoteRequest
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : FragmentActivity() {
     private val widgetRequests = MutableStateFlow<WidgetNoteRequest?>(null)
@@ -38,27 +40,20 @@ class MainActivity : FragmentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        if (savedInstanceState == null) readRequests(intent)
         val settings = SettingsRepository.get(this)
+        val initialSystemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        applySystemBarStyle(settings.state.value.themeMode.isDark(initialSystemDark))
+        if (savedInstanceState == null) readRequests(intent)
         setContent {
             val state by settings.state.collectAsStateWithLifecycle()
             val widgetRequest by widgetRequests.collectAsState()
             val calendarRequest by calendarRequests.collectAsState()
             val createNoteRequest by createNoteRequests.collectAsState()
             val systemDark = isSystemInDarkTheme()
-            val darkTheme = when (state.themeMode) {
-                ThemeMode.SYSTEM -> systemDark
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
+            val darkTheme = state.themeMode.isDark(systemDark)
             LaunchedEffect(darkTheme, systemDark) {
-                enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
-                    navigationBarStyle = SystemBarStyle.auto(
-                        Color.argb(0xe6, 255, 255, 255), Color.argb(0x80, 27, 27, 27)
-                    ) { darkTheme }
-                )
+                applySystemBarStyle(darkTheme)
             }
             NoteSyncTheme(
                 darkTheme = darkTheme,
@@ -78,4 +73,25 @@ class MainActivity : FragmentActivity() {
             }
         }
     }
+
+    private fun applySystemBarStyle(darkTheme: Boolean) {
+        val lightNavigationScrim = Color.argb(0xe6, 255, 255, 255)
+        val darkNavigationScrim = Color.argb(0x80, 27, 27, 27)
+        // Legacy three-button navigation can keep dark icons over a dark scrim.
+        val navigationStyle = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            SystemBarStyle.light(lightNavigationScrim, darkNavigationScrim)
+        } else {
+            SystemBarStyle.auto(lightNavigationScrim, darkNavigationScrim) { darkTheme }
+        }
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
+            navigationBarStyle = navigationStyle
+        )
+    }
+}
+
+private fun ThemeMode.isDark(systemDark: Boolean): Boolean = when (this) {
+    ThemeMode.SYSTEM -> systemDark
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
 }
