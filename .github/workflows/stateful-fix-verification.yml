@@ -28,8 +28,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Prepare the frozen Android test input
         run: |
-          git fetch --no-tags --depth=1 origin a891b47287796bfd82e143c90d31f815b43193a5
-          git diff --exit-code a891b47287796bfd82e143c90d31f815b43193a5 -- app desktop shared scripts build.gradle.kts settings.gradle.kts .github/workflows/android.yml .github/workflows/windows.yml
+          git fetch --no-tags --depth=1 origin 8e49d844b7f8fa3f551dd22cd393ff032103cc27
+          git diff --exit-code 8e49d844b7f8fa3f551dd22cd393ff032103cc27 -- app desktop shared scripts build.gradle.kts settings.gradle.kts .github/workflows/android.yml .github/workflows/windows.yml
           python3 scripts/prepare_robolectric_runtime.py
           mkdir -p app/src/test/java/com/notessync/app/audit
           cp docs/audit-tools/CloudRoomFixVerification.kt app/src/test/java/com/notessync/app/audit/CloudRoomLongAudit.kt
@@ -86,9 +86,9 @@ jobs:
       - name: Prepare the frozen Windows test input
         shell: pwsh
         run: |
-          git fetch --no-tags --depth=1 origin a891b47287796bfd82e143c90d31f815b43193a5
+          git fetch --no-tags --depth=1 origin 8e49d844b7f8fa3f551dd22cd393ff032103cc27
           if ($LASTEXITCODE -ne 0) { throw 'Unable to fetch the verified application commit' }
-          git diff --exit-code a891b47287796bfd82e143c90d31f815b43193a5 -- app desktop shared scripts build.gradle.kts settings.gradle.kts .github/workflows/android.yml .github/workflows/windows.yml
+          git diff --exit-code 8e49d844b7f8fa3f551dd22cd393ff032103cc27 -- app desktop shared scripts build.gradle.kts settings.gradle.kts .github/workflows/android.yml .github/workflows/windows.yml
           if ($LASTEXITCODE -ne 0) { throw 'Application source differs from the verified refactor' }
           Copy-Item docs/audit-tools/WindowsStateLongAudit.kt desktop/src/test/kotlin/com/notessync/desktop/WindowsStateLongAudit.kt
           @'
