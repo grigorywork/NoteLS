@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: stateful-notels-platform-fix-verification
@@ -110,6 +111,15 @@ jobs:
           if (-not (Select-String -Quiet -SimpleMatch 'WINDOWS_AUDIT status=completed' windows-audit.log)) {
             throw 'Missing completed Windows audit workload'
           }
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47029011715
+          name: NoteLS-Windows-x64-portable
+          path: shipped-notels
+      - name: Capture a dated task in the installed-version interface
+        shell: pwsh
+        run: .\docs\audit-tools\Windows82DeadlineVisual.ps1 -Portable shipped-notels -Evidence desktop/build/deadline-visual
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -117,4 +127,5 @@ jobs:
           path: |
             windows-audit.log
             desktop/build/reports/tests/test/
+            desktop/build/deadline-visual/
           if-no-files-found: warn
