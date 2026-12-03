@@ -1,0 +1,118 @@
+name: NoteLS eight-hour platform audit
+
+on:
+  push:
+    branches: [codex/notels-audit-8h-20261203]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stateful-notels-platform-audit
+  cancel-in-progress: false
+
+jobs:
+  android:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        seed: ['20261203081', '20261203082']
+    runs-on: ubuntu-latest
+    timeout-minutes: 178
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare the frozen Android test input
+        run: |
+          git fetch --no-tags --depth=1 origin 0cbceffc89c24e3288c6178fe921b9a1746921de
+          git diff --exit-code 0cbceffc89c24e3288c6178fe921b9a1746921de -- . ':!.github/workflows/stateful-platform-audit.yml' ':!docs/audit-tools/' ':!docs/audits/notels-8h-2026-12-03.md'
+          python3 scripts/prepare_robolectric_runtime.py
+          mkdir -p app/src/test/java/com/notessync/app/audit
+          cp docs/audit-tools/CloudRoomLongAudit.kt app/src/test/java/com/notessync/app/audit/CloudRoomLongAudit.kt
+          cat > "$RUNNER_TEMP/notels-audit.init.gradle" <<'GRADLE'
+          allprojects {
+              tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+                  testLogging.showStandardStreams = true
+                  maxHeapSize = '768m'
+                  jvmArgs '-XX:+UseSerialGC', '-XX:ActiveProcessorCount=1'
+              }
+          }
+          GRADLE
+      - name: Exercise Android Room and application state
+        env:
+          JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=7200 -Dnotels.audit.seed=${{ matrix.seed }}
+        run: |
+          set -o pipefail
+          ./gradlew -I "$RUNNER_TEMP/notels-audit.init.gradle" :app:testDebugUnitTest --tests 'com.notessync.app.audit.CloudRoomLongAudit' --max-workers=2 --console=plain --no-daemon 2>&1 | tee android-audit.log
+          grep -F 'CLOUD_ROOM_AUDIT status=completed' android-audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-state-audit-android-${{ matrix.seed }}
+          path: |
+            android-audit.log
+            app/build/reports/tests/testDebugUnitTest/
+            app/schemas/com.notessync.app.data.local.AppDatabase/23.json
+          if-no-files-found: warn
+
+  windows:
+    needs: android
+    if: ${{ always() && !cancelled() }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        seed: ['20261203083', '20261203084']
+    runs-on: windows-2022
+    timeout-minutes: 178
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare the frozen Windows test input
+        shell: pwsh
+        run: |
+          git fetch --no-tags --depth=1 origin 0cbceffc89c24e3288c6178fe921b9a1746921de
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to fetch the verified application commit' }
+          git diff --exit-code 0cbceffc89c24e3288c6178fe921b9a1746921de -- . ':!.github/workflows/stateful-platform-audit.yml' ':!docs/audit-tools/' ':!docs/audits/notels-8h-2026-12-03.md'
+          if ($LASTEXITCODE -ne 0) { throw 'Application source differs from the audit baseline' }
+          Copy-Item docs/audit-tools/WindowsStateLongAudit.kt desktop/src/test/kotlin/com/notessync/desktop/WindowsStateLongAudit.kt
+          @'
+          allprojects {
+              tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+                  testLogging.showStandardStreams = true
+                  maxHeapSize = '768m'
+              }
+          }
+          '@ | Set-Content (Join-Path $env:RUNNER_TEMP 'notels-audit.init.gradle')
+      - name: Exercise Windows library persistence and backup
+        shell: pwsh
+        env:
+          JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=7200 -Dnotels.audit.seed=${{ matrix.seed }}
+        run: |
+          $init = Join-Path $env:RUNNER_TEMP 'notels-audit.init.gradle'
+          .\gradlew.bat -p desktop -I $init :test --tests 'com.notessync.desktop.WindowsStateLongAudit' --max-workers=2 --console=plain --no-daemon 2>&1 | Tee-Object -FilePath windows-audit.log
+          if ($LASTEXITCODE -ne 0) { throw ('Gradle audit failed with ' + $LASTEXITCODE) }
+          if (-not (Select-String -Quiet -SimpleMatch 'WINDOWS_AUDIT status=completed' windows-audit.log)) {
+            throw 'Missing completed Windows audit workload'
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-state-audit-windows-${{ matrix.seed }}
+          path: |
+            windows-audit.log
+            desktop/build/reports/tests/test/
+          if-no-files-found: warn

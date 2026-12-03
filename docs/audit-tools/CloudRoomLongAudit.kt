@@ -18,8 +18,12 @@ import com.notessync.app.reminders.*
 import com.notessync.app.security.*
 import com.notessync.app.settings.*
 import com.notessync.app.sync.android.RoomSyncDataSource
+import com.notessync.app.sync.protocol.ChangeSet
+import com.notessync.app.sync.protocol.SyncMessage
+import com.notessync.app.sync.protocol.TaskDeadlineDto
 import com.notessync.app.ui.notes.*
 import com.notessync.app.ui.tasks.TaskCompletion
+import com.notessync.app.ui.tasks.TaskDeadlines
 import com.notessync.app.widget.DayTaskActions
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
@@ -47,7 +51,7 @@ class CloudRoomLongAudit {
     private val db get() = AppDatabase.get(app)
     private val manager get() = app.getSystemService(AlarmManager::class.java)
     private val random = Random((System.getProperty("notels.audit.seed") ?: "202611143").toLong())
-    private val counts = LongArray(12)
+    private val counts = LongArray(14)
     private var iterations = 0L
     private val password get() = "PUBLIC SYNTHETIC AUDIT PASSWORD".toCharArray()
     private val runtime = Class.forName("java.lang.management.ManagementFactory").getMethod("getRuntimeMXBean").invoke(null)
@@ -218,9 +222,13 @@ class CloudRoomLongAudit {
         db.noteDao().update(changed.copy(isCompleted = true))
         homeCommand(vm) { vm.toggleCompleted(next) }; assertTrue(db.noteDao().getById(1)!!.isCompleted)
     }
-    private suspend fun editorCommand(vm: NoteEditorViewModel, action: () -> Unit) {
-        val job = vm.viewModelScope.coroutineContext[Job]!!; val previous = job.children.toSet()
-        action(); withTimeout(15000) { job.children.filter { it !in previous }.toList().joinAll() }
+    private suspend fun editorTagCommand(vm: NoteEditorViewModel, action: () -> Unit) {
+        // The editor can start its permanent autosave collector after publishing isReady.
+        // As in EditorTagOwnershipRegressionTest, await only the finite command owner.
+        val owner = NoteEditorViewModel::class.java.getDeclaredField("tags").apply { isAccessible = true }
+            .get(vm) as EditorTags
+        action()
+        withTimeout(15000) { owner.awaitIdle() }
     }
     private suspend fun tags() {
         operation = "tags/fixture"
@@ -229,7 +237,7 @@ class CloudRoomLongAudit {
         if (replacement) db.noteDao().update(note.copy(syncId = UUID.randomUUID().toString()))
         val name = "fixture-tag-${random.nextInt(10000)}"
         operation = "tags/add"
-        editorCommand(editor) { editor.addTag(name) }
+        editorTagCommand(editor) { editor.addTag(name) }
         operation = "tags/check-add"
         if (replacement) assertTrue(db.tagDao().getTagNamesForNote(1).isEmpty())
         else {
@@ -237,7 +245,7 @@ class CloudRoomLongAudit {
             assertTrue(tagged.dirty); assertTrue(tagged.updatedAt > note.updatedAt)
             assertEquals(listOf(name), db.tagDao().getTagNamesForNote(1)); assertEquals(note.content, tagged.content)
             operation = "tags/remove"
-            editorCommand(editor) { editor.removeTag(name) }
+            editorTagCommand(editor) { editor.removeTag(name) }
             operation = "tags/check-remove"
             assertTrue(db.tagDao().getTagNamesForNote(1).isEmpty())
             assertTrue(db.noteDao().getById(1)!!.updatedAt > tagged.updatedAt)
@@ -302,6 +310,31 @@ class CloudRoomLongAudit {
         val current = db.noteDao().getById(1)!!
         assertNull(current.notebookId); assertEquals(changed, current.content)
     }
+    private suspend fun deadlineWire() {
+        operation = "deadline/wire"
+        val due = when (random.nextInt(4)) {
+            0 -> TaskDeadlines.MIN
+            1 -> TaskDeadlines.MAX
+            2 -> 0L
+            else -> -1L
+        }
+        val original = save(NoteEntity(id = 1, title = "Deadline", content = text(),
+            isTask = true, taskDueAt = due, dirty = false))
+        val source = RoomSyncDataSource(app, db)
+        val sent = source.getChangesSince(Long.MIN_VALUE).notes.single()
+        assertEquals(TaskDeadlineDto(due), sent.taskDeadline)
+        val legacy = sent.copy(updatedAt = sent.updatedAt + 1, taskDeadline = null, title = "Legacy edit")
+        val cleared = legacy.copy(updatedAt = legacy.updatedAt + 1, taskDeadline = TaskDeadlineDto(null))
+        for ((message, expected) in listOf(legacy to due, cleared to null, legacy to null)) {
+            val encoded = SyncMessage.encode(SyncMessage.Changes(ChangeSet(notes = listOf(message))))
+            source.applyChanges((SyncMessage.decode(encoded) as SyncMessage.Changes).set)
+            val stored = db.noteDao().getById(original.id)!!
+            assertEquals(expected, stored.taskDueAt)
+            assertEquals("Legacy edit", stored.title)
+            assertEquals(original.content, stored.content)
+        }
+    }
+
     private fun report(status: String) {
         println("CLOUD_ROOM_AUDIT status=$status utc=${Instant.now()} seed=${(System.getProperty("notels.audit.seed") ?: "202611143")} iterations=$iterations cases=${counts.joinToString(",")} activeMillis=$activeMillis excludedMillis=$excludedMillis operation=$operation")
         System.out.flush()
@@ -309,10 +342,12 @@ class CloudRoomLongAudit {
     @Test fun sustainedStatefulAudit() = runBlocking {
         val target = (System.getProperty("notels.audit.active.seconds") ?: "20").toLong() * 1000
         val stop = File((System.getProperty("notels.audit.stop.file") ?: "/workspace/tools/notels-native-audit/STOP"))
-        var last = uptime(); var printed = last
+        require(target > 0)
+        var printed = uptime()
         report("started")
         try {
             do {
+                val started = uptime()
                 // An actual Android main loop runs between interactions; the long standalone harness must drive it too.
                 shadowOf(Looper.getMainLooper()).idle()
                 store = ViewModelStore(); editors.clear(); ProtectionSession.lockAll()
@@ -321,9 +356,11 @@ class CloudRoomLongAudit {
                     when (choice) {
                         0 -> freshProtection(); 1 -> stalePassword(); 2 -> conversion(); 3 -> peerTargets()
                         4 -> acceptedAlarm(); 5 -> archiveRestore(); 6 -> staleCard(); 7 -> tags()
-                        8 -> versions(); 9 -> dayReopen(); 10 -> blankClock(); else -> deletedNotebook()
+                        8 -> versions(); 9 -> dayReopen(); 10 -> blankClock(); 11 -> deletedNotebook()
+                        12 -> com.notessync.app.notes.board.BoardQueueTest()
+                            .repeatedReordersContinueWhenTheFullRankSuffixNoLongerFits()
+                        else -> deadlineWire()
                     }
-                    counts[choice]++; iterations++
                 } finally {
                     for (editor in editors) editor.flushOnExit()
                     store.clear()
@@ -332,10 +369,11 @@ class CloudRoomLongAudit {
                     ProtectionSession.lockAll()
                     shadowOf(Looper.getMainLooper()).idle()
                 }
-                val now = uptime(); val delta = now - last; last = now
+                counts[choice]++; iterations++
+                val now = uptime(); val delta = now - started
                 if (delta > 30000) { excludedMillis += delta; report("execution_gap_excluded") } else activeMillis += delta
                 if (now - printed >= 15000) { report("running"); printed = now }
-            } while (activeMillis < target && !stop.isFile)
+            } while ((activeMillis < target || counts.any { it == 0L }) && !stop.isFile)
             report(if (stop.isFile) "stopped" else "completed")
         } catch (error: Throwable) {
             report("FAILED")
