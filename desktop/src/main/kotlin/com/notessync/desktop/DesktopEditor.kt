@@ -23,6 +23,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipBox
@@ -136,7 +138,8 @@ private enum class CalendarAction { MOVE, COPY, WEEKLY }
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings: DesktopSettings, dismiss: () -> Unit,
-    calendarDay: LocalDate? = null, allowCalendarScheduling: Boolean = true, reload: (() -> Unit)? = null,
+    messages: SnackbarHostState, calendarDay: LocalDate? = null,
+    allowCalendarScheduling: Boolean = true, reload: (() -> Unit)? = null,
     onSave: (String, String, TaskDeadlineDto?, Long?, EditorFields, List<CalendarOccurrence>, Boolean) -> Unit,
     export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>, dataDirectory: Path,
     openMedia: (AttachmentDto) -> Path, boardProbe: BoardGeometry? = null) {
@@ -405,7 +408,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         val timeLabel = calendarTimeLabel(note?.calendarTime?.minute)
         if (timeLabel == null) dateLabel else "$dateLabel · $timeLabel"
     }
-    EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), calendarDateLabel, ::back, save,
+    EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), calendarDateLabel, ::back, save, messages,
         canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true, historyActions = {
             if (settings.editorHistory) {
                 EditorTool(Icons.AutoMirrored.Filled.Undo, t("Отменить", "Undo"), history.canUndo && !readOnly && !busy) { undo(false) }
@@ -726,7 +729,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save: () -> Unit, canSave: Boolean,
+private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save: () -> Unit,
+    messages: SnackbarHostState, canSave: Boolean,
     canGoBack: Boolean, showSave: Boolean, historyActions: @Composable () -> Unit, content: @Composable () -> Unit) {
     val keys = Modifier.onPreviewKeyEvent { key ->
         if (key.type != KeyEventType.KeyDown) false
@@ -738,7 +742,7 @@ private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save:
             true
         } else false
     }
-    Scaffold(keys.fillMaxSize(), topBar = {
+    Scaffold(keys.fillMaxSize(), snackbarHost = { SnackbarHost(messages) }, topBar = {
         TopAppBar(title = {
             Column {
                 Text(title)

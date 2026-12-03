@@ -51,6 +51,7 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -748,15 +749,26 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         is Overlay.Editor -> if ((dialog.note == null && hasAccess) || (dialog.note != null && canRead(dialog.note))) {
             val current = dialog.note?.let { library.notes[it.syncId] }
             val changed = current != dialog.note
+            val editorMessages = remember { SnackbarHostState() }
+            val editorScope = rememberCoroutineScope()
             EditorScreen(dialog.note, dialog.task, writing, settings, ::dismiss, calendarDay = dialog.day,
+                messages = editorMessages,
                 allowCalendarScheduling = dialog.note?.diary != true &&
                     library.notebooks[dialog.note?.notebookSyncId ?: noteParent]?.isDiary != true,
                 reload = if (changed && current != null) { { overlay = Overlay.Editor(current, current.isTask) } } else null,
                 onSave = { title, content, deadline, dayKey, fields, calendarCopies, keepOpen ->
                     var saved: String? = null
                     perform(after = {
-                        if (keepOpen) saved?.let { store.current.notes[it]?.let(::openNote) }
-                        else dismiss()
+                        if (keepOpen) {
+                            saved?.let { store.current.notes[it]?.let(::openNote) }
+                            val count = calendarCopies.size
+                            if (count > 0) editorScope.launch {
+                                editorMessages.currentSnackbarData?.dismiss()
+                                val status = if (count == 1) t("Копия создана", "Copy created")
+                                    else t("Создано копий: $count", "Copies created: $count")
+                                editorMessages.showSnackbar(status)
+                            }
+                        } else dismiss()
                     }, forBook = noteParent, forNote = dialog.note?.syncId) {
                         saved = commands.saveNote(dialog.note, noteParent, objectId, dialog.task, title, content, deadline, dialog.column,
                             dayKey = dayKey, fields = fields, calendarCopies = calendarCopies)
