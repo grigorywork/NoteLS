@@ -53,15 +53,22 @@ private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChange: 
         }) { DatePicker(picker) }
     }
     if (step == 2) {
-        val time = value?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalTime() } ?: LocalTime.of(23, 59)
+        val saved = value?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDateTime() }
+        val time = saved?.toLocalTime() ?: LocalTime.of(23, 59)
         val picker = rememberTimePickerState(initialHour = time.hour, initialMinute = time.minute, is24Hour = true)
+        val date = LocalDate.ofEpochDay(day)
+        val selected = LocalTime.of(picker.hour, picker.minute)
+        val at = if (saved?.withSecond(0)?.withNano(0) == date.atTime(selected)) value
+            else TaskDeadlines.localTimeMillis(date, selected, zone)?.takeIf { TaskDeadlines.valid(it) }
         AlertDialog(onDismissRequest = { close() }, title = { Text(uiText("Время срока")) },
             text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(uiText("Срок не включает напоминание или таймер."), style = MaterialTheme.typography.bodySmall)
                 TimeInput(picker)
+                if (at == null) Text(uiText("Выберите другое время для этой даты."), color = MaterialTheme.colorScheme.error)
             } }, confirmButton = { TextButton(onClick = {
-                onChange(LocalDate.ofEpochDay(day).atTime(picker.hour, picker.minute).atZone(zone).toInstant().toEpochMilli()); close()
-            }) { Text(uiText("Готово")) } }, dismissButton = { TextButton(onClick = { close() }) { Text(uiText("Отмена")) } })
+                at?.let { onChange(it); close() }
+            }, enabled = enabled && at != null) { Text(uiText("Готово")) } },
+            dismissButton = { TextButton(onClick = { close() }) { Text(uiText("Отмена")) } })
     }
 }
 

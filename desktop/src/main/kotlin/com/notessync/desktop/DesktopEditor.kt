@@ -100,6 +100,7 @@ import com.notessync.app.settings.AppFont
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
+import com.notessync.app.ui.tasks.TaskDeadlines
 import com.notessync.app.ui.notes.md.ListAlphabet
 import com.notessync.app.ui.notes.md.MarkdownEdit
 import com.notessync.app.ui.notes.md.ParagraphEdit
@@ -270,7 +271,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     val reminderChanged = chosenReminderDate != initialReminderDate || (chosenReminderDate != null && reminderTime != initialReminderTime)
     val timeToRemind = parseEditorTime(reminderTime)
     val alarm = if (reminderChanged && chosenReminderDate != null && timeToRemind != null)
-        localDateTimeMillis(chosenReminderDate, timeToRemind, zone) else null
+        TaskDeadlines.localTimeMillis(chosenReminderDate, timeToRemind, zone) else null
     val validReminder = !reminderChanged || chosenReminderDate == null || (alarm != null && alarm > System.currentTimeMillis())
     val fields = EditorFields(
         formatting = draft.formatting.takeIf { !readOnlyBody && (draft.content != initial.snapshot.content ||

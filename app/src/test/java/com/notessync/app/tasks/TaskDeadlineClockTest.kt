@@ -19,4 +19,13 @@ class TaskDeadlineClockTest {
         assertTrue(TaskDeadlines.valid(null)); assertTrue(TaskDeadlines.valid(0))
         assertFalse(TaskDeadlines.valid(Long.MIN_VALUE)); assertFalse(TaskDeadlines.valid(Long.MAX_VALUE))
     }
+
+    @Test fun `a deadline gap never changes the selected date or time`() {
+        val zone = ZoneId.of("Europe/Berlin")
+        val date = LocalDate.of(2027, 3, 28)
+        assertNull(TaskDeadlines.localTimeMillis(date, LocalTime.of(2, 30), zone))
+        val valid = requireNotNull(TaskDeadlines.localTimeMillis(date, LocalTime.of(3, 30), zone))
+        assertEquals(date.atTime(3, 30), Instant.ofEpochMilli(valid).atZone(zone).toLocalDateTime())
+        assertNull(TaskDeadlines.localTimeMillis(LocalDate.MAX, LocalTime.NOON, ZoneOffset.UTC))
+    }
 }

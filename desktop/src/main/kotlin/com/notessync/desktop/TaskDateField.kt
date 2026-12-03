@@ -50,13 +50,7 @@ internal fun parseEditorTime(value: String): LocalTime? =
 
 internal fun taskDeadlineAt(date: LocalDate, time: LocalTime, zone: ZoneId): Long? {
     if (date.year !in deadlineYears) return null
-    return localDateTimeMillis(date, time, zone)?.takeIf { TaskDeadlines.valid(it) }
-}
-
-internal fun localDateTimeMillis(date: LocalDate, time: LocalTime, zone: ZoneId): Long? {
-    val local = date.atTime(time)
-    val offset = zone.rules.getValidOffsets(local).firstOrNull() ?: return null
-    return local.toInstant(offset).toEpochMilli()
+    return TaskDeadlines.localTimeMillis(date, time, zone)?.takeIf { TaskDeadlines.valid(it) }
 }
 
 @Composable
