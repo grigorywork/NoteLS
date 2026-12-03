@@ -154,6 +154,7 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         robot.mousePress(InputEvent.BUTTON1_DOWN_MASK)
         Thread.sleep(60)
         robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
+        robot.waitForIdle()
     }
     click(geometry.editorToday)
     until("The deadline controls did not appear after selecting Today") {
@@ -188,5 +189,5 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     }
     repeat(2) { withFrameNanos { } }
     Files.writeString(store.directory.resolve("mouse-proof.txt"),
-        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, editor save-on-back, and fast due date selection passed.\n")
+        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, editor save-on-back, and Today after clearing a blank deadline passed.\n")
 }
