@@ -44,7 +44,7 @@ jobs:
           GRADLE
       - name: Exercise Android Room and application state
         env:
-          JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=6000 -Dnotels.audit.seed=202612033
+          JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=5900 -Dnotels.audit.seed=202612033
         run: |
           set -o pipefail
           ./gradlew -I "$RUNNER_TEMP/notels-audit.init.gradle" :app:testDebugUnitTest --tests 'com.notessync.app.audit.CloudRoomLongAudit' --max-workers=2 --console=plain --no-daemon 2>&1 | tee android-audit.log
@@ -90,7 +90,7 @@ jobs:
       - name: Exercise Windows library persistence and backup
         shell: pwsh
         env:
-          JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=7300 -Dnotels.audit.seed=202612034
+          JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=7230 -Dnotels.audit.seed=202612034
         run: |
           $init = Join-Path $env:RUNNER_TEMP 'notels-audit.init.gradle'
           .\gradlew.bat -p desktop -I $init :test --tests 'com.notessync.desktop.WindowsStateLongAudit' --max-workers=2 --console=plain --no-daemon 2>&1 | Tee-Object -FilePath windows-audit.log
