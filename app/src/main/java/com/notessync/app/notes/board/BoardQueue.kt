@@ -41,25 +41,41 @@ internal fun ObjectBoard.moveInQueue(
     }
     val left = rest.getOrNull(index - 1)
     val right = rest.getOrNull(index)
+    val previous = old?.takeIf { it.columnId == columnId && !it.deleted }
     val position = freePosition(left?.position, right?.position) ?: (left ?: requireNotNull(right)).position
+    val candidate = BoardPlacement(noteId, columnId, position, revision)
+    val fromLeft = target is QueueTarget.Before
+    val placement = candidate.between(left, right, previous, fromLeft)
+        ?: right?.takeIf { it.position != position }?.let {
+            // Adjacent positions can still have room at the beginning of the right one.
+            candidate.copy(position = it.position).between(left, it, previous, fromLeft)
+        }
+        ?: error("No ordering rank available for the selected queue position")
+    return putPlacement(placement)
+}
+
+private fun BoardPlacement.between(
+    left: BoardPlacement?,
+    right: BoardPlacement?,
+    previous: BoardPlacement?,
+    newCardFromLeft: Boolean
+): BoardPlacement? {
     val lower = left?.takeIf { it.position == position }
     val upper = right?.takeIf { it.position == position }
     val lowerRank = lower?.orderRank()
     val upperRank = upper?.orderRank()
-    val placement = BoardPlacement(noteId, columnId, position, revision)
-    val previous = old?.takeIf { it.columnId == columnId && !it.deleted }
-    val fromLeft = if (previous == null) target is QueueTarget.Before
+    val fromLeft = if (previous == null) newCardFromLeft
         else lower != null && queuePlacementOrder.compare(previous, lower) < 0
     val rank = rankBetween(lowerRank, upperRank, noteId, fromLeft)
-    if (rank != null) return putPlacement(placement.copy(queueRank = rank))
+    if (rank != null) return copy(queueRank = rank)
 
     // The existing note ID tie-break can still fit a card when both rank bounds are tight.
     for (tiedRank in listOfNotNull(lowerRank, upperRank)) {
-        val tied = placement.copy(queueRank = tiedRank)
+        val tied = copy(queueRank = tiedRank)
         if ((lower == null || queuePlacementOrder.compare(lower, tied) < 0) &&
-            (upper == null || queuePlacementOrder.compare(tied, upper) < 0)) return putPlacement(tied)
+            (upper == null || queuePlacementOrder.compare(tied, upper) < 0)) return tied
     }
-    error("No ordering rank available for the selected queue position")
+    return null
 }
 
 private fun freePosition(left: Long?, right: Long?): Long? = when {

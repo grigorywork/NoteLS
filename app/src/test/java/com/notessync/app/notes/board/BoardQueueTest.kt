@@ -87,6 +87,23 @@ class BoardQueueTest {
         assertTrue(placedFirst.isValid() && placedLast.isValid())
     }
 
+    @Test fun exhaustedLeftRankUsesSpaceAtTheAdjacentRightPosition() {
+        val revision = BoardRevision(1, replica)
+        val smallestRank = "0".repeat(MAX_QUEUE_RANK_LENGTH - 1) + "1"
+        val before = ObjectBoard().putColumn(BoardColumn(queue, "Очередь", 0, revision, role = BoardColumnRole.QUEUE))
+            .putPlacement(BoardPlacement(second, queue, 10, revision, queueRank = "z".repeat(MAX_QUEUE_RANK_LENGTH)))
+        for (rightRank in listOf("k", smallestRank)) {
+            val right = BoardPlacement(third, queue, 11, revision, queueRank = rightRank)
+            val original = before.putPlacement(right)
+            val moved = original.moveInQueue(first, queue, QueueTarget.After(second), original.nextRevision(replica))
+            assertEquals(listOf(second, first, third), moved.orderedNoteIds(listOf(first, second, third), queue))
+            assertEquals(11L, moved.placements.getValue(first).position)
+            assertEquals(original.placements.getValue(second), moved.placements.getValue(second))
+            assertEquals(right, moved.placements.getValue(third))
+            assertEquals(moved, (BoardPayloads.decode(BoardPayloads.encode(moved)) as BoardPayload.Editable).board)
+        }
+    }
+
     @Test fun aSharedRankUsesNoteIdAndReportsWhenNoPlacementFits() {
         val rank = "1"
         val before = initialBoard()
