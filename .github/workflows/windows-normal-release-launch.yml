@@ -3,7 +3,7 @@ name: Verify normal NoteLS Windows launch
 on:
   push:
     branches: [codex/notels-windows-normal-launch-20261203]
-    paths: [.github/workflows/windows-normal-release-launch.yml]
+    paths: [.github/workflows/windows-normal-release-launch.yml, scripts/verify_windows_normal_launch.ps1]
 
 permissions:
   actions: read

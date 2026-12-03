@@ -59,15 +59,39 @@ function Save-Window($Handle, $File) {
     } finally { $bitmap.Dispose() }
 }
 
+function Get-LaunchProcesses($RootId) {
+    $processes = @(Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name)
+    $ids = [Collections.Generic.HashSet[uint32]]::new()
+    $pending = [Collections.Generic.Queue[uint32]]::new()
+    $pending.Enqueue([uint32]$RootId)
+    while ($pending.Count -gt 0) {
+        $id = $pending.Dequeue()
+        if ($ids.Add($id)) {
+            foreach ($child in $processes.Where({ $_.ParentProcessId -eq $id })) {
+                $pending.Enqueue([uint32]$child.ProcessId)
+            }
+        }
+    }
+    return $processes.Where({ $ids.Contains([uint32]$_.ProcessId) })
+}
+
 function Test-Launch($Case, $LocalData) {
     $env:LOCALAPPDATA = $LocalData
     $process = Start-Process -FilePath $exe -PassThru
     $attempt = [Diagnostics.Stopwatch]::StartNew()
     $found = $null
     $windows = @()
+    $tree = @()
     try {
         while (-not $process.HasExited -and $attempt.ElapsedMilliseconds -lt 15000) {
-            $windows = @([NoteLsVisibleWindow]::ForProcess([uint32]$process.Id))
+            $tree = @(Get-LaunchProcesses $process.Id)
+            $windows = @(
+                foreach ($descendant in $tree) {
+                    [NoteLsVisibleWindow]::ForProcess([uint32]$descendant.ProcessId) | ForEach-Object {
+                        $_ | Add-Member -NotePropertyName ProcessId -NotePropertyValue $descendant.ProcessId -PassThru
+                    }
+                }
+            )
             $found = $windows | Where-Object { $_.Class -eq 'SunAwtFrame' -and $_.Visible -and $_.Title -eq 'NoteLS' } | Select-Object -First 1
             if ($null -ne $found) { break }
             Start-Sleep -Milliseconds 80
@@ -81,6 +105,7 @@ function Test-Launch($Case, $LocalData) {
             exited = $process.HasExited
             mainWindowHandle = $process.MainWindowHandle.ToInt64()
             ownedWindows = $windows
+            processes = @($tree | Select-Object ProcessId,ParentProcessId,Name)
         }
         if ($process.HasExited) { $report.exitCode = $process.ExitCode }
         $report | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $Output "$Case.json")
@@ -88,8 +113,11 @@ function Test-Launch($Case, $LocalData) {
             if (-not $process.HasExited) {
                 $jcmd = Join-Path $env:JAVA_HOME 'bin/jcmd.exe'
                 if (Test-Path $jcmd) {
-                    $dump = Start-Process $jcmd -ArgumentList "$($process.Id) Thread.print" -PassThru -RedirectStandardOutput (Join-Path $Output "$Case-threads.txt") -RedirectStandardError (Join-Path $Output "$Case-jcmd-error.txt")
-                    if (-not $dump.WaitForExit(5000)) { Stop-Process -Id $dump.Id -Force }
+                    foreach ($descendant in $tree) {
+                        $owner = $descendant.ProcessId
+                        $dump = Start-Process $jcmd -ArgumentList "$owner Thread.print" -PassThru -RedirectStandardOutput (Join-Path $Output "$Case-$owner-threads.txt") -RedirectStandardError (Join-Path $Output "$Case-$owner-jcmd-error.txt")
+                        if (-not $dump.WaitForExit(5000)) { Stop-Process -Id $dump.Id -Force }
+                    }
                 }
             }
             return $false
@@ -98,6 +126,15 @@ function Test-Launch($Case, $LocalData) {
         Save-Window ([IntPtr] $found.Handle) (Join-Path $Output "$Case.png")
         return $true
     } finally {
+        if ($null -ne $found) {
+            $child = Get-Process -Id $found.ProcessId -ErrorAction SilentlyContinue
+            if ($null -ne $child -and -not $child.HasExited) {
+                if (-not $child.CloseMainWindow() -or -not $child.WaitForExit(5000)) { Stop-Process -Id $child.Id -Force }
+            }
+        }
+        foreach ($descendant in @(Get-LaunchProcesses $process.Id | Where-Object ProcessId -ne $process.Id)) {
+            Stop-Process -Id $descendant.ProcessId -Force -ErrorAction SilentlyContinue
+        }
         if (-not $process.HasExited) {
             if (-not $process.CloseMainWindow() -or -not $process.WaitForExit(5000)) { Stop-Process -Id $process.Id -Force }
         }
