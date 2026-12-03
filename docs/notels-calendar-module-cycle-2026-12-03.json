@@ -790,7 +790,7 @@
     "closure_evidence": "Аудит сверён по монотонному учёту ручных проверок и двум последовательным завершённым нагрузочным прогонам 46989876028 Android и Windows. Подготовка и ожидание CI отдельно."
   },
   "fix_and_verify": {
-    "active_ms": 848004,
+    "active_ms": 1271363,
     "target_active_ms": 14400000,
     "intervals": [
       {
@@ -925,6 +925,48 @@
         "ended_at_utc": "2026-12-03T04:02:06.015+00:00",
         "active_ms": 28752,
         "evidence": "На исходном снимке точного Windows EXE после повторного открытия подтверждён срок 3 декабря 2026, 23:59 на карточке. Проверенный код объединён в main. Ожидание GitHub Actions исключено."
+      },
+      {
+        "scope": "Подготовка независимой проверки нативных архивов 1.10.82",
+        "started_at_utc": "2026-12-03T04:15:24.492+00:00",
+        "ended_at_utc": "2026-12-03T04:15:24.597+00:00",
+        "active_ms": 104,
+        "evidence": "Подготовлена независимая проверка нативных ZIP по источнику, подписанному APK, размеру, SHA-256, UID и оригинальным снимкам. Проверка отклоняет raw SQLite в success-архиве. Исходники приложения и ветка main не затронуты."
+      },
+      {
+        "scope": "Независимая проверка полного Android-прогона 1.10.82",
+        "started_at_utc": "2026-12-03T04:36:08.337+00:00",
+        "ended_at_utc": "2026-12-03T04:36:43.961+00:00",
+        "active_ms": 35623,
+        "evidence": "Сверен полный Android из main: HTML-пакет и число тестов независимо суммированы по классам, ошибок lint нет, Room 23 побайтно совпала, debug APK проверен по размеру, checksum, package/code/Dex/ресурсам."
+      },
+      {
+        "scope": "Сверка постоянной подписи 1.10.82 и обновления Android 1.10.80",
+        "started_at_utc": "2026-12-03T04:47:11.732+00:00",
+        "ended_at_utc": "2026-12-03T04:47:33.602+00:00",
+        "active_ms": 21870,
+        "evidence": "Подтверждена постоянная подпись v2/v3, новый DEX и прежняя Room23. Нативное обновление 101→103 на Android 15 сохранило заметку и тёмную тему. Осмотрены оба оригинальных PNG, строка состояния в редакторе читается."
+      },
+      {
+        "scope": "Проверка основного нативного прогона Android 1.10.82 и исходных кадров",
+        "started_at_utc": "2026-12-03T05:13:41.004+00:00",
+        "ended_at_utc": "2026-12-03T05:16:59.140+00:00",
+        "active_ms": 198136,
+        "evidence": "Сверены 28 подтверждений qemu/uid0 и 27 успешных отчётов с тем же APK. Все 170 исходных PNG проверены и осмотрены на 22 контактных листах. Тема, карточка со сроком и локализованный календарь дополнительно осмотрены в исходном размере."
+      },
+      {
+        "scope": "Сверка замороженного Commit и воспроизводимости длительных проверок 1.10.82",
+        "started_at_utc": "2026-12-03T05:17:23.296+00:00",
+        "ended_at_utc": "2026-12-03T05:18:40.094+00:00",
+        "active_ms": 76798,
+        "evidence": "Подготовлена отдельная ветка длительной проверки, подтверждены точный снимок исходников и последовательность Android → Windows. Проверены два исходных PNG обычного запуска той же переносимой Windows-сборки. Готовый срок показан при повторном открытии, подтверждены события мыши и сохранение."
+      },
+      {
+        "scope": "Контрольный нативный прогон Android 1.10.82 и проверка исходных кадров",
+        "started_at_utc": "2026-12-03T05:22:17.866+00:00",
+        "ended_at_utc": "2026-12-03T05:23:48.694+00:00",
+        "active_ms": 90828,
+        "evidence": "Проверена связь 12 отчётов с APK 1.10.82 и 12 свидетельствами qemu/uid0. Осмотрены 68 исходных PNG на 9 контактных листах, два ключевых кадра — в исходном размере. Проверены fixture-дата быстрой задачи и актуализация календаря виджета."
       }
     ],
     "open_interval": null,
@@ -1032,7 +1074,2580 @@
         "observed": "After reopening the synthetic library with the exact Windows 1.10.82 executable, the first task card displays 3 December 2026 at 23:59."
       }
     },
-    "main_integration": "3f9cdc55e94975fa8a18f94a6fa60bcf9c690792"
+    "main_integration": "3f9cdc55e94975fa8a18f94a6fa60bcf9c690792",
+    "android_full": {
+      "run": 47032189717,
+      "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b",
+      "report_artifact": 15685129458,
+      "room_artifact": 15685254037,
+      "debug_artifact": 15685623372,
+      "tests": 1359,
+      "failures": 0,
+      "skipped": 0,
+      "test_classes": 295,
+      "lint_errors": 0,
+      "room_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
+      "room_identity": "a240c4cfba7417958f7cb407ee917e15",
+      "debug_identity": {
+        "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b",
+        "apk_sha256": "e8dce9acaa7beaa0a1810166e5229662eb6b1c7086b426fa75ea71597bbedfb1",
+        "dex": {
+          "classes.dex": "3814f2c9308c36dd3188332d2542d97c4f195a6a728d060314cd187264e3fb4a",
+          "classes10.dex": "bf10ec21f4aa8c2a54c2e8043ef0f1a09ab3691008d8c97488c795008199a066",
+          "classes11.dex": "e90d61583aef2357aa81792d2320f1413a1069ec31239267ad6f873f7d38acf5",
+          "classes12.dex": "2196db2be53b4a45e6157905b711f761adc22a65cb6c45eb123b8d477a435712",
+          "classes13.dex": "3d800532357a039b47a67dcbd5e5eca19dabc9f7a30f2dae3b98673e4ad923b1",
+          "classes14.dex": "87a78ffd24c83121996accca3049b127e2c6af688c9b329c97ec05c92159ac6b",
+          "classes15.dex": "3b4fbfa80d82a42eb1906a58a8fcddd5bf08c1f326fd1d8f30db884555b89cbc",
+          "classes16.dex": "de3da5e01f952189696daf32193aeae0f853cf5e183dd9d555af284ed954771b",
+          "classes17.dex": "9b00b327688c5a653d7f5bec83290688c4d68a1321cca968ba6b0cd4e04c074c",
+          "classes18.dex": "28bf3340653f95bd9bb437747b0aa3f734058a3022b7da02e715574e115dbe9c",
+          "classes19.dex": "81a4098b57ed8c0cb9cb3257cf38acdd218ba963e01111df5d9ffa0b4fab6f33",
+          "classes2.dex": "b88390d19dc4101860e324af99786f8a067b15adde884a976e62f1a10899a3be",
+          "classes20.dex": "08f75d6e95c69565feea34335d330a24d9c4f26ec7fb7b2cd6303e2723d87b79",
+          "classes21.dex": "27b1cfb769ab7375f16eb9817dd239fe21ffbca8286f8891f68ce6b23340159e",
+          "classes3.dex": "b09f4d78a45fd54d5234709f11a09fdc0af747a4c471de59ef177a898c5f540a",
+          "classes4.dex": "43316f84579c58c389d066732e3bfb1187bcd2137d0200402fbc88b2024817a5",
+          "classes5.dex": "c750f21fafb746c59379366199e245804d9c4e0463f8b7c59cc237e873bf483c",
+          "classes6.dex": "6dcd30f5a9db9b1c183cf3e2690ae886d8ffba8a11575ff4667e526e1c7ca63e",
+          "classes7.dex": "2943e5fe6edcca4fd48e14fa4589c5014f2feb6776a0ba269dd61b24dedae6f4",
+          "classes8.dex": "769ea8d7e7c1df5017c9edb0d2ab80e8c5f10f581354906f1067f25aaf827b01",
+          "classes9.dex": "91b12691b53944857ba23428ba2e6b827dfd3efa84f13273e20222acd95ee516"
+        },
+        "resources_sha256": "0f59da3edf6ceb6517384183dc75654b2ba940a2d792c22656e1487d476d8232",
+        "sdk": [
+          26,
+          35
+        ],
+        "room_identity": "a240c4cfba7417958f7cb407ee917e15",
+        "signed": false,
+        "codec_descriptor_visible": true
+      }
+    },
+    "android_signed": {
+      "run": 47036372544,
+      "status": "success",
+      "artifact": 15687400063,
+      "archive_sha256": "231dfc1151907a12d815c9d636f673c2d549c28f2971cf40a5a702374cd575b0",
+      "identity": {
+        "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b",
+        "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+        "dex": {
+          "classes.dex": "ec418f03770f67d90e2cdcbbf0afebfd2b6670e82f0fff076d6ce8aad56dedb9"
+        },
+        "resources_sha256": "5e215810393667947a3ccab04273c71dff87373c87b2838b3276fd7cd759d87b",
+        "sdk": [
+          26,
+          35
+        ],
+        "room_identity": "a240c4cfba7417958f7cb407ee917e15",
+        "signed": true,
+        "codec_descriptor_visible": false
+      },
+      "upgrade_artifact": 15687025359,
+      "upgrade_archive_sha256": "71eaa65c6ba6a9b9fbeaaf5631b44fd8c47db1111e7047b132e5192c87a2d997",
+      "upgrade": {
+        "result": {
+          "status": "success",
+          "api": 35,
+          "package": "com.notessync.app",
+          "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+          "previous": {
+            "version_code": 101,
+            "apk_sha256": "b4a6d85c5dc65cc405780e9b730e8e1ab1eb31352a91780ea1a156e212995b2e",
+            "original_artifact": true
+          },
+          "candidate": {
+            "version_code": 103,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b"
+          },
+          "note_preserved": true,
+          "appearance_preserved": true,
+          "home_pss": {
+            "previous": {
+              "readings_kib": [
+                30763,
+                37054,
+                37050
+              ],
+              "median_kib": 37050
+            },
+            "candidate": {
+              "readings_kib": [
+                42448,
+                46464,
+                46415
+              ],
+              "median_kib": 46415
+            },
+            "difference_kib": 9365
+          }
+        },
+        "image_sha256": {
+          "before": "d41e3ef4f92427210318730bbda49c6091af9bd56f3da5bd6f3aba3a1d0944a0",
+          "after": "86bc68d3c07a9cd46759f101415e4578a6db95d95cbfcb0fe2383e17e95c18c0"
+        }
+      },
+      "visual_review": "Both original PNGs reviewed. The test note and dark theme survived the upgrade. The status bar symbols are readable in the captured 1.10.82 dark editor, whereas the previous capture showed low contrast."
+    },
+    "android_native_primary": {
+      "run": 47037735737,
+      "status": "success",
+      "artifact": 15687953318,
+      "archive_bytes": 20453414,
+      "archive_sha256": "5977160bc7b116be4ebb07c5d7fec8e9e2d2edecbac474d07c6c6968f4092086",
+      "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b",
+      "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+      "qemu_uid0": 28,
+      "report_count": 27,
+      "original_png": 170,
+      "visual_review": {
+        "contact_sheets": 22,
+        "original_size": [
+          "dark-before-gc.png",
+          "notebook-board-api35/01-board-phone.png",
+          "workspace-api35/10-wide-localized-calendar.png"
+        ]
+      },
+      "manifest": {
+        "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b",
+        "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+        "archive_sha256": "5977160bc7b116be4ebb07c5d7fec8e9e2d2edecbac474d07c6c6968f4092086",
+        "root_evidence": {
+          "adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": ""
+          },
+          "calendar-typography-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "calendar-typography-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "editor-access-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "editor-access-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "editor-dates-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "editor-dates-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "editor-find-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "editor-find-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "home-system-back-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "home-widgets-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "home-widgets-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "launcher-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "launcher-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "restarting adbd as root\n"
+          },
+          "launcher-artwork-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "launcher-artwork-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "note-drawing-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "note-drawing-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "notebook-board-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "notebook-board-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "running-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "running-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "subtasks-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "subtasks-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "ui-motion-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "ui-motion-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "workspace-api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "workspace-api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          }
+        },
+        "reports": {
+          "calendar-typography-api28/calendar-typography-result.json": {
+            "status": "success",
+            "api": null,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "calendar-typography-api35/calendar-typography-result.json": {
+            "status": "success",
+            "api": null,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "editor-access-api28/editor-access-result.json": {
+            "status": "success",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "editor-access-api35/editor-access-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "editor-dates-api28/dates-result.json": {
+            "status": "success",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "editor-dates-api35/dates-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "editor-find-api28/find-result.json": {
+            "status": "success",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "editor-find-api35/find-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "home-system-back-api35/home-system-back-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "home-widgets-api28/home-widgets-result.json": {
+            "status": "success",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "home-widgets-api35/home-widgets-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "launcher-api28/launcher-result.json": {
+            "status": "success",
+            "api": null,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "launcher-api35/launcher-result.json": {
+            "status": "success",
+            "api": null,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "launcher-artwork-api28/artwork-result.json": {
+            "status": "success",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "launcher-artwork-api35/artwork-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "note-drawing-api28/drawing-result.json": {
+            "status": "success",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "note-drawing-api35/drawing-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "notebook-board-api28/notebook-board-result.json": {
+            "status": "success",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "notebook-board-api35/notebook-board-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "running-api28/running-result.json": {
+            "status": "success",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "running-api35/running-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "subtasks-api28/subtask-result.json": {
+            "status": "success",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "subtasks-api35/subtask-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "ui-motion-api28/motion-result.json": {
+            "status": "success",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "ui-motion-api35/motion-result.json": {
+            "status": "success",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "workspace-api28/workspace-result.json": {
+            "status": "pass",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          },
+          "workspace-api35/workspace-result.json": {
+            "status": "pass",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": null
+          }
+        },
+        "images": {
+          "accent_color-after-gc.png": {
+            "sha256": "e4b1172c2965564887b212bff9bf3c6b7d1b210b1d810431d538845d0cdc7579",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/accent_color-after-gc.png"
+          },
+          "calendar-typography-api28/calendar-font-menu-opened.png": {
+            "sha256": "54c489a9bc5c5606762e60d25afcf2b27117bf88310cbd6e9460c95d4334032c",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/calendar-font-menu-opened.png"
+          },
+          "calendar-typography-api28/calendar-reset-320.png": {
+            "sha256": "1e4579779b831b260e47a2836869dbb89b99498d7f21fb6aa22e20f78f2fac68",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/calendar-reset-320.png"
+          },
+          "calendar-typography-api28/calendar-selected-320.png": {
+            "sha256": "629929f3c19de9dc08b41134e9c0fe8a46709d74ac7678c107664283e28f3e94",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/calendar-selected-320.png"
+          },
+          "calendar-typography-api28/calendar-settings-reset-320.png": {
+            "sha256": "fee75c8e72d1bb9cad69b9234eec9b8affe39df95f57e66cc792f123c7a8a722",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/calendar-settings-reset-320.png"
+          },
+          "calendar-typography-api28/calendar-settings-selected-320.png": {
+            "sha256": "86b15e805cf293485e73d101a66ca34a118587e75ea8c9fa2ea70ae343f3917c",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/calendar-settings-selected-320.png"
+          },
+          "calendar-typography-api28/widget-font-menu-opened.png": {
+            "sha256": "c54ba24d82f6d194d00f42ecc99a0a1836b5795c7e77adf39f8a9fbb356b3d28",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-font-menu-opened.png"
+          },
+          "calendar-typography-api28/widget-month-default.png": {
+            "sha256": "c6a81af89a1fdd2de5c2ec64a2282c4b00f8e2492203a5d6f6ddbeced5f83c10",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-month-default.png"
+          },
+          "calendar-typography-api28/widget-month-large-system.png": {
+            "sha256": "5903630ffccf6c667c9c3236c21ca76d53b2f071bbc5e9ee41d2577ba84d1a98",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-month-large-system.png"
+          },
+          "calendar-typography-api28/widget-month-monospace.png": {
+            "sha256": "10541b30438bf019d76d55e580ee1eb1348a0318135f299ed4123f060853b340",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-month-monospace.png"
+          },
+          "calendar-typography-api28/widget-month-reopened.png": {
+            "sha256": "9608fee86aafd7c76cb50206c6953e86cffad1ab7abe2a25186c1b144247e793",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-month-reopened.png"
+          },
+          "calendar-typography-api28/widget-month-reset-large.png": {
+            "sha256": "10ee2fcb662c7f92f61023760c212d3066b3073ef8e8f123e4a194f370e045fb",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-month-reset-large.png"
+          },
+          "calendar-typography-api28/widget-settings-reset-large-320.png": {
+            "sha256": "0479c655a98f47d82b3623bb44795f24465b0e165771cf2f29ffb0870dd7984b",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-settings-reset-large-320.png"
+          },
+          "calendar-typography-api28/widget-settings-selected-320.png": {
+            "sha256": "a22dc621452d78a41fb581289c026e2ad972e5f81f3d4df9b81d9b7d98dfa31e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-settings-selected-320.png"
+          },
+          "calendar-typography-api28/widget-week-default.png": {
+            "sha256": "1dd437e2cbc94530cc8d171f96228461603bd8c1b0b0a89acadd21792a78eb1d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-week-default.png"
+          },
+          "calendar-typography-api28/widget-week-large-system.png": {
+            "sha256": "92aea2dfa22870d371c0e8d1b286c11f29fd99ff839fe5a1ce76befec918a200",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-week-large-system.png"
+          },
+          "calendar-typography-api28/widget-week-monospace.png": {
+            "sha256": "ac1e7bdd4e50cafc6bae2c2aea1774b3e1fed2d55f1fe615132c81697a127769",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-week-monospace.png"
+          },
+          "calendar-typography-api28/widget-week-reopened.png": {
+            "sha256": "1d6ddfb69038f31c326c64fbd55b47a1a8b2a40be7ce1814a427c4cfa36b6c50",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-week-reopened.png"
+          },
+          "calendar-typography-api28/widget-week-reset-large.png": {
+            "sha256": "8ac520d36157215f6260a31749a3df2785a8b665c1268da3f3b3c27701850331",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api28/widget-week-reset-large.png"
+          },
+          "calendar-typography-api35/calendar-font-menu-opened.png": {
+            "sha256": "7a4626c13b2ee381f6a7785127b4612aae04f29b56d2e69773bfabc564194475",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/calendar-font-menu-opened.png"
+          },
+          "calendar-typography-api35/calendar-reset-320.png": {
+            "sha256": "a37823a9f81251b16eefc90ecc9aee82aa324ab82342cb5457d71c5c31c987b3",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/calendar-reset-320.png"
+          },
+          "calendar-typography-api35/calendar-selected-320.png": {
+            "sha256": "3044fefec453da358269088587336f33781d935ec9b38c844884f8221f2c4eca",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/calendar-selected-320.png"
+          },
+          "calendar-typography-api35/calendar-settings-reset-320.png": {
+            "sha256": "bf9ff4fba15d4171ab8aac9599bed5fb45407d7723615fe87f17576a95b2be09",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/calendar-settings-reset-320.png"
+          },
+          "calendar-typography-api35/calendar-settings-selected-320.png": {
+            "sha256": "9489411a705fc457bde3dd89fbbadf503f849ad54c8dbf8e1d959a6819cd3a0c",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/calendar-settings-selected-320.png"
+          },
+          "calendar-typography-api35/widget-font-menu-opened.png": {
+            "sha256": "a90722da96fab10acff0773082469633c8fcdeb41ae8f00f412d5d597db4dc4e",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-font-menu-opened.png"
+          },
+          "calendar-typography-api35/widget-month-default.png": {
+            "sha256": "19c0563e33be135971e315e3275339dedd610a117d6e751041199958ff8e97b2",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-month-default.png"
+          },
+          "calendar-typography-api35/widget-month-large-system.png": {
+            "sha256": "d4f6cbf02834e021e01a176c976982ed2bbdb992d7a3a9a2d245ca50997584b8",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-month-large-system.png"
+          },
+          "calendar-typography-api35/widget-month-monospace.png": {
+            "sha256": "258b0cc0755bc22620f8ac79c031f761d5d5c30aed540fffd5c93540dd9192cd",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-month-monospace.png"
+          },
+          "calendar-typography-api35/widget-month-reopened.png": {
+            "sha256": "258b0cc0755bc22620f8ac79c031f761d5d5c30aed540fffd5c93540dd9192cd",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-month-reopened.png"
+          },
+          "calendar-typography-api35/widget-month-reset-large.png": {
+            "sha256": "e1087b259d3885b1f0b8649e6fd1e9b65821d269ce8e15077f806554098febee",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-month-reset-large.png"
+          },
+          "calendar-typography-api35/widget-settings-reset-large-320.png": {
+            "sha256": "6725af00531723277de4c85aa0d6d0122c6e4d409dc1776b45c013625d1ecf80",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-settings-reset-large-320.png"
+          },
+          "calendar-typography-api35/widget-settings-selected-320.png": {
+            "sha256": "ba1a85b5b0a380842fa80b5688986512a0c9bfddfa34cfba048ad97812596597",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-settings-selected-320.png"
+          },
+          "calendar-typography-api35/widget-week-default.png": {
+            "sha256": "1f7c5035c93d99c98ca8dcac27fe5e6c6ef216798f7394106399099dbcac9ce3",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-week-default.png"
+          },
+          "calendar-typography-api35/widget-week-large-system.png": {
+            "sha256": "dd700df2248ad6046f76cdd1fc9981dc39fd7ff4cce3959f5af069948d487aab",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-week-large-system.png"
+          },
+          "calendar-typography-api35/widget-week-monospace.png": {
+            "sha256": "1294c4ee6d757b63d874831a2dc1bc5b509c3e95442e0c4f1d1148bbd5b6a5cd",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-week-monospace.png"
+          },
+          "calendar-typography-api35/widget-week-reopened.png": {
+            "sha256": "1294c4ee6d757b63d874831a2dc1bc5b509c3e95442e0c4f1d1148bbd5b6a5cd",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-week-reopened.png"
+          },
+          "calendar-typography-api35/widget-week-reset-large.png": {
+            "sha256": "13b5cebe97d8c06e116dee4a1c26cc5da8f64d1f07f997f346cd3d57cb23c8f5",
+            "size": [
+              960,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/calendar-typography-api35/widget-week-reset-large.png"
+          },
+          "dark-before-gc.png": {
+            "sha256": "456261833c12ee172b8d9ec6c2c166faab2110928322fddc4c87d397ab62844c",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/dark-before-gc.png"
+          },
+          "editor-access-api28/private-after.png": {
+            "sha256": "66dada8bbd830fb737da681be1d07867a256e5c025e0a948b20d9a4a5f086dc3",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-access-api28/private-after.png"
+          },
+          "editor-access-api28/private-before.png": {
+            "sha256": "69b6b5c74ea1e7edeb1edd03c1d332c923cd5981eef755ccbed18db30c549f94",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-access-api28/private-before.png"
+          },
+          "editor-access-api28/second-locked.png": {
+            "sha256": "fb2344212298a3855d7cd9c659a19348d62e36e86286914a1369ba2f0f8335f8",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-access-api28/second-locked.png"
+          },
+          "editor-access-api35/private-after.png": {
+            "sha256": "35c4a44dc391983f23f29bca02f935a4ba69a5594d1d73004b3bc6716fe21b6d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-access-api35/private-after.png"
+          },
+          "editor-access-api35/private-before.png": {
+            "sha256": "2c1b38d2e9ab724ceb025d67d1454701d49f05b5fa99c4fbff9c6287c359c236",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-access-api35/private-before.png"
+          },
+          "editor-access-api35/second-locked.png": {
+            "sha256": "a9ea21d5f62152aa21d7ec098ed32ad910362285a51eedb15ae2a06e4bb1584b",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-access-api35/second-locked.png"
+          },
+          "editor-dates-api28/dates-before.png": {
+            "sha256": "4e5f6dacc8cd63e1ed02b78fe8c2dca8ef1ce041fb833a72522d150ab43de3f8",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-dates-api28/dates-before.png"
+          },
+          "editor-dates-api28/dates-edited.png": {
+            "sha256": "50e7709a65592607cb59d4c62386b87a3d65641d4757cbe657e867c0140beff3",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-dates-api28/dates-edited.png"
+          },
+          "editor-dates-api28/dates-hidden-by-keyboard.png": {
+            "sha256": "eb0589ed20cf35d491ed78d7d22d8925d604e88036af182917f236bf9c102c12",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-dates-api28/dates-hidden-by-keyboard.png"
+          },
+          "editor-dates-api28/dates-restarted.png": {
+            "sha256": "977da1a3aa1342a41a3f54a73f1e425a0ae5fce051f6bf29abe1cb9a955125a3",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-dates-api28/dates-restarted.png"
+          },
+          "editor-dates-api35/dates-before.png": {
+            "sha256": "631b340e8228ee9313daab65ac5804877709f9e3fe39ca8f67d8fc46f9b1fd1b",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-dates-api35/dates-before.png"
+          },
+          "editor-dates-api35/dates-edited.png": {
+            "sha256": "2cfe865da8ee900c8b2c5a44b19c564c09a21e1853f2cb67c48d314ea15c0f9d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-dates-api35/dates-edited.png"
+          },
+          "editor-dates-api35/dates-hidden-by-keyboard.png": {
+            "sha256": "d99316e735d411de566280976c12d3d324578290baeeba839465be272a8651dc",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-dates-api35/dates-hidden-by-keyboard.png"
+          },
+          "editor-dates-api35/dates-restarted.png": {
+            "sha256": "a2a6a585fe79ca80618f428ac9581844efc5fa563db2bf355c5cbae39b05581b",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-dates-api35/dates-restarted.png"
+          },
+          "editor-find-api28/find-after-stop.png": {
+            "sha256": "4d40acd93e916c30dd293709aa2d2c72b975fd319a27c68ca2df772895825a6b",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api28/find-after-stop.png"
+          },
+          "editor-find-api28/find-case-first.png": {
+            "sha256": "b765639e3579fcd5ad8393b66c91a38aef9d5f154473170e9788c6cad84d1469",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api28/find-case-first.png"
+          },
+          "editor-find-api28/find-case-last.png": {
+            "sha256": "9cb81f3851305bd294b01ce161e978a5eaf98b5a613f2f8cc7a18610db06986a",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api28/find-case-last.png"
+          },
+          "editor-find-api28/find-cleared.png": {
+            "sha256": "a1010c79c69f4447762e917e973425b92ada538e05c2e21a6cb46894a45c1c6c",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api28/find-cleared.png"
+          },
+          "editor-find-api28/find-first.png": {
+            "sha256": "3c223a58eafdccb4c8f4172491831b7605e712199ff0b3a92711008410180d62",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api28/find-first.png"
+          },
+          "editor-find-api28/find-next.png": {
+            "sha256": "d3c9951df645d4a8c4d89744cd19899a1cd5c37d5c96cae8fbdffa775bb9e434",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api28/find-next.png"
+          },
+          "editor-find-api28/find-previous.png": {
+            "sha256": "a976544e8eb9641719204c25be706ae34c144c7355ca1bb85a11abeb237e658d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api28/find-previous.png"
+          },
+          "editor-find-api28/find-reopened.png": {
+            "sha256": "71ab54f486a5d29c30a3e37405974dedca3234891647cd9f20f91e0a5e0af838",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api28/find-reopened.png"
+          },
+          "editor-find-api28/find-third.png": {
+            "sha256": "a976544e8eb9641719204c25be706ae34c144c7355ca1bb85a11abeb237e658d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api28/find-third.png"
+          },
+          "editor-find-api28/find-wrap.png": {
+            "sha256": "e4734165bd299a6a461ebfab90e5eae5dc86f3ccc845ae2be497873c88e467a5",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api28/find-wrap.png"
+          },
+          "editor-find-api35/find-after-stop.png": {
+            "sha256": "5821cc7bab71f1f941087d7505fc2924afbc9fb4b6ee51203c0b6d921a091f36",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api35/find-after-stop.png"
+          },
+          "editor-find-api35/find-case-first.png": {
+            "sha256": "9f18348fe78df42556772f5b9230f7eaffb66bd44cc144b3a5a53ad73d4c7f6e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api35/find-case-first.png"
+          },
+          "editor-find-api35/find-case-last.png": {
+            "sha256": "ad0a33017801771c491a165956c99d6f74c1d4aba081a8874480688009eda727",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api35/find-case-last.png"
+          },
+          "editor-find-api35/find-cleared.png": {
+            "sha256": "5229ec7cec948345dd3bdfb5af598982a49569568ab6e2b5d73b9599f1394cef",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api35/find-cleared.png"
+          },
+          "editor-find-api35/find-first.png": {
+            "sha256": "7fc8890ce4babf4dea7609260d7640ce7c73d4b9ac1b82c4d9f53eb1f7b02762",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api35/find-first.png"
+          },
+          "editor-find-api35/find-next.png": {
+            "sha256": "369d5dab429d94810859a6fe581280b957b3db31c330fb079ac7509b5460e373",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api35/find-next.png"
+          },
+          "editor-find-api35/find-previous.png": {
+            "sha256": "7eb729ab393333c6bd8426e25b0b379c7bb56eddbb13967fc451cd83f6d00c18",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api35/find-previous.png"
+          },
+          "editor-find-api35/find-reopened.png": {
+            "sha256": "6047b121d0373d5df7efce1d2aada5966caee06db3397e47a2c649b7da88140d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api35/find-reopened.png"
+          },
+          "editor-find-api35/find-third.png": {
+            "sha256": "7eb729ab393333c6bd8426e25b0b379c7bb56eddbb13967fc451cd83f6d00c18",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api35/find-third.png"
+          },
+          "editor-find-api35/find-wrap.png": {
+            "sha256": "d106dc311589f5bb101302717c8bb0bb5ccadfb8afe8392a3e00167e7e18eaa0",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/editor-find-api35/find-wrap.png"
+          },
+          "font_scale-after-gc.png": {
+            "sha256": "b97443ae08819adfa43af6695054ac63b373e5efd309e803933ce6c28c26e191",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/font_scale-after-gc.png"
+          },
+          "home-system-back-api35/drawer-closed-by-edge.png": {
+            "sha256": "89d43f44a3da296b37441269dd567bb59e67420f2bd1dbf05b038b837312d239",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-system-back-api35/drawer-closed-by-edge.png"
+          },
+          "home-system-back-api35/first-edge-keeps-notels-open.png": {
+            "sha256": "4d6639b033b8b1290ea7c15a89510691b0f95d67635e3c47fcb4b2fd4f973a04",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-system-back-api35/first-edge-keeps-notels-open.png"
+          },
+          "home-system-back-api35/second-edge-returns-to-launcher.png": {
+            "sha256": "5992c9a166a5f4e206370c57e88a16b9735c587370fedcb0dd2ae735edd52f14",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-system-back-api35/second-edge-returns-to-launcher.png"
+          },
+          "home-widgets-api28/calendar-button-1x1.png": {
+            "sha256": "18cf4128c92b8f9c36630bccc2d5d804822caafd9df563a6a1ffeb5ad7b53ea4",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api28/calendar-button-1x1.png"
+          },
+          "home-widgets-api28/calendar-opened-from-widget.png": {
+            "sha256": "d8d684fb8c24c2ea00bdc2e26a04b069e41c779558f44dc5b22c32dcd49cea1b",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api28/calendar-opened-from-widget.png"
+          },
+          "home-widgets-api28/new-note-from-widget.png": {
+            "sha256": "111ba52adbe9a0b752d4c6f30162b9c1f9346ca112d01367c4c0a15064631da3",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api28/new-note-from-widget.png"
+          },
+          "home-widgets-api28/note-opened-from-widget.png": {
+            "sha256": "2e1f799db10f37ea9a0b021b8991546fcabb900caafcb4764d55413380a61b86",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api28/note-opened-from-widget.png"
+          },
+          "home-widgets-api28/notes-widget-scrolled.png": {
+            "sha256": "14ba9ae6e254ff5eeaad53fa132d463e960f723bd6f7dde08a946600b70fc53f",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api28/notes-widget-scrolled.png"
+          },
+          "home-widgets-api28/notes-widget-top.png": {
+            "sha256": "47e2c89b362ce0db0e965e84138fc12f2aadad0b38bb87d86ef4a79784dc89f9",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api28/notes-widget-top.png"
+          },
+          "home-widgets-api35/calendar-button-1x1.png": {
+            "sha256": "74ff32ef2aefcdeb8ab625dc7a69479bd8274fe3ba91657e08fc12f347b32150",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api35/calendar-button-1x1.png"
+          },
+          "home-widgets-api35/calendar-opened-from-widget.png": {
+            "sha256": "248d52e916c9b6101c346dd8c5b83bc054439da6e92c0952d43635e01aa973d5",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api35/calendar-opened-from-widget.png"
+          },
+          "home-widgets-api35/new-note-from-widget.png": {
+            "sha256": "e425dae1b2a9289a81367bbbcf9315cdc23eab3f737980823dc598f93a14979d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api35/new-note-from-widget.png"
+          },
+          "home-widgets-api35/note-opened-from-widget.png": {
+            "sha256": "d6f3ed9ad9167b03c40412d2f6bf9d7c52524ef3808816610685bbb4a34ecb4d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api35/note-opened-from-widget.png"
+          },
+          "home-widgets-api35/notes-widget-scrolled.png": {
+            "sha256": "9312bcfd39d917b90939d3cf1f7c569daa1dcbd1db11a6c9efc2a91aa5060e69",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api35/notes-widget-scrolled.png"
+          },
+          "home-widgets-api35/notes-widget-top.png": {
+            "sha256": "271b2d4bb651f14e46ec694c93ba6c896bdca8ea01a1f27bf2a57c7e96b465aa",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/home-widgets-api35/notes-widget-top.png"
+          },
+          "launcher-api28/launcher-FrostedIcon-selected.png": {
+            "sha256": "a33e0526f154ed860e3e7fc5c03fa6a73edf2511fd3ae9d09cea03ecc443a304",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-api28/launcher-FrostedIcon-selected.png"
+          },
+          "launcher-api28/launcher-GlassIcon-selected.png": {
+            "sha256": "9ed2f47d1c40817baea4bf1a67b56bc40276853e74df333058a41643c313ebd7",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-api28/launcher-GlassIcon-selected.png"
+          },
+          "launcher-api28/launcher-PaperIcon-selected.png": {
+            "sha256": "da055fd9e227ce3e80a6983710295cfcab8591674269dbf4366e42e44bed0d2a",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-api28/launcher-PaperIcon-selected.png"
+          },
+          "launcher-api35/launcher-FrostedIcon-selected.png": {
+            "sha256": "a5b0bb02bc83a0b59c5de8c4debd9c503ee178ec292e8052533bc19c3bdb8472",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-api35/launcher-FrostedIcon-selected.png"
+          },
+          "launcher-api35/launcher-GlassIcon-selected.png": {
+            "sha256": "12e49ca4aeff9912294fda8a6c838400bbfa8df6f98d137e7602e6f2d3dba808",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-api35/launcher-GlassIcon-selected.png"
+          },
+          "launcher-api35/launcher-PaperIcon-selected.png": {
+            "sha256": "0a17b1b76221ec8819452d7c9e5ee575b9d92af5e447a4f8b59a8d1f2df22f3e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-api35/launcher-PaperIcon-selected.png"
+          },
+          "launcher-artwork-api28/icon-48.png": {
+            "sha256": "b63934764d1670726876f721635032e4587a4bea8c11215baab8c0512d29c7c6",
+            "size": [
+              126,
+              126
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-artwork-api28/icon-48.png"
+          },
+          "launcher-artwork-api28/icon-96.png": {
+            "sha256": "80803132942441f7716b7e3ff32d1c0af4cb5e164659bb6f9128bc1edbbab31b",
+            "size": [
+              252,
+              252
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-artwork-api28/icon-96.png"
+          },
+          "launcher-artwork-api28/icon-launcher.png": {
+            "sha256": "5488291b562fbd6da7e0ac06936f454a7432265c0d1a8261426e449474ca86ff",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-artwork-api28/icon-launcher.png"
+          },
+          "launcher-artwork-api28/icon-planner.png": {
+            "sha256": "85ccd4e0cabfde80dede65cd7b6e87e4498d4df5de2975824351bffd5c68939a",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-artwork-api28/icon-planner.png"
+          },
+          "launcher-artwork-api28/icon-settings-preview.png": {
+            "sha256": "d45a59ce20522ddff55868a643d4acd9a907b66efbb5105f476b277e70292aa3",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-artwork-api28/icon-settings-preview.png"
+          },
+          "launcher-artwork-api35/icon-48.png": {
+            "sha256": "2598c1d372a793a0980bb0c263e894446d901aab633c3413504aadb407730262",
+            "size": [
+              126,
+              126
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-artwork-api35/icon-48.png"
+          },
+          "launcher-artwork-api35/icon-96.png": {
+            "sha256": "84c3a2f4cb3499a6dc5914114e4eead6c5e03c60fa3062e9d7b32713683795e4",
+            "size": [
+              252,
+              252
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-artwork-api35/icon-96.png"
+          },
+          "launcher-artwork-api35/icon-launcher.png": {
+            "sha256": "40448437679a347b1be69ec5460d47a9e5a46b596185ea7d2a611685ea288ece",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-artwork-api35/icon-launcher.png"
+          },
+          "launcher-artwork-api35/icon-planner.png": {
+            "sha256": "70f7c044ea1c6cda5264d4b2dc9a1ab604535fbc4609778016d73d292da6c03a",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-artwork-api35/icon-planner.png"
+          },
+          "launcher-artwork-api35/icon-settings-preview.png": {
+            "sha256": "c26c2c4eb63952cd08eef122c839110dfbe6cfe38d2ed41cf380de42cea992d5",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/launcher-artwork-api35/icon-settings-preview.png"
+          },
+          "note-drawing-api28/drawing-finger.png": {
+            "sha256": "abf9395497be97607d22ec4754f8be5fb6c5e803203512fa633f3dee707be64d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/note-drawing-api28/drawing-finger.png"
+          },
+          "note-drawing-api28/drawing-reopened.png": {
+            "sha256": "c2deed2cb1a4003b944d90667db9da7c1c0ea3a641c1ca52b0e9919f63d36b0f",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/note-drawing-api28/drawing-reopened.png"
+          },
+          "note-drawing-api28/drawing-stylus.png": {
+            "sha256": "d06c6632b2761fe00fd0b23b74a748eec1e96909972bbc4a20f001645ab7a0e8",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/note-drawing-api28/drawing-stylus.png"
+          },
+          "note-drawing-api28/drawing-taller.png": {
+            "sha256": "12805ef73b0929a85f0d37faec7562991b4acdceac2b2e6cc2264656ab93159e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/note-drawing-api28/drawing-taller.png"
+          },
+          "note-drawing-api28/drawing-wider.png": {
+            "sha256": "de550c3259048a9bfde4ee301b409e366358b5108634a1f36d279b50bb7b177e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/note-drawing-api28/drawing-wider.png"
+          },
+          "note-drawing-api35/drawing-finger.png": {
+            "sha256": "dd4535f99b0414dd280b956ec8a989f140ca321d0b7881f05bfc85cd6df79721",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/note-drawing-api35/drawing-finger.png"
+          },
+          "note-drawing-api35/drawing-reopened.png": {
+            "sha256": "f90f534d583e55c03cca1ed6e7f409c045f1805a350b44c3ced5baa9143b1f8d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/note-drawing-api35/drawing-reopened.png"
+          },
+          "note-drawing-api35/drawing-stylus.png": {
+            "sha256": "04acbf02c26d261b9fa40058b8c48a12407c222a67a08e157594ee933a6cce29",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/note-drawing-api35/drawing-stylus.png"
+          },
+          "note-drawing-api35/drawing-taller.png": {
+            "sha256": "a810d50dcf2b411c8c4c180ef64d1340155f6e7edcf461e53ef69417d576e925",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/note-drawing-api35/drawing-taller.png"
+          },
+          "note-drawing-api35/drawing-wider.png": {
+            "sha256": "e4d5ee0c1c053f4dad25e63096113f5680e9a24eb19a43683c987b7fc13c1b2c",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/note-drawing-api35/drawing-wider.png"
+          },
+          "notebook-board-api28/01-board-phone.png": {
+            "sha256": "64ad0e8e1dc891da8577dfa975716f37b2e6b1d7ff3f042b73c42dfaf3b23ebf",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/01-board-phone.png"
+          },
+          "notebook-board-api28/01-board-wide.png": {
+            "sha256": "f87beb75e6c3594681577590b094cabd35efc0f10cff7effcfb4bedc5ae31cfe",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/01-board-wide.png"
+          },
+          "notebook-board-api28/01-compare-wide.png": {
+            "sha256": "b4520b67ce5a77f5972815b4216fbdbd9ef68f6a538a5a8f0418fa83c56a8e67",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/01-compare-wide.png"
+          },
+          "notebook-board-api28/01-completed-wide.png": {
+            "sha256": "a5d29a338b47cc6f8e92252db1a9387b048b2bf4f8fbeaea5b32bb1f3e8bffed",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/01-completed-wide.png"
+          },
+          "notebook-board-api28/01-picker-phone.png": {
+            "sha256": "9d6ecb0b73ab191378e8fca6113ece795b77337b8c6b351070df8fc92ebd13dd",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/01-picker-phone.png"
+          },
+          "notebook-board-api28/02-card-actions-phone.png": {
+            "sha256": "5e09e989322e7eaf7bb7b8a0009311f1e476100c813d71a79ad465b18b1149da",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/02-card-actions-phone.png"
+          },
+          "notebook-board-api28/03-editor-phone.png": {
+            "sha256": "ea622f76724c55ef25f6e243d6d1ae63b71b044c70689837776d9c3e77829b29",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/03-editor-phone.png"
+          },
+          "notebook-board-api28/03-editor-tools-phone.png": {
+            "sha256": "731e38fb5298d04d584accc73baf884395d2917b9be146b0a94b54e716085c43",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/03-editor-tools-phone.png"
+          },
+          "notebook-board-api28/03-task-editor-phone.png": {
+            "sha256": "b6e6ad55174ed5c008d09c3c6ccb6ecb0700995eb03b404b8694229c096d4ffe",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/03-task-editor-phone.png"
+          },
+          "notebook-board-api28/03-task-editor-wide.png": {
+            "sha256": "af92f9332a62812c95e740c166226391a68eed09e4657e1d19946a833b51f091",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/03-task-editor-wide.png"
+          },
+          "notebook-board-api28/03-task-tools-wide.png": {
+            "sha256": "c85e427218d2e8bf17752ee4fe3a5818e906af6717323dc06fb10834e152921f",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/03-task-tools-wide.png"
+          },
+          "notebook-board-api28/04-column-color-wide.png": {
+            "sha256": "f0fe7f36d212b069e1994db23b7e16ef563af8c3cdbd8611e269e019c3644b4d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/04-column-color-wide.png"
+          },
+          "notebook-board-api28/05-note-color-phone.png": {
+            "sha256": "fd0c745dbebad4d4e73099db9f0309592c68bdaa50ca101b0a3c06c1b7c231d1",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api28/05-note-color-phone.png"
+          },
+          "notebook-board-api35/01-board-phone.png": {
+            "sha256": "23ce5ce7c2f983162e56d5f59ec08a529ab6522eff43be6f155d9097c29277ef",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/01-board-phone.png"
+          },
+          "notebook-board-api35/01-board-wide.png": {
+            "sha256": "300b8b3e2a43cfb08fc5b3e17159b3491aea717f56fcad34ac71956281b48c68",
+            "size": [
+              1500,
+              1050
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/01-board-wide.png"
+          },
+          "notebook-board-api35/01-compare-wide.png": {
+            "sha256": "7d9c07458433772a62945e02699fd77cd8444c13d4a7588c62ece107593dab2d",
+            "size": [
+              1500,
+              1050
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/01-compare-wide.png"
+          },
+          "notebook-board-api35/01-completed-wide.png": {
+            "sha256": "253f293e0d58d828bdb56199f1c430805a2e93f56eb98de02b9c0035960cd577",
+            "size": [
+              1500,
+              1050
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/01-completed-wide.png"
+          },
+          "notebook-board-api35/01-picker-phone.png": {
+            "sha256": "68f1eb94b7e3f1421edbef87be625477e9cde0ce665455bab99e692535d959ce",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/01-picker-phone.png"
+          },
+          "notebook-board-api35/02-card-actions-phone.png": {
+            "sha256": "9fd7e01f22ee54d572c116623c3a8f8d21bc1e4fb101b7ff4d3693ce8fb7589d",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/02-card-actions-phone.png"
+          },
+          "notebook-board-api35/03-editor-phone.png": {
+            "sha256": "3e8026190f4121f167bb0fccc7fe3a73cbf8f94c4c5c07d4e732e74f545d48e7",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/03-editor-phone.png"
+          },
+          "notebook-board-api35/03-editor-tools-phone.png": {
+            "sha256": "79976acc580cd48cc5a784e85a9a9df72984542e7ac6c3113d0e5cde55a572be",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/03-editor-tools-phone.png"
+          },
+          "notebook-board-api35/03-task-editor-phone.png": {
+            "sha256": "e95b9976a328bf017ebd03f9c8dd9c2215bb01ee600fa971ad95808b9bc3047a",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/03-task-editor-phone.png"
+          },
+          "notebook-board-api35/03-task-editor-wide.png": {
+            "sha256": "7a4b836893607212695520a6630e3bebfd47d7f09be9cfc81d3be78fdef007c3",
+            "size": [
+              1500,
+              1050
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/03-task-editor-wide.png"
+          },
+          "notebook-board-api35/03-task-tools-wide.png": {
+            "sha256": "d0fa56ffdad2013b59898f1cbe462b2e3d838f9ba1f8b8d3f68ddf41eaaffb8f",
+            "size": [
+              1500,
+              1050
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/03-task-tools-wide.png"
+          },
+          "notebook-board-api35/04-column-color-wide.png": {
+            "sha256": "a0059508dccc3d52c9078990c4ebdc8d287e469412fd9853f3f7fb8b81ea0510",
+            "size": [
+              1500,
+              1050
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/04-column-color-wide.png"
+          },
+          "notebook-board-api35/05-note-color-phone.png": {
+            "sha256": "6dd3958841825c85782e201ee48207fe70415863f74960afb2d59cddbf4db875",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/notebook-board-api35/05-note-color-phone.png"
+          },
+          "running-api28/running-native.png": {
+            "sha256": "0410856ddf71f95b794058ac14bfb23432cb8ccde47870635e9499a157a09b1f",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/running-api28/running-native.png"
+          },
+          "running-api35/running-native.png": {
+            "sha256": "b66e1413f4ef557ad8f114a8a140649d5f68c640f7cd9afca17dee4f2de87893",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/running-api35/running-native.png"
+          },
+          "subtasks-api28/subtask-inline-created.png": {
+            "sha256": "b5b97e61c819e236a792459f8870fea8fde2ff5313ed9de3250537592e5188d5",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/subtasks-api28/subtask-inline-created.png"
+          },
+          "subtasks-api28/subtask-native.png": {
+            "sha256": "a14f40644cec12d3d209d69ffc6a821874cdf7d1cb51eef4cb50ab3ed39fea68",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/subtasks-api28/subtask-native.png"
+          },
+          "subtasks-api35/subtask-inline-created.png": {
+            "sha256": "36be1a7685bf93500657d4d227725d6a86bcf7d8de06b8c0093cc39f02cdb347",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/subtasks-api35/subtask-inline-created.png"
+          },
+          "subtasks-api35/subtask-native.png": {
+            "sha256": "03e1011b906978ffd53c179d7d15aeb6ae1b33201d85bf8979efc20b10a3f955",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/subtasks-api35/subtask-native.png"
+          },
+          "theme_mode-after-gc.png": {
+            "sha256": "9804bc7483924137f95b2a2c158c421aa4482c7d76a7f03f5426b54543f880da",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/theme_mode-after-gc.png"
+          },
+          "ui-motion-api28/motion-reopened-off.png": {
+            "sha256": "943a6a5ddc97cf328f5887bf85bb62a58724ffd0cba5e9094ec162892dd8024e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/ui-motion-api28/motion-reopened-off.png"
+          },
+          "ui-motion-api28/motion-system-off.png": {
+            "sha256": "57d1f23229b6d4e0a93a1f869faffeb3ab394a63681d6563784ff19fbf34cfd0",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/ui-motion-api28/motion-system-off.png"
+          },
+          "ui-motion-api35/motion-reopened-off.png": {
+            "sha256": "329a159655b191f91224f711b33ef432bd14029837808f2e0aa8ce8173fd5222",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/ui-motion-api35/motion-reopened-off.png"
+          },
+          "ui-motion-api35/motion-system-off.png": {
+            "sha256": "2346d340c5436585b2e2e585b924209e2786692b4458d757f3f54d7bf731a5d6",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/ui-motion-api35/motion-system-off.png"
+          },
+          "workspace-api28/01-objects.png": {
+            "sha256": "72f2451ee6e7513610b36f9f077cad265514e6300c125a3e63afb29bd2c8567c",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api28/01-objects.png"
+          },
+          "workspace-api28/02-board-menu.png": {
+            "sha256": "1f10910fd9f77f45be9bfeebe1dc05902751975e3c3d2a8c248d74c4ec199587",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api28/02-board-menu.png"
+          },
+          "workspace-api28/04-analytics.png": {
+            "sha256": "ea8d39cf94c3dfe91fa68ed9aa11b45cd749c0ffa77a9fcb31de9b47f9c64ca6",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api28/04-analytics.png"
+          },
+          "workspace-api28/05-manual-analytics.png": {
+            "sha256": "55f7f27248d0c605bba68e74e1425bb1beec49141b6bf14f25bc46ffcaa76aa8",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api28/05-manual-analytics.png"
+          },
+          "workspace-api28/06-narrow-date.png": {
+            "sha256": "fd243c496cad676b13bbb911ade408f0d592867671ddcf7871c97f770204ae6b",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api28/06-narrow-date.png"
+          },
+          "workspace-api28/03-reordered-queue.png": {
+            "sha256": "ec31051e8d24ef526a35144b7686f47df6fb77eb7e1c3b7396391fd379eaa558",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api28/03-reordered-queue.png"
+          },
+          "workspace-api28/07-saved-analytics.png": {
+            "sha256": "798a31481af67e4af5b809f58dd81150bc07d8d55166cd74817c63ad984e2589",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api28/07-saved-analytics.png"
+          },
+          "workspace-api35/01-objects.png": {
+            "sha256": "519d74e4ccb237ca6cefbb4f5133b650f62b86cfdc9f7b270f16be115a326242",
+            "size": [
+              400,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/01-objects.png"
+          },
+          "workspace-api35/02-board-menu.png": {
+            "sha256": "d9e9e02654c496e5b721b9ed03df4bd724c9e974ac5aae2ab55c1353dadb453d",
+            "size": [
+              400,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/02-board-menu.png"
+          },
+          "workspace-api35/03-reordered-queue.png": {
+            "sha256": "bddb1e727c5b9b31af3bf551116db73653768f4222a63c6ad2c20f49329f3358",
+            "size": [
+              400,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/03-reordered-queue.png"
+          },
+          "workspace-api35/04-analytics.png": {
+            "sha256": "c8a67adf3287707242113dc356c35d8f2f98c6b9fc23f07f070b17d3a90381ef",
+            "size": [
+              400,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/04-analytics.png"
+          },
+          "workspace-api35/05-manual-analytics.png": {
+            "sha256": "6c7cb764a94911746d9408750fd9aff429f1f607106e2c192879ea39e6ef48e7",
+            "size": [
+              400,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/05-manual-analytics.png"
+          },
+          "workspace-api35/06-narrow-date.png": {
+            "sha256": "6e7f5f3431f7358ba73b65eede66390967ef5e43d13fd9f2003751281339967d",
+            "size": [
+              400,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/06-narrow-date.png"
+          },
+          "workspace-api35/07-saved-analytics.png": {
+            "sha256": "29a7e3f9761ad9ea39f5d4afe31470bbfe1b77c3c0348dc51e257e9bd2666c01",
+            "size": [
+              400,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/07-saved-analytics.png"
+          },
+          "workspace-api35/08-large-workspace.png": {
+            "sha256": "9cb7bd38b7ba2f1fc5f7f1ec62ba020a393e240ba5f69f4f40e74da340516da1",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/08-large-workspace.png"
+          },
+          "workspace-api35/09-board-in-large-workspace.png": {
+            "sha256": "1c6fe73da61198e293a1e18733e519a4eec15b65de7dd02435c0b4841b7f1db6",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/09-board-in-large-workspace.png"
+          },
+          "workspace-api35/10-wide-localized-calendar.png": {
+            "sha256": "c20da3cba2a7b8328bf3236ff660e79fb973060bb5c9cf51b9f7705259eeb94b",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/10-wide-localized-calendar.png"
+          },
+          "workspace-api35/11-search-object-destination.png": {
+            "sha256": "bc0b6096d3d140752119b4ff815b9925d9a63d5870c19bab48a6eea367bbc218",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/11-search-object-destination.png"
+          },
+          "workspace-api35/12-long-queue-drop.png": {
+            "sha256": "ad8cae90e03229273a8c96ed99b9a6e355f617dd1f1ed9274e9b7dd9b44acc4b",
+            "size": [
+              540,
+              1000
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-primary-native/workspace-api35/12-long-queue-drop.png"
+          }
+        }
+      }
+    },
+    "android_native_corrective": {
+      "run": 47040913611,
+      "status": "success",
+      "cancelled_duplicate": 47040914176,
+      "duplicate_started_jobs": 0,
+      "artifact": 15688785461,
+      "archive_bytes": 5730337,
+      "archive_sha256": "4bdaf905082aca292cadcbdc7af5eb57ceb33cc81856bed15281957f8f46949e",
+      "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b",
+      "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+      "qemu_uid0": 12,
+      "report_count": 12,
+      "original_png": 68,
+      "visual_review": {
+        "contact_sheets": 9,
+        "original_size": [
+          "quick/api35/public-target.png",
+          "widget/api35/zone-after.png"
+        ],
+        "fixture_day": "Quick-note caller passes 2026-11-29 explicitly. The zone-change widget shows December 2026 and refresh evidence matches the reports."
+      },
+      "manifest": {
+        "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b",
+        "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+        "archive_sha256": "4bdaf905082aca292cadcbdc7af5eb57ceb33cc81856bed15281957f8f46949e",
+        "root_evidence": {
+          "capacity/api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "capacity/api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "large/api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "restarting adbd as root\n"
+          },
+          "large/api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "restarting adbd as root\n"
+          },
+          "peer/api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "peer/api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "posted/api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "posted/api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "quick/api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "quick/api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "widget/api28/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          },
+          "widget/api35/adb-root.json": {
+            "qemu_verified": true,
+            "uid": 0,
+            "root_returncode": 0,
+            "root_diagnostic": "adbd is already running as root\n"
+          }
+        },
+        "reports": {
+          "capacity/api28/capacity-observations.json": {
+            "status": "actual_corrective_probe_success_NOT_full_release_gate",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "capacity/api35/capacity-observations.json": {
+            "status": "actual_corrective_probe_success_NOT_full_release_gate",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "large/api28/large-note-observations.json": {
+            "status": "actual_corrective_probe_success_NOT_full_release_gate",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "large/api35/large-note-observations.json": {
+            "status": "actual_corrective_probe_success_NOT_full_release_gate",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "peer/api28/peer-observations.json": {
+            "status": "actual_corrective_probe_success_NOT_full_release_gate",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "peer/api35/peer-observations.json": {
+            "status": "actual_corrective_probe_success_NOT_full_release_gate",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "posted/api28/posted-observations.json": {
+            "status": "actual_corrective_probe_success_NOT_full_release_gate",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "posted/api35/posted-observations.json": {
+            "status": "actual_corrective_probe_success_NOT_full_release_gate",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "quick/api28/quick-intent-observations.json": {
+            "status": "actual_corrective_probe_success_NOT_full_release_gate",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "quick/api35/quick-intent-observations.json": {
+            "status": "actual_corrective_probe_success_NOT_full_release_gate",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "widget/api28/widget-clock-result.json": {
+            "status": "actual_widget_clock_corrective_success_NOT_full_release_gate",
+            "api": 28,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          },
+          "widget/api35/widget-clock-result.json": {
+            "status": "actual_widget_clock_corrective_success_NOT_full_release_gate",
+            "api": 35,
+            "apk_sha256": "2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b",
+            "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b"
+          }
+        },
+        "images": {
+          "capacity/api28/large-home.png": {
+            "sha256": "a8b3ff0af6431709e6aceb68d7117c74efeafd8f6fb641d949cd656ce2c30f09",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/capacity/api28/large-home.png"
+          },
+          "capacity/api28/small-home.png": {
+            "sha256": "32366e23a3b98c51c2df006592cb7aff4268f3141fc9e2d73e72f4f1797d94e5",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/capacity/api28/small-home.png"
+          },
+          "capacity/api35/large-home.png": {
+            "sha256": "dcbf605935dae145f466985943b6587fb217576d8e573131d8f094cef39a8b40",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/capacity/api35/large-home.png"
+          },
+          "capacity/api35/small-home.png": {
+            "sha256": "44f59e0795d28c3e6e8fe01aa86c05a1c596c3080f87450f783b6d4aec549e83",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/capacity/api35/small-home.png"
+          },
+          "large/api28/large-open.png": {
+            "sha256": "3c20d66e8f6ab8fd5e4a1389d48f74a36bd54f64c794626e43e413d13fe800b6",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/large/api28/large-open.png"
+          },
+          "large/api28/small-open.png": {
+            "sha256": "9843ef2ad178620390e3af188b06c0e599e2ebda6a1912ee21c8e72adcbf9d98",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/large/api28/small-open.png"
+          },
+          "large/api35/large-open.png": {
+            "sha256": "2cd3b6c27a707a1f211de34987da26e1d2d615e21e560b0c631c212fd5a1175e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/large/api35/large-open.png"
+          },
+          "large/api35/small-open.png": {
+            "sha256": "bdae03a0641716caad31b78d7791d2606c33ca10d657a73528e848bebd09df1f",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/large/api35/small-open.png"
+          },
+          "peer/api28/plain-control-after-favorite.png": {
+            "sha256": "b552d767e3fa4e1a6475040e43ceff6ab8933cca3d6d0749e6f3e0565bd0c783",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/plain-control-after-favorite.png"
+          },
+          "peer/api28/plain-control-first.png": {
+            "sha256": "82998adbcc8cd8b0d9998ec4438fc11bd21a86ce19d95136a11fa630f4c610a9",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/plain-control-first.png"
+          },
+          "peer/api28/plain-peer-after-favorite.png": {
+            "sha256": "896b28d2acc7278e5eccd36626bc77ba8f80a2e3ff6a2eaa349b5e1ab63efe9e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/plain-peer-after-favorite.png"
+          },
+          "peer/api28/plain-peer-first.png": {
+            "sha256": "0b9e87340d82370480c835621e211687060f27182c8d6736444e38d6fdbe852b",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/plain-peer-first.png"
+          },
+          "peer/api28/plain-peer-returned.png": {
+            "sha256": "d20ed6af940899059ccdf9e1c709a3b0358510984e6b2b16af7740889e2edec8",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/plain-peer-returned.png"
+          },
+          "peer/api28/plain-peer-second-saved.png": {
+            "sha256": "03aa52021105e250185b9405f962227bb7ac6883d8c68bad507e8e63f4a9b6bc",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/plain-peer-second-saved.png"
+          },
+          "peer/api28/task-control-after-favorite.png": {
+            "sha256": "47cf3c196623a44e182e4fbf1f594f994353fb56dfbbeccc25959319f7795e31",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/task-control-after-favorite.png"
+          },
+          "peer/api28/task-control-first.png": {
+            "sha256": "cc9b4930f9159445dbc30f97e402abba2f586b6e3a3eedb7bf5e07598e62509f",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/task-control-first.png"
+          },
+          "peer/api28/task-peer-after-favorite.png": {
+            "sha256": "5750cefaa3146249263cafb60e0b8d8e5620dbb7c79bf0ebb20e591b7f5018fc",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/task-peer-after-favorite.png"
+          },
+          "peer/api28/task-peer-first.png": {
+            "sha256": "38c12f279e35ff42c9169f8e3d8a28f7f2902fcab2a4eab79c693b066ff9c1ce",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/task-peer-first.png"
+          },
+          "peer/api28/task-peer-returned.png": {
+            "sha256": "2007adf3ff3ac0d70fbf3c76ad0c5f544db7349c86f6d845c9afbf3a9c0649fa",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/task-peer-returned.png"
+          },
+          "peer/api28/task-peer-second-saved.png": {
+            "sha256": "06e47336dfae0a7018b6e4d5306595673568eaadc433c8c86b9357c7a15e3519",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api28/task-peer-second-saved.png"
+          },
+          "peer/api35/plain-control-after-favorite.png": {
+            "sha256": "4fa0c09ca1b55407b8a0c3329535e1228c0d08468e562c2d9518003ce47446be",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/plain-control-after-favorite.png"
+          },
+          "peer/api35/plain-control-first.png": {
+            "sha256": "c910d7df283d13ba1773a219daffe2f9781671502c1bb39370aed669c787476d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/plain-control-first.png"
+          },
+          "peer/api35/plain-peer-after-favorite.png": {
+            "sha256": "5b0f9a1b914715f7805c8b93d4f37713f4bddcdce4bd11e3037485aac4d5379c",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/plain-peer-after-favorite.png"
+          },
+          "peer/api35/plain-peer-first.png": {
+            "sha256": "4984c6e5a7ff0aa8a18cd49eca18f53b5880a6f8bf88037a5d18e058ad5b7c3d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/plain-peer-first.png"
+          },
+          "peer/api35/plain-peer-returned.png": {
+            "sha256": "151878c18d625324aba71d19d2e7713224122c6f47ea79586aff1cce32f52ac6",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/plain-peer-returned.png"
+          },
+          "peer/api35/plain-peer-second-saved.png": {
+            "sha256": "817e6c09e5096916ac2953c1220177558a2c0ad17e291dcd9dfe8bd64b6fde66",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/plain-peer-second-saved.png"
+          },
+          "peer/api35/task-control-after-favorite.png": {
+            "sha256": "ee55ae7367cb37a90de94f8e9a946015499c8b95017be22cd4e31a61ed84c661",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/task-control-after-favorite.png"
+          },
+          "peer/api35/task-control-first.png": {
+            "sha256": "23b11b6e4e404dc945eca60bf0488a2e803b7b36f567b39f9bed9d58490fcd0d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/task-control-first.png"
+          },
+          "peer/api35/task-peer-after-favorite.png": {
+            "sha256": "405b31f30e8ef4d18c277b729e00769e5a8157e03f1207595ebde018aeb96bef",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/task-peer-after-favorite.png"
+          },
+          "peer/api35/task-peer-first.png": {
+            "sha256": "4f1b6f7ead33547def92e6ce1d988235940d7c51e33c5ab11c1cea9dac0c6f83",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/task-peer-first.png"
+          },
+          "peer/api35/task-peer-returned.png": {
+            "sha256": "118062def531c16e420dc3b11b7b91b3e9014ff71840f47790616e5b3675ac8a",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/task-peer-returned.png"
+          },
+          "peer/api35/task-peer-second-saved.png": {
+            "sha256": "631e852f250b10801d6018cfafda37fed677708559cc9e3ef40bc2a4041fd9be",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/peer/api35/task-peer-second-saved.png"
+          },
+          "posted/api28/notifications-after.png": {
+            "sha256": "84d0064894d288a188674692a841c6b8fc562fe8246dcc8fd2e8ed516b88de77",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/posted/api28/notifications-after.png"
+          },
+          "posted/api28/notifications-before.png": {
+            "sha256": "d5a66713e798b181a7d890e941271e69014414c8b96b775b2bbefe5318a24457",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/posted/api28/notifications-before.png"
+          },
+          "posted/api28/protect-dialog.png": {
+            "sha256": "da21f3dc858b4c25cfc7102cd48d2b7b462ee94b91e8ff7cf8f5f9d33896aa9e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/posted/api28/protect-dialog.png"
+          },
+          "posted/api28/protected-menu.png": {
+            "sha256": "c3681da11759fc6abd5881e027590fdd170259d5004e06b6e192086521d99a68",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/posted/api28/protected-menu.png"
+          },
+          "posted/api35/notifications-after.png": {
+            "sha256": "b44f3fea4f46d0c4e6e0bb096ccef44b3349ab8a06c8a25af7efce49e9c7c7e5",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/posted/api35/notifications-after.png"
+          },
+          "posted/api35/notifications-before.png": {
+            "sha256": "89c5d401c95fdcdf749eff6a46fbf129fcbe8843c0b4280ea3b938149c86619d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/posted/api35/notifications-before.png"
+          },
+          "posted/api35/protect-dialog.png": {
+            "sha256": "ae4ca9ce67715d3e5ced2138eedd1f36a1c3d6dee29e9e1b6142a088188e05f0",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/posted/api35/protect-dialog.png"
+          },
+          "posted/api35/protected-menu.png": {
+            "sha256": "1166cb0a8b011d309342addbe44748e777fde3c9f157f8d3cbd99a1472fbcf97",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/posted/api35/protected-menu.png"
+          },
+          "quick/api28/empty-caller.png": {
+            "sha256": "56575ffe463286696b9e34dcb93c4449e1c5581b26a467c0a3b89dfadf2f8d1e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api28/empty-caller.png"
+          },
+          "quick/api28/empty-target.png": {
+            "sha256": "b40c0d8a22769cf5755e60ca2f4742cfda724903063532c25895f5435434ebbe",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api28/empty-target.png"
+          },
+          "quick/api28/protected-caller.png": {
+            "sha256": "5e81d602f0c6ac1b8fcd678164ace84096d469a518c175782c10bcdcf2732dea",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api28/protected-caller.png"
+          },
+          "quick/api28/protected-target.png": {
+            "sha256": "377c4b048dc128209824ded95ec203b028bc2373c82e097b430ad372b0a979f8",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api28/protected-target.png"
+          },
+          "quick/api28/public-caller.png": {
+            "sha256": "95ffce9f824bf9f3ce66f5b4d60cbf0198be2ad411e0e5c875bf37d3028cb6d4",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api28/public-caller.png"
+          },
+          "quick/api28/public-target.png": {
+            "sha256": "cbf07c8fb3c6d95a8a768465b2abb37605e5236457c4e6bd4d07b9e77a65c79f",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api28/public-target.png"
+          },
+          "quick/api35/empty-caller.png": {
+            "sha256": "920799f50e340907fb08866a34d948d6d4727983b00e85828143074e3e3b052e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api35/empty-caller.png"
+          },
+          "quick/api35/empty-target.png": {
+            "sha256": "ec7cee31c8ede6743bc4adc0801fdfd91620e521e386ffb299b9e87fb19e47c3",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api35/empty-target.png"
+          },
+          "quick/api35/protected-caller.png": {
+            "sha256": "e4007f2729aab15fba798519d876d4715f9beb5a2b52d56fc38721f686de0348",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api35/protected-caller.png"
+          },
+          "quick/api35/protected-target.png": {
+            "sha256": "25e0b03341feb8046d5aea3961b6db21a34fb966cff1c13cddf1f8bf8f8a7a09",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api35/protected-target.png"
+          },
+          "quick/api35/public-caller.png": {
+            "sha256": "8c7379839e90b882e77b2749d830029853d99364c582705a99b57b127fbd210f",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api35/public-caller.png"
+          },
+          "quick/api35/public-target.png": {
+            "sha256": "96864fa18127c06c3b8123ccca08c2d328fb902364cba99dfaa44ebe5d6619ea",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/quick/api35/public-target.png"
+          },
+          "widget/api28/bound.png": {
+            "sha256": "1e631ebdd1250f413b1c7442183efb10bf2d9379b7256ff0caa77089a519812d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api28/bound.png"
+          },
+          "widget/api28/date-after.png": {
+            "sha256": "1e631ebdd1250f413b1c7442183efb10bf2d9379b7256ff0caa77089a519812d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api28/date-after.png"
+          },
+          "widget/api28/date-stale.png": {
+            "sha256": "1eefa490347e50551a1f4623379c428531639784d3eeec2775a3209e9869e7b4",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api28/date-stale.png"
+          },
+          "widget/api28/deleted.png": {
+            "sha256": "3ffa1f32d2cbde84a1d79cca8a30bb0e25d982b8f82cebd2232fa562585d55aa",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api28/deleted.png"
+          },
+          "widget/api28/time-after.png": {
+            "sha256": "1e631ebdd1250f413b1c7442183efb10bf2d9379b7256ff0caa77089a519812d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api28/time-after.png"
+          },
+          "widget/api28/time-stale.png": {
+            "sha256": "1eefa490347e50551a1f4623379c428531639784d3eeec2775a3209e9869e7b4",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api28/time-stale.png"
+          },
+          "widget/api28/zone-after.png": {
+            "sha256": "1e631ebdd1250f413b1c7442183efb10bf2d9379b7256ff0caa77089a519812d",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api28/zone-after.png"
+          },
+          "widget/api28/zone-stale.png": {
+            "sha256": "1eefa490347e50551a1f4623379c428531639784d3eeec2775a3209e9869e7b4",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api28/zone-stale.png"
+          },
+          "widget/api35/bound.png": {
+            "sha256": "3ca7def5001f34dede8f4ab423d44b18063d79f963fafc2c45169233f621b759",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api35/bound.png"
+          },
+          "widget/api35/date-after.png": {
+            "sha256": "3ca7def5001f34dede8f4ab423d44b18063d79f963fafc2c45169233f621b759",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api35/date-after.png"
+          },
+          "widget/api35/date-stale.png": {
+            "sha256": "33ea0a0da0d23fb4b23cc8f91ce794eacf09c59a018630bbcb56df890d0df04e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api35/date-stale.png"
+          },
+          "widget/api35/deleted.png": {
+            "sha256": "b2ec5ded76accdb1b012441d1d0675e573a836b557d5bc0c27c8f0251d20b6f6",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api35/deleted.png"
+          },
+          "widget/api35/time-after.png": {
+            "sha256": "3ca7def5001f34dede8f4ab423d44b18063d79f963fafc2c45169233f621b759",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api35/time-after.png"
+          },
+          "widget/api35/time-stale.png": {
+            "sha256": "33ea0a0da0d23fb4b23cc8f91ce794eacf09c59a018630bbcb56df890d0df04e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api35/time-stale.png"
+          },
+          "widget/api35/zone-after.png": {
+            "sha256": "3ca7def5001f34dede8f4ab423d44b18063d79f963fafc2c45169233f621b759",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api35/zone-after.png"
+          },
+          "widget/api35/zone-stale.png": {
+            "sha256": "33ea0a0da0d23fb4b23cc8f91ce794eacf09c59a018630bbcb56df890d0df04e",
+            "size": [
+              1080,
+              1920
+            ],
+            "file": "/workspace/scratch/notels-refactor-independent/fix82-corrective-native/widget/api35/zone-stale.png"
+          }
+        }
+      }
+    },
+    "windows_normal_launch": {
+      "run": 47032750945,
+      "job": 144001368766,
+      "artifact": 15683174941,
+      "archive_bytes": 50621,
+      "archive_sha256": "6be7d13b890b4abad0080d937ddf89bc50f7ea18e3c59781cb361c138f6d0b51",
+      "workflow_source": "6a67f5256d0bb979675283bddb16d01bee1161f1",
+      "tested_portable_run": 47029011715,
+      "tested_portable_artifact": 15683052912,
+      "failed_preliminary_run": 47032460425,
+      "images_sha256": {
+        "fresh.png": "6846e2d155c2bb12eb164c6f55ec08612fde950f6ffdb8d523b99bc41c582144",
+        "reopened.png": "b1abb11f19aeb6b92f24576d07d31816576f02db9277c406cc941b870c2529ad"
+      },
+      "observed": "The identical portable build opened fresh and previously saved libraries in ordinary startup, including the reopened task deadline. Mouse assertions covered queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, editor save-on-back and restoring Today after clearing a deadline. The capture enumerated the visible child SunAwtFrame."
+    }
   },
   "base": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
   "windows_date_exe": {
