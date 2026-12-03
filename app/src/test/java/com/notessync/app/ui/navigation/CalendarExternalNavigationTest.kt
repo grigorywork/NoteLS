@@ -24,6 +24,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
+import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = Application::class, qualifiers = "ru-w320dp-h800dp")
@@ -49,6 +50,38 @@ class CalendarExternalNavigationTest {
     private fun launchAgain() { compose.runOnIdle {
         InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(compose.activity, intent)
     } }
+
+    @Test fun calendarOpensTheDateMenuForNotesAndTasks() {
+        val db = AppDatabase.get(RuntimeEnvironment.getApplication())
+        val day = LocalDate.now().toEpochDay()
+        val scheduledNote = NoteEntity(title = "Note from the calendar", content = "Original note", dayKey = day)
+        val scheduledTask = NoteEntity(title = "Task from the calendar", content = "Original task", dayKey = day, isTask = true)
+        val ids = runBlocking {
+            listOf(db.noteDao().upsert(scheduledNote), db.noteDao().upsert(scheduledTask))
+        }
+
+        await(hasContentDescription("Показать дела дня"))
+        compose.onNodeWithContentDescription("Показать дела дня").performClick()
+        for ((entry, id) in listOf(scheduledNote, scheduledTask).zip(ids)) {
+            val row = hasText(entry.title) and hasClickAction()
+            await(row)
+            compose.onNode(row).performClick()
+            await(hasTestTag("editor-calendar-day"))
+            compose.onNodeWithTag("editor-calendar-day").performClick()
+            compose.onNodeWithText("Перенести на другой день").assertIsEnabled()
+            compose.onNodeWithText("Дублировать на день").performClick()
+            compose.onNodeWithText("Дублировать").performClick()
+            await(hasText("Копия создана"))
+            val saved = runBlocking { db.noteDao().getForDayRange(day, day).filter { it.title == entry.title } }
+            assertEquals(2, saved.size)
+            assertEquals(id, saved.single { it.syncId == entry.syncId }.id)
+            assertTrue(saved.all { it.isTask == entry.isTask && it.content == entry.content })
+
+            compose.onNodeWithContentDescription("Назад").performClick()
+            await(hasText("Дела дня"))
+        }
+    }
+
     @Test fun `cold repeated and restored calendar launches retain a single calendar with normal Back navigation`() {
         await(hasContentDescription("Предыдущий месяц")); compose.onNodeWithText("Календарь").assertIsDisplayed()
         launchAgain(); await(hasContentDescription("Предыдущий месяц"))

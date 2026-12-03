@@ -91,8 +91,9 @@ jobs:
           $jar = [IO.Compression.ZipFile]::OpenRead($icons[0].FullName)
           try {
             $classes = @($jar.Entries | Where-Object FullName -Like '*.class')
-            if ($classes.Count -ne 21 -or -not $jar.GetEntry('META-INF/material-icons.txt') -or
-                -not $jar.GetEntry('androidx/compose/material/icons/filled/FontDownloadKt.class')) {
+            if ($classes.Count -ne 22 -or -not $jar.GetEntry('META-INF/material-icons.txt') -or
+                -not $jar.GetEntry('androidx/compose/material/icons/filled/FontDownloadKt.class') -or
+                -not $jar.GetEntry('androidx/compose/material/icons/filled/CalendarMonthKt.class')) {
               throw 'Missing expected Material icons or license'
             }
           } finally { $jar.Dispose() }
