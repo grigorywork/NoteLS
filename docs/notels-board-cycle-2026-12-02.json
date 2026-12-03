@@ -821,7 +821,7 @@
   },
   "audit": {
     "target_active_ms": 14400000,
-    "active_ms": 5430024,
+    "active_ms": 10829091,
     "intervals": [
       {
         "scope": "Аудит переносимой модели доски и сохранения очереди на Android и Windows",
@@ -1622,6 +1622,816 @@
         "excluded_ms": 0,
         "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
         "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:04:55.522+00:00",
+        "ended_at_utc": "2026-12-02T23:05:56.062+00:00",
+        "active_ms": 60534,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:05:56.062+00:00",
+        "ended_at_utc": "2026-12-02T23:06:56.553+00:00",
+        "active_ms": 60486,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:06:56.553+00:00",
+        "ended_at_utc": "2026-12-02T23:07:56.649+00:00",
+        "active_ms": 60090,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:07:56.649+00:00",
+        "ended_at_utc": "2026-12-02T23:08:56.709+00:00",
+        "active_ms": 60054,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:08:56.709+00:00",
+        "ended_at_utc": "2026-12-02T23:09:56.956+00:00",
+        "active_ms": 60242,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:09:56.957+00:00",
+        "ended_at_utc": "2026-12-02T23:10:56.965+00:00",
+        "active_ms": 60002,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:10:56.965+00:00",
+        "ended_at_utc": "2026-12-02T23:11:57.038+00:00",
+        "active_ms": 60067,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:11:57.038+00:00",
+        "ended_at_utc": "2026-12-02T23:12:57.257+00:00",
+        "active_ms": 60214,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:12:57.257+00:00",
+        "ended_at_utc": "2026-12-02T23:13:57.396+00:00",
+        "active_ms": 60133,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:13:57.396+00:00",
+        "ended_at_utc": "2026-12-02T23:14:57.861+00:00",
+        "active_ms": 60458,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:14:57.861+00:00",
+        "ended_at_utc": "2026-12-02T23:15:58.585+00:00",
+        "active_ms": 60719,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:15:58.585+00:00",
+        "ended_at_utc": "2026-12-02T23:16:59.046+00:00",
+        "active_ms": 60457,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:16:59.047+00:00",
+        "ended_at_utc": "2026-12-02T23:17:59.207+00:00",
+        "active_ms": 60155,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:17:59.207+00:00",
+        "ended_at_utc": "2026-12-02T23:18:59.501+00:00",
+        "active_ms": 60288,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:18:59.501+00:00",
+        "ended_at_utc": "2026-12-02T23:19:59.547+00:00",
+        "active_ms": 60043,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:19:59.548+00:00",
+        "ended_at_utc": "2026-12-02T23:21:00.239+00:00",
+        "active_ms": 60684,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:21:00.239+00:00",
+        "ended_at_utc": "2026-12-02T23:22:00.420+00:00",
+        "active_ms": 60175,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:22:00.420+00:00",
+        "ended_at_utc": "2026-12-02T23:23:01.066+00:00",
+        "active_ms": 60641,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
+        "workload_id": "persistence-linux-sustained"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:24:01.024+00:00",
+        "ended_at_utc": "2026-12-02T23:25:01.059+00:00",
+        "active_ms": 60030,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:25:01.059+00:00",
+        "ended_at_utc": "2026-12-02T23:26:01.234+00:00",
+        "active_ms": 60166,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:26:01.234+00:00",
+        "ended_at_utc": "2026-12-02T23:27:01.486+00:00",
+        "active_ms": 60247,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:27:01.486+00:00",
+        "ended_at_utc": "2026-12-02T23:28:02.276+00:00",
+        "active_ms": 60785,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:28:02.277+00:00",
+        "ended_at_utc": "2026-12-02T23:29:02.674+00:00",
+        "active_ms": 60393,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:29:02.674+00:00",
+        "ended_at_utc": "2026-12-02T23:30:03.420+00:00",
+        "active_ms": 60741,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:30:03.420+00:00",
+        "ended_at_utc": "2026-12-02T23:31:03.777+00:00",
+        "active_ms": 60350,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:31:03.777+00:00",
+        "ended_at_utc": "2026-12-02T23:32:04.883+00:00",
+        "active_ms": 61098,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:32:04.883+00:00",
+        "ended_at_utc": "2026-12-02T23:33:04.979+00:00",
+        "active_ms": 60091,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:33:04.979+00:00",
+        "ended_at_utc": "2026-12-02T23:34:05.496+00:00",
+        "active_ms": 60512,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:34:05.496+00:00",
+        "ended_at_utc": "2026-12-02T23:35:05.557+00:00",
+        "active_ms": 60055,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:35:05.557+00:00",
+        "ended_at_utc": "2026-12-02T23:36:06.019+00:00",
+        "active_ms": 60457,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:36:06.020+00:00",
+        "ended_at_utc": "2026-12-02T23:37:06.061+00:00",
+        "active_ms": 60036,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:37:06.061+00:00",
+        "ended_at_utc": "2026-12-02T23:38:06.162+00:00",
+        "active_ms": 60096,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:38:06.162+00:00",
+        "ended_at_utc": "2026-12-02T23:39:06.403+00:00",
+        "active_ms": 60236,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:39:06.403+00:00",
+        "ended_at_utc": "2026-12-02T23:40:06.484+00:00",
+        "active_ms": 60076,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:40:06.484+00:00",
+        "ended_at_utc": "2026-12-02T23:41:06.553+00:00",
+        "active_ms": 60065,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:41:06.553+00:00",
+        "ended_at_utc": "2026-12-02T23:42:06.714+00:00",
+        "active_ms": 60155,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:42:06.714+00:00",
+        "ended_at_utc": "2026-12-02T23:43:06.799+00:00",
+        "active_ms": 60078,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:43:06.799+00:00",
+        "ended_at_utc": "2026-12-02T23:44:06.932+00:00",
+        "active_ms": 60129,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:44:06.933+00:00",
+        "ended_at_utc": "2026-12-02T23:45:07.511+00:00",
+        "active_ms": 60573,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:45:07.511+00:00",
+        "ended_at_utc": "2026-12-02T23:46:07.715+00:00",
+        "active_ms": 60198,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:46:07.716+00:00",
+        "ended_at_utc": "2026-12-02T23:47:07.738+00:00",
+        "active_ms": 60016,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:47:07.738+00:00",
+        "ended_at_utc": "2026-12-02T23:48:07.996+00:00",
+        "active_ms": 60253,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:48:07.996+00:00",
+        "ended_at_utc": "2026-12-02T23:49:09.053+00:00",
+        "active_ms": 61052,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:49:09.053+00:00",
+        "ended_at_utc": "2026-12-02T23:50:09.852+00:00",
+        "active_ms": 60792,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:50:09.853+00:00",
+        "ended_at_utc": "2026-12-02T23:51:10.554+00:00",
+        "active_ms": 60697,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:51:10.554+00:00",
+        "ended_at_utc": "2026-12-02T23:52:10.855+00:00",
+        "active_ms": 60296,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:52:10.855+00:00",
+        "ended_at_utc": "2026-12-02T23:53:11.428+00:00",
+        "active_ms": 60569,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:53:11.428+00:00",
+        "ended_at_utc": "2026-12-02T23:54:11.540+00:00",
+        "active_ms": 60105,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:54:11.540+00:00",
+        "ended_at_utc": "2026-12-02T23:55:11.598+00:00",
+        "active_ms": 60053,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:55:11.598+00:00",
+        "ended_at_utc": "2026-12-02T23:56:11.890+00:00",
+        "active_ms": 60285,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:56:11.890+00:00",
+        "ended_at_utc": "2026-12-02T23:57:12.230+00:00",
+        "active_ms": 60335,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:57:12.231+00:00",
+        "ended_at_utc": "2026-12-02T23:58:12.478+00:00",
+        "active_ms": 60241,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:58:12.478+00:00",
+        "ended_at_utc": "2026-12-02T23:59:12.578+00:00",
+        "active_ms": 60090,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-02T23:59:12.579+00:00",
+        "ended_at_utc": "2026-12-03T00:00:12.876+00:00",
+        "active_ms": 60291,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:00:12.876+00:00",
+        "ended_at_utc": "2026-12-03T00:01:13.077+00:00",
+        "active_ms": 60195,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:01:13.077+00:00",
+        "ended_at_utc": "2026-12-03T00:02:13.091+00:00",
+        "active_ms": 60008,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:02:13.091+00:00",
+        "ended_at_utc": "2026-12-03T00:03:13.257+00:00",
+        "active_ms": 60160,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:03:13.257+00:00",
+        "ended_at_utc": "2026-12-03T00:04:13.374+00:00",
+        "active_ms": 60111,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:04:13.374+00:00",
+        "ended_at_utc": "2026-12-03T00:05:14.078+00:00",
+        "active_ms": 60698,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:05:14.078+00:00",
+        "ended_at_utc": "2026-12-03T00:06:14.176+00:00",
+        "active_ms": 60092,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:06:14.176+00:00",
+        "ended_at_utc": "2026-12-03T00:07:14.358+00:00",
+        "active_ms": 60176,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:07:14.358+00:00",
+        "ended_at_utc": "2026-12-03T00:08:14.717+00:00",
+        "active_ms": 60352,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:08:14.717+00:00",
+        "ended_at_utc": "2026-12-03T00:09:15.204+00:00",
+        "active_ms": 60481,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:09:15.204+00:00",
+        "ended_at_utc": "2026-12-03T00:10:15.797+00:00",
+        "active_ms": 60587,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:10:15.798+00:00",
+        "ended_at_utc": "2026-12-03T00:11:16.090+00:00",
+        "active_ms": 60286,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:11:16.091+00:00",
+        "ended_at_utc": "2026-12-03T00:12:16.271+00:00",
+        "active_ms": 60175,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:12:16.272+00:00",
+        "ended_at_utc": "2026-12-03T00:13:16.950+00:00",
+        "active_ms": 60672,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:13:16.950+00:00",
+        "ended_at_utc": "2026-12-03T00:14:17.432+00:00",
+        "active_ms": 60475,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:14:17.432+00:00",
+        "ended_at_utc": "2026-12-03T00:15:17.764+00:00",
+        "active_ms": 60327,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:15:17.764+00:00",
+        "ended_at_utc": "2026-12-03T00:16:17.788+00:00",
+        "active_ms": 60018,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:16:17.788+00:00",
+        "ended_at_utc": "2026-12-03T00:17:18.468+00:00",
+        "active_ms": 60673,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:17:18.468+00:00",
+        "ended_at_utc": "2026-12-03T00:18:18.585+00:00",
+        "active_ms": 60111,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:18:18.585+00:00",
+        "ended_at_utc": "2026-12-03T00:19:19.410+00:00",
+        "active_ms": 60820,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:19:19.410+00:00",
+        "ended_at_utc": "2026-12-03T00:20:19.504+00:00",
+        "active_ms": 60087,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:20:19.504+00:00",
+        "ended_at_utc": "2026-12-03T00:21:20.324+00:00",
+        "active_ms": 60814,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:21:20.324+00:00",
+        "ended_at_utc": "2026-12-03T00:22:21.013+00:00",
+        "active_ms": 60681,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:22:21.013+00:00",
+        "ended_at_utc": "2026-12-03T00:23:21.024+00:00",
+        "active_ms": 60005,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:23:21.024+00:00",
+        "ended_at_utc": "2026-12-03T00:24:21.154+00:00",
+        "active_ms": 60124,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:24:21.154+00:00",
+        "ended_at_utc": "2026-12-03T00:25:21.874+00:00",
+        "active_ms": 60714,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:25:21.874+00:00",
+        "ended_at_utc": "2026-12-03T00:26:22.004+00:00",
+        "active_ms": 60124,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:26:22.005+00:00",
+        "ended_at_utc": "2026-12-03T00:27:22.068+00:00",
+        "active_ms": 60057,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:27:22.068+00:00",
+        "ended_at_utc": "2026-12-03T00:28:22.246+00:00",
+        "active_ms": 60171,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:28:22.246+00:00",
+        "ended_at_utc": "2026-12-03T00:29:22.513+00:00",
+        "active_ms": 60262,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:29:22.513+00:00",
+        "ended_at_utc": "2026-12-03T00:30:22.712+00:00",
+        "active_ms": 60193,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:30:22.712+00:00",
+        "ended_at_utc": "2026-12-03T00:31:22.979+00:00",
+        "active_ms": 60262,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:31:22.979+00:00",
+        "ended_at_utc": "2026-12-03T00:32:23.320+00:00",
+        "active_ms": 60335,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:32:23.320+00:00",
+        "ended_at_utc": "2026-12-03T00:33:23.771+00:00",
+        "active_ms": 60445,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "started_at_utc": "2026-12-03T00:33:23.771+00:00",
+        "ended_at_utc": "2026-12-03T00:33:55.062+00:00",
+        "active_ms": 31288,
+        "excluded_ms": 0,
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "workload_id": "persistence-linux-resumed"
+      },
+      {
+        "scope": "Android 1.10.80 DEX Room 23 SQL on host SQLite 3.53.1",
+        "started_at_utc": "2026-12-03T00:33:55.881+00:00",
+        "ended_at_utc": "2026-12-03T00:34:56.286+00:00",
+        "active_ms": 60001,
+        "excluded_ms": 0,
+        "evidence": "Compiled Room 23 statements from signed APK artifact 15660912537 independently replayed on host SQLite 3.53.1",
+        "workload_id": "android-room-sql-sustained"
+      },
+      {
+        "scope": "Android 1.10.80 DEX Room 23 SQL on host SQLite 3.53.1",
+        "started_at_utc": "2026-12-03T00:34:56.287+00:00",
+        "ended_at_utc": "2026-12-03T00:35:56.679+00:00",
+        "active_ms": 60003,
+        "excluded_ms": 0,
+        "evidence": "Compiled Room 23 statements from signed APK artifact 15660912537 independently replayed on host SQLite 3.53.1",
+        "workload_id": "android-room-sql-sustained"
       }
     ],
     "measured_workloads": {
@@ -1671,16 +2481,43 @@
       "persistence-linux-sustained": {
         "source": "e2f232332ccc8f19231c0281353c4f05611fdc06",
         "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
-        "rows": 7,
-        "active_ns": 421969126873,
+        "rows": 25,
+        "active_ns": 1507418399925,
         "outcomes": {
-          "queue_persistence:passed": 359,
-          "archive_restore:passed": 359,
-          "peer_persistence:passed": 358
+          "queue_persistence:passed": 1228,
+          "archive_restore:passed": 1228,
+          "peer_persistence:passed": 1227
         },
         "example_failures": {},
         "evidence": "Published NoteLS Windows JAR artifact 15654050725 with matching Linux SQLite resources, no Windows GUI",
-        "interval_report_sha256": "5936be55d713efcb9a6cd50991a6b5db8c24f35fd78a59d580a86291803cd683"
+        "interval_report_sha256": "7f9a3f40c563277c2a8f03859f54126709daa63ec9d2879bfcde552027780fe8"
+      },
+      "persistence-linux-resumed": {
+        "source": "e2f232332ccc8f19231c0281353c4f05611fdc06",
+        "scope": "Linux · Windows release bytecode · 9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "rows": 70,
+        "active_ns": 4193656316191,
+        "outcomes": {
+          "queue_persistence:passed": 3415,
+          "archive_restore:passed": 3415,
+          "peer_persistence:passed": 3414
+        },
+        "example_failures": {},
+        "evidence": "Published NoteLS Windows JAR 15654050725 after environment replacement, distinct seeds, Linux JVM",
+        "interval_report_sha256": "91023e1754b39523a115ad90a75b4fd90233badda1b03ade7cdb817ecc6e6474"
+      },
+      "android-room-sql-sustained": {
+        "source": "291d9cae4dc3b8e4b1e4a9499e64e5c3b0cf2f3a",
+        "scope": "Android 1.10.80 DEX Room 23 SQL on host SQLite 3.53.1",
+        "rows": 2,
+        "active_ns": 120005259996,
+        "outcomes": {
+          "owner_and_view_scope:passed": 21045,
+          "transactional_board_update:passed": 21044
+        },
+        "example_failures": {},
+        "evidence": "Compiled Room 23 statements from signed APK artifact 15660912537 independently replayed on host SQLite 3.53.1",
+        "interval_report_sha256": "8a4869800732d0f56bd0377c73b9e03af79bb0fe9a933653f64e92fc4c2b7d57"
       }
     },
     "baseline_main": "e6ff441",
@@ -2144,7 +2981,35 @@
             "maximum_rank_length": 256,
             "last_order_survived_reopen": true
           }
-        ]
+        ],
+        "rank_space_analysis": {
+          "first_ignored_move": 1103,
+          "same_integer_position": 0,
+          "rank_lengths": [
+            34,
+            256
+          ],
+          "remaining_valid_rank_strings": "3253727480391965388885938813356431718780836599301504",
+          "common_prefix_length": 34,
+          "compatibility_witness": {
+            "released_allocator_returned_unchanged": true,
+            "manual_fixture_rank_accepted_by_existing_codec": true,
+            "only_requested_card_changed": true,
+            "payload_bytes": 1833,
+            "rank_length": 256
+          }
+        },
+        "independent_repository_observation": {
+          "commit": "e3c8309ad60b99f33d3aa34662876ff6613276ba",
+          "first_unchanged_operation": 1124,
+          "clock_credited_to_this_task": false
+        },
+        "equal_rank_merge_control": {
+          "valid_equal_rank_and_distinct_ids_converge": true,
+          "old_allocator_rejects_valid_exact_rank_tie": true,
+          "existing_comparator_places_middle_uuid_between_bounds": true,
+          "no_data_migration_required_for_tie_key": true
+        }
       }
     },
     "native_attempts": [
@@ -2839,9 +3704,80 @@
     },
     "scheduling": {
       "other_gradle_run": 46989876028,
-      "explanation": "Existing repository Gradle audit launched independently; active runs monitored. Timed persistence uses exact packaged Windows classes and corresponding native SQLite resource on the Linux JVM. The staged API28/35 checks use the verified code101 APK. No product fixes are in progress."
+      "explanation": "Existing repository Gradle audit launched independently; active runs monitored. Timed persistence uses exact packaged Windows classes and corresponding native SQLite resource on the Linux JVM. The staged API28/35 checks use the verified code101 APK. No product fixes are in progress.",
+      "published_checkpoint": "724ca29",
+      "windows_run": {
+        "session": 87467,
+        "pid": 7659,
+        "target_seconds": 5700,
+        "log": "audit-windows-persistence-sustained/intervals.jsonl",
+        "closed_prefix_active_ns": 1507418399925,
+        "reason_unfinished": "Execution environment was replaced after the last complete interval. The interrupted tail is excluded."
+      },
+      "queued_room_sql": {
+        "session": 23173,
+        "depends_on": "audit-windows-persistence-resumed/result.json",
+        "target_seconds": 3710,
+        "log": "audit-android-room-sustained.jsonl",
+        "active_count_overlap_allowed": false,
+        "state": "running",
+        "pid": 8352,
+        "runtime": "Host SQLite 3.53.1; exact Room SQL and schema from the signed Android 1.10.80 artifact."
+      },
+      "optional_prebuilt_native_worktree": "persistence-checkout",
+      "prebuilt_report_normalized_commit": "806475d",
+      "windows_resumed": {
+        "session": 23173,
+        "target_seconds": 4193,
+        "log": "audit-windows-persistence-resumed/intervals.jsonl",
+        "new_seed": 202722031
+      }
     },
-    "checkpoint_utc": "2026-12-02T23:06:08.008136+00:00"
+    "android_room_sql_pilot": {
+      "log": {
+        "scope": "Android 1.10.80 DEX Room 23 SQL on host SQLite 3.53.1",
+        "source": "291d9cae4dc3b8e4b1e4a9499e64e5c3b0cf2f3a",
+        "started_at_utc": "2026-12-02T23:01:51.450+00:00",
+        "ended_at_utc": "2026-12-02T23:01:55.475+00:00",
+        "active_ns": 4003121329,
+        "total_active_ns": 4003121329,
+        "outcomes": {
+          "owner_and_view_scope:passed": 454,
+          "transactional_board_update:passed": 453
+        },
+        "example_failures": {}
+      },
+      "clock_credited": false,
+      "scope": "Five stored Room queries and 35 DDL statements from the code101 signed APK exercised on host SQLite. No Android UI or platform perf claim."
+    },
+    "fix_hypotheses_for_after_audit": {
+      "stage_identity": "Reserve all exact stage IDs before case-insensitive name fallback. Test reused stage identity, placement and analytics plus same-name fallback.",
+      "queue": "Old allocator reserves full UUID suffix even with representable space. Preserve normal placements and use a bounded adjacent rank or existing rank tie when needed. Recheck comparator, old wire support, persistence, offline merge and undo. Guard genuinely unrepresentable placement without mutating data.",
+      "android_bars": "Drive the status bar from resolved app appearance, test API28 and API35 with both system modes and live changes. Inspect API28 three-button navigation separately because its scrim and icon contrast also diverged.",
+      "windows_frame": "Capture board after editor transition completes and geometry is ready; existing immediate frame is empty even when move/reopen assertions pass."
+    },
+    "linux_windows_persistence_complete": {
+      "result": {
+        "platform": "Linux",
+        "jar_sha256": "9141c212a5ca91ca26fcdf72647db2b0a75d7eeab17b91c0282d31685f4b3201",
+        "source": "e2f232332ccc8f19231c0281353c4f05611fdc06",
+        "target_s": 4193,
+        "active_ns": 4193656316191,
+        "seed": 202722031,
+        "checks": [
+          "queue_persistence",
+          "archive_restore",
+          "peer_persistence"
+        ]
+      },
+      "combined_active_ms": 5701030,
+      "outcomes": {
+        "queue_persistence:passed": 4643,
+        "archive_restore:passed": 4643,
+        "peer_persistence:passed": 4641
+      }
+    },
+    "checkpoint_utc": "2026-12-03T00:36:14.724064+00:00"
   },
   "fix_and_verify": {
     "target_active_ms": 14400000,
