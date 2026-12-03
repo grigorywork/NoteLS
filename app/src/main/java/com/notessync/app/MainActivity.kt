@@ -1,13 +1,16 @@
 package com.notessync.app
 
+import android.graphics.Color
 import android.os.Bundle
 import android.content.Intent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.notessync.app.widget.WidgetNoteLinks
 import com.notessync.app.widget.WidgetNoteRequest
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,12 +46,22 @@ class MainActivity : FragmentActivity() {
             val widgetRequest by widgetRequests.collectAsState()
             val calendarRequest by calendarRequests.collectAsState()
             val createNoteRequest by createNoteRequests.collectAsState()
+            val systemDark = isSystemInDarkTheme()
+            val darkTheme = when (state.themeMode) {
+                ThemeMode.SYSTEM -> systemDark
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            LaunchedEffect(darkTheme, systemDark) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        Color.argb(0xe6, 255, 255, 255), Color.argb(0x80, 27, 27, 27)
+                    ) { darkTheme }
+                )
+            }
             NoteSyncTheme(
-                darkTheme = when (state.themeMode) {
-                    ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                    ThemeMode.LIGHT -> false
-                    ThemeMode.DARK -> true
-                },
+                darkTheme = darkTheme,
                 accentColor = state.accentColor,
                 fontScale = state.fontScale,
                 appFont = state.appFont,

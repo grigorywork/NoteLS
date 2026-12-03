@@ -442,6 +442,39 @@ class WindowsPortTest {
         assertEquals(after.visibleColumns().single().id, after.visibleColumnId(id))
     }
 
+    @Test fun sameNamedTemplateStageKeepsTheCardAndStageDetailsAfterReopen() {
+        val directory = folder.newFolder().toPath()
+        val handover = BoardTemplateColumn(uuid(), "Согласование", BoardColumnRole.HANDOVER)
+        val queue = BoardTemplateColumn(uuid(), "Согласование", BoardColumnRole.QUEUE)
+        val (book, item, card) = DesktopStore(directory).use { store ->
+            val commands = WorkspaceCommands(store)
+            val book = commands.createNotebook("Работа")
+            commands.setObjectMode(book, true)
+            val item = commands.createObject(book, "Объект")
+            commands.saveTemplate(null, "Проверка", listOf(handover))
+            val initial = store.current.availableTemplates().single()
+            commands.applyTemplate(book, item, initial, editable(store, book, item).planTemplate(initial), emptyMap())
+            val column = editable(store, book, item).visibleColumns().single().id
+            val card = commands.saveNote(null, book, item, true, "Акт", "", null, column)
+            commands.saveFact(book, item, card, column, null, LocalDate.of(2026, 12, 3), "Получатель", "Передано")
+
+            commands.saveTemplate(initial, initial.name, listOf(queue, handover))
+            val updated = store.current.availableTemplates().single()
+            val plan = editable(store, book, item).planTemplate(updated)
+            assertEquals(mapOf(handover.id to column), plan.retained)
+            commands.applyTemplate(book, item, updated, plan, emptyMap())
+            Triple(book, item, card)
+        }
+        DesktopStore(directory).use { store ->
+            val board = editable(store, book, item)
+            assertEquals(listOf(queue.id, handover.id), board.visibleColumns().map { it.templateColumnId })
+            val retained = board.visibleColumns().last()
+            assertEquals(BoardColumnRole.HANDOVER, retained.role)
+            assertEquals(retained.id, board.visibleColumnId(card))
+            assertEquals("Передано", store.current.factsFor(book, item, board).getValue("$card/${retained.id}").comment)
+        }
+    }
+
     @Test fun olderPeerPreservesWorkspaceAndPermanentDeletionWins() = store { store, commands ->
         val (book, objectId, queue) = seedBoard(store, commands)
         val id = commands.saveNote(null, book, objectId, true, "Секрет для удаления", "", null, column = queue)

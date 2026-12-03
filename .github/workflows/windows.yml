@@ -57,7 +57,7 @@ on:
       preview_version:
         description: Installed Windows version for verify_preview
         type: choice
-        options: ['1.10.77', '1.10.78', '1.10.79']
+        options: ['1.10.77', '1.10.78', '1.10.79', '1.10.80']
         default: '1.10.77'
 
 permissions:
@@ -129,7 +129,7 @@ jobs:
         if: inputs.verify_preview
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.preview_version == '1.10.79' && 46935250228 || inputs.preview_version == '1.10.78' && 46920139648 || 46889220601 }}
+          run-id: ${{ inputs.preview_version == '1.10.80' && 46965958865 || inputs.preview_version == '1.10.79' && 46935250228 || inputs.preview_version == '1.10.78' && 46920139648 || 46889220601 }}
           name: NoteLS-Windows-x64-installer
           path: preview-windows
       - name: Install and seed the previous Windows release
@@ -143,6 +143,7 @@ jobs:
             '1.10.77' = '4290be7eae4d257d34eb6d4331437d29ff734a5bd6c0c86521d9a64217eb0574'
             '1.10.78' = 'a52620693f94367e6f8d51baf3fa8d0feb6f3a2d0d47fb3448acaab4d0f6bb88'
             '1.10.79' = '1a6321ea41b333c6925f5cd8d14764f9744ff9f82309baac62933142e37a3782'
+            '1.10.80' = '7074885d5bfb9bd05df1681bc3680f545f8c5f0afe9dfa814b6e8086285b6c4f'
           }[$env:PREVIEW_VERSION]
           if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected preview MSI' }
           $arguments = '/i "' + $msi.FullName + '" /qn /norestart'

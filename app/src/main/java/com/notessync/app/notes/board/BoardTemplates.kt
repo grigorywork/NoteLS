@@ -32,12 +32,15 @@ internal fun ObjectBoard.planTemplate(template: BoardTemplate): BoardTemplatePla
     val available = visibleColumns().toMutableList()
     val retained = linkedMapOf<String, String>()
     for (stage in template.columns) {
-        val matched = available.firstOrNull { it.templateColumnId == stage.id }
-            ?: available.firstOrNull { it.name.equals(stage.name, ignoreCase = true) }
-        if (matched != null) {
-            available.remove(matched)
-            retained[stage.id] = matched.id
-        }
+        val matched = available.firstOrNull { it.templateColumnId == stage.id } ?: continue
+        available.remove(matched)
+        retained[stage.id] = matched.id
+    }
+    for (stage in template.columns) {
+        if (stage.id in retained) continue
+        val matched = available.firstOrNull { it.name.equals(stage.name, ignoreCase = true) } ?: continue
+        available.remove(matched)
+        retained[stage.id] = matched.id
     }
     return BoardTemplatePlan(retained, available.map { it.id })
 }
