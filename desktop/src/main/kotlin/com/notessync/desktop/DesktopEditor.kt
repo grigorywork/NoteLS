@@ -64,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -393,6 +394,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 boardProbe?.editorClearDeadline = androidx.compose.ui.geometry.Rect.Zero
                 boardProbe?.editorDeadlineTime = androidx.compose.ui.geometry.Rect.Zero
                 boardProbe?.editorDeadlineTimeValue = null
+                boardProbe?.editorDeadlineTimeFocused = false
             }
         }
         SideEffect {
@@ -474,9 +476,9 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 if (selected != null && parseEditorTime(time) == null) time = DEFAULT_DEADLINE_TIME
             }
             if (date != null) OutlinedTextField(time, { if (it.length <= 5) time = it },
-                Modifier.fillMaxWidth().then(if (boardProbe == null) Modifier else Modifier.onGloballyPositioned {
-                    boardProbe.editorDeadlineTime = it.boundsInRoot()
-                }),
+                Modifier.fillMaxWidth().then(if (boardProbe == null) Modifier else Modifier
+                    .onFocusChanged { boardProbe.editorDeadlineTimeFocused = it.hasFocus }
+                    .onGloballyPositioned { boardProbe.editorDeadlineTime = it.boundsInRoot() }),
                 singleLine = true, readOnly = readOnly || busy, isError = !deadlineValid,
                 supportingText = if (!deadlineValid && parsedTime != null) ({
                     Text(t("Выберите другое время для этой даты.", "Choose a different time for this date."))

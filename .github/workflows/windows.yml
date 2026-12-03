@@ -305,6 +305,13 @@ jobs:
             }
             Copy-Item (Join-Path $data 'window.png') "desktop/build/test-evidence/installed-$case.png"
           }
+      - name: Preserve failed Windows input evidence
+        if: failure() && inputs.verify_exe
+        shell: pwsh
+        run: |
+          $data = Join-Path $env:RUNNER_TEMP 'NoteLS Windows mouse'
+          $capture = Join-Path $data 'deadline-input-failure.png'
+          if (Test-Path $capture) { Copy-Item $capture desktop/build/test-evidence/ }
       - name: Upload Windows test reports
         if: always()
         uses: actions/upload-artifact@v4
