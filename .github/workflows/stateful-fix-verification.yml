@@ -58,4 +58,3 @@ jobs:
             app/build/reports/tests/testDebugUnitTest/
             app/schemas/com.notessync.app.data.local.AppDatabase/23.json
           if-no-files-found: warn
-
