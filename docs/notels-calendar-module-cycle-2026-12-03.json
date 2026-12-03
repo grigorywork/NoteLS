@@ -790,7 +790,7 @@
     "closure_evidence": "Аудит сверён по монотонному учёту ручных проверок и двум последовательным завершённым нагрузочным прогонам 46989876028 Android и Windows. Подготовка и ожидание CI отдельно."
   },
   "fix_and_verify": {
-    "active_ms": 774496,
+    "active_ms": 848004,
     "target_active_ms": 14400000,
     "intervals": [
       {
@@ -897,6 +897,34 @@
         "ended_at_utc": "2026-12-03T03:45:13.340+00:00",
         "active_ms": 40350,
         "evidence": "Отдельный контроль снимка обычного режима Windows использует только точный выпущенный пакет, временную синтетическую библиотеку и нативное окно. Исходники продукта и лимиты прежних нативных тестов не изменены."
+      },
+      {
+        "scope": "Независимая сверка целевых Android-тестов, lint, схемы и APK 1.10.82",
+        "started_at_utc": "2026-12-03T03:55:51.601+00:00",
+        "ended_at_utc": "2026-12-03T03:56:08.025+00:00",
+        "active_ms": 16423,
+        "evidence": "Сверен Android target 47030230178: 11 тестов, lint без ошибок, схема Room23 побайтно совпала, debug APK com.notessync.app 1.10.82 code103 проверен независимо. Короткая нагрузка 845 операций не засчитана как длительная проверка."
+      },
+      {
+        "scope": "Сверка короткого Windows-нагружения и повторная подготовка снимка сохранённого срока",
+        "started_at_utc": "2026-12-03T04:00:04.799+00:00",
+        "ended_at_utc": "2026-12-03T04:00:32.619+00:00",
+        "active_ms": 27820,
+        "evidence": "Сверено короткое Windows-нагружение с реальными переходами часов и сохранением даты этапа. Отрицательный снимок не подтвердил получение обычного окна через PowerShell. Запущен отдельный визуальный контроль точного переносимого пакета штатным режимом захвата приложения без повторной сборки."
+      },
+      {
+        "scope": "Проверка интеграции кандидата 1.10.82 в main",
+        "started_at_utc": "2026-12-03T04:01:06.094+00:00",
+        "ended_at_utc": "2026-12-03T04:01:06.608+00:00",
+        "active_ms": 513,
+        "evidence": "Подготовлен merge 1.10.82, рабочие app/desktop/shared/scripts/workflows совпадают с проверенным исходником. Целевые Linux/Windows отчёты сохранены; удалённая ветка не изменялась во время дополнительного визуального контроля."
+      },
+      {
+        "scope": "Сверка видимого срока в готовой Windows-сборке и выпуск Android из main",
+        "started_at_utc": "2026-12-03T04:01:37.263+00:00",
+        "ended_at_utc": "2026-12-03T04:02:06.015+00:00",
+        "active_ms": 28752,
+        "evidence": "На исходном снимке точного Windows EXE после повторного открытия подтверждён срок 3 декабря 2026, 23:59 на карточке. Проверенный код объединён в main. Ожидание GitHub Actions исключено."
       }
     ],
     "open_interval": null,
@@ -971,8 +999,40 @@
       "run": 47030230178,
       "head": "46e4cd8520ef97583adc7d8c4eab1cbd8918e504",
       "source": "8e49d844b7f8fa3f551dd22cd393ff032103cc27",
-      "status": "in_progress"
-    }
+      "status": "verified_with_separate_windows_visual",
+      "android": {
+        "status": "success",
+        "tests": 11,
+        "failures": 0,
+        "lint_errors": 0,
+        "room_export_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770",
+        "report_artifact": 15684230888,
+        "report_sha256": "2d77c6ede15fdd3ea0ea5e40340e07eb37e4a8e514c1e86b1dec359b534352b3",
+        "debug_artifact": 15683133200,
+        "debug_archive_sha256": "d9d7b6d7aa8cebe908ef72391ff9a9d3857e40c046bd984a83f97c2b8406a01d",
+        "apk_sha256": "8315c3c7a67efd4f854020eab2ab191318e00fba33b64d755e584718470665b1",
+        "apk_code": 103,
+        "active_ms_excluded_as_smoke": 90012,
+        "iterations": 845
+      },
+      "windows": {
+        "test_status": "success",
+        "scenario_iterations": 168,
+        "active_ms_excluded_as_smoke": 60371,
+        "artifact": 15683844091,
+        "archive_sha256": "0a5ba5e56508d0a7cd76edca23c5b8a68afdcc7c81601b81cfee7272cfd0dd2c",
+        "additional_visual_failure": "No native NoteLS window handle was observed by the PowerShell script after starting the non-smoke entry point. The native Windows installer run and retained date fixture succeeded. Separate visual-only exact-package check started."
+      },
+      "normal_window_failure_log_sha256": "b3f4c4378ad05b80cbb6d3b6e08d4db915a966b41099ae8f2391ffafb5529880",
+      "windows_visual": {
+        "run": 47031982684,
+        "artifact": 15684366844,
+        "sha256": "ac4e9f69b503acc70def1bc1dc047afdcfe056acfe62577eb8d7a6b9bda74241",
+        "original_png_sha256": "296349c405910f8568c99039737fdb53ef6cb8d83a720726c439c3a1d9e83388",
+        "observed": "After reopening the synthetic library with the exact Windows 1.10.82 executable, the first task card displays 3 December 2026 at 23:59."
+      }
+    },
+    "main_integration": "3f9cdc55e94975fa8a18f94a6fa60bcf9c690792"
   },
   "base": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
   "windows_date_exe": {
