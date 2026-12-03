@@ -36,6 +36,8 @@ import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.sql.DriverManager
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZoneOffset
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -62,6 +64,18 @@ class WindowsPortTest {
         val earlier = today.minusDays(1)
         val stored = earlier.atStartOfDay().toInstant(zone).toEpochMilli()
         assertEquals(earlier, taskEditorDate(note.copy(taskDeadline = TaskDeadlineDto(stored)), selected, today, zone))
+    }
+
+    @Test fun deadlineKeepsTheSelectedLocalTimeAcrossClockChanges() {
+        val berlin = ZoneId.of("Europe/Berlin")
+        val time = LocalTime.of(2, 30)
+        assertNull(taskDeadlineAt(LocalDate.of(2027, 3, 28), time, berlin))
+        val overlap = LocalDate.of(2027, 10, 31)
+        assertEquals(overlap.atTime(time).toInstant(ZoneOffset.ofHours(2)).toEpochMilli(),
+            taskDeadlineAt(overlap, time, berlin))
+        val apia = ZoneId.of("Pacific/Apia")
+        assertNull(taskDeadlineAt(LocalDate.of(2011, 12, 30), LocalTime.of(23, 59), apia))
+        assertNull(taskDeadlineAt(LocalDate.MAX, time, berlin))
     }
 
     @Test fun objectIndexPreservesFirstAssignmentInOlderLibraries() {

@@ -123,6 +123,7 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPrio
                             .format(Instant.ofEpochMilli(note.updatedAt))
                     }
                     Text(timestamp, color = subtitle, style = MaterialTheme.typography.bodySmall)
+                    TaskDueLabel(note)
                     if (showPriority) PriorityLabel(note)
                     TaskClockStatus(note, active)
                 }
@@ -172,6 +173,9 @@ internal class BoardGeometry {
     var editorId: String? = null
     var editorField = Rect.Zero
     var editorToday = Rect.Zero
+    var editorClearDeadline = Rect.Zero
+    var editorDeadlineTime = Rect.Zero
+    var editorDeadlineTimeValue: String? = null
     var editorTitle: String? = null
     val lanes = mutableMapOf<String?, Rect>()
     val lists = mutableMapOf<String?, BoardList>()
@@ -379,6 +383,7 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                                                 Text(displayTitle(note), maxLines = 3, overflow = TextOverflow.Ellipsis,
                                                     color = taskAccent, style = MaterialTheme.typography.bodyLarge,
                                                     textDecoration = if (note.isCompleted) TextDecoration.LineThrough else null)
+                                                TaskDueLabel(note)
                                                 TaskClockStatus(note, active)
                                                 if (showPriority) PriorityLabel(note)
                                             }

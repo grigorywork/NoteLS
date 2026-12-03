@@ -148,12 +148,30 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     until("The editor did not receive the title from the native keyboard") { geometry.editorTitle == editedTitle }
     until("The editor did not show the quick date action") { !geometry.editorToday.isEmpty }
     val today = LocalDate.now(zone)
-    withContext(Dispatchers.IO) {
-        move(center(geometry.editorToday))
+    suspend fun click(bounds: Rect) = withContext(Dispatchers.IO) {
+        move(center(bounds))
         robot.mousePress(InputEvent.BUTTON1_DOWN_MASK)
         Thread.sleep(60)
         robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
     }
+    click(geometry.editorToday)
+    until("The deadline controls did not appear after selecting Today") {
+        !geometry.editorDeadlineTime.isEmpty && !geometry.editorClearDeadline.isEmpty
+    }
+    click(geometry.editorDeadlineTime)
+    withContext(Dispatchers.IO) {
+        robot.keyPress(KeyEvent.VK_CONTROL)
+        robot.keyPress(KeyEvent.VK_A)
+        robot.keyRelease(KeyEvent.VK_A)
+        robot.keyRelease(KeyEvent.VK_CONTROL)
+        robot.keyPress(KeyEvent.VK_BACK_SPACE)
+        robot.keyRelease(KeyEvent.VK_BACK_SPACE)
+    }
+    until("The native keyboard did not clear the deadline time") { geometry.editorDeadlineTimeValue == "" }
+    click(geometry.editorClearDeadline)
+    until("Clearing the deadline kept its time field visible") { geometry.editorDeadlineTimeValue == null }
+    click(geometry.editorToday)
+    until("The Today action did not restore the default time") { geometry.editorDeadlineTimeValue == DEFAULT_DEADLINE_TIME }
     delay(180)
     sample("editor.png")
     withContext(Dispatchers.IO) {

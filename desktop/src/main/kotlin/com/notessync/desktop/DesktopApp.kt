@@ -254,7 +254,10 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
             val now = System.currentTimeMillis()
             clock = now
             val next = library.notes.values.asSequence().filter { it.isTask && !it.isCompleted && !it.deleted }
-                .mapNotNull { if (section == Section.LATE) it.taskDeadline?.at else it.taskCountdownEndAt }
+                .mapNotNull { note ->
+                    if (section == Section.LATE) note.taskDeadline?.at?.takeIf { it < Long.MAX_VALUE }?.plus(1)
+                    else note.taskCountdownEndAt
+                }
                 .filter { it > now }.minOrNull() ?: break
             delay(next - now)
         }
@@ -363,7 +366,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 Section.TASKS -> !note.deleted && note.isTask
                 Section.OPEN -> !note.deleted && note.isTask && !note.isCompleted
                 Section.LATE -> !note.deleted && note.isTask && !note.isCompleted &&
-                    note.taskDeadline?.at?.let { it <= clock } == true
+                    note.taskDeadline?.at?.let { it < clock } == true
                 Section.RUNNING -> !note.deleted && note.isTask && !note.isCompleted && canRead(note) &&
                     (note.taskTimerStartedAt != null || (note.taskCountdownEndAt ?: 0) > clock)
                 Section.COMPLETED -> !note.deleted && note.isTask && note.isCompleted
@@ -823,7 +826,13 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 })
         }
         Overlay.Analytics -> if (board != null && noteParent != null && hasAccess) {
-            AnalyticsDialog(board, matching.filter { it.isTask && canRead(it) },
+            val analysisCards = if (search.isBlank()) matching.filter { it.isTask && canRead(it) } else {
+                library.notes.values.filter { note ->
+                    note.isTask && !note.deleted && note.notebookSyncId == noteParent &&
+                        (objectId == null || assignedObjects[note.syncId] == objectId) && canRead(note)
+                }
+            }
+            AnalyticsDialog(board, analysisCards, settings = settings,
                 facts = library.factsFor(noteParent, objectId, board),
                 busy = writing, dismiss = ::dismiss,
                 save = { note, column, prior, date, recipient, comment, saved ->
