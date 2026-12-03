@@ -514,7 +514,7 @@
     "closure_evidence": "Проверены отключение и удаление генератора на Android и Windows, полный Android, оригинальный подписанный APK и обновление, основной и контрольный нативные прогоны."
   },
   "audit": {
-    "active_ms": 262596,
+    "active_ms": 7462652,
     "target_active_ms": 14400000,
     "intervals": [
       {
@@ -614,6 +614,13 @@
         "ended_at_utc": "2026-12-02T22:55:32.329+00:00",
         "active_ms": 8578,
         "evidence": "На Windows аналитика группирует все прочитанные карточки без отдельной строки завершённых. Android отделяет завершённые в зависимости от шаблона. Оба пути повторно проверяют доступ к карточке и версию факта перед записью."
+      },
+      {
+        "scope": "Автоматические сценарии android",
+        "started_at_utc": "2026-12-02T22:59:06.494325816Z",
+        "ended_at_utc": "2026-12-03T00:59:06.550530792Z",
+        "active_ms": 7200056,
+        "evidence": "GitHub job 143853626891, артефакт 15673567552, 91231 операций."
       }
     ],
     "open_interval": null,
@@ -712,7 +719,37 @@
       "windows_target_ms": 6938000,
       "clock": "Only successful measured scenario activity. Sequential jobs; no smoke, parallel or idle time included.",
       "run": 46989876028,
-      "status": "in_progress"
+      "status": "in_progress",
+      "completed_platforms": {
+        "android": {
+          "platform": "CLOUD_ROOM_AUDIT",
+          "started_at_utc": "2026-12-02T22:59:06.494325816Z",
+          "ended_at_utc": "2026-12-03T00:59:06.550530792Z",
+          "active_ms": 7200056,
+          "excluded_ms": 0,
+          "iterations": 91231,
+          "cases": [
+            7546,
+            7622,
+            7582,
+            7551,
+            7550,
+            7626,
+            7596,
+            7627,
+            7717,
+            7656,
+            7532,
+            7626
+          ],
+          "seed": 202611143,
+          "heartbeats": 478,
+          "artifact": 15673567552,
+          "archive_sha256": "96102c8a1a21efe0922f8f8da8951322b67ea750297bea3456a9c85844fe5d9c",
+          "log_sha256": "cdf00ec7f40d20e783ea752452d3e45bed649a635a933ea0c3a07fde2fdb4749",
+          "job": 143853626891
+        }
+      }
     }
   },
   "fix_and_verify": {
