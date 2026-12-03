@@ -47,8 +47,14 @@ jobs:
           JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=90 -Dnotels.audit.seed=202612033
         run: |
           set -o pipefail
-          ./gradlew -I "$RUNNER_TEMP/notels-audit.init.gradle" :app:testDebugUnitTest --tests 'com.notessync.app.audit.CloudRoomLongAudit' --max-workers=2 --console=plain --no-daemon 2>&1 | tee android-audit.log
+          ./gradlew -I "$RUNNER_TEMP/notels-audit.init.gradle" :app:testDebugUnitTest \
+            --tests 'com.notessync.app.audit.CloudRoomLongAudit' \
+            --tests 'com.notessync.app.tasks.TaskDeadlineClockTest' \
+            --tests 'com.notessync.app.notes.board.BoardQueueTest' \
+            :app:lintDebug --max-workers=2 --console=plain --no-daemon 2>&1 | tee android-audit.log
           grep -F 'CLOUD_ROOM_AUDIT status=completed' android-audit.log
+      - name: Assemble the targeted Android candidate
+        run: ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --console=plain --max-workers=1 --no-daemon
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -56,8 +62,14 @@ jobs:
           path: |
             android-audit.log
             app/build/reports/tests/testDebugUnitTest/
+            app/build/reports/lint-results-debug.xml
             app/schemas/com.notessync.app.data.local.AppDatabase/23.json
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notels-target-android-1.10.82
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
 
   windows:
     needs: android
