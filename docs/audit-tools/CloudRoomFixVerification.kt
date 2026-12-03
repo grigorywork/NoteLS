@@ -218,9 +218,13 @@ class CloudRoomLongAudit {
         db.noteDao().update(changed.copy(isCompleted = true))
         homeCommand(vm) { vm.toggleCompleted(next) }; assertTrue(db.noteDao().getById(1)!!.isCompleted)
     }
-    private suspend fun editorCommand(vm: NoteEditorViewModel, action: () -> Unit) {
-        val job = vm.viewModelScope.coroutineContext[Job]!!; val previous = job.children.toSet()
-        action(); withTimeout(15000) { job.children.filter { it !in previous }.toList().joinAll() }
+    private suspend fun editorTagCommand(vm: NoteEditorViewModel, action: () -> Unit) {
+        // The editor can start its permanent autosave collector after publishing isReady.
+        // As in EditorTagOwnershipRegressionTest, await only the finite command owner.
+        val owner = NoteEditorViewModel::class.java.getDeclaredField("tags").apply { isAccessible = true }
+            .get(vm) as EditorTags
+        action()
+        withTimeout(15000) { owner.awaitIdle() }
     }
     private suspend fun tags() {
         operation = "tags/fixture"
@@ -229,7 +233,7 @@ class CloudRoomLongAudit {
         if (replacement) db.noteDao().update(note.copy(syncId = UUID.randomUUID().toString()))
         val name = "fixture-tag-${random.nextInt(10000)}"
         operation = "tags/add"
-        editorCommand(editor) { editor.addTag(name) }
+        editorTagCommand(editor) { editor.addTag(name) }
         operation = "tags/check-add"
         if (replacement) assertTrue(db.tagDao().getTagNamesForNote(1).isEmpty())
         else {
@@ -237,7 +241,7 @@ class CloudRoomLongAudit {
             assertTrue(tagged.dirty); assertTrue(tagged.updatedAt > note.updatedAt)
             assertEquals(listOf(name), db.tagDao().getTagNamesForNote(1)); assertEquals(note.content, tagged.content)
             operation = "tags/remove"
-            editorCommand(editor) { editor.removeTag(name) }
+            editorTagCommand(editor) { editor.removeTag(name) }
             operation = "tags/check-remove"
             assertTrue(db.tagDao().getTagNamesForNote(1).isEmpty())
             assertTrue(db.noteDao().getById(1)!!.updatedAt > tagged.updatedAt)
