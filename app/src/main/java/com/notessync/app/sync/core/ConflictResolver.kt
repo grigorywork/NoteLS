@@ -41,7 +41,8 @@ object ConflictResolver {
             (b.drawingData != null && a.drawingData.orEmpty() != b.drawingData) ||
             a.deleted != b.deleted || (b.pinned != null && a.pinned != b.pinned) ||
             (b.noteColor != null && a.noteColor.orEmpty() != b.noteColor) || a.reminderAt != b.reminderAt ||
-            a.dayKey != b.dayKey || a.isTask != b.isTask || a.isCompleted != b.isCompleted ||
+            a.dayKey != b.dayKey || (b.calendarTime != null && a.calendarTime?.minute != b.calendarTime.minute) ||
+            a.isTask != b.isTask || a.isCompleted != b.isCompleted ||
             a.taskColor != b.taskColor || a.taskElapsedMillis != b.taskElapsedMillis ||
             a.taskTimerStartedAt != b.taskTimerStartedAt || a.taskCountdownMillis != b.taskCountdownMillis || a.taskCountdownEndAt != b.taskCountdownEndAt || a.taskCompletedAt != b.taskCompletedAt || a.isProtected != b.isProtected ||
             a.passwordHash != b.passwordHash || a.passwordSalt != b.passwordSalt ||

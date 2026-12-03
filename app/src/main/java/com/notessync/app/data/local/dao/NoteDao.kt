@@ -23,7 +23,7 @@ internal const val WIDGET_DAY_SNIPPETS_SQL = "SELECT id, dayKey, SUBSTR(title, 1
 internal const val RUNNING_TASK_SELECT = "SELECT notes.id, notes.syncId, NULL AS subtaskId, NULL AS subtaskFinishedAt, CASE WHEN notes.isProtected = 1 OR COALESCE(notebooks.isProtected, 0) = 1 OR COALESCE(notebooks.isDiary, 0) = 1 THEN '' ELSE SUBSTR(notes.title, 1, 256) END AS title, (notes.isProtected = 1 OR COALESCE(notebooks.isProtected, 0) = 1 OR COALESCE(notebooks.isDiary, 0) = 1) AS hidden, notes.taskElapsedMillis, notes.taskTimerStartedAt, notes.taskCountdownMillis, notes.taskCountdownEndAt FROM notes LEFT JOIN notebooks ON notebooks.id = notes.notebookId WHERE notes.isDeleted = 0 AND notes.isPurged = 0 AND notes.isTask = 1 AND notes.isCompleted = 0 AND COALESCE(notebooks.isDeleted, 0) = 0 AND LENGTH(notes.syncId) BETWEEN 1 AND 160 AND TRIM(notes.syncId) != '' "
 internal const val RUNNING_TASKS_SQL = RUNNING_TASK_SELECT + "AND (notes.taskTimerStartedAt IS NOT NULL OR notes.taskCountdownEndAt > :now) ORDER BY notes.id LIMIT 20"
 
-internal const val EDITOR_DATES_SQL = "SELECT n.id, n.syncId, n.isDeleted, n.isPurged, n.isProtected, n.notebookId, COALESCE((b.isProtected OR b.isDiary), 0) AS notebookProtected, COALESCE(b.isDiary, 0) AS notebookDiary, n.createdAt, n.updatedAt, COALESCE(b.isDeleted, 0) AS notebookDeleted, (n.notebookId IS NOT NULL AND b.id IS NULL) AS notebookMissing FROM notes n LEFT JOIN notebooks b ON b.id = n.notebookId WHERE n.id = :id"
+internal const val EDITOR_DATES_SQL = "SELECT n.id, n.syncId, n.isDeleted, n.isPurged, n.isProtected, n.notebookId, COALESCE((b.isProtected OR b.isDiary), 0) AS notebookProtected, COALESCE(b.isDiary, 0) AS notebookDiary, n.createdAt, n.updatedAt, n.dayKey, n.calendarMinute, COALESCE(b.isDeleted, 0) AS notebookDeleted, (n.notebookId IS NOT NULL AND b.id IS NULL) AS notebookMissing FROM notes n LEFT JOIN notebooks b ON b.id = n.notebookId WHERE n.id = :id"
 
 @Dao
 interface NoteDao {
@@ -147,16 +147,18 @@ interface NoteDao {
     @Query(
         """INSERT INTO notes (
                syncId, title, content, textFormat, tablesData, notebookId, isFavorite, isDeleted, isPurged, isPinned,
-               noteColor, createdAt, reminderAt, taskDueAt, dayKey, isTask, isCompleted, taskColor, taskPriority,
+               noteColor, createdAt, reminderAt, taskDueAt, dayKey, calendarMinute, isTask, isCompleted, taskColor, taskPriority,
                taskElapsedMillis, taskTimerStartedAt, taskCountdownMillis, taskCountdownEndAt, taskCompletedAt,
                isProtected, passwordHash, passwordSalt, updatedAt, dirty
            ) SELECT :copySyncId, title, content, textFormat, tablesData, notebookId, isFavorite, isDeleted, isPurged, isPinned,
-               noteColor, :now, NULL, taskDueAt, dayKey, isTask, 0, taskColor, taskPriority,
+               noteColor, :now, NULL, taskDueAt, COALESCE(:destinationDay, dayKey),
+               COALESCE(:destinationMinute, calendarMinute), isTask, 0, taskColor, taskPriority,
                0, NULL, 0, NULL, NULL, isProtected, passwordHash, passwordSalt, :now, 1
-           FROM notes WHERE id = :sourceId AND syncId = :sourceSyncId AND notebookId = :notebookId
+           FROM notes WHERE id = :sourceId AND syncId = :sourceSyncId AND notebookId IS :notebookId
                AND isDeleted = 0 AND isPurged = 0"""
     )
-    suspend fun copyBoardNote(sourceId: Long, sourceSyncId: String, notebookId: Long, copySyncId: String, now: Long): Long
+    suspend fun copyNote(sourceId: Long, sourceSyncId: String, notebookId: Long?, copySyncId: String,
+        now: Long, destinationDay: Long?, destinationMinute: Int?): Long
 
     @Query("SELECT dayKey FROM notes WHERE id = :id")
     suspend fun getCalendarDay(id: Long): Long?

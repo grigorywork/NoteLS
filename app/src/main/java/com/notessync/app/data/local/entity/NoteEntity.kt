@@ -54,5 +54,6 @@ data class NoteEntity(
     val passwordSalt: String? = null,
     // Sync metadata: updatedAt drives deltas and dirty marks local changes.
     val updatedAt: Long = System.currentTimeMillis(),
-    val dirty: Boolean = true
+    val dirty: Boolean = true,
+    @ColumnInfo(defaultValue = "NULL") val calendarMinute: Int? = null
 ) : com.notessync.app.data.local.model.NoteListEntry

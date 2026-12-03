@@ -80,6 +80,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.notessync.app.reminders.ReminderScheduler
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.settings.FormattingBarPosition
+import com.notessync.app.ui.calendar.CalendarOccurrence
 import com.notessync.app.ui.notes.EditorMessage
 import com.notessync.app.ui.notes.EditorScaffold
 import com.notessync.app.ui.notes.NoteEditorViewModel
@@ -500,6 +501,38 @@ fun NoteEditorScreen(
             AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
                 scope.launch { snackbarHostState.showSnackbar(message) }
             }
+        }
+    }
+    val calendarDayAction = ui.calendarDayAction
+    if (calendarDayAction != null && viewModel.canScheduleCalendar) {
+        val dismissCalendar = { ui.calendarDayAction = null }
+        fun applyCalendar(day: Long? = null, copies: List<CalendarOccurrence> = emptyList()) {
+            if (ui.calendarBusy) return
+            ui.calendarBusy = true
+            dismissCalendar()
+            voiceManager.cancel()
+            scope.launch {
+                val copied = try {
+                    if (day == null) viewModel.copyToCalendar(copies)
+                    else {
+                        viewModel.moveToCalendarDay(day)
+                        false
+                    }
+                } finally {
+                    ui.calendarBusy = false
+                }
+                if (copied && viewModel.canScheduleCalendar) {
+                    val message = if (copies.size == 1) uiText("Копия создана")
+                        else uiText("Создано копий: %1\$s", copies.size)
+                    snackbarHostState.showSnackbar(message)
+                }
+            }
+        }
+        if (calendarDayAction == CalendarDayAction.WEEKLY) {
+            EditorWeeklyCopies(viewModel.calendarDay, viewModel.calendarMinute, dismissCalendar) { applyCalendar(copies = it) }
+        } else EditorCalendarDay(viewModel.calendarDay, calendarDayAction, dismissCalendar) { day ->
+            if (calendarDayAction == CalendarDayAction.MOVE) applyCalendar(day = day)
+            else applyCalendar(copies = listOf(CalendarOccurrence(day)))
         }
     }
     EditorDialogs(viewModel, ui, settingsState, attachments, snackbarHostState, scope,

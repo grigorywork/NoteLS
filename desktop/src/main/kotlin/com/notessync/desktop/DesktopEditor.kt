@@ -1,6 +1,7 @@
 package com.notessync.desktop
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -14,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -119,14 +122,22 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import com.notessync.app.i18n.UiStrings
+import androidx.compose.material.icons.filled.CalendarMonth
+import com.notessync.app.ui.calendar.CalendarOccurrence
+import com.notessync.app.ui.calendar.calendarSchedulingYears
+import com.notessync.app.ui.calendar.calendarTimeLabel
 
 private const val BODY_LIMIT = 200_000
 private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
+private enum class CalendarAction { MOVE, COPY, WEEKLY }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings: DesktopSettings, dismiss: () -> Unit,
-    calendarDay: LocalDate? = null, reload: (() -> Unit)? = null, onSave: (String, String, TaskDeadlineDto?, EditorFields) -> Unit,
+    calendarDay: LocalDate? = null, allowCalendarScheduling: Boolean = true, reload: (() -> Unit)? = null,
+    onSave: (String, String, TaskDeadlineDto?, Long?, EditorFields, List<CalendarOccurrence>, Boolean) -> Unit,
     export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>, dataDirectory: Path,
     openMedia: (AttachmentDto) -> Path, boardProbe: BoardGeometry? = null) {
     val initial = remember(note) {
@@ -156,6 +167,13 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     var mediaPreview by remember(note) { mutableStateOf<MediaPreviewRequest?>(null) }
     var discard by remember(note) { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
+    val originalDayKey = if (note == null) calendarDay?.toEpochDay() else note.dayKey
+    var scheduledDayKey by remember(note, calendarDay) { mutableStateOf(originalDayKey) }
+    var calendarMenu by remember(note) { mutableStateOf(false) }
+    var calendarAction by remember(note) { mutableStateOf<CalendarAction?>(null) }
+    val scheduledDay = remember(scheduledDayKey) {
+        scheduledDayKey?.let { runCatching { LocalDate.ofEpochDay(it) }.getOrNull() }
+    }
     val deadline = note?.taskDeadline?.at?.let { Instant.ofEpochMilli(it).atZone(zone) }
     val originalDate = deadline?.toLocalDate()
     val originalTime = deadline?.toLocalTime()?.format(timeFormat) ?: DEFAULT_DEADLINE_TIME
@@ -293,14 +311,17 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     val encodable = (draft.tables == initial.snapshot.tables || fields.tables != null) &&
         (draft.drawing == initial.snapshot.drawing || fields.drawing != null) &&
         (fields.formatting?.length ?: 0) <= 250_000
-    val changed = note == null || draft.title != note.title || content != note.content || fields != EditorFields() || deadlineChanged
+    val changed = note == null || draft.title != note.title || content != note.content || fields != EditorFields() ||
+        deadlineChanged || scheduledDayKey != originalDayKey
     val hasContent = note != null || draft.title.isNotBlank() || content.isNotBlank() || draft.tables.blocks.isNotEmpty() ||
         draft.subtasks.isNotEmpty() || draft.drawing.present || pendingMedia.isNotEmpty()
-    val saveEnabled = !readOnly && !busy && !audio.busy && changed && hasContent && encodable && validReminder && (!task || deadlineValid)
-    val save: () -> Unit = {
+    val canCommit = !readOnly && !busy && !audio.busy && hasContent && encodable && validReminder && (!task || deadlineValid)
+    val saveEnabled = changed && canCommit
+    fun saveEntry(copies: List<CalendarOccurrence> = emptyList(), keepOpen: Boolean = copies.isNotEmpty()) {
         val nextDeadline = if (task && deadlineChanged) TaskDeadlineDto(candidate) else note?.taskDeadline
-        onSave(draft.title, content, nextDeadline, fields)
+        onSave(draft.title, content, nextDeadline, scheduledDayKey, fields, copies, keepOpen)
     }
+    val save = { saveEntry() }
     fun back() {
         if (busy || audio.busy) return
         if (saveEnabled) save()
@@ -379,11 +400,32 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             }
         }
     }
-    EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), ::back, save,
+    val calendarDateLabel = scheduledDay?.takeIf { allowCalendarScheduling }?.let {
+        val dateLabel = it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(UiStrings.locale))
+        val timeLabel = calendarTimeLabel(note?.calendarTime?.minute)
+        if (timeLabel == null) dateLabel else "$dateLabel · $timeLabel"
+    }
+    EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), calendarDateLabel, ::back, save,
         canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true, historyActions = {
             if (settings.editorHistory) {
                 EditorTool(Icons.AutoMirrored.Filled.Undo, t("Отменить", "Undo"), history.canUndo && !readOnly && !busy) { undo(false) }
                 EditorTool(Icons.AutoMirrored.Filled.Redo, t("Повторить", "Redo"), history.canRedo && !readOnly && !busy) { undo(true) }
+            }
+            if (allowCalendarScheduling) Box {
+                EditorTool(Icons.Default.CalendarMonth, t("Дата в календаре", "Calendar date"),
+                    enabled = !readOnly && !busy && !audio.busy, active = scheduledDayKey != null) {
+                    calendarMenu = true
+                }
+                DropdownMenu(expanded = calendarMenu && !readOnly && !busy, onDismissRequest = { calendarMenu = false }) {
+                    DropdownMenuItem(text = {
+                        Text(if (scheduledDayKey == null) t("Назначить дату", "Set date")
+                        else t("Перенести на другой день", "Move to another day"))
+                    }, onClick = { calendarMenu = false; calendarAction = CalendarAction.MOVE })
+                    DropdownMenuItem(text = { Text(t("Дублировать на день", "Duplicate to a day")) },
+                        enabled = canCommit, onClick = { calendarMenu = false; calendarAction = CalendarAction.COPY })
+                    DropdownMenuItem(text = { Text(t("Еженедельный повтор", "Repeat weekly")) },
+                        enabled = canCommit, onClick = { calendarMenu = false; calendarAction = CalendarAction.WEEKLY })
+                }
             }
         }) {
         DisposableEffect(boardProbe, note?.syncId) {
@@ -639,6 +681,23 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             }
         }
     }
+    val action = calendarAction
+    if (action != null && allowCalendarScheduling && !readOnly && !busy) {
+        val close = { calendarAction = null }
+        if (action == CalendarAction.WEEKLY) WeeklyCalendarCopies(scheduledDay, note?.calendarTime?.minute, settings, zone, close) {
+            close()
+            if (canCommit) saveEntry(it)
+        } else CalendarDateDialog(scheduledDay, settings, zone, calendarSchedulingYears, onDismiss = close) {
+            close()
+            val selectedDay = it.toEpochDay()
+            if (action == CalendarAction.MOVE) {
+                if (scheduledDayKey != selectedDay) {
+                    scheduledDayKey = selectedDay
+                    if (canCommit) saveEntry(keepOpen = true)
+                }
+            } else if (canCommit) saveEntry(listOf(CalendarOccurrence(selectedDay)))
+        }
+    }
     if (discard) Form(t("Закрыть без сохранения?", "Close without saving?"), { discard = false },
         confirm = dismiss, confirmLabel = t("Закрыть", "Close")) {
         Text(t("Проверьте выделенные поля, чтобы сохранить правки.", "Check the highlighted fields to save your edits."))
@@ -667,7 +726,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditorPage(title: String, back: () -> Unit, save: () -> Unit, canSave: Boolean,
+private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save: () -> Unit, canSave: Boolean,
     canGoBack: Boolean, showSave: Boolean, historyActions: @Composable () -> Unit, content: @Composable () -> Unit) {
     val keys = Modifier.onPreviewKeyEvent { key ->
         if (key.type != KeyEventType.KeyDown) false
@@ -680,7 +739,13 @@ private fun EditorPage(title: String, back: () -> Unit, save: () -> Unit, canSav
         } else false
     }
     Scaffold(keys.fillMaxSize(), topBar = {
-        TopAppBar(title = { Text(title) }, navigationIcon = {
+        TopAppBar(title = {
+            Column {
+                Text(title)
+                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }, navigationIcon = {
             IconButton(onClick = back, enabled = canGoBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Назад", "Back"), Modifier.size(20.dp))
             }

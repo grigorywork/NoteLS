@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Stable
 import com.notessync.app.ui.notes.text.FormatPopup
 
-internal enum class EditorPopup { INSERT, NOTEBOOK, REMINDER, COUNTDOWN, TASK, MORE, TABLES, FORMAT, VOICE_OPTIONS }
+internal enum class EditorPopup { INSERT, NOTEBOOK, REMINDER, COUNTDOWN, TASK, MORE, TABLES, FORMAT, VOICE_OPTIONS, CALENDAR }
 
 @Stable
 internal class EditorUiState {
@@ -57,12 +57,14 @@ internal class EditorUiState {
     var showTimePickerFor by mutableStateOf<Long?>(null)
     var showPriorityMenu by mutableStateOf(false)
     var showDeadlinePicker by mutableStateOf(false)
+    var calendarDayAction by mutableStateOf<CalendarDayAction?>(null)
+    var calendarBusy by mutableStateOf(false)
     var showVoice by mutableStateOf(false)
     var showMedia by mutableStateOf(false)
     var selectionRect by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
     val modalOpen: Boolean get() = showAddTable || openTable != null || openPhoto != null || showDeleteDialog || showTagDialog ||
         showColorDialog || showTimerResetDialog || showCountdownUntil || showCountdownCustomDialog || showTransform ||
-        showDatePicker || showTimePickerFor != null || showDeadlinePicker || showMedia
+        showDatePicker || showTimePickerFor != null || showDeadlinePicker || calendarDayAction != null || showMedia
     fun dismissMenus() { popup = null; formatting = null }
     fun closePrivatePanels() {
         selectionToolbar.hide(); dismissMenus(); find.close()
@@ -71,7 +73,7 @@ internal class EditorUiState {
         showTimerResetDialog = false; showCountdownUntil = false; showCountdownCustomDialog = false
         showTaskPasswordDialog = false; showTaskProtectionMenu = false; showRemoveTaskProtection = false
         showTransform = false; showDatePicker = false; showTimePickerFor = null
-        showPriorityMenu = false; showDeadlinePicker = false
+        showPriorityMenu = false; showDeadlinePicker = false; calendarDayAction = null
     }
     private fun toggle(menu: EditorPopup, show: Boolean) { if (show) popup = menu else if (popup == menu) popup = null }
 }

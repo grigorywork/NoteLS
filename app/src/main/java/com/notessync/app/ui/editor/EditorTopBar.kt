@@ -37,8 +37,15 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {
         TopAppBar(title = {
             if (titleContent != null) titleContent()
-            else Text(uiText(if (viewModel.isTask) "Задача" else "Заметка"),
-                style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            else Column {
+                Text(uiText(if (viewModel.isTask) "Задача" else "Заметка"),
+                    style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                viewModel.calendarDay?.let(::calendarDayLabel)?.let {
+                    val time = com.notessync.app.ui.calendar.calendarTimeLabel(viewModel.calendarMinute)
+                    Text(if (time == null) it else "$it · $time", style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         },
             navigationIcon = { if (!boardCard) IconButton(onClick = onExit, modifier = Modifier.size(44.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, uiText("Назад"), Modifier.size(20.dp))
@@ -71,6 +78,36 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                     BoardColorMenu(ui.showColorDialog, paletteLabel, key, onDismiss = { ui.showColorDialog = false }) {
                         viewModel.chooseTaskColor(it)
                         ui.showColorDialog = false
+                    }
+                }
+                if (viewModel.canScheduleCalendar) Box {
+                    val day = viewModel.calendarDay
+                    IconButton(
+                        onClick = { ui.popup = EditorPopup.CALENDAR },
+                        enabled = !ui.modalOpen && !ui.calendarBusy && !viewModel.isPhotoBusy && voiceEnabled,
+                        modifier = Modifier.size(44.dp).testTag("editor-calendar-day")
+                    ) {
+                        Icon(Icons.Default.CalendarMonth, uiText("Дата в календаре"), Modifier.size(20.dp),
+                            tint = if (day != null) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                    }
+                    DropdownMenu(ui.popup == EditorPopup.CALENDAR, { ui.dismissMenus() }) {
+                        DropdownMenuItem(
+                            text = { Text(uiText(if (day == null) "Назначить дату" else "Перенести на другой день")) },
+                            leadingIcon = { Icon(Icons.Default.Event, null) },
+                            onClick = { ui.dismissMenus(); ui.calendarDayAction = CalendarDayAction.MOVE }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(uiText("Дублировать на день")) },
+                            leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
+                            enabled = viewModel.canCopyToCalendar,
+                            onClick = { ui.dismissMenus(); ui.calendarDayAction = CalendarDayAction.COPY }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(uiText("Еженедельный повтор")) },
+                            leadingIcon = { Icon(Icons.Default.Repeat, null) },
+                            enabled = viewModel.canCopyToCalendar,
+                            onClick = { ui.dismissMenus(); ui.calendarDayAction = CalendarDayAction.WEEKLY }
+                        )
                     }
                 }
                 Box {

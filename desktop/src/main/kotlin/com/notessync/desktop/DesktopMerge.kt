@@ -69,7 +69,8 @@ internal fun mergeChanges(before: Library, incoming: ChangeSet): Pair<Library, A
             drawingData = remote.drawingData ?: local?.drawingData,
             pinned = remote.pinned ?: local?.pinned,
             noteColor = remote.noteColor ?: local?.noteColor,
-            taskDeadline = remote.taskDeadline ?: local?.taskDeadline
+            taskDeadline = remote.taskDeadline ?: local?.taskDeadline,
+            calendarTime = if (remote.dayKey == null) null else remote.calendarTime ?: local?.calendarTime
         ).let { entry ->
             if (entry.isTask && entry.isCompleted) entry.pauseClocks(now).copy(reminderAt = null)
             else if (entry.deleted) entry.pauseClocks(now)
@@ -154,7 +155,8 @@ private fun canonicalNote(note: NoteDto) = SyncMessage.json.encodeToString(NoteD
     tagNames = note.tagNames.sorted(), attachments = note.attachments.sortedBy { it.syncId },
     tablesData = note.tablesData.orEmpty(), drawingData = note.drawingData.orEmpty(), subtasks = note.subtasks.orEmpty(),
     pinned = note.pinned == true, noteColor = note.noteColor.orEmpty(), diary = note.diary == true,
-    taskDeadline = note.taskDeadline?.takeIf { it.at != null }, purged = false
+    taskDeadline = note.taskDeadline?.takeIf { it.at != null },
+    calendarTime = note.calendarTime?.takeIf { it.minute != null }, purged = false
 ))
 
 private fun mergeNotebook(local: NotebookDto?, remote: NotebookDto): NotebookDto {

@@ -14,6 +14,7 @@ import com.notessync.app.sync.core.SyncAcknowledgements
 import com.notessync.app.sync.core.SyncVersion
 import com.notessync.app.sync.crypto.PairingSecret
 import com.notessync.app.sync.protocol.AttachmentDto
+import com.notessync.app.sync.protocol.CalendarTimeDto
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.NotebookDto
 import com.notessync.app.sync.protocol.NotebookObjectAssignmentDto
@@ -23,6 +24,9 @@ import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
 import com.notessync.app.sync.protocol.WorkspaceChanges
 import com.notessync.app.sync.protocol.WorkspaceModeDto
+import com.notessync.app.ui.calendar.CalendarOccurrence
+import com.notessync.app.ui.calendar.MAX_WEEKLY_COPIES
+import com.notessync.app.ui.calendar.weeklyCalendarCopies
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -76,6 +80,46 @@ class WindowsPortTest {
         val apia = ZoneId.of("Pacific/Apia")
         assertNull(taskDeadlineAt(LocalDate.of(2011, 12, 30), LocalTime.of(23, 59), apia))
         assertNull(taskDeadlineAt(LocalDate.MAX, time, berlin))
+    }
+
+    @Test fun calendarMovesAndCopiesSurviveReopeningTheLibrary() {
+        val path = folder.newFolder().toPath()
+        val saturday = LocalDate.of(2026, 12, 5)
+        val earlier = saturday.minusDays(8).toEpochDay()
+        val later = saturday.toEpochDay()
+        val copies = assertNotNull(weeklyCalendarCopies(saturday, saturday.plusDays(20), LocalTime.of(10, 15)))
+        val id: String
+        DesktopStore(path).use { store ->
+            val commands = WorkspaceCommands(store)
+            id = commands.saveNote(null, null, null, false, "Запись", "Текст", null)
+            val undated = store.current.notes.getValue(id)
+            assertNull(undated.dayKey)
+            commands.saveNote(undated, null, null, false, undated.title, undated.content, null, dayKey = later)
+            val forward = store.current.notes.getValue(id)
+            assertEquals(later, forward.dayKey)
+            commands.saveNote(forward, null, null, false, forward.title, forward.content, null, dayKey = earlier)
+            val moved = store.current.notes.getValue(id)
+            assertEquals(earlier, moved.dayKey)
+            commands.saveNote(moved, null, null, false, moved.title, moved.content, null, calendarCopies = copies)
+            assertEquals(moved, store.current.notes.getValue(id))
+        }
+        DesktopStore(path).use { store ->
+            val original = store.current.notes.getValue(id)
+            val actual = store.current.notes.values.filter { it.syncId != id }.sortedBy { it.dayKey }
+            assertEquals(earlier, original.dayKey)
+            assertEquals(List(3) { saturday.plusWeeks(it.toLong()).toEpochDay() }, actual.map { it.dayKey })
+            assertEquals(List(3) { CalendarTimeDto(615) }, actual.map { it.calendarTime })
+            assertTrue(actual.all { it.title == original.title && it.content == original.content })
+
+            val timed = actual.first()
+            val olderPeerEdit = timed.copy(content = "Правка", calendarTime = null, updatedAt = timed.updatedAt + 1)
+            val (merged, _) = mergeChanges(store.current, ChangeSet(notes = listOf(olderPeerEdit)))
+            assertEquals("Правка", merged.notes.getValue(timed.syncId).content)
+            assertEquals(timed.calendarTime, merged.notes.getValue(timed.syncId).calendarTime)
+        }
+        assertEquals(listOf(CalendarOccurrence(later, 0)), weeklyCalendarCopies(saturday, saturday, LocalTime.MIDNIGHT))
+        assertNull(weeklyCalendarCopies(saturday, saturday.minusDays(1), LocalTime.NOON))
+        assertNull(weeklyCalendarCopies(saturday, saturday.plusWeeks(MAX_WEEKLY_COPIES.toLong()), LocalTime.NOON))
     }
 
     @Test fun objectIndexPreservesFirstAssignmentInOlderLibraries() {

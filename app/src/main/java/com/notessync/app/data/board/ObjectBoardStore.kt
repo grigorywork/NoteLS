@@ -8,8 +8,7 @@ import com.notessync.app.data.local.entity.NotebookObjectAssignmentEntity
 import com.notessync.app.data.local.entity.ObjectBoardEntity
 import com.notessync.app.data.local.model.NoteAccess
 import com.notessync.app.data.local.model.NoteCardEntry
-import com.notessync.app.data.drawing.replaceDrawing
-import com.notessync.app.data.subtasks.replaceSubtasks
+import com.notessync.app.notes.actions.copyNoteInTransaction
 import com.notessync.app.notes.NotebookTarget
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardPayloads
@@ -117,18 +116,8 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
                 !access.canUseCard(card, owner.id, protection)) return@withTransaction null
             val now = System.currentTimeMillis()
             val identity = UUID.randomUUID().toString()
-            val newId = db.noteDao().copyBoardNote(card.id, card.syncId, owner.id, identity, now)
+            val newId = copyNoteInTransaction(db, card.id, card.syncId, owner.id, identity, now)
             if (newId <= 0) return@withTransaction null
-            db.tagDao().copyNoteTags(card.id, newId)
-            db.attachmentDao().getByNoteId(card.id).forEach {
-                db.attachmentDao().upsert(it.copy(id = 0, noteId = newId, syncId = UUID.randomUUID().toString()))
-            }
-            val subtasks = db.subtaskDao().get(card.id).map { row ->
-                row.item().copy(elapsedMillis = 0, startedAt = null, countdownMillis = 0,
-                    countdownEndAt = null, countdownFinishedAt = null)
-            }
-            if (subtasks.isNotEmpty()) replaceSubtasks(db, newId, subtasks)
-            db.drawingDao().get(card.id)?.let { replaceDrawing(db, newId, it.data) }
             val column = board.visibleColumnId(card.syncId)
             val next = board.placeAtEnd(identity, column, board.nextRevision(replica))
             writeBoard(owner.id, objectId, next)

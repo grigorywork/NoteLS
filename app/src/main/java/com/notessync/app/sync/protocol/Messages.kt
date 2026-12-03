@@ -39,6 +39,11 @@ data class AttachmentDto(
 @Serializable
 data class TaskDeadlineDto(val at: Long? = null)
 
+/** Missing wrapper preserves the time saved by a client that supports calendar scheduling. */
+@Serializable
+data class CalendarTimeDto(val minute: Int? = null)
+
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class NoteDto(
     val syncId: String,
@@ -79,7 +84,8 @@ data class NoteDto(
     val taskDeadline: TaskDeadlineDto? = null,
     val diary: Boolean? = null,
     // Null: older peer has no canvas support. Empty: explicit canvas removal.
-    val drawingData: String? = null
+    val drawingData: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val calendarTime: CalendarTimeDto? = null
 )
 
 // Пакет изменений: блокноты + заметки (теги едут внутри заметок по именам).

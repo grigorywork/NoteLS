@@ -54,6 +54,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         monthNotes
     ) { month, selected, notes ->
         val grouped = notes?.takeIf { it.month == month }?.notes.orEmpty().groupBy { it.dayKey!! }
+            .mapValues { (_, entries) -> entries.sortedBy { it.calendarMinute ?: -1 } }
         CalendarState(
             month = month,
             selectedDate = selected,

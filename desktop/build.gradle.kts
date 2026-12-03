@@ -146,7 +146,7 @@ val editorIcons = tasks.register<Jar>("editorIconsJar") {
     val iconPackage = "androidx/compose/material/icons"
     from({ zipTree(extendedIconLibrary.singleFile) }) {
         val filled = listOf(
-            "AutoFixHigh", "BorderColor", "Event", "FontDownload", "FormatAlignCenter", "FormatAlignJustify",
+            "AutoFixHigh", "BorderColor", "CalendarMonth", "Event", "FontDownload", "FormatAlignCenter", "FormatAlignJustify",
             "FormatBold", "FormatColorText", "FormatItalic", "FormatSize", "FormatUnderlined", "ShortText",
             "StrikethroughS", "Visibility", "VisibilityOff"
         )

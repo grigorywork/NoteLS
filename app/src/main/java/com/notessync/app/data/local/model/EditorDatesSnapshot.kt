@@ -8,6 +8,8 @@ data class EditorDatesSnapshot(
     @Embedded val access: NoteAccess,
     val createdAt: Long,
     val updatedAt: Long,
+    val dayKey: Long?,
+    val calendarMinute: Int?,
     val notebookDeleted: Boolean,
     val notebookMissing: Boolean
 ) {

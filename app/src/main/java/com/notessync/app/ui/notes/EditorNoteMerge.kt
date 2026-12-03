@@ -25,6 +25,7 @@ internal fun mergeEditorNote(local: NoteEntity, previous: NoteEntity?, fresh: No
         taskPriority = metadata(previous.taskPriority, local.taskPriority, fresh.taskPriority),
         taskDueAt = metadata(previous.taskDueAt, local.taskDueAt, fresh.taskDueAt),
         dayKey = metadata(previous.dayKey, local.dayKey, fresh.dayKey),
+        calendarMinute = metadata(previous.calendarMinute, local.calendarMinute, fresh.calendarMinute),
         isTask = metadata(previous.isTask, local.isTask, fresh.isTask),
         // The existing timing merger protects external completion while a local watch gesture is pending.
         isCompleted = if (previous.isTask && local.isTask && fresh.isTask) timing.isCompleted else metadata(previous.isCompleted, local.isCompleted, fresh.isCompleted),

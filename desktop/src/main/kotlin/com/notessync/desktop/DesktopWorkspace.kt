@@ -22,6 +22,7 @@ import com.notessync.app.notes.board.valid
 import com.notessync.app.security.PasswordRecord
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.BoardTemplateDto
+import com.notessync.app.sync.protocol.CalendarTimeDto
 import com.notessync.app.sync.protocol.NotebookBoardFactDto
 import com.notessync.app.sync.protocol.NotebookObjectAssignmentDto
 import com.notessync.app.sync.protocol.NotebookObjectDto
@@ -30,6 +31,8 @@ import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
 import com.notessync.app.sync.protocol.WorkspaceModeDto
+import com.notessync.app.ui.calendar.CalendarOccurrence
+import com.notessync.app.ui.calendar.MAX_WEEKLY_COPIES
 import com.notessync.app.ui.tasks.TaskDeadlines
 import java.nio.file.Files
 import java.time.LocalDate
@@ -143,9 +146,11 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
         content: String,
         deadline: TaskDeadlineDto?,
         column: String? = null,
-        dayKey: Long? = null,
-        fields: EditorFields = EditorFields()
+        dayKey: Long? = before?.dayKey,
+        fields: EditorFields = EditorFields(),
+        calendarCopies: List<CalendarOccurrence> = emptyList()
     ): String {
+        require(calendarCopies.size <= MAX_WEEKLY_COPIES && calendarCopies.distinctBy { it.day }.size == calendarCopies.size)
         require(TaskDeadlines.valid(deadline?.at)) { "Invalid task deadline" }
         require(before?.content == content || content.length <= 200_000)
         fields.requireValid(content)
@@ -184,7 +189,8 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
                 } else {
                     check(!before.deleted && before.purged != true && library.notes[id] == before) { "Note was changed" }
                     check(before.content == content || before.textFormat.isEmpty() || fields.formatting != null)
-                    val edited = before.copy(title = title, content = content, taskDeadline = deadline,
+                    val edited = before.copy(title = title, content = content, taskDeadline = deadline, dayKey = dayKey,
+                        calendarTime = before.calendarTime.takeIf { dayKey != null },
                         textFormat = fields.formatting ?: before.textFormat,
                         tablesData = fields.tables ?: before.tablesData,
                         subtasks = fields.subtasks ?: before.subtasks,
@@ -193,12 +199,24 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
                         taskPriority = fields.priority?.takeIf { before.isTask } ?: before.taskPriority,
                         noteColor = fields.color?.takeUnless { before.isTask } ?: before.noteColor,
                         tagNames = fields.tags ?: before.tagNames,
-                        attachments = attachments,
-                        updatedAt = nextTime(before.updatedAt))
-                    library.save(fields.applyTiming(edited))
+                        attachments = attachments)
+                    val timed = fields.applyTiming(edited)
+                    if (calendarCopies.isNotEmpty() && timed == before) library
+                    else library.save(timed.copy(updatedAt = nextTime(before.updatedAt)))
                 }
             }
-            if (staged.isEmpty()) store.edit(edit) else store.editWithAttachments(staged, edit)
+            val write: (Library) -> Library = { library ->
+                val saved = edit(library)
+                if (calendarCopies.isEmpty()) saved else {
+                    val source = saved.notes.getValue(id)
+                    check(source.diary != true && saved.notebooks[source.notebookSyncId]?.isDiary != true)
+                    val stamp = nextTime(0)
+                    calendarCopies.fold(saved) { result, target ->
+                        result.save(source.copyAsNewNote(uuid(), stamp, target))
+                    }
+                }
+            }
+            if (staged.isEmpty()) store.edit(write) else store.editWithAttachments(staged, write)
         } finally {
             staged.forEach { runCatching { Files.deleteIfExists(it.file) } }
         }
@@ -237,14 +255,7 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
         check(library.notes[note.syncId] == note)
         val id = uuid()
         val now = nextTime(0)
-        val copy = note.copy(syncId = id, createdAt = now, updatedAt = now, isCompleted = false,
-            taskCompletedAt = null, reminderAt = null, taskElapsedMillis = 0, taskTimerStartedAt = null,
-            taskCountdownMillis = 0, taskCountdownEndAt = null,
-            attachments = note.attachments.map { it.copy(syncId = uuid(), noteSyncId = id) },
-            subtasks = note.subtasks?.map {
-                it.copy(elapsedMillis = 0, startedAt = null, countdownMillis = 0,
-                    countdownEndAt = null, countdownFinishedAt = null)
-            })
+        val copy = note.copyAsNewNote(id, now)
         val saved = library.save(copy)
         val assigned = if (objectId == null) saved else saved.assign(book, id, objectId)
         assigned.changeBoard(book, objectId) { board, revision ->
@@ -482,5 +493,16 @@ internal fun Library.fact(book: String, objectId: String?, board: ObjectBoard, n
 internal fun Library.factsFor(book: String, objectId: String?, board: ObjectBoard): Map<String, BoardStageFact> =
     (board.facts.values + project(book).facts.filter { it.objectId == objectId }.map { it.fact })
         .groupBy(BoardStageFact::key).mapValues { (_, rows) -> rows.maxWith(boardFactOrder) }
+
+private fun NoteDto.copyAsNewNote(id: String, now: Long, destination: CalendarOccurrence? = null) =
+    copy(syncId = id, createdAt = now, updatedAt = now, dayKey = destination?.day ?: dayKey,
+        calendarTime = destination?.minute?.let(::CalendarTimeDto) ?: calendarTime, isCompleted = false,
+        taskCompletedAt = null, reminderAt = null, taskElapsedMillis = 0, taskTimerStartedAt = null,
+        taskCountdownMillis = 0, taskCountdownEndAt = null,
+        attachments = attachments.map { it.copy(syncId = uuid(), noteSyncId = id) },
+        subtasks = subtasks?.map {
+            it.copy(elapsedMillis = 0, startedAt = null, countdownMillis = 0,
+                countdownEndAt = null, countdownFinishedAt = null)
+        })
 
 private fun validName(raw: String): String = raw.trim().also { require(it.isNotBlank() && it.length <= 120) }

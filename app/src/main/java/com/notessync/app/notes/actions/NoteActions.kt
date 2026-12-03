@@ -10,12 +10,15 @@ import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.reminders.ReminderScheduler
 import com.notessync.app.security.ProtectionSession
+import com.notessync.app.ui.calendar.CalendarOccurrence
+import com.notessync.app.ui.calendar.MAX_WEEKLY_COPIES
 import com.notessync.app.ui.tasks.TaskTimer
 import com.notessync.app.widget.CalendarWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.UUID
 
 /** Fresh rows and one transaction: a batch never overwrites editor text or revives a tombstone. */
 class NoteActions(context: Context, private val db: AppDatabase = AppDatabase.get(context)) {
@@ -85,6 +88,28 @@ class NoteActions(context: Context, private val db: AppDatabase = AppDatabase.ge
     suspend fun canAccess(note: NoteEntity): Boolean = ProtectionSession.isUnlocked(note) &&
         (note.notebookId?.let { db.notebookDao().getById(it) }?.let { (!it.isDiary || com.notessync.app.notes.diary.DiaryPrivacy.valid(it)) && ProtectionSession.isUnlocked(it) } != false)
 
+    internal suspend fun copyToCalendar(id: Long, syncId: String, targets: List<CalendarOccurrence>, active: () -> Boolean): Boolean =
+        withContext(NonCancellable) {
+            require(targets.size in 1..MAX_WEEKLY_COPIES && targets.distinctBy { it.day }.size == targets.size)
+            val copied = db.withTransaction {
+                val fresh = db.noteDao().getById(id) ?: return@withTransaction false
+                val parent = fresh.notebookId?.let { db.notebookDao().getById(it) ?: return@withTransaction false }
+                if (fresh.syncId != syncId || fresh.isDeleted || fresh.isPurged || !active() ||
+                    parent?.isDiary == true || parent?.isDeleted == true || !ProtectionSession.isUnlocked(fresh) ||
+                    (parent != null && !ProtectionSession.isUnlocked(parent))) return@withTransaction false
+                val now = System.currentTimeMillis()
+                for (target in targets) {
+                    check(active() && ProtectionSession.isUnlocked(fresh) &&
+                        (parent == null || ProtectionSession.isUnlocked(parent)))
+                    check(copyNoteInTransaction(db, id, syncId, parent?.id, UUID.randomUUID().toString(), now, target) > 0)
+                }
+                true
+            }
+            if (!copied) return@withContext false
+            com.notessync.app.data.backup.BackupManager.noteChanged()
+            runCatching { CalendarWidgetProvider.refreshAll(app) }
+            true
+        }
     companion object {
         fun paused(note: NoteEntity, now: Long): NoteEntity = note.copy(
             taskElapsedMillis = TaskTimer.elapsedAt(note.taskElapsedMillis, note.taskTimerStartedAt, now),

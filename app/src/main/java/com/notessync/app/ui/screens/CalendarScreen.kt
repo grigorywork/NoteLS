@@ -388,8 +388,10 @@ private fun CalendarNoteRow(
             }
         }
         Column(modifier = Modifier.weight(1f)) {
+            val title = note.title.ifBlank { if (note.isTask) uiText("Задача") else uiText("Без названия") }
+            val time = com.notessync.app.ui.calendar.calendarTimeLabel(note.calendarMinute)
             Text(
-                text = note.title.ifBlank { if (note.isTask) uiText("Задача") else uiText("Без названия") },
+                text = if (time == null) title else "$time · $title",
                 style = MaterialTheme.typography.bodyLarge,
                 color = titleColor,
                 textDecoration = decoration,

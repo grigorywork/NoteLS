@@ -218,7 +218,15 @@ class NoteEditorViewModel @JvmOverloads constructor(
     private var notebookChoiceDirty = false
     private var notebookChoiceVersion = 0L
     // Новая запись из календаря сразу закрепляется за выбранным днём.
-    private var dayKey: Long? = savedState.get<Long>("dayKey")?.takeIf { it != -1L }
+    private var dayKey by mutableStateOf(
+        savedState.get<Long>("editorCalendarDay") ?: savedState.get<Long>("dayKey")?.takeIf { it != -1L }
+    )
+    internal val canScheduleCalendar: Boolean get() =
+        !isDiaryEntry && editorReadable(ProtectionSession.state.value)
+    internal val canCopyToCalendar: Boolean get() = canScheduleCalendar &&
+        (exists || title.isNotBlank() || contentField.text.isNotBlank() || hasTables || hasSubtasks || hasDrawing)
+    internal val calendarDay: Long? get() = if (!canScheduleCalendar) null else if (exists) editorDates?.dayKey else dayKey
+    internal val calendarMinute: Int? get() = editorDates?.calendarMinute.takeIf { canScheduleCalendar }
     private var passwordHash: String? = null
     private var passwordSalt: String? = null
     private var createdAt: Long = 0L
@@ -578,7 +586,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     }
 
     private data class TransformCommit(val source: com.notessync.app.ai.EditorTransformSource, val result: String)
-    private suspend fun persistNow(force: Boolean, transform: TransformCommit? = null): Boolean {
+    private suspend fun persistNow(force: Boolean, transform: TransformCommit? = null, moveToDay: Long? = null): Boolean {
         if (deleted) return false
         if (!force && !exists && title.isBlank() && contentField.text.isBlank() && !hasTables && !hasSubtasks && !hasDrawing) return true
 
@@ -614,6 +622,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             reminderAt = reminderAt,
             taskDueAt = taskDueAt,
             dayKey = dayKey,
+            calendarMinute = previous?.calendarMinute,
             isTask = isTask,
             isCompleted = isCompleted,
             taskColor = taskColor,
@@ -663,6 +672,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             val useFreshParent = fresh != null && (!choiceDirty || privateParent != null)
             val targetId = if (useFreshParent) fresh?.notebookId else baseNote.notebookId
             val targetBook = if (useFreshParent) freshBook else targetId?.let { db.notebookDao().getById(it) }
+            if (moveToDay != null && targetBook?.isDiary == true) return@withTransaction false
             val targetIdentity = if (useFreshParent) targetBook?.let { NotebookTarget(it.id, it.syncId) } else chosenTarget
             if (targetId != null && (targetIdentity == null || !targetIdentity.allows(targetBook,
                     ProtectionSession.state.value, allowDiary = privateParent?.id == targetId))) {
@@ -684,7 +694,9 @@ class NoteEditorViewModel @JvmOverloads constructor(
             accepted = true; acceptedNotebook = targetBook
             val local = baseNote.copy(tablesData = encodedTables, isPinned = fresh?.isPinned ?: false,
                 notebookId = targetId)
-            val merged = mergeEditorNote(local, previous, fresh)
+            val merged = mergeEditorNote(local, previous, fresh).let {
+                if (moveToDay == null) it else it.copy(dayKey = moveToDay)
+            }
             val note = if (fresh == null) merged else merged.copy(createdAt = fresh.createdAt, isProtected = fresh.isProtected,
                 passwordHash = fresh.passwordHash, passwordSalt = fresh.passwordSalt, updatedAt = nextChangeTimestamp(fresh.updatedAt, now))
             val freshSubtasks = if (exists) db.subtaskDao().get(currentNoteId).map { it.item() } else emptyList()
@@ -954,6 +966,41 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 if (error is CancellationException) throw error
                 message = if (error is EditorSaveConflict) EditorMessage.SAVE_CONFLICT else EditorMessage.SAVE_FAILED
             }
+        }
+    }
+
+    internal suspend fun moveToCalendarDay(target: Long): Boolean {
+        protection.awaitIdle()
+        return saveMutex.withLock {
+            if (!canScheduleCalendar) return@withLock false
+            if (!exists && title.isBlank() && contentField.text.isBlank() && !hasTables && !hasSubtasks && !hasDrawing) {
+                dayKey = target
+                savedState["editorCalendarDay"] = target
+                return@withLock true
+            }
+            withContext(NonCancellable) {
+                try {
+                    persistNow(force = true, moveToDay = target)
+                } catch (error: Exception) {
+                    if (error is CancellationException) throw error
+                    message = if (error is EditorSaveConflict) EditorMessage.SAVE_CONFLICT else EditorMessage.SAVE_FAILED
+                    false
+                }
+            }
+        }
+    }
+
+    internal suspend fun copyToCalendar(targets: List<com.notessync.app.ui.calendar.CalendarOccurrence>): Boolean {
+        if (!canCopyToCalendar) return false
+        return try {
+            val copied = saveNow(force = true) && exists &&
+                NoteActions(app, db).copyToCalendar(currentNoteId, syncId, targets) { canScheduleCalendar }
+            if (!copied && canScheduleCalendar) message = EditorMessage.SAVE_FAILED
+            copied
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            message = if (error is EditorSaveConflict) EditorMessage.SAVE_CONFLICT else EditorMessage.SAVE_FAILED
+            false
         }
     }
 

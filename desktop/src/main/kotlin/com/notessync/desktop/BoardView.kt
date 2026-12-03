@@ -87,6 +87,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.notessync.app.i18n.UiStrings
+import com.notessync.app.ui.calendar.calendarTimeLabel
 
 internal fun Modifier.menuDescription(label: String) = semantics { contentDescription = label }
 
@@ -94,7 +95,7 @@ private fun unplaced() = t("Без колонки", "Unplaced")
 
 @Composable
 internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPriority: Boolean, onOpen: () -> Unit, onDone: () -> Unit,
-    actions: List<Pair<String, () -> Unit>>, modifier: Modifier = Modifier) {
+    actions: List<Pair<String, () -> Unit>>, modifier: Modifier = Modifier, showCalendarTime: Boolean = false) {
     val palette = if (!readable) null else taskColorOptionOrNull(if (note.isTask) note.taskColor else note.noteColor)
     val colors = MaterialTheme.colorScheme
     val background = when {
@@ -111,7 +112,11 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPrio
                 Modifier.menuDescription(t("Отметить выполнение", "Toggle completion")),
                 colors = CheckboxDefaults.colors(checkedColor = accent, uncheckedColor = accent))
             Column(Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 4.dp)) {
-                Text(if (readable) displayTitle(note) else t("Защищённая запись", "Protected item"),
+                val title = if (!readable) t("Защищённая запись", "Protected item") else {
+                    val time = if (showCalendarTime) calendarTimeLabel(note.calendarTime?.minute) else null
+                    if (time == null) displayTitle(note) else "$time · " + displayTitle(note)
+                }
+                Text(title,
                     color = accent, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     textDecoration = if (readable && note.isCompleted) TextDecoration.LineThrough else null)
                 if (readable && note.content.isNotBlank()) Text(note.content.take(300), maxLines = 2,

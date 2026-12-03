@@ -19,7 +19,7 @@ internal object NoteFragments {
     private val textFields = listOf("syncId", "title", "content", "textFormat", "tablesData", "noteColor",
         "taskColor", "passwordHash", "passwordSalt", "linkedNotebookSyncId", "linkedDrawingData")
     private val scalarFields = listOf("id", "notebookId", "isFavorite", "isDeleted", "isPurged", "isPinned",
-        "createdAt", "reminderAt", "taskDueAt", "dayKey", "isTask", "isCompleted", "taskPriority",
+        "createdAt", "reminderAt", "taskDueAt", "dayKey", "calendarMinute", "isTask", "isCompleted", "taskPriority",
         "taskElapsedMillis", "taskTimerStartedAt", "taskCountdownMillis", "taskCountdownEndAt", "taskCompletedAt",
         "isProtected", "updatedAt", "dirty", "linkedNotebookDiary")
 

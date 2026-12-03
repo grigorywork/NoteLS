@@ -22,6 +22,9 @@ internal object SyncLimits {
             com.notessync.app.notes.board.BoardPayloads.decode(it)
         }
         for (note in set.notes) if (note.diary == true) require(!note.notebookSyncId.isNullOrBlank()) { "Missing diary parent" }
+        for (note in set.notes) note.calendarTime?.minute?.let {
+            require(note.dayKey != null && it in 0 until 24 * 60) { "Invalid calendar time" }
+        }
         for (note in set.notes) note.subtasks?.let { com.notessync.app.notes.subtasks.Subtasks.checked(it) }
         for (note in set.notes) note.drawingData?.let { com.notessync.app.notes.drawing.Drawings.decode(it) }
         val seen = HashSet<String>()

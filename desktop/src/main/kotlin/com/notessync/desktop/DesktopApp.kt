@@ -608,7 +608,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         selectMonth = { month = it; day = com.notessync.app.ui.calendar.CalendarMath.initialSelection(it, LocalDate.now()) },
                         selectDate = { day = it; month = YearMonth.from(it) })
                     SearchField(search, { search = it }, t("Поиск", "Search"))
-                    val visible = if (calendar) matching.filter { it.dayKey == day.toEpochDay() } else matching
+                    val visible = if (calendar) matching.filter { it.dayKey == day.toEpochDay() }
+                        .sortedBy { if (canRead(it)) it.calendarTime?.minute ?: -1 else -1 }
+                    else matching
                     if (visible.isEmpty()) EmptyState(t("Здесь пока пусто.", "Nothing here yet."))
                     val noteCard: @Composable (NoteDto, Modifier) -> Unit = { note, placement ->
                         val readable = canRead(note)
@@ -641,7 +643,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                                     })
                                     add(t("В корзину", "Move to trash") to { perform(forNote = note.syncId) { commands.setDeleted(note, true) } })
                                 }
-                            } else emptyList(), modifier = placement)
+                            } else emptyList(), modifier = placement, showCalendarTime = calendar)
                     }
                     val contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = if (canAdd) 88.dp else 12.dp)
                     if (settings.layout == NotesLayout.GRID && !calendar) {
@@ -746,13 +748,19 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
             val current = dialog.note?.let { library.notes[it.syncId] }
             val changed = current != dialog.note
             EditorScreen(dialog.note, dialog.task, writing, settings, ::dismiss, calendarDay = dialog.day,
+                allowCalendarScheduling = dialog.note?.diary != true &&
+                    library.notebooks[dialog.note?.notebookSyncId ?: noteParent]?.isDiary != true,
                 reload = if (changed && current != null) { { overlay = Overlay.Editor(current, current.isTask) } } else null,
-                onSave = { title, content, deadline, fields ->
-                perform(after = ::dismiss, forBook = noteParent, forNote = dialog.note?.syncId) {
-                    commands.saveNote(dialog.note, noteParent, objectId, dialog.task, title, content, deadline, dialog.column,
-                        dayKey = dialog.day?.toEpochDay(), fields = fields)
-                }
-            }, export = { meta ->
+                onSave = { title, content, deadline, dayKey, fields, calendarCopies, keepOpen ->
+                    var saved: String? = null
+                    perform(after = {
+                        if (keepOpen) saved?.let { store.current.notes[it]?.let(::openNote) }
+                        else dismiss()
+                    }, forBook = noteParent, forNote = dialog.note?.syncId) {
+                        saved = commands.saveNote(dialog.note, noteParent, objectId, dialog.task, title, content, deadline, dialog.column,
+                            dayKey = dayKey, fields = fields, calendarCopies = calendarCopies)
+                    }
+                }, export = { meta ->
                 val picker = JFileChooser()
                 picker.selectedFile = java.io.File("NoteLS-${meta.syncId.take(8)}" + attachmentSuffix(meta.mimeType))
                 if (picker.showSaveDialog(null) == JFileChooser.APPROVE_OPTION) {

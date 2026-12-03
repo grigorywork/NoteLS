@@ -265,6 +265,8 @@ class RoomSyncDataSource(
             reminderAt = dto.reminderAt,
             taskDueAt = if (dto.taskDeadline != null) dto.taskDeadline.at.also { require(com.notessync.app.ui.tasks.TaskDeadlines.valid(it)) { "Invalid task deadline" } } else existing?.taskDueAt,
             dayKey = dto.dayKey,
+            calendarMinute = if (dto.dayKey == null) null
+                else if (dto.calendarTime != null) dto.calendarTime.minute else existing?.calendarMinute,
             isTask = dto.isTask,
             isCompleted = dto.isCompleted,
             taskColor = dto.taskColor,
@@ -495,6 +497,7 @@ class RoomSyncDataSource(
         reminderAt = reminderAt,
         taskDeadline = com.notessync.app.sync.protocol.TaskDeadlineDto(taskDueAt),
         dayKey = dayKey,
+        calendarTime = calendarMinute?.let { com.notessync.app.sync.protocol.CalendarTimeDto(it) },
         isTask = isTask,
         isCompleted = isCompleted,
         taskColor = taskColor,
