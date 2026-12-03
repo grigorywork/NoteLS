@@ -1,0 +1,27 @@
+name: Capture a saved Windows 1.10.82 deadline
+on:
+  push:
+    branches: [codex/notels-windows82-due-visual-20261203]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  visual:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47029011715
+          name: NoteLS-Windows-x64-portable
+          path: shipped-notels
+      - name: Save a task date and reopen the notes list with the frozen executable
+        shell: pwsh
+        run: .\docs\audit-tools\Windows82DeadlineVisual.ps1 -Portable shipped-notels -Evidence evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notels-82-deadline-visual
+          path: evidence/
+          if-no-files-found: error
