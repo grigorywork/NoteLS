@@ -1,0 +1,82 @@
+name: Verify signed NoteLS board corrections
+
+on:
+  push:
+    branches: [codex/notels-board-cycle-fixes-native-20261203]
+    paths: [.github/workflows/board-cycle-fix-native.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - api: 28
+            target: default
+          - api: 35
+            target: google_apis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47036372544
+          name: NoteLS-permanent-signature-10331bd81b6c49065b9558ab060e73b0326c8c3b
+          path: published/android
+      - uses: actions/download-artifact@v4
+        if: matrix.api == 35
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46981034395
+          name: NoteLS-permanent-signature-291d9cae4dc3b8e4b1e4a9499e64e5c3b0cf2f3a
+          path: published/previous
+      - name: Bind the verified APK and prepare native probes
+        run: |
+          set -euo pipefail
+          apk=published/android/NoteLS-1.10.82-code103-permanent-signature.apk
+          pin=$(cat .github/signing-certificate.sha256)
+          printf '%s  %s\n' 2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b "$apk" | sha256sum --check
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | grep -Fx "Signer #1 certificate SHA-256 digest: $pin"
+          if [ '${{ matrix.api }}' = 35 ]; then
+            baseline=published/previous/NoteLS-1.10.80-code101-permanent-signature.apk
+            printf '%s  %s\n' b4a6d85c5dc65cc405780e9b730e8e1ab1eb31352a91780ea1a156e212995b2e "$baseline" | sha256sum --check
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$baseline" | grep -Fx "Signer #1 certificate SHA-256 digest: $pin"
+          fi
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" > candidate-badging.txt
+          grep -F "package: name='com.notessync.app' versionCode='103' versionName='1.10.82'" candidate-badging.txt
+          if grep -q application-debuggable candidate-badging.txt; then exit 1; fi
+          python -m pip install Pillow==11.3.0
+          mkdir -p evidence/android
+          printf '%s\n' '{"signed_run_id":"47036372544","source":"10331bd81b6c49065b9558ab060e73b0326c8c3b","apk_sha256":"2257258e591f148dbd9e32fe3f3fd4ed8bd8dbfcc8d0c2fdfc9825b144854c1b","certificate_sha256":"c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c","non_debuggable":true}' > evidence/android/input.json
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: bash scripts/run_candidate_board_android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-board-fixes-android${{ matrix.api }}
+          path: evidence/android/
+          if-no-files-found: error
