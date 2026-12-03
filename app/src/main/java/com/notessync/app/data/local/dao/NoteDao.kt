@@ -268,11 +268,6 @@ interface NoteDao {
         "AND (n.isTask = 0 OR n.isCompleted = 0) AND (n.reminderAt > :now OR (n.isTask = 1 AND n.taskCountdownEndAt > :now)) ORDER BY n.id LIMIT 200")
     suspend fun getAlarmPage(afterId: Long, now: Long): List<com.notessync.app.data.local.model.NoteAlarmSnapshot>
 
-    // Будущие напоминания — для перепостановки после перезагрузки (Этап 3).
-    @androidx.room.Transaction
-    suspend fun getWithFutureReminders(now: Long): List<NoteEntity> =
-        NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 0 AND reminderAt IS NOT NULL AND reminderAt > ?", arrayOf(now), "id"))).map { it.note }
-
     @Query("SELECT notes.id, notes.syncId, notes.isDeleted, notes.isPurged, notes.isProtected, notes.notebookId, COALESCE((notebooks.isProtected OR notebooks.isDiary), 0) AS notebookProtected, notes.updatedAt, COALESCE(notebooks.updatedAt, 0) AS notebookUpdatedAt FROM notes LEFT JOIN notebooks ON notebooks.id = notes.notebookId WHERE notes.id = :id")
     suspend fun getTransformAccess(id: Long): com.notessync.app.data.local.model.TransformAccess?
 
@@ -329,12 +324,4 @@ interface NoteDao {
 
     fun observeForDayRange(fromDay: Long, toDay: Long): Flow<List<NoteEntity>> =
         observeFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND dayKey IS NOT NULL AND dayKey BETWEEN ? AND ? AND isProtected = 0 AND (notebookId IS NULL OR notebookId NOT IN (SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1)) ORDER BY isTask DESC, isCompleted ASC, createdAt ASC", arrayOf(fromDay,toDay), "isTask DESC, isCompleted ASC, createdAt ASC")).map { rows -> withContext(Dispatchers.Default) { NoteFragments.assemble(rows).map { it.note } } }
-
-    @Query(
-        "SELECT DISTINCT dayKey FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND dayKey IS NOT NULL " +
-            "AND dayKey BETWEEN :fromDay AND :toDay AND isProtected = 0 " +
-            "AND (notebookId IS NULL OR notebookId NOT IN " +
-            "(SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1))"
-    )
-    suspend fun getDaysWithNotes(fromDay: Long, toDay: Long): List<Long>
 }

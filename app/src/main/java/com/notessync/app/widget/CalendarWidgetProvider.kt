@@ -222,7 +222,5 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-
-        fun dayKeyToday(): Long = LocalDate.now().toEpochDay()
     }
 }

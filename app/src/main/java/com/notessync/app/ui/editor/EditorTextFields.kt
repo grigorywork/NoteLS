@@ -60,7 +60,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.notessync.app.settings.CompletedStyle
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.ui.notes.md.MarkdownLite
-import com.notessync.app.ui.notes.md.MarkdownVisualTransformation
 import com.notessync.app.ui.tasks.taskColorOption
 import com.notessync.app.settings.SettingsState
 import androidx.compose.foundation.layout.ColumnScope
@@ -263,14 +262,6 @@ internal fun ColumnScope.EditorTextFields(viewModel: NoteEditorViewModel, ui: Ed
         })
     }
 }
-/**
- * Трансформация редактора: маркеры скрыты всегда (этап 27).
- * Стили вводятся кнопками-режимами, никаких звёздочек и скобок на экране.
- */
-@Composable
-private fun editorTransformation(): MarkdownVisualTransformation =
-    remember { MarkdownVisualTransformation() }
-
 /** Предпросмотр: markdown отрисован стилями; тап по чек-боксу переключает его. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
