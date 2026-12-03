@@ -77,11 +77,12 @@ class MainActivity : FragmentActivity() {
     private fun applySystemBarStyle(darkTheme: Boolean) {
         val lightNavigationScrim = Color.argb(0xe6, 255, 255, 255)
         val darkNavigationScrim = Color.argb(0x80, 27, 27, 27)
-        // Legacy three-button navigation can keep dark icons over a dark scrim.
-        val navigationStyle = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            SystemBarStyle.light(lightNavigationScrim, darkNavigationScrim)
-        } else {
-            SystemBarStyle.auto(lightNavigationScrim, darkNavigationScrim) { darkTheme }
+        val navigationStyle = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+                SystemBarStyle.auto(lightNavigationScrim, darkNavigationScrim) { darkTheme }
+            // A translucent light scrim over a dark surface can leave legacy buttons below 3:1.
+            darkTheme -> SystemBarStyle.dark(Color.BLACK)
+            else -> SystemBarStyle.light(lightNavigationScrim, darkNavigationScrim)
         }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
