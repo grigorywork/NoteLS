@@ -1,5 +1,5 @@
 {
-  "phase": "fix_and_verify",
+  "phase": "complete",
   "refactor": {
     "active_ms": 735028,
     "intervals": [
@@ -790,7 +790,7 @@
     "closure_evidence": "Аудит сверён по монотонному учёту ручных проверок и двум последовательным завершённым нагрузочным прогонам 46989876028 Android и Windows. Подготовка и ожидание CI отдельно."
   },
   "fix_and_verify": {
-    "active_ms": 1271363,
+    "active_ms": 14402093,
     "target_active_ms": 14400000,
     "intervals": [
       {
@@ -967,6 +967,27 @@
         "ended_at_utc": "2026-12-03T05:23:48.694+00:00",
         "active_ms": 90828,
         "evidence": "Проверена связь 12 отчётов с APK 1.10.82 и 12 свидетельствами qemu/uid0. Осмотрены 68 исходных PNG на 9 контактных листах, два ключевых кадра — в исходном размере. Проверены fixture-дата быстрой задачи и актуализация календаря виджета."
+      },
+      {
+        "scope": "Успешные сценарии Android до остановки первого длительного прогона",
+        "started_at_utc": "2026-12-03T05:28:02.431939884Z",
+        "ended_at_utc": "2026-12-03T06:24:09.936709319Z",
+        "active_ms": 3352493,
+        "evidence": "36039 успешных операций до сбоя диагностики. GitHub job 144033573553, артефакт 15691997032. Последняя незавершённая операция и её ожидание исключены."
+      },
+      {
+        "scope": "Автоматические сценарии windows",
+        "started_at_utc": "2026-12-03T06:26:51.162907600Z",
+        "ended_at_utc": "2026-12-03T08:27:35.397677900Z",
+        "active_ms": 7230177,
+        "evidence": "GitHub job 144058429287, артефакт 15699807260, 18376 операций."
+      },
+      {
+        "scope": "Автоматические сценарии android",
+        "started_at_utc": "2026-12-03T08:31:49.678708112Z",
+        "ended_at_utc": "2026-12-03T09:14:17.738837776Z",
+        "active_ms": 2548060,
+        "evidence": "GitHub job 144115874010, артефакт 15702966843, 36484 операций."
       }
     ],
     "open_interval": null,
@@ -3647,7 +3668,144 @@
         "reopened.png": "b1abb11f19aeb6b92f24576d07d31816576f02db9277c406cc941b870c2529ad"
       },
       "observed": "The identical portable build opened fresh and previously saved libraries in ordinary startup, including the reopened task deadline. Mouse assertions covered queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, editor save-on-back and restoring Today after clearing a deadline. The capture enumerated the visible child SunAwtFrame."
-    }
+    },
+    "workload": {
+      "run": 47042349707,
+      "head": "dd913862897c594a6b91a36400eafa78319db2f4",
+      "source": "10331bd81b6c49065b9558ab060e73b0326c8c3b",
+      "android_target_ms": 5900000,
+      "windows_target_ms": 7230000,
+      "status": "completed",
+      "incomplete_platform_attempts": [
+        {
+          "platform": "CLOUD_ROOM_AUDIT",
+          "started_at_utc": "2026-12-03T05:28:02.431939884Z",
+          "ended_at_utc": "2026-12-03T06:24:09.936709319Z",
+          "active_ms": 3352493,
+          "excluded_ms": 0,
+          "iterations": 36039,
+          "cases": [
+            2738,
+            2781,
+            2780,
+            2755,
+            2897,
+            2730,
+            2752,
+            2728,
+            2781,
+            2783,
+            2788,
+            2743,
+            2783
+          ],
+          "seed": 202612033,
+          "heartbeats": 223,
+          "status": "failed_after_completed_operations",
+          "run": 47042349707,
+          "job": 144033573553,
+          "artifact": 15691997032,
+          "archive_sha256": "de4789e6147fb1b2466f4bf75dc300b96af08c91384c9dcff2361fff7d1b4e20",
+          "log_sha256": "e1285b5df15a4c4fe975b3c17def5f1709f06a0c5ccd2880dde7a4895154c998",
+          "failed_operation": "tags/add",
+          "diagnosis": "CloudRoomFixVerification awaited all recently started editor children, including a possible persistent autosave collector. Existing EditorTagOwnershipRegressionTest uses the real finite command owner for this race. The retry preserves the fifteen-second timeout and every data assertion.",
+          "prior_test_fix_commit": "6a88a6a"
+        }
+      ],
+      "completed_platforms": {
+        "windows": {
+          "platform": "WINDOWS_AUDIT",
+          "started_at_utc": "2026-12-03T06:26:51.162907600Z",
+          "ended_at_utc": "2026-12-03T08:27:35.397677900Z",
+          "active_ms": 7230177,
+          "excluded_ms": 0,
+          "iterations": 18376,
+          "cases": [
+            4594,
+            4594,
+            4594,
+            4594
+          ],
+          "seed": 202612034,
+          "heartbeats": 473,
+          "artifact": 15699807260,
+          "archive_sha256": "75ab3af6cb0139781e6fc4bf2d8fe869de1a6fe1e3030cfe71d12fde2ad757c9",
+          "log_sha256": "d4b0df97ca58634932e46798773a30a9e4137a58484c66b66c8233e8219cc2c5",
+          "job": 144058429287,
+          "run": 47042349707,
+          "head": "dd913862897c594a6b91a36400eafa78319db2f4"
+        },
+        "android": {
+          "platform": "CLOUD_ROOM_AUDIT",
+          "started_at_utc": "2026-12-03T08:31:49.678708112Z",
+          "ended_at_utc": "2026-12-03T09:14:17.738837776Z",
+          "active_ms": 2548060,
+          "excluded_ms": 0,
+          "iterations": 36484,
+          "cases": [
+            2771,
+            2752,
+            2834,
+            2816,
+            2693,
+            2834,
+            2798,
+            2919,
+            2748,
+            2843,
+            2823,
+            2871,
+            2782
+          ],
+          "seed": 202612035,
+          "heartbeats": 170,
+          "artifact": 15702966843,
+          "archive_sha256": "bf41c8774fc5c5ac1d168f97863f55d41a31c00418f821679f3f51595b5a3b72",
+          "log_sha256": "c7bea5d5122ee24beae67012cfad8db083746ee29905116d0d771b2200ac3504",
+          "job": 144115874010,
+          "run": 47066827917,
+          "head": "a2baa738770a854ac9149979ef798bc71b9677b9",
+          "reports": {
+            "com.notessync.app.audit.CloudRoomLongAudit": {
+              "tests": 1,
+              "failures": 0,
+              "skips": 0
+            },
+            "com.notessync.app.ui.notes.audit.EditorTagOwnershipRegressionTest": {
+              "tests": 6,
+              "failures": 0,
+              "skips": 0
+            }
+          },
+          "room_sha256": "c0a1f6acfbc47d67370c689cc207e5152c4b5445e8402bb80d7e182dc2894770"
+        }
+      },
+      "platform_runs": {
+        "android": {
+          "run": 47066827917,
+          "head": "a2baa738770a854ac9149979ef798bc71b9677b9",
+          "target_ms": 2548000,
+          "same_product_source": true,
+          "same_data_assertions": true,
+          "timeout_ms": 15000
+        }
+      }
+    },
+    "native_checkpoint_main": "a529f39df319bb8334c5ff51ef42def260001464",
+    "later_android_release": {
+      "source": "d2807f005b629bd4f092e1d7cb01092e14f656d7",
+      "version": "1.10.83",
+      "code": 104,
+      "signed_run": 47052725355,
+      "artifact": 15693512943,
+      "primary_run": 47054670004,
+      "corrective_run": 47054726714,
+      "board_and_theme_run": 47054776993,
+      "evidence_file": "docs/notels-board-cycle-2026-12-02.json",
+      "excluded_from_this_active_clock": true
+    },
+    "closed_at_utc": "2026-12-03T09:15:26.007+00:00",
+    "closure_evidence": "Windows 47042349707 и повтор Android 47066827917 подтвердили завершённые сценарии. Из первого Android-прогона засчитаны только 36 039 успешных операций до диагностического сбоя. SHA-256 артефактов, входы, отсутствие пересечения интервалов, отчёт шести тестов меток и Room 23 проверены."
   },
   "base": "3c8e0fafdaa4858c6fa5ffa2ca5a961f128a49fe",
   "windows_date_exe": {
