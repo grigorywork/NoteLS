@@ -28,6 +28,17 @@ def open_from_day(title):
     ui.wait_for_control("Перенести на другой день")
 
 
+def show_day():
+    month_toggle = "Показать дела дня"
+    day_toggle = "Показать месяц"
+    root = ui.wait_for_root(ui.PACKAGE, lambda document: (
+        ui.match_path(document, month_toggle) or ui.match_path(document, day_toggle)
+    ), description="calendar after editor navigation")
+    if ui.match_path(root, month_toggle):
+        ui.tap_when_ready(month_toggle)
+    ui.wait_for_control("Дела дня")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apk", type=Path, required=True)
@@ -68,7 +79,7 @@ def main():
         replace_database(connection, target, remote)
 
     launch("-a", "com.notessync.app.OPEN_PLANNER", "-d", "notels://planner")
-    ui.tap_when_ready("Показать дела дня")
+    show_day()
     open_from_day(sources["note"][0])
     ui.snapshot("note-date-menu", expected_package=ui.PACKAGE, required_text="Дублировать на день")
     ui.tap_when_ready("Дублировать на день")
@@ -76,13 +87,14 @@ def main():
     ui.wait_for_control("Копия создана")
     ui.tap_when_ready("Назад")
 
+    show_day()
     open_from_day(sources["task"][0])
     ui.tap_when_ready("Еженедельный повтор")
     ui.snapshot("task-weekly-repeat", expected_package=ui.PACKAGE, required_text="Время · ЧЧ:ММ")
     ui.tap_when_ready("Создать копии")
     ui.wait_for_control("Создано копий: 4")
     ui.tap_when_ready("Назад")
-    ui.wait_for_control("Дела дня")
+    show_day()
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
 
     counts = {}
