@@ -1,0 +1,8 @@
+task copy 224a7947-4d62-40c8-91a3-2bf222732502 2026-12-19 10:15
+note original 2f4d7e90-82e1-4e1e-a8cb-4ec004aef03f 2026-12-05 all-day
+task copy 6d514d72-3a08-4078-94c0-4bd02daaf658 2026-12-05 10:15
+task copy bec907ce-60f9-418b-bf00-6a9e9240b399 2026-12-12 10:15
+note copy c8a9f0c2-c119-45ad-b7ea-60798b1b2c7d 2026-12-06 all-day
+task original ecf2c2c3-00a0-4b13-9806-b83d69297106 2026-12-05 all-day
+task copy ef22513d-0960-44ec-b867-5d3325401864 2026-12-26 10:15
+SQLite integrity, original identities, copied content and copy dates verified.
