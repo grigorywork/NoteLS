@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -57,6 +58,7 @@ import com.notessync.app.notes.text.notePreviewText
 import com.notessync.app.ui.notes.NoteGridCard
 import com.notessync.app.ui.notes.NotePhotoPreview
 import com.notessync.app.data.local.model.*
+import com.notessync.app.i18n.UiStrings
 import com.notessync.app.ui.common.formatDateTime
 import com.notessync.app.ui.tasks.*
 import com.notessync.app.ui.notes.md.MarkdownLite
@@ -66,7 +68,11 @@ import com.notessync.app.ui.tasks.taskColorOption
 import com.notessync.app.ui.theme.GlassPanelShape
 import com.notessync.app.ui.theme.LocalGlassTheme
 import com.notessync.app.ui.theme.glassBorder
-import kotlinx.coroutines.flow.distinctUntilChanged
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 private fun LockedTaskCard(onClick: () -> Unit, horizontalPadding: Dp = 16.dp) {
@@ -114,7 +120,8 @@ private fun NoteCard(
     onToggleCompleted: () -> Unit,
     onToggleTimer: () -> Unit,
     onSelect: () -> Unit = {}, onPin: () -> Unit = {}, onRestore: () -> Unit = {},
-    selecting: Boolean = false, selected: Boolean = false, active: Boolean = true, deadlineNow: Long = System.currentTimeMillis(), onProtection: (() -> Unit)? = null
+    selecting: Boolean = false, selected: Boolean = false, active: Boolean = true, deadlineNow: Long = System.currentTimeMillis(),
+    onProtection: (() -> Unit)? = null, compact: Boolean = false, timeOnly: Boolean = false
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val glass = LocalGlassTheme.current
@@ -139,13 +146,14 @@ private fun NoteCard(
         shape = if (glass.enabled) GlassPanelShape else CardDefaults.elevatedShape,
         modifier = Modifier
             .fillMaxWidth().testTag("note-card-${note.id}").combinedClickable(onClick = onClick, onLongClick = onSelect)
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 6.dp)
             .glassBorder()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = if (note.isTask) 4.dp else 16.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = if (note.isTask) 4.dp else 16.dp, top = if (compact) 0.dp else 4.dp,
+                    bottom = if (compact) 0.dp else 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (selecting) Checkbox(selected, { onSelect() }, modifier = Modifier.semantics { contentDescription = uiText("Выбрать: ") + notePreviewText(note.title, 128) })
@@ -195,10 +203,10 @@ private fun NoteCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (note.hasTables) Text(uiText("Таблица"), style = MaterialTheme.typography.labelMedium,
+                if (!compact && note.hasTables) Text(uiText("Таблица"), style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (photo != null) NotePhotoPreview(photo, 120)
-                if (note.content.isNotBlank()) {
+                if (!compact && photo != null) NotePhotoPreview(photo, 120)
+                if (!compact && note.content.isNotBlank()) {
                     Text(
                         // HF-1: в карточках списка тоже отрисованный текст, без ** и [ ].
                         text = remember(note.content, note.textFormat) { MarkdownLite.parse(notePreviewText(note.content), formatting = note.textFormat, clipFormatting = true) },
@@ -226,7 +234,14 @@ private fun NoteCard(
                 }
                 if (note.isTask) TaskDeadlineLabel(note.taskDueAt, deadlineNow, note.isCompleted, accent)
                 Text(
-                    text = formatDateTime(note.updatedAt),
+                    text = if (timeOnly && note.updatedAt != 0L) {
+                        val locale = UiStrings.locale
+                        val zone = ZoneId.systemDefault()
+                        remember(note.updatedAt, locale, zone) {
+                            DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(zone)
+                                .format(Instant.ofEpochMilli(note.updatedAt))
+                        }
+                    } else formatDateTime(note.updatedAt),
                     style = MaterialTheme.typography.bodySmall,
                     color = LocalContentColor.current.copy(alpha = 0.65f)
                 )
@@ -252,7 +267,7 @@ private fun NoteCard(
     }
 }
 
-/** One lazy state for both layouts preserves the same anchor across a lane-count change. */
+/** Keep the same visible record across lane changes and insertion of date headings. */
 @OptIn(ExperimentalFoundationApi::class)
 
 @Composable
@@ -266,18 +281,65 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
     onProtection: (NoteCardEntry) -> Unit = {}
 ) {
     val grid = layout == NotesLayout.GRID
+    val byDay = layout == NotesLayout.BY_DAY
+    val zone = ZoneId.systemDefault()
+    val today = Instant.ofEpochMilli(deadlineNow).atZone(zone).toLocalDate()
+    val (pinned, unpinned) = remember(notes, byDay) {
+        if (byDay) notes.partition { it.isPinned } else emptyList<NoteCardEntry>() to notes
+    }
+    val days = remember(unpinned, byDay, zone) {
+        if (byDay) unpinned.groupBy { Instant.ofEpochMilli(it.updatedAt).atZone(zone).toLocalDate() }
+            .toSortedMap(reverseOrder())
+        else emptyMap()
+    }
+    val keys = remember(locked, pinned, unpinned, days, byDay) {
+        buildList {
+            locked.forEach { add("locked-${it.id}:${it.syncId}") }
+            if (pinned.isNotEmpty()) {
+                add("day-pinned")
+                pinned.forEach { add(it.cardKey()) }
+            }
+            if (byDay) days.forEach { (day, rows) ->
+                add("day-$day")
+                rows.forEach { add(it.cardKey()) }
+            } else unpinned.forEach { add(it.cardKey()) }
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val columns = if (grid && maxWidth >= 280.dp) 2 else 1
         var previousColumns by rememberSaveable { mutableIntStateOf(columns) }
         var previousLayout by rememberSaveable { mutableStateOf(layout) }
-        var anchor by rememberSaveable { mutableIntStateOf(state.firstVisibleItemIndex) }
+        var anchorIndex by rememberSaveable { mutableIntStateOf(state.firstVisibleItemIndex) }
+        var anchorKey by rememberSaveable { mutableStateOf<String?>(null) }
         LaunchedEffect(layout, columns, state) {
             if (previousLayout != layout || previousColumns != columns) {
-                state.scrollToItem(anchor.coerceIn(0, (notes.size + locked.size - 1).coerceAtLeast(0)), 0)
+                if (keys.isNotEmpty()) {
+                    val position = anchorKey?.let(keys::indexOf) ?: -1
+                    state.scrollToItem(if (position >= 0) position else anchorIndex.coerceIn(keys.indices))
+                }
                 previousLayout = layout
                 previousColumns = columns
             }
-            snapshotFlow { state.firstVisibleItemIndex }.distinctUntilChanged().collect { anchor = it }
+            snapshotFlow {
+                state.layoutInfo.visibleItemsInfo.firstOrNull { (it.key as? String)?.startsWith("day-") == false }
+                    ?.let { it.key as String to it.index }
+            }.collect { anchor ->
+                if (anchor != null) {
+                    anchorKey = anchor.first
+                    anchorIndex = anchor.second
+                }
+            }
+        }
+        val noteCard: @Composable (NoteCardEntry, Boolean) -> Unit = { note, timeOnly ->
+            val key = note.cardKey()
+            val active by remember(state, key) { derivedStateOf { state.layoutInfo.visibleItemsInfo.any { it.key == key } } }
+            if (grid) NoteGridCard(note, photos[note.id], showPriority,
+                { onOpen(note) }, { onDelete(note) }, { onToggleCompleted(note) }, { onToggleTimer(note) },
+                { onSelect(note) }, { onPin(note) }, { onRestore(note) }, selected.isNotEmpty(), note.id in selected, active, deadlineNow, { onProtection(note) })
+            else NoteCard(note, showPriority, photos[note.id], { onOpen(note) }, { onDelete(note) },
+                { onToggleCompleted(note) }, { onToggleTimer(note) }, { onSelect(note) }, { onPin(note) },
+                { onRestore(note) }, selected.isNotEmpty(), note.id in selected, active, deadlineNow, { onProtection(note) },
+                compact = layout == NotesLayout.COMPACT, timeOnly = timeOnly)
         }
         LazyVerticalStaggeredGrid(columns = StaggeredGridCells.Fixed(columns), state = state,
             modifier = Modifier.fillMaxSize().testTag("notes-cards"),
@@ -288,15 +350,33 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
             items(locked, key = { "locked-${it.id}:${it.syncId}" }, span = { StaggeredGridItemSpan.FullLine }) { task ->
                 LockedTaskCard({ onUnlock(task) }, horizontalPadding = if (grid) 0.dp else 16.dp)
             }
-            items(notes, key = { "note-${it.id}:${it.syncId}" }, contentType = { if (grid) "grid" else "list" }) { note ->
-                val active by remember(state, note.id) { derivedStateOf { state.layoutInfo.visibleItemsInfo.any { it.key == "note-${note.id}:${note.syncId}" } } }
-                if (grid) NoteGridCard(note, photos[note.id], showPriority,
-                    { onOpen(note) }, { onDelete(note) }, { onToggleCompleted(note) }, { onToggleTimer(note) },
-                    { onSelect(note) }, { onPin(note) }, { onRestore(note) }, selected.isNotEmpty(), note.id in selected, active, deadlineNow, { onProtection(note) })
-                else NoteCard(note, showPriority, photos[note.id], { onOpen(note) }, { onDelete(note) },
-                    { onToggleCompleted(note) }, { onToggleTimer(note) }, { onSelect(note) }, { onPin(note) },
-                    { onRestore(note) }, selected.isNotEmpty(), note.id in selected, active, deadlineNow, { onProtection(note) })
+            if (pinned.isNotEmpty()) {
+                item("day-pinned", contentType = "day", span = StaggeredGridItemSpan.FullLine) { NoteDayHeading(uiText("Закреплённые")) }
+                items(pinned, key = NoteCardEntry::cardKey, contentType = { "list" }) { noteCard(it, false) }
             }
+            if (byDay) days.forEach { (day, rows) ->
+                item("day-$day", contentType = "day", span = StaggeredGridItemSpan.FullLine) { NoteDayHeading(noteDayLabel(day, today)) }
+                items(rows, key = NoteCardEntry::cardKey, contentType = { "list" }) { noteCard(it, true) }
+            } else items(unpinned, key = NoteCardEntry::cardKey, contentType = { if (grid) "grid" else "list" }) { noteCard(it, false) }
         }
     }
+}
+
+private fun NoteCardEntry.cardKey() = "note-$id:$syncId"
+
+private fun noteDayLabel(day: LocalDate, today: LocalDate): String {
+    val locale = UiStrings.locale
+    val pattern = if (day.year == today.year) "d MMMM" else "d MMMM uuuu"
+    val date = day.format(DateTimeFormatter.ofPattern(pattern, locale))
+    return when (day) {
+        today -> "${uiText("Сегодня")} · $date"
+        today.minusDays(1) -> "${uiText("Вчера")} · $date"
+        else -> date
+    }
+}
+
+@Composable
+private fun NoteDayHeading(title: String) {
+    Text(title, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
 }

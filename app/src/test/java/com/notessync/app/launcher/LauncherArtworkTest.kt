@@ -60,11 +60,11 @@ class LauncherArtworkTest {
         original.recycle(); outlined.recycle(); preview.recycle(); basePreview.recycle()
     }
     @Test fun `bounded off-main thumbnails preserve other artwork and reuse the actual contour`() = runBlocking {
-        val strip = Bitmap.createBitmap(576, 192, Bitmap.Config.ARGB_8888)
+        val strip = Bitmap.createBitmap(LauncherIcon.entries.size * 192, 192, Bitmap.Config.ARGB_8888)
         for ((index, icon) in LauncherIcon.entries.withIndex()) {
             val preview = requireNotNull(LauncherArtwork.preview(app, icon, 192))
             assertEquals(192, preview.width); assertEquals(192, preview.height)
-            if (icon == LauncherIcon.GLASS) {
+            if (icon == LauncherIcon.GLASS || icon == LauncherIcon.GRADIENT) {
                 assertTrue(pixels(preview).count(::dark) > 200)
             } else {
                 val raw = BitmapFactory.decodeResource(app.resources, icon.artwork,
@@ -76,13 +76,14 @@ class LauncherArtworkTest {
             }
             Canvas(strip).drawBitmap(preview, index * 192f, 0f, null); preview.recycle()
         }
-        save(strip, "three-thumbnails-192"); strip.recycle()
+        save(strip, "launcher-thumbnails-192"); strip.recycle()
         assertThrows(IllegalArgumentException::class.java) { runBlocking { LauncherArtwork.preview(app, LauncherIcon.GLASS, 1024) } }
         Unit // JUnit4 requires a void method; assertThrows itself returns the exception.
     }
     private fun adaptive(api: Int) {
         val component = ComponentName(app.packageName, app.packageName + ".launcher.GlassIcon")
-        assertEquals(R.mipmap.launcher_glass, app.packageManager.getActivityInfo(component, 0).icon)
+        assertEquals(R.mipmap.launcher_glass,
+            app.packageManager.getActivityInfo(component, android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS).icon)
         val drawable = app.resources.getDrawable(R.mipmap.launcher_glass, null)
         assertTrue(drawable is AdaptiveIconDrawable)
         for (size in listOf(48, 96)) {
@@ -100,6 +101,17 @@ class LauncherArtworkTest {
             }
         }
         assertEquals(R.mipmap.ic_launcher, app.applicationInfo.icon)
+        val gradientAlias = ComponentName(app.packageName, app.packageName + ".launcher.GradientIcon")
+        assertEquals(R.mipmap.launcher_gradient,
+            app.packageManager.getActivityInfo(gradientAlias, android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS).icon)
+        val gradient = app.resources.getDrawable(R.mipmap.launcher_gradient, null)
+        assertTrue(gradient is AdaptiveIconDrawable)
+        for (size in listOf(48, 96)) {
+            val bitmap = draw(gradient, size)
+            assertTrue("Gradient checkmark outline must remain visible at $size px", pixels(bitmap).count(::dark) > 10)
+            save(bitmap, "gradient-api$api-$size")
+            bitmap.recycle()
+        }
     }
     @Test fun `Android28 adaptive launcher keeps the contour inside48 and96 pixel masks`() = adaptive(28)
     @Test @Config(sdk = [35]) fun `Android35 adaptive launcher keeps the contour inside48 and96 pixel masks`() = adaptive(35)

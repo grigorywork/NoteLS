@@ -24,6 +24,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = Application::class, qualifiers = "w320dp-h800dp")
@@ -74,6 +76,35 @@ class NotesCardsLayoutTest {
         compose.onNodeWithTag("note-card-21").assertIsDisplayed()
         compose.runOnIdle { layout = NotesLayout.LIST }
         compose.onNodeWithTag("note-card-21").assertIsDisplayed()
+    }
+
+    @Test fun `compact and day views preserve the visible record when dates reorder it`() {
+        val today = LocalDate.of(2026, 12, 4)
+        val zone = ZoneId.systemDefault()
+        val now = today.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+        val rows = notes(40).mapIndexed { index, note ->
+            note.copy(updatedAt = today.minusDays(index.toLong() % 3).atTime(10, 0).atZone(zone).toInstant().toEpochMilli(),
+                content = "Preview for record ${note.id}")
+        }
+        var layout by mutableStateOf(NotesLayout.LIST)
+        compose.setContent { MaterialTheme {
+            Box(Modifier.requiredSize(320.dp, 600.dp)) {
+                NotesCardsLayout(rows, emptyList(), layout, emptyMap(), true,
+                    onOpen = {}, onUnlock = {}, onDelete = {}, onToggleCompleted = {}, onToggleTimer = {},
+                    deadlineNow = now)
+            }
+        } }
+        compose.onNodeWithTag("notes-cards").performScrollToIndex(18)
+        compose.onNodeWithTag("note-card-19").assertIsDisplayed()
+        compose.onNodeWithText("Preview for record 19").assertIsDisplayed()
+        compose.runOnIdle { layout = NotesLayout.COMPACT }
+        compose.onNodeWithTag("note-card-19").assertIsDisplayed()
+        compose.onNodeWithText("Preview for record 19").assertDoesNotExist()
+        compose.runOnIdle { layout = NotesLayout.BY_DAY }
+        compose.onNodeWithTag("note-card-19").assertIsDisplayed()
+        compose.onNodeWithText("Preview for record 19").assertIsDisplayed()
+        compose.onNodeWithTag("notes-cards").performScrollToIndex(0)
+        compose.onNodeWithText("Сегодня · 4 декабря").assertIsDisplayed()
     }
 
     @Test fun `compact actions remain distinct and locked cards expose no note content or photo`() {

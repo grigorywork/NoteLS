@@ -42,10 +42,10 @@ class LauncherIconsTest {
     }
     @Test fun `empty and duplicate interrupted states recover to exactly one launch entry`() {
         val platform = Components().apply { active.clear() }
-        assertEquals(LauncherIcon.GLASS, LauncherIcons(platform).current())
+        assertEquals(LauncherIcon.GRADIENT, LauncherIcons(platform).current())
         platform.active.add(LauncherIcon.FROSTED)
-        assertEquals(LauncherIcon.GLASS, LauncherIcons(platform).current())
-        assertEquals(setOf(LauncherIcon.GLASS), platform.active)
+        assertEquals(LauncherIcon.GRADIENT, LauncherIcons(platform).current())
+        assertEquals(setOf(LauncherIcon.GRADIENT), platform.active)
     }
     @Test fun `selecting current icon makes no package changes`() {
         val platform = Components()
@@ -109,6 +109,14 @@ class LauncherIconsTest {
         val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(app.packageName)
         val icons = LauncherIcons(app)
         try {
+            assertEquals(LauncherIcon.GRADIENT, icons.current())
+            assertEquals("${app.packageName}.launcher.GradientIcon", pm.queryIntentActivities(query, 0).single().activityInfo.name)
+            // Old releases could explicitly enable a different icon before GradientIcon existed.
+            pm.setComponentEnabledSetting(ComponentName(app.packageName, "${app.packageName}.launcher.PaperIcon"),
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+            assertEquals(2, pm.queryIntentActivities(query, 0).size)
+            assertEquals(LauncherIcon.PAPER, icons.current())
+            assertEquals("${app.packageName}.launcher.PaperIcon", pm.queryIntentActivities(query, 0).single().activityInfo.name)
             for (target in LauncherIcon.entries) {
                 icons.select(target)
                 val entries = pm.queryIntentActivities(query, 0)
@@ -119,6 +127,6 @@ class LauncherIconsTest {
                 assertNotNull(pm.resolveActivity(Intent().setComponent(main), 0))
                 assertTrue(pm.getActivityInfo(main, 0).enabled)
             }
-        } finally { icons.select(LauncherIcon.GLASS) }
+        } finally { icons.select(LauncherIcon.GRADIENT) }
     }
 }

@@ -95,7 +95,8 @@ private fun unplaced() = t("Без колонки", "Unplaced")
 
 @Composable
 internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPriority: Boolean, onOpen: () -> Unit, onDone: () -> Unit,
-    actions: List<Pair<String, () -> Unit>>, modifier: Modifier = Modifier, showCalendarTime: Boolean = false) {
+    actions: List<Pair<String, () -> Unit>>, modifier: Modifier = Modifier, showCalendarTime: Boolean = false,
+    compact: Boolean = false, timeOnly: Boolean = false) {
     val palette = if (!readable) null else taskColorOptionOrNull(if (note.isTask) note.taskColor else note.noteColor)
     val colors = MaterialTheme.colorScheme
     val background = when {
@@ -106,7 +107,8 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPrio
     val accent = readableAccent(palette?.accent, background)
     val subtitle = readableAccent(colors.onSurfaceVariant, background)
     Surface(modifier.fillMaxWidth().clickable(onClick = onOpen), color = background, shape = MaterialTheme.shapes.medium) {
-        Row(Modifier.padding(start = if (note.isTask && readable) 4.dp else 12.dp, end = 2.dp, top = 5.dp, bottom = 5.dp),
+        Row(Modifier.padding(start = if (note.isTask && readable) 4.dp else 12.dp, end = 2.dp,
+            top = if (compact) 0.dp else 5.dp, bottom = if (compact) 0.dp else 5.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (note.isTask && readable && !note.deleted) Checkbox(note.isCompleted, { onDone() },
                 Modifier.menuDescription(t("Отметить выполнение", "Toggle completion")),
@@ -119,12 +121,13 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPrio
                 Text(title,
                     color = accent, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     textDecoration = if (readable && note.isCompleted) TextDecoration.LineThrough else null)
-                if (readable && note.content.isNotBlank()) Text(note.content.take(300), maxLines = 2,
+                if (readable && !compact && note.content.isNotBlank()) Text(note.content.take(300), maxLines = 2,
                     overflow = TextOverflow.Ellipsis, color = subtitle, style = MaterialTheme.typography.bodyMedium)
                 if (readable) {
                     val locale = UiStrings.locale
-                    val timestamp = remember(note.updatedAt, locale) {
-                        DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", locale).withZone(ZoneId.systemDefault())
+                    val zone = ZoneId.systemDefault()
+                    val timestamp = remember(note.updatedAt, locale, timeOnly, zone) {
+                        DateTimeFormatter.ofPattern(if (timeOnly) "HH:mm" else "dd.MM.yyyy HH:mm", locale).withZone(zone)
                             .format(Instant.ofEpochMilli(note.updatedAt))
                     }
                     Text(timestamp, color = subtitle, style = MaterialTheme.typography.bodySmall)

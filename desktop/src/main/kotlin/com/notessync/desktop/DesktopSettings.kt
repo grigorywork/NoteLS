@@ -64,7 +64,16 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 internal enum class ThemeMode { SYSTEM, LIGHT, DARK }
-internal enum class NotesLayout { LIST, GRID }
+internal enum class NotesLayout {
+    LIST, GRID, COMPACT, BY_DAY;
+
+    fun label() = when (this) {
+        LIST -> t("Список", "List")
+        GRID -> t("Сетка", "Grid")
+        COMPACT -> t("Компактный список", "Compact list")
+        BY_DAY -> t("По дням", "By day")
+    }
+}
 internal enum class AccentColor { SYSTEM, VIOLET, BLUE, GREEN, ORANGE, PINK, TEAL }
 internal enum class CalendarTextSize { NORMAL, LARGE, EXTRA_LARGE }
 
@@ -128,7 +137,7 @@ internal fun SettingsScreen(
         t("Системный", "System"), t("Фиолетовый", "Violet"), t("Синий", "Blue"),
         t("Зелёный", "Green"), t("Оранжевый", "Orange"), t("Розовый", "Pink"), t("Бирюзовый", "Teal")
     ))
-    val layouts = listOf(NotesLayout.LIST to t("Список", "List"), NotesLayout.GRID to t("Сетка", "Grid"))
+    val layouts = NotesLayout.entries.map { it to it.label() }
     val sizes = listOf(1f to t("Обычный", "Normal"), 1.15f to t("Крупный", "Large"), 1.3f to t("Очень крупный", "Extra large"))
     var expanded by remember { mutableStateOf<SettingsSection?>(null) }
     fun back() {

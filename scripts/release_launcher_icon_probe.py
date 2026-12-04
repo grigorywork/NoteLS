@@ -57,13 +57,22 @@ def tap_icon(label):
     raise AssertionError('Fully visible icon choice missing: '+label)
 
 def main():
-    parser = argparse.ArgumentParser(); parser.add_argument('--apk', required=True); parser.add_argument('--output', required=True); args = parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--apk', required=True)
+    parser.add_argument('--output', required=True)
+    parser.add_argument('--version-code', type=int, default=105)
+    args = parser.parse_args()
     global OUT
     OUT = Path(args.output); OUT.mkdir(parents=True, exist_ok=True); ui.OUT = OUT
     assert ui.adb('shell', 'getprop', 'ro.kernel.qemu').strip() == '1'
     ui.root_device(); ui.adb('install', '-r', args.apk)
+    choices = [('GlassIcon', 'Розовое стекло'), ('FrostedIcon', 'Матовый'), ('PaperIcon', 'Лист с галочкой')]
+    default_alias = 'GradientIcon' if args.version_code >= 106 else 'GlassIcon'
+    if args.version_code >= 106:
+        choices.insert(1, ('GradientIcon', 'Градиент'))
+    wait_launcher(default_alias)
     events = []
-    for alias, label in [('GlassIcon', 'Розовое стекло'), ('FrostedIcon', 'Матовый'), ('PaperIcon', 'Лист с галочкой')]:
+    for alias, label in choices:
         ui.adb('shell', 'am', 'force-stop', PACKAGE)
         # Explicit MainActivity remains valid for old home-screen, reminder and widget intents.
         ui.open_settings()
@@ -88,7 +97,8 @@ def main():
     wait_launcher('PaperIcon')
     result = {'status':'success', 'apk_sha256':hashlib.sha256(Path(args.apk).read_bytes()).hexdigest(),
               'minified_installed_apk':True, 'actual_android_emulator':True, 'physical_phone':False,
-              'events':events, 'same_apk_update_preserves_choice':True, 'main_activity_always_enabled':True}
+              'default_alias':default_alias, 'events':events, 'same_apk_update_preserves_choice':True,
+              'main_activity_always_enabled':True}
     (OUT/'launcher-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
     print(json.dumps(result,ensure_ascii=False))
 

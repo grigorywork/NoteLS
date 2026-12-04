@@ -198,7 +198,7 @@ internal fun AppearanceSettings(state: SettingsState, settings: SettingsReposito
                 modifier = Modifier.padding(top = 8.dp).selectableGroup()) {
                 com.notessync.app.settings.NotesLayout.entries.forEach { layout ->
                     SettingsChoice(state.notesLayout == layout, { settings.setNotesLayout(layout) }) {
-                        Text(if (layout == com.notessync.app.settings.NotesLayout.LIST) uiText("Список") else uiText("Две колонки"))
+                        Text(uiText(layout.title))
                     }
                 }
             }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,12 +76,15 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.notessync.app.notes.board.BoardColumn
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.QueueTarget
 import com.notessync.app.notes.diary.DiaryPrivacy
+import com.notessync.app.i18n.UiStrings
 import com.notessync.app.security.PasswordProtector
 import com.notessync.app.security.PasswordRecord
 import com.notessync.app.sync.protocol.NoteDto
@@ -92,8 +96,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.concurrent.atomic.AtomicLong
 import javax.swing.JFileChooser
 
@@ -608,13 +615,18 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         matching.asSequence().filter(::canRead).mapNotNull(NoteDto::dayKey).groupingBy { it }.eachCount(),
                         selectMonth = { month = it; day = com.notessync.app.ui.calendar.CalendarMath.initialSelection(it, LocalDate.now()) },
                         selectDate = { day = it; month = YearMonth.from(it) })
-                    SearchField(search, { search = it }, t("Поиск", "Search"))
+                    SearchField(search, { search = it }, t("Поиск", "Search"), trailing = if (calendar) null else ({
+                        NotesLayoutMenu(settings.layout, enabled = !writing) { layout ->
+                            perform { store.edit { it.copy(preferences = it.settings.copy(layout = layout)) } }
+                        }
+                    }))
                     val visible = if (calendar) {
                         matching.filter { it.dayKey == day.toEpochDay() }
                             .sortedBy { if (canRead(it)) it.calendarTime?.minute ?: -1 else -1 }
                     } else matching
                     if (visible.isEmpty()) EmptyState(t("Здесь пока пусто.", "Nothing here yet."))
-                    val noteCard: @Composable (NoteDto, Modifier) -> Unit = { note, placement ->
+                    val layout = if (calendar) NotesLayout.LIST else settings.layout
+                    val noteCard: @Composable (NoteDto, Modifier, Boolean) -> Unit = { note, placement, timeOnly ->
                         val readable = canRead(note)
                         val canAssign = readable && !note.deleted && note.isTask &&
                             note.notebookSyncId?.let { library.project(it).mode?.enabled } == true
@@ -645,26 +657,45 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                                     })
                                     add(t("В корзину", "Move to trash") to { perform(forNote = note.syncId) { commands.setDeleted(note, true) } })
                                 }
-                            } else emptyList(), modifier = placement, showCalendarTime = calendar)
+                            } else emptyList(), modifier = placement, showCalendarTime = calendar,
+                            compact = layout == NotesLayout.COMPACT, timeOnly = timeOnly)
                     }
                     val contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = if (canAdd) 88.dp else 12.dp)
-                    if (settings.layout == NotesLayout.GRID && !calendar) {
-                        LazyVerticalGrid(GridCells.Adaptive(300.dp), contentPadding = contentPadding,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            gridItems(visible, key = NoteDto::syncId) {
+                    val cells = if (layout == NotesLayout.GRID) GridCells.Adaptive(300.dp) else GridCells.Fixed(1)
+                    val spacing = if (layout == NotesLayout.COMPACT) 4.dp else 12.dp
+                    val card: @Composable (NoteDto, Modifier) -> Unit = { note, placement ->
+                        noteCard(note, placement, layout == NotesLayout.BY_DAY && note.pinned != true)
+                    }
+                    LazyVerticalGrid(cells, contentPadding = contentPadding,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(spacing)) {
+                        fun rows(notes: List<NoteDto>) {
+                            gridItems(notes, key = { "note-${it.syncId}" }) {
                                 val placement = if (settings.animations) Modifier.animateItem(
                                     fadeInSpec = tween(160), placementSpec = tween(180), fadeOutSpec = null) else Modifier
-                                noteCard(it, placement)
+                                card(it, placement)
                             }
                         }
-                    } else {
-                        LazyColumn(contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            items(visible, key = NoteDto::syncId) {
-                                val placement = if (settings.animations) Modifier.animateItem(
-                                    fadeInSpec = tween(160), placementSpec = tween(180), fadeOutSpec = null) else Modifier
-                                noteCard(it, placement)
+                        if (layout == NotesLayout.BY_DAY) {
+                            val (readable, locked) = visible.partition(::canRead)
+                            rows(locked)
+                            val (pinned, unpinned) = readable.partition { it.pinned == true }
+                            if (pinned.isNotEmpty()) {
+                                item("day-pinned", span = { GridItemSpan(maxLineSpan) }) {
+                                    NoteDayHeading(t("Закреплённые", "Pinned"))
+                                }
+                                rows(pinned)
                             }
-                        }
+                            val zone = ZoneId.systemDefault()
+                            val today = LocalDate.now(zone)
+                            val days = unpinned.groupBy { Instant.ofEpochMilli(it.updatedAt).atZone(zone).toLocalDate() }
+                                .toSortedMap(reverseOrder())
+                            days.forEach { (date, notes) ->
+                                item("day-$date", span = { GridItemSpan(maxLineSpan) }) {
+                                    NoteDayHeading(noteDayLabel(date, today))
+                                }
+                                rows(notes)
+                            }
+                        } else rows(visible)
                     }
                 }
             }
@@ -980,17 +1011,60 @@ internal fun MenuButton(label: String, entries: List<Pair<String, () -> Unit>>) 
 }
 
 @Composable
-internal fun SearchField(value: String, change: (String) -> Unit, label: String) {
+internal fun SearchField(value: String, change: (String) -> Unit, label: String, trailing: (@Composable () -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     TextField(value, change, Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 12.dp),
         placeholder = { Text(label) }, leadingIcon = { Icon(Icons.Default.Search, label, tint = colors.primary) },
-        trailingIcon = if (value.isEmpty()) null else ({ IconButton(onClick = { change("") }) {
-            Icon(Icons.Default.Close, t("Очистить", "Clear"))
-        } }),
+        trailingIcon = if (value.isEmpty() && trailing == null) null else ({
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                trailing?.invoke()
+                if (value.isNotEmpty()) IconButton(onClick = { change("") }) {
+                    Icon(Icons.Default.Close, t("Очистить", "Clear"))
+                }
+            }
+        }),
         shape = CircleShape, singleLine = true, colors = TextFieldDefaults.colors(
             focusedContainerColor = colors.surfaceContainerHigh, unfocusedContainerColor = colors.surfaceContainerHigh,
             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent
         ))
+}
+
+@Composable
+private fun NotesLayoutMenu(layout: NotesLayout, enabled: Boolean, select: (NotesLayout) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }, enabled = enabled) {
+            Icon(Icons.Default.List, t("Вид заметок", "Notes layout"))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            NotesLayout.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option.label()) },
+                    trailingIcon = if (option == layout) ({ Icon(Icons.Default.Check, t("Выбрано", "Selected")) }) else null,
+                    onClick = {
+                        expanded = false
+                        if (option != layout) select(option)
+                    }
+                )
+            }
+        }
+    }
+}
+
+private fun noteDayLabel(day: LocalDate, today: LocalDate): String {
+    val pattern = if (day.year == today.year) "d MMMM" else "d MMMM uuuu"
+    val date = day.format(DateTimeFormatter.ofPattern(pattern, UiStrings.locale))
+    return when (day) {
+        today -> "${t("Сегодня", "Today")} · $date"
+        today.minusDays(1) -> "${t("Вчера", "Yesterday")} · $date"
+        else -> date
+    }
+}
+
+@Composable
+private fun NoteDayHeading(title: String) {
+    Text(title, Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
 }
 
 @Composable

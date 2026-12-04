@@ -83,7 +83,34 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
             throw new IllegalStateException("Expected exactly the selected Glass launcher");
         org.json.JSONArray all=new org.json.JSONArray();
         for(android.content.pm.ResolveInfo row:pm.queryIntentActivities(query,android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS))all.put(row.activityInfo.name);
-        if(all.length()!=3)throw new IllegalStateException("Stable alias count changed");
+        if(all.length()!=(expected>=106?4:3))throw new IllegalStateException("Unexpected launcher alias count");
+        if(expected>=106){
+            android.content.ComponentName gradient=new android.content.ComponentName(pkg,pkg+".launcher.GradientIcon");
+            android.content.pm.ActivityInfo gradientInfo=pm.getActivityInfo(gradient,android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS);
+            if(!target.getResources().getResourceName(gradientInfo.getIconResource()).equals(pkg+":mipmap/launcher_gradient"))
+                throw new IllegalStateException("Wrong gradient resource");
+            android.graphics.drawable.Drawable gradientIcon=gradientInfo.loadIcon(pm).mutate();
+            if(!(gradientIcon instanceof android.graphics.drawable.AdaptiveIconDrawable))
+                throw new IllegalStateException("Expected adaptive gradient icon");
+            android.graphics.Bitmap gradientBitmap=android.graphics.Bitmap.createBitmap(pixels,pixels,android.graphics.Bitmap.Config.ARGB_8888);
+            try{
+                gradientIcon.setBounds(0,0,pixels,pixels);
+                gradientIcon.draw(new android.graphics.Canvas(gradientBitmap));
+                int contour=0;
+                for(int y=0;y<pixels;y++)for(int x=0;x<pixels;x++){
+                    int c=gradientBitmap.getPixel(x,y);
+                    if(android.graphics.Color.alpha(c)>240 && android.graphics.Color.red(c)<125 &&
+                        android.graphics.Color.green(c)<80 && android.graphics.Color.blue(c)<145)contour++;
+                }
+                if(contour<=10)throw new IllegalStateException("Missing gradient checkmark contour");
+                File output=getContext().getExternalFilesDir(null);
+                if(output==null)throw new IllegalStateException("No owned gradient output directory");
+                try(FileOutputStream out=new FileOutputStream(new File(output,"gradient-"+nonce+".png"))){
+                    if(!gradientBitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out))
+                        throw new IllegalStateException("Missing gradient image");
+                }
+            }finally{gradientBitmap.recycle();}
+        }
         android.content.ComponentName main=new android.content.ComponentName(pkg,pkg+".MainActivity");
         boolean mainEnabled=pm.getActivityInfo(main,0).enabled;
         int mainState=pm.getComponentEnabledSetting(main);
@@ -295,6 +322,12 @@ class LauncherArtwork(live.LiveHierarchy):
         assert image.startswith(b'\x89PNG\r\n\x1a\n')
         (output/f'icon-{dp}.png').write_bytes(image)
         (output/f'icon-{dp}.json').write_text(json.dumps(report,indent=2)+'\n')
+        if code >= 106:
+            gradient=f'/sdcard/Android/data/{live.PACKAGE}/files/gradient-{nonce}.png'
+            gradient_image=ui.adb('exec-out','cat',gradient,binary=True)
+            assert gradient_image.startswith(b'\x89PNG\r\n\x1a\n')
+            (output/f'gradient-{dp}.png').write_bytes(gradient_image)
+            ui.adb('shell','rm','-f',gradient)
         ui.adb('shell','rm','-f',remote+'.json',remote+'.png')
         return report
 

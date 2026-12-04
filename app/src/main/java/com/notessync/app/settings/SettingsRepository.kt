@@ -13,7 +13,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
-enum class NotesLayout { LIST, GRID }
+enum class NotesLayout(val title: String) {
+    LIST("Список"),
+    GRID("Две колонки"),
+    COMPACT("Компактный список"),
+    BY_DAY("По дням")
+}
 
 // Этап 27: как выглядит выполненный пункт чек-листа.
 enum class CompletedStyle { STRIKE, HIDE }

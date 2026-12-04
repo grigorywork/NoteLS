@@ -66,9 +66,9 @@ class LauncherIconUiTest {
                 compose.onAllNodesWithTag("launcher-icon-busy").fetchSemanticsNodes().isEmpty()
         }
     }
-    @Test fun `three previews select actual launcher and show selected state on narrow screen`() {
+    @Test fun `four previews select actual launcher and show selected state on narrow screen`() {
         content()
-        for (target in listOf(LauncherIcon.PAPER, LauncherIcon.FROSTED, LauncherIcon.GLASS)) {
+        for (target in listOf(LauncherIcon.PAPER, LauncherIcon.FROSTED, LauncherIcon.GLASS, LauncherIcon.GRADIENT)) {
             choice(target).performScrollTo().assertIsDisplayed().performClick()
             awaitSelected(target)
             choice(target).assertIsSelected()
@@ -98,7 +98,7 @@ class LauncherIconUiTest {
     @Test fun `English large text labels and choices stay reachable`() {
         content(english = true)
         compose.onNodeWithText("App icon").assertIsDisplayed()
-        for (label in listOf("Pink glass", "Frosted", "Folded note")) compose.onNodeWithText(label).performScrollTo().assertIsDisplayed()
+        for (label in listOf("Gradient", "Pink glass", "Frosted", "Folded note")) compose.onNodeWithText(label).performScrollTo().assertIsDisplayed()
         screenshot("launcher-icons-en-large-320")
     }
     @Test fun `retained accessibility actions use the newly published enabled choice`() {

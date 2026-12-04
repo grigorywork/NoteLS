@@ -8,6 +8,7 @@ import com.notessync.app.R
 
 /** Stable manifest names: keep these aliases across future updates. */
 enum class LauncherIcon(val alias: String, val title: String, val artwork: Int, val outline: Int? = null) {
+    GRADIENT("GradientIcon", "Градиент", R.drawable.launcher_gradient),
     GLASS("GlassIcon", "Розовое стекло", R.drawable.launcher_glass, R.drawable.launcher_glass_outline),
     FROSTED("FrostedIcon", "Матовый", R.drawable.launcher_frosted),
     PAPER("PaperIcon", "Лист с галочкой", R.drawable.launcher_paper)
@@ -15,8 +16,9 @@ enum class LauncherIcon(val alias: String, val title: String, val artwork: Int, 
 
 internal interface LauncherComponents {
     fun enabled(icon: LauncherIcon): Boolean
+    fun explicitlyEnabled(icon: LauncherIcon): Boolean = false
     fun set(icon: LauncherIcon, enabled: Boolean)
-    /** null on older Android, where target-first switching keeps a launch entry throughout. */
+    /** False on older Android, where target-first switching keeps a launch entry throughout. */
     fun atomicSelect(icon: LauncherIcon): Boolean = false
 }
 
@@ -25,10 +27,13 @@ internal class AndroidLauncherComponents(context: Context) : LauncherComponents 
     private val packageName = context.packageName
     private fun component(icon: LauncherIcon) = ComponentName(packageName, "$packageName.launcher.${icon.alias}")
     override fun enabled(icon: LauncherIcon): Boolean = when (pm.getComponentEnabledSetting(component(icon))) {
-        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon == LauncherIcon.GLASS
+        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon == LauncherIcon.GRADIENT
         PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
         else -> false
     }
+    override fun explicitlyEnabled(icon: LauncherIcon): Boolean =
+        pm.getComponentEnabledSetting(component(icon)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+
     override fun set(icon: LauncherIcon, enabled: Boolean) {
         pm.setComponentEnabledSetting(component(icon), if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
             else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
@@ -58,8 +63,9 @@ class LauncherIcons internal constructor(private val components: LauncherCompone
     private fun currentLocked(): LauncherIcon {
         val enabled = LauncherIcon.entries.filter(components::enabled)
         if (enabled.size == 1) return enabled.single()
-        // Repair interrupted legacy switches, preserving a launch entry before removing extras.
-        return select(enabled.firstOrNull() ?: LauncherIcon.GLASS)
+        // An update can enable the new default alongside a previously selected alias.
+        val target = enabled.firstOrNull(components::explicitlyEnabled) ?: enabled.firstOrNull() ?: LauncherIcon.GRADIENT
+        return selectLocked(target)
     }
 
     private fun selectLocked(target: LauncherIcon): LauncherIcon {

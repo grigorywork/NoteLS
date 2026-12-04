@@ -92,8 +92,6 @@ internal fun MutableMap<String, String>.addNavigationEnglish() {
     put("Новая заметка", "New note")
     put("Поиск", "Search")
     put("Поиск заметок", "Search notes")
-    put("Показать сетку", "Show grid")
-    put("Показать список", "Show list")
     put("Очистить", "Clear")
     put("Выбрано: %1\$s", "Selected: %1\$s")
     put("Снять выделение", "Clear selection")

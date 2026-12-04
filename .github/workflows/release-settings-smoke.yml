@@ -108,7 +108,7 @@ jobs:
           script: |
             set -e
             python3 scripts/release_settings_gc_probe.py --apk '${{ steps.input.outputs.apk_path }}'
-            python3 scripts/release_launcher_icon_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-api28
+            python3 scripts/release_launcher_icon_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-api28 --version-code '${{ steps.input.outputs.version_code }}'
             python3 scripts/release_running_task_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/running-api28 --schema-json release-settings-probe/room-schema.json
             if [ '${{ steps.input.outputs.room_version }}' -ge 20 ]; then python3 scripts/release_subtasks_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/subtasks-api28 --schema-json release-settings-probe/room-schema.json; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 89 ]; then python3 scripts/release_editor_dates_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/editor-dates-api28 --schema-json release-settings-probe/room-schema.json; fi
@@ -133,7 +133,7 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
           script: |
             set -e
-            python3 scripts/release_launcher_icon_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-api35
+            python3 scripts/release_launcher_icon_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/launcher-api35 --version-code '${{ steps.input.outputs.version_code }}'
             python3 scripts/release_running_task_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/running-api35 --schema-json release-settings-probe/room-schema.json
             if [ '${{ steps.input.outputs.room_version }}' -ge 20 ]; then python3 scripts/release_subtasks_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/subtasks-api35 --schema-json release-settings-probe/room-schema.json; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 89 ]; then python3 scripts/release_editor_dates_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/editor-dates-api35 --schema-json release-settings-probe/room-schema.json; fi
