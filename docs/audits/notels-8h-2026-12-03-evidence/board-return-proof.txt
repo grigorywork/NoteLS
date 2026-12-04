@@ -1,0 +1,20 @@
+board-normal-frames 000ms.png board=False columns_and_cards=False
+board-normal-frames 025ms.png board=False columns_and_cards=False
+board-normal-frames 050ms.png board=False columns_and_cards=False
+board-normal-frames 080ms.png board=True columns_and_cards=True
+board-normal-frames 120ms.png board=True columns_and_cards=True
+board-normal-frames 160ms.png board=True columns_and_cards=True
+board-normal-frames 220ms.png board=True columns_and_cards=True
+board-normal-frames 350ms.png board=True columns_and_cards=True
+board-normal-frames 600ms.png board=True columns_and_cards=True
+board-normal-frames first sampled frame with Board tab and columns/cards: 080ms.png
+board-off-frames 000ms.png board=False columns_and_cards=False
+board-off-frames 025ms.png board=False columns_and_cards=False
+board-off-frames 050ms.png board=False columns_and_cards=False
+board-off-frames 080ms.png board=True columns_and_cards=True
+board-off-frames 120ms.png board=True columns_and_cards=True
+board-off-frames 160ms.png board=True columns_and_cards=True
+board-off-frames 220ms.png board=True columns_and_cards=True
+board-off-frames 350ms.png board=True columns_and_cards=True
+board-off-frames 600ms.png board=True columns_and_cards=True
+board-off-frames first sampled frame with Board tab and columns/cards: 080ms.png
