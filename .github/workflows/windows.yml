@@ -352,17 +352,32 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Select the latest verified Android release
+        id: android-baseline
+        run: |
+          jq -er 'max_by(.version_code)
+            | select((.source | test("^[0-9a-f]{40}$"))
+                and (.apk_sha256 | test("^[0-9a-f]{64}$"))
+                and (.signed_run | type == "number"))
+            | "source=\(.source)\nsigned_run=\(.signed_run)\napk_sha256=\(.apk_sha256)"' \
+            .github/upgrade-baselines.json >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46700969250
-          name: NoteLS-permanent-signature-57097c85f19f1b64bb4610c2f227773fc819a19f
+          run-id: ${{ steps.android-baseline.outputs.signed_run }}
+          name: NoteLS-permanent-signature-${{ steps.android-baseline.outputs.source }}
           path: android-release
       - name: Verify the Android release and enable emulator KVM access
+        env:
+          APK_SHA256: ${{ steps.android-baseline.outputs.apk_sha256 }}
         run: |
-          apk=android-release/NoteLS-1.10.75-code98-permanent-signature.apk
-          printf '%s  %s\n' ad6c1569e42933c7539e8835595022a3a5c20156ecdc1a74829706fb186f786f "$apk" | sha256sum --check
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | grep -Fx "Signer #1 certificate SHA-256 digest: $(cat .github/signing-certificate.sha256)"
+          shopt -s nullglob
+          apks=(android-release/NoteLS-*-permanent-signature.apk)
+          test "${#apks[@]}" -eq 1
+          mv -- "${apks[0]}" android-release/peer.apk
+          printf '%s  %s\n' "$APK_SHA256" android-release/peer.apk | sha256sum --check
+          certificates=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android-release/peer.apk)
+          grep -Fx "Signer #1 certificate SHA-256 digest: $(cat .github/signing-certificate.sha256)" <<< "$certificates"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -374,7 +389,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: python3 scripts/windows_port_phone_probe.py --apk android-release/NoteLS-1.10.75-code98-permanent-signature.apk --output peer-evidence
+          script: python3 scripts/windows_port_phone_probe.py --apk android-release/peer.apk --output peer-evidence
       - name: Upload signed Android peer results
         if: always()
         uses: actions/upload-artifact@v4
