@@ -76,6 +76,8 @@ class QuoteLibraryTest {
             }
             val setup = schema.getJSONArray("setupQueries")
             for (i in 0 until setup.length()) old.execSQL(setup.getString(i))
+            val legacyColumns = old.rawQuery("SELECT * FROM notes LIMIT 0", null).use { it.columnNames.toSet() }
+            (values.keySet() - legacyColumns).forEach(values::remove)
             old.insertOrThrow("notes", null, values)
             old.version = 17
         }
