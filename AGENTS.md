@@ -67,7 +67,7 @@ Proof: docs/postqueue-fixes-1.10.73-verification.json. Полная истори
 - Заметки/задачи из блокнота остаются в нём; AllNotes — агрегат. Не перераспределять старые общие записи и не менять существующий archiveCompletedTasks без запроса.
 - Рисунки: отдельный bounded note_drawings/atomic parent-child-date/история50 и2MiB/unknown future byte-exact/backup/sync/LEFT JOIN <=12SELECT/hashoutsideTx/5s writer; save по завершённому stroke, не каждому point. Сохранять systemBack insets и отмену pending gesture.
 - Анимации: existing framework MotionDurationScale/current-entry privacy/None outgoing/private instant/finite public140ms/off+system0 snap. Без нового observer/poll/infinite loop. Clock text/notifications не отключать с декорациями.
-- Иконка: контур только Glass alias, исходные PNG/другие aliases/default/round/Planner graphs неизменны. Launcher label-only не pixel proof.
+- Иконки: «Градиент» выбран по умолчанию. Сохранять явно выбранный ярлык при обновлении, имена aliases, три прежних варианта и графику приложения, круглого значка и Planner. Визуальную проверку выполнять по пикселям отрисованной иконки.
 - Поиск: BODY displayed-only/Unicode original UTF16/форматирование+checkbox mapping/queryfocus/automaticIME без дополнительного tap; transient/noDB/no selection/history/date mutation; доступ/identity/session/ONSTOP закрывают; Voice cancel синхронно и late callback guard.
 - Энергопотребление существенно: нет нового app background-per-second polling/service/wakelock/idle loops. Виджеты обновлять по bounded data/config events; системный chronometer в уведомлении, будильник только к нужной границе, lifecycle/cancellation/limits сохранять.
 
