@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Verify the candidate and prepare its test runtime
         env:
-          CANDIDATE: 201e83000574440a82cf480bd46cae3937a42541
+          CANDIDATE: 96c4b8caee633897af7863d1b627b44bcab72b17
         run: |
           git fetch --no-tags --depth=1 origin "$CANDIDATE"
           git diff --exit-code "$CANDIDATE" -- app desktop shared scripts
@@ -36,6 +36,7 @@ jobs:
       - name: Check calendar editors and schema upgrades
         run: |
           ./gradlew :app:testDebugUnitTest \
+            --tests 'com.notessync.app.data.quotes.QuoteLibraryTest' \
             --tests 'com.notessync.app.notes.CalendarEditorTest' \
             --tests 'com.notessync.app.ui.editor.CompactEditorTest' \
             --tests 'com.notessync.app.ui.navigation.CalendarExternalNavigationTest' \
