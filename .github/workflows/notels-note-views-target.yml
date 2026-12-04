@@ -1,0 +1,57 @@
+name: NoteLS note views and launcher target
+
+on:
+  push:
+    branches: [codex/notels-note-views-target-20261204]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notels-note-views-target
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify the candidate and prepare its test runtime
+        env:
+          CANDIDATE: af2fb7c2d1db5d2bbcde1362e6fe338fd2db5fe2
+        run: |
+          git fetch --no-tags --depth=1 origin "$CANDIDATE"
+          git diff --exit-code "$CANDIDATE" -- app desktop shared scripts
+          python3 scripts/prepare_robolectric_runtime.py
+      - name: Check note views and launcher choices
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --tests 'com.notessync.app.ui.notes.NotesCardsLayoutTest' \
+            --tests 'com.notessync.app.ui.notes.HomeActionsTest' \
+            --tests 'com.notessync.app.ui.notes.NavigationSectionsUiTest' \
+            --tests 'com.notessync.app.launcher.LauncherIconsTest' \
+            --tests 'com.notessync.app.launcher.LauncherIconUiTest' \
+            --tests 'com.notessync.app.launcher.LauncherArtworkTest' \
+            --tests 'com.notessync.app.launcher.LauncherIconSelectionTest' \
+            --max-workers=2 --console=plain --no-daemon
+      - name: Lint and assemble the debug APK
+        run: ./gradlew :app:lintDebug :app:assembleDebug --max-workers=2 --console=plain --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-note-views-target-reports
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/
+            app/schemas/
+          if-no-files-found: warn
