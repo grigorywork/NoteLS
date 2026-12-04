@@ -1,4 +1,4 @@
-name: NoteLS fix verification smoke
+name: NoteLS eight-hour fix verification
 
 on:
   push:
@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        seed: ['20261204011']
+        seed: ['20261204081', '20261204082']
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 178
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -49,7 +49,7 @@ jobs:
           GRADLE
       - name: Exercise Android Room and application state
         env:
-          JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=25 -Dnotels.audit.seed=${{ matrix.seed }}
+          JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=7200 -Dnotels.audit.seed=${{ matrix.seed }}
         run: |
           set -o pipefail
           ./gradlew -I "$RUNNER_TEMP/notels-audit.init.gradle" :app:testDebugUnitTest --tests 'com.notessync.app.audit.CloudRoomLongVerification' --max-workers=2 --console=plain --no-daemon 2>&1 | tee android-verification.log
@@ -71,9 +71,9 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        seed: ['20261204012']
+        seed: ['20261204083', '20261204084']
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 178
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -100,7 +100,7 @@ jobs:
       - name: Exercise Windows library persistence and backup
         shell: pwsh
         env:
-          JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=25 -Dnotels.audit.seed=${{ matrix.seed }}
+          JAVA_TOOL_OPTIONS: -Dnotels.audit.active.seconds=7200 -Dnotels.audit.seed=${{ matrix.seed }}
         run: |
           $init = Join-Path $env:RUNNER_TEMP 'notels-audit.init.gradle'
           .\gradlew.bat -p desktop -I $init :test --tests 'com.notessync.desktop.WindowsStateLongVerification' --max-workers=2 --console=plain --no-daemon 2>&1 | Tee-Object -FilePath windows-verification.log
