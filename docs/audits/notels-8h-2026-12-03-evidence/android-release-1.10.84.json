@@ -1,0 +1,1922 @@
+{
+  "status": "verified_release",
+  "full": {
+    "artifact_id": 15836659012,
+    "archive_sha256": "b651e56c95b917fe46c17b0089788590f6b2905914571e3a2ddf79b2c51d3eec",
+    "archive_bytes": 2922795,
+    "workflow_run": {
+      "id": 47323806118,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "96c4b8caee633897af7863d1b627b44bcab72b17"
+    },
+    "tests": 1369,
+    "failures": 0,
+    "ignored": 0,
+    "lint": {
+      "Fatal": 0,
+      "Error": 0,
+      "Warning": 30,
+      "Information": 2
+    },
+    "classes": 296
+  },
+  "signed": {
+    "status": "independent_input_verified_NOT_runtime_pass",
+    "source": "96c4b8caee633897af7863d1b627b44bcab72b17",
+    "signed_run_id": 47327075458,
+    "artifact_id": 15839435475,
+    "archive_sha256": "a6371af639195dc86faeb4969f986a3fae3c24080c1459109e2009e1f31acb9f",
+    "archive_bytes": 19452980,
+    "apk_sha256": "67f37da78ffcc9a3922b91901bd4a3973e2f38ffa5e84905d58a85204da74c45",
+    "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+    "apk": "NoteLS-1.10.84-code105-permanent-signature.apk",
+    "package": "com.notessync.app",
+    "verified_schemes": [
+      2,
+      3
+    ],
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "version": "1.10.84",
+    "code": 105,
+    "room": 24,
+    "non_debuggable": true,
+    "room_version": 24,
+    "room_identity": "7c4c2385042fd946c3e72455511bb032",
+    "room_schema_sha256": "777001dc4dcd6af264357f47cc9d3dcae9e58bf3b02115c469daab3e513d1c8c",
+    "room_entity_count": 15,
+    "room_creation_statements_verified": 35,
+    "dex_sha256": {
+      "classes.dex": "543708be31a4867d65aad2f9a0ca849ce167dff0cde2684c50d1a9e2e1eea3cd"
+    },
+    "resources_arsc_sha256": "5e215810393667947a3ccab04273c71dff87373c87b2838b3276fd7cd759d87b"
+  },
+  "upgrade": {
+    "status": "success",
+    "apk_sha256": "67f37da78ffcc9a3922b91901bd4a3973e2f38ffa5e84905d58a85204da74c45",
+    "archive_sha256": "39a6b62fc9d5253032d62170299416fd135c2e25fddf4ba939f803737f497f87",
+    "screenshots": {
+      "before.png": "bddd26d11b508c1ae259ae440b35d19a5a85a1a245b11c350d42c86eb7a5a560",
+      "after.png": "7d6c2309a03b67f872674ed85d68a353cf441125b7eea8ae3a0a4479acfde38c"
+    },
+    "observed_upgrade": {
+      "status": "success",
+      "api": 35,
+      "package": "com.notessync.app",
+      "certificate_sha256": "c94bdfcf4d5a4ce0cfa51809707bf94f9034b1a1a47cd89a2a13e9577845661c",
+      "previous": {
+        "version_code": 104,
+        "apk_sha256": "b3fc449c908e423c690c647825769c07a681295d4af0d9f5118e5a897cd8bd20",
+        "original_artifact": true
+      },
+      "candidate": {
+        "version_code": 105,
+        "apk_sha256": "67f37da78ffcc9a3922b91901bd4a3973e2f38ffa5e84905d58a85204da74c45"
+      },
+      "note_preserved": true,
+      "appearance_preserved": true,
+      "home_pss": {
+        "previous": {
+          "readings_kib": [
+            32619,
+            36699,
+            36593
+          ],
+          "median_kib": 36593
+        },
+        "candidate": {
+          "readings_kib": [
+            32999,
+            36615,
+            36495
+          ],
+          "median_kib": 36495
+        },
+        "difference_kib": -98
+      }
+    },
+    "emulator": {
+      "qemu_verified": true,
+      "uid": 0,
+      "root_returncode": 0,
+      "root_diagnostic": "restarting adbd as root\n"
+    }
+  },
+  "primary": {
+    "artifact_id": 15840196638,
+    "archive_sha256": "788591ba5ed570ee7ee4bb661500a8ad4d522155bb00bac5a67f3c2e6796f6c9",
+    "archive_bytes": 20963888,
+    "workflow_run": {
+      "id": 47331234432,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "b2581067c7dbc355924657528df21d0579e4684e"
+    },
+    "source": "96c4b8caee633897af7863d1b627b44bcab72b17",
+    "harness_source": "b2581067c7dbc355924657528df21d0579e4684e",
+    "apk_sha256": "67f37da78ffcc9a3922b91901bd4a3973e2f38ffa5e84905d58a85204da74c45",
+    "signed_run": 47327075458,
+    "qemu_uid_zero_proofs": [
+      "adb-root.json",
+      "calendar-entry-api28/adb-root.json",
+      "calendar-entry-api35/adb-root.json",
+      "calendar-typography-api28/adb-root.json",
+      "calendar-typography-api35/adb-root.json",
+      "editor-access-api28/adb-root.json",
+      "editor-access-api35/adb-root.json",
+      "editor-dates-api28/adb-root.json",
+      "editor-dates-api35/adb-root.json",
+      "editor-find-api28/adb-root.json",
+      "editor-find-api35/adb-root.json",
+      "home-system-back-api35/adb-root.json",
+      "home-widgets-api28/adb-root.json",
+      "home-widgets-api35/adb-root.json",
+      "launcher-api28/adb-root.json",
+      "launcher-api35/adb-root.json",
+      "launcher-artwork-api28/adb-root.json",
+      "launcher-artwork-api35/adb-root.json",
+      "note-drawing-api28/adb-root.json",
+      "note-drawing-api35/adb-root.json",
+      "notebook-board-api28/adb-root.json",
+      "notebook-board-api35/adb-root.json",
+      "running-api28/adb-root.json",
+      "running-api35/adb-root.json",
+      "subtasks-api28/adb-root.json",
+      "subtasks-api35/adb-root.json",
+      "ui-motion-api28/adb-root.json",
+      "ui-motion-api35/adb-root.json",
+      "workspace-api28/adb-root.json",
+      "workspace-api35/adb-root.json"
+    ],
+    "screenshots": {
+      "accent_color-after-gc.png": {
+        "sha256": "9f1f572b2365da2c6d39247bb12538f3524b5062bf3d98a5660950e4b1b147e2",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-entry-api28/note-date-menu.png": {
+        "sha256": "ef51737bba32ae59c86908764547f5a6d9521d63bd33e074b1a9c417e9466d07",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-entry-api28/task-weekly-repeat.png": {
+        "sha256": "3785dec8c3f33dc9609fa45e8ca1067ad66f80ff78d37f4f3534b56f7f6fb3d8",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-entry-api35/note-date-menu.png": {
+        "sha256": "367a6fc978886256008bcc91810417bfd11afaac4f5fcb680283ebb59976e0ba",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-entry-api35/task-weekly-repeat.png": {
+        "sha256": "cb4fa2ead4a333c0f7e1e93152cf190e60dd759131adbb19a88c47276c5c5104",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/calendar-font-menu-opened.png": {
+        "sha256": "943d7382053cc4a6bef6391fa2ff8c3a906bdb9751fa63b2cec84578df248cc2",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/calendar-reset-320.png": {
+        "sha256": "454e94d10b617b3b099d4c149c15b506e2c082df24018d064ab85f8e9966f3d7",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/calendar-selected-320.png": {
+        "sha256": "41257bafca8f084050c28b58a9cfff6311aca955b8200b528f0b454458aa0b28",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/calendar-settings-reset-320.png": {
+        "sha256": "46fc9f5c0dfd3777e1fd7ee952bfa5a1b4c7f6bc1b3799ad65f854afd60df88a",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/calendar-settings-selected-320.png": {
+        "sha256": "64bfc2b40225ed1d5ad3ee6430c72b77f956dc8ed1227636b025d65b684c6c59",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-font-menu-opened.png": {
+        "sha256": "ce3dc92d45cca68287ace1102b318c6f59189499fc7af95a4a8e04ca35acd0f2",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-month-default.png": {
+        "sha256": "3d7d631d31424e5eda2b9dc28ce671d73eda9490b241ca48709bd0218f040153",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-month-large-system.png": {
+        "sha256": "affa6931e0741368bbede4a00e584eba6cea579b422a10a91fcada0dafe90d59",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-month-monospace.png": {
+        "sha256": "a29cbb9960ca60bd7e8ec8b9ba38d4f30dc381c8f59be8566d1be130930bcefb",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-month-reopened.png": {
+        "sha256": "a29cbb9960ca60bd7e8ec8b9ba38d4f30dc381c8f59be8566d1be130930bcefb",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-month-reset-large.png": {
+        "sha256": "4286d54e49bacf5bf5bdabb6eecf7711228c317748e03031d45d0d1cc9af530f",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-settings-selected-320.png": {
+        "sha256": "e0db477d850db36ce097fca0c8a836f1b42d23dede77b797c1b53d9db1831098",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-settings-reset-large-320.png": {
+        "sha256": "59567941467990857f2066c5cfbe0f6dd54af01404ddf868725639f65fe04c41",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-week-default.png": {
+        "sha256": "e9b38ac771cb8570b887ac8e74bcf62e3ef5c7b8149441bc87169c13da2e20d2",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-week-large-system.png": {
+        "sha256": "e1eb84cf3cf16845efe1e643d7bc413599d32d81567177883c385fefabddbcc3",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-week-monospace.png": {
+        "sha256": "757ea928e335d9f2f98a331cdc2b1bc0ba3a4b38865735414297f7eb6d4bfd4f",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-week-reopened.png": {
+        "sha256": "757ea928e335d9f2f98a331cdc2b1bc0ba3a4b38865735414297f7eb6d4bfd4f",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api28/widget-week-reset-large.png": {
+        "sha256": "5a5ba7acd8367c0e6fb388c0aa0c31d6654c972e59124ff34682925356c4ad29",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "calendar-typography-api35/calendar-font-menu-opened.png": {
+        "sha256": "5f5792a05705b49f80f5ecf780a34717d78e4ac5526833690a111465af84e7d4",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/calendar-reset-320.png": {
+        "sha256": "fcb3f464c77298e571c04b336e8effc2d92a6d0fe0dfe26eaccb2bdd094ebdd9",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/calendar-selected-320.png": {
+        "sha256": "8119ae03cadcb277a1dd504b256c18b5b45fea585ba225bd5ad2ce7cecaf318e",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/calendar-settings-reset-320.png": {
+        "sha256": "a822f166575ebc9a692233016bfe62b52211ff4a02635550edf7ed1549ffabaf",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/calendar-settings-selected-320.png": {
+        "sha256": "839af0ca37ebaa5843872ffc7efd34b6601c8bcc03ceda96c426ba2eff8f3173",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-font-menu-opened.png": {
+        "sha256": "99641d5205860c336ce934b5439c36cd27be6e7b3c359185b7b269cf9989d7dd",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-month-default.png": {
+        "sha256": "941e13a32857c162ad43ac71b6219e4352d8c74399e3915bc5545cc9bdba9617",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-month-large-system.png": {
+        "sha256": "e7e022b961dcefa774bf76cbcd68b21838af057ad49c2cca690a4009999654cd",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-month-monospace.png": {
+        "sha256": "fff8df46caa903b375f115b3ed618bfc4f6f95462ebb000f4f1fd0866400eeb6",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-month-reopened.png": {
+        "sha256": "fff8df46caa903b375f115b3ed618bfc4f6f95462ebb000f4f1fd0866400eeb6",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-settings-reset-large-320.png": {
+        "sha256": "dd5c7dde6ee6b7a71be2a2b89f92ff3946341dea25d295ba1cc9225f02dd4f85",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-month-reset-large.png": {
+        "sha256": "e2027fc18892c88da29be6ba1d5f41867b2eb93eb42a35854f44bc57d8b5c9b1",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-settings-selected-320.png": {
+        "sha256": "1811a85fdc1c04e0e6ac41e2483644e80ec7b9350eab74041fa2df42c48aa2ac",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-week-default.png": {
+        "sha256": "e05b841393ed5b09821831e837252164f59016c5df040552798f03b6437403d1",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-week-large-system.png": {
+        "sha256": "45578168f34e6340dca1908f07ceb46744bb8bb0c162283cd993de6f1494344f",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-week-monospace.png": {
+        "sha256": "c293d0afd89176fa2f603b99eff708f1de528ade9bea7e725f444b5dc122d83d",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-week-reopened.png": {
+        "sha256": "c293d0afd89176fa2f603b99eff708f1de528ade9bea7e725f444b5dc122d83d",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "calendar-typography-api35/widget-week-reset-large.png": {
+        "sha256": "312281d6831687658b3972f58146b0bfac626d9c7ea379fc5209341b197e5809",
+        "size": [
+          960,
+          1920
+        ]
+      },
+      "dark-before-gc.png": {
+        "sha256": "e2726831a44d7469ad5d8b19baabd3404b829f45c33420b3a31813435e54648c",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-access-api28/private-after.png": {
+        "sha256": "6ed4e4ce04a91f132bde3905cc0035fafb99b75369fc521880eaf569b8dddc85",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-access-api28/private-before.png": {
+        "sha256": "8c5ed0b05b0484afb9258446440b665839c2c03cd9732969764a89025a380709",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-access-api28/second-locked.png": {
+        "sha256": "de194b398a0d4b097a22df8355baf624d0ca444e0530f4a3b675003ed936e884",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-access-api35/private-after.png": {
+        "sha256": "bfd0474146bca9b464f30231b54608318f8f0d037346d6aa78d620d7f0a63c71",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-access-api35/private-before.png": {
+        "sha256": "76fc61b08a92f7470db701f108076c47eee017bc190eca2a92423fb1dc61b60c",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-access-api35/second-locked.png": {
+        "sha256": "6186a298572005b485c0410f72ded0e8f6138836e2c6eeebab327e8e42ac5a28",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-dates-api28/dates-before.png": {
+        "sha256": "c53d4cc3b4ad8d9fe6b0349423a96c1f29e128aad031f3ea2d0843498893cc63",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-dates-api28/dates-edited.png": {
+        "sha256": "c44c31d439b4e1668f333613b5f44bdec2111733a55d1b3310fa3153664b4ba4",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-dates-api28/dates-hidden-by-keyboard.png": {
+        "sha256": "8b2a9d5bee7e0aed0a7bec6fc6cb423f8420d25331a0d51994d8cd64be8d24ac",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-dates-api28/dates-restarted.png": {
+        "sha256": "b1f39bd77b2a6ee3d1842d8eed09b33bc32ba6a73ad56515de80c98c3ad41071",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-dates-api35/dates-before.png": {
+        "sha256": "4b1c7e463b6bbd96aadf9ffd1d38506d1fc63b7888987225e06297b21a8df47d",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-dates-api35/dates-edited.png": {
+        "sha256": "895f367d599d68c738d505a4dc839bcf013c64b6fb2dad4caa2f8aeacd82be8d",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-dates-api35/dates-hidden-by-keyboard.png": {
+        "sha256": "fd2c4ac5c1ae80d57b4c12373abad63d896ebd936a9c0e9be3f580f8bbc912b0",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-dates-api35/dates-restarted.png": {
+        "sha256": "cecaaa42e2a4c899ea38da189ff5c452ff54009745065db62e3c7be17e61b6b0",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api28/find-after-stop.png": {
+        "sha256": "df9aed0573e7bc262542d537cdb699c563994b3641e2c1774f5103f39019dea4",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api28/find-case-first.png": {
+        "sha256": "89f12629a3d6a0707e14ab7da80d65155863f95b5d05146db7b32e6de5df89ea",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api28/find-case-last.png": {
+        "sha256": "16d8279bbda13760b421907399b70002a7cfab099759920de24ee9002852f8c2",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api28/find-cleared.png": {
+        "sha256": "1e1424ae3318ec799fecd2e66b2b0c3b46ddc6608f3ead89f1015f9884948b5c",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api28/find-first.png": {
+        "sha256": "5eba115574f956fe30ad600540a3c4eb2ff0f0a643c2cbcb26e4aa9faf1f3345",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api28/find-next.png": {
+        "sha256": "8f9d0c16921298a21ecfe9f75655ee8d102c206b3533e8b08160120e59311ca5",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api28/find-previous.png": {
+        "sha256": "53df959f8cdd1fb56316a46e8bf3891571376ea2faf2545873793e70dfee0deb",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api28/find-reopened.png": {
+        "sha256": "cf32fec7a13bff4f05db4bf318b339150a0f9d70d62ba641756a79e22856cb7b",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api28/find-third.png": {
+        "sha256": "3563578cbd8fd62b2631250915a3b8d7cfff6517a904ea87d5b965d0c63846bc",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api28/find-wrap.png": {
+        "sha256": "232f2faf6756dc47a1d556f50cede9adddeb88fd578fb8af93652b492f8f5122",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api35/find-after-stop.png": {
+        "sha256": "7d1113f48fcf142bed2746cddef28d8904097eef4781c1cf704a96caf757e151",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api35/find-case-first.png": {
+        "sha256": "ba9d807fe4015b31a87a6588f6a1a5fceaa70db47c16f0471d34bf68aa3ef50e",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api35/find-case-last.png": {
+        "sha256": "3a9abc372eb52c140ca8c482b7190627a3ba23fd3232eb267eba8ace4d80cf84",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api35/find-cleared.png": {
+        "sha256": "197a2bcdd51f67ac7026600d8dfc063e211e4f5fe419b9f0d68834eaaa2aa664",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api35/find-first.png": {
+        "sha256": "5779add45a591277de35edc6b19bc01016d7d69057bc6ea8e5667a02672ba733",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api35/find-next.png": {
+        "sha256": "bcf5bf33422721c2c4629f0c000445555b81b8a4bfd685f69c300fe74719a271",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api35/find-previous.png": {
+        "sha256": "c42b605062306f0e8bc65b56b5c33cbdc9c38a85ec7d0495e634ee26289f3678",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api35/find-reopened.png": {
+        "sha256": "b9a613ad4adf2f9eaabc9c4db8302c17f97e4cbf16e2b0e034d32ba613bb7816",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api35/find-third.png": {
+        "sha256": "8ae7df109054b797ac1aeb8e8845f26c62cdf5f47e1b4a99c5d8847745728806",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "editor-find-api35/find-wrap.png": {
+        "sha256": "4dd64a231913d05e459b88bca9305ac7ab5334d061b1626cf45fbcfa6881dc0d",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "font_scale-after-gc.png": {
+        "sha256": "e9efa6f174781b363e7e5ce3a3aaab28b27de17b30cbbd8b0cf6dae79257d60d",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-system-back-api35/drawer-closed-by-edge.png": {
+        "sha256": "521a90f3a870aa5050c508ad05cc404abb35e427b3f162b6e2776ca2bfffb9d7",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-system-back-api35/first-edge-keeps-notels-open.png": {
+        "sha256": "79066d78153892ee5c931dd98a5cc9343258d872bce90bfc0460ba3f01918657",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-system-back-api35/second-edge-returns-to-launcher.png": {
+        "sha256": "e11a47086ae57ad803d3170e30722f8ce50cdf127810605a16a5d712e5a5b66a",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api28/calendar-button-1x1.png": {
+        "sha256": "4bc3b9f01485f4a11f2357d17923a1881d2728042d879cbd18d9db3fa6de10e2",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api28/calendar-opened-from-widget.png": {
+        "sha256": "bdedabeac750cd8d35f734982ce9b42d05126c9ee64c19042b83230c207692f2",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api28/new-note-from-widget.png": {
+        "sha256": "1da1d3754dcaefd0f5922fd13ad9b7a2d441b5d28a0871023dc668b4d9ac41c8",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api28/note-opened-from-widget.png": {
+        "sha256": "4596541078bf08d920077e506f14b2fdf605f2c849ea27fc4da3597a5b05e91b",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api28/notes-widget-scrolled.png": {
+        "sha256": "65513b5903a6e3ef88e06245f24627364642cfff9e7ddbffff65f5ae0f850ff4",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api28/notes-widget-top.png": {
+        "sha256": "5cf0a1ec85e9881db325adef51a196861c80a12e416aae1df22eb6cf5558151a",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api35/calendar-button-1x1.png": {
+        "sha256": "e2ca275714b8715b3da1e609e3054f5b4f8dc97a926972b450a0c6dc5779b9ee",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api35/calendar-opened-from-widget.png": {
+        "sha256": "8761d99b9136ce174193399fbb8ffd22da64877f55e07ba31709e50b27990a6f",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api35/new-note-from-widget.png": {
+        "sha256": "9f736d881788f858c375318db178d2140dda236683e3c79d64e5405e327f3a2e",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api35/note-opened-from-widget.png": {
+        "sha256": "9f041bee3fefbdc4b5ab6acf9d5fd9960a68db736db2caaab1087d69af40d345",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api35/notes-widget-scrolled.png": {
+        "sha256": "c7f281103ad602bcd310046979a7385caae245a6a82e529b60876ae1281fea99",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "home-widgets-api35/notes-widget-top.png": {
+        "sha256": "a7d4fec929b466964e4611c517a4a7946b65646cd140dd63b267e7f9ac1db50d",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-api28/launcher-FrostedIcon-selected.png": {
+        "sha256": "cc4717fc495914c2b1052582f8a476272fa37ee77f63c25db8a2e0df525070f8",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-api28/launcher-GlassIcon-selected.png": {
+        "sha256": "d834d489240dc02391d6f26dc3b99088deb00fb1817007f7078d6d34a9030764",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-api28/launcher-PaperIcon-selected.png": {
+        "sha256": "5b6f6551b122f476ca9078cfb006c696b2af3c1a47e0f258da03a906c694b44d",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-api35/launcher-FrostedIcon-selected.png": {
+        "sha256": "6bd551dd63337e923c0343b6b5e5e467a9acebbed28007b710bf150273c63474",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-api35/launcher-GlassIcon-selected.png": {
+        "sha256": "baa15463bbe40e0aac6832482e0aae9aff84a643154f7da160f3b7d27c1bdf86",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-api35/launcher-PaperIcon-selected.png": {
+        "sha256": "72d9a764455baf6ce0726b0981834ac978aef4ce7e5eb88bd9cc8c7e68b7cb59",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-artwork-api28/icon-48.png": {
+        "sha256": "b63934764d1670726876f721635032e4587a4bea8c11215baab8c0512d29c7c6",
+        "size": [
+          126,
+          126
+        ]
+      },
+      "launcher-artwork-api28/icon-96.png": {
+        "sha256": "80803132942441f7716b7e3ff32d1c0af4cb5e164659bb6f9128bc1edbbab31b",
+        "size": [
+          252,
+          252
+        ]
+      },
+      "launcher-artwork-api28/icon-launcher.png": {
+        "sha256": "e7bec43b4537ed380c268ffedbbfdeda1b9f85fd1e8fa96b46f343fb3eb9343d",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-artwork-api28/icon-planner.png": {
+        "sha256": "a3b1b95a45334bdadcfe6559998d8e54bdfad1dffbd76a677db04064042c7fb0",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-artwork-api28/icon-settings-preview.png": {
+        "sha256": "41f9e25793fd7edba9b5dd095b0f0d1b094b0621b49024b4ce7c2350f54ff0b6",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-artwork-api35/icon-48.png": {
+        "sha256": "2598c1d372a793a0980bb0c263e894446d901aab633c3413504aadb407730262",
+        "size": [
+          126,
+          126
+        ]
+      },
+      "launcher-artwork-api35/icon-96.png": {
+        "sha256": "84c3a2f4cb3499a6dc5914114e4eead6c5e03c60fa3062e9d7b32713683795e4",
+        "size": [
+          252,
+          252
+        ]
+      },
+      "launcher-artwork-api35/icon-launcher.png": {
+        "sha256": "2386ff341ed3e8cd733c50b700103bdf850ab5fac4d925eb041c1c7251a4a6fb",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-artwork-api35/icon-planner.png": {
+        "sha256": "cc3a76be7317ae151849e9768bddf15bb788d0b3b526158da5db20c471ad65d6",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "launcher-artwork-api35/icon-settings-preview.png": {
+        "sha256": "2706d5ae2fa881f3d9d3a039bdb4c1173250ce1c8c4298a9b61612738432e9c9",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "note-drawing-api28/drawing-finger.png": {
+        "sha256": "f1c5d7c0d6dbb530886f43287ee938d2b0057fd7866d4b23ffb1ac27adadcb71",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "note-drawing-api28/drawing-reopened.png": {
+        "sha256": "ba018ea69cc0b05855e2566b7b11bf7fcb0ff6f83ecb72692acd556fea929efc",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "note-drawing-api28/drawing-stylus.png": {
+        "sha256": "de8bbca3057d5da0acf0b494fb6c987e9e869c65db953537a7018f61192df6b2",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "note-drawing-api28/drawing-taller.png": {
+        "sha256": "0ae61894739d9eea0c41b6f8f0ddeaad9ad7b3711d349454713f8cf6a59ef882",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "note-drawing-api28/drawing-wider.png": {
+        "sha256": "97772b579a3d12443cd0f558052d1ed863fec2a413ffb605c46034871c60b61e",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "note-drawing-api35/drawing-finger.png": {
+        "sha256": "ebe1b37b70fcd704aafc55706bd3f64c0fe5a314e6f7a201d87a36abef756ea3",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "note-drawing-api35/drawing-reopened.png": {
+        "sha256": "038fdfbb60c357792e4b39165dcce31eb569a9662a907dbc75336da58c805d49",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "note-drawing-api35/drawing-stylus.png": {
+        "sha256": "4dbe2f5e379c3c125984dca6fe8f18cb95063e638380f8052e8b100e2a3eea1b",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "note-drawing-api35/drawing-taller.png": {
+        "sha256": "1b2c5d6472e1a2cec7503111c5b72b2ac4994247950058b6ad712bf015f06ddd",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "note-drawing-api35/drawing-wider.png": {
+        "sha256": "b9c2a922d89fe9e021daa7547abe1c457210113a12a4d06427a79ba033d237cd",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/01-board-phone.png": {
+        "sha256": "c5f0530c3e2db74584811d158353dae6191fe95fbc134fb40723988c0c8eeddd",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/01-board-wide.png": {
+        "sha256": "e78f212e0786f297940afc642f31337f4f50b38ebbb1c2f4932c2aa6526c820c",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/01-compare-wide.png": {
+        "sha256": "01658272ddf09b06f6b3bd63dd83e648410e1f446ac656b485f0d4e68acc3693",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/01-completed-wide.png": {
+        "sha256": "00b094240af4a6bf02e0e81a5d4c777c416a6cc88467ffa8f6255b8a71ed51c1",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/01-picker-phone.png": {
+        "sha256": "9e35d6f3760ed0a6d32aab7a205be797f3d8380906d91a637c27654b98e2905a",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/02-card-actions-phone.png": {
+        "sha256": "dc134ab43d234e4846a6e6dc52072ae5a33903c582fed0b1ef5ea3447ee5bde0",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/03-editor-phone.png": {
+        "sha256": "cfda601a74348d9a59222f40809905cc5db8e0e116e92cfac41f6a6ebce0b884",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/03-editor-tools-phone.png": {
+        "sha256": "6a99ab87db0050fe746bdf40ec07b1963951de7fba687ba7b6005953a5615e40",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/03-task-editor-phone.png": {
+        "sha256": "7c260911622fbdeb248a904eb8bd8c29fe2043f4ddc047708d153dcd1a94633c",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/03-task-editor-wide.png": {
+        "sha256": "620e5337cc4ca3c27ebf966d0b23413e13ec1369415b1e628b32cb1174ac04f4",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/03-task-tools-wide.png": {
+        "sha256": "dbeac8b825deda256e2156a16167b95c143ee34e46b2e1a3128628cb7c4b4ee5",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/04-column-color-wide.png": {
+        "sha256": "4023e06185b161be38a93e86707948b7b6168e1e99e853b50292037b8b3329c7",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api28/05-note-color-phone.png": {
+        "sha256": "5ca3827d96643d49e6a04043fc9ef711066d6debb9ac54091886d0468b98853d",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "notebook-board-api35/01-board-phone.png": {
+        "sha256": "a7cfa879ac777f9fc46b52ae3c2bac63e40aa564c2dfbab538a2ae71ef40f6c8",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "notebook-board-api35/01-board-wide.png": {
+        "sha256": "ba27946fb2e480b9515af94a0534e61e196c0078105fd6700750d3fbf8a94b79",
+        "size": [
+          1500,
+          1050
+        ]
+      },
+      "notebook-board-api35/01-compare-wide.png": {
+        "sha256": "739db63914a9d8e4c2407cdc502532561b98b0c4b3b317bd788868d746b7ba22",
+        "size": [
+          1500,
+          1050
+        ]
+      },
+      "notebook-board-api35/01-completed-wide.png": {
+        "sha256": "ba22585c1ec03be4bf1609e028d6b0ed97ccbca3ef2e79c0932b4cb41dca2fbf",
+        "size": [
+          1500,
+          1050
+        ]
+      },
+      "notebook-board-api35/01-picker-phone.png": {
+        "sha256": "fffbdb0371ae7344b8562004228ddaae413409de149a7e8a01b5ec405d091007",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "notebook-board-api35/02-card-actions-phone.png": {
+        "sha256": "2598413ba6c9cd8f8529fabe41780ae6baf6d7ea51963012f5b3f5ce3d1d55e2",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "notebook-board-api35/03-editor-phone.png": {
+        "sha256": "f3a31e7ca6b0ff506de919b6d3e177721cbbd162420f75921de10b6434c9a8b2",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "notebook-board-api35/03-editor-tools-phone.png": {
+        "sha256": "8f631912021d7605920f891dfe53cf593ef24f7c5c91003622dbee87da0d5e56",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "notebook-board-api35/03-task-editor-phone.png": {
+        "sha256": "d09477bea2138cb7fff31b53f773949eea15b69264532a4524190fd98a1aa41a",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "notebook-board-api35/03-task-editor-wide.png": {
+        "sha256": "84bc2cb2e38eaf60e99561968789421e991d83dd0f93bd6ed21bcf1489ff0884",
+        "size": [
+          1500,
+          1050
+        ]
+      },
+      "notebook-board-api35/03-task-tools-wide.png": {
+        "sha256": "ff58f2a079f655551564df81b1c0f54947c650fcb1c2e029dfaaa143507e05e7",
+        "size": [
+          1500,
+          1050
+        ]
+      },
+      "notebook-board-api35/04-column-color-wide.png": {
+        "sha256": "5c585f95c5fe7f67a6d38a554bfca2117fe34d3aa98a12aef5b7849114440a69",
+        "size": [
+          1500,
+          1050
+        ]
+      },
+      "notebook-board-api35/05-note-color-phone.png": {
+        "sha256": "4b3badb1aa07c468a4d2db8251ed5e1a9e7dee35d16c749ce04f4cc284917c31",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "running-api28/running-native.png": {
+        "sha256": "dd5ac7d6e7da87895a4c28ca347d4bbd5ab950cdc2e7a73b932a6430b094085a",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "running-api35/running-native.png": {
+        "sha256": "13a3f5c0caedc45051b5242659f8932c7149369b9267b0ff6e91c29173e913c3",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "subtasks-api28/subtask-inline-created.png": {
+        "sha256": "9c19061c2b1c24d83e8045ca3384e7bf1cf03e3d86ab3e4ab897bee34a57a512",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "subtasks-api28/subtask-native.png": {
+        "sha256": "69c2b521481623743225a2724296b8d8409d2a1bc4380f5341e9bb7395fb0b96",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "subtasks-api35/subtask-inline-created.png": {
+        "sha256": "0abe1dec1b4d107eef8c2d3883ccec09769aeffc857fbcb3580c2a69312e1f9d",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "subtasks-api35/subtask-native.png": {
+        "sha256": "5f3b7b7034f1b1cf57f9bdcb1bdca77be6e08cc4f585c4457277ed8dedab6db7",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "theme_mode-after-gc.png": {
+        "sha256": "270aca8cb239ab45b32a455ea147b6489855ecd213fd2132d95d9a800472b5db",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "ui-motion-api28/motion-reopened-off.png": {
+        "sha256": "46b606f9fe3105bcd9a8224bffab79d41510855f7d8e9afc67dcb7890476285a",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "ui-motion-api28/motion-system-off.png": {
+        "sha256": "da7800b872d01b01c84f81439e9e18b745355db6bd73b2f261125b04589ff477",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "ui-motion-api35/motion-reopened-off.png": {
+        "sha256": "1360d79aeb69b62dde4e3126b5789807355664e0c8882e90862f2eef903830ea",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "ui-motion-api35/motion-system-off.png": {
+        "sha256": "3b615fe444d799fee23c19d4716821b3655f03103b636489516e70714105b446",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "workspace-api28/01-objects.png": {
+        "sha256": "b032d77971bd5018eb435231c7579edcbbb1d75743f5ad05ef2fe4af2400e9ad",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "workspace-api28/02-board-menu.png": {
+        "sha256": "c8c6361c419757008cbccbb4dbe32b85ba74c64935ad97416b74f6522d1d4602",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "workspace-api28/03-reordered-queue.png": {
+        "sha256": "7f7c30e88060982592c9801ebcb3caae47409e35de5684402328646383e0904c",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "workspace-api28/04-analytics.png": {
+        "sha256": "cb6351adfcfbd5f3f7306e5e6e6b58df076e889711afc9701935466412949684",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "workspace-api28/05-manual-analytics.png": {
+        "sha256": "866b22be619119d7f5039e3a9d2efcdd55ad03e3eddc725cb7453bcbf473fc74",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "workspace-api28/06-narrow-date.png": {
+        "sha256": "1f87dd411901a8e7480db6d0fc2c81c191a22275a1212392b1be5452a253e51c",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "workspace-api28/07-saved-analytics.png": {
+        "sha256": "5dd72eaf228805906452db903a7cbd890c911d85f18a22fd3db5b7b04dd5454b",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "workspace-api35/01-objects.png": {
+        "sha256": "f47adc08d6897c875daa802788d54826d6edcda426aa8565f566893fc0a14835",
+        "size": [
+          400,
+          1000
+        ]
+      },
+      "workspace-api35/02-board-menu.png": {
+        "sha256": "62d880580bf625b425c2b3ecc10014c990c91ceb56ac562b4f050bce9e10a6e8",
+        "size": [
+          400,
+          1000
+        ]
+      },
+      "workspace-api35/03-reordered-queue.png": {
+        "sha256": "19fb439959c8af86fa46d65c17330f1f21e63424b19e02f0d93126e268ce1c11",
+        "size": [
+          400,
+          1000
+        ]
+      },
+      "workspace-api35/04-analytics.png": {
+        "sha256": "b768bc33883bff754beb08f0de43fe683132a9e121ccae0491bafe04ddcb3d78",
+        "size": [
+          400,
+          1000
+        ]
+      },
+      "workspace-api35/05-manual-analytics.png": {
+        "sha256": "5844bc8a30778bb4101712bd5941033361c175917487847adab1fe37a87dbc92",
+        "size": [
+          400,
+          1000
+        ]
+      },
+      "workspace-api35/06-narrow-date.png": {
+        "sha256": "598f9734078df8eb7811b4092090b0f54a9dac653839f4869bf5956a67599afb",
+        "size": [
+          400,
+          1000
+        ]
+      },
+      "workspace-api35/07-saved-analytics.png": {
+        "sha256": "c797827f878698d6ef94c4997fbebf712fe1af462c6cf50263bc90b72b4ad146",
+        "size": [
+          400,
+          1000
+        ]
+      },
+      "workspace-api35/08-large-workspace.png": {
+        "sha256": "367b3a36beddfd930250e83ad672633f88957b38001e65932d3be586fdc04e17",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "workspace-api35/09-board-in-large-workspace.png": {
+        "sha256": "1daea15c1f61201194ed46b81c26ae1cadd268f5f290492a622820567136938f",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "workspace-api35/10-wide-localized-calendar.png": {
+        "sha256": "c9ab249a9c1df22bcac6f4bdfba7bdebe990c5eccf9c9db37b0aaf4469ea767d",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "workspace-api35/11-search-object-destination.png": {
+        "sha256": "c1a50a667d5357f755155664e635a3d0320ad538058f7b0cd8f032e4a8400717",
+        "size": [
+          540,
+          1000
+        ]
+      },
+      "workspace-api35/12-long-queue-drop.png": {
+        "sha256": "509293e2370962e96c2f266efa10b92a88aede269efd734acafd49abce2000e0",
+        "size": [
+          540,
+          1000
+        ]
+      }
+    },
+    "calendar": {
+      "28": {
+        "status": "success",
+        "api": 28,
+        "apk_sha256": "67f37da78ffcc9a3922b91901bd4a3973e2f38ffa5e84905d58a85204da74c45",
+        "room": 24,
+        "copies": {
+          "note": 1,
+          "task": 4
+        }
+      },
+      "35": {
+        "status": "success",
+        "api": 35,
+        "apk_sha256": "67f37da78ffcc9a3922b91901bd4a3973e2f38ffa5e84905d58a85204da74c45",
+        "room": 24,
+        "copies": {
+          "note": 1,
+          "task": 4
+        }
+      }
+    }
+  },
+  "corrective": {
+    "artifact_id": 15841942029,
+    "archive_sha256": "4ddd982bf40047e9facb3b3832e59954554507c4aaa0998c227e3f0ff1b6401a",
+    "archive_bytes": 5786215,
+    "workflow_run": {
+      "id": 47334407697,
+      "repository_id": 1453932868,
+      "head_repository_id": 1453932868,
+      "head_branch": "main",
+      "head_sha": "b2581067c7dbc355924657528df21d0579e4684e"
+    },
+    "source": "96c4b8caee633897af7863d1b627b44bcab72b17",
+    "harness_source": "b2581067c7dbc355924657528df21d0579e4684e",
+    "apk_sha256": "67f37da78ffcc9a3922b91901bd4a3973e2f38ffa5e84905d58a85204da74c45",
+    "signed_run": 47327075458,
+    "qemu_uid_zero_proofs": [
+      "capacity/api28/adb-root.json",
+      "capacity/api35/adb-root.json",
+      "large/api28/adb-root.json",
+      "large/api35/adb-root.json",
+      "peer/api28/adb-root.json",
+      "peer/api35/adb-root.json",
+      "posted/api28/adb-root.json",
+      "posted/api35/adb-root.json",
+      "quick/api28/adb-root.json",
+      "quick/api35/adb-root.json",
+      "widget/api28/adb-root.json",
+      "widget/api35/adb-root.json"
+    ],
+    "screenshots": {
+      "capacity/api28/large-home.png": {
+        "sha256": "90f8db34af43f494c68a6116dbdb10d8b98dc1a73ce58205aa1e1ae900592a6d",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "capacity/api28/small-home.png": {
+        "sha256": "319630796c89f352b39c65978cc3e36ccd3d27812201e91cad1adf83a74d9ad0",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "capacity/api35/large-home.png": {
+        "sha256": "8afaeb78d932f8bd5992f2e44b0d3f9f32ba749f77cd213fe774dc620e938fdc",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "capacity/api35/small-home.png": {
+        "sha256": "c50ab1b200b9e9b23dce935d6dda5329ca3df24b9921c42978660538182888b4",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "large/api28/large-open.png": {
+        "sha256": "d41924ad9684f31a892c6cb773d641a7c58f9883a540c8652052edfa32fff763",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "large/api28/small-open.png": {
+        "sha256": "896ae41346d2629c1291124c74dc0152760d5255ddf1aae876ee52ce37061e0b",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "large/api35/large-open.png": {
+        "sha256": "2afb495abfd5ebebb9209f1ed5dc0a7a5dccf73e69d3474fe334740608acc981",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "large/api35/small-open.png": {
+        "sha256": "8b359b0a4ae64e838f32b0b75910bc2131cc8727983dac9d42868b1932b7693a",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/plain-control-after-favorite.png": {
+        "sha256": "8a98c5ec8e7d7ccda0b94be1a0c00c614d8dc8aafb071b32d18a7712173fcbd4",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/plain-control-first.png": {
+        "sha256": "20eba2d09d220a6a665814202dce4f46f998f39adbc3b6aa5a80443c67630ec8",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/plain-peer-after-favorite.png": {
+        "sha256": "0a74b2083e66010bf240691512abd2d3cc9537dbe4a2692cb5af7b60e492f43c",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/plain-peer-first.png": {
+        "sha256": "801ce7f60a3416c7dc2d5226feeb3788357a79e382d262271c18201c6b84bb77",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/plain-peer-returned.png": {
+        "sha256": "5b567b2c308ae004f4d9e1fc2f88213fcdeb9bc3cd2d3a96b6e77d3c91d7d207",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/plain-peer-second-saved.png": {
+        "sha256": "3f6d27059c3e868678ec21830506af5a66cb3a83d71f91dd0e3e7c3060dafc42",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/task-control-after-favorite.png": {
+        "sha256": "ec4e4fb0db16b81d52b880625eacc93dc8ee14e05ebc387790e98ce34f978e77",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/task-control-first.png": {
+        "sha256": "fab2922f81336575d6a63206757103a33479272a6840f2cf5f33c8151603792f",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/task-peer-after-favorite.png": {
+        "sha256": "50dff2001d2fafb5546a58c7feace966529929f2f81298914aa852b1cd63b002",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/task-peer-first.png": {
+        "sha256": "186e04bfc3643ad3b74198824206e6e34be326faee984d8649dd058ef7214e80",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/task-peer-returned.png": {
+        "sha256": "6d210287b24822a24ac5f335debd4c4634ef4ba8869f8b67901031fd2a3cbfe7",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api28/task-peer-second-saved.png": {
+        "sha256": "93a93019ee122017bfd334b2d435878109603516dde0226ece7c0e346488b591",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/plain-control-after-favorite.png": {
+        "sha256": "b7123b3d6f22f299eb775e708ccb6e02f446e6a6db0613c62a97165e29f40f4b",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/plain-control-first.png": {
+        "sha256": "810cb900467b4cbada6dcba3b13adc017528e31d42f3c04c8a47edb073c9c1b0",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/plain-peer-after-favorite.png": {
+        "sha256": "eda82a012ca4e9e0d590578ff1a20ffff7f09f5d51f4954d5aecba62ea56588f",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/plain-peer-first.png": {
+        "sha256": "af03556a5296c88e416431b0eb33dc8ddd9345ce42a7b3952a57416c63d50f80",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/plain-peer-returned.png": {
+        "sha256": "cbb69acf877dc0b088f354ad4faa9a1ff55d95da31ccc2f03fac399315546456",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/plain-peer-second-saved.png": {
+        "sha256": "b7d9a73cf4161217c112e7ceffa1058008e02a5d3384d5d3ab493738f028e4f7",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/task-control-after-favorite.png": {
+        "sha256": "e4e8209b9cbf5b925efaf2fc0622f66b0e8b2004df5a7b4aeea0a59d2f177af1",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/task-control-first.png": {
+        "sha256": "33beb011a85931eafed41df9d7f9c3f959e6dc6ecfc4fb9cc6f885434cf7b92e",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/task-peer-after-favorite.png": {
+        "sha256": "16d52cc7963d26181a39997f526ab4b9d5b5fbc3c0cf5e1dcc2e9325610872fe",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/task-peer-first.png": {
+        "sha256": "d317998a80628a1fbe3818056f50107ba0022af3a8e65fc23a39dd6507f9a0ae",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/task-peer-returned.png": {
+        "sha256": "9937d73722bd084239ef5cadd5761d26a1e7c3a370b48a844d506ce9caa3ae68",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "peer/api35/task-peer-second-saved.png": {
+        "sha256": "29e4d665114c953dc46305d70a2adfd1136de4e9e0acc3f69632734687d4da07",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "posted/api28/notifications-after.png": {
+        "sha256": "da4576c134caa0703ecc5fdf67d874b417c3d3e896ec96a2456995478db96799",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "posted/api28/notifications-before.png": {
+        "sha256": "999fbf4712c969a3507bfc9de50e3c37a79947d56ba48a0fdcc8a29d4cc0c72b",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "posted/api28/protect-dialog.png": {
+        "sha256": "a861f705e84da3217edaa716184714ab781cfd25608ae7d58389bbf7077a2125",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "posted/api28/protected-menu.png": {
+        "sha256": "25eea6fb92a7e72e6b0c273a0530fc2949ab8afefe0f3e1e18d301aae209b994",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "posted/api35/notifications-after.png": {
+        "sha256": "e388c27feb502c34ee9f1d511c23b17334f7767fc9202e31df8a5e7e6dabc940",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "posted/api35/notifications-before.png": {
+        "sha256": "882d5af40892458845f3e37f850b9d2d81edaa391ba6164c5ec09ae143dec2c5",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "posted/api35/protect-dialog.png": {
+        "sha256": "fb711e425984a16cfa4afa8b6eac21ce71b54790597de85344126dae1e82fb48",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "posted/api35/protected-menu.png": {
+        "sha256": "52ea7cb02e539bb1d81b1f5d7defcccbc78d0a9577dd25ce71e0af887f3949e0",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api28/empty-caller.png": {
+        "sha256": "29001418464c6e8409e685097068da1ec4c97ab5b814798585d2af63cfa0d87e",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api28/empty-target.png": {
+        "sha256": "f52b08597f25333e2a0fcdcf03c8f5d83d04ddce555ee5257c0cce9548b50be4",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api28/protected-caller.png": {
+        "sha256": "70e4612a48efbfb8d6c2c919e8522a0737f93043598206f6a18ec29a0b89abde",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api28/protected-target.png": {
+        "sha256": "fa2b768452d288d582f8cfdbe590248537ae9600ce7893b7267cae36fd0fe1cb",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api28/public-caller.png": {
+        "sha256": "8ca108d8d6c719094ea87ca36c1c573ac3108f5b8b62ae2c87a68491180a573c",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api28/public-target.png": {
+        "sha256": "771930592c539ebcefedc8c828d4ff4e3ec3842d83f24a91637ee15b60de6b33",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api35/empty-caller.png": {
+        "sha256": "659e29d1ed877ca91eea0699d62d601ef2a28a0ed4e04d0fb8d40ca69b6c2ed8",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api35/empty-target.png": {
+        "sha256": "10588bdad4eaadc91bd0980214bd9f8ef07ab39cc6c44f50a3ae2b1d4f1cbaa3",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api35/protected-caller.png": {
+        "sha256": "d6a29297476c184c83b6aa8347a4724c2ba8f30e507470f3fc2662f020bac6e0",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api35/protected-target.png": {
+        "sha256": "23cdbb67684e2431370190cbbe9a03578bc14dc47e07e8589e7d4210a6d0fa0a",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api35/public-caller.png": {
+        "sha256": "0a91d8e72d0a2950e116eb553cef190927d3c97d32a23e3e1e41dce0e953bddc",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "quick/api35/public-target.png": {
+        "sha256": "7c14bf169c43018365a5f51eab771d765e14e6d6378c189569e63973c26df0c3",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api28/bound.png": {
+        "sha256": "e63ba5bec807e928d8fba605899698ef361b62a20f610385ca1ac463d9d186b6",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api28/date-after.png": {
+        "sha256": "e63ba5bec807e928d8fba605899698ef361b62a20f610385ca1ac463d9d186b6",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api28/date-stale.png": {
+        "sha256": "b61b26f41fc4df7f33ca8ab58b9cd59cede87f5979279cc4e7279f01ddb22aca",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api28/deleted.png": {
+        "sha256": "afa4775d9616e765b26700fc04fb786f3440d3173532f1b6b86821b9b2674d46",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api28/time-after.png": {
+        "sha256": "e63ba5bec807e928d8fba605899698ef361b62a20f610385ca1ac463d9d186b6",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api28/time-stale.png": {
+        "sha256": "b61b26f41fc4df7f33ca8ab58b9cd59cede87f5979279cc4e7279f01ddb22aca",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api28/zone-after.png": {
+        "sha256": "e63ba5bec807e928d8fba605899698ef361b62a20f610385ca1ac463d9d186b6",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api28/zone-stale.png": {
+        "sha256": "b61b26f41fc4df7f33ca8ab58b9cd59cede87f5979279cc4e7279f01ddb22aca",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api35/bound.png": {
+        "sha256": "3d7c64c7f2017df2dc1434a5bb60cb9d4debc0eb38f6c68829940f8a2da6ef59",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api35/date-after.png": {
+        "sha256": "3d7c64c7f2017df2dc1434a5bb60cb9d4debc0eb38f6c68829940f8a2da6ef59",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api35/date-stale.png": {
+        "sha256": "d22478543a7a11f013aa0a5c49fb03a6e09b3d4d7e3c44261032dfb4bc1dc908",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api35/deleted.png": {
+        "sha256": "ce5a700ae44c6a9fd57bb40ed9526afa93faac2e471768fe1c6e0ce17942acd9",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api35/time-after.png": {
+        "sha256": "3d7c64c7f2017df2dc1434a5bb60cb9d4debc0eb38f6c68829940f8a2da6ef59",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api35/time-stale.png": {
+        "sha256": "d22478543a7a11f013aa0a5c49fb03a6e09b3d4d7e3c44261032dfb4bc1dc908",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api35/zone-after.png": {
+        "sha256": "a322ba3f8b831cc72336f328c49fdb8efdb58687df8720114b6a486d4a4d67e6",
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "widget/api35/zone-stale.png": {
+        "sha256": "fd9faf210becb20da48edacccc365cc3362ab6b95984d55477169a9d0e7824fe",
+        "size": [
+          1080,
+          1920
+        ]
+      }
+    },
+    "calendar": {}
+  },
+  "visual_review": {
+    "primary_originals_reviewed": 174,
+    "corrective_originals_reviewed": 68,
+    "upgrade_originals_reviewed": 2,
+    "method": "Original PNGs loaded uncut for review with full-size inspection of calendar and selected board frames."
+  },
+  "windows": {
+    "version": "1.10.83",
+    "run": 47249441767,
+    "tests": 31,
+    "setup_artifact": 15799330074,
+    "setup_exe_sha256": "77d09932b2e4185ff4e84c80111c3dd1549c3bb0d4a5ca198a3f4d4486200208",
+    "setup_authenticode": false,
+    "native_host": "Windows Server 2022",
+    "calendar_gui_host": "Linux with package-identical application classes and host-native Skiko/SQLite"
+  }
+}
