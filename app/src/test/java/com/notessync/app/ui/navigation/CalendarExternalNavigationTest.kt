@@ -60,25 +60,39 @@ class CalendarExternalNavigationTest {
             listOf(db.noteDao().upsert(scheduledNote), db.noteDao().upsert(scheduledTask))
         }
 
-        await(hasContentDescription("Показать дела дня"))
-        compose.onNodeWithContentDescription("Показать дела дня").performClick()
+        val monthView = hasContentDescription("Показать дела дня")
+        val dayView = hasContentDescription("Показать месяц")
         for ((entry, id) in listOf(scheduledNote, scheduledTask).zip(ids)) {
+            await(monthView or dayView)
+            if (compose.onAllNodes(monthView).fetchSemanticsNodes().isNotEmpty()) {
+                compose.onNode(monthView).performClick()
+            }
             val row = hasText(entry.title) and hasClickAction()
             await(row)
             compose.onNode(row).performClick()
             await(hasTestTag("editor-calendar-day"))
             compose.onNodeWithTag("editor-calendar-day").performClick()
             compose.onNodeWithText("Перенести на другой день").assertIsEnabled()
-            compose.onNodeWithText("Дублировать на день").performClick()
-            compose.onNodeWithText("Дублировать").performClick()
-            await(hasText("Копия создана"))
-            val saved = runBlocking { db.noteDao().getForDayRange(day, day).filter { it.title == entry.title } }
-            assertEquals(2, saved.size)
+            val last = if (entry.isTask) day + 21 else day
+            if (entry.isTask) {
+                compose.onNodeWithText("Еженедельный повтор").performClick()
+                compose.onNodeWithText("Время · ЧЧ:ММ").assertIsDisplayed()
+                compose.onNodeWithText("Создать копии").performClick()
+                await(hasText("Создано копий: 4"))
+            } else {
+                compose.onNodeWithText("Дублировать на день").performClick()
+                compose.onNodeWithText("Дублировать").performClick()
+                await(hasText("Копия создана"))
+            }
+            val saved = runBlocking { db.noteDao().getForDayRange(day, last).filter { it.title == entry.title } }
             assertEquals(id, saved.single { it.syncId == entry.syncId }.id)
             assertTrue(saved.all { it.isTask == entry.isTask && it.content == entry.content })
+            val copies = saved.filter { it.id != id }.sortedBy { it.dayKey }
+            assertEquals(if (entry.isTask) List(4) { day + it * 7 } else listOf(day), copies.map { it.dayKey })
+            assertTrue(copies.all { it.calendarMinute == if (entry.isTask) 540 else null })
 
             compose.onNodeWithContentDescription("Назад").performClick()
-            await(hasText("Дела дня"))
+            await(monthView or dayView)
         }
     }
 

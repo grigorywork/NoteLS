@@ -39,7 +39,7 @@ import com.notessync.app.data.backup.BackupManager
         com.notessync.app.data.local.dao.BoardTemplateEntity::class,
         com.notessync.app.data.local.dao.BoardStageFactEntity::class
     ],
-    version = 23,
+    version = AppDatabase.VERSION,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {

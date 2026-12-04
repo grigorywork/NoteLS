@@ -130,9 +130,7 @@ class CompactEditorTest {
         icon.performClick()
         compose.onNodeWithText("Назначить дату").assertIsDisplayed()
         compose.onNodeWithText("Дублировать на день").assertIsDisplayed()
-        compose.onNodeWithText("Еженедельный повтор").performClick()
-        compose.onNodeWithText("Время · ЧЧ:ММ").assertIsDisplayed()
-        compose.onNodeWithText("Создать копии").assertIsEnabled()
+        compose.onNodeWithText("Еженедельный повтор").assertIsEnabled()
     }
 
     @Test fun `list menu changes real note input and Enter continues Cyrillic numbering`() {
