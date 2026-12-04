@@ -28,6 +28,7 @@ on:
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskTimer.kt'
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskPalette.kt'
       - 'app/src/main/java/com/notessync/app/ui/tasks/TaskPriority.kt'
+      - 'app/src/main/java/com/notessync/app/ui/editor/DocumentWindow.kt'
       - 'app/src/main/java/com/notessync/app/ui/notes/md/**'
       - 'app/src/main/java/com/notessync/app/ui/notes/text/FormatStyles.kt'
       - 'app/src/main/java/com/notessync/app/ui/notes/text/FormattedText.kt'

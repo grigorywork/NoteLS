@@ -299,9 +299,11 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
 
     fun addColumn(book: String, objectId: String?, name: String, role: BoardColumnRole?) =
         editBoard(book, objectId) { board, revision ->
-            val end = board.visibleColumns().lastOrNull()?.position ?: -1
-            check(end < Long.MAX_VALUE)
-            board.putColumn(BoardColumn(uuid(), validName(name), end + 1, revision, role = role))
+            val columns = board.visibleColumns()
+            val last = columns.lastOrNull()?.position ?: -1
+            val next = if (last < Long.MAX_VALUE) last + 1 else last
+            val column = BoardColumn(uuid(), validName(name), next, revision, role = role)
+            board.placeColumn(column, columns.size, revision)
         }
 
     fun editColumn(book: String, objectId: String?, column: BoardColumn, name: String, role: BoardColumnRole?) =
@@ -312,14 +314,10 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
 
     fun orderColumn(book: String, objectId: String?, column: BoardColumn, offset: Int) =
         editBoard(book, objectId) { board, revision ->
-            val current = board.visibleColumns().toMutableList()
+            val current = board.visibleColumns()
             val index = current.indexOf(column)
             check(index >= 0)
-            val next = (index + offset).coerceIn(current.indices)
-            current.add(next, current.removeAt(index))
-            current.foldIndexed(board) { position, result, entry ->
-                result.putColumn(entry.copy(position = position.toLong(), revision = revision))
-            }
+            board.placeColumn(column, (index + offset).coerceIn(current.indices), revision)
         }
 
     fun move(book: String, objectId: String?, note: String, column: String?, target: QueueTarget? = null): MoveUndo? {

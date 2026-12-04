@@ -83,6 +83,63 @@ data class ObjectBoard(
         return copy(columns = columns + (column.id to preferredColumn(column, columns[column.id])))
     }
 
+    /** Reuse the surrounding ranks where possible so unrelated column revisions stay intact. */
+    internal fun placeColumn(column: BoardColumn, index: Int, revision: BoardRevision): ObjectBoard {
+        require(column.isValid() && columns[column.id]?.deleted != true)
+        val previous = visibleColumns()
+        val ordered = previous.filterNot { it.id == column.id }.toMutableList()
+        val position = index.coerceIn(0, ordered.size)
+        ordered.add(position, column)
+        if (ordered == previous) return this
+
+        val left = ordered.getOrNull(position - 1)
+        val right = ordered.getOrNull(position + 1)
+        val minimum = when {
+            left == null -> Long.MIN_VALUE
+            left.id < column.id -> left.position
+            left.position < Long.MAX_VALUE -> left.position + 1
+            else -> null
+        }
+        val maximum = when {
+            right == null -> Long.MAX_VALUE
+            column.id < right.id -> right.position
+            right.position > Long.MIN_VALUE -> right.position - 1
+            else -> null
+        }
+        if (minimum != null && maximum != null && minimum <= maximum) {
+            return putColumn(column.copy(position = column.position.coerceIn(minimum, maximum), revision = revision))
+        }
+
+        fun shiftAround(anchor: Long): LongArray {
+            val ranks = ordered.map(BoardColumn::position).toLongArray()
+            // Leave room for a unit step per neighbor even at the limits of Long.
+            ranks[position] = anchor.coerceIn(Long.MIN_VALUE + position, Long.MAX_VALUE - (ranks.lastIndex - position))
+            for (i in position - 1 downTo 0) {
+                val bound = if (ordered[i].id < ordered[i + 1].id) ranks[i + 1] else ranks[i + 1] - 1
+                ranks[i] = minOf(ranks[i], bound)
+            }
+            for (i in position + 1..ranks.lastIndex) {
+                val bound = if (ordered[i - 1].id < ordered[i].id) ranks[i - 1] else ranks[i - 1] + 1
+                ranks[i] = maxOf(ranks[i], bound)
+            }
+            return ranks
+        }
+
+        val ranks = listOfNotNull(left?.position, right?.position).distinct().map(::shiftAround)
+            .minWith(compareBy<LongArray> { candidate ->
+                ordered.indices.count { it != position && ordered[it].position != candidate[it] }
+            }.thenBy { candidate ->
+                val rank = candidate[position]
+                if (rank >= column.position) rank.toULong() - column.position.toULong()
+                else column.position.toULong() - rank.toULong()
+            })
+        val changed = ordered.mapIndexedNotNull { i, entry ->
+            if (i != position && ranks[i] == entry.position) null
+            else entry.copy(position = ranks[i], revision = revision)
+        }
+        return copy(columns = columns + changed.associateBy(BoardColumn::id))
+    }
+
     fun putPlacement(placement: BoardPlacement): ObjectBoard {
         require(placement.isValid() && (placement.columnId == null || columns[placement.columnId]?.deleted == false))
         return copy(placements = placements + (placement.noteId to preferredPlacement(placement, placements[placement.noteId])))

@@ -87,5 +87,37 @@ class ObjectBoardTest {
         assertEquals(BoardPayload.Editable(reset), BoardPayloads.decode(resetPayload))
     }
 
+    @Test
+    fun returningColumnToItsOriginalOrderPreservesIndependentRename() {
+        val first = BoardColumn(id(8), "First", 0, BoardRevision(1, firstReplica))
+        val second = BoardColumn(id(7), "Second", 1, BoardRevision(2, firstReplica))
+        val third = BoardColumn(id(6), "Third", 2, BoardRevision(3, firstReplica))
+        val before = ObjectBoard().putColumn(first).putColumn(second).putColumn(third)
+        val moved = before.placeColumn(first, 1, before.nextRevision(firstReplica))
+        assertEquals(listOf(second.id, first.id, third.id), moved.visibleColumns().map { it.id })
+        val returned = moved.placeColumn(moved.columns.getValue(first.id), 0, moved.nextRevision(firstReplica))
+        assertEquals(listOf(first.id, second.id, third.id), returned.visibleColumns().map { it.id })
+        assertEquals(third, returned.columns.getValue(third.id))
+
+        val renamed = third.copy(name = "Renamed", role = BoardColumnRole.SIGNED, revision = before.nextRevision(secondReplica))
+        val peer = before.putColumn(renamed)
+        assertEquals(renamed, returned.merge(peer).columns.getValue(third.id))
+        assertEquals(returned.merge(peer), peer.merge(returned))
+    }
+
+    @Test
+    fun addingAfterMaximumRankChangesOnlyTheCrowdedEnd() {
+        val first = BoardColumn(id(4), "First", 0, BoardRevision(1, firstReplica))
+        val last = BoardColumn(id(9), "Last", Long.MAX_VALUE, BoardRevision(2, firstReplica))
+        val before = ObjectBoard().putColumn(first).putColumn(last)
+        val added = BoardColumn(id(7), "New", Long.MAX_VALUE, before.nextRevision(firstReplica))
+        val result = before.placeColumn(added, 2, added.revision)
+
+        assertEquals(listOf(first.id, last.id, added.id), result.visibleColumns().map { it.id })
+        assertEquals(first, result.columns.getValue(first.id))
+        assertEquals(last.name, result.columns.getValue(last.id).name)
+        assertEquals(BoardPayload.Editable(result), BoardPayloads.decode(BoardPayloads.encode(result)))
+    }
+
     private fun id(number: Int): String = "00000000-0000-0000-0000-" + number.toString().padStart(12, '0')
 }

@@ -7,7 +7,7 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val desktopVersion = "1.10.82"
+val desktopVersion = "1.10.83"
 val materialIconsVersion = "1.7.3"
 val sqliteDriver = "org.xerial:sqlite-jdbc:3.54.1.0"
 val windowsHost = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
@@ -30,6 +30,7 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/tasks/running/RunningTaskEntry.kt",
             "$sharedPackage/ui/tasks/TaskTimer.kt",
             "$sharedPackage/ui/tasks/TaskPalette.kt",
+            "$sharedPackage/ui/editor/DocumentWindow.kt",
             "$sharedPackage/ui/notes/md/*.kt",
             "$sharedPackage/ui/notes/text/FormatStyles.kt",
             "$sharedPackage/ui/notes/text/FormattedText.kt",

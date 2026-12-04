@@ -17,7 +17,7 @@ data class TaskFilters(val due: TaskDueFilter = TaskDueFilter.ALL, val priority:
 internal fun <T : com.notessync.app.data.local.model.NoteListEntry> filterCachedTasks(notes: List<T>, filter: TaskDueFilter,
     running: Boolean, now: Long, zone: ZoneId): List<T> {
     val dated = if (filter == TaskDueFilter.ALL) notes else {
-        val bounds = if (filter == TaskDueFilter.TODAY) TaskDeadlines.dayBounds(now, zone) else 0L to 0L
+        val ranges = if (filter == TaskDueFilter.TODAY) TaskDeadlines.dayRanges(now, zone) else emptyList()
         notes.filter { note ->
             val at = note.taskDueAt
             when (filter) {
@@ -25,7 +25,7 @@ internal fun <T : com.notessync.app.data.local.model.NoteListEntry> filterCached
                 TaskDueFilter.NONE -> at == null
                 TaskDueFilter.OVERDUE -> at != null && at < now
                 TaskDueFilter.UPCOMING -> at != null && at >= now
-                TaskDueFilter.TODAY -> at != null && at >= bounds.first && at < bounds.second
+                TaskDueFilter.TODAY -> at != null && ranges.any { (from, until) -> at >= from && at < until }
             }
         }
     }

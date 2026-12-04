@@ -4,6 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 object TaskDeadlines {
     // Picker years1900..2100 with a margin for every supported UTC offset.
@@ -21,13 +22,38 @@ object TaskDeadlines {
         }
     }
 
-    fun dayBounds(now: Long, zone: ZoneId): Pair<Long, Long> {
+    /** A local date may occupy two separate UTC intervals when clocks cross midnight backwards. */
+    fun dayRanges(now: Long, zone: ZoneId): List<Pair<Long, Long>> {
         val day = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-        return day.atStartOfDay(zone).toInstant().toEpochMilli() to day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val midnight = day.atStartOfDay()
+        val nextMidnight = day.plusDays(1).atStartOfDay()
+        val rules = zone.rules
+        val latest = nextMidnight.toInstant(ZoneOffset.MIN)
+        var cursor = midnight.toInstant(ZoneOffset.MAX)
+        return buildList {
+            while (cursor < latest) {
+                val next = rules.nextTransition(cursor)?.instant?.coerceAtMost(latest) ?: latest
+                val offset = rules.getOffset(cursor)
+                val start = maxOf(cursor, midnight.toInstant(offset))
+                val end = minOf(next, nextMidnight.toInstant(offset))
+                if (start < end) {
+                    val from = start.toEpochMilli()
+                    val until = end.toEpochMilli()
+                    val last = lastOrNull()
+                    if (last != null && last.second == from) set(lastIndex, last.first to until)
+                    else add(from to until)
+                }
+                cursor = next
+            }
+        }
     }
+
+    fun nextDayChange(now: Long, zone: ZoneId): Long =
+        dayRanges(now, zone).first { (from, until) -> now >= from && now < until }.second
+
     fun nextRefresh(now: Long, nearest: Long?, zone: ZoneId, capturedAt: Long = now): Long {
         if (nearest != null && nearest >= capturedAt && nearest < now) return now + 1
-        val midnight = dayBounds(now, zone).second
-        return minOf(midnight, nearest?.takeIf { it >= now && it < Long.MAX_VALUE }?.plus(1) ?: midnight)
+        val boundary = nextDayChange(now, zone)
+        return minOf(boundary, nearest?.takeIf { it >= now && it < Long.MAX_VALUE }?.plus(1) ?: boundary)
     }
 }

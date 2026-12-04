@@ -97,13 +97,37 @@ class TaskDeadlineQueryTest {
     @Test fun `today uses local midnight bounds across a DST change without treating reminders as deadlines`() = runBlocking {
         val db = AppDatabase.get(app); val berlin = ZoneId.of("Europe/Berlin")
         val clock = Instant.parse("2024-03-31T12:00:00Z").toEpochMilli()
-        val (start, end) = TaskDeadlines.dayBounds(clock, berlin)
+        val (start, end) = TaskDeadlines.dayRanges(clock, berlin).single()
         assertEquals(23 * 3_600_000L, end - start)
         val include = listOf(start, end - 1).map { db.noteDao().upsert(NoteEntity(isTask = true, taskDueAt = it)) }
         listOf(start - 1, end).forEach { db.noteDao().upsert(NoteEntity(isTask = true, taskDueAt = it)) }
         val q = NotesViewModel.buildQuery("", NoteFilter.Unfinished, NoteSort.BY_DUE, tasks = TaskFilters(due = TaskDueFilter.TODAY), now = clock, zone = berlin)
         assertEquals(include, db.noteDao().rawQuery(q).first().map { it.id })
-        val autumn = TaskDeadlines.dayBounds(Instant.parse("2024-10-27T12:00:00Z").toEpochMilli(), berlin)
+        val autumn = TaskDeadlines.dayRanges(Instant.parse("2024-10-27T12:00:00Z").toEpochMilli(), berlin).single()
         assertEquals(25 * 3_600_000L, autumn.second - autumn.first)
+    }
+
+    @Test fun todayIncludesBothIntervalsAfterAClockRollbackAcrossMidnight() = runBlocking {
+        val dao = AppDatabase.get(app).noteDao()
+        val zone = ZoneId.of("America/Goose_Bay")
+        fun millis(value: String) = Instant.parse(value).toEpochMilli()
+        val before = millis("2010-11-07T02:59:59Z")
+        val midnight = millis("2010-11-07T03:00:00Z")
+        val rollback = millis("2010-11-07T03:01:00Z")
+        val boundary = millis("2010-11-07T04:00:00Z")
+        val notes = listOf(before, midnight, rollback, boundary).map { due ->
+            val note = NoteEntity(isTask = true, taskDueAt = due)
+            note.copy(id = dao.upsert(note))
+        }
+
+        for (clock in listOf(before, rollback)) {
+            val query = NotesViewModel.buildQuery("", NoteFilter.Unfinished, NoteSort.BY_DUE,
+                tasks = TaskFilters(due = TaskDueFilter.TODAY), now = clock, zone = zone)
+            val expected = listOf(notes[0].id, notes[2].id)
+            assertEquals(expected, dao.rawQuery(query).first().map { it.id })
+            assertEquals(expected, filterCachedTasks(notes, TaskDueFilter.TODAY, false, clock, zone).map { it.id })
+        }
+        assertEquals(rollback, TaskDeadlines.nextRefresh(midnight, null, zone))
+        assertEquals(boundary, TaskDeadlines.nextRefresh(rollback, null, zone))
     }
 }

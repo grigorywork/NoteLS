@@ -488,8 +488,12 @@ class NotesViewModel @JvmOverloads constructor(
                         TaskDueFilter.OVERDUE -> { sql.append(" AND notes.taskDueAt < ?"); args.add(now) }
                         TaskDueFilter.UPCOMING -> { sql.append(" AND notes.taskDueAt >= ?"); args.add(now) }
                         TaskDueFilter.TODAY -> {
-                            val (from, to) = TaskDeadlines.dayBounds(now, zone)
-                            sql.append(" AND notes.taskDueAt >= ? AND notes.taskDueAt < ?"); args.add(from); args.add(to)
+                            val ranges = TaskDeadlines.dayRanges(now, zone)
+                            sql.append(ranges.joinToString(separator = " OR ", prefix = " AND (", postfix = ")") { (from, until) ->
+                                args.add(from)
+                                args.add(until)
+                                "(notes.taskDueAt >= ? AND notes.taskDueAt < ?)"
+                            })
                         }
                     }
                     choices.priority?.let { sql.append(" AND notes.taskPriority = ?"); args.add(it) }

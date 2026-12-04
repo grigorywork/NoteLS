@@ -323,7 +323,7 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                     val targeted = hovering?.let { it.column == lane.id } == true
                     val nextBorder = if (targeted) colors.primary else colors.outlineVariant.copy(alpha = .5f)
                     val border = if (animate) animateColorAsState(nextBorder, tween(120)).value else nextBorder
-                    val lanePlacement = if (animate) Modifier.animateItem(fadeInSpec = tween(160),
+                    val lanePlacement = if (animate) Modifier.animateItem(fadeInSpec = null,
                         placementSpec = tween(180), fadeOutSpec = null) else Modifier
                     Surface(lanePlacement.width(columnWidth).fillMaxHeight().onGloballyPositioned {
                         geometry.lanes[lane.id] = it.boundsInRoot()
@@ -359,7 +359,7 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                                     val taskHue = taskColorOption(note.taskColor).accent
                                     val taskBackground = lerp(cardColor, taskHue, if (note.isCompleted) .25f else .15f)
                                     val taskAccent = readableAccent(taskHue, taskBackground)
-                                    val placement = if (animate) Modifier.animateItem(fadeInSpec = tween(160),
+                                    val placement = if (animate) Modifier.animateItem(fadeInSpec = null,
                                         placementSpec = tween(180), fadeOutSpec = null) else Modifier
                                     Surface(placement.fillMaxWidth().onGloballyPositioned {
                                         geometry.cards[key] = BoardCardBounds(it.boundsInRoot(),

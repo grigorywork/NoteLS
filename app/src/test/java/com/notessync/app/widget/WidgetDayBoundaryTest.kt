@@ -46,6 +46,15 @@ class WidgetDayBoundaryTest {
         assertEquals(LocalTime.MIDNIGHT, at.toLocalTime())
         assertEquals(LocalDate.now().plusDays(1), at.toLocalDate())
     }
+    @Test fun nextBoundaryTracksBothLocalDateChangesAtMidnightRollback() {
+        val zone = ZoneId.of("America/Goose_Bay")
+        fun millis(value: String) = Instant.parse(value).toEpochMilli()
+        val midnight = millis("2010-11-07T03:00:00Z")
+        val rollback = millis("2010-11-07T03:01:00Z")
+        assertEquals(rollback, WidgetDayBoundary.next(midnight, zone))
+        assertEquals(millis("2010-11-07T04:00:00Z"), WidgetDayBoundary.next(rollback, zone))
+    }
+
     @Test fun `local calendar boundaries follow short and long daylight saving days rather than fixed24hours`() {
         val zone = ZoneId.of("America/New_York")
         assertEquals(Instant.parse("2027-03-15T04:00:00Z").toEpochMilli(),

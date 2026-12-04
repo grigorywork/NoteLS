@@ -11,8 +11,9 @@ class TaskDeadlineClockTest {
         assertEquals(now + 101, TaskDeadlines.nextRefresh(now, now + 100, zone))
         assertEquals(now + 1, TaskDeadlines.nextRefresh(now, now, zone))
         assertEquals(now + 1_001, TaskDeadlines.nextRefresh(now + 1_000, now + 100, zone, capturedAt = now))
-        assertEquals(TaskDeadlines.dayBounds(now, zone).second, TaskDeadlines.nextRefresh(now, now - 1, zone))
-        assertEquals(TaskDeadlines.dayBounds(now, zone).second, TaskDeadlines.nextRefresh(now, Long.MAX_VALUE, zone))
+        val midnight = Instant.parse("2026-11-14T00:00:00Z").toEpochMilli()
+        assertEquals(midnight, TaskDeadlines.nextRefresh(now, now - 1, zone))
+        assertEquals(midnight, TaskDeadlines.nextRefresh(now, Long.MAX_VALUE, zone))
     }
     @Test fun `invalid external choices normalize and deadline bounds reject invalid epochs`() {
         assertEquals(TaskFilters(), TaskFilters(priority = 99, notebookId = -1, tagId = 0).normalized())

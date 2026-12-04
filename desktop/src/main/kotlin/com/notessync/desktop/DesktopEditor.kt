@@ -103,6 +103,9 @@ import com.notessync.app.notes.tables.NoteTables
 import com.notessync.app.notes.text.FormatKind
 import com.notessync.app.notes.text.TextFormatting
 import com.notessync.app.settings.AppFont
+import com.notessync.app.ui.editor.DocumentWindow
+import com.notessync.app.ui.editor.documentBoundary
+import com.notessync.app.ui.editor.documentWindow
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
@@ -150,12 +153,25 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         val drawing = runCatching { Drawings.decode(note?.drawingData.orEmpty()) }.getOrNull()
         val subtasks = runCatching { Subtasks.checked(note?.subtasks.orEmpty()) }.getOrNull()
         EditorInitial(content, format, tables, drawing, subtasks != null,
-            EditorSnapshot(note?.title.orEmpty(), content.take(BODY_LIMIT), format ?: TextFormatting(),
+            EditorSnapshot(note?.title.orEmpty(), content, format ?: TextFormatting(),
                 com.notessync.app.notes.history.EditorCursor(), tables ?: NoteTables(), subtasks.orEmpty(), drawing ?: DrawingState()))
     }
     val readOnly = note?.deleted == true || reload != null
-    val readOnlyBody = readOnly || initial.content.length > BODY_LIMIT || initial.format == null
+    val largeBody = initial.content.length > BODY_LIMIT
+    val readOnlyBody = readOnly || largeBody || initial.format == null
     var draft by remember(note) { mutableStateOf(initial.snapshot) }
+    var pageStart by remember(note) { mutableStateOf(0) }
+    val page = remember(largeBody, draft.content, pageStart) {
+        if (largeBody) documentWindow(draft.content, pageStart) { true } else null
+    }
+    val pageFormatting = remember(page, draft.formatting) {
+        page?.let { draft.formatting.forWindow(it) } ?: draft.formatting
+    }
+    fun turnPage(start: Int) {
+        pageStart = documentBoundary(draft.content, start)
+        draft = draft.copy(cursor = draft.cursor.copy(content = EditorSelection(pageStart, pageStart)))
+    }
+
     val history = remember(note, settings.editorHistory) { EditorHistory() }
     var titleComposition by remember(note) { mutableStateOf<TextRange?>(null) }
     var bodyComposition by remember(note) { mutableStateOf<TextRange?>(null) }
@@ -317,7 +333,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     val changed = note == null || draft.title != note.title || content != note.content || fields != EditorFields() ||
         deadlineChanged || scheduledDayKey != originalDayKey
     val hasContent = note != null || draft.title.isNotBlank() || content.isNotBlank() || draft.tables.blocks.isNotEmpty() ||
-        draft.subtasks.isNotEmpty() || draft.drawing.present || pendingMedia.isNotEmpty()
+        draft.subtasks.isNotEmpty() || draft.drawing.present || pendingMedia.isNotEmpty() || fields.clocks != null
     val canCommit = !readOnly && !busy && !audio.busy && hasContent && encodable && validReminder && (!task || deadlineValid)
     val saveEnabled = changed && canCommit
     fun saveEntry(copies: List<CalendarOccurrence> = emptyList(), keepOpen: Boolean = copies.isNotEmpty()) {
@@ -464,8 +480,12 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                     ?: draft.content.indexOf(query, ignoreCase = true)
                 misses = found < 0
                 if (!misses) {
+                    val matchEnd = found + query.length
+                    if (page != null && (found < page.start || matchEnd > page.end)) {
+                        pageStart = documentBoundary(draft.content, found - 64)
+                    }
                     bodyComposition = null
-                    draft = draft.copy(cursor = draft.cursor.copy(content = EditorSelection(found, found + query.length)))
+                    draft = draft.copy(cursor = draft.cursor.copy(content = EditorSelection(found, matchEnd)))
                     bodyFocus.requestFocus()
                 }
             }) { Text(t("Найти дальше", "Find next")) }
@@ -474,7 +494,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             if (key.type != KeyEventType.KeyDown || !key.isCtrlPressed) false else when (key.key) {
                 Key.Z -> if (settings.editorHistory) { undo(key.isShiftPressed); true } else false
                 Key.Y -> if (settings.editorHistory) { undo(true); true } else false
-                Key.F -> { finding = true; true }
+                Key.F -> if (preview) false else { finding = true; true }
                 else -> false
             }
         }
@@ -494,23 +514,41 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             singleLine = true, readOnly = readOnly,
             label = { Text(t("Заголовок", "Title")) })
         if (readOnlyBody && !readOnly) Text(t("Текст доступен для просмотра.", "The text is available for viewing."))
+        val fullBody = TextFieldValue(draft.content, draft.cursor.content.textRange(), bodyComposition)
+        val visibleBody = page?.local(fullBody) ?: fullBody
         if (preview) {
-            val rendered = remember(draft.content, draft.formatting, settings.hideCheckedItems) {
-                formattedPreview(draft.content, draft.formatting, hideCompleted = settings.hideCheckedItems)
+            val rendered = remember(visibleBody.text, pageFormatting, settings.hideCheckedItems) {
+                formattedPreview(visibleBody.text, pageFormatting, hideCompleted = settings.hideCheckedItems)
             }
             SelectionContainer {
                 Text(rendered, Modifier.fillMaxWidth().heightIn(max = 240.dp).verticalScroll(rememberScrollState()))
             }
         } else {
-            val formatting = remember(draft.formatting) { FormattedTextTransformation(draft.formatting) }
-            OutlinedTextField(TextFieldValue(draft.content, draft.cursor.content.textRange(), bodyComposition),
+            val formatting = remember(pageFormatting) { FormattedTextTransformation(pageFormatting) }
+            OutlinedTextField(visibleBody,
                 { value ->
-                    if (readOnlyBody && value.text == draft.content) {
-                        draft = draft.copy(cursor = draft.cursor.copy(content = value.selection.editorSelection()))
+                    if (readOnlyBody && value.text == visibleBody.text) {
+                        val start = page?.start ?: 0
+                        val selection = EditorSelection(start + value.selection.start, start + value.selection.end)
+                        draft = draft.copy(cursor = draft.cursor.copy(content = selection))
                     } else changeBody(value)
                 }, Modifier.fillMaxWidth().heightIn(max = 240.dp).focusRequester(bodyFocus).then(shortcuts),
                 minLines = 5, maxLines = 12, readOnly = readOnlyBody, visualTransformation = formatting,
                 label = { Text(t("Текст", "Text")) })
+        }
+        if (page != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TextButton(enabled = page.start > 0, onClick = { turnPage(0) }) {
+                Text(t("В начало текста", "Start of text"))
+            }
+            TextButton(enabled = page.start > 0, onClick = {
+                turnPage(documentWindow(draft.content, page.start, backwards = true) { true }.start)
+            }) { Text(t("Предыдущий фрагмент", "Previous section")) }
+            TextButton(enabled = page.end < draft.content.length, onClick = { turnPage(page.end) }) {
+                Text(t("Следующий фрагмент", "Next section"))
+            }
+            TextButton(enabled = page.end < draft.content.length, onClick = {
+                turnPage(documentWindow(draft.content, draft.content.length, backwards = true) { true }.start)
+            }) { Text(t("В конец текста", "End of text")) }
         }
         if (!settings.formattingAtTop) formatToolbar()
         if (task) {
@@ -762,6 +800,14 @@ private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save:
             verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
     }
 }
+
+private fun TextFormatting.forWindow(window: DocumentWindow): TextFormatting = copy(
+    marks = marks.mapNotNull { mark ->
+        val start = maxOf(mark.start, window.start)
+        val end = minOf(mark.end, window.end)
+        if (start < end) mark.copy(start = start - window.start, end = end - window.start) else null
+    }
+)
 
 private data class EditorInitial(val content: String, val format: TextFormatting?, val tables: NoteTables?,
     val drawing: DrawingState?, val subtasksEditable: Boolean, val snapshot: EditorSnapshot)

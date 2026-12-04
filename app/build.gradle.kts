@@ -23,8 +23,8 @@ android {
         applicationId = "com.notessync.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 104
-        versionName = "1.10.83"
+        versionCode = 105
+        versionName = "1.10.84"
         resourceConfigurations += listOf("ru", "en")
     }
 

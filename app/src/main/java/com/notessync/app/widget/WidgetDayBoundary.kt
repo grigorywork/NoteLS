@@ -7,7 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import java.time.Instant
+import com.notessync.app.ui.tasks.TaskDeadlines
 import java.time.ZoneId
 
 /** One inexact non-wakeup local-day boundary, only while a month/week widget is installed. */
@@ -15,8 +15,7 @@ internal object WidgetDayBoundary {
     const val ACTION = "com.notessync.app.widget.DAY_BOUNDARY"
     private var owner = java.lang.ref.WeakReference<Context>(null)
     private var scheduledAt: Long? = null
-    internal fun next(now: Long, zone: ZoneId): Long = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-        .plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+    internal fun next(now: Long, zone: ZoneId): Long = TaskDeadlines.nextDayChange(now, zone)
     private fun intent(context: Context) = Intent(context, WidgetDayBoundaryReceiver::class.java)
         .setAction(ACTION).setData(Uri.parse("notels://widget/day-boundary"))
 
