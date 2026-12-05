@@ -3,6 +3,7 @@ package com.notessync.app.i18n
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import com.notessync.app.R
@@ -52,13 +53,24 @@ class WidgetLanguageTest {
     }
     @Test fun `widget month weekdays and accessible buttons follow app language while its selected day stays intact`() {
         val settings = SettingsRepository.get(app); settings.setUiLanguage(UiLanguage.ENGLISH)
-        val manager = shadowOf(AppWidgetManager.getInstance(app))
+        val appWidgets = AppWidgetManager.getInstance(app)
+        val manager = shadowOf(appWidgets)
         val id = manager.createWidget(CalendarWidgetProvider::class.java, R.layout.widget_month_calendar)
         val month = CalendarWidgetProvider.currentMonth(app, id)
-        val day = month.atDay(1).toEpochDay(); CalendarWidgetProvider.selectDay(app, id, day)
+        val fullName = month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.US)
+        val day = month.atDay(1).toEpochDay()
+        CalendarWidgetProvider.selectDay(app, id, day)
+        val initialTitle = manager.getViewFor(id).findViewById<TextView>(R.id.widget_month_title)
+        assertEquals(month.month.getDisplayName(TextStyle.SHORT_STANDALONE, Locale.US), initialTitle.text.toString())
+        assertEquals("$fullName, ${month.year}", initialTitle.contentDescription.toString())
+        val options = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 304)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 504)
+        }
+        appWidgets.updateAppWidgetOptions(id, options)
         var view = manager.getViewFor(id)
         assertEquals("Mon", view.findViewById<TextView>(R.id.widget_weekday_mon).text.toString())
-        assertTrue(view.findViewById<TextView>(R.id.widget_month_title).text.toString().startsWith(month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.US)))
+        assertTrue(view.findViewById<TextView>(R.id.widget_month_title).text.toString().startsWith(fullName))
         assertEquals("Quick task", view.findViewById<View>(R.id.widget_add).contentDescription.toString())
         settings.setUiLanguage(UiLanguage.RUSSIAN)
         view = manager.getViewFor(id)
