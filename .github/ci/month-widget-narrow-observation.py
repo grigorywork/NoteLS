@@ -36,8 +36,10 @@ def main():
     ui.adb("shell", "wm", "density", "480")
     ui.adb("shell", "settings", "put", "system", "font_scale", "1.0")
     widget.JAVA = substitute_once(widget.JAVA, "} else mount(component, 320, 520);", "} else mount(component, 240, 300);")
+    widget.JAVA = substitute_once(widget.JAVA, "boolean correct=true,geometry=true;", "boolean correct=true,geometry=true,datesMeasured=true;")
+    widget.JAVA = substitute_once(widget.JAVA, "dates++;", 'dates++;datesMeasured &= node.getInt("width")>0 && node.getInt("line_count")>0;')
     widget.JAVA = substitute_once(widget.JAVA, "correct && geometry && found && !privateLeak && textCount>=8 && completeGrid",
-                                  "staticGrid && (dates==35 || dates==42) && !privateLeak")
+                                  "staticGrid && (dates==35 || dates==42) && datesMeasured && !privateLeak")
     widget.JAVA = substitute_once(widget.JAVA, 'node.put("max_lines",text.getMaxLines());',
                                   'node.put("max_lines",text.getMaxLines());'
                                   'node.put("ellipsized",layout!=null && layout.getLineCount()>0 && layout.getEllipsisCount(0)>0);')
