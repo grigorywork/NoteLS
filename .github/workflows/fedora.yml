@@ -68,7 +68,7 @@ jobs:
           for dependency in libnotify libsecret glib2; do
             grep -q "^$dependency\b" fedora-package/requires.txt
           done
-          git rev-parse HEAD > fedora-package/source.txt
+          git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD > fedora-package/source.txt
           (cd fedora-package && sha256sum -- *.rpm > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
