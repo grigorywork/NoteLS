@@ -1,0 +1,108 @@
+name: NoteLS optimization target
+
+on:
+  push:
+    branches: [codex/notels-opt-target-20261205]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notels-opt-target
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify the candidate and prepare its test runtime
+        env:
+          CANDIDATE: 15358c6653651964e358229140dbc37939ede870
+        run: |
+          git fetch --no-tags --depth=1 origin "$CANDIDATE"
+          git diff --exit-code "$CANDIDATE" -- app desktop shared scripts
+          python3 scripts/prepare_robolectric_runtime.py
+          install -D .github/ci/audit/MonthWidgetMinimumSizeAudit.kt app/src/test/java/com/notessync/app/audit/MonthWidgetMinimumSizeAudit.kt
+          install -D .github/ci/audit/HomeQueryScopeCandidateAudit.kt app/src/test/java/com/notessync/app/notes/audit/HomeQueryScopeCandidateAudit.kt
+      - name: Test widget sizes, protected lists and shared text
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --tests 'com.notessync.app.widget.CalendarWidgetViewsTest' \
+            --tests 'com.notessync.app.widget.CalendarTypographyLayoutTest' \
+            --tests 'com.notessync.app.widget.CalendarTypographyWidgetTest' \
+            --tests 'com.notessync.app.widget.audit.CalendarIntentOwnerAuditTest' \
+            --tests 'com.notessync.app.widget.audit.CalendarTimeEventAuditTest' \
+            --tests 'com.notessync.app.widget.WidgetDayBoundaryTest' \
+            --tests 'com.notessync.app.widget.WidgetCompletedStyleTest' \
+            --tests 'com.notessync.app.widget.QuickTaskUiTest' \
+            --tests 'com.notessync.app.i18n.WidgetLanguageTest' \
+            --tests 'com.notessync.app.audit.MonthWidgetMinimumSizeAudit' \
+            --tests 'com.notessync.app.notes.audit.HomeQueryScopeCandidateAudit' \
+            --tests 'com.notessync.app.notes.audit.HomeQueryProjectionTest' \
+            --tests 'com.notessync.app.notes.NavigationDataTest' \
+            --tests 'com.notessync.app.notes.NotesQueryTest' \
+            --tests 'com.notessync.app.notes.SharedNoteDraftTest' \
+            --tests 'com.notessync.app.ui.navigation.WidgetActivityNavigationTest' \
+            --max-workers=2 --console=plain --no-daemon
+      - name: Lint and assemble the debug APK
+        run: ./gradlew :app:lintDebug :app:assembleDebug --max-workers=2 --console=plain --no-daemon
+      - name: Record the candidate APK hash
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          printf 'APK_SHA256=%s\n' "$(sha256sum "$apk" | cut -d ' ' -f1)" >> "$GITHUB_ENV"
+      - name: Enable emulator KVM access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Inspect retained debug widget on API 28
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: |
+            PYTHONPATH=scripts python3 .github/ci/month-widget-preview.py month-debug-evidence/api28
+            adb shell pm clear com.notessync.app
+            PYTHONPATH=scripts python3 .github/ci/month-widget-narrow-observation.py --apk app/build/outputs/apk/debug/app-debug.apk --expected-sha256 "$APK_SHA256" --image 28 --output month-debug-evidence/api28-narrow
+      - name: Inspect retained debug widget on API 35
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: |
+            PYTHONPATH=scripts python3 .github/ci/month-widget-preview.py month-debug-evidence/api35
+            adb shell pm clear com.notessync.app
+            PYTHONPATH=scripts python3 .github/ci/month-widget-narrow-observation.py --apk app/build/outputs/apk/debug/app-debug.apk --expected-sha256 "$APK_SHA256" --image 35 --output month-debug-evidence/api35-narrow
+            adb shell pm clear com.notessync.app
+            PYTHONPATH=scripts python3 .github/ci/notes-layout-switch-candidate.py --apk app/build/outputs/apk/debug/app-debug.apk --expected-sha256 "$APK_SHA256" --output month-debug-evidence/layout
+            adb shell pm clear com.notessync.app
+            PYTHONPATH=scripts python3 .github/ci/shared-note-native-smoke.py --apk app/build/outputs/apk/debug/app-debug.apk --expected-sha256 "$APK_SHA256" --output month-debug-evidence/share
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-opt-target-reports
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/
+            app/schemas/
+            month-debug-evidence/
+          if-no-files-found: warn
