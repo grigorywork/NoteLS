@@ -59,6 +59,8 @@ jobs:
           mkdir -p fedora-package
           jpackage --type rpm --name NoteLS --app-version "$version" --vendor NoteLS \
             --app-image desktop/build/compose/binaries/main/app/NoteLS --dest fedora-package \
+            --icon desktop/src/main/packaging/notels.png \
+            --description 'Notes, tasks and calendar' --linux-menu-group 'Utility;' \
             --linux-package-name notels --linux-shortcut --linux-app-category Utility \
             --linux-package-deps 'libnotify, libsecret, glib2'
           mapfile -t packages < <(find fedora-package -maxdepth 1 -name '*.rpm' -type f)
@@ -109,10 +111,29 @@ jobs:
           (cd fedora-package && sha256sum -c SHA256SUMS)
           test "$(cat fedora-package/source.txt)" = "$GITHUB_SHA"
           dnf -qy install ./fedora-package/*.rpm
-          desktop=$(rpm -ql notels | grep -m1 '/share/applications/.*\.desktop$')
-          desktop-file-validate "$desktop"
-          binary=$(rpm -ql notels | grep -m1 '/bin/NoteLS$')
+          binary=$(rpm -ql notels | awk '/\/bin\/NoteLS$/ { print }')
           test -x "$binary"
+          desktop=$(python3 - "$binary" <<'PY'
+          import configparser, shlex, sys
+          from pathlib import Path
+          binary = sys.argv[1]
+          entries = []
+          for directory in (Path("/usr/share/applications"), Path("/usr/local/share/applications")):
+              for entry in directory.glob("*.desktop"):
+                  config = configparser.ConfigParser(interpolation=None, strict=False)
+                  config.read(entry)
+                  command = config.get("Desktop Entry", "Exec", fallback="")
+                  if shlex.split(command)[:1] == [binary]:
+                      entries.append((entry, config["Desktop Entry"]))
+          assert len(entries) == 1, entries
+          entry, fields = entries[0]
+          assert "Utility" in fields["Categories"].split(";")
+          icon = Path(fields["Icon"])
+          assert icon.is_absolute() and icon.read_bytes() == Path("desktop/src/main/packaging/notels.png").read_bytes()
+          print(entry)
+          PY
+          )
+          desktop-file-validate "$desktop"
           desktop_id=$(basename "$desktop" .desktop)
           useradd --create-home notels-smoke
           test_dir=$(mktemp -d)

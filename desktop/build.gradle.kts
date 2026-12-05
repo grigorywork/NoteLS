@@ -218,6 +218,7 @@ compose.desktop {
             linux {
                 packageName = "notels"
                 appCategory = "Utility"
+                menuGroup = "Utility;"
                 iconFile.set(project.file("src/main/packaging/notels.png"))
                 shortcut = true
             }
