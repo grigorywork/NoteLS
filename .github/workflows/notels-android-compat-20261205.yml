@@ -57,8 +57,10 @@ jobs:
       - name: Verify the exact minified NoteLS 1.10.86 release
         run: |
           python3 - <<'PY'
-          import hashlib, os, re, subprocess
+          import hashlib, os, re, subprocess, sys
           from pathlib import Path
+          sys.path.insert(0, "scripts")
+          from corrective_release_binding import assert_badging
           source = os.environ["SOURCE"]
           package = Path("release-apk")
           apk = package / "NoteLS-1.10.86-code107-permanent-signature.apk"
@@ -73,7 +75,8 @@ jobs:
           for scheme in (2, 3):
               assert re.search(fr"Verified using v{scheme} scheme .*: true", signature)
           badging = subprocess.check_output([tools / "aapt2", "dump", "badging", apk], text=True)
-          assert "sdkVersion:'26'" in badging and "application-debuggable" not in badging
+          profile = assert_badging(badging)
+          assert profile["version"] == "1.10.86" and profile["code"] == 107
           PY
       - name: Enable hardware acceleration
         run: |
