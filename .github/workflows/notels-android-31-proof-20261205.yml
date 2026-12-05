@@ -19,7 +19,7 @@ env:
 
 jobs:
   verify:
-    name: Android system image ${{ matrix.image }}
+    name: Android system image ${{ matrix.image }} (${{ matrix.target }})
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
@@ -27,6 +27,7 @@ jobs:
       max-parallel: 1
       matrix:
         include:
+          - {image: "31", target: default}
           - {image: "31", target: google_apis}
     steps:
       - uses: actions/checkout@v4
@@ -88,6 +89,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: notels-android-compat-${{ matrix.image }}
+          name: notels-android-compat-${{ matrix.image }}-${{ matrix.target }}
           path: compatibility/
           if-no-files-found: warn

@@ -26,6 +26,7 @@ def main():
     apk_sha256 = hashlib.sha256(args.apk.read_bytes()).hexdigest()
     assert apk_sha256 == args.expected_sha256
     ui.root_device()
+    ui.adb("logcat", "-b", "main", "-b", "system", "-G", "16M")
     sdk = ui.adb("shell", "getprop", "ro.build.version.sdk").strip()
     sdk_minor = ui.adb("shell", "getprop", "ro.build.version.sdk_minor").strip()
     release = ui.adb("shell", "getprop", "ro.build.version.release").strip()
@@ -103,15 +104,25 @@ def main():
             pass
         for label, command in {
             "appwidget": ("shell", "dumpsys", "appwidget"),
-            "broadcasts": ("shell", "dumpsys", "activity", "broadcasts", ui.PACKAGE),
+            "broadcasts": ("shell", "dumpsys", "activity", "broadcasts"),
             "package": ("shell", "dumpsys", "package", ui.PACKAGE),
-            "widget-logcat": ("logcat", "-d", "-t", "2000", "-s", "AppWidgetServiceImpl",
-                              "AppWidgetHostView", "AndroidRuntime", "CalendarWidget", "ActivityManager"),
+            "widget-logcat": ("logcat", "-d", "-b", "main", "-b", "system", "-s", "AppWidgetServiceImpl",
+                              "AppWidgetHostView", "RemoteViews", "AndroidRuntime", "CalendarWidget", "ActivityManager"),
         }.items():
             try:
                 (args.output / f"failure-{label}.txt").write_text(ui.adb(*command))
             except Exception as diagnostic_error:
                 print(f"Could not collect {label}: {diagnostic_error}")
+        if (args.output / "month-mounted.json").exists() and not (args.output / "month-mounted.png").exists():
+            initial = json.loads((args.output / "month-mounted.json").read_text())
+            if initial.get("dates") == 0:
+                try:
+                    delayed = probe.host_snapshot("month", "default", 1.0, "diagnostic-delayed", True,
+                                                  retained=True, alpha=89)
+                    assert delayed["widget_id"] == initial["widget_id"]
+                    print("The same widget became ready after the initial bind threshold")
+                except Exception as diagnostic_error:
+                    print(f"Post-failure observation: {diagnostic_error}")
         raise
     finally:
         widget_host.close()
