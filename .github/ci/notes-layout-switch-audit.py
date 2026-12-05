@@ -1,0 +1,97 @@
+"""Observe the first grouped day after changing the home layout at its initial position."""
+import argparse
+import hashlib
+import json
+import tempfile
+import uuid
+from pathlib import Path
+from xml.etree import ElementTree
+
+import release_calendar_typography_probe as probe
+
+TITLE = "Grouping audit note 00"
+BODY = "Synthetic note preview 00"
+TODAY = "Сегодня · "
+
+
+def text_visible(ui, root, value):
+    return any(value in node.get("text", "") and ui.bounds(node) for node in root.iter())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--apk", type=Path, required=True)
+    parser.add_argument("--expected-sha256", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(args.apk.read_bytes()).hexdigest()
+    assert digest == args.expected_sha256
+    ui = probe.ui
+    probe.OUT = ui.OUT = args.output
+    ui.root_device()
+    assert ui.adb("install", "-r", args.apk).strip() == "Success"
+    ui.adb("shell", "wm", "size", "960x1920")
+    ui.adb("shell", "wm", "density", "480")
+
+    def launch():
+        result = ui.adb("shell", "am", "start", "-W", "-n", ui.PACKAGE + "/.MainActivity")
+        assert "Status: ok" in result and "Error:" not in result, result
+        ui.wait_for_control("Строка поиска")
+
+    def choose_layout(label, value):
+        ui.tap_when_ready("Вид заметок")
+        ui.tap_when_ready(label)
+        probe.running.wait(lambda: ElementTree.fromstring(ui.adb(
+            "shell", "cat", f"/data/user/0/{ui.PACKAGE}/shared_prefs/settings.xml",
+        )).findtext("string[@name='notes_layout']") == value, f"Layout {value} was not saved")
+
+    live = probe.LiveHierarchy()
+    try:
+        live.prepare()
+        ui.tree = live.tree
+        launch()
+        ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+        with tempfile.TemporaryDirectory(prefix="notels-layout-fixtures-") as private:
+            database, remote, destination = probe.running.copy_database(Path(private))
+            assert database.execute("PRAGMA user_version").fetchone() == (24,)
+            now = int(ui.adb("shell", "date", "+%s").strip()) * 1_000
+            for index in range(12):
+                probe.running.insert(database, "notes", {
+                    "syncId": uuid.uuid4().hex,
+                    "title": f"Grouping audit note {index:02}",
+                    "content": f"Synthetic note preview {index:02}",
+                    "createdAt": now - index, "updatedAt": now - index,
+                })
+            probe.replace_database(database, destination, remote)
+
+        launch()
+        ui.snapshot("list-top", expected_package=ui.PACKAGE, required_text=TITLE)
+        choose_layout("Компактный список", "COMPACT")
+        compact = ui.wait_for_root(ui.PACKAGE, lambda root: text_visible(ui, root, TITLE) and
+                                   not text_visible(ui, root, BODY), description="Compact list without the body preview")
+        ui.snapshot("compact-top", expected_package=ui.PACKAGE, required_text=TITLE)
+        viewport = probe.scroll_bounds(compact)
+        assert viewport is not None, "A multi-note scrollable list is required"
+
+        choose_layout("По дням", "BY_DAY")
+        grouped = ui.wait_for_root(ui.PACKAGE, lambda root: text_visible(ui, root, TITLE) and
+                                    text_visible(ui, root, BODY), description="By day list with note previews")
+        visible_on_switch = text_visible(ui, grouped, TODAY)
+        ui.snapshot("by-day-after-switch", expected_package=ui.PACKAGE, required_text=TITLE)
+        viewport = probe.scroll_bounds(grouped)
+        assert viewport is not None
+        x, lower, upper = probe.swipe_points(viewport)
+        ui.adb("shell", "input", "swipe", x, upper, x, lower, 380)
+        ui.snapshot("by-day-after-scroll-to-top", expected_package=ui.PACKAGE, required_text=TODAY)
+        report = {"apk_sha256": digest, "first_date_heading_visible_after_switch": visible_on_switch,
+                  "first_date_heading_visible_after_scroll_to_top": True}
+        (args.output / "layout-switch-result.json").write_text(json.dumps(report, indent=2) + "\n")
+        print(json.dumps(report))
+    finally:
+        if live.temporary:
+            live.temporary.cleanup()
+
+
+if __name__ == "__main__":
+    main()
