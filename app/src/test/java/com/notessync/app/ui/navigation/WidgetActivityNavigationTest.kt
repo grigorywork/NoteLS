@@ -114,4 +114,30 @@ class WidgetActivityNavigationTest {
         }
     }
 
+    @Test fun `shared text opens a separate saved note and preserves the existing editor`() {
+        val text = "Выбранный текст\nhttps://example.test/страница"
+        val title = "Shared article"
+        await(hasText(note.title) and hasSetTextAction())
+        compose.onNodeWithTag("editor-body").performTextReplacement("Keep this edit")
+        val share = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, text)
+            .putExtra(Intent.EXTRA_SUBJECT, title)
+            .putExtra("noteId", note.id)
+        withDifferentWidgetIntent(share) {
+            await(hasText(text) and hasSetTextAction())
+            compose.onNodeWithTag("editor-title").assertTextEquals(title)
+            compose.onNodeWithContentDescription("Назад").performClick()
+            await(hasText("Keep this edit") and hasSetTextAction())
+            runBlocking {
+                val dao = AppDatabase.get(RuntimeEnvironment.getApplication()).noteDao()
+                val received = dao.getRecentWidgetNotes().single { it.title == title }
+                val saved = requireNotNull(dao.getById(received.id))
+                Assert.assertNotEquals(note.id, saved.id)
+                Assert.assertEquals(text, saved.content)
+                Assert.assertFalse(saved.isTask)
+                Assert.assertNull(saved.notebookId)
+            }
+        }
+    }
+
 }

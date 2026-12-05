@@ -5,9 +5,12 @@ import android.content.ContextWrapper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import com.notessync.app.notes.SharedNoteDraft
 import com.notessync.app.widget.WidgetNoteLinks
 import com.notessync.app.widget.WidgetNoteRequest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -59,9 +62,9 @@ object Routes {
 }
 
 @Composable
-fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long) -> Unit = {},
+internal fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long) -> Unit = {},
     calendarRequest: Long? = null, onCalendarHandled: (Long) -> Unit = {},
-    createNoteRequest: Long? = null, onCreateNoteHandled: (Long) -> Unit = {}) {
+    createNoteRequest: Long? = null, onCreateNoteHandled: (Long) -> Unit = {}, sharedNotes: Flow<SharedNoteDraft>) {
     val navController = rememberNavController()
     // Синхронизация — процессная сессия: ViewModel живёт в Activity,
     // чтобы сканер и экран синхронизации видели один и тот же экземпляр.
@@ -112,6 +115,14 @@ fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long)
                 }
             } finally {
                 if (openCalendar) onCalendarHandled(sequence) else onCreateNoteHandled(sequence)
+            }
+        }
+    }
+    LaunchedEffect(sharedNotes) {
+        sharedNotes.collect { draft ->
+            if (!activity.isDestroyed) {
+                navController.navigate(Routes.editor())
+                checkNotNull(currentEditor()).acceptSharedNote(draft)
             }
         }
     }

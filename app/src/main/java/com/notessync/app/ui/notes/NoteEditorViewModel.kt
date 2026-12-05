@@ -31,6 +31,7 @@ import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.AttachmentEntity
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NotebookEntity
+import com.notessync.app.notes.SharedNoteDraft
 import com.notessync.app.ui.notes.md.MarkdownEdit
 import com.notessync.app.ui.tasks.DEFAULT_TASK_COLOR
 import com.notessync.app.ui.tasks.TaskTimer
@@ -58,6 +59,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -574,6 +576,22 @@ class NoteEditorViewModel @JvmOverloads constructor(
         val taskCompletedAt: Long?,
         val isProtected: Boolean
     )
+
+    internal fun acceptSharedNote(draft: SharedNoteDraft) {
+        check(!exists && !isTask && navigationNotebook == null && title.isEmpty() && contentField.text.isEmpty())
+        titleField = TextFieldValue(draft.title, TextRange(draft.title.length))
+        contentField = TextFieldValue(draft.content, TextRange(draft.content.length))
+        viewModelScope.launch {
+            accessLoaded.first { it }
+            try {
+                if (!saveNow()) message = EditorMessage.SAVE_FAILED
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                message = EditorMessage.SAVE_FAILED
+            }
+        }
+    }
 
     suspend fun saveNow(force: Boolean = false): Boolean {
         protection.awaitIdle()

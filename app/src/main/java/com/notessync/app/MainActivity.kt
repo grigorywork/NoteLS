@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -14,20 +15,33 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.notessync.app.i18n.uiText
+import com.notessync.app.notes.SharedNoteDraft
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.settings.ThemeMode
 import com.notessync.app.ui.navigation.AppNavHost
 import com.notessync.app.ui.theme.NoteSyncTheme
 import com.notessync.app.widget.WidgetNoteLinks
 import com.notessync.app.widget.WidgetNoteRequest
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 
 class MainActivity : FragmentActivity() {
     private val widgetRequests = MutableStateFlow<WidgetNoteRequest?>(null)
     private val calendarRequests = MutableStateFlow<Long?>(null)
     private val createNoteRequests = MutableStateFlow<Long?>(null)
+    private val sharedNotes = Channel<SharedNoteDraft>(Channel.BUFFERED)
+    private val shareRequests = sharedNotes.receiveAsFlow()
     private var widgetSequence = 0L
     private fun readRequests(intent: Intent) {
+        if (SharedNoteDraft.handles(intent)) {
+            val draft = SharedNoteDraft.read(intent)
+            if (draft == null || sharedNotes.trySend(draft).isFailure) {
+                Toast.makeText(this, uiText("Не удалось открыть текст в NoteLS"), Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
         val sequence = ++widgetSequence
         widgetRequests.value = WidgetNoteLinks.read(intent, sequence)
         calendarRequests.value = sequence.takeIf { com.notessync.app.widget.CalendarOpenLinks.matches(intent) }
@@ -35,16 +49,18 @@ class MainActivity : FragmentActivity() {
     }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        setIntent(intent)
+        if (!SharedNoteDraft.handles(intent)) setIntent(intent)
         readRequests(intent)
     }
     override fun onCreate(savedInstanceState: Bundle?) {
+        val launchIntent = intent
+        if (SharedNoteDraft.handles(launchIntent)) intent = Intent(this, MainActivity::class.java)
         super.onCreate(savedInstanceState)
         val settings = SettingsRepository.get(this)
         val initialSystemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         applySystemBarStyle(settings.state.value.themeMode.isDark(initialSystemDark))
-        if (savedInstanceState == null) readRequests(intent)
+        if (savedInstanceState == null) readRequests(launchIntent)
         setContent {
             val state by settings.state.collectAsStateWithLifecycle()
             val widgetRequest by widgetRequests.collectAsState()
@@ -69,7 +85,7 @@ class MainActivity : FragmentActivity() {
                     if (calendarRequests.value == handled) calendarRequests.value = null
                 }, createNoteRequest = createNoteRequest, onCreateNoteHandled = { handled ->
                     if (createNoteRequests.value == handled) createNoteRequests.value = null
-                })
+                }, sharedNotes = shareRequests)
             }
         }
     }
