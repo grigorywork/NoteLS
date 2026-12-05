@@ -30,16 +30,24 @@ internal object CalendarWidgetText {
 
     fun fittingSp(context: Context, typography: CalendarWidgetTypography, samples: List<String>, baseSp: Float,
         widthPx: Int, bold: Boolean = false, heightPx: Int = Int.MAX_VALUE): Float {
+        val display = context.resources.displayMetrics
         val paint = textPaint(context, typography, baseSp, bold)
-        val widest = samples.maxOf { paint.measureText(it) }.coerceAtLeast(1f)
         val metrics = paint.fontMetricsInt
         val lineHeight = (metrics.bottom - metrics.top).coerceAtLeast(1).toFloat()
-        // Weighted columns and TextView font padding are rounded to whole pixels.
-        val fraction = minOf(1f, (widthPx - 1).coerceAtLeast(1) / widest,
-            (heightPx - 1).coerceAtLeast(1) / lineHeight)
-        if (fraction == 1f) return baseSp
-        val display = context.resources.displayMetrics
-        val pixels = paint.textSize * fraction
+        val originalSize = paint.textSize
+        val usableWidth = (widthPx - display.density.toInt() - 1).coerceAtLeast(1)
+        paint.textSize *= minOf(1f, (heightPx - 1).coerceAtLeast(1) / lineHeight)
+        // TextView applies the family by span, with its normal typeface as the base.
+        // Check the final text size again because native glyph advances are rounded.
+        paint.typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        val styledSamples = samples.map { styled(it, typography) }
+        for (pass in 0 until 3) {
+            val widest = styledSamples.maxOf { Layout.getDesiredWidth(it, paint) }
+            if (widest <= usableWidth) break
+            paint.textSize *= usableWidth / widest
+        }
+        val pixels = paint.textSize
+        if (pixels == originalSize) return baseSp
         val sp = if (Build.VERSION.SDK_INT >= 34) TypedValue.deriveDimension(TypedValue.COMPLEX_UNIT_SP, pixels, display)
             else pixels / display.scaledDensity
         return sp / typography.size.scale
