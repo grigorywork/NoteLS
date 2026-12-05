@@ -233,6 +233,7 @@ public class HostActivity extends Activity {
 '''
 MANIFEST=f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{PACKAGE}">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+<queries><package android:name="com.notessync.app" /></queries>
 <application android:debuggable="true" android:label="Disposable calendar widget host" android:theme="@android:style/Theme.Material.Light.NoActionBar">
 <activity android:name=".HostActivity" android:exported="true" android:launchMode="singleTask" />
 </application></manifest>'''
