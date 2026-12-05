@@ -21,21 +21,32 @@ jobs:
       - name: Install build tools on Fedora 44
         run: >-
           dnf -qy install git tar gzip unzip findutils which xz rpm-build xdg-utils
-          gtk3 libnotify libsecret dbus-daemon gnome-keyring
+          gtk3 libnotify libsecret dbus-daemon gnome-keyring shadow-utils util-linux
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+      - name: Prepare an unprivileged Fedora build account
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd --create-home notels-build
+          gradle_dir=/home/notels-build/.gradle
+          install -d -m 0755 "$gradle_dir"
+          printf 'GRADLE_USER_HOME=%s\n' "$gradle_dir" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v4
       - name: Test and build the Fedora application
         shell: bash
         run: |
           set -euo pipefail
-          dbus-run-session -- bash -euo pipefail -c '
+          chown -R notels-build:notels-build "$GITHUB_WORKSPACE" "$GRADLE_USER_HOME"
+          runuser -u notels-build -- env JAVA_HOME="$JAVA_HOME" PATH="$PATH" GRADLE_USER_HOME="$GRADLE_USER_HOME" \
+            dbus-run-session -- bash -euo pipefail -c '
             export XDG_RUNTIME_DIR=$(mktemp -d)
             export XDG_DATA_HOME=$(mktemp -d)
-            printf "%s" "notels-disposable-keyring" | gnome-keyring-daemon --unlock
+            install -m 0755 /usr/bin/gnome-keyring-daemon "$XDG_RUNTIME_DIR/gnome-keyring-daemon"
+            printf "%s" "notels-disposable-keyring" | "$XDG_RUNTIME_DIR/gnome-keyring-daemon" --unlock
             export NOTELS_FEDORA_KEYRING_TEST=1
             ./gradlew -p desktop test createDistributable --console=plain --max-workers=2 --no-daemon
           '
