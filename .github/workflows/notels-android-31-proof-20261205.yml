@@ -1,4 +1,4 @@
-name: NoteLS Android 12 compatibility recheck
+name: NoteLS Android 12 cold widget mounts
 
 on:
   push:
@@ -19,7 +19,7 @@ env:
 
 jobs:
   verify:
-    name: Android system image ${{ matrix.image }} (${{ matrix.target }})
+    name: Android 12 Google APIs cold mount ${{ matrix.trial }}
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
@@ -27,8 +27,9 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          - {image: "31", target: default}
-          - {image: "31", target: google_apis}
+          - {image: "31", target: google_apis, trial: 1}
+          - {image: "31", target: google_apis, trial: 2}
+          - {image: "31", target: google_apis, trial: 3}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -89,6 +90,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: notels-android-compat-${{ matrix.image }}-${{ matrix.target }}
+          name: notels-android-12-cold-mount-${{ matrix.trial }}
           path: compatibility/
           if-no-files-found: warn
