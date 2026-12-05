@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Verify the candidate and prepare its test runtime
         env:
-          CANDIDATE: 15358c6653651964e358229140dbc37939ede870
+          CANDIDATE: 6e7c9a2f8b9a3a9b1f46812e4ec82a1da7acf04a
         run: |
           git fetch --no-tags --depth=1 origin "$CANDIDATE"
           git diff --exit-code "$CANDIDATE" -- app desktop shared scripts

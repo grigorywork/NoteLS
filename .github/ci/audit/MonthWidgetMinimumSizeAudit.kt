@@ -73,8 +73,19 @@ class MonthWidgetMinimumSizeAudit {
                         }
                     }
                     assertEquals("api=${Build.VERSION.SDK_INT} density=$dp scale=$scale family=$font", 0, clipped)
-                    val heading = root.findViewById<TextView>(R.id.widget_month_title)
-                    assertEquals("Month title must fit: ${heading.text}", 0, heading.layout.getEllipsisCount(0))
+                    val titles = listOf(
+                        R.id.widget_month_title, R.id.widget_weekday_mon, R.id.widget_weekday_tue,
+                        R.id.widget_weekday_wed, R.id.widget_weekday_thu, R.id.widget_weekday_fri,
+                        R.id.widget_weekday_sat, R.id.widget_weekday_sun,
+                    )
+                    for (id in titles) {
+                        val heading = root.findViewById<TextView>(id)
+                        val description = "api=${Build.VERSION.SDK_INT} density=$dp scale=$scale family=$font " +
+                            "caption=${heading.text} size=${heading.textSize} width=${heading.width} " +
+                            "contentWidth=${heading.layout.width}"
+                        assertEquals(description, 1, heading.layout.lineCount)
+                        assertEquals(description, 0, heading.layout.getEllipsisCount(0))
+                    }
                     println("MONTH_WIDGET_MINIMUM api=${Build.VERSION.SDK_INT} density=$dp fontScale=$scale " +
                         "font=$font rows=6 clipped=$clipped smallestCell=$smallestCell largestDate=$largestDate")
                 }
