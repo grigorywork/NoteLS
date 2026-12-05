@@ -53,7 +53,7 @@ class WidgetLanguageTest {
     @Test fun `widget month weekdays and accessible buttons follow app language while its selected day stays intact`() {
         val settings = SettingsRepository.get(app); settings.setUiLanguage(UiLanguage.ENGLISH)
         val manager = shadowOf(AppWidgetManager.getInstance(app))
-        val id = manager.createWidget(CalendarWidgetProvider::class.java, R.layout.widget_calendar)
+        val id = manager.createWidget(CalendarWidgetProvider::class.java, R.layout.widget_month_calendar)
         val month = CalendarWidgetProvider.currentMonth(app, id)
         val day = month.atDay(1).toEpochDay(); CalendarWidgetProvider.selectDay(app, id, day)
         var view = manager.getViewFor(id)

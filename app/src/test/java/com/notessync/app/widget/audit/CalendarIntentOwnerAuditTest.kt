@@ -48,7 +48,7 @@ class CalendarIntentOwnerAuditTest {
     }
     @Test fun `installed widget still advances one month and refreshes its visible header`(){
         val manager=AppWidgetManager.getInstance(app);val shadow=shadowOf(manager)
-        val id=shadow.createWidget(CalendarWidgetProvider::class.java,R.layout.widget_calendar)
+        val id=shadow.createWidget(CalendarWidgetProvider::class.java,R.layout.widget_month_calendar)
         val before=CalendarWidgetProvider.currentMonth(app,id)
         val title=shadow.getViewFor(id).findViewById<TextView>(R.id.widget_month_title).text.toString()
         CalendarWidgetProvider().onReceive(app,Intent(CalendarWidgetProvider.ACTION_MONTH_NEXT)

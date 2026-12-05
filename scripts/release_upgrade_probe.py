@@ -2,6 +2,7 @@
 """Verify an in-place Android update using two permanently signed NoteLS APKs."""
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -10,6 +11,7 @@ import re
 import subprocess
 import tempfile
 import uuid
+from zoneinfo import ZoneInfo
 
 from corrective_release_binding import require_schema
 from live_hierarchy_probe import LiveHierarchy
@@ -136,6 +138,48 @@ def read_upgraded_board(fixture):
             connection.close()
 
 
+def install_over_existing_month(candidate, output, candidate_code):
+    """Keep the original live widget attached while replacing the APK."""
+    import release_calendar_typography_probe as widget
+
+    evidence = output / "month-upgrade"
+    evidence.mkdir()
+    original_output = ui.OUT
+    ui.OUT = widget.OUT = evidence
+    host = widget.CalendarWidgetHost()
+    try:
+        with tempfile.TemporaryDirectory(prefix="notels-month-upgrade-") as scratch:
+            connection, remote, target = running.copy_database(Path(scratch))
+            zone = ZoneInfo(ui.adb("shell", "getprop", "persist.sys.timezone").strip() or "UTC")
+            now = int(ui.adb("shell", "date", "+%s").strip())
+            today = datetime.datetime.fromtimestamp(now, zone).date()
+            first = today.replace(day=1)
+            grid_start = first - datetime.timedelta(days=first.weekday())
+            widget.FIXTURE_POSITION = (today - grid_start).days
+            day = (today - datetime.date(1970, 1, 1)).days
+            running.insert(connection, "notes", {
+                "syncId": uuid.uuid4().hex, "title": "Typography visible 😀 Кириллица",
+                "dayKey": day, "isTask": 1, "isCompleted": 1, "taskColor": "mint",
+                "createdAt": now * 1000, "updatedAt": now * 1000,
+            })
+            replace_database(connection, target, remote)
+        widget.open_widget_settings()
+        widget.tap("Зелёные и зачёркнутые")
+        widget.tap("35%")
+        host.prepare()
+        before = widget.host_snapshot("month", "default", 1.0, "before", alpha=89)
+        assert not before["static_grid"]
+        install = ui.adb("install", "-r", candidate)
+        assert install.strip().endswith("Success"), install
+        require_installed_code(candidate_code)
+        after = widget.host_snapshot("month", "default", 1.0, "after", static_month=True, retained=True, alpha=89)
+        assert after["widget_id"] == before["widget_id"]
+        return {"same_widget_id": before["widget_id"], "alpha_preserved": 89, "before": before, "after": after}
+    finally:
+        host.close()
+        ui.OUT = original_output
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--previous-code", type=int, required=True)
@@ -184,8 +228,12 @@ def main():
     previous_pss = ui.pss_kib()
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
 
-    install = ui.adb("install", "-r", candidate)
-    assert install.strip().endswith("Success"), install
+    month_upgrade = None
+    if (args.previous_code, args.candidate_code) == (106, 107):
+        month_upgrade = install_over_existing_month(candidate, args.output, args.candidate_code)
+    else:
+        install = ui.adb("install", "-r", candidate)
+        assert install.strip().endswith("Success"), install
     require_installed_code(args.candidate_code)
     launch()
     ui.wait_for_control(TITLE)
@@ -212,6 +260,8 @@ def main():
     }
     if board_fixture is not None:
         result["ordinary_board"] = read_upgraded_board(board_fixture)
+    if month_upgrade is not None:
+        result["ordinary_month_widget"] = month_upgrade
     (args.output / "upgrade-result.json").write_text(json.dumps(result, indent=2) + "\n")
 
 

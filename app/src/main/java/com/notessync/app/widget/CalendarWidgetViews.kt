@@ -45,7 +45,7 @@ internal object CalendarWidgetViews {
     }
 
     fun build(context: Context, id: Int, frame: MonthWidgetFrame, days: Map<Long, WidgetDaySnapshot>): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_calendar)
+        val views = RemoteViews(context.packageName, R.layout.widget_month_calendar)
         val language = frame.preferences.language
         val locale = language.locale
         val typography = frame.typography
