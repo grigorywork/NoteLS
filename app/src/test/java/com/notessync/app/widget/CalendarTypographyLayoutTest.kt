@@ -101,13 +101,22 @@ class CalendarTypographyLayoutTest {
             title = "Typography visible Кириллица 😀 длинный заголовок", dayKey = week[5].date.toEpochDay(),
             isTask = true, isCompleted = true))
         val days = loadWidgetDays(db, first, last)
-        for (density in listOf(app.resources.configuration.densityDpi, 440).distinct()) {
+        val header = intArrayOf(R.id.widget_month_title, R.id.widget_prev, R.id.widget_next,
+            R.id.widget_add, R.id.widget_menu_button, R.id.widget_weekday_mon, R.id.widget_weekday_tue,
+            R.id.widget_weekday_wed, R.id.widget_weekday_thu, R.id.widget_weekday_fri, R.id.widget_weekday_sat,
+            R.id.widget_weekday_sun)
+        for (density in listOf(app.resources.configuration.densityDpi, 440, 480).distinct()) {
             for (scale in listOf(1f, 1.6f)) for (font in CalendarWidgetFont.entries) {
                 val context = context(scale, density)
                 val frame = MonthWidgetFrame(month, LocalDate.of(2026, 8, 1), month.atDay(1).toEpochDay(),
                     CompactWidgetPreferences.from(SettingsState()), CalendarWidgetTypography(font, CalendarTextSize.LARGE), 520)
                 val root = apply(CalendarWidgetViews.build(context, 101, frame, days), context, FrameLayout(context))
                 layout(root, 296, 520, context)
+                header.forEach { id ->
+                    val view = root.findViewById<TextView>(id)
+                    assertEquals(1, view.layout.lineCount)
+                    contained(view, "month header $font/$scale/$density")
+                }
                 val grid = root.findViewById<ViewGroup>(R.id.calendar_grid)
                 assertFalse(grid is android.widget.AdapterView<*>)
                 val rows = (0 until grid.childCount).map { grid.getChildAt(it) as ViewGroup }

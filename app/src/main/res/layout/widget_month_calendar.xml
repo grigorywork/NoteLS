@@ -8,10 +8,11 @@
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingBottom="8dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical">
             <TextView android:id="@+id/widget_month_title" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="match_parent" android:gravity="start|center_vertical" android:paddingStart="4dp"
+                android:layout_height="wrap_content" android:minHeight="48dp"
+                android:gravity="start|center_vertical" android:paddingStart="4dp"
                 android:maxLines="1" android:ellipsize="end" android:textSize="16sp" android:textStyle="bold"
                 android:textColor="#FFFFFF" />
             <TextView android:id="@+id/widget_prev" style="@style/WidgetMonthAction"
@@ -25,8 +26,8 @@
                 android:text="@string/widget_menu_symbol" android:contentDescription="@string/widget_menu" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="28dp"
-            android:orientation="horizontal" android:baselineAligned="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical">
             <TextView android:id="@+id/widget_weekday_mon" style="@style/WidgetWeekday" android:text="@string/weekday_monday_short" />
             <TextView android:id="@+id/widget_weekday_tue" style="@style/WidgetWeekday" android:text="@string/weekday_tuesday_short" />
             <TextView android:id="@+id/widget_weekday_wed" style="@style/WidgetWeekday" android:text="@string/weekday_wednesday_short" />
