@@ -118,6 +118,7 @@ class CalendarTypographyLayoutTest {
                     assertEquals(7, row.childCount)
                     val preview = row.getChildAt(5).findViewById<TextView>(R.id.day_entries)
                     assertEquals(View.VISIBLE, preview.visibility)
+                    assertEquals(1, preview.maxLines)
                     assertTrue(preview.text.contains("Typography visible Кириллица 😀"))
                     contained(preview, "month preview $font/$scale/$density")
                     for (column in 0 until 7) {
