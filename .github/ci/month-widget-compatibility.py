@@ -28,6 +28,13 @@ def main():
     ui.root_device()
     sdk = ui.adb("shell", "getprop", "ro.build.version.sdk").strip()
     sdk_minor = ui.adb("shell", "getprop", "ro.build.version.sdk_minor").strip()
+    sdk_full = ui.adb("shell", "getprop", "ro.build.version.sdk_full").strip()
+    if sdk_full:
+        full_major, _, full_minor = sdk_full.partition(".")
+        assert full_major == sdk, (sdk_full, sdk)
+        if sdk_minor:
+            assert int(full_minor or "0") == int(sdk_minor), (sdk_full, sdk_minor)
+        sdk_minor = full_minor or "0"
     release = ui.adb("shell", "getprop", "ro.build.version.release").strip()
     fingerprint = ui.adb("shell", "getprop", "ro.build.fingerprint").strip()
     major, _, minor = args.system_image.partition(".")
@@ -86,7 +93,7 @@ def main():
         result = {
             "status": "success", "source": args.source, "apk_sha256": apk_sha256,
             "image": args.system_image, "sdk": int(sdk), "sdk_minor": int(sdk_minor or "0"),
-            "android_release": release, "build_fingerprint": fingerprint,
+            "android_release": release, "build_fingerprint": fingerprint, "reported_sdk_full": sdk_full,
             "cold_launch": True, "mounted": mounted, "retained": retained,
         }
         (args.output / "compatibility-result.json").write_text(json.dumps(result, indent=2) + "\n")
