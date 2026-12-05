@@ -101,6 +101,17 @@ def main():
             (args.output / "failure-crash.txt").write_text(ui.adb("logcat", "-b", "crash", "-d"))
         except Exception:
             pass
+        for label, command in {
+            "appwidget": ("shell", "dumpsys", "appwidget"),
+            "broadcasts": ("shell", "dumpsys", "activity", "broadcasts", ui.PACKAGE),
+            "package": ("shell", "dumpsys", "package", ui.PACKAGE),
+            "widget-logcat": ("logcat", "-d", "-t", "2000", "-s", "AppWidgetServiceImpl",
+                              "AppWidgetHostView", "AndroidRuntime", "CalendarWidget", "ActivityManager"),
+        }.items():
+            try:
+                (args.output / f"failure-{label}.txt").write_text(ui.adb(*command))
+            except Exception as diagnostic_error:
+                print(f"Could not collect {label}: {diagnostic_error}")
         raise
     finally:
         widget_host.close()

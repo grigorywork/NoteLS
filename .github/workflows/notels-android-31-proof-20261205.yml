@@ -1,0 +1,93 @@
+name: NoteLS Android 12 compatibility recheck
+
+on:
+  push:
+    branches: [codex/notels-android-31-proof-20261205]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: notels-android-31-proof-20261205
+  cancel-in-progress: false
+
+env:
+  SOURCE: 35e2bde23933a0734966f3dbb23511a7412dfbfe
+  SIGNED_RUN: "47527270921"
+  APK_SHA256: b4b00f4fb37d3b6dcbdf83e583cc83593ed2475e14a0d33aea11b7db867b0e19
+
+jobs:
+  verify:
+    name: Android system image ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {image: "31", target: google_apis}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.SIGNED_RUN }}
+          name: NoteLS-permanent-signature-${{ env.SOURCE }}
+          path: release-apk
+      - name: Verify the exact minified NoteLS 1.10.86 release
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, re, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, "scripts")
+          from corrective_release_binding import assert_badging
+          source = os.environ["SOURCE"]
+          package = Path("release-apk")
+          apk = package / "NoteLS-1.10.86-code107-permanent-signature.apk"
+          assert hashlib.sha256(apk.read_bytes()).hexdigest() == os.environ["APK_SHA256"]
+          assert f"Источник: {source}\n" in (package / "README.txt").read_text()
+          tools = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
+          signature = subprocess.check_output(
+              [tools / "apksigner", "verify", "--verbose", "--print-certs", apk], text=True,
+          )
+          pin = Path(".github/signing-certificate.sha256").read_text().strip()
+          assert re.findall(r"^Signer #\d+ certificate SHA-256 digest: (\w+)$", signature, re.M) == [pin]
+          for scheme in (2, 3):
+              assert re.search(fr"Verified using v{scheme} scheme .*: true", signature)
+          badging = subprocess.check_output([tools / "aapt2", "dump", "badging", apk], text=True)
+          profile = assert_badging(badging)
+          assert profile["version"] == "1.10.86" and profile["code"] == 107
+          PY
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --action=add --name-match=kvm
+      - name: Launch NoteLS and retain the widget on the mounted host
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          system-image-api-level: ${{ matrix.image }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: >-
+            PYTHONPATH=scripts python3 .github/ci/month-widget-compatibility.py
+            --apk release-apk/NoteLS-1.10.86-code107-permanent-signature.apk
+            --source "$SOURCE" --expected-sha256 "$APK_SHA256"
+            --system-image '${{ matrix.image }}'
+            --output compatibility
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-android-compat-${{ matrix.image }}
+          path: compatibility/
+          if-no-files-found: warn
