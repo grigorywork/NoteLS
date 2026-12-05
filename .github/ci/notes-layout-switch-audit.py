@@ -30,7 +30,8 @@ def main():
     ui = probe.ui
     probe.OUT = ui.OUT = args.output
     ui.root_device()
-    assert ui.adb("install", "-r", args.apk).strip() == "Success"
+    installation = ui.adb("install", "-r", args.apk)
+    assert installation.strip().endswith("Success"), installation
     ui.adb("shell", "wm", "size", "960x1920")
     ui.adb("shell", "wm", "density", "480")
 
