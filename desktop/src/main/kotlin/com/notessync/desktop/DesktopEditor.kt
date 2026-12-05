@@ -711,7 +711,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 if (audio.busy) TextButton(onClick = { recorder.cancel() }) { Text(t("Отменить запись", "Cancel recording")) }
                 when (audio.message) {
                     AudioCaptureMessage.PERMISSION, AudioCaptureMessage.RECORD_FAILED ->
-                        Text(t("Микрофон недоступен. Проверьте устройство ввода Windows.", "Check the Windows microphone."),
+                        Text(t("Микрофон недоступен. Проверьте устройство ввода.", "Check the system microphone."),
                             color = MaterialTheme.colorScheme.error)
                     AudioCaptureMessage.SAVE_FAILED, AudioCaptureMessage.LOW_STORAGE ->
                         Text(t("Не удалось сохранить аудио.", "Audio could not be saved."), color = MaterialTheme.colorScheme.error)

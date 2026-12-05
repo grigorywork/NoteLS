@@ -233,7 +233,7 @@ internal suspend fun exchange(
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (_: Exception) {
-            // A completed data exchange is still usable if the Windows credential store failed.
+            // A completed data exchange is still usable if the platform credential store failed.
         }
     }
     result

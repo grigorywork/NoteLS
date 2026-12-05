@@ -36,8 +36,9 @@ internal object WindowsDataProtection : PeerCipher {
     override fun decrypt(bytes: ByteArray): ByteArray = Crypt32Util.cryptUnprotectData(bytes)
 }
 
-internal class DesktopTrustedPeers(directory: Path, private val cipher: PeerCipher = WindowsDataProtection) : TrustedPeers {
-    private val file = directory.resolve("trusted-peers.dpapi")
+internal class DesktopTrustedPeers(directory: Path,
+    private val cipher: PeerCipher = desktopSecretCipher(directory, "trusted-peers")) : TrustedPeers {
+    private val file = desktopSecretFile(directory, "trusted-peers")
     private val serializer = ListSerializer(TrustedPeer.serializer())
     private val mutex = Mutex()
     private val mutable = MutableStateFlow(TrustState())

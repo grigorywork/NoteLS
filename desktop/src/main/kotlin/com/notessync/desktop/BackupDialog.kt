@@ -24,8 +24,8 @@ internal fun BackupDialog(file: Path, restore: Boolean, busy: Boolean, error: Bo
     Form(title, { if (!busy) dismiss() }, confirm = { submit(password, automatic && !restore) }, enabled = enabled,
         confirmLabel = if (restore) t("Восстановить", "Restore") else t("Создать", "Create")) {
         Text(file.fileName.toString())
-        if (restore) Text(t("Копия заменит текущую библиотеку Windows, включая настройки.",
-            "The backup replaces the current Windows library and its settings."))
+        if (restore) Text(t("Копия заменит текущую библиотеку NoteLS, включая настройки.",
+            "The backup replaces the current NoteLS library and its settings."))
         else Text(t("Для восстановления этой копии понадобится пароль от восьми символов.",
             "Keep the backup password. It must have at least eight characters."))
         OutlinedTextField(password, { if (it.length <= 256) password = it }, Modifier.fillMaxWidth(),

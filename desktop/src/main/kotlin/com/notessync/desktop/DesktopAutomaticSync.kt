@@ -3,6 +3,7 @@ package com.notessync.desktop
 import com.notessync.app.sync.auto.AutoPhase
 import com.notessync.app.sync.auto.AutoStatus
 import com.notessync.app.sync.auto.AutomaticEngine
+import com.sun.jna.Platform
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -102,6 +103,9 @@ internal class DesktopAutomaticSync(private val store: DesktopStore, parent: Cor
 }
 
 internal fun desktopDeviceName(): String {
-    val name = System.getenv("COMPUTERNAME")?.filterNot(Char::isISOControl)?.trim().orEmpty()
-    return if (name.isBlank()) "NoteLS Windows" else "NoteLS Windows · ${name.take(90)}"
+    val linux = Platform.isLinux()
+    val platform = if (linux) "NoteLS Linux" else "NoteLS Windows"
+    val name = System.getenv(if (linux) "HOSTNAME" else "COMPUTERNAME")
+        ?.filterNot(Char::isISOControl)?.trim().orEmpty()
+    return if (name.isBlank()) platform else "$platform · ${name.take(90)}"
 }

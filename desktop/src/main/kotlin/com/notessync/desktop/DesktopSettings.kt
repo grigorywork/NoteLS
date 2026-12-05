@@ -57,7 +57,9 @@ import com.notessync.app.settings.BackupFrequency
 import com.notessync.app.settings.GlassAppearance
 import com.notessync.app.settings.GlassBackdrop
 import com.notessync.app.settings.GlassTint
+import com.sun.jna.Platform
 import kotlinx.serialization.Serializable
+import java.awt.SystemTray
 import java.nio.file.Path
 import java.time.Instant
 import java.time.ZoneId
@@ -218,11 +220,15 @@ internal fun SettingsScreen(
                 SettingsSwitch(t("Приоритеты задач", "Task priorities"), settings.showTaskPriorities, !busy) { value ->
                     update { it.copy(showTaskPriorities = value) }
                 }
-                SettingsSwitch(t("Уведомления Windows", "Windows notifications"), settings.notifications, !busy) { value ->
+                val notificationLabel = if (Platform.isWindows()) t("Уведомления Windows", "Windows notifications")
+                    else t("Уведомления рабочего стола", "Desktop notifications")
+                SettingsSwitch(notificationLabel, settings.notifications, !busy) { value ->
                     update { it.copy(notifications = value) }
                 }
-                SettingsSwitch(t("Сворачивать в область уведомлений при закрытии", "Keep running in the notification area"),
-                    settings.keepInTray, !busy) { value -> update { it.copy(keepInTray = value) } }
+                if (Platform.isWindows() || SystemTray.isSupported()) {
+                    SettingsSwitch(t("Сворачивать в область уведомлений при закрытии", "Keep running in the notification area"),
+                        settings.keepInTray, !busy) { value -> update { it.copy(keepInTray = value) } }
+                }
                 SettingsChoice(t("Шрифт календаря", "Calendar font"), settings.calendarFont,
                     listOf(null to t("Как в приложении", "App font")) + fonts, !busy) { value ->
                     update { it.copy(calendarFont = value) }
@@ -248,9 +254,11 @@ internal fun SettingsScreen(
                 SettingsSwitch(t("Запись аудио в заметку", "Record audio in notes"), settings.audioRecording, !busy) { value ->
                     update { it.copy(audioRecording = value) }
                 }
-                Text(t("Для диктовки поставьте курсор в текст заметки и нажмите Win+H.",
-                    "Place the cursor in the note and press Win+H to use Windows voice typing."),
-                    style = MaterialTheme.typography.bodySmall)
+                if (Platform.isWindows()) {
+                    Text(t("Для диктовки поставьте курсор в текст заметки и нажмите Win+H.",
+                        "Place the cursor in the note and press Win+H to use Windows voice typing."),
+                        style = MaterialTheme.typography.bodySmall)
+                }
             }
             SettingsGroup(t("Резервное копирование", "Backup"), Icons.Default.Lock,
                 expanded == SettingsSection.BACKUP, settings.animations,
@@ -259,7 +267,8 @@ internal fun SettingsScreen(
                     Text(t("Создать защищённую копию", "Create an encrypted backup"))
                 }
                 TextButton(onClick = { backup(true) }, enabled = !busy) {
-                    Text(t("Восстановить из копии Windows", "Restore a Windows backup"))
+                    Text(if (Platform.isWindows()) t("Восстановить из копии Windows", "Restore a Windows backup")
+                        else t("Восстановить из копии NoteLS", "Restore a NoteLS backup"))
                 }
                 SettingsChoice(t("Частота автоматических копий", "Automatic backup frequency"), settings.backupFrequency,
                     BackupFrequency.entries.map { it to it.label }, !busy) { value ->

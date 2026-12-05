@@ -929,7 +929,7 @@ private fun WorkspaceTab(label: String, selected: Boolean, activate: () -> Unit)
 
 private fun chooseBackup(restore: Boolean, library: Path): Path? {
     val picker = JFileChooser()
-    picker.fileFilter = javax.swing.filechooser.FileNameExtensionFilter(t("Копия NoteLS для Windows", "NoteLS Windows backup"),
+    picker.fileFilter = javax.swing.filechooser.FileNameExtensionFilter(t("Копия NoteLS", "NoteLS backup"),
         DesktopBackup.SUFFIX.removePrefix("."))
     picker.isAcceptAllFileFilterUsed = false
     if (restore) {

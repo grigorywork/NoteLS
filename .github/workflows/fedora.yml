@@ -1,0 +1,127 @@
+name: NoteLS Fedora
+
+on:
+  push:
+    branches: [codex/notels-fedora-20261205]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notels-fedora-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: fedora:44
+    timeout-minutes: 30
+    steps:
+      - name: Install build tools on Fedora 44
+        run: >-
+          dnf -qy install git tar gzip unzip findutils which xz rpm-build xdg-utils
+          gtk3 libnotify libsecret dbus-daemon gnome-keyring
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and build the Fedora application
+        shell: bash
+        run: |
+          set -euo pipefail
+          dbus-run-session -- bash -euo pipefail -c '
+            export XDG_RUNTIME_DIR=$(mktemp -d)
+            export XDG_DATA_HOME=$(mktemp -d)
+            printf "%s" "notels-disposable-keyring" | gnome-keyring-daemon --unlock
+            export NOTELS_FEDORA_KEYRING_TEST=1
+            ./gradlew -p desktop test createDistributable --console=plain --max-workers=2 --no-daemon
+          '
+      - name: Package the native application and verify its dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^val desktopVersion = "\([^"]*\)"/\1/p' desktop/build.gradle.kts)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p fedora-package
+          jpackage --type rpm --name NoteLS --app-version "$version" --vendor NoteLS \
+            --app-image desktop/build/compose/binaries/main/app/NoteLS --dest fedora-package \
+            --linux-package-name notels --linux-shortcut --linux-app-category Utility \
+            --linux-package-deps 'libnotify, libsecret, glib2'
+          mapfile -t packages < <(find fedora-package -maxdepth 1 -name '*.rpm' -type f)
+          test "${#packages[@]}" = 1
+          test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' "${packages[0]}")" = "notels $version x86_64"
+          rpm -qpR "${packages[0]}" > fedora-package/requires.txt
+          for dependency in libnotify libsecret glib2; do
+            grep -q "^$dependency\b" fedora-package/requires.txt
+          done
+          git rev-parse HEAD > fedora-package/source.txt
+          (cd fedora-package && sha256sum -- *.rpm > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NoteLS-Fedora-x86_64
+          path: fedora-package/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NoteLS-Fedora-tests
+          path: desktop/build/reports/tests/test/
+
+  install:
+    needs: build
+    runs-on: ubuntu-latest
+    container: fedora:${{ matrix.fedora }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        fedora: [44, 45]
+    steps:
+      - name: Install desktop verification tools on Fedora
+        run: >-
+          dnf -qy install git tar gzip unzip findutils gtk3 xorg-x11-server-Xvfb xorg-x11-xauth
+          xdotool xprop openbox ImageMagick sqlite python3 dbus-daemon desktop-file-utils
+          glibc-langpack-ru shadow-utils util-linux
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: NoteLS-Fedora-x86_64
+          path: fedora-package
+      - name: Install the RPM and use NoteLS from the applications menu
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd fedora-package && sha256sum -c SHA256SUMS)
+          test "$(cat fedora-package/source.txt)" = "$GITHUB_SHA"
+          dnf -qy install ./fedora-package/*.rpm
+          desktop=$(rpm -ql notels | grep -m1 '/share/applications/.*\.desktop$')
+          desktop-file-validate "$desktop"
+          binary=$(rpm -ql notels | grep -m1 '/bin/NoteLS$')
+          test -x "$binary"
+          desktop_id=$(basename "$desktop" .desktop)
+          useradd --create-home notels-smoke
+          test_dir=$(mktemp -d)
+          install -d -m 0700 "$test_dir/runtime" "$test_dir/data" "$test_dir/evidence"
+          install -m 0755 .github/ci/fedora-smoke.sh "$test_dir/"
+          chown -R notels-smoke:notels-smoke "$test_dir"
+          mkdir -p fedora-evidence
+          set +e
+          runuser -u notels-smoke -- env LANG=ru_RU.UTF-8 XDG_RUNTIME_DIR="$test_dir/runtime" \
+            XDG_DATA_HOME="$test_dir/data" dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' \
+            "$test_dir/fedora-smoke.sh" "$desktop_id" "$binary" "$test_dir/evidence"
+          status=$?
+          set -e
+          cp -a "$test_dir/evidence/." fedora-evidence/
+          cp "$desktop" fedora-evidence/installed.desktop
+          rpm -q notels > fedora-evidence/installed-rpm.txt
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NoteLS-Fedora-${{ matrix.fedora }}-installed
+          path: fedora-evidence/
+          if-no-files-found: warn

@@ -11,6 +11,7 @@ val desktopVersion = "1.10.84"
 val materialIconsVersion = "1.7.3"
 val sqliteDriver = "org.xerial:sqlite-jdbc:3.54.1.0"
 val windowsHost = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
+val linuxHost = System.getProperty("os.name").equals("Linux", ignoreCase = true)
 val androidSources = layout.projectDirectory.dir("../app/src/main/java")
 val sharedPackage = "com/notessync/app"
 val diaryPrivacy = androidSources.file("$sharedPackage/notes/diary/DiaryPrivacy.kt")
@@ -173,6 +174,9 @@ dependencies {
     if (windowsHost) {
         implementation("$sqliteDriver:without-natives")
         runtimeOnly("$sqliteDriver:natives-windows")
+    } else if (linuxHost) {
+        implementation("$sqliteDriver:without-natives")
+        runtimeOnly("$sqliteDriver:natives-linux")
     } else implementation(sqliteDriver)
     runtimeOnly("org.slf4j:slf4j-nop:2.0.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
@@ -199,10 +203,10 @@ compose.desktop {
         mainClass = "com.notessync.desktop.MainKt"
         jvmArgs += listOf("-Dnotels.version=$desktopVersion")
         nativeDistributions {
-            targetFormats(TargetFormat.Msi, TargetFormat.Exe)
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Rpm)
             packageName = "NoteLS"
             packageVersion = desktopVersion
-            description = "NoteLS for Windows"
+            description = if (linuxHost) "NoteLS for Fedora" else "NoteLS for Windows"
             vendor = "NoteLS"
             modules("java.desktop", "java.logging", "java.sql", "jdk.crypto.ec", "jdk.localedata", "jdk.unsupported")
             windows {
@@ -210,6 +214,12 @@ compose.desktop {
                 iconFile.set(project.file("src/main/resources/notels.ico"))
                 shortcut = true
                 upgradeUuid = "d1f4466a-678f-46a1-b67e-96a1a5d48e8f"
+            }
+            linux {
+                packageName = "notels"
+                appCategory = "Utility"
+                iconFile.set(project.file("src/main/packaging/notels.png"))
+                shortcut = true
             }
         }
     }

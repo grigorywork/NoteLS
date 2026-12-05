@@ -145,10 +145,11 @@ class WindowsPortTest {
         assertEquals(notes.map(library::objectFor), notes.map { index[it.syncId] })
     }
 
-    @Test fun rememberedPeerUsesWindowsAccountEncryptionAndCanBeRevoked() = runBlocking {
-        if (!com.sun.jna.Platform.isWindows()) return@runBlocking
+    @Test fun rememberedPeerUsesPlatformAccountEncryptionAndCanBeRevoked() = runBlocking {
+        val fedoraKeyring = com.sun.jna.Platform.isLinux() && System.getenv("NOTELS_FEDORA_KEYRING_TEST") == "1"
+        if (!com.sun.jna.Platform.isWindows() && !fedoraKeyring) return@runBlocking
         val directory = folder.newFolder().toPath()
-        val file = directory.resolve("trusted-peers.dpapi")
+        val file = desktopSecretFile(directory, "trusted-peers")
         val original = DesktopTrustedPeers(directory)
         val id = uuid()
         val key = com.notessync.app.sync.crypto.PairingSecret.generate()
@@ -161,6 +162,13 @@ class WindowsPortTest {
         reopened.load()
         assertTrue(reopened.current(id, before.revision))
         assertEquals(before, reopened.get(id))
+        if (fedoraKeyring) {
+            val packed = Files.readAllBytes(file)
+            val cipher = desktopSecretCipher(directory, "trusted-peers")
+            packed[packed.lastIndex] = (packed.last().toInt() xor 1).toByte()
+            assertFails { cipher.decrypt(packed) }
+            assertFails { desktopSecretCipher(directory, "other-purpose").decrypt(Files.readAllBytes(file)) }
+        }
         reopened.forget(id)
         assertFalse(reopened.current(id, before.revision))
         assertFalse(Files.exists(file))
