@@ -55,10 +55,10 @@ jobs:
             --tests 'com.notessync.app.notes.SharedNoteDraftTest' \
             --tests 'com.notessync.app.ui.navigation.WidgetActivityNavigationTest' \
             --max-workers=2 --console=plain --no-daemon
-      - name: Lint and assemble the debug APK
-        run: |
-          df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
-          ./gradlew :app:lintDebug :app:assembleDebug --max-workers=2 --console=plain --no-daemon --stacktrace
+      - name: Lint the debug application
+        run: ./gradlew :app:lintDebug --max-workers=2 --console=plain --no-daemon
+      - name: Assemble the debug APK
+        run: ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --console=plain --max-workers=1 --no-daemon --stacktrace
       - name: Record the candidate APK hash
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
