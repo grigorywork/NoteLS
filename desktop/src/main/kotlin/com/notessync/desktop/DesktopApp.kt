@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -611,13 +612,17 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     }
                 } else {
                     val calendar = section == Section.CALENDAR
+                    val notesGrid = rememberLazyGridState()
                     if (calendar) CalendarView(month, day, settings,
                         matching.asSequence().filter(::canRead).mapNotNull(NoteDto::dayKey).groupingBy { it }.eachCount(),
                         selectMonth = { month = it; day = com.notessync.app.ui.calendar.CalendarMath.initialSelection(it, LocalDate.now()) },
                         selectDate = { day = it; month = YearMonth.from(it) })
                     SearchField(search, { search = it }, t("Поиск", "Search"), trailing = if (calendar) null else ({
                         NotesLayoutMenu(settings.layout, enabled = !writing) { layout ->
-                            perform { store.edit { it.copy(preferences = it.settings.copy(layout = layout)) } }
+                            val revealFirstDay = layout == NotesLayout.BY_DAY && !notesGrid.canScrollBackward
+                            perform(after = {
+                                if (revealFirstDay) notesGrid.requestScrollToItem(0)
+                            }) { store.edit { it.copy(preferences = it.settings.copy(layout = layout)) } }
                         }
                     }))
                     val visible = if (calendar) {
@@ -666,7 +671,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     val card: @Composable (NoteDto, Modifier) -> Unit = { note, placement ->
                         noteCard(note, placement, layout == NotesLayout.BY_DAY && note.pinned != true)
                     }
-                    LazyVerticalGrid(cells, contentPadding = contentPadding,
+                    LazyVerticalGrid(cells, state = notesGrid, contentPadding = contentPadding,
                         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(spacing)) {
                         fun rows(notes: List<NoteDto>) {
                             gridItems(notes, key = { "note-${it.syncId}" }) {
