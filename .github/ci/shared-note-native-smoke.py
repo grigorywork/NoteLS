@@ -32,6 +32,7 @@ def main():
     assert installed.strip().endswith("Success"), installed
     ui.adb("shell", "wm", "size", "960x1920")
     ui.adb("shell", "wm", "density", "480")
+    ui.adb("shell", "settings", "put", "system", "font_scale", "1.0")
 
     def intent(action):
         return ["-a", action, "-c", "android.intent.category.DEFAULT", "-t", "text/plain", "-p", ui.PACKAGE]
@@ -47,9 +48,10 @@ def main():
     try:
         live.prepare()
         ui.tree = live.tree
+        supported = {ui.PACKAGE + "/.MainActivity", ui.PACKAGE + "/" + ui.PACKAGE + ".MainActivity"}
         for action in (SEND, PROCESS):
             resolution = ui.adb("shell", "cmd", "package", "resolve-activity", "--brief", *intent(action))
-            assert ui.PACKAGE + "/.MainActivity" in resolution, resolution
+            assert any(line.strip() in supported for line in resolution.splitlines()), resolution
 
         deliver(SEND, "--es", "android.intent.extra.TEXT", SHARED, "--es", "android.intent.extra.SUBJECT", SUBJECT)
         ui.wait_for_control(SUBJECT)
@@ -76,6 +78,9 @@ def main():
                   "share_target": True, "selection_target": True, "independent_saved_notes": len(written)}
         (args.output / "shared-note-result.json").write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report))
+    except Exception:
+        (args.output / "diagnostic-failure.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
+        raise
     finally:
         if live.temporary:
             live.temporary.cleanup()

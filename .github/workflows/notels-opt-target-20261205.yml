@@ -63,6 +63,12 @@ jobs:
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
           printf 'APK_SHA256=%s\n' "$(sha256sum "$apk" | cut -d ' ' -f1)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notels-debug-target-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 1
+          if-no-files-found: error
       - name: Enable emulator KVM access
         id: kvm
         run: |
@@ -97,9 +103,11 @@ jobs:
             adb shell pm clear com.notessync.app
             PYTHONPATH=scripts python3 .github/ci/month-widget-narrow-observation.py --apk app/build/outputs/apk/debug/app-debug.apk --expected-sha256 "$APK_SHA256" --image 35 --output month-debug-evidence/api35-narrow
             adb shell pm clear com.notessync.app
+            PYTHONPATH=scripts python3 .github/ci/shared-note-native-smoke.py --apk app/build/outputs/apk/debug/app-debug.apk --expected-sha256 "$APK_SHA256" --output month-debug-evidence/share
+            adb shell pm clear com.notessync.app
             PYTHONPATH=scripts python3 .github/ci/notes-layout-switch-candidate.py --apk app/build/outputs/apk/debug/app-debug.apk --expected-sha256 "$APK_SHA256" --output month-debug-evidence/layout
             adb shell pm clear com.notessync.app
-            PYTHONPATH=scripts python3 .github/ci/shared-note-native-smoke.py --apk app/build/outputs/apk/debug/app-debug.apk --expected-sha256 "$APK_SHA256" --output month-debug-evidence/share
+            PYTHONPATH=scripts python3 .github/ci/notes-layout-switch-candidate.py --apk app/build/outputs/apk/debug/app-debug.apk --expected-sha256 "$APK_SHA256" --font-scale 2.0 --output month-debug-evidence/layout-large
       - uses: actions/upload-artifact@v4
         if: always()
         with:
