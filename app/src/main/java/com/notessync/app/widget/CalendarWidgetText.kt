@@ -23,7 +23,7 @@ internal object CalendarWidgetText {
     fun cellLayout(context: Context, typography: CalendarWidgetTypography,
         previews: Iterable<CharSequence>): CellLayout {
         fun measured(text: CharSequence, baseSp: Float, bold: Boolean) =
-            lineHeight(context, typography, text, baseSp, bold, includePad = true)
+            lineHeight(context, typography, text, baseSp, bold)
         val number = measured("28", 13f, true)
         val preview = maxOf(measured("AaЯя", 11f, false),
             previews.maxOfOrNull { measured(it, 11f, false) } ?: 0)
@@ -57,14 +57,14 @@ internal object CalendarWidgetText {
         return fits(1_000_000) && fits(width.coerceAtLeast(1))
     }
 
-    private fun lineHeight(context: Context, typography: CalendarWidgetTypography, text: CharSequence,
-        baseSp: Float, bold: Boolean, includePad: Boolean): Int {
-        val layout = nativeLayout(context, typography, text, baseSp, bold, includePad)
+    fun lineHeight(context: Context, typography: CalendarWidgetTypography, text: CharSequence,
+        baseSp: Float, bold: Boolean = false): Int {
+        val layout = nativeLayout(context, typography, text, baseSp, bold)
         return (0 until layout.lineCount).maxOf { layout.getLineBottom(it) - layout.getLineTop(it) }.coerceAtLeast(1)
     }
 
     private fun nativeLayout(context: Context, typography: CalendarWidgetTypography, text: CharSequence,
-        baseSp: Float, bold: Boolean, includePad: Boolean): StaticLayout {
+        baseSp: Float, bold: Boolean): StaticLayout {
         // Match RemoteViews TextView's text paint and locale, including metric-affecting spans.
         val paint = TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             density = context.resources.displayMetrics.density
@@ -74,7 +74,7 @@ internal object CalendarWidgetText {
                 baseSp * typography.size.scale, context.resources.displayMetrics)
         }
         val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, 1_000_000)
-            .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(includePad)
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(true)
             .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
         if (Build.VERSION.SDK_INT >= 28) builder.setUseLineSpacingFromFallbacks(true)

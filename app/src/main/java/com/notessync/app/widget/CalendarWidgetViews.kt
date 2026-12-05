@@ -55,8 +55,9 @@ internal object CalendarWidgetViews {
         val title = if (frame.month.year == frame.today.year) monthName else "$monthName ${frame.month.year}"
         CalendarWidgetText.set(views, R.id.widget_month_title, title, 16f, typography)
         views.setContentDescription(R.id.widget_month_title, "$monthName, ${frame.month.year}")
+        val labels = weekdayLabels.map { UiCatalog.translate(language, it) }
         weekdayIds.forEachIndexed { index, viewId ->
-            CalendarWidgetText.set(views, viewId, UiCatalog.translate(language, weekdayLabels[index]), 12f, typography)
+            CalendarWidgetText.set(views, viewId, labels[index], 12f, typography)
         }
         views.setInt(R.id.widget_bg, "setImageAlpha", (frame.preferences.alpha * 255).roundToInt())
         views.setContentDescription(R.id.widget_prev, UiCatalog.translate(language, "Предыдущий месяц"))
@@ -74,7 +75,12 @@ internal object CalendarWidgetViews {
         val previews = days.mapValues { (_, day) -> WidgetDayPreview.lines(day.previews(), day.total, language) }
         val metrics = CalendarWidgetText.cellLayout(context, typography, previews.values.flatten().map { it.text })
         val density = context.resources.displayMetrics.density
-        val rowHeight = ((frame.heightDp - 84) * density).toInt() / weeks.size
+        val titleHeight = CalendarWidgetText.lineHeight(context, typography, title, 16f, bold = true)
+            .coerceAtLeast((48 * density).roundToInt())
+        val weekdaysHeight = labels.maxOf { CalendarWidgetText.lineHeight(context, typography, it, 12f) }
+            .coerceAtLeast((28 * density).roundToInt())
+        val gridHeight = ((frame.heightDp - 8) * density).roundToInt() - titleHeight - weekdaysHeight
+        val rowHeight = gridHeight / weeks.size
         val visibleLines = ((rowHeight - metrics.numberHeight - density.roundToInt()) / metrics.previewHeight)
             .coerceIn(0, previewIds.size)
         val dateDescription = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
