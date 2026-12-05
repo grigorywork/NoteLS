@@ -56,6 +56,14 @@ try:
     assert retained['widget_id']==before['widget_id']
     assert not ui.adb('shell',pid_command).strip()
     print('The transparent debug month frame and its entries survived stopping the NoteLS process')
+    probe.open_widget_settings()
+    probe.choose_font('Стандартный', 'Моноширинный', 'widget')
+    probe.tap('Крупный', anchor='Сбросить текст виджетов')
+    probe.wait_preferences({'calendar_widget_font':'MONO','calendar_widget_text_size':'LARGE'})
+    ui.adb('shell', 'settings', 'put', 'system', 'font_scale', '1.6')
+    large = probe.host_snapshot('month','monospace',1.15,'month-debug-large-system',True,alpha=89)
+    assert abs(large['font_scale'] - 1.6) < .01
+    print('The month header, entire grid and fixture fit with the live system font scale at 160%')
 finally:
     host.close()
     if helper.temporary:helper.temporary.cleanup()
