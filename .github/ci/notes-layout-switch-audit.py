@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import subprocess
 import tempfile
 import uuid
 from pathlib import Path
@@ -43,9 +44,16 @@ def main():
     def choose_layout(label, value):
         ui.tap_when_ready("Вид заметок")
         ui.tap_when_ready(label)
-        probe.running.wait(lambda: ElementTree.fromstring(ui.adb(
-            "shell", "cat", f"/data/user/0/{ui.PACKAGE}/shared_prefs/settings.xml",
-        )).findtext("string[@name='notes_layout']") == value, f"Layout {value} was not saved")
+
+        def layout_is_saved():
+            path = f"/data/user/0/{ui.PACKAGE}/shared_prefs/settings.xml"
+            result = subprocess.run(["adb", "shell", "cat", path], capture_output=True, text=True, timeout=15)
+            if result.returncode == 1 and "No such file or directory" in result.stderr:
+                return False
+            result.check_returncode()
+            return ElementTree.fromstring(result.stdout).findtext("string[@name='notes_layout']") == value
+
+        probe.running.wait(layout_is_saved, f"Layout {value} was not saved")
 
     live = probe.LiveHierarchy()
     try:
@@ -89,6 +97,9 @@ def main():
                   "first_date_heading_visible_after_scroll_to_top": True}
         (args.output / "layout-switch-result.json").write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report))
+    except Exception:
+        (args.output / "diagnostic-failure.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
+        raise
     finally:
         if live.temporary:
             live.temporary.cleanup()
