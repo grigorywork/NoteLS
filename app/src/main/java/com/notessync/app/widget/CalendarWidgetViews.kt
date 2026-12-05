@@ -86,6 +86,7 @@ internal object CalendarWidgetViews {
                 val dayViews = RemoteViews(context.packageName, R.layout.widget_day_cell)
                 CalendarWidgetText.set(dayViews, R.id.day_number, cell.date.dayOfMonth.toString(), 13f, typography)
                 dayViews.setInt(R.id.day_number, "setHeight", metrics.numberHeight)
+                dayViews.setInt(R.id.day_number, "setMaxLines", 1)
                 val numberColor = when {
                     cell.date == frame.today -> 0xFF082F3A.toInt()
                     day == frame.selected -> 0xFFA8F0F7.toInt()
@@ -103,8 +104,9 @@ internal object CalendarWidgetViews {
                 display.forEachIndexed { index, line ->
                     val previewId = previewIds[index]
                     dayViews.setViewVisibility(previewId, View.VISIBLE)
-                    dayViews.setInt(previewId, "setMaxLines", 1)
+                    // setHeight switches TextView's maximum from lines to pixels.
                     dayViews.setInt(previewId, "setHeight", metrics.previewHeight)
+                    dayViews.setInt(previewId, "setMaxLines", 1)
                     CalendarWidgetText.set(dayViews, previewId, styledPreview(line, frame.preferences), 11f, typography)
                 }
                 dayViews.setContentDescription(R.id.day_cell_root,
