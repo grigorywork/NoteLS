@@ -175,7 +175,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             if (force) WeeklyWidgetUpdates.request(context)
             val app = context.applicationContext
             val manager = AppWidgetManager.getInstance(app)
-            return installed(app, manager).mapNotNull { id ->
+            return installed(app, manager).asIterable().mapNotNull { id ->
                 runCatching { updateWidget(app, manager, id, force, restore) }.getOrNull()
             }
         }

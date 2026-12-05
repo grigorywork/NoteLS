@@ -76,7 +76,7 @@ class CalendarTypographyWidgetTest {
     @Test fun `month header typography change bypasses render signature cache and reset restores default`() {
         val settings=SettingsRepository.get(app)
         val manager=shadowOf(AppWidgetManager.getInstance(app))
-        val id=manager.createWidget(CalendarWidgetProvider::class.java,R.layout.widget_calendar)
+        val id=manager.createWidget(CalendarWidgetProvider::class.java,R.layout.widget_month_calendar)
         settings.setCalendarWidgetTypography(typography)
         var title=manager.getViewFor(id).findViewById<TextView>(R.id.widget_month_title)
         assertFont(title.text,"monospace"); assertEquals(16*1.15f*app.resources.displayMetrics.scaledDensity,title.textSize,.01f)

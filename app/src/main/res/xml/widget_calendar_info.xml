@@ -5,7 +5,7 @@
     android:minResizeWidth="240dp"
     android:minResizeHeight="300dp"
     android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_calendar"
+    android:initialLayout="@layout/widget_month_calendar"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:description="@string/widget_description" />

@@ -28,12 +28,12 @@ class CalendarTimeEventAuditTest {
     @After fun after() {WeeklyWidgetUpdates.stop()}
     private fun checkEvent(action:String, shouldRefresh:Boolean) {
         val manager=AppWidgetManager.getInstance(app);val shadow=shadowOf(manager)
-        val id=shadow.createWidget(CalendarWidgetProvider::class.java,R.layout.widget_calendar)
+        val id=shadow.createWidget(CalendarWidgetProvider::class.java,R.layout.widget_month_calendar)
         val fresh=shadow.getViewFor(id).findViewById<TextView>(R.id.widget_month_title).text.toString()
         assertTrue(fresh.isNotBlank())
         // A launcher keeps the last RemoteViews while NoteLS is idle. No app preferences/database edit.
         val old="Previous date snapshot"
-        manager.updateAppWidget(id,RemoteViews(app.packageName,R.layout.widget_calendar).apply {
+        manager.updateAppWidget(id,RemoteViews(app.packageName,R.layout.widget_month_calendar).apply {
             setTextViewText(R.id.widget_month_title,old)
         })
         assertEquals(old,shadow.getViewFor(id).findViewById<TextView>(R.id.widget_month_title).text.toString())

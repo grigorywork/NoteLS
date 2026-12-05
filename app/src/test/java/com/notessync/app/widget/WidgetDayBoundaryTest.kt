@@ -38,7 +38,7 @@ class WidgetDayBoundaryTest {
         assertTrue(shadowOf(manager).scheduledAlarms.any { it.operation == unrelated })
     }
     @Test fun `installed month uses one inexact nonwakeup next local midnight boundary`() {
-        shadowOf(AppWidgetManager.getInstance(app)).createWidget(CalendarWidgetProvider::class.java, R.layout.widget_calendar)
+        shadowOf(AppWidgetManager.getInstance(app)).createWidget(CalendarWidgetProvider::class.java, R.layout.widget_month_calendar)
         assertTrue(WidgetDayBoundary.schedule(app)); assertTrue(WidgetDayBoundary.schedule(app))
         val alarm = boundaries().single()
         assertEquals(AlarmManager.RTC, alarm.type)
