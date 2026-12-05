@@ -27,7 +27,8 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          - {image: "36.1", target: google_apis}
+          - {image: "37.1", target: google_apis_ps16k}
+          - {image: "37.2", target: google_apis_ps16k}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
