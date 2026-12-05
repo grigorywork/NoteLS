@@ -1,5 +1,6 @@
 package com.notessync.app.widget
 
+import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -7,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import com.notessync.app.R
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.settings.SettingsRepository
 import kotlinx.coroutines.CancellationException
@@ -21,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlin.math.roundToInt
 
 class CalendarWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -117,13 +120,22 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             val requestedDay = prefs(context).getLong(keyDay(id), Long.MIN_VALUE)
             val settings = SettingsRepository.get(context).state.value
             val options = manager.getAppWidgetOptions(id)
-            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 400)
-                .takeIf { it in 240..4096 } ?: 400
             // The launcher reports the content width after its own padding.
-            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320)
-                .takeIf { it in 1..4096 } ?: 320
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it in 1..4096 }
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT).takeIf { it in 240..4096 }
+            val resources = context.resources
+            val (contentWidth, contentHeight) = if (width != null && height != null) width to height else {
+                // A launcher can bind the widget before sending its dimensions.
+                val padding = AppWidgetHostView.getDefaultPaddingForWidget(
+                    context, ComponentName(context, CalendarWidgetProvider::class.java), null
+                )
+                fun minimumSize(dimension: Int, paddingPx: Int): Int =
+                    ((resources.getDimension(dimension) - paddingPx) / resources.displayMetrics.density).roundToInt()
+                (width ?: minimumSize(R.dimen.widget_month_min_width, padding.left + padding.right)) to
+                    (height ?: minimumSize(R.dimen.widget_month_min_height, padding.top + padding.bottom))
+            }
             return MonthWidgetFrame(month, today, requestedDay, CompactWidgetPreferences.from(settings),
-                settings.calendarWidgetTypography, height, context.resources.configuration.toString(), width)
+                settings.calendarWidgetTypography, contentHeight, resources.configuration.toString(), contentWidth)
         }
 
         /** Deliver the complete date grid synchronously on bind or navigation. Only notes need Room. */
