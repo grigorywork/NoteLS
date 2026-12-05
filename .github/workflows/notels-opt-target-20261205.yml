@@ -56,7 +56,9 @@ jobs:
             --tests 'com.notessync.app.ui.navigation.WidgetActivityNavigationTest' \
             --max-workers=2 --console=plain --no-daemon
       - name: Lint and assemble the debug APK
-        run: ./gradlew :app:lintDebug :app:assembleDebug --max-workers=2 --console=plain --no-daemon
+        run: |
+          df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+          ./gradlew :app:lintDebug :app:assembleDebug --max-workers=2 --console=plain --no-daemon --stacktrace
       - name: Record the candidate APK hash
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
