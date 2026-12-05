@@ -42,6 +42,8 @@ jobs:
           python3 scripts/prepare_robolectric_runtime.py
           install -D .github/ci/audit/CloudRoomCalendarAudit.kt \
             app/src/test/java/com/notessync/app/audit/CloudRoomCalendarAudit.kt
+          install -D .github/ci/audit/MonthWidgetMinimumSizeAudit.kt \
+            app/src/test/java/com/notessync/app/audit/MonthWidgetMinimumSizeAudit.kt
           cat > "$RUNNER_TEMP/notels-audit.init.gradle" <<'GRADLE'
           allprojects {
               tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
@@ -58,7 +60,8 @@ jobs:
           set -o pipefail
           export JAVA_TOOL_OPTIONS="-Dnotels.audit.active.seconds=$ACTIVE_SECONDS -Dnotels.audit.seed=$AUDIT_SEED"
           ./gradlew -I "$RUNNER_TEMP/notels-audit.init.gradle" :app:testDebugUnitTest \
-            --tests 'com.notessync.app.audit.CloudRoomCalendarAudit' --max-workers=2 --console=plain --no-daemon \
+            --tests 'com.notessync.app.audit.CloudRoomCalendarAudit' \
+            --tests 'com.notessync.app.audit.MonthWidgetMinimumSizeAudit' --max-workers=2 --console=plain --no-daemon \
             2>&1 | tee android-audit.log
           grep -F 'CLOUD_ROOM_AUDIT status=completed' android-audit.log
       - uses: actions/upload-artifact@v4
