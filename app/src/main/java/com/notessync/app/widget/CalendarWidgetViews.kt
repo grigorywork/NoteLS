@@ -103,6 +103,7 @@ internal object CalendarWidgetViews {
                 display.forEachIndexed { index, line ->
                     val previewId = previewIds[index]
                     dayViews.setViewVisibility(previewId, View.VISIBLE)
+                    dayViews.setInt(previewId, "setMaxLines", 1)
                     dayViews.setInt(previewId, "setHeight", metrics.previewHeight)
                     CalendarWidgetText.set(dayViews, previewId, styledPreview(line, frame.preferences), 11f, typography)
                 }

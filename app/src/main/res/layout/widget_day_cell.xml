@@ -12,8 +12,8 @@
             android:gravity="center" android:maxLines="1" android:textSize="13sp" android:textStyle="bold"
             android:textColor="#FFFFFF" />
     </FrameLayout>
-    <TextView android:id="@+id/day_entries" style="@style/WidgetMonthPreview" />
-    <TextView android:id="@+id/day_entries_second" style="@style/WidgetMonthPreview" />
-    <TextView android:id="@+id/day_entries_third" style="@style/WidgetMonthPreview" />
-    <TextView android:id="@+id/day_entries_more" style="@style/WidgetMonthPreview" />
+    <TextView android:id="@+id/day_entries" style="@style/WidgetMonthPreview" android:ellipsize="end" />
+    <TextView android:id="@+id/day_entries_second" style="@style/WidgetMonthPreview" android:ellipsize="end" />
+    <TextView android:id="@+id/day_entries_third" style="@style/WidgetMonthPreview" android:ellipsize="end" />
+    <TextView android:id="@+id/day_entries_more" style="@style/WidgetMonthPreview" android:ellipsize="end" />
 </LinearLayout>
