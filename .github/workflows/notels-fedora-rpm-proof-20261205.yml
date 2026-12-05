@@ -44,7 +44,7 @@ jobs:
           test "$(cat original-package/source.txt)" = "$original_source"
           printf '%s  %s\n' 3006d4e1fd76ddafdeed4b32b47810b7cdf27cb29a60527c5a6049b65e367735 \
             "original-package/$original_rpm" | sha256sum -c
-          git diff --exit-code "$original_source" -- app calendar-core desktop/src
+          git -c safe.directory="$GITHUB_WORKSPACE" diff --exit-code "$original_source" HEAD -- app calendar-core desktop/src
           mkdir recovered
           (cd recovered && rpm2cpio "../original-package/$original_rpm" | cpio -id --quiet --no-absolute-filenames)
           test -x recovered/opt/notels/bin/NoteLS
