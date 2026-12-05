@@ -105,7 +105,7 @@ internal object WeeklyWidgetViews {
                     val end = builder.length
                     val color = when {
                         line.isCompleted && preferences.completed.usesGreen -> 0xFF81C784.toInt()
-                        preferences.coloredTasks -> line.colorKey?.let(CalendarFactory::widgetTaskColor)
+                        preferences.coloredTasks -> line.colorKey?.let(::widgetTaskColor)
                         else -> null
                     }
                     color?.let { builder.setSpan(ForegroundColorSpan(it), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE) }

@@ -2,14 +2,11 @@ package com.notessync.app.widget
 
 import android.app.Application
 import android.content.Context
-import android.content.Intent
 import android.content.res.Configuration
 import android.os.Parcel
 import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
 import android.widget.FrameLayout
-import android.widget.GridView
 import android.widget.RemoteViews
 import android.widget.TextView
 import com.notessync.app.R
@@ -26,6 +23,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.SQLiteMode
+import java.time.LocalDate
 import java.time.YearMonth
 
 @RunWith(RobolectricTestRunner::class)
@@ -92,41 +90,42 @@ class CalendarTypographyLayoutTest {
         assertTrue("$scenario: ${text.text}: native text layout ${text.layout.height} exceeds ${text.height}",
             text.layout.height<=text.height-text.compoundPaddingTop-text.compoundPaddingBottom)
     }
-    @Test fun `actual month factory IPC rows reserve uniform native text height without overlapping next dates`() = runBlocking {
-        val first=YearMonth.now().atDay(1);val start=first.minusDays((first.dayOfWeek.value-1).toLong())
-        val db=AppDatabase.get(app)
-        // Different columns contain wrapped text; an empty final column must not set a shorter next-row offset.
-        repeat(42) { index -> if(index%7==5) db.noteDao().upsert(NoteEntity(
-            title="Typography visible Кириллица 😀 длинный заголовок",dayKey=start.plusDays(index.toLong()).toEpochDay(),
-            isTask=true,isCompleted=true)) }
-        for(density in listOf(app.resources.configuration.densityDpi,440).distinct()) for(scale in listOf(1f,1.6f)) for(font in CalendarWidgetFont.entries) {
-            val context=context(scale,density)
-            SettingsRepository.get(app).setCalendarWidgetTypography(CalendarWidgetTypography(font,CalendarTextSize.LARGE))
-            val factory=CalendarFactory(context,Intent());factory.onDataSetChanged()
-            val grid=GridView(context).apply {
-                numColumns=7;verticalSpacing=(2*resources.displayMetrics.density).toInt()
-                adapter=object:BaseAdapter() {
-                    override fun getCount()=factory.getCount()
-                    override fun getItem(position:Int)=position
-                    override fun getItemId(position:Int)=position.toLong()
-                    override fun getView(position:Int,convertView:View?,parent:ViewGroup):View =
-                        apply(factory.getViewAt(position),context,parent)
+    @Test fun `whole month IPC fits native text inside every week without a collection adapter`() = runBlocking {
+        val month = YearMonth.of(2026, 8) // Six rows, including a partial week at each edge.
+        val weeks = CalendarWidgetViews.rows(month)
+        assertEquals(6, weeks.size)
+        val first = weeks.first().first().date.toEpochDay()
+        val last = weeks.last().last().date.toEpochDay()
+        val db = AppDatabase.get(app)
+        for (week in weeks) db.noteDao().upsert(NoteEntity(
+            title = "Typography visible Кириллица 😀 длинный заголовок", dayKey = week[5].date.toEpochDay(),
+            isTask = true, isCompleted = true))
+        val days = loadWidgetDays(db, first, last)
+        for (density in listOf(app.resources.configuration.densityDpi, 440).distinct()) {
+            for (scale in listOf(1f, 1.6f)) for (font in CalendarWidgetFont.entries) {
+                val context = context(scale, density)
+                val frame = MonthWidgetFrame(month, LocalDate.of(2026, 8, 1), month.atDay(1).toEpochDay(),
+                    CompactWidgetPreferences.from(SettingsState()), CalendarWidgetTypography(font, CalendarTextSize.LARGE), 520)
+                val root = apply(CalendarWidgetViews.build(context, 101, frame, days), context, FrameLayout(context))
+                layout(root, 296, 520, context)
+                val grid = root.findViewById<ViewGroup>(R.id.calendar_grid)
+                assertFalse(grid is android.widget.AdapterView<*>)
+                val rows = (0 until grid.childCount).map { grid.getChildAt(it) as ViewGroup }
+                assertEquals(6, rows.size)
+                assertTrue(rows.maxOf { it.height } - rows.minOf { it.height } <= 1)
+                rows.zipWithNext().forEach { (row, next) -> assertTrue(row.bottom <= next.top) }
+                rows.forEach { row ->
+                    assertEquals(7, row.childCount)
+                    val preview = row.getChildAt(5).findViewById<TextView>(R.id.day_entries)
+                    assertEquals(View.VISIBLE, preview.visibility)
+                    assertTrue(preview.text.contains("Typography visible Кириллица 😀"))
+                    contained(preview, "month preview $font/$scale/$density")
+                    for (column in 0 until 7) {
+                        val number = row.getChildAt(column).findViewById<TextView>(R.id.day_number)
+                        contained(number, "month date $font/$scale/$density")
+                    }
                 }
             }
-            layout(grid,296,420,context)
-            assertTrue(grid.childCount>=14)
-            val cells=(0 until grid.childCount).map { grid.getChildAt(it) }
-            val fixtureTexts=cells.map { it.findViewById<TextView>(R.id.day_entries).text.toString() }
-            assertTrue("Actual long Cyrillic/emoji fixture missing: $font / $scale / $density: $fixtureTexts",
-                fixtureTexts.any { it.contains("Typography") && it.contains("Кириллица") && it.contains("😀") })
-            assertEquals("Uniform rows for $font / $scale / $density: ${cells.map { it.height }}",1,cells.map { it.height }.distinct().size)
-            cells.forEach { cell ->
-                contained(cell.findViewById(R.id.day_number),"month $font/$scale/$density");contained(cell.findViewById(R.id.day_entries),"month $font/$scale/$density")
-            }
-            cells.chunked(7).zipWithNext().forEach { (row,next) ->
-                assertTrue("Next date row overlaps preview: $font / $scale",row.maxOf { it.bottom }<=next.minOf { it.top })
-            }
-            factory.onDestroy()
         }
     }
     @Test fun `weekly native caption fits accessible header at minimum width and scaled rows fit a taller widget`() {

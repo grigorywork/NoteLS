@@ -1,27 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/day_cell_root"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:minHeight="48dp"
-    android:orientation="vertical"
-    android:padding="2dp">
+    android:id="@+id/day_cell_root" android:layout_width="0dp" android:layout_height="match_parent"
+    android:layout_weight="1" android:orientation="vertical" android:gravity="top|center_horizontal"
+    android:background="@drawable/widget_month_cell" android:paddingHorizontal="2dp">
 
-    <TextView
-        android:id="@+id/day_number"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:textColor="#FFFFFF" />
-
-    <TextView
-        android:id="@+id/day_entries"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="1dp"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:textSize="11sp"
-        android:textColor="#FFFFFF" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <ImageView android:id="@+id/day_highlight" android:layout_width="24dp" android:layout_height="match_parent"
+            android:layout_gravity="center" android:scaleType="fitXY" android:src="@drawable/widget_month_today"
+            android:visibility="gone" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/day_number" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:maxLines="1" android:textSize="13sp" android:textStyle="bold"
+            android:textColor="#FFFFFF" />
+    </FrameLayout>
+    <TextView android:id="@+id/day_entries" style="@style/WidgetMonthPreview" />
+    <TextView android:id="@+id/day_entries_second" style="@style/WidgetMonthPreview" />
+    <TextView android:id="@+id/day_entries_third" style="@style/WidgetMonthPreview" />
+    <TextView android:id="@+id/day_entries_more" style="@style/WidgetMonthPreview" />
 </LinearLayout>

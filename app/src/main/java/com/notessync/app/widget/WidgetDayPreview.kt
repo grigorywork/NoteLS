@@ -1,5 +1,7 @@
 package com.notessync.app.widget
 
+import android.graphics.Color
+
 import com.notessync.app.i18n.UiCatalog
 import com.notessync.app.i18n.UiLanguage
 import com.notessync.app.i18n.UiStrings
@@ -54,3 +56,14 @@ object WidgetDayPreview {
     fun format(entries: List<WidgetDayEntry>): String =
         lines(entries).joinToString("\n") { it.text }
 }
+
+private val taskColors = mapOf(
+    "violet" to "#DCC2FF",
+    "blue" to "#B9D9FF",
+    "mint" to "#A9E6D2",
+    "yellow" to "#FFE082",
+    "orange" to "#FFC29E",
+    "pink" to "#FFC1D9"
+)
+
+internal fun widgetTaskColor(key: String) = Color.parseColor(taskColors[key] ?: taskColors.getValue("violet"))

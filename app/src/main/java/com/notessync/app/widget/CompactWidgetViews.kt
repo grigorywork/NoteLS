@@ -65,8 +65,8 @@ internal object CompactWidgetViews {
                 val rendered = SpannableStringBuilder(prefix + title)
                 val color = when {
                     entry.isTask && entry.isCompleted && settings.completed.usesGreen -> 0xFF81C784.toInt()
-                    entry.isTask && settings.coloredTasks -> CalendarFactory.widgetTaskColor(entry.taskColor)
-                    !entry.isTask && entry.noteColor.isNotBlank() -> CalendarFactory.widgetTaskColor(entry.noteColor)
+                    entry.isTask && settings.coloredTasks -> widgetTaskColor(entry.taskColor)
+                    !entry.isTask && entry.noteColor.isNotBlank() -> widgetTaskColor(entry.noteColor)
                     else -> Color.WHITE
                 }
                 rendered.setSpan(ForegroundColorSpan(color), 0, rendered.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)

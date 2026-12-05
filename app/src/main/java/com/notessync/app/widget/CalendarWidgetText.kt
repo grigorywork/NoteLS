@@ -19,16 +19,15 @@ internal object CalendarWidgetText {
 
     data class CellLayout(val numberHeight: Int, val previewHeight: Int)
 
-    /** One event-bound measurement for all public previews, including fallback glyphs/emoji.
-     * Fixed TextView slots make GridView rows uniform even when its final column is empty. */
+    /** Measure the single-line slots that fit inside each equally sized week row. */
     fun cellLayout(context: Context, typography: CalendarWidgetTypography,
         previews: Iterable<CharSequence>): CellLayout {
         fun measured(text: CharSequence, baseSp: Float, bold: Boolean) =
             lineHeight(context, typography, text, baseSp, bold, includePad = true)
-        val number = (1..31).maxOf { measured(it.toString(), 13f, true) }
+        val number = measured("28", 13f, true)
         val preview = maxOf(measured("AaЯя", 11f, false),
             previews.maxOfOrNull { measured(it, 11f, false) } ?: 0)
-        return CellLayout(number, preview * PREVIEW_LINES)
+        return CellLayout(number, preview)
     }
 
     /** Measure the exact IPC-styled document, retaining the date/preview paragraph boundary.

@@ -126,9 +126,10 @@ def host_launch_command(kind,nonce,family,factor,position):
         '--es','expected',FIXTURE_PREFIX,'--ei','position',position])))
 
 
-def host_snapshot(kind,family,factor,label):
+def host_snapshot(kind,family,factor,label,static_month=False,retained=False,alpha=None):
     nonce=uuid.uuid4().hex
     command=host_launch_command(kind,nonce,family,factor,FIXTURE_POSITION)
+    if retained: command += ' --ez retained true'
     (OUT/(label+'-launch.json')).write_text(json.dumps({'nonce':nonce,'kind':kind,
         'expected_fixture_prefix':FIXTURE_PREFIX,'fixture_grid_position':FIXTURE_POSITION,
         'remote_shell_command':command},ensure_ascii=False,indent=2))
@@ -148,13 +149,19 @@ def host_snapshot(kind,family,factor,label):
     assert value['matching_typography'] and value['visible_fixture'] and value['private_text_absent'],value
     assert value['geometry_ok'], 'Native widget text bounds/row overlap: '+json.dumps(value)
     assert abs(value['width_px']/value['density']-320)<1,value
+    if kind=='month' and static_month:
+        assert value['static_grid'] and value['complete_grid'],value
+        assert value['dates'] in (35,42) and value['visible_dates']==value['dates'],value
+        assert value['fixture_scroll_position']==-1,value
+    if alpha is not None:assert value['background_alpha']==alpha,value
     fixture=[node for node in value['nodes'] if 'Typography visible' in node['text']]
     assert any(node['fully_visible'] for node in fixture), ('Actual fixture clipped outside native viewport',fixture)
     assert fixture and all(node['color_spans']>=1 and node['strike_spans']>=1 for node in fixture),fixture
     if kind=='week':assert all(node['style_spans']>=1 for node in fixture),fixture
     ui.snapshot(label,expected_package=HOST,expected_nonce=nonce,required_text=FIXTURE_PREFIX)
     return {'kind':kind,'widget_id':value['widget_id'],'native_host':True,'matching_typography':True,
-        'private_text_absent':True,'completed_spans_preserved':True,'geometry_ok':True,'font_scale':value['font_scale'],'report':label+'.json'}
+        'private_text_absent':True,'completed_spans_preserved':True,'geometry_ok':True,'font_scale':value['font_scale'],
+        'static_grid':value['static_grid'],'dates':value['dates'],'background_alpha':value['background_alpha'],'report':label+'.json'}
 
 
 def open_widget_settings():
@@ -236,7 +243,7 @@ def calendar_snapshot(label):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--apk',required=True);parser.add_argument('--output',required=True)
-    parser.add_argument('--schema-json',required=True);args=parser.parse_args()
+    parser.add_argument('--schema-json',required=True);parser.add_argument('--version-code',type=int,default=106);args=parser.parse_args()
     global OUT,FIXTURE_POSITION
     OUT=Path(args.output);OUT.mkdir(parents=True,exist_ok=True);ui.OUT=OUT
     assert ui.adb('shell','getprop','ro.kernel.qemu').strip()=='1','Disposable emulator required'
@@ -271,25 +278,41 @@ def main():
         ui.snapshot('calendar-settings-selected-320')
         calendar_ui=calendar_snapshot('calendar-selected-320')
         open_widget_settings();tap('Зелёные и зачёркнутые')
+        static_month=args.version_code>=107
+        if static_month:tap('35%')
         host.prepare()
-        events=[host_snapshot(kind,'default',1.0,'widget-'+kind+'-default') for kind in ['month','week']]
+        month_default=host_snapshot('month','default',1.0,'widget-month-default',static_month,alpha=89 if static_month else None)
+        events=[month_default]
+        retained_month=None
+        if static_month:
+            # The synthetic host stays mounted while the app process is stopped.
+            pid_command=f'pidof {ui.PACKAGE} || true'
+            pids=ui.adb('shell',pid_command).split()
+            assert len(pids)==1 and pids[0].isdigit(),pids
+            ui.adb('shell','kill','-KILL',pids[0])
+            running.wait(lambda:not ui.adb('shell',pid_command).strip(),'NoteLS process still alive')
+            retained_month=host_snapshot('month','default',1.0,'widget-month-retained',True,retained=True,alpha=89)
+            assert retained_month['widget_id']==month_default['widget_id']
+            assert not ui.adb('shell',pid_command).strip(),'Reading a retained frame restarted NoteLS'
+            events.append(retained_month)
+        events.append(host_snapshot('week','default',1.0,'widget-week-default'))
         open_widget_settings();choose_font('Стандартный','Моноширинный','widget');tap('Крупный',anchor='Сбросить текст виджетов')
         saved=wait_preferences({'calendar_font':'PT_SANS','calendar_text_size':'LARGE',
             'calendar_widget_font':'MONO','calendar_widget_text_size':'LARGE'})
         ui.snapshot('widget-settings-selected-320')
-        events.extend(host_snapshot(kind,'monospace',1.15,'widget-'+kind+'-monospace') for kind in ['month','week'])
+        events.extend(host_snapshot(kind,'monospace',1.15,'widget-'+kind+'-monospace',static_month) for kind in ['month','week'])
         # Native process restart must retain independent choices and actual widget IPC output.
         ui.adb('shell','am','force-stop',ui.PACKAGE);open_widget_settings()
         assert wait_preferences(saved)==saved
-        events.extend(host_snapshot(kind,'monospace',1.15,'widget-'+kind+'-reopened') for kind in ['month','week'])
+        events.extend(host_snapshot(kind,'monospace',1.15,'widget-'+kind+'-reopened',static_month) for kind in ['month','week'])
         ui.adb('shell','settings','put','system','font_scale','1.6')
         # No NoteLS UI/pref action: actual Application configuration callback must refresh widgets.
-        events.extend(host_snapshot(kind,'monospace',1.15,'widget-'+kind+'-large-system') for kind in ['month','week'])
+        events.extend(host_snapshot(kind,'monospace',1.15,'widget-'+kind+'-large-system',static_month) for kind in ['month','week'])
         open_widget_settings();tap('Сбросить текст виджетов')
         reset=wait_preferences({'calendar_font':'PT_SANS','calendar_text_size':'LARGE',
             'calendar_widget_font':'DEFAULT','calendar_widget_text_size':'NORMAL'})
         ui.snapshot('widget-settings-reset-large-320')
-        events.extend(host_snapshot(kind,'default',1.0,'widget-'+kind+'-reset-large') for kind in ['month','week'])
+        events.extend(host_snapshot(kind,'default',1.0,'widget-'+kind+'-reset-large',static_month) for kind in ['month','week'])
         assert all(abs(event['font_scale']-1.6)<.01 for event in events[-2:]),events[-2:]
         ui.adb('shell','settings','put','system','font_scale','1.0')
         ui.adb('shell','am','force-stop',ui.PACKAGE);ui.open_settings();tap('Сбросить текст календаря')
@@ -305,7 +328,7 @@ def main():
             'room_identity':schema['identityHash'],'fixture_day_key':day,'fixture_grid_position':FIXTURE_POSITION,'calendar_selected':calendar,'independent_saved':saved,
             'widget_reset':reset,'calendar_reset':final,'events':events,'native_widget_width_dp':320,'adaptive_large_system_verified':True,
             'real_ui_controls':True,'restart_persistence':True,'large_system_font':1.6,
-            'calendar_ui':calendar_ui,'calendar_reset_ui':calendar_reset_ui}
+            'calendar_ui':calendar_ui,'calendar_reset_ui':calendar_reset_ui,'retained_month':retained_month}
         (OUT/'calendar-typography-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
         print(json.dumps(result,ensure_ascii=False))
     except BaseException:

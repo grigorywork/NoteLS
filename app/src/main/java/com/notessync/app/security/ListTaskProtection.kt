@@ -62,7 +62,7 @@ internal class ListTaskProtection(context: Context, private val db: AppDatabase,
                         }
                         BackupManager.noteChanged()
                         runCatching { BackupManager.requestAutoBackup(app, afterNote = true) }
-                        runCatching { CalendarWidgetProvider.refreshAll(app) }
+                        runCatching { CalendarWidgetProvider.refreshAll(app, restore = !remove) }
                     }
                 }
             } catch (error: Exception) { if (error is CancellationException) throw error }

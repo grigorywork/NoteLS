@@ -64,7 +64,12 @@ public class HostActivity extends Activity {
             if(!"Typography visible".equals(expected))throw new AssertionError("Invalid expected fixture prefix");
             ComponentName component=new ComponentName("com.notessync.app", "com.notessync.app.widget."+
                 ("month".equals(kind)?"CalendarWidgetProvider":"WeeklyWidgetProvider"));
-            mount(component, 320, 520);
+            if(intent.getBooleanExtra("retained",false)) {
+                if(!"month".equals(kind) || widget==null || !widget.isAttachedToWindow() ||
+                    !component.equals(widget.getAppWidgetInfo().provider))
+                    throw new AssertionError("Expected the same live month host");
+                ((View)widget.getParent()).setContentDescription("fixture-host:"+nonce);
+            } else mount(component, 320, 520);
             deadline=SystemClock.uptimeMillis()+15000;
             handler.postDelayed(new Runnable() { public void run() {
                 if(request!=generation) return;
@@ -100,15 +105,19 @@ public class HostActivity extends Activity {
     }
     private JSONObject capture() throws Exception {
         JSONArray nodes=new JSONArray(); walk(widget,nodes);
-        int textCount=0;boolean found=false,attached=false,privateLeak=false;boolean correct=true,geometry=true;
+        int textCount=0, dates=0, visibleDates=0;boolean found=false,attached=false,privateLeak=false;boolean correct=true,geometry=true;
         float scaled=getResources().getDisplayMetrics().scaledDensity;
         for(int i=0;i<nodes.length();i++) {
             JSONObject node=nodes.getJSONObject(i);String id=node.getString("id");String text=node.getString("text");
+            if("day_number".equals(id) && text.length()>0) {
+                dates++;
+                if(node.getBoolean("fully_visible"))visibleDates++;
+            }
             if(text.contains("PRIVATE_CALENDAR_SECRET")) privateLeak=true;
             if(text.contains(expected)) { attached=true;if(node.getBoolean("fully_visible"))found=true; }
             float base="widget_month_title".equals(id)?16f:
                 id.startsWith("widget_weekday_")?12f:"day_number".equals(id)?13f:
-                "day_entries".equals(id)?11f:"week_title".equals(id)||id.startsWith("week_day_")?14f:0f;
+                id.startsWith("day_entries")?11f:"week_title".equals(id)||id.startsWith("week_day_")?14f:0f;
             if(base>0 && text.length()>0) {
                 textCount++;
                 float expectedSize=android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,base*factor,getResources().getDisplayMetrics());
@@ -121,8 +130,7 @@ public class HostActivity extends Activity {
                 else if(families.length()!=1 || !family.equals(families.getString(0)))correct=false;
             }
         }
-        // GridView assumes uniform row heights. Compare actual cell parents across rows;
-        // a tall preview in column six must not spill across the next row's dates.
+        // Compare actual day positions across rows; a tall preview must fit its cell.
         for(int i=0;i<nodes.length();i++) {
             JSONObject a=nodes.getJSONObject(i); if(!"day_number".equals(a.getString("id")))continue;
             JSONArray ar=a.getJSONArray("parent_rect");
@@ -139,6 +147,19 @@ public class HostActivity extends Activity {
                 grid.setSelection(fixturePosition);fixturePositioned=true;fixtureScrollPosition=fixturePosition;
             }
         }
+        View grid = appView("calendar_grid");
+        boolean staticGrid=grid instanceof LinearLayout;
+        boolean completeGrid=true;
+        if(staticGrid) {
+            ViewGroup rows=(ViewGroup)grid;
+            int count=rows.getChildCount();
+            completeGrid=(count==5 || count==6) && dates==count*7 && visibleDates==dates;
+            for(int i=0;i<count;i++) {
+                View row=rows.getChildAt(i);
+                completeGrid=completeGrid && row instanceof LinearLayout && ((ViewGroup)row).getChildCount()==7;
+            }
+        }
+        View background=appView("widget_bg");
         JSONObject result=new JSONObject(); result.put("nonce",nonce);result.put("kind",kind);result.put("widget_id",widgetId);
         result.put("provider","com.notessync.app.widget."+("month".equals(kind)?"CalendarWidgetProvider":"WeeklyWidgetProvider"));
         result.put("family",family);result.put("factor",factor);result.put("font_scale",getResources().getConfiguration().fontScale);
@@ -147,8 +168,15 @@ public class HostActivity extends Activity {
         result.put("fixture_attached",attached);result.put("fixture_scroll_position",fixtureScrollPosition);result.put("requested_fixture_position",fixturePosition);result.put("expected_fixture_prefix",expected);
         result.put("matching_typography",correct);result.put("visible_fixture",found);result.put("private_text_absent",!privateLeak);
         result.put("geometry_ok",geometry);
-        result.put("ready",correct && geometry && found && !privateLeak && textCount>=8);
+        result.put("static_grid",staticGrid);result.put("complete_grid",completeGrid);
+        result.put("dates",dates);result.put("visible_dates",visibleDates);
+        result.put("background_alpha", background instanceof ImageView ? ((ImageView)background).getImageAlpha() : -1);
+        result.put("ready",correct && geometry && found && !privateLeak && textCount>=8 && completeGrid);
         return result;
+    }
+    private View appView(String name) throws Exception {
+        android.content.res.Resources resources=getPackageManager().getResourcesForApplication("com.notessync.app");
+        return widget.findViewById(resources.getIdentifier(name,"id","com.notessync.app"));
     }
     private void walk(View view,JSONArray out) throws Exception {
         if(view instanceof TextView) {

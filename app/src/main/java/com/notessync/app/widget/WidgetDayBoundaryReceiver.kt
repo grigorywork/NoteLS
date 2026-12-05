@@ -7,6 +7,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.withTimeout
 
 /** Explicit private PI can cold-start a finite update; no service, polling or wakeup alarm. */
@@ -17,10 +18,11 @@ class WidgetDayBoundaryReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         CoroutineScope(Dispatchers.IO).launch {
             try { withTimeout(8_000) {
-                CalendarWidgetProvider.refreshAll(app)
+                val month = CalendarWidgetProvider.refreshAll(app)
                 val finished = CompletableDeferred<Unit>()
                 WeeklyWidgetUpdates.request(app) { finished.complete(Unit) }
                 finished.await()
+                month.joinAll()
             } } catch (_: Exception) {
                 // Ordinary host/data/foreground events remain available after an interrupted render.
             } finally {

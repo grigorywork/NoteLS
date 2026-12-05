@@ -216,6 +216,7 @@ class NotesViewModel @JvmOverloads constructor(
                         updatedAt = nextChangeTimestamp(fresh.updatedAt), dirty = true))
                     true
                 }
+                if (committed) CalendarWidgetProvider.refreshAll(getApplication(), restore = true)
                 // Publish access only after the credential write commits, with a fresh owner check.
                 if (committed && authorization.isCurrent()) db.withTransaction {
                     val fresh = notebookDao.getById(notebook.id)
@@ -250,7 +251,10 @@ class NotesViewModel @JvmOverloads constructor(
                     true
                 }
             }
-            if (removed) biometrics.revoke(notebook.syncId) {}
+            if (removed) {
+                biometrics.revoke(notebook.syncId) {}
+                CalendarWidgetProvider.refreshAll(getApplication())
+            }
             onResult(removed)
         }
     }
