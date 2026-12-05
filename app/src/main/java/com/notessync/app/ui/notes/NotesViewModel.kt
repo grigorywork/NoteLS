@@ -142,8 +142,6 @@ class NotesViewModel @JvmOverloads constructor(
             noteDao.rawCards(buildCardQuery(key.search, key.filter, key.sort, key.protection.notebookIds,
                 key.protection.taskSyncIds, key.tasks, key.clock, ZoneId.of(key.zone), key.archiveCompleted)).map { NotesResult(key, it) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), null)
-    val notes: StateFlow<List<NoteCardEntry>> = results.map { it?.notes.orEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), emptyList())
     val nextTaskDue: StateFlow<Long?> = queryKeys.debounce(300).flatMapLatest { key ->
         if (!key.filter.isUnfinished()) flowOf(null)
         else noteDao.observeNextTaskDue(buildNextTaskDueQuery(key.search, key.protection.notebookIds,
@@ -166,21 +164,26 @@ class NotesViewModel @JvmOverloads constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), emptyMap())
 
-    internal val lockedResults: StateFlow<LockedTasksResult?> = combine(ProtectionSession.state, _filter, archiveSetting, _listSession) {
-            protection, filter, archive, session -> LockedTasksScope(filter, archive, session, protection)
-        }.flatMapLatest { key ->
-            val completed = when (key.filter) {
-                NoteFilter.Completed -> true
-                NoteFilter.Trash -> null
-                else -> if (key.archiveCompleted) false else null
-            }
-            noteDao.rawLockedTaskTargets(
-                buildLockedTaskTargetsQuery(key.protection.notebookIds, key.protection.taskSyncIds, key.filter == NoteFilter.Trash, completed)
-            ).map { LockedTasksResult(key, it) }
+    internal val lockedResults: StateFlow<LockedTasksResult?> = combine(
+        ProtectionSession.state, _filter, archiveSetting, _listSession, _query.map(String::isBlank).distinctUntilChanged()
+    ) { protection, filter, archive, session, blankSearch ->
+        val visible = when (filter) {
+            NoteFilter.All, NoteFilter.Tasks, NoteFilter.Completed, NoteFilter.Trash, is NoteFilter.Notebook -> true
+            else -> false
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), null)
-    val lockedTasks: StateFlow<List<TaskUnlockTarget>> = lockedResults.map { it?.targets.orEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), emptyList())
+        if (visible && blankSearch) LockedTasksScope(filter, archive, session, protection) else null
+    }.flatMapLatest { key ->
+        if (key == null) return@flatMapLatest flowOf(null)
+        val completed = when (key.filter) {
+            NoteFilter.Completed -> true
+            NoteFilter.Trash -> null
+            else -> if (key.archiveCompleted) false else null
+        }
+        noteDao.rawLockedTaskTargets(buildLockedTaskTargetsQuery(
+            key.protection.notebookIds, key.protection.taskSyncIds, key.filter == NoteFilter.Trash,
+            completed, (key.filter as? NoteFilter.Notebook)?.id
+        )).map { LockedTasksResult(key, it) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), null)
 
     fun onQueryChange(value: String) { _query.value = value }
     fun selectFilter(value: NoteFilter) { refreshTaskClock(); _filter.value = value }
@@ -411,25 +414,17 @@ class NotesViewModel @JvmOverloads constructor(
         internal fun escapeLike(raw: String): String =
             raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
-        fun buildLockedTasksQuery(unlockedNotebookIds: Set<Long> = emptySet(), unlockedTaskIds: Set<String> = emptySet(),
-            trash: Boolean = false, completed: Boolean? = null): SupportSQLiteQuery =
-            buildLockedTasksQueryInternal(unlockedNotebookIds, unlockedTaskIds, trash, completed = completed)
-
         fun buildLockedTaskTargetsQuery(unlockedNotebookIds: Set<Long> = emptySet(), unlockedTaskIds: Set<String> = emptySet(),
-            trash: Boolean = false, completed: Boolean? = null): SupportSQLiteQuery = buildLockedTasksQueryInternal(unlockedNotebookIds, unlockedTaskIds, trash,
-                "notes.id, notes.syncId, notes.notebookId, notes.isDeleted", completed)
-
-        private fun buildLockedTasksQueryInternal(
-            unlockedNotebookIds: Set<Long> = emptySet(),
-            unlockedTaskIds: Set<String> = emptySet(),
-            trash: Boolean = false, projection: String = "notes.*", completed: Boolean? = null
+            trash: Boolean = false, completed: Boolean? = null, notebookId: Long? = null
         ): SupportSQLiteQuery {
             val sql = StringBuilder(
-                "SELECT $projection FROM notes WHERE notes.isPurged = 0 AND notes.isDeleted = ${if (trash) 1 else 0}" +
+                "SELECT notes.id, notes.syncId, notes.notebookId, notes.isDeleted FROM notes" +
+                    " WHERE notes.isPurged = 0 AND notes.isDeleted = ${if (trash) 1 else 0}" +
                     " AND notes.isTask = 1 AND notes.isProtected = 1"
             )
             sql.append(" AND (notes.notebookId IS NULL OR notes.notebookId NOT IN (SELECT id FROM notebooks WHERE isDiary = 1))")
             val args = mutableListOf<Any>()
+            notebookId?.let { sql.append(" AND notes.notebookId = ?"); args.add(it) }
             completed?.let { sql.append(" AND notes.isCompleted = ?"); args.add(if (it) 1 else 0) }
             if (unlockedTaskIds.isNotEmpty()) {
                 sql.append(" AND notes.syncId NOT IN (${unlockedTaskIds.joinToString(",") { "?" }})")
@@ -443,7 +438,7 @@ class NotesViewModel @JvmOverloads constructor(
                 sql.append(" OR notes.notebookId IN (${unlockedNotebookIds.joinToString(",") { "?" }})")
                 args.addAll(unlockedNotebookIds)
             }
-            sql.append(") ORDER BY notes.updatedAt DESC")
+            sql.append(") ORDER BY notes.updatedAt DESC, notes.id DESC")
             return SimpleSQLiteQuery(sql.toString(), args.toTypedArray())
         }
 

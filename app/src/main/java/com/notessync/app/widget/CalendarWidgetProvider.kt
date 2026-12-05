@@ -9,7 +9,6 @@ import android.os.Bundle
 import android.util.Log
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.settings.SettingsRepository
-import com.notessync.app.ui.calendar.CalendarMath
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -115,16 +114,16 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         private fun frame(context: Context, manager: AppWidgetManager, id: Int): MonthWidgetFrame {
             val today = LocalDate.now()
             val month = YearMonth.from(today).plusMonths(offset(context, id).toLong())
-            val defaultDay = CalendarMath.initialSelection(month, today).toEpochDay()
-            val rows = CalendarWidgetViews.rows(month)
-            val first = rows.first().first().date.toEpochDay()
-            val last = rows.last().last().date.toEpochDay()
-            val selected = prefs(context).getLong(keyDay(id), defaultDay).takeIf { it in first..last } ?: defaultDay
+            val requestedDay = prefs(context).getLong(keyDay(id), Long.MIN_VALUE)
             val settings = SettingsRepository.get(context).state.value
-            val height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 400)
+            val options = manager.getAppWidgetOptions(id)
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 400)
                 .takeIf { it in 240..4096 } ?: 400
-            return MonthWidgetFrame(month, today, selected, CompactWidgetPreferences.from(settings),
-                settings.calendarWidgetTypography, height, context.resources.configuration.toString())
+            // The launcher reports the content width after its own padding.
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320)
+                .takeIf { it in 1..4096 } ?: 320
+            return MonthWidgetFrame(month, today, requestedDay, CompactWidgetPreferences.from(settings),
+                settings.calendarWidgetTypography, height, context.resources.configuration.toString(), width)
         }
 
         /** Deliver the complete date grid synchronously on bind or navigation. Only notes need Room. */
@@ -139,12 +138,9 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             }
             val job = scope.launch(start = CoroutineStart.LAZY) {
                 if (!force) delay(EDIT_DEBOUNCE_MS)
-                val rows = CalendarWidgetViews.rows(current.month)
-                val first = rows.first().first().date.toEpochDay()
-                val last = rows.last().last().date.toEpochDay()
-                val days = readDays(app, first, last) ?: run {
+                val days = readDays(app, current.firstDay, current.lastDay) ?: run {
                     delay(300)
-                    readDays(app, first, last).orEmpty()
+                    readDays(app, current.firstDay, current.lastDay).orEmpty()
                 }
                 val snapshot = Snapshot(current, days)
                 synchronized(lock) publish@{

@@ -216,8 +216,8 @@ fun NotesListScreen(
             if (onCreateEntry != null) onCreateEntry(task, creationNotebook) else onOpenEditor(-1L, task)
         }
     }
-    val lockedTasks = lockedResult?.takeIf {
-        it.scope.filter == filter && it.scope.archiveCompleted == displaySettings.archiveCompletedTasks &&
+    val visibleLockedTasks = lockedResult?.takeIf {
+        query.isBlank() && it.scope.filter == filter && it.scope.archiveCompleted == displaySettings.archiveCompletedTasks &&
             it.scope.session == listSession && it.scope.protection == protectionState
     }?.targets.orEmpty()
 
@@ -413,16 +413,6 @@ fun NotesListScreen(
     }
 
     var deleteCandidate by remember { mutableStateOf<NoteCardEntry?>(null) }
-
-    val notebookFilterId = (filter as? NoteFilter.Notebook)?.id
-    val visibleLockedTasks = if (query.isBlank()) {
-        lockedTasks.filter { task ->
-            filter == NoteFilter.All || filter == NoteFilter.Tasks || filter == NoteFilter.Completed || filter == NoteFilter.Trash ||
-                (notebookFilterId != null && task.notebookId == notebookFilterId)
-        }
-    } else {
-        emptyList()
-    }
 
     LaunchedEffect(deletedNoteEvents) {
         deletedNoteEvents?.collect { event ->

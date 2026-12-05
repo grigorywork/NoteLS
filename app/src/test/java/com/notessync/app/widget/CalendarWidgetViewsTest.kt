@@ -50,7 +50,7 @@ class CalendarWidgetViewsTest {
         assertEquals(31, launch.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
         assertFalse(launch.getBooleanExtra(QuickNoteActivity.EXTRA_QUICK_ADD, true))
         val august = YearMonth.of(2026, 8)
-        CalendarWidgetViews.build(app, 31, frame.copy(month = august, selected = august.atDay(1).toEpochDay()), emptyMap())
+        CalendarWidgetViews.build(app, 31, frame.copy(month = august, requestedDay = august.atDay(1).toEpochDay()), emptyMap())
             .reapply(app, root)
         assertEquals(6, grid.childCount)
         assertTrue((0 until grid.childCount).all { (grid.getChildAt(it) as ViewGroup).childCount == 7 })

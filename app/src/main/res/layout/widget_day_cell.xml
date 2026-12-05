@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/day_cell_root" android:layout_width="0dp" android:layout_height="match_parent"
     android:layout_weight="1" android:orientation="vertical" android:gravity="top|center_horizontal"
-    android:background="@drawable/widget_month_cell" android:paddingHorizontal="2dp">
+    android:background="@drawable/widget_month_cell" android:paddingHorizontal="@dimen/widget_month_cell_padding">
 
     <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
         <ImageView android:id="@+id/day_highlight" android:layout_width="24dp" android:layout_height="match_parent"

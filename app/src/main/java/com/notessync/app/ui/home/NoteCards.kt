@@ -311,22 +311,29 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
         var previousLayout by rememberSaveable { mutableStateOf(layout) }
         var anchorIndex by rememberSaveable { mutableIntStateOf(state.firstVisibleItemIndex) }
         var anchorKey by rememberSaveable { mutableStateOf<String?>(null) }
+        var anchorAtStart by rememberSaveable { mutableStateOf(!state.canScrollBackward) }
         LaunchedEffect(layout, columns, state) {
             if (previousLayout != layout || previousColumns != columns) {
                 if (keys.isNotEmpty()) {
                     val position = anchorKey?.let(keys::indexOf) ?: -1
-                    state.scrollToItem(if (position >= 0) position else anchorIndex.coerceIn(keys.indices))
+                    val revealFirstDay = previousLayout != layout && byDay && anchorAtStart
+                    state.scrollToItem(when {
+                        revealFirstDay -> 0
+                        position >= 0 -> position
+                        else -> anchorIndex.coerceIn(keys.indices)
+                    })
                 }
                 previousLayout = layout
                 previousColumns = columns
             }
             snapshotFlow {
                 state.layoutInfo.visibleItemsInfo.firstOrNull { (it.key as? String)?.startsWith("day-") == false }
-                    ?.let { it.key as String to it.index }
+                    ?.let { Triple(it.key as String, it.index, !state.canScrollBackward) }
             }.collect { anchor ->
                 if (anchor != null) {
                     anchorKey = anchor.first
                     anchorIndex = anchor.second
+                    anchorAtStart = anchor.third
                 }
             }
         }

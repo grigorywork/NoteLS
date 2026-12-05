@@ -21,13 +21,28 @@ internal object CalendarWidgetText {
 
     /** Measure the single-line slots that fit inside each equally sized week row. */
     fun cellLayout(context: Context, typography: CalendarWidgetTypography,
-        previews: Iterable<CharSequence>): CellLayout {
-        fun measured(text: CharSequence, baseSp: Float, bold: Boolean) =
-            lineHeight(context, typography, text, baseSp, bold)
-        val number = measured("28", 13f, true)
-        val preview = maxOf(measured("AaЯя", 11f, false),
-            previews.maxOfOrNull { measured(it, 11f, false) } ?: 0)
+        numberSp: Float, previews: Sequence<String>): CellLayout {
+        val number = lineHeight(context, typography, "28", numberSp, bold = true)
+        val preview = maxOf(lineHeight(context, typography, "AaЯя", 11f),
+            previews.distinct().maxOfOrNull { lineHeight(context, typography, it, 11f) } ?: 0)
         return CellLayout(number, preview)
+    }
+
+    fun fittingSp(context: Context, typography: CalendarWidgetTypography, samples: List<String>, baseSp: Float,
+        widthPx: Int, bold: Boolean = false, heightPx: Int = Int.MAX_VALUE): Float {
+        val paint = textPaint(context, typography, baseSp, bold)
+        val widest = samples.maxOf { paint.measureText(it) }.coerceAtLeast(1f)
+        val metrics = paint.fontMetricsInt
+        val lineHeight = (metrics.bottom - metrics.top).coerceAtLeast(1).toFloat()
+        // Weighted columns and TextView font padding are rounded to whole pixels.
+        val fraction = minOf(1f, (widthPx - 1).coerceAtLeast(1) / widest,
+            (heightPx - 1).coerceAtLeast(1) / lineHeight)
+        if (fraction == 1f) return baseSp
+        val display = context.resources.displayMetrics
+        val pixels = paint.textSize * fraction
+        val sp = if (Build.VERSION.SDK_INT >= 34) TypedValue.deriveDimension(TypedValue.COMPLEX_UNIT_SP, pixels, display)
+            else pixels / display.scaledDensity
+        return sp / typography.size.scale
     }
 
     /** Measure the exact IPC-styled document, retaining the date/preview paragraph boundary.
@@ -65,21 +80,23 @@ internal object CalendarWidgetText {
 
     private fun nativeLayout(context: Context, typography: CalendarWidgetTypography, text: CharSequence,
         baseSp: Float, bold: Boolean): StaticLayout {
-        // Match RemoteViews TextView's text paint and locale, including metric-affecting spans.
-        val paint = TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            density = context.resources.displayMetrics.density
-            textLocales = context.resources.configuration.locales
-            typeface = Typeface.create(typography.font.family, if (bold) Typeface.BOLD else Typeface.NORMAL)
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
-                baseSp * typography.size.scale, context.resources.displayMetrics)
-        }
-        val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, 1_000_000)
+        val builder = StaticLayout.Builder.obtain(text, 0, text.length, textPaint(context, typography, baseSp, bold), 1_000_000)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(true)
             .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
         if (Build.VERSION.SDK_INT >= 28) builder.setUseLineSpacingFromFallbacks(true)
         return builder.build()
     }
+
+    private fun textPaint(context: Context, typography: CalendarWidgetTypography, baseSp: Float, bold: Boolean): TextPaint =
+        // Match RemoteViews TextView's text paint and locale, including metric-affecting spans.
+        TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            density = context.resources.displayMetrics.density
+            textLocales = context.resources.configuration.locales
+            typeface = Typeface.create(typography.font.family, if (bold) Typeface.BOLD else Typeface.NORMAL)
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
+                baseSp * typography.size.scale, context.resources.displayMetrics)
+        }
 
     fun styled(text: CharSequence, typography: CalendarWidgetTypography): CharSequence {
         val family = typography.font.family ?: return text

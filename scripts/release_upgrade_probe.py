@@ -138,7 +138,7 @@ def read_upgraded_board(fixture):
             connection.close()
 
 
-def install_over_existing_month(candidate, output, candidate_code):
+def install_over_existing_month(candidate, output, candidate_code, previous_static):
     """Keep the original live widget attached while replacing the APK."""
     import release_calendar_typography_probe as widget
 
@@ -167,8 +167,8 @@ def install_over_existing_month(candidate, output, candidate_code):
         widget.tap("Зелёные и зачёркнутые")
         widget.tap("35%")
         host.prepare()
-        before = widget.host_snapshot("month", "default", 1.0, "before", alpha=89)
-        assert not before["static_grid"]
+        before = widget.host_snapshot("month", "default", 1.0, "before", static_month=previous_static, alpha=89)
+        assert before["static_grid"] is previous_static
         install = ui.adb("install", "-r", candidate)
         assert install.strip().endswith("Success"), install
         require_installed_code(candidate_code)
@@ -229,8 +229,9 @@ def main():
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
 
     month_upgrade = None
-    if (args.previous_code, args.candidate_code) == (106, 107):
-        month_upgrade = install_over_existing_month(candidate, args.output, args.candidate_code)
+    if (args.previous_code, args.candidate_code) in {(106, 107), (107, 108)}:
+        month_upgrade = install_over_existing_month(candidate, args.output, args.candidate_code,
+                                                    previous_static=args.previous_code >= 107)
     else:
         install = ui.adb("install", "-r", candidate)
         assert install.strip().endswith("Success"), install

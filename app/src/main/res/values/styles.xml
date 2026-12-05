@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <dimen name="widget_month_padding">8dp</dimen>
+    <dimen name="widget_month_title_padding">4dp</dimen>
+    <dimen name="widget_month_cell_padding">2dp</dimen>
+    <dimen name="widget_month_action_width">44dp</dimen>
+
     <!-- Подпись дня недели в шапке виджета (Этап 8). -->
     <style name="WidgetWeekday">
         <item name="android:layout_width">0dp</item>
@@ -14,7 +19,7 @@
     </style>
     <!-- These glyphs act as icons and retain a fixed size inside the touch targets. -->
     <style name="WidgetMonthAction">
-        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_width">@dimen/widget_month_action_width</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:gravity">center</item>
         <item name="android:textSize">24dp</item>

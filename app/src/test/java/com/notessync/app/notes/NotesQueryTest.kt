@@ -74,7 +74,7 @@ class NotesQueryTest {
 
     @Test
     fun lockedTaskPlaceholdersHideProtectedNotebookContents() {
-        val query = NotesViewModel.buildLockedTasksQuery(
+        val query = NotesViewModel.buildLockedTaskTargetsQuery(
             unlockedNotebookIds = setOf(7L),
             unlockedTaskIds = setOf("task-1", "task-2")
         )

@@ -27,18 +27,25 @@ import kotlin.math.roundToInt
 internal data class MonthWidgetFrame(
     val month: YearMonth,
     val today: LocalDate,
-    val selected: Long,
+    private val requestedDay: Long,
     val preferences: CompactWidgetPreferences,
     val typography: CalendarWidgetTypography,
     val heightDp: Int,
-    val configuration: String = ""
-)
+    val configuration: String = "",
+    val widthDp: Int = 320
+) {
+    val weeks = CalendarWidgetViews.rows(month)
+    val firstDay = weeks.first().first().date.toEpochDay()
+    val lastDay = weeks.last().last().date.toEpochDay()
+    val selected = requestedDay.takeIf { it in firstDay..lastDay } ?: CalendarMath.initialSelection(month, today).toEpochDay()
+}
 
 internal object CalendarWidgetViews {
     private val weekdayIds = intArrayOf(R.id.widget_weekday_mon, R.id.widget_weekday_tue, R.id.widget_weekday_wed,
         R.id.widget_weekday_thu, R.id.widget_weekday_fri, R.id.widget_weekday_sat, R.id.widget_weekday_sun)
     private val weekdayLabels = arrayOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
     private val previewIds = intArrayOf(R.id.day_entries, R.id.day_entries_second, R.id.day_entries_third, R.id.day_entries_more)
+    private val twoDigitDates = (10..31).map(Int::toString)
 
     fun rows(month: YearMonth) = CalendarMath.grid(month).chunked(7).let { weeks ->
         if (weeks.last().none { it.inMonth }) weeks.dropLast(1) else weeks
@@ -49,15 +56,31 @@ internal object CalendarWidgetViews {
         val language = frame.preferences.language
         val locale = language.locale
         val typography = frame.typography
+        val resources = context.resources
+        val density = resources.displayMetrics.density
+        val padding = resources.getDimensionPixelSize(R.dimen.widget_month_padding)
+        val gridWidth = (frame.widthDp * density).roundToInt() - 2 * padding
+        val columnWidth = gridWidth / 7
+        val compactHeader = frame.widthDp <= 240
         val monthName = frame.month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
             .replaceFirstChar { it.uppercase(locale) }
-        // A short title fits alongside the four actions on a 240dp launcher.
-        val title = if (frame.month.year == frame.today.year) monthName else "$monthName ${frame.month.year}"
-        CalendarWidgetText.set(views, R.id.widget_month_title, title, 16f, typography)
+        val title = when {
+            compactHeader -> frame.month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale)
+                .replaceFirstChar { it.uppercase(locale) }
+            frame.month.year == frame.today.year -> monthName
+            else -> "$monthName ${frame.month.year}"
+        }
+        val titleSp = if (compactHeader) {
+            val titleWidth = gridWidth - 4 * resources.getDimensionPixelSize(R.dimen.widget_month_action_width) -
+                resources.getDimensionPixelSize(R.dimen.widget_month_title_padding)
+            CalendarWidgetText.fittingSp(context, typography, listOf(title), 16f, titleWidth, bold = true)
+        } else 16f
+        CalendarWidgetText.set(views, R.id.widget_month_title, title, titleSp, typography)
         views.setContentDescription(R.id.widget_month_title, "$monthName, ${frame.month.year}")
         val labels = weekdayLabels.map { UiCatalog.translate(language, it) }
+        val weekdaySp = if (compactHeader) CalendarWidgetText.fittingSp(context, typography, labels, 12f, columnWidth) else 12f
         weekdayIds.forEachIndexed { index, viewId ->
-            CalendarWidgetText.set(views, viewId, labels[index], 12f, typography)
+            CalendarWidgetText.set(views, viewId, labels[index], weekdaySp, typography)
         }
         views.setInt(R.id.widget_bg, "setImageAlpha", (frame.preferences.alpha * 255).roundToInt())
         views.setContentDescription(R.id.widget_prev, UiCatalog.translate(language, "Предыдущий месяц"))
@@ -71,16 +94,19 @@ internal object CalendarWidgetViews {
         views.setOnClickPendingIntent(R.id.widget_menu_button, activity(context, id, menu))
         views.setOnClickPendingIntent(R.id.widget_add, openDay(context, id, frame.selected, quick = true))
 
-        val weeks = rows(frame.month)
+        val weeks = frame.weeks
         val previews = days.mapValues { (_, day) -> WidgetDayPreview.lines(day.previews(), day.total, language) }
-        val metrics = CalendarWidgetText.cellLayout(context, typography, previews.values.flatten().map { it.text })
-        val density = context.resources.displayMetrics.density
-        val titleHeight = CalendarWidgetText.lineHeight(context, typography, title, 16f, bold = true)
+        val titleHeight = CalendarWidgetText.lineHeight(context, typography, title, titleSp, bold = true)
             .coerceAtLeast((48 * density).roundToInt())
-        val weekdaysHeight = labels.maxOf { CalendarWidgetText.lineHeight(context, typography, it, 12f) }
+        val weekdaysHeight = labels.maxOf { CalendarWidgetText.lineHeight(context, typography, it, weekdaySp) }
             .coerceAtLeast((28 * density).roundToInt())
-        val gridHeight = ((frame.heightDp - 8) * density).roundToInt() - titleHeight - weekdaysHeight
+        val gridHeight = (frame.heightDp * density).roundToInt() - padding - titleHeight - weekdaysHeight
         val rowHeight = gridHeight / weeks.size
+        val numberWidth = columnWidth - 2 * resources.getDimensionPixelSize(R.dimen.widget_month_cell_padding)
+        val numberSp = CalendarWidgetText.fittingSp(context, typography, twoDigitDates, 13f,
+            numberWidth, bold = true, heightPx = rowHeight)
+        val metrics = CalendarWidgetText.cellLayout(context, typography, numberSp,
+            previews.values.asSequence().flatten().map(WidgetPreviewLine::text))
         val visibleLines = ((rowHeight - metrics.numberHeight - density.roundToInt()) / metrics.previewHeight)
             .coerceIn(0, previewIds.size)
         val dateDescription = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
@@ -90,7 +116,7 @@ internal object CalendarWidgetViews {
             week.forEach { cell ->
                 val day = cell.date.toEpochDay()
                 val dayViews = RemoteViews(context.packageName, R.layout.widget_day_cell)
-                CalendarWidgetText.set(dayViews, R.id.day_number, cell.date.dayOfMonth.toString(), 13f, typography)
+                CalendarWidgetText.set(dayViews, R.id.day_number, cell.date.dayOfMonth.toString(), numberSp, typography)
                 dayViews.setInt(R.id.day_number, "setHeight", metrics.numberHeight)
                 dayViews.setInt(R.id.day_number, "setMaxLines", 1)
                 val numberColor = when {
