@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Verify the candidate and prepare its test runtime
         env:
-          CANDIDATE: 6e7c9a2f8b9a3a9b1f46812e4ec82a1da7acf04a
+          CANDIDATE: e90b5f568f65ebe3381144075e32aa2f9b455851
         run: |
           git fetch --no-tags --depth=1 origin "$CANDIDATE"
           git diff --exit-code "$CANDIDATE" -- app desktop shared scripts
@@ -62,6 +62,7 @@ jobs:
           apk=app/build/outputs/apk/debug/app-debug.apk
           printf 'APK_SHA256=%s\n' "$(sha256sum "$apk" | cut -d ' ' -f1)" >> "$GITHUB_ENV"
       - name: Enable emulator KVM access
+        id: kvm
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -80,6 +81,7 @@ jobs:
             adb shell pm clear com.notessync.app
             PYTHONPATH=scripts python3 .github/ci/month-widget-narrow-observation.py --apk app/build/outputs/apk/debug/app-debug.apk --expected-sha256 "$APK_SHA256" --image 28 --output month-debug-evidence/api28-narrow
       - name: Inspect retained debug widget on API 35
+        if: ${{ !cancelled() && steps.kvm.outcome == 'success' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
