@@ -14,6 +14,8 @@ import android.widget.*;
 import org.json.*;
 import java.io.*;
 import java.time.*;
+import java.time.format.TextStyle;
+import java.util.Locale;
 
 public class HostActivity extends Activity {
     private static final String OLD="Previous date snapshot";
@@ -36,11 +38,48 @@ public class HostActivity extends Activity {
     };host.startListening();dispatch(getIntent());}
     @Override public void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);dispatch(intent);}
     @Override public void onDestroy(){generation++;handler.removeCallbacksAndMessages(null);host.stopListening();super.onDestroy();}
-    private String title(){
-        if(widget==null)return "";
-        try {int id=getPackageManager().getResourcesForApplication("com.notessync.app").getIdentifier("widget_month_title","id","com.notessync.app");
-            View v=widget.findViewById(id);return v instanceof TextView?((TextView)v).getText().toString():"";
-        }catch(Exception e){throw new IllegalStateException(e);}
+    private int appId(String name) throws Exception {
+        return getPackageManager().getResourcesForApplication("com.notessync.app")
+            .getIdentifier(name,"id","com.notessync.app");
+    }
+    private TextView titleView() throws Exception {
+        if(widget==null)return null;
+        View view=widget.findViewById(appId("widget_month_title"));
+        return view instanceof TextView?(TextView)view:null;
+    }
+    private String title() throws Exception {
+        TextView view=titleView();
+        return view==null?"":view.getText().toString();
+    }
+    private String titleDescription() throws Exception {
+        TextView view=titleView();
+        return view==null||view.getContentDescription()==null?"":view.getContentDescription().toString();
+    }
+    private boolean currentMonth(YearMonth now) throws Exception {
+        if(widget==null)return false;
+        View grid=widget.findViewById(appId("calendar_grid"));
+        String header=title();
+        if(grid instanceof GridView)return header.contains(Integer.toString(now.getYear()));
+        if(!(grid instanceof LinearLayout) || !titleDescription().equals(header+", "+now.getYear()))return false;
+        String russian=now.getMonth().getDisplayName(TextStyle.FULL_STANDALONE,Locale.forLanguageTag("ru"));
+        String english=now.getMonth().getDisplayName(TextStyle.FULL_STANDALONE,Locale.ENGLISH);
+        if(!header.equalsIgnoreCase(russian) && !header.equalsIgnoreCase(english))return false;
+
+        LocalDate first=now.atDay(1).minusDays(now.atDay(1).getDayOfWeek().getValue()-1);
+        int rows=now.atEndOfMonth().isAfter(first.plusDays(34))?6:5;
+        ViewGroup calendar=(ViewGroup)grid;
+        if(calendar.getChildCount()!=rows)return false;
+        int dateId=appId("day_number");
+        for(int row=0;row<rows;row++){
+            View week=calendar.getChildAt(row);
+            if(!(week instanceof ViewGroup) || ((ViewGroup)week).getChildCount()!=7)return false;
+            for(int column=0;column<7;column++){
+                View day=((ViewGroup)week).getChildAt(column).findViewById(dateId);
+                String expected=Integer.toString(first.plusDays(7L*row+column).getDayOfMonth());
+                if(!(day instanceof TextView) || !expected.contentEquals(((TextView)day).getText()))return false;
+            }
+        }
+        return true;
     }
     private boolean old(View view){if(view instanceof TextView&&OLD.contentEquals(((TextView)view).getText()))return true;
         if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)if(old(((ViewGroup)view).getChildAt(i)))return true;return false;}
@@ -77,12 +116,14 @@ public class HostActivity extends Activity {
             final long deadline=SystemClock.uptimeMillis()+15000;
             handler.postDelayed(new Runnable(){public void run(){if(current!=generation)return;
                 try {
-                    boolean ready="delete".equals(mode)||("stale".equals(mode)?widget.updates==0&&old(widget):widget.updates>0&&title().contains(Integer.toString(YearMonth.now().getYear()))&&!old(widget));
+                    boolean currentHeaderAndDates=!"delete".equals(mode)&&!"stale".equals(mode)&&currentMonth(YearMonth.now());
+                    boolean ready="delete".equals(mode)||("stale".equals(mode)?widget.updates==0&&old(widget):widget.updates>0&&currentHeaderAndDates&&!old(widget));
                     if(!ready&&SystemClock.uptimeMillis()<deadline){handler.postDelayed(this,200);return;}
                     JSONObject value=new JSONObject();long now=System.currentTimeMillis();ZoneId zone=ZoneId.systemDefault();
                     value.put("status",ready?"success":"failure");value.put("nonce",nonce);value.put("mode",mode);
                     JSONArray owned=new JSONArray();for(int id:host.getAppWidgetIds())owned.put(id);value.put("owned_ids",owned);
                     value.put("widget_id",widgetId);value.put("updates",widget.updates);value.put("stale_visible",old(widget));value.put("title",title());
+                    value.put("title_description",titleDescription());value.put("current_header_and_dates",currentHeaderAndDates);
                     value.put("host_pid",android.os.Process.myPid());value.put("zone",zone.getId());value.put("native_now",now);
                     value.put("next_midnight",Instant.ofEpochMilli(now).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli());
                     save(value);
