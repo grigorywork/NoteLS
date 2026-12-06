@@ -1,0 +1,74 @@
+name: NoteLS 1.10.90 synchronization audit with desktop
+on:
+  push:
+    branches: [codex/notels-perf-sync-111-peer-audit]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android-peer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Select the latest verified Android release
+        id: android-baseline
+        run: |
+          echo 'source=9b8ca39eee60e2ee56604c7fc8b6a7072e332f13' >> "$GITHUB_OUTPUT"
+          echo 'signed_run=47682950002' >> "$GITHUB_OUTPUT"
+          echo 'apk_sha256=ca34ba8d445580fcd5b66c7e066cfeb2d36f0a9d502a655dae49e99e54a55c49' >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.android-baseline.outputs.signed_run }}
+          name: NoteLS-permanent-signature-${{ steps.android-baseline.outputs.source }}
+          path: android-release
+      - name: Verify the Android release and enable emulator KVM access
+        env:
+          APK_SHA256: ${{ steps.android-baseline.outputs.apk_sha256 }}
+        run: |
+          shopt -s nullglob
+          apks=(android-release/NoteLS-*-permanent-signature.apk)
+          test "${#apks[@]}" -eq 1
+          mv -- "${apks[0]}" android-release/peer.apk
+          printf '%s  %s\n' "$APK_SHA256" android-release/peer.apk | sha256sum --check
+          certificates=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android-release/peer.apk)
+          grep -Fx "Signer #1 certificate SHA-256 digest: $(cat .github/signing-certificate.sha256)" <<< "$certificates"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Check connection limits and interrupted metadata
+        run: |
+          set -o pipefail
+          BASELINE_TREE=4b43448dfd60f9603a56f97a60955b432628378d
+          git fetch --no-tags --depth=1 origin "$BASELINE_TREE"
+          git diff --exit-code "$BASELINE_TREE" -- app desktop shared scripts
+          python3 scripts/prepare_robolectric_runtime.py
+          install -D .github/ci/audit/SyncTransferBudgetAuditTest.kt \
+            app/src/test/java/com/notessync/app/sync/SyncTransferBudgetAuditTest.kt
+          ./gradlew :app:testDebugUnitTest --tests '*SyncTransferBudgetAuditTest' \
+            --tests '*SyncChangeBatchTest' --max-workers=2 --console=plain --no-daemon 2>&1 | tee sync-budget.log
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: python3 scripts/windows_port_phone_probe.py --apk android-release/peer.apk --output peer-evidence
+      - name: Upload signed Android peer results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: notels-perf-sync-111-peer-audit
+          path: |
+            peer-evidence/
+            desktop/build/reports/tests/androidPeerTest/
+            app/build/test-results/testDebugUnitTest/
+            sync-budget.log
