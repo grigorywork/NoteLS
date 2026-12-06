@@ -291,6 +291,14 @@ def open_result(number, root):
     return two_photos()
 
 
+def leave_note():
+    def back_arrow(root):
+        return path_matching(root, lambda node: node.get('content-desc') == 'Назад' and ui.bounds(node))
+    root = ui.wait_for_root(ui.PACKAGE, back_arrow, description='editor navigation arrow')
+    tap_path(back_arrow(root))
+    ui.wait_for_control('Новая заметка')
+
+
 def change_photo_width():
     ui.tap_when_ready('Размеры фото')
     ui.tap_when_ready('Уменьшить ширину')
@@ -439,14 +447,12 @@ def main():
                 ui.snapshot(f'note-{number:05d}-photos', expected_package=ui.PACKAGE)
                 if number == 5_350:
                     _, sample['find_inside_long_note'] = monitor.measure(lambda: find_tail(number), collect_pss=True)
-                    ui.tap_when_ready('Назад')
-                    ui.wait_for_control('Новая заметка')
+                    leave_note()
                     open_result(number, search(number, fixture.note_title(number)))
                     _, sample['audio_playback'] = monitor.measure(playback, collect_pss=True)
                     _, sample['edit_photo_width'] = monitor.measure(change_photo_width)
                     value, sample['edit_inline_table'] = monitor.measure(lambda: edit_cell(number), collect_pss=True)
-                    ui.tap_when_ready('Назад')
-                    ui.wait_for_control('Новая заметка')
+                    leave_note()
                     reopened, sample['reopen_edited_note'] = monitor.measure(
                         lambda: open_result(number, search(number, fixture.note_title(number))), collect_pss=True)
                     width = lambda box: box[2] - box[0]
@@ -456,8 +462,7 @@ def main():
                     ui.wait_for_control(value)
                     ui.snapshot('edited-note-reopened', expected_package=ui.PACKAGE, required_text=value)
                     sample['edited_table_value'] = value
-                ui.tap_when_ready('Назад')
-                ui.wait_for_control('Новая заметка')
+                leave_note()
                 write_report()
         report['loaded_foreground_battery'] = battery_report(args.output, 'loaded-foreground')
         report['used_storage'] = app_size()
