@@ -70,12 +70,13 @@ def require_installed_code(code):
     )
 
 
-def create_legacy_table():
+def create_existing_table(inline):
     ui.tap_when_ready(TITLE)
     ui.tap_when_ready("Таблица")
     ui.tap_when_ready("Добавить")
     enter_text("Строка 1, столбец 1", TABLE_TEXT)
-    ui.tap_when_ready("Закрыть таблицу")
+    if not inline:
+        ui.tap_when_ready("Закрыть таблицу")
     ui.tap_when_ready("Назад")
     ui.wait_for_control("Новая заметка")
 
@@ -230,10 +231,10 @@ def main():
     ui.wait_for_control(TITLE)
 
     pair = (args.previous_code, args.candidate_code)
-    inline_upgrade = pair == (109, 110)
-    icon_upgrade = pair in {(108, 109), (109, 110)}
+    inline_upgrade = pair in {(109, 110), (110, 111)}
+    icon_upgrade = pair == (108, 109) or inline_upgrade
     if inline_upgrade:
-        create_legacy_table()
+        create_existing_table(inline=args.previous_code >= 110)
     ui.open_settings()
     ui.tap_when_ready("Тёмная")
     ui.wait_pref("theme_mode", "DARK")
@@ -251,7 +252,7 @@ def main():
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
 
     month_upgrade = None
-    if pair in {(106, 107), (107, 108), (108, 109), (109, 110)}:
+    if pair in {(106, 107), (107, 108), (108, 109)} or inline_upgrade:
         month_upgrade = install_over_existing_month(candidate, args.output, args.candidate_code,
                                                     previous_static=args.previous_code >= 107)
     else:

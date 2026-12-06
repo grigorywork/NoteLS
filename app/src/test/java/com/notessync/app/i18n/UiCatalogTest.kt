@@ -1,6 +1,5 @@
 package com.notessync.app.i18n
 
-import com.notessync.app.notes.photos.PhotoHandle
 import com.notessync.app.settings.*
 import com.notessync.app.ui.common.formatBytes
 import com.notessync.app.ui.tasks.*
@@ -37,14 +36,16 @@ class UiCatalogTest {
     }
     @Test fun `already initialized label objects follow language in both directions without changing ids`() {
         UiStrings.language = UiLanguage.RUSSIAN
-        val color = taskColorOptions.first(); val font = AppFont.SYSTEM; val priority = TaskPriority.HIGH; val handle = PhotoHandle.TOP_LEFT
+        val color = taskColorOptions.first(); val font = AppFont.SYSTEM; val priority = TaskPriority.HIGH
         UiStrings.language = UiLanguage.ENGLISH
         assertEquals("Violet", color.label); assertEquals("Default", font.label)
-        assertEquals("High", priority.label); assertEquals("Top left corner", handle.label)
+        assertEquals("High", priority.label)
+        assertEquals("Width 90%", uiText("Ширина %1\$s%", 90))
         assertEquals("Manual only", BackupFrequency.MANUAL.label)
         UiStrings.language = UiLanguage.RUSSIAN
         assertEquals("Фиолетовый", color.label); assertEquals("Стандартный", font.label)
-        assertEquals("Высокий", priority.label); assertEquals("Левый верхний угол", handle.label)
+        assertEquals("Высокий", priority.label)
+        assertEquals("Ширина 90%", uiText("Ширина %1\$s%", 90))
         assertEquals("violet", color.key); assertEquals(3, priority.value); assertEquals("SYSTEM", font.name)
     }
     @Test fun `byte formatting follows UI language without changing the device locale`() {

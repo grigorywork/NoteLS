@@ -27,7 +27,7 @@ internal class EditorUiState {
             formatting = value
             if (value != null) popup = EditorPopup.FORMAT else if (popup == EditorPopup.FORMAT) popup = null
         }
-    var showPhotoMenu: Boolean
+    var showInsertMenu: Boolean
         get() = popup == EditorPopup.INSERT
         set(value) { toggle(EditorPopup.INSERT, value) }
     var showAddTable by mutableStateOf(false)

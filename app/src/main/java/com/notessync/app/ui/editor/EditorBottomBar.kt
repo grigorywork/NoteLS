@@ -65,7 +65,7 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
             actions = editorFormattingActions(viewModel), enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.previewMode,
             showTables = settingsState.showTables, hasTables = !viewModel.tables?.blocks.isNullOrEmpty(),
             onTable = { ui.dismissMenus(); if (viewModel.tables?.blocks.isNullOrEmpty()) ui.showAddTable = true else ui.popup = EditorPopup.TABLES },
-            onInsert = { ui.showPhotoMenu = true }, board = boardTools)
+            onInsert = { ui.showInsertMenu = true }, board = boardTools)
         DropdownMenu(ui.popup == EditorPopup.TABLES, { ui.dismissMenus() }) {
             DropdownMenuItem(text = { Text(uiText("Новая таблица")) }, onClick = { ui.dismissMenus(); ui.showAddTable = true })
             viewModel.tables?.blocks.orEmpty().forEachIndexed { index, table ->
@@ -73,7 +73,7 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
                     onClick = { ui.dismissMenus(); onTableSelected(table.id) })
             }
         }
-        DropdownMenu(expanded = ui.showPhotoMenu, onDismissRequest = { ui.showPhotoMenu = false }) {
+        DropdownMenu(expanded = ui.showInsertMenu, onDismissRequest = { ui.showInsertMenu = false }) {
             if (!viewModel.hasDrawing) DropdownMenuItem(text = { Text(uiText("Добавить рисунок")) },
                 enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
                 onClick = { ui.dismissMenus(); viewModel.addDrawing() })
@@ -90,15 +90,15 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
             if (viewModel.reminderAt != null) DropdownMenuItem(text = { Text(uiText("Убрать напоминание")) },
                 onClick = { ui.dismissMenus(); viewModel.clearReminder() })
             if (settingsState.audioRecording) DropdownMenuItem(text = { Text(uiText("Записать аудио")) }, leadingIcon = { Icon(Icons.Default.Mic, null) }, onClick = {
-                ui.showPhotoMenu = false
+                ui.showInsertMenu = false
                 onRecordAudio()
             })
             DropdownMenuItem(text = { Text(uiText("Из галереи")) }, leadingIcon = { Icon(Icons.Default.PhotoLibrary, null) }, onClick = {
-                ui.showPhotoMenu = false
+                ui.showInsertMenu = false
                 onGallery()
             })
             if (settingsState.cameraCapture) DropdownMenuItem(text = { Text(uiText("Снять фото")) }, leadingIcon = { Icon(Icons.Default.CameraAlt, null) }, onClick = {
-                ui.showPhotoMenu = false
+                ui.showInsertMenu = false
                 onCamera()
             })
         }

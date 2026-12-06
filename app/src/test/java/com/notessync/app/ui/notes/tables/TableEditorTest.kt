@@ -2,6 +2,7 @@ package com.notessync.app.ui.notes.tables
 
 import android.app.Application
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
@@ -42,7 +43,7 @@ class TableEditorTest {
         compose.setContent { MaterialTheme {
             Box(Modifier.requiredSize(320.dp, 400.dp)) {
                 TableGrid(model.value.blocks.single(), { ref, _, value -> model.value = model.value.editCell(ref, value.text) },
-                    { _, _, _ -> }, { _, _, _ -> }, restoreVersion = restore.longValue,
+                    { _, _, _ -> }, { _, _, _ -> }, modifier = Modifier.fillMaxSize(), restoreVersion = restore.longValue,
                     restoreCell = restoredCell.value, restoreSelection = EditorSelection(0))
             }
         } }
@@ -71,7 +72,8 @@ class TableEditorTest {
             Box(Modifier.requiredSize(320.dp, 500.dp)) {
                 TableGrid(model.value.blocks.single(), { ref, _, value -> model.value = model.value.editCell(ref, value.text) },
                     { id, column, width -> columnCommits++; model.value = model.value.resizeColumn(id, column, width) },
-                    { id, row, height -> rowCommits++; model.value = model.value.resizeRow(id, row, height) })
+                    { id, row, height -> rowCommits++; model.value = model.value.resizeRow(id, row, height) },
+                    modifier = Modifier.fillMaxSize())
             }
         } }
         compose.onNodeWithTag("cell-0-0").performTextInput("Ячейка 😀")

@@ -17,16 +17,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
-import com.notessync.app.notes.history.EditorField
 import com.notessync.app.notes.history.EditorSelection
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.ui.graphics.Color
 import com.notessync.app.notes.text.FormatKind
 import com.notessync.app.ui.notes.text.tableCellTextStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -42,7 +37,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import com.notessync.app.notes.tables.*
 import com.notessync.app.ui.notes.text.HistoryInput
 import kotlin.math.roundToInt
@@ -79,6 +73,7 @@ fun TableGrid(
     onCell: (TableCellRef, TextFieldValue, TextFieldValue) -> Unit,
     onColumnWidth: (String, Int, Int) -> Unit,
     onRowHeight: (String, Int, Int) -> Unit,
+    modifier: Modifier = Modifier,
     onFocus: (TableCellRef) -> Unit = {},
     onClipboardEdit: () -> Unit = {},
     restoreVersion: Long = 0,
@@ -86,8 +81,7 @@ fun TableGrid(
     restoreSelection: EditorSelection? = null,
     showControls: Boolean = true,
     editable: Boolean = true,
-    onFocusRestored: () -> Unit = {},
-    modifier: Modifier = Modifier.fillMaxSize()
+    onFocusRestored: () -> Unit = {}
 ) {
     val density = LocalDensity.current.density
     val systemFontScale = LocalDensity.current.fontScale

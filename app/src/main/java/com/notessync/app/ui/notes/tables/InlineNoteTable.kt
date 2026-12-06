@@ -25,13 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -53,22 +46,15 @@ internal fun InlineNoteTable(
     restoreVersion: Long,
     onFocusRestored: () -> Unit,
     onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var geometry by rememberSaveable(table.id) { mutableStateOf(false) }
     var options by remember(table.id) { mutableStateOf(false) }
     var confirmDelete by remember(table.id) { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
-        .testTag("inline-table-${table.id}").onPreviewKeyEvent {
-            if (!editable || !viewModel.historyEnabled || !it.isCtrlPressed || it.type != KeyEventType.KeyDown) false
-            else when (it.key) {
-                Key.Z -> { if (it.isShiftPressed) viewModel.redo() else viewModel.undo(); true }
-                Key.Y -> { viewModel.redo(); true }
-                Key.V, Key.X -> { viewModel.prepareClipboardEdit(); false }
-                else -> false
-            }
-        }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).testTag("inline-table-${table.id}"),
+        shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(uiText("Таблица %1\$s × %2\$s", table.rowCount, table.columnCount), Modifier.weight(1f),

@@ -572,7 +572,8 @@ fun NoteEditorScreen(
                         showFormatting = activeTable == table.id,
                         imeVisible = imeVisible, editable = editable, restoreVersion = restore?.second ?: 0,
                         onFocusRestored = { if (pendingTableFocus == restore) pendingTableFocus = null },
-                        onSelect = { ui.activeTable = table.id })
+                        onSelect = { ui.activeTable = table.id },
+                        modifier = if (editable) historyKeys else Modifier)
                 }
                 item("subtasks") { EditorSubtasks(viewModel, settingsState) }
             }

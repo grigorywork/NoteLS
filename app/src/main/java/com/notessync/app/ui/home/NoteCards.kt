@@ -64,7 +64,6 @@ import com.notessync.app.ui.tasks.*
 import com.notessync.app.ui.notes.md.MarkdownLite
 import com.notessync.app.ui.tasks.CountdownIndicator
 import com.notessync.app.ui.tasks.TaskTimerIndicator
-import com.notessync.app.ui.tasks.taskColorOption
 import com.notessync.app.ui.theme.GlassPanelShape
 import com.notessync.app.ui.theme.LocalGlassTheme
 import com.notessync.app.ui.theme.glassBorder
@@ -125,21 +124,10 @@ private fun NoteCard(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val glass = LocalGlassTheme.current
-    val completedColor = taskColorOption(note.taskColor).completedContainer
-    // Этап 35: акцент задачи — цвет виден в заголовке и галочке.
-    val accent = noteAccent(note)
-    val cardColors = when {
-        !note.isTask -> CardDefaults.elevatedCardColors(containerColor = noteCardContainer(note), contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
-        note.isCompleted -> CardDefaults.elevatedCardColors(
-            // Стекло: выполненная задача тоже полупрозрачная.
-            containerColor = if (glass.enabled) completedColor.copy(alpha = 0.55f) else completedColor,
-            contentColor = Color(0xFF1D1B20)
-        )
-        else -> CardDefaults.elevatedCardColors(
-            containerColor = noteCardContainer(note),
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    val container = noteCardContainer(note)
+    val accent = noteAccent(note, container)
+    val cardColors = CardDefaults.elevatedCardColors(containerColor = container,
+        contentColor = if (note.isTask && note.isCompleted) Color(0xFF1D1B20) else MaterialTheme.colorScheme.onSurfaceVariant)
 
     ElevatedCard(
         colors = cardColors,

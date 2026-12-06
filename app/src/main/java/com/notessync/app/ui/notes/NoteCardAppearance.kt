@@ -18,11 +18,11 @@ import com.notessync.app.ui.theme.LocalGlassTheme
 
 @Composable
 internal fun noteCardContainer(note: NoteListEntry): Color {
-    val palette = taskColorOption(if (note.isTask) note.taskColor else note.noteColor)
-    val glass = LocalGlassTheme.current
-    return if (note.isTask && note.isCompleted) palette.completedContainer.copy(alpha = if (glass.enabled) .55f else 1f)
-        else if (note.isTask) lerp(MaterialTheme.colorScheme.surfaceVariant, palette.accent, .08f)
-        else noteBackground(note.noteColor, MaterialTheme.colorScheme.surfaceVariant)
+    val base = MaterialTheme.colorScheme.surfaceVariant
+    if (!note.isTask) return noteBackground(note.noteColor, base)
+    val palette = taskColorOption(note.taskColor)
+    return if (note.isCompleted) palette.completedContainer.copy(alpha = if (LocalGlassTheme.current.enabled) .55f else 1f)
+        else lerp(base, palette.accent, .08f)
 }
 
 internal fun noteBackground(key: String, base: Color): Color {
@@ -33,7 +33,7 @@ internal fun noteBackground(key: String, base: Color): Color {
 
 /** Keep the selected hue, with readable text in both themes. No per-frame color calculation. */
 @Composable
-internal fun noteAccent(note: NoteListEntry, container: Color = noteCardContainer(note)): Color {
+internal fun noteAccent(note: NoteListEntry, container: Color): Color {
     val background = container.compositeOver(MaterialTheme.colorScheme.surface)
     val fallback = if (background.luminance() > .179f) Color(0xFF1D1B20) else Color.White
     val raw = if (note.isTask) taskColorOption(note.taskColor).accent

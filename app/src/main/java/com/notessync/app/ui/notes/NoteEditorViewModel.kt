@@ -1165,20 +1165,6 @@ class NoteEditorViewModel @JvmOverloads constructor(
     suspend fun savePhotoSize(photo: AttachmentEntity, requested: PhotoDisplaySize): Boolean = media.savePhotoSize(photo, requested)
     fun removeAttachment(attachment: AttachmentEntity) = media.removeAttachment(attachment)
 
-    suspend fun canOpenAttachment(attachment: AttachmentEntity): Boolean = withContext(Dispatchers.IO) {
-        db.withTransaction {
-            if (attachment.noteId != currentNoteId) return@withTransaction false
-            val access = noteDao.getEditorDates(currentNoteId) ?: return@withTransaction false
-            if (!access.allowed(currentNoteId, syncId, ProtectionSession.state.value)) return@withTransaction false
-            if (access.access.notebookDiary && access.access.notebookId?.let {
-                    db.notebookDao().getById(it)?.let(com.notessync.app.notes.diary.DiaryPrivacy::valid)
-                } != true) return@withTransaction false
-            val fresh = attachmentDao.getBySyncId(attachment.syncId) ?: return@withTransaction false
-            fresh.id == attachment.id && fresh.noteId == currentNoteId && fresh.filePath == attachment.filePath &&
-                fresh.mimeType == attachment.mimeType
-        }
-    }
-
     private fun adoptMetadataVersion(beforeVersion: Long, version: Long) {
         val saved = lastSavedNote ?: return
         // Only this exact saved document may adopt its own relation revision; a peer edit stays stale.

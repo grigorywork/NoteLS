@@ -21,7 +21,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
 
-/** The actual external-open authorizer, without invoking another app or granting a URI. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = Application::class, manifest = Config.NONE)
@@ -36,7 +35,7 @@ class PhotoAuthorizationTest {
         SettingsRepository.get(app).setBackupFrequency(BackupFrequency.MANUAL)
     }
     @After fun after() { models.clear(); ProtectionSession.lockAll(); AppDatabase.closeInstance(); Dispatchers.resetMain() }
-    @Test fun `original photo authorization rechecks session parent and exact current attachment`() = runBlocking<Unit> {
+    @Test fun `inline resize rechecks session parent and attachment identity`() = runBlocking<Unit> {
         val rawBook = NotebookEntity(name = "Private", isProtected = true)
         val book = rawBook.copy(id = db.notebookDao().upsert(rawBook))
         ProtectionSession.unlockNotebook(book.id)
@@ -45,19 +44,32 @@ class PhotoAuthorizationTest {
         val rawPhoto = AttachmentEntity(noteId = note.id, filePath = "synthetic-original", mimeType = "image/jpeg", sizeBytes = 3)
         db.attachmentDao().upsert(rawPhoto)
         val photo = db.attachmentDao().getByNoteId(note.id).single()
-        val vm = NoteEditorViewModel(app, SavedStateHandle(mapOf("noteId" to note.id))).also { models.put("editor", it) }
-        withTimeout(15_000) { while (!vm.isReady) delay(5) }
-        assertTrue(vm.canOpenAttachment(photo))
+        suspend fun openEditor(key: String): NoteEditorViewModel {
+            val editor = NoteEditorViewModel(app, SavedStateHandle(mapOf("noteId" to note.id)))
+            models.put(key, editor)
+            withTimeout(15_000) { while (!editor.isReady) delay(5) }
+            return editor
+        }
+        val vm = openEditor("editor")
+        val firstSize = PhotoDisplaySize(256, 192)
+        val secondSize = PhotoDisplaySize(280, 210)
+        assertTrue(vm.savePhotoSize(photo, firstSize))
         ProtectionSession.lockNotebook(book.id)
-        assertFalse(vm.canOpenAttachment(photo))
+        assertFalse(vm.savePhotoSize(photo, secondSize))
+        val lockedPhoto = requireNotNull(db.attachmentDao().getBySyncId(photo.syncId))
+        assertEquals(firstSize, PhotoDisplaySize(lockedPhoto.displayWidthDp, lockedPhoto.displayHeightDp))
         ProtectionSession.unlockNotebook(book.id)
-        assertTrue(vm.canOpenAttachment(photo))
-        val changed = photo.copy(filePath = "synthetic-replaced-original")
+        val reopened = openEditor("unlocked")
+        val changed = photo.copy(syncId = "replacement", filePath = "synthetic-replaced-original")
         db.attachmentDao().upsert(changed)
-        assertFalse(vm.canOpenAttachment(photo)); assertTrue(vm.canOpenAttachment(changed))
-        db.noteDao().update(note.copy(syncId = "replaced-owner"))
-        assertFalse(vm.canOpenAttachment(changed))
-        assertEquals(note.copy(syncId = "replaced-owner"), db.noteDao().getById(note.id))
+        assertFalse(reopened.savePhotoSize(photo, secondSize))
+        assertTrue(reopened.savePhotoSize(changed, secondSize))
+        val replacement = requireNotNull(db.noteDao().getById(note.id)).copy(syncId = "replaced-owner")
+        db.noteDao().update(replacement)
+        assertFalse(reopened.savePhotoSize(changed, firstSize))
+        assertEquals(replacement, db.noteDao().getById(note.id))
+        val remaining = requireNotNull(db.attachmentDao().getBySyncId(changed.syncId))
+        assertEquals(secondSize, PhotoDisplaySize(remaining.displayWidthDp, remaining.displayHeightDp))
         assertEquals(book, db.notebookDao().getById(book.id))
     }
 }
