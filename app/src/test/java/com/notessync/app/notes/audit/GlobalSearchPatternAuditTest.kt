@@ -71,4 +71,20 @@ class GlobalSearchPatternAuditTest {
         assertEquals(unicode, db.noteDao().getById(unicode.id))
     }
 
+    @Test fun `compact search keeps the same visible results without loading previews`() = runBlocking<Unit> {
+        val needle = "Текст контрольной заметки"
+        val body = "Длинная заметка ".repeat(1_500) + needle
+        val regular = NoteEntity(title = "Visible", content = body, textFormat = "format", tablesData = "table", updatedAt = 200)
+        val stored = regular.copy(id = db.noteDao().upsert(regular))
+        db.noteDao().upsert(NoteEntity(title = "Private", content = body, isProtected = true, updatedAt = 300))
+        val full = db.noteDao().rawCards(NotesViewModel.buildCardQuery(needle, NoteFilter.All, NoteSort.BY_DATE)).first().single()
+        val compact = db.noteDao().rawCards(NotesViewModel.buildCardQuery(
+            needle, NoteFilter.All, NoteSort.BY_DATE, compact = true)).first().single()
+        assertEquals(stored.id, full.id)
+        assertTrue(full.content.isNotEmpty())
+        assertTrue(full.hasTables)
+        assertEquals(full.copy(content = "", textFormat = "", hasTables = false), compact)
+        assertEquals(stored, db.noteDao().getById(stored.id))
+    }
+
 }

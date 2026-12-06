@@ -178,10 +178,14 @@ class RoomSyncDataSource(
             for (incoming in changes.notes) {
                 val committed = linkedSetOf<Long>()
                 syncTransaction(afterCommit = { changedAlarms.addAll(committed) }) {
-                    val local = db.noteDao().getBySyncId(incoming.syncId)
-                    val localBook = local?.notebookId?.let { db.notebookDao().getById(it) }
                     val remoteBook = incoming.notebookSyncId?.let { db.notebookDao().getBySyncId(it)?.takeUnless { book -> book.isDeleted } }
                     require(incoming.diary != true || remoteBook?.let { com.notessync.app.notes.diary.DiaryPrivacy.valid(it) } == true) { "Missing or invalid diary parent" }
+                    val version = db.noteDao().getSyncNoteState(incoming.syncId)
+                    // A replay still checks for missing files without decoding the local document.
+                    if (version != null && (version.isPurged ||
+                            (incoming.purged != true && incoming.updatedAt <= version.updatedAt))) return@syncTransaction
+                    val local = version?.let { db.noteDao().getById(it.id) }
+                    val localBook = local?.notebookId?.let { db.notebookDao().getById(it) }
                     // An older peer can omit the marker or detach a deleted parent. Keep private content private.
                     val parent = if (localBook?.isDiary == true && remoteBook?.isDiary != true) localBook else remoteBook
                     val notebookId = parent?.id
@@ -228,13 +232,17 @@ class RoomSyncDataSource(
                 if (changedAlarms.isNotEmpty()) runCatching { AlarmReconciler.refreshNotes(context, db, changedAlarms) }
             }
         }
-        val missing = changes.notes
-            .filter { dto -> db.noteDao().getBySyncId(dto.syncId)?.let { current ->
-                !current.isPurged && current.updatedAt == dto.updatedAt
-            } == true }
-            .flatMap { it.attachments }
-            .filter { db.attachmentDao().getBySyncId(it.syncId)?.let { row -> db.noteDao().getById(row.noteId)?.syncId == it.noteSyncId } == true }
-            .filter { !hasExpectedAttachment(it) }
+        val missing = changes.notes.flatMap { dto ->
+            if (dto.attachments.isEmpty()) return@flatMap emptyList()
+            val version = db.noteDao().getSyncNoteState(dto.syncId)
+            if (version == null || version.isPurged || version.updatedAt != dto.updatedAt) return@flatMap emptyList()
+            dto.attachments.filter { meta ->
+                val path = db.attachmentDao().findOwnedSyncFile(meta.syncId, meta.noteSyncId) ?: return@filter false
+                val file = File(path)
+                // A matching ID can still refer to older bytes from before a peer edit.
+                !file.isFile || file.length() != meta.sizeBytes || attachmentDigest(file) != meta.sha256
+            }
+        }
         ApplyStats(appliedNotes, appliedNotebooks.size, conflicts, missing)
     }
 
@@ -351,14 +359,6 @@ class RoomSyncDataSource(
         if (!SAFE_ATTACHMENT_ID.matches(attachmentSyncId)) return@withContext true
         val file = db.attachmentDao().getBySyncId(attachmentSyncId)?.let { File(it.filePath) } ?: attachmentFile(attachmentSyncId)
         file.isFile && file.length() > 0
-    }
-
-    /** Existing bytes with the same ID can be stale; compare the incoming size and digest. */
-    private suspend fun hasExpectedAttachment(meta: AttachmentDto): Boolean = withContext(Dispatchers.IO) {
-        val row = db.attachmentDao().getBySyncId(meta.syncId) ?: return@withContext false
-        val file = File(row.filePath)
-        file.isFile && file.length() == meta.sizeBytes &&
-            attachmentDigest(file) == meta.sha256
     }
 
     override suspend fun readAttachmentBytes(attachmentSyncId: String): ByteArray? = withContext(Dispatchers.IO) {

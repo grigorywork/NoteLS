@@ -10,6 +10,7 @@ import com.notessync.app.sync.android.RoomSyncDataSource
 import com.notessync.app.sync.core.Hashing
 import com.notessync.app.sync.core.SyncLimits
 import com.notessync.app.sync.protocol.AttachmentDto
+import com.notessync.app.sync.protocol.ChangeSet
 import kotlinx.coroutines.*
 import org.junit.*
 import org.junit.Assert.*
@@ -172,6 +173,39 @@ class StreamingRoomTest {
         assertArrayEquals("Transfer must preserve the newer bytes", current, target.readBytes())
         assertTrue("Ignored older note must not schedule overwriting its newer file", result.missingAttachments.isEmpty())
         assertArrayEquals(current, target.readBytes())
+    }
+
+    @Test fun `a replay reads attachment ownership without decoding the local document`() = runBlocking<Unit> {
+        val note = NoteEntity(content = "Большая заметка 👩🏽‍💻 ".repeat(2_000), updatedAt = 200, dirty = false)
+            .let { it.copy(id = db.noteDao().upsert(it)) }
+        val other = parent()
+        val staleBytes = byteArrayOf(1, 2, 3)
+        val neededBytes = byteArrayOf(4, 5, 6)
+        val needed = meta(note, neededBytes)
+        val wrongOwner = meta(note, neededBytes)
+        val matches = meta(note, staleBytes)
+        val byId = listOf(needed to note.id, wrongOwner to other.id, matches to note.id)
+        for ((file, owner) in byId) {
+            val stored = File(files, "attachments/${file.syncId}").apply { parentFile!!.mkdirs(); writeBytes(staleBytes) }
+            db.attachmentDao().upsert(AttachmentEntity(noteId = owner, syncId = file.syncId,
+                filePath = stored.path, mimeType = file.mimeType, sizeBytes = file.sizeBytes))
+        }
+        val digestReads = AtomicInteger()
+        val source = RoomSyncDataSource(context, db) { file ->
+            assertFalse("File hashing must stay outside the Room transaction", db.inTransaction())
+            digestReads.incrementAndGet()
+            file.inputStream().use { Hashing.sha256Hex(it) }
+        }
+        val sent = source.getChangesSince(Long.MIN_VALUE).notes.single { it.syncId == note.syncId }
+        val replay = ChangeSet(notes = listOf(sent.copy(attachments = listOf(needed, wrongOwner, matches))))
+        queries.clear()
+        digestReads.set(0)
+        val applied = source.applyChanges(replay)
+        assertEquals(0, applied.appliedNotes)
+        assertEquals(listOf(needed), applied.missingAttachments)
+        assertEquals(2, digestReads.get())
+        assertTrue("The replay decoded a full note", queries.none { it.contains("fragmentIndex", ignoreCase = true) })
+        assertEquals(note, db.noteDao().getById(note.id))
     }
 
 }

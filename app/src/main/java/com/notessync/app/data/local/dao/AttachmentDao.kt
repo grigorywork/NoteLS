@@ -29,6 +29,11 @@ interface AttachmentDao {
     @Query("SELECT * FROM attachments WHERE syncId = :syncId")
     suspend fun getBySyncId(syncId: String): AttachmentEntity?
 
+    @Query("""SELECT a.filePath FROM attachments a JOIN notes n ON n.id = a.noteId
+        WHERE a.id = (SELECT id FROM attachments WHERE syncId = :syncId ORDER BY id LIMIT 1)
+        AND n.syncId = :noteSyncId""")
+    suspend fun findOwnedSyncFile(syncId: String, noteSyncId: String): String?
+
     @Query("SELECT EXISTS(SELECT 1 FROM attachments WHERE filePath = :filePath AND id != :attachmentId)")
     suspend fun hasOtherFileReference(filePath: String, attachmentId: Long): Boolean
 

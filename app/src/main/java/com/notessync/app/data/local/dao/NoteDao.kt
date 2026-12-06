@@ -139,6 +139,9 @@ interface NoteDao {
     suspend fun getBySyncId(syncId: String): NoteEntity? =
         NoteFragments.assemble(readFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE syncId = ?", arrayOf(syncId), "id"))).firstOrNull()?.note
 
+    @Query("SELECT id, updatedAt, isPurged FROM notes WHERE syncId = :syncId ORDER BY id LIMIT 1")
+    suspend fun getSyncNoteState(syncId: String): SyncNoteState?
+
     // Match getBySyncId's first row even for legacy duplicate sync IDs.
     @Query("SELECT CASE WHEN isPurged = 0 THEN id END FROM notes WHERE syncId = :syncId ORDER BY id LIMIT 1")
     suspend fun findUnpurgedNoteId(syncId: String): Long?
@@ -213,16 +216,6 @@ interface NoteDao {
     // Отмена удаления (Snackbar «Отменить», Этап 1).
     @Query("UPDATE notes SET isDeleted = 0, updatedAt = CASE WHEN updatedAt < 9223372036854775807 THEN MAX(updatedAt + 1, :timestamp) ELSE updatedAt END, dirty = 1 WHERE id = :id AND isPurged = 0")
     suspend fun restore(id: Long, timestamp: Long = System.currentTimeMillis())
-
-    // Аудит 2026-11-11: вызывающий код обязан экранировать %, _ и \ в запросе
-    // (см. NotesViewModel.escapeLike), иначе они работают как подстановочные.
-    @Query(
-        "SELECT * FROM notes WHERE isDeleted = 0 AND " +
-            "(title LIKE '%' || :query || '%' ESCAPE '\\' " +
-            "OR content LIKE '%' || :query || '%' ESCAPE '\\') " +
-            "ORDER BY updatedAt DESC"
-    )
-    fun search(query: String): Flow<List<NoteEntity>>
 
     // Изменённые с последней синхронизации — основа дельта-синхронизации (Этап 5).
     @androidx.room.Transaction

@@ -231,7 +231,7 @@ def main():
     ui.wait_for_control(TITLE)
 
     pair = (args.previous_code, args.candidate_code)
-    inline_upgrade = pair in {(109, 110), (110, 111)}
+    inline_upgrade = pair in {(109, 110), (110, 111), (111, 112)}
     icon_upgrade = pair == (108, 109) or inline_upgrade
     if inline_upgrade:
         create_existing_table(inline=args.previous_code >= 110)

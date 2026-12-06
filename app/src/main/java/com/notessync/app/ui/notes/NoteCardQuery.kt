@@ -14,6 +14,9 @@ private const val CARD_METADATA = "notes.notebookId, notes.isFavorite, notes.isD
 internal const val NOTE_CARD_COLUMNS = CARD_ID_AND_TITLE + "SUBSTR(notes.content,1,2000) AS content, " +
     "SUBSTR(notes.textFormat,1,250001) AS textFormat, (notes.tablesData != '') AS hasTables, " + CARD_METADATA
 
+internal const val COMPACT_NOTE_CARD_COLUMNS = CARD_ID_AND_TITLE +
+    "'' AS content, '' AS textFormat, 0 AS hasTables, " + CARD_METADATA
+
 private const val BOARD_CARD_COLUMNS = CARD_ID_AND_TITLE +
     "CASE WHEN notes.isTask = 0 THEN SUBSTR(notes.content,1,2000) ELSE '' END AS content, " +
     "'' AS textFormat, 0 AS hasTables, " + CARD_METADATA

@@ -207,7 +207,8 @@ fun NotesListScreen(
     val showAllObjectTasks = showObjects && objectDestination == ALL_OBJECT_TASKS
     val result = if (showNoteList) viewModel.results.collectAsStateWithLifecycle().value else null
     val notes = result?.notes.orEmpty()
-    val photos = if (showNoteList) viewModel.firstPhotos.collectAsStateWithLifecycle().value else emptyMap()
+    val photos = if (showNoteList && displaySettings.notesLayout != NotesLayout.COMPACT)
+        viewModel.firstPhotos.collectAsStateWithLifecycle().value else emptyMap()
     val lockedResult = if (showNoteList) viewModel.lockedResults.collectAsStateWithLifecycle().value else null
     val tags = if (showNoteList) viewModel.tags.collectAsStateWithLifecycle().value else emptyList()
     val createEntry: (Boolean) -> Unit = { task ->
@@ -365,8 +366,10 @@ fun NotesListScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(query, filter) { selected = emptyMap() }
     LaunchedEffect(shownNotes) {
-        val current = shownNotes.associate { it.id to it.syncId }
-        selected = selected.filter { current[it.key] == it.value }
+        if (selected.isNotEmpty()) {
+            val current = shownNotes.associate { it.id to it.syncId }
+            selected = selected.filter { current[it.key] == it.value }
+        }
     }
     val drawerOpen = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open
     val hasSelection = selected.isNotEmpty()

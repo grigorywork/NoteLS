@@ -43,6 +43,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.notessync.app.ui.tasks.*
+import com.notessync.app.settings.NotesLayout
+import com.notessync.app.settings.SettingsRepository
 import java.time.ZoneId
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.isActive
@@ -89,8 +91,9 @@ class NotesViewModel @JvmOverloads constructor(
     private val noteDao = db.noteDao()
     private val notebookDao = db.notebookDao()
     private val tagDao = db.tagDao()
-    private val archiveSetting = com.notessync.app.settings.SettingsRepository.get(application).state
-        .map { it.archiveCompletedTasks }.distinctUntilChanged()
+    private val settings = SettingsRepository.get(application).state
+    private val archiveSetting = settings.map { it.archiveCompletedTasks }.distinctUntilChanged()
+    private val compactSetting = settings.map { it.notesLayout == NotesLayout.COMPACT }.distinctUntilChanged()
     val biometrics = com.notessync.app.security.biometrics.NotebookBiometricController(viewModelScope, db,
         com.notessync.app.security.biometrics.AndroidNotebookBiometricVault(application))
 
@@ -136,11 +139,11 @@ class NotesViewModel @JvmOverloads constructor(
         archiveCompleted = archive) }
         .distinctUntilChanged()
 
-    internal val results: StateFlow<NotesResult?> = queryKeys
-        .debounce(300)
-        .flatMapLatest { key ->
+    internal val results: StateFlow<NotesResult?> = combine(queryKeys.debounce(300), compactSetting) { key, compact -> key to compact }
+        .flatMapLatest { (key, compact) ->
             noteDao.rawCards(buildCardQuery(key.search, key.filter, key.sort, key.protection.notebookIds,
-                key.protection.taskSyncIds, key.tasks, key.clock, ZoneId.of(key.zone), key.archiveCompleted)).map { NotesResult(key, it) }
+                key.protection.taskSyncIds, key.tasks, key.clock, ZoneId.of(key.zone), key.archiveCompleted,
+                compact)).map { NotesResult(key, it) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), null)
     val nextTaskDue: StateFlow<Long?> = queryKeys.debounce(300).flatMapLatest { key ->
         if (!key.filter.isUnfinished()) flowOf(null)
@@ -452,8 +455,9 @@ class NotesViewModel @JvmOverloads constructor(
         fun buildCardQuery(search: String, filter: NoteFilter, sort: NoteSort,
             unlockedNotebookIds: Set<Long> = emptySet(), unlockedTaskIds: Set<String> = emptySet(),
             tasks: TaskFilters = TaskFilters(), now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault(),
-            archiveCompleted: Boolean = false
-        ): SupportSQLiteQuery = buildQueryInternal(search, filter, sort, unlockedNotebookIds, unlockedTaskIds, tasks, now, zone, false, true, archiveCompleted)
+            archiveCompleted: Boolean = false, compact: Boolean = false
+        ): SupportSQLiteQuery = buildQueryInternal(search, filter, sort, unlockedNotebookIds, unlockedTaskIds, tasks, now, zone,
+            false, if (compact) COMPACT_NOTE_CARD_COLUMNS else NOTE_CARD_COLUMNS, archiveCompleted)
 
         fun buildNextTaskDueQuery(search: String, unlockedNotebookIds: Set<Long> = emptySet(),
             unlockedTaskIds: Set<String> = emptySet(), tasks: TaskFilters = TaskFilters(),
@@ -466,10 +470,10 @@ class NotesViewModel @JvmOverloads constructor(
             filter: NoteFilter,
             sort: NoteSort,
             unlockedNotebookIds: Set<Long> = emptySet(),
-            unlockedTaskIds: Set<String>, tasks: TaskFilters, now: Long, zone: ZoneId, minimum: Boolean, cards: Boolean = false,
+            unlockedTaskIds: Set<String>, tasks: TaskFilters, now: Long, zone: ZoneId, minimum: Boolean, cardColumns: String? = null,
             archiveCompleted: Boolean = false
         ): SupportSQLiteQuery {
-            val projection = if (minimum) "MIN(notes.taskDueAt)" else if (cards) NOTE_CARD_COLUMNS else "notes.*"
+            val projection = if (minimum) "MIN(notes.taskDueAt)" else cardColumns ?: "notes.*"
             val sql = StringBuilder("SELECT $projection FROM notes WHERE notes.isPurged = 0 AND notes.isDeleted = ${if (filter == NoteFilter.Trash) 1 else 0}")
             sql.append(" AND (notes.notebookId IS NULL OR notes.notebookId NOT IN (SELECT id FROM notebooks WHERE isDiary = 1))")
             val args = mutableListOf<Any>()
