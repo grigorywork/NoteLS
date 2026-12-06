@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import threading
 import time
+import xml.etree.ElementTree as ET
 
 from corrective_release_binding import require_schema
 from live_hierarchy_probe import LiveHierarchy
@@ -239,11 +240,36 @@ def read_after(folder):
     return sqlite3.connect(local)
 
 
+class LauncherDidNotRespond(Exception):
+    pass
+
+
 def launch(expected):
     status = ui.adb('shell', 'am', 'start', '-W', '-n', f'{ui.PACKAGE}/.MainActivity')
     assert re.search(r'(?m)^Status:\s*ok\s*$', status), status
-    ui.wait_for_control(expected, seconds=30)
+
+    def app_ready(root):
+        package = root.get('root-package')
+        if package == 'android' and ui.match_path(root, "Pixel Launcher isn't responding"):
+            close = next(node for node in root.iter() if node.get('resource-id') == 'android:id/aerr_close')
+            ET.ElementTree(root).write(ui.OUT / f'emulator-launcher-anr-{time.monotonic_ns()}.xml', encoding='utf-8')
+            tap_path((close,))
+            raise LauncherDidNotRespond
+        return package == ui.PACKAGE and ui.match_path(root, expected) is not None
+
+    ui.wait_for_root(None, app_ready, seconds=30, description=expected)
     return {key: int(value) for key, value in re.findall(r'(?m)^(ThisTime|TotalTime|WaitTime):\s*(\d+)', status)}
+
+
+def measure_cold_launch(monitor, expected):
+    for _ in range(3):
+        stop_app()
+        try:
+            start, use = monitor.measure(lambda: launch(expected), collect_pss=True)
+        except LauncherDidNotRespond:
+            continue
+        return {'android_start_ms': start, **use}
+    raise AssertionError('Pixel Launcher interrupted all three NoteLS launch attempts')
 
 
 def path_matching(root, accepts, parents=()):
@@ -413,9 +439,7 @@ def main():
         reset_battery_counters()
         with ResourceMonitor(cores) as monitor:
             for _ in range(3):
-                stop_app()
-                start, use = monitor.measure(lambda: launch(OS_TEXT), collect_pss=True)
-                report['empty_cold'].append({'android_start_ms': start, **use})
+                report['empty_cold'].append(measure_cold_launch(monitor, OS_TEXT))
         report['empty_foreground_battery'] = battery_report(args.output, 'empty-foreground')
         report['empty_storage'] = app_size()
         report['empty_background'] = background_window(args.output, 'empty-background', cores)
@@ -430,9 +454,7 @@ def main():
         reset_battery_counters()
         with ResourceMonitor(cores) as monitor:
             for _ in range(3):
-                stop_app()
-                start, use = monitor.measure(lambda: launch(top), collect_pss=True)
-                report['loaded_cold'].append({'android_start_ms': start, **use})
+                report['loaded_cold'].append(measure_cold_launch(monitor, top))
             ui.snapshot('populated-first-screen', expected_package=ui.PACKAGE, required_text=top)
             detail, use = monitor.measure(lambda: scrolling(args.output), collect_pss=True)
             report['operations']['scroll_list'] = {**detail, **use}
