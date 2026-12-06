@@ -566,8 +566,12 @@ class CloudInlineContentVerification {
             assertEquals(listOf(note.id), db.noteDao().rawCards(global).first().map { it.id })
             assertEquals(listOf(note.id), db.noteDao().rawBoardCards(board).first().map { it.id })
         }
-        val absent = NotesViewModel.buildCardQuery("ёж", NoteFilter.All, NoteSort.BY_DATE)
-        assertTrue(db.noteDao().rawCards(absent).first().isEmpty())
+        val caseVariant = NotesViewModel.buildCardQuery("ёж", NoteFilter.All, NoteSort.BY_DATE)
+        val legacyMatch = db.openHelper.readableDatabase.query("SELECT LOWER('Ёж') = LOWER('ёж')").use {
+            assertTrue(it.moveToFirst())
+            it.getInt(0) == 1
+        }
+        assertEquals(if (legacyMatch) listOf(note.id) else emptyList(), db.noteDao().rawCards(caseVariant).first().map { it.id })
         assertEquals(note, db.noteDao().getById(note.id))
     }
 

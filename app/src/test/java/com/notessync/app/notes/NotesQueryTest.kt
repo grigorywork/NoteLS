@@ -69,7 +69,7 @@ class NotesQueryTest {
     fun `поиск связывает шаблоны и литералы отдельно`() {
         val q = NotesViewModel.buildQuery("  текст  ", NoteFilter.All, NoteSort.BY_DATE)
         assertFalse("User query is bound rather than interpolated", q.sql.contains("текст"))
-        assertEquals(4, q.argCount)
+        assertEquals(2, q.argCount)
     }
 
     @Test
@@ -89,7 +89,7 @@ class NotesQueryTest {
     @Test
     fun `поиск экранирует LIKE и сохраняет исходные литералы для запасного пути`() {
         val q = NotesViewModel.buildQuery("100%_\\", NoteFilter.All, NoteSort.BY_DATE)
-        assertEquals(4, q.argCount)
+        assertEquals(2, q.argCount)
         val bound = mutableMapOf<Int, String>()
         q.bindTo(object : androidx.sqlite.db.SupportSQLiteProgram {
             override fun bindString(index: Int, value: String) { bound[index] = value }
@@ -100,10 +100,8 @@ class NotesQueryTest {
             override fun clearBindings() = Unit
             override fun close() = Unit
         })
-        assertEquals("%100\\%\\_\\\\%", bound[1])
-        assertEquals(bound[1], bound[2])
-        assertEquals("100%_\\", bound[3])
-        assertEquals(bound[3], bound[4])
+        assertEquals("100%_\\", bound[1])
+        assertEquals("%100\\%\\_\\\\%", bound[2])
     }
 
     @Test

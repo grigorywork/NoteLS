@@ -57,20 +57,25 @@ internal fun StringBuilder.appendCardProtection(unlockedTaskIds: Set<String>, ar
 internal fun StringBuilder.appendCardSearch(search: String, args: MutableList<Any>) {
     if (search.isBlank()) return
     val literal = search.trim()
+    val needle = "?${args.size + 1}"
+    args.add(literal)
+    val titleMatch = "INSTR(LOWER(notes.title), LOWER($needle)) > 0"
+    val bodyMatch = "INSTR(LOWER(notes.content), LOWER($needle)) > 0"
     // Keep even the escaped UTF-8 pattern below SQLite's LIKE limit.
     if (literal.length <= 4_096 && '\u0000' !in literal) {
-        val pattern = "%${NotesViewModel.escapeLike(literal)}%"
+        val pattern = "?${args.size + 1}"
+        args.add("%${NotesViewModel.escapeLike(literal)}%")
+        // Android SQLite may provide Unicode LOWER. Use LIKE only with matching ASCII rules.
+        val asciiCaseRules = "LOWER('ÉЁΣİK') = 'ÉЁΣİK' AND 'A' LIKE 'a' AND 'Ё' NOT LIKE 'ё'"
         // LIKE stops at embedded NUL. Keep the original match for those stored values.
-        append(" AND (notes.title LIKE ? ESCAPE '\\' OR notes.content LIKE ? ESCAPE '\\'" +
-            " OR (INSTR(notes.title, CHAR(0)) > 0 AND INSTR(LOWER(notes.title), LOWER(?)) > 0)" +
-            " OR (INSTR(notes.content, CHAR(0)) > 0 AND INSTR(LOWER(notes.content), LOWER(?)) > 0))")
-        args.add(pattern)
-        args.add(pattern)
+        append(" AND (($asciiCaseRules AND" +
+            " (notes.title LIKE $pattern ESCAPE '\\' OR notes.content LIKE $pattern ESCAPE '\\'" +
+            " OR (INSTR(notes.title, CHAR(0)) > 0 AND $titleMatch)" +
+            " OR (INSTR(notes.content, CHAR(0)) > 0 AND $bodyMatch))" +
+            ") OR (NOT ($asciiCaseRules) AND ($titleMatch OR $bodyMatch)))")
     } else {
-        append(" AND (INSTR(LOWER(notes.title), LOWER(?)) > 0 OR INSTR(LOWER(notes.content), LOWER(?)) > 0)")
+        append(" AND ($titleMatch OR $bodyMatch)")
     }
-    args.add(literal)
-    args.add(literal)
 }
 
 internal fun StringBuilder.appendCardOrder(sort: NoteSort) {
