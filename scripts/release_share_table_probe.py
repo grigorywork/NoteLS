@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import uuid
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import quick_intent_caller as caller
@@ -21,6 +22,7 @@ def show_chooser():
     choice = ui.adb("shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.CHOOSER")
     package = re.findall(r"([\w.]+)/[\w.$]+", choice)[-1]
     nonce = uuid.uuid4().hex
+    ui.adb("shell", "am", "force-stop", caller.PACKAGE)
     status = ui.adb("shell", "am", "start", "-W", "-n", caller.PACKAGE + "/.CallerActivity",
                     "--es", "proof_mode", "share", "--es", "proof_nonce", nonce)
     assert re.search(r"(?m)^Status:\s*ok\s*$", status), status
@@ -46,10 +48,12 @@ def table_indicator(name, selected):
                    and node.get("clickable") == "true" for node in root.iter())
 
     ui.wait_for_root(ui.PACKAGE, matches, description="table indicator " + name)
-    ui.snapshot(name, expected_package=ui.PACKAGE, required_text="Таблица")
+    ui.snapshot(name, expected_package=ui.PACKAGE)
+    assert matches(ET.parse(ui.OUT / (name + ".xml")).getroot()), name
 
 
 def select_icon(alias, label):
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     ui.open_settings()
     launcher.tap_icon(label)
     launcher.wait_launcher(alias)

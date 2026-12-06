@@ -32,7 +32,10 @@ public final class CallerActivity extends Activity implements View.OnClickListen
             Intent text=new Intent(Intent.ACTION_SEND).setType("text/plain").setPackage("com.notessync.app")
                 .putExtra(Intent.EXTRA_TEXT,"Synthetic text shared into NoteLS")
                 .putExtra(Intent.EXTRA_SUBJECT,"NoteLS share indicator");
-            startActivity(Intent.createChooser(text,null));
+            Intent chooser=Intent.createChooser(text,null);
+            // Keep the system chooser visible when NoteLS is the only fixture target.
+            chooser.putExtra("android.intent.extra.AUTO_LAUNCH_SINGLE_CHOICE",false);
+            startActivity(chooser);
             return;
         }
         if(!"empty".equals(mode) && !"public".equals(mode) && !"protected".equals(mode)) throw new IllegalArgumentException("Fixture mode only");
