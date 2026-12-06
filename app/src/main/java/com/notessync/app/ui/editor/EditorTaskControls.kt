@@ -16,6 +16,7 @@ import com.notessync.app.ui.common.formatDateTime
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.ui.tasks.*
 import com.notessync.app.ui.theme.LocalGlassTheme
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @Composable
 internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState,
@@ -74,7 +75,7 @@ internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiStat
                     Icon(if (ui.popup == EditorPopup.TASK) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         uiText("Параметры задачи"), Modifier.size(20.dp))
                 }
-                DropdownMenu(ui.popup == EditorPopup.TASK, { ui.dismissMenus() }) {
+                AppDropdownMenu(ui.popup == EditorPopup.TASK, { ui.dismissMenus() }) {
                     DropdownMenuItem(text = { Text(viewModel.taskDueAt?.let { formatDateTime(it) } ?: uiText("Срок задачи")) },
                         leadingIcon = { Icon(Icons.Default.Event, null, Modifier.size(20.dp)) },
                         onClick = { ui.dismissMenus(); ui.showDeadlinePicker = true })
@@ -85,7 +86,7 @@ internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiStat
                         leadingIcon = { Icon(Icons.Default.RestartAlt, null, Modifier.size(20.dp)) },
                         onClick = { ui.dismissMenus(); ui.showTimerResetDialog = true })
                 }
-                DropdownMenu(ui.showPriorityMenu, { ui.showPriorityMenu = false }) {
+                AppDropdownMenu(ui.showPriorityMenu, { ui.showPriorityMenu = false }) {
                     TaskPriority.entries.forEach { priority -> DropdownMenuItem(text = { Text(priority.label) },
                         leadingIcon = { Icon(Icons.Default.Flag, null, Modifier.size(20.dp), tint = priorityColor(priority.value)) },
                         onClick = { ui.showPriorityMenu = false; viewModel.choosePriority(priority.value) }) }
@@ -112,7 +113,7 @@ private fun TaskModeButton(viewModel: NoteEditorViewModel, ui: EditorUiState, en
 @Composable
 private fun CountdownMenu(viewModel: NoteEditorViewModel, ui: EditorUiState) {
     val active = viewModel.taskCountdownMillis > 0 || viewModel.taskCountdownEndAt != null
-    DropdownMenu(ui.showCountdownMenu, { ui.showCountdownMenu = false }) {
+    AppDropdownMenu(ui.showCountdownMenu, { ui.showCountdownMenu = false }) {
         taskCountdownPresets.forEach { (label, minutes) ->
             DropdownMenuItem(text = { Text(uiText(label)) }, onClick = { ui.dismissMenus(); viewModel.startCountdown(minutes * 60_000L) })
         }

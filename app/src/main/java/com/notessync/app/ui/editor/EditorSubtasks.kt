@@ -30,6 +30,7 @@ import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.ui.tasks.TaskDurationStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 /** In the document scroll, never an overlay; small glyphs retain48dp touch targets. */
 @Composable
@@ -95,7 +96,7 @@ internal fun EditorSubtasks(vm: NoteEditorViewModel, settings: SettingsState) {
                                 Text(style.format(remaining, compact = true), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall)
                             }
                         }
-                        DropdownMenu(expanded = timerId == row.id, onDismissRequest = { timerId = null }) {
+                        AppDropdownMenu(expanded = timerId == row.id, onDismissRequest = { timerId = null }) {
                             for ((label, minutes) in listOf("1 минута" to 1, "5 минут" to 5, "10 минут" to 10, "15 минут" to 15, "30 минут" to 30, "1 час" to 60)) {
                                 DropdownMenuItem(text = { Text(uiText(label)) }, onClick = { timerId = null; vm.startSubtaskCountdown(row.id, minutes * 60_000L) })
                             }
@@ -112,7 +113,7 @@ internal fun EditorSubtasks(vm: NoteEditorViewModel, settings: SettingsState) {
                         IconButton(onClick = { more = true }, enabled = enabled, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Default.MoreVert, uiText("Параметры подзадачи"), Modifier.size(17.dp))
                         }
-                        DropdownMenu(more, { more = false }) {
+                        AppDropdownMenu(more, { more = false }) {
                             DropdownMenuItem(text = { Text(uiText("Удалить подзадачу")) }, onClick = { more = false; vm.removeSubtask(row.id) })
                         }
                     }

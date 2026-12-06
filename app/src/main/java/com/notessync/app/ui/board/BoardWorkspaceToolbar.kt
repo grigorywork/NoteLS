@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.i18n.uiText
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +59,7 @@ internal fun BoardWorkspaceToolbar(
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(18.dp))
                     }
-                    DropdownMenu(picker, { picker = false }) {
+                    AppDropdownMenu(picker, { picker = false }) {
                         notebooks.forEach { book ->
                             DropdownMenuItem(text = { Text(book.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 modifier = Modifier.testTag("board-notebook-${book.id}"),
@@ -107,7 +108,7 @@ internal fun BoardWorkspaceToolbar(
                     FilledTonalIconButton(enabled = owner != null, onClick = { add = true }) {
                         Icon(Icons.Default.Add, uiText("Добавить"))
                     }
-                    DropdownMenu(add, { add = false }) {
+                    AppDropdownMenu(add, { add = false }) {
                         DropdownMenuItem(text = { Text(uiText("Новая заметка")) }, onClick = { add = false; onCreate(false) })
                         DropdownMenuItem(text = { Text(uiText("Новая задача")) }, onClick = { add = false; onCreate(true) })
                     }

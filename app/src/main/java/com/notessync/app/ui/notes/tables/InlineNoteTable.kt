@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +33,7 @@ import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.history.EditorField
 import com.notessync.app.notes.tables.NoteTable
 import com.notessync.app.ui.notes.NoteEditorViewModel
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @Composable
 internal fun InlineNoteTable(
@@ -63,7 +63,7 @@ internal fun InlineNoteTable(
                     IconButton(onClick = { options = true }, modifier = Modifier.testTag("inline-table-options")) {
                         Icon(Icons.Default.MoreVert, uiText("Ещё"))
                     }
-                    DropdownMenu(options, { options = false }) {
+                    AppDropdownMenu(options, { options = false }) {
                         DropdownMenuItem(text = { Text(uiText("Удалить таблицу")) }, onClick = {
                             options = false
                             confirmDelete = true

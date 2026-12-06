@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.notessync.app.i18n.uiText
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 /** One compact row; the complete names and selected state remain available in the menu. */
 @Composable
@@ -37,7 +38,7 @@ internal fun <T> SettingsDropdown(id: String, title: String, value: T, options: 
                 color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Icons.Default.ExpandMore, null, Modifier.size(20.dp))
         }
-        DropdownMenu(expanded && enabled, { expanded = false }, Modifier.heightIn(max = 320.dp).widthIn(min = 240.dp, max = 320.dp)) {
+        AppDropdownMenu(expanded && enabled, { expanded = false }, Modifier.heightIn(max = 320.dp).widthIn(min = 240.dp, max = 320.dp)) {
             options.forEach { option ->
                 DropdownMenuItem(text = { Text(label(option)) },
                     leadingIcon = { RadioButton(option == value, onClick = null, modifier = Modifier.size(20.dp)) },

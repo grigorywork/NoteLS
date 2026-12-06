@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +84,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.notessync.app.reminders.ReminderScheduler
 import com.notessync.app.settings.SettingsRepository
+import com.notessync.app.ui.theme.LocalGlassTheme
+import com.notessync.app.ui.theme.overlayContainerColor
 import com.notessync.app.settings.FormattingBarPosition
 import com.notessync.app.ui.calendar.CalendarOccurrence
 import com.notessync.app.ui.notes.EditorMessage
@@ -581,7 +584,8 @@ fun NoteEditorScreen(
     }
 
     EditorSelectionMenu(selectionToolbar, viewModel, ui, settingsState)
-    if (ui.showMedia) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ui.showMedia = false }) {
+    if (ui.showMedia) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ui.showMedia = false },
+        containerColor = overlayContainerColor(BottomSheetDefaults.ContainerColor, LocalGlassTheme.current.enabled)) {
         Column(Modifier.fillMaxWidth()) {
             AudioRecordingPanel(viewModel.audioCapture, captureState)
             if (audios.isEmpty()) Text(uiText("Нет вложений"), Modifier.padding(16.dp))

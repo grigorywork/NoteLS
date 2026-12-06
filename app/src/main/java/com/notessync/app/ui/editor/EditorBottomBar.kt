@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -25,6 +24,7 @@ import com.notessync.app.reminders.ReminderTime
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.settings.SettingsState
 import com.notessync.app.data.local.entity.NotebookEntity
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -61,14 +61,14 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
             showTables = settingsState.showTables, hasTables = !viewModel.tables?.blocks.isNullOrEmpty(),
             onTable = { ui.dismissMenus(); if (viewModel.tables?.blocks.isNullOrEmpty()) ui.showAddTable = true else ui.popup = EditorPopup.TABLES },
             onInsert = { ui.showInsertMenu = true }, board = boardTools)
-        DropdownMenu(ui.popup == EditorPopup.TABLES, { ui.dismissMenus() }) {
+        AppDropdownMenu(ui.popup == EditorPopup.TABLES, { ui.dismissMenus() }) {
             DropdownMenuItem(text = { Text(uiText("Новая таблица")) }, onClick = { ui.dismissMenus(); ui.showAddTable = true })
             viewModel.tables?.blocks.orEmpty().forEachIndexed { index, table ->
                 DropdownMenuItem(text = { Text(uiText("Таблица %1\$s × %2\$s", table.rowCount, table.columnCount) + " · ${index + 1}") },
                     onClick = { ui.dismissMenus(); onTableSelected(table.id) })
             }
         }
-        DropdownMenu(expanded = ui.showInsertMenu, onDismissRequest = { ui.showInsertMenu = false }) {
+        AppDropdownMenu(expanded = ui.showInsertMenu, onDismissRequest = { ui.showInsertMenu = false }) {
             if (!viewModel.hasDrawing) DropdownMenuItem(text = { Text(uiText("Добавить рисунок")) },
                 leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                 enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
@@ -98,7 +98,7 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
                 onCamera()
             })
         }
-        DropdownMenu(
+        AppDropdownMenu(
             expanded = ui.showReminderMenu,
             onDismissRequest = { ui.showReminderMenu = false }
         ) {
@@ -131,7 +131,7 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
                 }
             )
         }
-        DropdownMenu(
+        AppDropdownMenu(
             expanded = ui.showNotebookMenu && !viewModel.isDiaryEntry,
             onDismissRequest = { ui.showNotebookMenu = false }
         ) {

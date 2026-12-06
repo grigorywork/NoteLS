@@ -2,6 +2,7 @@ package com.notessync.app.ui.home
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerDefaults
 import com.notessync.app.i18n.uiText
 import com.notessync.app.security.biometrics.*
 import androidx.compose.foundation.lazy.staggeredgrid.*
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.QueryStats
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -68,6 +68,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import com.notessync.app.settings.SettingsState
 import com.notessync.app.security.ProtectionState
+import com.notessync.app.ui.theme.AppDropdownMenu
+import com.notessync.app.ui.theme.LocalGlassTheme
+import com.notessync.app.ui.theme.overlayContainerColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +80,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
     snackbarHostState: SnackbarHostState, settingsContext: android.content.Context,
     onSelectFilter: (NoteFilter) -> Unit, onSelectNotebook: (NotebookEntity) -> Unit,
     onOpenCalendar: () -> Unit, onOpenQuotes: () -> Unit, onOpenDiary: () -> Unit = {}) {
-    ModalDrawerSheet {
+    ModalDrawerSheet(drawerContainerColor = overlayContainerColor(DrawerDefaults.modalContainerColor, LocalGlassTheme.current.enabled)) {
         // Collect the one-row selection only while the open drawer is displayed.
         val pin = if (drawerState.isOpen && displaySettings.drawerQuote.enabled) {
             val pinnedFlow = remember(settingsContext) { AppDatabase.get(settingsContext).customQuoteDao().observePinned().map { PinValue(it?.draft()?.formatted()) } }
@@ -228,7 +231,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                         IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(44.dp)) {
                             Icon(Icons.Default.MoreVert, contentDescription = uiText("Действия с блокнотом"))
                         }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             if (!notebook.isProtected) {
                                 DropdownMenuItem(
                                     text = { Text(uiText("Защитить паролем")) },

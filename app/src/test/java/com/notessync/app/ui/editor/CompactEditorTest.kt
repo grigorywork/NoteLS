@@ -34,6 +34,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Actual Compose rendering with simulated insets; no claim about a physical keyboard or phone. */
 @OptIn(ExperimentalTestApi::class)
@@ -53,7 +54,8 @@ class CompactEditorTest {
         SettingsRepository.get(app).apply { setUiLanguage(UiLanguage.RUSSIAN); setBackupFrequency(BackupFrequency.MANUAL); setEditorHistory(true) }
     }
     @After fun after() { store.clear(); AppDatabase.closeInstance() }
-    private fun editor(task: Boolean = true, text: String = "1. Первая\n2. Вторая", elapsedMillis: Long = 0L) : NoteEditorViewModel {
+    private fun editor(task: Boolean = true, text: String = "1. Первая\n2. Вторая", elapsedMillis: Long = 0L,
+        onOpenCalendar: () -> Unit = {}): NoteEditorViewModel {
         val id = runBlocking { AppDatabase.get(app).noteDao().upsert(NoteEntity(title = "План на день", content = text, isTask = task,
             taskCountdownMillis = if (task) 25 * 60_000 else 0, taskElapsedMillis = elapsedMillis)) }
         val vm = NoteEditorViewModel(app, SavedStateHandle(mapOf("noteId" to id))).also { store.put("editor", it) }
@@ -62,7 +64,8 @@ class CompactEditorTest {
             drawingView = androidx.compose.ui.platform.LocalView.current
             NoteSyncTheme(darkTheme = true, dynamicColor = false, fontScale = fontScale.value) {
                 Box(Modifier.requiredSize(320.dp, 640.dp).testTag("viewport")) {
-                    NoteEditorScreen({}, {}, vm, imeInsets = WindowInsets(bottom = inset.intValue))
+                    NoteEditorScreen({}, {}, vm, onOpenCalendar = onOpenCalendar,
+                        imeInsets = WindowInsets(bottom = inset.intValue))
                 }
             }
         }
@@ -121,7 +124,8 @@ class CompactEditorTest {
     }
 
     private fun checkCalendarMenu(task: Boolean) {
-        editor(task = task)
+        val opened = AtomicBoolean()
+        editor(task = task, onOpenCalendar = { opened.set(true) })
         val viewport = compose.onNodeWithTag("viewport").fetchSemanticsNode().boundsInRoot
         val icon = compose.onNodeWithTag("editor-calendar-day").assertIsDisplayed()
         val bounds = icon.fetchSemanticsNode().boundsInRoot
@@ -131,6 +135,11 @@ class CompactEditorTest {
         compose.onNodeWithText("Назначить дату").assertIsDisplayed()
         compose.onNodeWithText("Дублировать на день").assertIsDisplayed()
         compose.onNodeWithText("Еженедельный повтор").assertIsEnabled()
+        compose.onNodeWithText("Календарь").performClick()
+        compose.waitUntil(7_500) { opened.get() }
+        compose.onNodeWithContentDescription("Действия").performClick()
+        compose.onNodeWithText("Предпросмотр").assertIsDisplayed()
+        compose.onNodeWithText("Календарь").assertDoesNotExist()
     }
 
     @Test fun `list menu changes real note input and Enter continues Cyrillic numbering`() {

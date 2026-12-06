@@ -17,6 +17,7 @@ import com.notessync.app.notes.tables.*
 import com.notessync.app.notes.text.FormatKind
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.ui.notes.text.*
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @Composable
 internal fun TableFormattingBar(table: NoteTable, viewModel: NoteEditorViewModel, onGeometry: () -> Unit) {
@@ -49,7 +50,7 @@ internal fun TableFormattingBar(table: NoteTable, viewModel: NoteEditorViewModel
                 Text(label(scope), Modifier.weight(1f), maxLines = 2)
                 Icon(Icons.Default.ExpandMore, null)
             }
-            DropdownMenu(chooseScope, { chooseScope = false }) {
+            AppDropdownMenu(chooseScope, { chooseScope = false }) {
                 TableFormatScope.entries.forEach { target -> DropdownMenuItem(text = { Text(label(target)) },
                     modifier = Modifier.semantics { selected = target == scope },
                     trailingIcon = { if (scope == target) Icon(Icons.Default.Check, null) },

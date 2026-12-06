@@ -15,6 +15,7 @@ import com.notessync.app.data.local.model.*
 import com.notessync.app.ui.tasks.taskColorOption
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import com.notessync.app.ui.theme.LocalGlassTheme
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @Composable
 internal fun noteCardContainer(note: NoteListEntry): Color {
@@ -52,7 +53,7 @@ internal fun NoteCardMenu(note: NoteCardEntry, onDelete: () -> Unit, onSelect: (
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, uiText("Действия")) }
-        DropdownMenu(open, { open = false }) {
+        AppDropdownMenu(open, { open = false }) {
             DropdownMenuItem(text = { Text(uiText("Выбрать")) }, leadingIcon = { Icon(Icons.Default.CheckBox, null) },
                 onClick = { open = false; onSelect() })
             if (!note.isDeleted) DropdownMenuItem(text = { Text(if (note.isPinned) uiText("Открепить") else uiText("Закрепить")) },

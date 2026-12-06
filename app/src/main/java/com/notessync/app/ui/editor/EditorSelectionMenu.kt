@@ -20,6 +20,8 @@ import com.notessync.app.i18n.uiText
 import com.notessync.app.settings.SettingsState
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.ui.notes.text.*
+import com.notessync.app.ui.theme.LocalGlassTheme
+import com.notessync.app.ui.theme.overlayContainerColor
 import kotlin.math.roundToInt
 
 @Stable
@@ -64,7 +66,9 @@ internal fun EditorSelectionMenu(toolbar: EditorSelectionToolbar, viewModel: Not
     Popup(popupPositionProvider = remember(rect, gap) { SelectionMenuPosition(rect, gap) },
         onDismissRequest = { toolbar.hide(); ui.dismissMenus() }, properties = PopupProperties(focusable = false)) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {
-            Surface(shape = RoundedCornerShape(12.dp), shadowElevation = 4.dp) {
+            Surface(shape = RoundedCornerShape(12.dp), shadowElevation = 4.dp,
+                color = overlayContainerColor(MaterialTheme.colorScheme.surface, LocalGlassTheme.current.enabled,
+                    MaterialTheme.colorScheme.surfaceContainer)) {
                 Row(Modifier.widthIn(max = 320.dp).padding(horizontal = 4.dp)) {
                     toolbar.copy?.let { action -> IconButton(onClick = action, modifier = Modifier.size(44.dp)) { Icon(Icons.Default.ContentCopy, uiText("Копировать"), Modifier.size(18.dp)) } }
                     toolbar.cut?.let { action -> IconButton(onClick = action, modifier = Modifier.size(44.dp)) { Icon(Icons.Default.ContentCut, uiText("Вырезать"), Modifier.size(18.dp)) } }

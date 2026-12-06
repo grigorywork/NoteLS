@@ -24,6 +24,7 @@ import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.text.FormatKind
 import com.notessync.app.settings.AppFont
 import com.notessync.app.ui.notes.md.MarkdownEdit
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 internal enum class FormatMenu { FULL, FONT, SIZE, COLOR, HIGHLIGHT, ALIGN, LIST }
 internal enum class FormatAnchor { TOP, FONT, COLOR, HIGHLIGHT, ALIGN, LIST, CONTEXT }
@@ -203,7 +204,7 @@ internal fun FormattingPopup(popup: FormatPopup?, anchor: FormatAnchor, onPopup:
     active: Map<FormatKind, String?>, advanced: Boolean, activeList: MarkdownEdit.ListKind?, actions: FormattingActions,
     cellMode: Boolean = false, mixedKinds: Set<FormatKind> = emptySet(), onReset: (() -> Unit)? = null,
     pinnedBold: Boolean = false) {
-    DropdownMenu(expanded = popup?.anchor == anchor, onDismissRequest = { onPopup(null) }) {
+    AppDropdownMenu(expanded = popup?.anchor == anchor, onDismissRequest = { onPopup(null) }) {
         if (popup?.anchor == anchor) {
             fun close(action: () -> Unit) { action(); onPopup(null) }
             fun open(menu: FormatMenu) { onPopup(popup.copy(menu = menu)) }

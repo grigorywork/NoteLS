@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.drawing.*
 import java.util.UUID
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 private val inks = listOf(
     0xff202124L to "Чёрные чернила",
@@ -225,7 +226,7 @@ private fun DrawingToolsMenu(icon: ImageVector, label: String, open: Boolean,
     onOpen: () -> Unit, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Box {
         IconButton(onClick = onOpen, modifier = Modifier.size(48.dp)) { Icon(icon, uiText(label)) }
-        DropdownMenu(expanded = open, onDismissRequest = onDismiss, content = content)
+        AppDropdownMenu(expanded = open, onDismissRequest = onDismiss, content = content)
     }
 }
 
