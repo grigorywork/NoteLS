@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +30,7 @@ internal fun BoardEditorCard(content: @Composable () -> Unit) {
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             color = overlayContainerColor(MaterialTheme.colorScheme.surface, LocalGlassTheme.current.enabled,
                 MaterialTheme.colorScheme.surfaceContainer),
+            contentColor = contentColorFor(MaterialTheme.colorScheme.surface),
             tonalElevation = 4.dp,
             shadowElevation = 6.dp,
             content = content

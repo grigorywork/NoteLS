@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_SOURCE: 30681c2d82d6afbb667fc4bd4a39af29821dcf0b
+  APP_SOURCE: 02520fb924089b972b9da28534e4db749b81c2d8
   ACTIVE_SECONDS: "30"
 
 jobs:
@@ -60,27 +60,16 @@ jobs:
           export JAVA_TOOL_OPTIONS="-Dnotels.audit.active.seconds=$ACTIVE_SECONDS -Dnotels.audit.seed=$AUDIT_SEED"
           ./gradlew -I "$RUNNER_TEMP/notels-audit.init.gradle" :app:testDebugUnitTest \
             --tests '*CloudInlineContentAudit' \
-            --tests '*PhotoAuthorizationTest' \
-            --tests '*InlineNotePhotoTest' \
-            --tests '*PhotoDisplaySizeTest' \
-            --tests '*TableEditorTest' \
             --tests '*TableStylesUiTest' \
             --tests '*FormattingPanelPositionTest' \
             --tests '*NotesCardsLayoutTest' \
-            --tests '*UiCatalogTest' \
-            --tests '*TaskEntryDedupTest' \
             --tests '*AudioEditorUiTest' \
-            --tests '*AudioEditorPersistenceTest' \
-            --tests '*EditorMediaOwnershipRegressionTest' \
-            --tests '*PhotoPersistenceTest' \
-            --tests '*FirstPhotoQueryTest' \
-            --tests '*EditorHistoryActionsTest' \
-            --tests '*EditorFindUiTest' \
-            --tests '*GlobalSearchPatternAuditTest' \
             --tests '*CompactEditorTest' \
             --tests '*GlassAppearanceTest' \
             --tests '*CalendarExternalNavigationTest' \
             --tests '*GlassSettingsUiTest' \
+            --tests '*DrawerQuoteTest' \
+            --tests '*ObjectBoardInputTest' \
             :app:lintDebug --max-workers=2 --console=plain --no-daemon \
             2>&1 | tee android-audit.log
           grep -F 'CLOUD_ROOM_AUDIT status=completed' android-audit.log

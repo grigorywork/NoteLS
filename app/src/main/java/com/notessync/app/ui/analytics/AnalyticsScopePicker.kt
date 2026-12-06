@@ -38,8 +38,9 @@ internal fun AnalyticsScopePicker(scope: AnalyticsScope, notebooks: List<Analyti
         val index = when (scope) { AnalyticsScope.All -> 0; AnalyticsScope.Unfiled -> 1
             is AnalyticsScope.Notebook -> notebooks.indexOfFirst { it.id == scope.id }.takeIf { it >= 0 }?.plus(2) ?: 0 }
         val list = rememberLazyListState(index)
+        val container = BottomSheetDefaults.ContainerColor
         ModalBottomSheet(onDismissRequest = { open = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = overlayContainerColor(BottomSheetDefaults.ContainerColor, LocalGlassTheme.current.enabled)) {
+            containerColor = overlayContainerColor(container, LocalGlassTheme.current.enabled), contentColor = contentColorFor(container)) {
             Text(uiText("Блокнот для аналитики"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             LazyColumn(state = list, modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).testTag("analytics-notebooks")) {
                 item(key = "all") { ScopeRow(uiText("Все блокноты"), scope == AnalyticsScope.All, "all") { onSelect(AnalyticsScope.All); open = false } }

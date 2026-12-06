@@ -52,6 +52,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -584,13 +585,16 @@ fun NoteEditorScreen(
     }
 
     EditorSelectionMenu(selectionToolbar, viewModel, ui, settingsState)
-    if (ui.showMedia) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ui.showMedia = false },
-        containerColor = overlayContainerColor(BottomSheetDefaults.ContainerColor, LocalGlassTheme.current.enabled)) {
-        Column(Modifier.fillMaxWidth()) {
-            AudioRecordingPanel(viewModel.audioCapture, captureState)
-            if (audios.isEmpty()) Text(uiText("Нет вложений"), Modifier.padding(16.dp))
-            AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
-                scope.launch { snackbarHostState.showSnackbar(message) }
+    if (ui.showMedia) {
+        val container = BottomSheetDefaults.ContainerColor
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ui.showMedia = false },
+            containerColor = overlayContainerColor(container, LocalGlassTheme.current.enabled), contentColor = contentColorFor(container)) {
+            Column(Modifier.fillMaxWidth()) {
+                AudioRecordingPanel(viewModel.audioCapture, captureState)
+                if (audios.isEmpty()) Text(uiText("Нет вложений"), Modifier.padding(16.dp))
+                AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
+                    scope.launch { snackbarHostState.showSnackbar(message) }
+                }
             }
         }
     }
