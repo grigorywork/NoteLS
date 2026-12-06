@@ -70,12 +70,16 @@ class AutomaticEngineTest {
             return Closeable { synchronized(this) { registrations.remove(id); registrations.values.forEach { if (id in it.allowed) it.lost(id) } } }
         }
     }
-    private class Lan(private val bus: Bus, override val address: String) : AutoNetwork {
+    private class Lan(private val bus: Bus, override val address: String, unavailableDials: Int = 0) : AutoNetwork {
+        private val remainingUnavailableDials = AtomicInteger(unavailableDials)
         var server: ServerSocket? = null
         val sockets = java.util.concurrent.CopyOnWriteArrayList<Socket>()
         override fun listen(): ServerSocket = ServerSocket(0, 4, InetAddress.getLoopbackAddress()).also { server = it; bus.listeners[address] = it }
         override fun socket(): Socket = object : Socket() {
             override fun connect(endpoint: SocketAddress, timeout: Int) {
+                if (remainingUnavailableDials.getAndUpdate { maxOf(0, it - 1) } > 0) {
+                    throw ConnectException("Fixture peer not ready")
+                }
                 bus.dial()
                 val target = bus.listeners[(endpoint as InetSocketAddress).hostString] ?: throw ConnectException("Fixture peer unavailable")
                 super.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), target.localPort), timeout)
@@ -125,5 +129,51 @@ class AutomaticEngineTest {
         engine.start(); engine.close(); engine.awaitStopped()
         data.put(note("local", "Later", 100)); changes.emit(Unit); delay(30)
         assertTrue(lan.server!!.isClosed); assertTrue(lan.sockets.isEmpty()); assertEquals(0, data.accesses.get()); parent.cancel()
+    }
+
+    @Test fun `outgoing retries report failure only if all three connection attempts are exhausted`() = runBlocking<Unit> {
+        for (blockedDials in listOf(1, 3)) {
+            val parent = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            val bus = Bus(false)
+            val left = Lan(bus, "192.168.1.2", blockedDials)
+            val right = Lan(bus, "192.168.1.3")
+            val client = object : AutoNetwork by left {
+                override fun discover(ownId: String, allowed: Set<String>, found: (PeerEndpoint) -> Unit,
+                    lost: (String) -> Unit): Closeable {
+                    found(PeerEndpoint(b, right.address))
+                    return Closeable {}
+                }
+            }
+            val server = object : AutoNetwork by right {
+                override fun discover(ownId: String, allowed: Set<String>, found: (PeerEndpoint) -> Unit,
+                    lost: (String) -> Unit) = Closeable {}
+            }
+            val phases = java.util.concurrent.CopyOnWriteArrayList<AutoPhase>()
+            val clientData = Store()
+            val serverData = Store().also { it.put(note("peer", "From B", 200)) }
+            val engineA = AutomaticEngine(parent, client, peers(b), clientData, a, "A", emptyFlow(),
+                { phases.add(it.phase) }, workGate = SyncTransferGate())
+            val engineB = AutomaticEngine(parent, server, peers(a), serverData, b, "B", emptyFlow(),
+                {}, workGate = SyncTransferGate())
+            try {
+                engineB.start()
+                engineA.start()
+                if (blockedDials == 1) {
+                    await { AutoPhase.SUCCESS in phases }
+                    assertEquals(2, left.sockets.size)
+                    assertFalse("A recoverable connection attempt must not report a final error", AutoPhase.ERROR in phases)
+                    assertEquals("From B", clientData.snapshot()["peer"]?.title)
+                } else {
+                    await { AutoPhase.ERROR in phases }
+                    assertEquals(3, left.sockets.size)
+                    assertEquals(1, phases.count { it == AutoPhase.ERROR })
+                    assertTrue(clientData.snapshot().isEmpty())
+                }
+            } finally {
+                engineA.close(); engineB.close()
+                engineA.awaitStopped(); engineB.awaitStopped()
+                parent.cancel()
+            }
+        }
     }
 }
