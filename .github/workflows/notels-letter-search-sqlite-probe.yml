@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$probe/classes"
           platform="$ANDROID_HOME/platforms/android-35/android.jar"
           javac --release 8 -encoding UTF-8 -cp "$platform" -d "$probe/classes" .github/ci/letter-search/LetterSearchProbe.java
-          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 26 --lib "$platform" --output "$probe/letter-search.jar" "$probe/classes/LetterSearchProbe.class"
+          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 26 --lib "$platform" --output "$probe/letter-search.jar" "$probe/classes/"*.class
           python3 .github/ci/letter-search/seed_text.py "$probe/fixture.gz"
       - name: Enable emulator KVM access
         run: |

@@ -12,10 +12,7 @@ import java.io.FileInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
 import java.util.zip.GZIPInputStream;
 
 public final class LetterSearchProbe {
@@ -32,6 +29,52 @@ public final class LetterSearchProbe {
     private static final String INDEX = "SELECT n.id FROM grams JOIN notes n ON n.id = grams.docid "
         + "WHERE grams MATCH ?3 AND " + MATCH + " ORDER BY n.id";
     private static final char[] HEX = "0123456789abcdef".toCharArray();
+    private static final long CODE_POINT_MASK = (1L << 21) - 1;
+
+    private static final class Grams {
+        private long[] table = new long[2048];
+        private int size;
+
+        private static int findSlot(long[] keys, long key) {
+            long hash = (key ^ (key >>> 33)) * 0xff51afd7ed558ccdL;
+            hash ^= hash >>> 33;
+            int mask = keys.length - 1;
+            int slot = (int) hash & mask;
+            while (keys[slot] != 0 && keys[slot] != key) slot = (slot + 1) & mask;
+            return slot;
+        }
+
+        private void add(long gram) {
+            long key = gram + 1;
+            int slot = findSlot(table, key);
+            if (table[slot] == key) return;
+            if (size >= table.length / 2) {
+                long[] grown = new long[table.length * 2];
+                for (long existing : table) {
+                    if (existing != 0) grown[findSlot(grown, existing)] = existing;
+                }
+                table = grown;
+                slot = findSlot(table, key);
+            }
+            table[slot] = key;
+            size++;
+        }
+
+        private void clear() {
+            Arrays.fill(table, 0);
+            size = 0;
+        }
+
+        private long[] sortedValues() {
+            long[] result = new long[size];
+            int index = 0;
+            for (long key : table) {
+                if (key != 0) result[index++] = key - 1;
+            }
+            Arrays.sort(result);
+            return result;
+        }
+    }
 
     private static String readText(DataInputStream input) throws Exception {
         int size = input.readInt();
@@ -60,26 +103,52 @@ public final class LetterSearchProbe {
         }
     }
 
-    private static void addGrams(String text, Set<String> grams) {
+    private static void addGrams(String text, Grams grams) {
         if (text.isEmpty()) return;
-        int last = text.offsetByCodePoints(0, 1);
-        if (last == text.length()) return;
-        last = text.offsetByCodePoints(last, 1);
-        for (int first = 0; last < text.length(); first = text.offsetByCodePoints(first, 1)) {
-            last = text.offsetByCodePoints(last, 1);
-            grams.add(text.substring(first, last));
+        int first = text.codePointAt(0);
+        int offset = Character.charCount(first);
+        if (offset >= text.length()) return;
+        int second = text.codePointAt(offset);
+        offset += Character.charCount(second);
+        while (offset < text.length()) {
+            int third = text.codePointAt(offset);
+            grams.add(((long) first << 42) | ((long) second << 21) | third);
+            first = second;
+            second = third;
+            offset += Character.charCount(third);
         }
     }
 
-    private static String encode(Set<String> grams) {
-        StringBuilder values = new StringBuilder();
-        for (String gram : new TreeSet<>(grams)) {
+    private static void appendByte(StringBuilder output, int value) {
+        output.append(HEX[value >>> 4]).append(HEX[value & 15]);
+    }
+
+    private static void appendUtf8Hex(StringBuilder output, int cp) {
+        if (cp <= 0x7f) {
+            appendByte(output, cp);
+        } else if (cp <= 0x7ff) {
+            appendByte(output, 0xc0 | (cp >>> 6));
+            appendByte(output, 0x80 | (cp & 0x3f));
+        } else if (cp <= 0xffff) {
+            appendByte(output, 0xe0 | (cp >>> 12));
+            appendByte(output, 0x80 | ((cp >>> 6) & 0x3f));
+            appendByte(output, 0x80 | (cp & 0x3f));
+        } else {
+            appendByte(output, 0xf0 | (cp >>> 18));
+            appendByte(output, 0x80 | ((cp >>> 12) & 0x3f));
+            appendByte(output, 0x80 | ((cp >>> 6) & 0x3f));
+            appendByte(output, 0x80 | (cp & 0x3f));
+        }
+    }
+
+    private static String encode(Grams grams) {
+        StringBuilder values = new StringBuilder(grams.size * 12);
+        for (long gram : grams.sortedValues()) {
             if (values.length() != 0) values.append(' ');
             values.append('x');
-            for (byte raw : gram.getBytes(StandardCharsets.UTF_8)) {
-                int value = Byte.toUnsignedInt(raw);
-                values.append(HEX[value >>> 4]).append(HEX[value & 15]);
-            }
+            appendUtf8Hex(values, (int) (gram >>> 42));
+            appendUtf8Hex(values, (int) ((gram >>> 21) & CODE_POINT_MASK));
+            appendUtf8Hex(values, (int) (gram & CODE_POINT_MASK));
         }
         return values.toString();
     }
@@ -97,8 +166,9 @@ public final class LetterSearchProbe {
         database.beginTransaction();
         try (Cursor read = database.rawQuery("SELECT id, CAST(lower(title) AS BLOB), "
                 + "CAST(lower(content) AS BLOB) FROM notes", null)) {
+            Grams grams = new Grams();
             while (read.moveToNext()) {
-                Set<String> grams = new HashSet<>();
+                grams.clear();
                 addGrams(text(read, 1), grams);
                 addGrams(text(read, 2), grams);
                 database.execSQL("INSERT INTO grams(docid,body) VALUES(?,?)", new Object[]{read.getLong(0), encode(grams)});
@@ -126,15 +196,16 @@ public final class LetterSearchProbe {
     }
 
     private static JSONObject compare(SQLiteDatabase database, String word) throws Exception {
-        Set<String> grams = new HashSet<>();
+        Grams grams = new Grams();
         try (Cursor data = database.rawQuery("SELECT CAST(lower(?) AS BLOB)", new String[]{word})) {
             if (!data.moveToFirst()) throw new IllegalStateException("Missing normalized query");
             addGrams(text(data, 0), grams);
         }
-        String indexedSql = grams.isEmpty() ? SCAN : INDEX;
+        boolean usedIndex = grams.size != 0;
+        String indexedSql = usedIndex ? INDEX : SCAN;
         String pattern = "%" + word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         String[] directArgs = {word, pattern};
-        String[] indexedArgs = grams.isEmpty() ? directArgs : new String[]{word, pattern, encode(grams)};
+        String[] indexedArgs = usedIndex ? new String[]{word, pattern, encode(grams)} : directArgs;
         List<Long> direct = null;
         double[] scan = new double[3], index = new double[3];
         for (int trial = 0; trial < 3; trial++) {
@@ -150,7 +221,7 @@ public final class LetterSearchProbe {
         Arrays.sort(scan);
         Arrays.sort(index);
         return new JSONObject().put("matches", direct.size()).put("scan_ms", scan[1]).put("index_ms", index[1])
-            .put("used_index", !grams.isEmpty());
+            .put("used_index", usedIndex);
     }
 
     public static void main(String[] args) throws Exception {
