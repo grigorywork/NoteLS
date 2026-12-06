@@ -164,6 +164,15 @@ def run(apk, schema, output):
     ui.wait_for_control("Мятный")
     ui.snapshot("05-note-color-phone", expected_package=ui.PACKAGE)
     ui.tap_when_ready("Мятный")
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, "Мятный") is None
+                     and ui.match_path(root, "Закрыть карточку"), description="note palette closed after selection")
+    ui.tap_when_ready("Цвет заметки")
+    ui.wait_for_control("Мятный")
+    assert ui.selected("Мятный"), "The chosen note color must be selected before the card is closed"
+    ui.snapshot("05-note-color-selected-phone", expected_package=ui.PACKAGE)
+    ui.adb("shell", "input", "keyevent", "BACK")
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, "Мятный") is None
+                     and ui.match_path(root, "Закрыть карточку"), description="note palette dismissed")
     ui.tap_when_ready("Закрыть карточку")
     ui.wait_for_control(NOTE)
     ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, "Закрыть карточку") is None
