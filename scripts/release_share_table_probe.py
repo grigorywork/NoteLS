@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import uuid
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import quick_intent_caller as caller
@@ -46,7 +47,8 @@ def table_indicator(name, selected):
                    and node.get("clickable") == "true" for node in root.iter())
 
     ui.wait_for_root(ui.PACKAGE, matches, description="table indicator " + name)
-    ui.snapshot(name, expected_package=ui.PACKAGE, required_text="Таблица")
+    ui.snapshot(name, expected_package=ui.PACKAGE)
+    assert matches(ET.parse(ui.OUT / (name + ".xml")).getroot()), name
 
 
 def select_icon(alias, label):
