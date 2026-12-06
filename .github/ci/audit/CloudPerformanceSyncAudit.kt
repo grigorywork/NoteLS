@@ -608,15 +608,22 @@ class CloudPerformanceSyncAudit {
             val source = RoomSyncDataSource(context, db)
             val noteId = UUID.randomUUID().toString()
             val bytes = ByteArray(128 + random.nextInt(8192)).also(random::nextBytes)
-            val file = AttachmentDto(UUID.randomUUID().toString(), noteId, "audio/mp4", bytes.size.toLong(), Hashing.sha256Hex(bytes))
+            val image = random.nextBoolean()
+            val file = AttachmentDto(UUID.randomUUID().toString(), noteId,
+                if (image) "image/jpeg" else "audio/mp4", bytes.size.toLong(), Hashing.sha256Hex(bytes),
+                if (image) 216 else null, if (image) 162 else null)
             val incoming = ChangeSet(notes = listOf(NoteDto(noteId, "Peer file", text(), false, false, 1, 2,
                 attachments = listOf(file))))
             assertEquals(listOf(file), source.applyChanges(incoming).missingAttachments)
+            source.receiveAttachment(file).use { it.output.write(bytes, 0, bytes.size / 2) }
+            assertFalse(source.hasAttachmentBytes(file.syncId))
             assertEquals(listOf(file), source.applyChanges(incoming).missingAttachments)
             source.writeAttachmentBytes(file, bytes)
             assertArrayEquals(bytes, source.readAttachmentBytes(file.syncId))
             assertTrue(source.applyChanges(incoming).missingAttachments.isEmpty())
-            assertEquals(listOf(file), source.getChangesSince(Long.MIN_VALUE).notes.single().attachments)
+            val projected = file.copy(displayWidthDp = file.displayWidthDp ?: PhotoDisplaySize.DEFAULT_WIDTH,
+                displayHeightDp = file.displayHeightDp ?: PhotoDisplaySize.DEFAULT_HEIGHT)
+            assertEquals(listOf(projected), source.getChangesSince(Long.MIN_VALUE).notes.single().attachments)
         } finally {
             check(folder.deleteRecursively())
         }
