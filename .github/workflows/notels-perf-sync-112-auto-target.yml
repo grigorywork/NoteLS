@@ -1,0 +1,156 @@
+name: NoteLS home and synchronization optimization preflight
+
+on:
+  push:
+    branches: [codex/notels-perf-sync-112-auto-target]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: notels-perf-sync-112-auto-target
+  cancel-in-progress: false
+
+env:
+  EXPECTED_SOURCE: d99845fe89f38bf725c606c2e4fcb649b9fcf05a
+  BASELINE_RUN: '47677923040'
+  BASELINE_SOURCE: 9b8ca39eee60e2ee56604c7fc8b6a7072e332f13
+  BASELINE_APK_SHA: 0c520f7604089671e72472a37fcb81457c9faedfa7f96e0c97926ca9b6579126
+  BASELINE_NAME: NoteLS-1.10.90-code111-cloud-debug-NOT-UPDATE
+
+jobs:
+  target:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare the frozen optimization candidate and its audit test
+        run: |
+          git fetch --no-tags --depth=1 origin "$EXPECTED_SOURCE"
+          git diff --exit-code "$EXPECTED_SOURCE" -- app desktop shared scripts
+          python3 scripts/prepare_robolectric_runtime.py
+          install -D .github/ci/audit/CloudPerformanceSyncVerification.kt \
+            app/src/test/java/com/notessync/app/audit/CloudPerformanceSyncVerification.kt
+      - name: Reproduce the premature error with the previous retry implementation
+        run: |
+          set -o pipefail
+          engine=app/src/main/java/com/notessync/app/sync/auto/AutomaticEngine.kt
+          cp "$engine" "$RUNNER_TEMP/notels-retry-candidate.kt"
+          trap 'cp "$RUNNER_TEMP/notels-retry-candidate.kt" "$engine"' EXIT
+          original=eacbdb48474e12d39309d38bc389fa9f3f0a777e
+          git fetch --no-tags --depth=1 origin "$original"
+          git show "$original:$engine" > "$engine"
+          if ./gradlew :app:testDebugUnitTest --tests '*AutomaticEngineTest' --max-workers=2 --console=plain --no-daemon 2>&1 | tee auto-retry-before.log; then
+            echo 'The test must reproduce the previously reported intermediate error' >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          path = Path('app/build/test-results/testDebugUnitTest/TEST-com.notessync.app.sync.AutomaticEngineTest.xml')
+          data = path.read_bytes()
+          result = ET.fromstring(data)
+          assert result.get('tests') == '4' and result.get('failures') == '1'
+          failure, = result.findall('.//failure')
+          assert 'A recoverable connection attempt must not report a final error' in failure.get('message', '')
+          Path('auto-retry-before.xml').write_bytes(data)
+          PY
+          cp "$RUNNER_TEMP/notels-retry-candidate.kt" "$engine"
+          trap - EXIT
+          git diff --exit-code "$EXPECTED_SOURCE" -- app desktop shared scripts
+      - name: Check Room, privacy, search, layouts and synchronization
+        run: |
+          set -o pipefail
+          export JAVA_TOOL_OPTIONS='-Dnotels.audit.active.seconds=45 -Dnotels.audit.seed=2026120681'
+          ./gradlew :app:testDebugUnitTest --tests '*CloudPerformanceSyncVerification' \
+            --tests 'com.notessync.app.sync.*' --tests '*GlobalSearchPatternAuditTest' --tests '*NotesQueryTest' \
+            --tests '*NotesCardsLayoutTest' --tests '*HomeQueryProjectionTest' --tests '*NotePreviewFormattingRegressionTest' \
+            --tests '*EditorPeerSaveSafetyTest' :app:lintDebug --max-workers=2 --console=plain --no-daemon \
+            2>&1 | tee optimization-target.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-perf-sync-optimization-target
+          path: |
+            optimization-target.log
+            auto-retry-before.log
+            auto-retry-before.xml
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.*
+            app/schemas/com.notessync.app.data.local.AppDatabase/24.json
+          if-no-files-found: warn
+      - name: Assemble a debug APK for matched performance trials
+        run: ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --console=plain --max-workers=1 --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notels-perf-sync-optimization-debug-only
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  native:
+    needs: target
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 28, target: default}
+          - {api: 35, target: google_apis}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.BASELINE_RUN }}
+          name: ${{ env.BASELINE_NAME }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: notels-perf-sync-optimization-debug-only
+          path: candidate
+      - name: Verify the exact baseline and prepare a disposable emulator
+        run: |
+          grep -Fx "Источник: $BASELINE_SOURCE" baseline/README.txt
+          printf '%s  %s\n' "$BASELINE_APK_SHA" "baseline/$BASELINE_NAME.apk" | sha256sum --check
+          { sha256sum candidate/app-debug.apk | awk '{print "CANDIDATE_APK_SHA="$1}'; } >> "$GITHUB_ENV"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg python3-pil
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --action=add --name-match=kvm
+      - name: Measure both builds in the same Android environment
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2 -partition-size 6144
+          script: >-
+            PYTHONPATH=scripts:.github/ci/note-media-load /usr/bin/python3
+            .github/ci/note-media-load/compare_home_changes.py
+            --baseline "baseline/$BASELINE_NAME.apk" --baseline-sha "$BASELINE_APK_SHA"
+            --candidate candidate/app-debug.apk --candidate-sha "$CANDIDATE_APK_SHA"
+            --candidate-source "$EXPECTED_SOURCE" --reverse-order --output performance-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-perf-sync-optimization-api${{ matrix.api }}
+          path: performance-proof/
+          if-no-files-found: warn
