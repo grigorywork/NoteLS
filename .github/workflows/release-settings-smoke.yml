@@ -1,6 +1,8 @@
 name: Release settings after GC
 
 on:
+  push:
+    branches: [codex/notels-maintenance-90-primary-harness]
   workflow_run:
     workflows: [Signed NoteLS APK]
     types: [completed]
@@ -21,13 +23,14 @@ permissions:
   actions: read
 
 concurrency:
-  group: release-settings-gc-${{ github.event.workflow_run.id || inputs.signed_run_id }}
+  group: release-settings-gc-${{ github.event.workflow_run.id || inputs.signed_run_id || '47682950002' }}
   cancel-in-progress: false
 
 jobs:
   settings:
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/codex/notels-maintenance-90-primary-harness') ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.display_title != 'Verify shipped NoteLS upgrade' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
@@ -35,10 +38,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      SIGNED_RUN_ID: ${{ github.event.workflow_run.id || inputs.signed_run_id }}
-      EXPECTED_SOURCE: ${{ github.event.workflow_run.head_sha || inputs.source_sha }}
+      SIGNED_RUN_ID: ${{ github.event.workflow_run.id || inputs.signed_run_id || '47682950002' }}
+      EXPECTED_SOURCE: ${{ github.event.workflow_run.head_sha || inputs.source_sha || '9b8ca39eee60e2ee56604c7fc8b6a7072e332f13' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Verify the native search readiness guard
+        run: PYTHONPATH=scripts python3 -m unittest discover -s scripts -p 'test_editor_find_readiness_probe.py'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
