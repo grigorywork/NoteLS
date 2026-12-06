@@ -34,7 +34,18 @@ def fresh_find_root():
     return root
 
 
-def await_selected_glyph(capture):
+def expected_find_frame(root, body_sha, count):
+    if root.get('root-package') != ui.PACKAGE:
+        return False
+    visible = [node for node in root.iter('node') if node.get('package') == ui.PACKAGE and ui.bounds(node)]
+    editors = [node for node in visible if node.get('class') == 'android.widget.EditText']
+    focused = [node for node in editors if node.get('focused') == 'true']
+    bodies = [node for node in editors if hashlib.sha256(node.get('text', '').encode()).hexdigest() == body_sha]
+    counters = [node for node in visible if node.get('text') == count]
+    return len(bodies) == len(counters) == len(focused) == 1 and focused[0].get('text') == 'needle'
+
+
+def await_selected_glyph(capture, body_sha, count):
     def ready():
         try:
             return capture()
@@ -46,6 +57,10 @@ def await_selected_glyph(capture):
                 'Selected glyph outside current editor viewport above the keyboard',
             )
             if any(f'failure=java.lang.IllegalStateException: {message}\n' in str(error) for message in unsettled):
+                return None
+            incomplete = 'failure=java.lang.IllegalStateException: Actual body, focused query or match count missing\n'
+            if incomplete in str(error) and expected_find_frame(ui.tree(), body_sha, count):
+                # The IME resize can briefly replace the native editor tree between captures.
                 return None
             raise
 
@@ -90,7 +105,7 @@ def main():
 
     def capture(label, offset, count):
         ui.wait_for_control(count)
-        event = await_selected_glyph(lambda: helper.capture(OUT, label, body_sha, offset, count))
+        event = await_selected_glyph(lambda: helper.capture(OUT, label, body_sha, offset, count), body_sha, count)
         events.append(event)
         (OUT / (label + '-input-method.txt')).write_text(ui.adb('shell', 'dumpsys', 'input_method'))
         return event
