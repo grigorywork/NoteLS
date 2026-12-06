@@ -3,6 +3,7 @@ package com.notessync.app.ui.home
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerDefaults
+import androidx.compose.material3.contentColorFor
 import com.notessync.app.i18n.uiText
 import com.notessync.app.security.biometrics.*
 import androidx.compose.foundation.lazy.staggeredgrid.*
@@ -80,7 +81,11 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
     snackbarHostState: SnackbarHostState, settingsContext: android.content.Context,
     onSelectFilter: (NoteFilter) -> Unit, onSelectNotebook: (NotebookEntity) -> Unit,
     onOpenCalendar: () -> Unit, onOpenQuotes: () -> Unit, onOpenDiary: () -> Unit = {}) {
-    ModalDrawerSheet(drawerContainerColor = overlayContainerColor(DrawerDefaults.modalContainerColor, LocalGlassTheme.current.enabled)) {
+    val drawerContainer = DrawerDefaults.modalContainerColor
+    ModalDrawerSheet(
+        drawerContainerColor = overlayContainerColor(drawerContainer, LocalGlassTheme.current.enabled),
+        drawerContentColor = contentColorFor(drawerContainer),
+    ) {
         // Collect the one-row selection only while the open drawer is displayed.
         val pin = if (drawerState.isOpen && displaySettings.drawerQuote.enabled) {
             val pinnedFlow = remember(settingsContext) { AppDatabase.get(settingsContext).customQuoteDao().observePinned().map { PinValue(it?.draft()?.formatted()) } }
