@@ -180,7 +180,8 @@ internal class AutomaticEngine(
         val timeout = guarded { delay(10 * 60_000L); runCatching { socket.close() }; result.cancel() }
         result.invokeOnCompletion {
             timeout.cancel(); active.compareAndSet(attempt, null); resources.release(socket); serial.unlock()
-            if (it != null && it !is CancellationException && scope.isActive) report(AutoStatus(AutoPhase.ERROR, peer.name))
+            // The outgoing retry loop reports an error only after the last attempt.
+            if (!client && it != null && it !is CancellationException && scope.isActive) report(AutoStatus(AutoPhase.ERROR, peer.name))
         }
         result.start()
         return result

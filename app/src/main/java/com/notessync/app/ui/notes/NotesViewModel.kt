@@ -73,7 +73,8 @@ internal data class NotesQueryKey(
     val clock: Long = 0,
     val zone: String = ZoneId.systemDefault().id,
     val session: Long = 0,
-    val archiveCompleted: Boolean = false
+    val archiveCompleted: Boolean = false,
+    val compact: Boolean = false
 )
 internal data class NotesResult(val key: NotesQueryKey, val notes: List<NoteCardEntry>)
 internal data class LockedTasksScope(val filter: NoteFilter, val archiveCompleted: Boolean,
@@ -92,8 +93,8 @@ class NotesViewModel @JvmOverloads constructor(
     private val notebookDao = db.notebookDao()
     private val tagDao = db.tagDao()
     private val settings = SettingsRepository.get(application).state
-    private val archiveSetting = settings.map { it.archiveCompletedTasks }.distinctUntilChanged()
-    private val compactSetting = settings.map { it.notesLayout == NotesLayout.COMPACT }.distinctUntilChanged()
+    private val cardSettings = settings.map { it.archiveCompletedTasks to (it.notesLayout == NotesLayout.COMPACT) }.distinctUntilChanged()
+    private val archiveSetting = cardSettings.map { it.first }.distinctUntilChanged()
     val biometrics = com.notessync.app.security.biometrics.NotebookBiometricController(viewModelScope, db,
         com.notessync.app.security.biometrics.AndroidNotebookBiometricVault(application))
 
@@ -133,19 +134,20 @@ class NotesViewModel @JvmOverloads constructor(
     private val queryKeys = combine(
         combine(_query, _filter, _sort, ProtectionSession.state) { search, filter, sort, protection ->
             NotesQueryKey(search, filter, sort, protection)
-        }, _taskFilters, _taskClock, _listSession, archiveSetting
-    ) { key, tasks, clock, session, archive -> key.copy(tasks = if (key.filter.isUnfinished()) tasks else TaskFilters(),
+        }, _taskFilters, _taskClock, _listSession, cardSettings
+    ) { key, tasks, clock, session, display -> key.copy(tasks = if (key.filter.isUnfinished()) tasks else TaskFilters(),
         clock = if (key.filter.isUnfinished()) clock else 0, zone = ZoneId.systemDefault().id, session = session,
-        archiveCompleted = archive) }
+        archiveCompleted = display.first, compact = display.second) }
         .distinctUntilChanged()
 
-    internal val results: StateFlow<NotesResult?> = combine(queryKeys.debounce(300), compactSetting) { key, compact -> key to compact }
-        .flatMapLatest { (key, compact) ->
+    internal val results: StateFlow<NotesResult?> = queryKeys.debounce(300)
+        .flatMapLatest { key ->
             noteDao.rawCards(buildCardQuery(key.search, key.filter, key.sort, key.protection.notebookIds,
                 key.protection.taskSyncIds, key.tasks, key.clock, ZoneId.of(key.zone), key.archiveCompleted,
-                compact)).map { NotesResult(key, it) }
+                key.compact)).map { NotesResult(key, it) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0), null)
-    val nextTaskDue: StateFlow<Long?> = queryKeys.debounce(300).flatMapLatest { key ->
+    val nextTaskDue: StateFlow<Long?> = queryKeys.map { key -> if (key.compact) key.copy(compact = false) else key }
+        .distinctUntilChanged().debounce(300).flatMapLatest { key ->
         if (!key.filter.isUnfinished()) flowOf(null)
         else noteDao.observeNextTaskDue(buildNextTaskDueQuery(key.search, key.protection.notebookIds,
             key.protection.taskSyncIds, key.tasks, key.clock, ZoneId.of(key.zone)))
