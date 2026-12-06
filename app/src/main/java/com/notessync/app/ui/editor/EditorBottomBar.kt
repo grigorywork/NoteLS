@@ -1,7 +1,6 @@
 package com.notessync.app.ui.editor
 
 import com.notessync.app.i18n.uiText
-import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
@@ -9,8 +8,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FormatBold
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Mic
@@ -18,14 +17,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.testTag
-import com.notessync.app.ui.notes.text.EditorHistoryActions
 import com.notessync.app.ui.notes.text.BoardFormattingControls
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.notessync.app.reminders.ReminderTime
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.settings.SettingsState
@@ -75,6 +70,7 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
         }
         DropdownMenu(expanded = ui.showInsertMenu, onDismissRequest = { ui.showInsertMenu = false }) {
             if (!viewModel.hasDrawing) DropdownMenuItem(text = { Text(uiText("Добавить рисунок")) },
+                leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                 enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
                 onClick = { ui.dismissMenus(); viewModel.addDrawing() })
             if (!viewModel.isDiaryEntry) DropdownMenuItem(text = { Text(uiText("Блокнот")) }, leadingIcon = { Icon(Icons.Default.Folder, null) },
