@@ -97,7 +97,7 @@ class TaskEntryDedupTest {
         assertEquals(1, count("Сделать задачей"))
         compose.onNodeWithText("Заметка").assertExists()
         compose.onNodeWithContentDescription("Действия").performClick()
-        compose.onNodeWithText("Цвет заметки").assertExists()
+        compose.onNodeWithText("Фон заметки").assertExists()
         compose.onAllNodesWithText("Сделать задачей").assertCountEquals(0)
         compose.onAllNodesWithText("Сделать заметкой").assertCountEquals(0)
     }
@@ -105,7 +105,7 @@ class TaskEntryDedupTest {
         val vm = editor(task = false)
         compose.onNodeWithTag("editor-task-toggle").assertIsOff()
         compose.onNodeWithContentDescription("Действия").performClick()
-        compose.onNodeWithText("Цвет заметки").assertExists()
+        compose.onNodeWithText("Фон заметки").assertExists()
         compose.onAllNodesWithText("Сделать задачей").assertCountEquals(0)
         compose.onNode(isPopup()).performKeyInput { pressKey(Key.Back) }
         compose.onNodeWithTag("editor-task-toggle").performClick()
