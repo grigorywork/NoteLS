@@ -52,15 +52,15 @@ class GlobalSearchPatternAuditTest {
     }
 
     @Test fun `search preserves matches behind a null character and the original case rules`() = runBlocking<Unit> {
-        val note = NoteEntity(title = "Prefix\u0000TitleTail", content = "Body\u0000NeedleTail and Ёж", createdAt = 100, updatedAt = 200)
+        val note = NoteEntity(title = "Prefix\u0000TitleTail", content = "Body\u0000NeedleTail 1234 and Ёж", createdAt = 100, updatedAt = 200)
             .let { it.copy(id = db.noteDao().upsert(it)) }
         assertEquals(listOf(note.id), ids("titletail"))
         assertEquals(listOf(note.id), ids("needletail"))
         assertEquals(listOf(note.id), ids("prefix\u0000titletail"))
         assertEquals(listOf(note.id), ids("Ёж"))
-        val unicode = NoteEntity(title = "Ελληνικά ΟΣ", content = "Étage Ёж İ Kelvin", createdAt = 100, updatedAt = 300)
+        val unicode = NoteEntity(title = "Ελληνικά ΟΣ 5678", content = "Étage Ёж İ Kelvin", createdAt = 100, updatedAt = 300)
             .let { it.copy(id = db.noteDao().upsert(it)) }
-        for (query in listOf("ёж", "Ёж", "σ", "ς", "étage", "kelvin", "i", "İ")) {
+        for (query in listOf("ёж", "Ёж", "σ", "ς", "étage", "kelvin", "i", "İ", "needletail 1234", "ος 5678", "é1234")) {
             val legacy = db.openHelper.readableDatabase.query(
                 "SELECT id FROM notes WHERE INSTR(LOWER(title), LOWER(?)) > 0 OR INSTR(LOWER(content), LOWER(?)) > 0",
                 arrayOf(query, query),

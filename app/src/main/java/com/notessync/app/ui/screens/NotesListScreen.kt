@@ -159,7 +159,8 @@ fun NotesListScreen(
     val taskFilters by viewModel.taskFilters.collectAsStateWithLifecycle()
     val taskTime by viewModel.taskClock.collectAsStateWithLifecycle()
     val listSession = viewModel.listSessionValue
-    val cardsState = rememberLazyStaggeredGridState()
+    val cardsGridState = rememberLazyStaggeredGridState()
+    val cardsListState = rememberLazyListState()
     val biometricRequest by viewModel.biometrics.request.collectAsStateWithLifecycle()
     val biometricBusy by viewModel.biometrics.busy.collectAsStateWithLifecycle()
     val biometricBindings by viewModel.biometrics.bindings.collectAsStateWithLifecycle()
@@ -748,7 +749,7 @@ fun NotesListScreen(
                     }
                 } else {
                     NotesCardsLayout(shownNotes, visibleLockedTasks, displaySettings.notesLayout, photos,
-                        displaySettings.showTaskPriorities, state = cardsState,
+                        displaySettings.showTaskPriorities, gridState = cardsGridState, listState = cardsListState,
                         onOpen = { note ->
                             if (selected.isNotEmpty() || filter == NoteFilter.Trash) select(note)
                             else if (ProtectionSession.isUnlocked(note)) onOpenEditor(note.id, note.isTask)

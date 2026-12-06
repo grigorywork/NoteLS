@@ -54,6 +54,8 @@ internal fun StringBuilder.appendCardProtection(unlockedTaskIds: Set<String>, ar
     append(")")
 }
 
+private val CARD_SEARCH_NUMBER = Regex("[0-9]{3,}")
+
 internal fun StringBuilder.appendCardSearch(search: String, args: MutableList<Any>) {
     if (search.isBlank()) return
     val literal = search.trim()
@@ -62,7 +64,15 @@ internal fun StringBuilder.appendCardSearch(search: String, args: MutableList<An
     val titleMatch = "INSTR(LOWER(notes.title), LOWER($needle)) > 0"
     val bodyMatch = "INSTR(LOWER(notes.content), LOWER($needle)) > 0"
     // Keep even the escaped UTF-8 pattern below SQLite's LIKE limit.
-    if (literal.length <= 4_096 && '\u0000' !in literal) {
+    val shortSearch = literal.length <= 4_096 && '\u0000' !in literal
+    val digits = if (shortSearch) CARD_SEARCH_NUMBER.findAll(literal).maxByOrNull { it.range.last - it.range.first }?.value else null
+    if (digits != null) {
+        // LOWER preserves digits, so a date or record number can reject a row before folding long text.
+        val number = "?${args.size + 1}"
+        args.add(digits)
+        append(" AND ((INSTR(notes.title, $number) > 0 AND $titleMatch)" +
+            " OR (INSTR(notes.content, $number) > 0 AND $bodyMatch))")
+    } else if (shortSearch) {
         val pattern = "?${args.size + 1}"
         args.add("%${NotesViewModel.escapeLike(literal)}%")
         // Android SQLite may provide Unicode LOWER. Use LIKE only with matching ASCII rules.
