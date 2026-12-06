@@ -50,6 +50,8 @@ internal fun InlineNoteTable(
     showFormatting: Boolean,
     imeVisible: Boolean,
     editable: Boolean,
+    restoreVersion: Long,
+    onFocusRestored: () -> Unit,
     onSelect: () -> Unit,
 ) {
     var geometry by rememberSaveable(table.id) { mutableStateOf(false) }
@@ -98,11 +100,12 @@ internal fun InlineNoteTable(
                     }
                 },
                 onClipboardEdit = viewModel::prepareClipboardEdit,
-                restoreVersion = viewModel.historyRestoreVersion,
+                restoreVersion = restoreVersion,
                 restoreCell = viewModel.focusedTableCell.takeIf { editable && viewModel.editorField == EditorField.TABLE },
                 restoreSelection = viewModel.focusedTableSelection,
                 showControls = showFormatting && geometry && !imeVisible,
                 editable = editable,
+                onFocusRestored = onFocusRestored,
                 modifier = Modifier.fillMaxWidth().heightIn(max = maxGridHeight))
         }
     }

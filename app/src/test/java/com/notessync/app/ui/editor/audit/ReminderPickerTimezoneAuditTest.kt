@@ -2,9 +2,6 @@ package com.notessync.app.ui.editor.audit
 
 import android.app.Application
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.lifecycle.SavedStateHandle
@@ -55,11 +52,7 @@ class ReminderPickerTimezoneAuditTest {
         val id=runBlocking {AppDatabase.get(app).noteDao().upsert(NoteEntity(title="Timezone fixture",content="Preserved reminder body",reminderAt=at))}
         val vm=NoteEditorViewModel(app,SavedStateHandle(mapOf("noteId" to id))).also {models.put("editor",it)}
         val ui=EditorUiState()
-        compose.setContent {
-            val scope=rememberCoroutineScope()
-            val settings=SettingsRepository.get(app).state.collectAsState()
-            MaterialTheme {EditorDialogs(vm,ui,settings.value,emptyList(),SnackbarHostState(),scope,{})}
-        }
+        compose.setContent { MaterialTheme { EditorDialogs(vm, ui, onTableAdded = {}, onDelete = {}) } }
         compose.waitUntil(15_000) {compose.waitForIdle();vm.isReady}
         compose.runOnIdle {assertEquals(at,vm.reminderAt)}
         val before=runBlocking {AppDatabase.get(app).noteDao().getById(id)!!}

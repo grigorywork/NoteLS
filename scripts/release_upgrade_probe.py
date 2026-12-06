@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 
 from corrective_release_binding import require_schema
 from live_hierarchy_probe import LiveHierarchy
+from release_inline_content_probe import assert_photo_bytes, displayed_photo, seed_photo
 import release_running_task_probe as running
 import release_settings_gc_probe as ui
 from release_subtasks_probe import replace_database
@@ -23,6 +24,7 @@ from sign_apk import certificate_digest
 
 TITLE = "UpgradeProbeNote"
 BODY = "UpgradeProbeBody"
+TABLE_TEXT = "LegacyTableCell"
 
 
 def inspect_apk(folder, code, pin, expected_digest=None):
@@ -66,6 +68,16 @@ def require_installed_code(code):
     assert re.search(rf"(?m)^\s+versionCode={code}\b", package_info), (
         f"Android package manager did not report versionCode={code}"
     )
+
+
+def create_legacy_table():
+    ui.tap_when_ready(TITLE)
+    ui.tap_when_ready("Таблица")
+    ui.tap_when_ready("Добавить")
+    enter_text("Строка 1, столбец 1", TABLE_TEXT)
+    ui.tap_when_ready("Закрыть таблицу")
+    ui.tap_when_ready("Назад")
+    ui.wait_for_control("Новая заметка")
 
 
 def board_projection(connection, notebook, task):
@@ -217,16 +229,21 @@ def main():
     ui.wait_for_control("Новая заметка")
     ui.wait_for_control(TITLE)
 
+    pair = (args.previous_code, args.candidate_code)
+    inline_upgrade = pair == (109, 110)
+    icon_upgrade = pair in {(108, 109), (109, 110)}
+    if inline_upgrade:
+        create_legacy_table()
     ui.open_settings()
     ui.tap_when_ready("Тёмная")
     ui.wait_pref("theme_mode", "DARK")
-    icon_upgrade = args.previous_code == 108 and args.candidate_code == 109
     if icon_upgrade:
         import release_launcher_icon_probe as launcher
         launcher.tap_icon("Лист с галочкой")
         launcher.wait_launcher("PaperIcon")
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
-    board_fixture = seed_upgrade_board() if (args.previous_code, args.candidate_code) == (97, 98) else None
+    board_fixture = seed_upgrade_board() if pair == (97, 98) else None
+    legacy_photo = seed_photo(TITLE) if inline_upgrade else None
     launch()
     ui.wait_for_control(TITLE)
     ui.snapshot("before", expected_package=ui.PACKAGE, required_text=TITLE)
@@ -234,7 +251,7 @@ def main():
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
 
     month_upgrade = None
-    if (args.previous_code, args.candidate_code) in {(106, 107), (107, 108), (108, 109)}:
+    if pair in {(106, 107), (107, 108), (108, 109), (109, 110)}:
         month_upgrade = install_over_existing_month(candidate, args.output, args.candidate_code,
                                                     previous_static=args.previous_code >= 107)
     else:
@@ -250,7 +267,15 @@ def main():
     ui.tap_when_ready(TITLE)
     ui.wait_for_control(BODY)
     assert ui.prefs().get("theme_mode") == "DARK"
+    if legacy_photo:
+        displayed_photo(TITLE)
+        assert_photo_bytes(legacy_photo)
     ui.snapshot("after", expected_package=ui.PACKAGE, required_text=BODY)
+    if inline_upgrade:
+        ui.tap_when_ready("Таблица")
+        ui.tap_when_ready("Таблица 3 × 3 · 1")
+        ui.wait_for_control(TABLE_TEXT)
+        ui.snapshot("legacy-table-inline", expected_package=ui.PACKAGE, required_text=TABLE_TEXT)
 
     result = {
         "status": "success",
@@ -273,6 +298,9 @@ def main():
         result["ordinary_month_widget"] = month_upgrade
     if icon_upgrade:
         result["retained_text_targets"] = upgraded_text_targets
+    if legacy_photo:
+        result["legacy_attachment_displayed_inline"] = True
+        result["legacy_table_displayed_inline"] = True
     (args.output / "upgrade-result.json").write_text(json.dumps(result, indent=2) + "\n")
 
 

@@ -12,10 +12,13 @@ import quick_intent_caller as caller
 import release_launcher_icon_probe as launcher
 import release_settings_gc_probe as ui
 from live_hierarchy_probe import LiveHierarchy
+from release_inline_content_probe import verify_inline_photo_and_background
 
 
 TITLE = "NoteLS share indicator"
 BODY = "Synthetic text shared into NoteLS"
+CELL = "Строка 1, столбец 1"
+CELL_TEXT = "InlineCellProof"
 
 
 def show_chooser():
@@ -62,6 +65,30 @@ def select_icon(alias, label):
     return launcher.text_targets(alias)
 
 
+def cell_geometry():
+    root = ui.wait_for_control(CELL)
+    path = ui.match_path(root, CELL)
+    box = ui.bounds(path[-1])
+    assert box, path[-1].attrib
+    return box[2] - box[0], box[3] - box[1]
+
+
+def edit_inline_table():
+    starting = cell_geometry()
+    ui.tap_when_ready(CELL)
+    ui.adb("shell", "input", "text", CELL_TEXT)
+    ui.wait_for_control(CELL_TEXT)
+    ui.adb("shell", "input", "keyevent", "BACK")
+    ui.tap_when_ready("Размеры ячеек")
+    ui.tap_when_ready("Шире")
+    ui.tap_when_ready("Выше")
+    ui.tap_when_ready("Размеры ячеек")
+    resized = cell_geometry()
+    assert resized[0] > starting[0] and resized[1] > starting[1], (starting, resized)
+    ui.snapshot("table-inline-edited", expected_package=ui.PACKAGE, required_text=CELL_TEXT)
+    return resized
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apk", type=Path, required=True)
@@ -71,6 +98,8 @@ def main():
     ui.OUT.mkdir(parents=True, exist_ok=True)
     ui.root_device()
     assert ui.adb("install", "-r", args.apk).strip().endswith("Success")
+    installed = ui.adb("shell", "dumpsys", "package", ui.PACKAGE)
+    inline = int(re.search(r"(?m)^\s*versionCode=(\d+)\b", installed).group(1)) >= 110
     hierarchy = LiveHierarchy()
     fixture = caller.CallerFixture()
     try:
@@ -93,7 +122,10 @@ def main():
         table_indicator("table-empty", False)
         ui.tap_when_ready("Таблица")
         ui.tap_when_ready("Добавить")
-        ui.tap_when_ready("Закрыть таблицу")
+        if inline:
+            resized = edit_inline_table()
+        else:
+            ui.tap_when_ready("Закрыть таблицу")
         table_indicator("table-created", True)
         ui.tap_when_ready("Назад")
         ui.wait_for_control("Новая заметка")
@@ -101,6 +133,10 @@ def main():
         table_indicator("table-reopened", True)
         ui.tap_when_ready("Таблица")
         ui.tap_when_ready("Таблица 3 × 3 · 1")
+        if inline:
+            ui.wait_for_control(CELL_TEXT)
+            assert cell_geometry() == resized
+            ui.snapshot("table-inline-dimensions-reopened", expected_package=ui.PACKAGE, required_text=CELL_TEXT)
         ui.tap_when_ready("Ещё")
         ui.tap_when_ready("Удалить таблицу")
         ui.tap_when_ready("Удалить")
@@ -115,6 +151,11 @@ def main():
             "share_opened_new_note": True,
             "table_indicator": [False, True, True, False],
         }
+        if inline:
+            ui.tap_when_ready("Назад")
+            ui.wait_for_control("Новая заметка")
+            result["inline_table_geometry_px"] = list(resized)
+            result["inline_photo_and_background"] = verify_inline_photo_and_background(TITLE)
         (ui.OUT / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     finally:
         if fixture.temporary:
