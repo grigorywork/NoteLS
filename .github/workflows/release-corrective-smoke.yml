@@ -1,29 +1,21 @@
 name: Corrective NoteLS release smoke
 on:
-  workflow_dispatch:
-    inputs:
-      source:
-        description: Exact successful main FULL and Signed source
-        required: true
-        type: string
-      signed_run_id:
-        description: Existing successful Signed NoteLS APK run
-        required: true
-        type: string
+  push:
+    branches: [codex/notels-code109-corrective]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: corrective-release-${{ inputs.source }}
+  group: corrective-release-218cb4b4d7ed3dad738fa09d0bd10eb979f0005d
   cancel-in-progress: false
 jobs:
   critical:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/codex/notels-code109-corrective'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      EXPECTED_SOURCE: ${{ inputs.source }}
-      SIGNED_RUN_ID: ${{ inputs.signed_run_id }}
+      EXPECTED_SOURCE: 218cb4b4d7ed3dad738fa09d0bd10eb979f0005d
+      SIGNED_RUN_ID: '47628257003'
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +34,7 @@ jobs:
               if path.name=='test_sign_apk.py':continue
               suite.addTests(loader.loadTestsFromName(path.stem))
           result=unittest.TextTestRunner(verbosity=1).run(suite)
-          assert result.testsRun==228 and not result.skipped and result.wasSuccessful()
+          assert result.testsRun==229 and not result.skipped and result.wasSuccessful()
           PYHOST
           python3 scripts/quick_intent_caller.py --compile-only
           python3 scripts/widget_clock_host_probe.py --compile-only
