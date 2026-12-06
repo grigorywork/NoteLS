@@ -98,6 +98,7 @@ class InlineNotePhotoTest {
             compose.onNodeWithText("Ширина 90%").assertIsDisplayed()
             compose.onNodeWithText("Готово").performClick()
             compose.waitUntil(10_000) {
+                compose.waitForIdle()
                 runBlocking { db.attachmentDao().getBySyncId(photo.syncId)?.displayWidthDp == 216 } &&
                     model.attachments.value.firstOrNull()?.displayWidthDp == 216
             }

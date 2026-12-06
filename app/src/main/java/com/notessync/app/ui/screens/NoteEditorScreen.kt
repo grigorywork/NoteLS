@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -126,10 +127,10 @@ fun NoteEditorScreen(
     val audios = remember(attachments, noteId) {
         attachments.filter { it.noteId == noteId && it.mimeType.startsWith("audio/", ignoreCase = true) }
     }
-    val photoCount by rememberUpdatedState(photos.size)
+    val textIndex by rememberUpdatedState(photos.size + 2)
     suspend fun revealText() {
         if (scroll.layoutInfo.visibleItemsInfo.none { it.key == "text" }) {
-            scroll.scrollToItem(photoCount + 1)
+            scroll.scrollToItem(textIndex)
         }
     }
 
@@ -434,8 +435,7 @@ fun NoteEditorScreen(
         ui.activeTable = id
         withFrameNanos { }
         val index = viewModel.tables?.blocks?.indexOfFirst { it.id == id } ?: -1
-        // Audio and text each own one list item ahead of the tables.
-        if (index >= 0) scroll.scrollToItem(photoCount + 2 + index)
+        if (index >= 0) scroll.scrollToItem(textIndex + 1 + index)
         return index >= 0
     }
     val selectTable: (String) -> Unit = { id ->
@@ -505,6 +505,7 @@ fun NoteEditorScreen(
                 if (ui.showVoice) EditorVoicePanel(ui, settingsState, SettingsRepository.get(context), voiceState,
                     voicePartial, voiceEnabled, onStart = { startVoiceInput() }, onFinish = { finishVoiceInput() },
                     onCancel = voiceManager::cancel, onClose = { voiceManager.cancel(); ui.showVoice = false })
+                if (!ui.showMedia) AudioRecordingPanel(viewModel.audioCapture, captureState)
                 if (formattingOnTop) {
                     val boardTools = if (boardCard) com.notessync.app.ui.notes.text.BoardFormattingControls(
                         expanded = boardToolsExpanded,
@@ -536,14 +537,15 @@ fun NoteEditorScreen(
             }
             val tableHeight = (viewportHeight * .8f).coerceIn(192.dp, 460.dp)
             LazyColumn(Modifier.fillMaxSize().testTag("note-editor-content"), state = scroll) {
+                // Keep the viewport at the start when attachment metadata arrives after the text.
+                item("note-start") { Spacer(Modifier.height(1.dp)) }
                 items(photos, key = { "photo-${it.syncId}" }) { photo ->
                     InlineNotePhoto(photo, editable, settingsState.photoResize,
                         onSave = { size, onComplete -> scope.launch { onComplete(viewModel.savePhotoSize(photo, size)) } },
                         onRemove = { viewModel.removeAttachment(photo) })
                 }
                 item("audio") {
-                    if (!ui.showMedia) Column {
-                        AudioRecordingPanel(viewModel.audioCapture, captureState)
+                    if (!ui.showMedia) {
                         AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
                             scope.launch { snackbarHostState.showSnackbar(message) }
                         }

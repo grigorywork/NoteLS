@@ -67,7 +67,7 @@ class TableStylesUiTest {
         compose.waitUntil(10_000) { compose.waitForIdle();vm.isReady }
         compose.runOnIdle { id=requireNotNull(vm.addTable(3,3)) }
         compose.runOnIdle { vm.editTableCell(TableCellRef(id,0,0),"Текст 😀") }
-        compose.onNodeWithTag("note-editor-content").performScrollToIndex(2)
+        compose.onNodeWithTag("note-editor-content").performScrollToIndex(3)
         compose.onNodeWithTag("cell-0-0").assertIsDisplayed()
     }
     private fun menu()=compose.onNodeWithTag("table-format-open").performClick()
