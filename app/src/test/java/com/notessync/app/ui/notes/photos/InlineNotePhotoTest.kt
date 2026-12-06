@@ -49,7 +49,10 @@ class InlineNotePhotoTest {
     @Before fun reset() {
         AppDatabase.closeInstance()
         app.deleteDatabase("notessync.db")
-        SettingsRepository.get(app).setUiLanguage(UiLanguage.RUSSIAN)
+        SettingsRepository.get(app).apply {
+            setUiLanguage(UiLanguage.RUSSIAN)
+            setPhotoResize(true)
+        }
     }
 
     @After fun close() {
@@ -95,7 +98,8 @@ class InlineNotePhotoTest {
             compose.onNodeWithText("Ширина 90%").assertIsDisplayed()
             compose.onNodeWithText("Готово").performClick()
             compose.waitUntil(10_000) {
-                runBlocking { db.attachmentDao().getBySyncId(photo.syncId)?.displayWidthDp == 216 }
+                runBlocking { db.attachmentDao().getBySyncId(photo.syncId)?.displayWidthDp == 216 } &&
+                    model.attachments.value.firstOrNull()?.displayWidthDp == 216
             }
             compose.waitForIdle()
             val resized = photoNode.fetchSemanticsNode().boundsInRoot

@@ -86,6 +86,7 @@ fun TableGrid(
     restoreSelection: EditorSelection? = null,
     showControls: Boolean = true,
     editable: Boolean = true,
+    onFocusRestored: () -> Unit = {},
     modifier: Modifier = Modifier.fillMaxSize()
 ) {
     val density = LocalDensity.current.density
@@ -118,6 +119,7 @@ fun TableGrid(
             // Scroll can bring a previously uncomposed row into the next frame.
             withFrameNanos { }
             requesters[cell.row][cell.column].requestFocus()
+            onFocusRestored()
         }
     }
     Column(modifier) {

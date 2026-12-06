@@ -111,6 +111,7 @@ fun NoteEditorScreen(
     val titleFocus = remember { FocusRequester() }
     val contentFocus = remember { FocusRequester() }
     var pendingTextFocus by remember(viewModel) { mutableStateOf<EditorField?>(null) }
+    var pendingTableFocus by remember(viewModel) { mutableStateOf<Pair<String, Long>?>(null) }
     val scroll = rememberLazyListState()
 
     val attachments by viewModel.attachments.collectAsStateWithLifecycle()
@@ -244,6 +245,7 @@ fun NoteEditorScreen(
         if (viewModel.isReady && !editorVisible) {
             focusAfterVoice = false
             pendingTextFocus = null
+            pendingTableFocus = null
             ui.closePrivatePanels()
             voiceManager.cancel(); voicePartial = ""
             viewModel.audioCapture.cancel(); viewModel.audioPlayback.stop()
@@ -425,22 +427,32 @@ fun NoteEditorScreen(
     }
     val onReminderAction: () -> Unit = { openReminderMenu() }
     val tableEntries = if (settingsState.showTables) viewModel.tables?.blocks.orEmpty() else emptyList()
+    val activeTable = ui.activeTable?.takeIf { id -> tableEntries.any { it.id == id } } ?: tableEntries.firstOrNull()?.id
     val imeVisible = imeInsets.getBottom(LocalDensity.current) > 0
     val editable = viewModel.isReady && !viewModel.isClosing && !viewModel.previewMode
-    val selectTable: (String) -> Unit = { id ->
+    suspend fun revealTable(id: String): Boolean {
         ui.activeTable = id
-        scope.launch {
-            withFrameNanos { }
-            val index = viewModel.tables?.blocks?.indexOfFirst { it.id == id } ?: -1
-            // Audio and text each own one list item ahead of the tables.
-            if (index >= 0) scroll.scrollToItem(photoCount + 2 + index)
-        }
+        withFrameNanos { }
+        val index = viewModel.tables?.blocks?.indexOfFirst { it.id == id } ?: -1
+        // Audio and text each own one list item ahead of the tables.
+        if (index >= 0) scroll.scrollToItem(photoCount + 2 + index)
+        return index >= 0
     }
-    LaunchedEffect(viewModel.historyRestoreVersion, editable) {
+    val selectTable: (String) -> Unit = { id ->
+        pendingTableFocus = null
+        scope.launch { revealTable(id) }
+    }
+    LaunchedEffect(viewModel.historyRestoreVersion, editable, settingsState.showTables) {
+        pendingTableFocus = null
         if (!editable) pendingTextFocus = null
-        if (viewModel.historyRestoreVersion > 0 && editable) {
+        val version = viewModel.historyRestoreVersion
+        if (version > 0 && editable) {
             when (val field = viewModel.editorField) {
-                EditorField.TABLE -> if (settingsState.showTables) viewModel.focusedTableCell?.let { selectTable(it.tableId) }
+                EditorField.TABLE -> if (settingsState.showTables) {
+                    viewModel.focusedTableCell?.let { cell ->
+                        if (revealTable(cell.tableId)) pendingTableFocus = cell.tableId to version
+                    }
+                }
                 EditorField.TITLE -> if (boardCard) titleFocus.requestFocus() else {
                     revealText()
                     pendingTextFocus = field
@@ -476,6 +488,7 @@ fun NoteEditorScreen(
                         // Invalidate recognition callbacks in the click itself, before another main-loop callback or frame.
                         ui.showVoice = false; focusAfterVoice = false; voiceManager.cancel()
                         pendingTextFocus = null
+                        pendingTableFocus = null
                         ui.find.start(viewModel.editorIdentity)
                         scope.launch { revealText() }
                     }, boardCard = boardCard, hasAudioAttachments = audios.isNotEmpty() || captureState.busy,
@@ -525,7 +538,7 @@ fun NoteEditorScreen(
             LazyColumn(Modifier.fillMaxSize().testTag("note-editor-content"), state = scroll) {
                 items(photos, key = { "photo-${it.syncId}" }) { photo ->
                     InlineNotePhoto(photo, editable, settingsState.photoResize,
-                        onSave = { size -> viewModel.savePhotoSize(photo, size) },
+                        onSave = { size, onComplete -> scope.launch { onComplete(viewModel.savePhotoSize(photo, size)) } },
                         onRemove = { viewModel.removeAttachment(photo) })
                 }
                 item("audio") {
@@ -552,9 +565,12 @@ fun NoteEditorScreen(
                     }
                 }
                 items(tableEntries, key = { "table-${it.id}" }) { table ->
+                    val restore = pendingTableFocus?.takeIf { it.first == table.id }
                     InlineNoteTable(table, viewModel, tableHeight,
-                        showFormatting = ui.activeTable?.let { it == table.id } ?: (table == tableEntries.firstOrNull()),
-                        imeVisible = imeVisible, editable = editable, onSelect = { ui.activeTable = table.id })
+                        showFormatting = activeTable == table.id,
+                        imeVisible = imeVisible, editable = editable, restoreVersion = restore?.second ?: 0,
+                        onFocusRestored = { if (pendingTableFocus == restore) pendingTableFocus = null },
+                        onSelect = { ui.activeTable = table.id })
                 }
                 item("subtasks") { EditorSubtasks(viewModel, settingsState) }
             }
