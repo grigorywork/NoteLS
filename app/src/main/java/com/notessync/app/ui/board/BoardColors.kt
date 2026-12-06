@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.notessync.app.i18n.uiText
 import com.notessync.app.ui.tasks.taskColorOption
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 private val boardColors = listOf("slate", "cyan", "blue", "violet", "pink", "mint", "yellow")
     .map(::taskColorOption)
@@ -44,7 +44,7 @@ internal fun boardTint(key: String?, base: Color, strength: Float = 0.21f): Colo
 @Composable
 internal fun BoardColorMenu(expanded: Boolean, label: String, selectedKey: String,
     onDismiss: () -> Unit, onSelect: (String) -> Unit) {
-    DropdownMenu(expanded, onDismissRequest = onDismiss, modifier = Modifier.width(224.dp)) {
+    AppDropdownMenu(expanded, onDismissRequest = onDismiss, modifier = Modifier.width(224.dp)) {
         Text(label, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             style = MaterialTheme.typography.titleSmall)
         FlowRow(Modifier.padding(horizontal = 16.dp), maxItemsInEachRow = 4) {

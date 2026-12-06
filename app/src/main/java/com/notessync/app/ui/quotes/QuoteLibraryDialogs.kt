@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.notessync.app.data.local.entity.CustomQuoteEntity
 import com.notessync.app.data.quotes.*
 import com.notessync.app.i18n.uiText
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 fun QuoteProblem.label() = uiText(when (this) {
     QuoteProblem.INVALID -> "Некорректная подборка. Нужен UTF-8 JSON или TXT; проверьте текст, автора и источник."
@@ -78,7 +79,7 @@ internal fun CustomQuoteCard(quote: CustomQuoteEntity, pinned: Boolean, busy: Bo
                 IconButton(onClick = onSaveToNote, enabled = !busy) { Icon(Icons.AutoMirrored.Filled.NoteAdd, uiText("Сохранить в заметки")) }
                 Box {
                     IconButton(onClick = { menu = true }, enabled = !busy) { Icon(Icons.Default.MoreVert, uiText("Действия с цитатой")) }
-                    DropdownMenu(menu && !busy, { menu = false }) {
+                    AppDropdownMenu(menu && !busy, { menu = false }) {
                         DropdownMenuItem(text = { Text(uiText(if (pinned) "Открепить от меню" else "Закрепить в меню")) }, onClick = { menu = false; onPin() })
                         DropdownMenuItem(text = { Text(uiText("Редактировать")) }, onClick = { menu = false; onEdit() })
                         DropdownMenuItem(text = { Text(uiText("Удалить")) }, onClick = { menu = false; onDelete() })

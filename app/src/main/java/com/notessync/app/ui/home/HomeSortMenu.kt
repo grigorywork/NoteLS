@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.selected
 import com.notessync.app.i18n.uiText
 import com.notessync.app.ui.notes.NoteFilter
 import com.notessync.app.ui.notes.NoteSort
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @Composable
 internal fun HomeActionsMenu(current: NoteSort, onSelect: (NoteSort) -> Unit, filter: NoteFilter,
@@ -23,7 +24,7 @@ internal fun HomeActionsMenu(current: NoteSort, onSelect: (NoteSort) -> Unit, fi
         IconButton(onClick = { sorting = false; open = true }) {
             Icon(Icons.Default.MoreVert, uiText("Действия со списком"))
         }
-        DropdownMenu(open, { open = false }) {
+        AppDropdownMenu(open, { open = false }) {
             if (sorting) {
                 listOf(Triple(NoteSort.BY_DATE, "По дате", Icons.Default.Update),
                     Triple(NoteSort.BY_DUE, "По сроку", Icons.Default.EventBusy),

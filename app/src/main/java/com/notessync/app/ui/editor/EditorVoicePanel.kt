@@ -17,6 +17,7 @@ import com.notessync.app.i18n.uiText
 import com.notessync.app.settings.*
 import com.notessync.app.ui.notes.VoiceInputButton
 import com.notessync.app.voice.VoiceState
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 /** Kept outside a focusable popup and the document scroll: stop/cancel remain reachable. */
 @Composable
@@ -41,7 +42,7 @@ internal fun EditorVoicePanel(ui: EditorUiState, settings: SettingsState, reposi
                 IconButton(onClick = { ui.popup = EditorPopup.VOICE_OPTIONS }, enabled = enabled && state == VoiceState.IDLE) {
                     Icon(Icons.Default.Tune, uiText("Параметры диктовки"), Modifier.size(20.dp))
                 }
-                DropdownMenu(ui.popup == EditorPopup.VOICE_OPTIONS, { ui.dismissMenus() }) {
+                AppDropdownMenu(ui.popup == EditorPopup.VOICE_OPTIONS, { ui.dismissMenus() }) {
                     VoiceControl.entries.forEach { value ->
                         VoiceChoice(value.label, settings.voiceControl == value) { repository.setVoiceControl(value); ui.dismissMenus() }
                     }

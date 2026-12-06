@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import com.notessync.app.ui.board.BoardPaintBlob
 import com.notessync.app.ui.board.BoardColorMenu
 import com.notessync.app.ui.board.boardColor
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,41 +81,51 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                         ui.showColorDialog = false
                     }
                 }
-                if (viewModel.canScheduleCalendar) Box {
+                Box {
                     val day = viewModel.calendarDay
                     IconButton(
                         onClick = { ui.popup = EditorPopup.CALENDAR },
-                        enabled = !ui.modalOpen && !ui.calendarBusy && !viewModel.isPhotoBusy && voiceEnabled,
+                        enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied &&
+                            !ui.modalOpen && !ui.calendarBusy,
                         modifier = Modifier.size(44.dp).testTag("editor-calendar-day")
                     ) {
-                        Icon(Icons.Default.CalendarMonth, uiText("Дата в календаре"), Modifier.size(20.dp),
+                        Icon(Icons.Default.CalendarMonth, uiText(if (viewModel.canScheduleCalendar) "Дата в календаре" else "Календарь"),
+                            Modifier.size(20.dp),
                             tint = if (day != null) MaterialTheme.colorScheme.primary else LocalContentColor.current)
                     }
-                    DropdownMenu(ui.popup == EditorPopup.CALENDAR, { ui.dismissMenus() }) {
-                        DropdownMenuItem(
-                            text = { Text(uiText(if (day == null) "Назначить дату" else "Перенести на другой день")) },
-                            leadingIcon = { Icon(Icons.Default.Event, null) },
-                            onClick = { ui.dismissMenus(); ui.calendarDayAction = CalendarDayAction.MOVE }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(uiText("Дублировать на день")) },
-                            leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
-                            enabled = viewModel.canCopyToCalendar,
-                            onClick = { ui.dismissMenus(); ui.calendarDayAction = CalendarDayAction.COPY }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(uiText("Еженедельный повтор")) },
-                            leadingIcon = { Icon(Icons.Default.Repeat, null) },
-                            enabled = viewModel.canCopyToCalendar,
-                            onClick = { ui.dismissMenus(); ui.calendarDayAction = CalendarDayAction.WEEKLY }
-                        )
+                    AppDropdownMenu(ui.popup == EditorPopup.CALENDAR, { ui.dismissMenus() }) {
+                        if (viewModel.canScheduleCalendar) {
+                            val canEditDate = voiceEnabled && !viewModel.isPhotoBusy
+                            val canCopy = canEditDate && viewModel.canCopyToCalendar
+                            DropdownMenuItem(
+                                text = { Text(uiText(if (day == null) "Назначить дату" else "Перенести на другой день")) },
+                                leadingIcon = { Icon(Icons.Default.Event, null) },
+                                enabled = canEditDate,
+                                onClick = { ui.dismissMenus(); ui.calendarDayAction = CalendarDayAction.MOVE }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(uiText("Дублировать на день")) },
+                                leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
+                                enabled = canCopy,
+                                onClick = { ui.dismissMenus(); ui.calendarDayAction = CalendarDayAction.COPY }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(uiText("Еженедельный повтор")) },
+                                leadingIcon = { Icon(Icons.Default.Repeat, null) },
+                                enabled = canCopy,
+                                onClick = { ui.dismissMenus(); ui.calendarDayAction = CalendarDayAction.WEEKLY }
+                            )
+                        }
+                        DropdownMenuItem(text = { Text(uiText("Календарь")) },
+                            leadingIcon = { Icon(Icons.Default.CalendarMonth, null) },
+                            onClick = { ui.dismissMenus(); onCalendar() })
                     }
                 }
                 Box {
                     IconButton(onClick = { ui.popup = EditorPopup.MORE }, enabled = !viewModel.isClosing, modifier = Modifier.size(44.dp)) {
                         Icon(Icons.Default.MoreVert, uiText("Действия"), Modifier.size(20.dp))
                     }
-                    DropdownMenu(ui.popup == EditorPopup.MORE, { ui.dismissMenus() }) {
+                    AppDropdownMenu(ui.popup == EditorPopup.MORE, { ui.dismissMenus() }) {
                         DropdownMenuItem(text = { Text(uiText("Голосовой ввод")) },
                             leadingIcon = { Icon(Icons.Default.Mic, null) }, enabled = voiceEnabled,
                             onClick = { ui.dismissMenus(); onVoice() })
@@ -141,8 +152,6 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                             DropdownMenuItem(text = { Text(uiText("Фон заметки")) },
                                 leadingIcon = { Icon(Icons.Default.Palette, null) }, onClick = { ui.dismissMenus(); ui.showColorDialog = true })
                         }
-                        DropdownMenuItem(text = { Text(uiText("Календарь")) }, leadingIcon = { Icon(Icons.Default.CalendarMonth, null) },
-                            onClick = { ui.dismissMenus(); onCalendar() })
                         if (hasAudioAttachments) DropdownMenuItem(text = { Text(uiText("Вложения")) }, leadingIcon = { Icon(Icons.Default.AttachFile, null) },
                             onClick = { ui.dismissMenus(); ui.showMedia = true })
                         if (viewModel.exists) DropdownMenuItem(text = { Text(uiText("Удалить")) },

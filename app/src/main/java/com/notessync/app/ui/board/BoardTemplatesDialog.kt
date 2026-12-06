@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -57,6 +56,7 @@ import com.notessync.app.notes.board.planTemplate
 import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.math.abs
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @Composable
 internal fun BoardTemplatesDialog(
@@ -255,7 +255,7 @@ private fun TemplateColumnRole(role: BoardColumnRole?, enabled: Boolean, change:
             label = { Text(templateRoleName(role)) },
             trailingIcon = { Icon(Icons.Default.KeyboardArrowDown, uiText("Тип этапа"), Modifier.size(18.dp)) }
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        AppDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             for (choice in listOf(null, BoardColumnRole.QUEUE, BoardColumnRole.SIGNED, BoardColumnRole.HANDOVER)) {
                 DropdownMenuItem(text = { Text(templateRoleName(choice)) }, onClick = {
                     open = false
@@ -299,7 +299,7 @@ private fun TemplateMapping(
                                 else -> template.columns.first { it.id == destinations[id] }.name
                             }
                             TextButton(enabled = !working, onClick = { open = true }) { Text(chosen) }
-                            DropdownMenu(open, onDismissRequest = { open = false }) {
+                            AppDropdownMenu(open, onDismissRequest = { open = false }) {
                                 for (column in template.columns) DropdownMenuItem(text = { Text(column.name) }, onClick = {
                                     destinations = destinations + (id to column.id)
                                     open = false

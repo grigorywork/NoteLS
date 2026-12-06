@@ -14,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.notessync.app.ui.theme.LocalGlassTheme
+import com.notessync.app.ui.theme.overlayContainerColor
 
 /** The board remains visible around the editor, including on narrow gesture-navigation screens. */
 @Composable
@@ -25,6 +27,8 @@ internal fun BoardEditorCard(content: @Composable () -> Unit) {
             modifier = Modifier.width(width).height(height).testTag("board-editor-card"),
             shape = RoundedCornerShape(16.dp),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            color = overlayContainerColor(MaterialTheme.colorScheme.surface, LocalGlassTheme.current.enabled,
+                MaterialTheme.colorScheme.surfaceContainer),
             tonalElevation = 4.dp,
             shadowElevation = 6.dp,
             content = content

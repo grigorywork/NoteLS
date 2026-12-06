@@ -49,7 +49,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -92,6 +91,7 @@ import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.QueueTarget
 import com.notessync.app.notes.board.moveInQueue
 import java.util.UUID
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 internal typealias BoardEdit = (ObjectBoard, BoardRevision) -> ObjectBoard
 
@@ -348,7 +348,7 @@ internal fun ObjectBoardView(
                                     IconButton(onClick = { addMenu = true }) {
                                         Icon(Icons.Default.Add, uiText("Добавить"))
                                     }
-                                    DropdownMenu(addMenu, onDismissRequest = { addMenu = false }) {
+                                    AppDropdownMenu(addMenu, onDismissRequest = { addMenu = false }) {
                                         DropdownMenuItem(text = { Text(uiText("Новая задача")) },
                                             onClick = { addMenu = false; onCreate(columnId, true) })
                                         DropdownMenuItem(text = { Text(uiText("Новая заметка")) },

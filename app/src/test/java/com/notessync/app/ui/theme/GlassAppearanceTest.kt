@@ -10,6 +10,26 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GlassAppearanceTest {
+    @Test fun `dropdowns suppress text behind the glass in both themes`() {
+        for (dark in listOf(false, true)) {
+            val base = if (dark) darkColorScheme() else lightColorScheme()
+            val glass = base.glassified(dark, GlassAppearance(transparency = 1f))
+            val normal = overlayContainerColor(base.surfaceContainer, glass = false)
+            val menu = overlayContainerColor(glass.surfaceContainer, glass = true)
+            assertEquals(base.surfaceContainer, normal)
+            assertEquals(glass.surfaceContainer.copy(alpha = 1f), menu)
+            assertEquals(menu, overlayContainerColor(glass.surface, glass = true, base = glass.surfaceContainer))
+            val overBlack = menu.compositeOver(Color.Black).luminance()
+            val overWhite = menu.compositeOver(Color.White).luminance()
+            assertEquals("Backdrop visible in dark=$dark", overBlack, overWhite, 0f)
+            for (background in listOf(overBlack, overWhite)) {
+                val text = base.onSurface.luminance()
+                assertTrue("Menu text contrast in dark=$dark", (maxOf(text, background) + .05f) /
+                    (minOf(text, background) + .05f) >= 4.5f)
+            }
+        }
+    }
+
     @Test fun `invalid values default independently and finite values clamp`() {
         assertEquals(GlassAppearance(), GlassAppearance(Float.NaN, Float.POSITIVE_INFINITY).safe())
         assertEquals(0f, GlassAppearance(-5f).safe().transparency)

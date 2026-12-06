@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,6 +47,7 @@ import com.notessync.app.ui.notes.noteAccent
 import com.notessync.app.ui.tasks.CountdownIndicator
 import com.notessync.app.ui.tasks.TaskDeadlineLabel
 import com.notessync.app.ui.tasks.TaskTimerIndicator
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @Composable
 internal fun BoardCardTile(
@@ -141,7 +141,7 @@ internal fun BoardMenu(label: String, extraMenu: @Composable () -> Unit = {},
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, label) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        AppDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             content { icon, title, action ->
                 DropdownMenuItem(text = { Text(title) }, leadingIcon = { Icon(icon, null) }, onClick = {
                     open = false

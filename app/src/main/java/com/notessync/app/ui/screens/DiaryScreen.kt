@@ -29,6 +29,7 @@ import com.notessync.app.notes.diary.*
 import com.notessync.app.security.ProtectionSession
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,7 +79,7 @@ fun DiaryScreen(onBack: () -> Unit, onOpenNote: (Long) -> Unit, viewModel: Diary
                     IconButton(onClick = viewModel::lock) { Icon(Icons.Default.Lock, uiText("Заблокировать дневник")) }
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, uiText("Действия дневника")) }
-                        DropdownMenu(menu, { menu = false }) {
+                        AppDropdownMenu(menu, { menu = false }) {
                             DropdownMenuItem(text = { Text(uiText(if (trash) "Записи дневника" else "Корзина дневника")) },
                                 onClick = { menu = false; viewModel.showTrash(!trash) })
                             DropdownMenuItem(text = { Text(uiText("Сменить пароль дневника")) },
@@ -101,7 +102,7 @@ fun DiaryScreen(onBack: () -> Unit, onOpenNote: (Long) -> Unit, viewModel: Diary
                 var selectBook by remember { mutableStateOf(false) }
                 Box {
                     TextButton(onClick = { selectBook = true }) { Text(uiText("Дневник %1\$s", books.orEmpty().indexOfFirst { it.id == book?.id } + 1)) }
-                    DropdownMenu(selectBook, { selectBook = false }) {
+                    AppDropdownMenu(selectBook, { selectBook = false }) {
                         books.orEmpty().forEachIndexed { index, item -> DropdownMenuItem(
                             text = { Text(uiText("Дневник %1\$s", index + 1)) }, onClick = { selectBook = false; viewModel.select(item.id) }) }
                     }

@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.notessync.app.i18n.uiText
 import com.notessync.app.ui.notes.NoteFilter
+import com.notessync.app.ui.theme.AppDropdownMenu
 
 private data class NoteSection(val filter: NoteFilter, val label: String, val icon: ImageVector)
 private val completedSection = NoteSection(NoteFilter.Completed, "Выполненные задачи", Icons.Default.DoneAll)
@@ -32,7 +33,7 @@ internal fun NotesSectionsMenu(filter: NoteFilter, onSelect: (NoteFilter) -> Uni
         IconButton(onClick = { open = true }, modifier = Modifier.semantics {
             selected = filter == NoteFilter.Favorites || filter == NoteFilter.Completed || filter == NoteFilter.Trash
         }) { Icon(Icons.Default.MoreVert, uiText("Разделы заметок")) }
-        DropdownMenu(open, { open = false }, modifier = Modifier.widthIn(max = 232.dp)) {
+        AppDropdownMenu(open, { open = false }, modifier = Modifier.widthIn(max = 232.dp)) {
             val selectSection: (NoteFilter) -> Unit = {
                 open = false
                 onSelect(it)
