@@ -1,0 +1,72 @@
+name: NoteLS two active hours of fix verification
+
+on:
+  push:
+    branches: [codex/notels-maintenance-90-fixes-verify]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notels-maintenance-90-fixes-verify
+  cancel-in-progress: false
+
+env:
+  APP_SOURCE: 089024179bfb9d5d7e33ef1d35ab6fb16f1a68f4
+  ACTIVE_SECONDS: "3600"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        seed: [2026120633, 2026120641]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare the frozen application and disposable audit test
+        run: |
+          git fetch --no-tags --depth=1 origin "$APP_SOURCE"
+          git diff --exit-code "$APP_SOURCE" -- app desktop shared scripts
+          python3 scripts/prepare_robolectric_runtime.py
+          install -D .github/ci/audit/CloudInlineContentVerification.kt \
+            app/src/test/java/com/notessync/app/audit/CloudInlineContentVerification.kt
+          cat > "$RUNNER_TEMP/notels-audit.init.gradle" <<'GRADLE'
+          allprojects {
+              tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+                  testLogging.showStandardStreams = true
+                  maxHeapSize = '768m'
+                  jvmArgs '-XX:+UseSerialGC', '-XX:ActiveProcessorCount=1'
+              }
+          }
+          GRADLE
+      - name: Exercise Room, inline notes, calendar and widget state
+        env:
+          AUDIT_SEED: ${{ matrix.seed }}
+        run: |
+          set -o pipefail
+          export JAVA_TOOL_OPTIONS="-Dnotels.audit.active.seconds=$ACTIVE_SECONDS -Dnotels.audit.seed=$AUDIT_SEED"
+          ./gradlew -I "$RUNNER_TEMP/notels-audit.init.gradle" :app:testDebugUnitTest \
+            --tests 'com.notessync.app.audit.CloudInlineContentVerification' --max-workers=2 --console=plain --no-daemon \
+            2>&1 | tee android-audit.log
+          grep -F 'CLOUD_ROOM_AUDIT status=completed' android-audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-fix-verification-${{ matrix.seed }}
+          path: |
+            android-audit.log
+            app/build/test-results/testDebugUnitTest/
+            app/schemas/com.notessync.app.data.local.AppDatabase/24.json
+          if-no-files-found: warn
