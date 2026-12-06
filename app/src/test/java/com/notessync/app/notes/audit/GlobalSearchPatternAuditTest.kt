@@ -58,8 +58,17 @@ class GlobalSearchPatternAuditTest {
         assertEquals(listOf(note.id), ids("needletail"))
         assertEquals(listOf(note.id), ids("prefix\u0000titletail"))
         assertEquals(listOf(note.id), ids("Ёж"))
-        assertTrue(ids("ёж").isEmpty())
+        val unicode = NoteEntity(title = "Ελληνικά ΟΣ", content = "Étage Ёж İ Kelvin", createdAt = 100, updatedAt = 300)
+            .let { it.copy(id = db.noteDao().upsert(it)) }
+        for (query in listOf("ёж", "Ёж", "σ", "ς", "étage", "kelvin", "i", "İ")) {
+            val legacy = db.openHelper.readableDatabase.query(
+                "SELECT id FROM notes WHERE INSTR(LOWER(title), LOWER(?)) > 0 OR INSTR(LOWER(content), LOWER(?)) > 0",
+                arrayOf(query, query),
+            ).use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getLong(0)) } }
+            assertEquals("Preserve this engine's results for $query", legacy, ids(query).toSet())
+        }
         assertEquals(note, db.noteDao().getById(note.id))
+        assertEquals(unicode, db.noteDao().getById(unicode.id))
     }
 
 }
