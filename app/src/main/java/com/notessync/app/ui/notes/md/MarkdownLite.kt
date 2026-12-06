@@ -30,6 +30,7 @@ object MarkdownLite {
         if (formatting.isNotBlank()) return com.notessync.app.ui.notes.text.formattedPreview(
             text, if (clipFormatting) com.notessync.app.notes.text.TextFormatting.decodePreview(formatting, text)
                 else com.notessync.app.notes.text.TextFormatting.decode(formatting, text.length), hideCompleted)
+        if ('*' !in text && '#' !in text && '-' !in text) return AnnotatedString(text)
         val lines = text.split('\n')
         return buildAnnotatedString {
             var first = true

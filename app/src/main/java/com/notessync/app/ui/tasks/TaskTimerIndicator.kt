@@ -64,13 +64,14 @@ fun TaskTimerIndicator(
             now = System.currentTimeMillis()
         }
     }
-    val lifecycleState by lifecycle.currentStateAsState()
-    val motion = LocalAppMotion.current.enabled && animateIcon && active && running && lifecycleState.isAtLeast(Lifecycle.State.STARTED) && android.animation.ValueAnimator.areAnimatorsEnabled()
+    val motion = if (LocalAppMotion.current.enabled && animateIcon && active && running && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+        lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.STARTED)
+    } else false
     val angle = if (motion) {
         val transition = rememberInfiniteTransition(label = "stopwatch")
         transition.animateFloat(0f, 360f,
             infiniteRepeatable(tween(60_000, easing = LinearEasing)), label = "stopwatch-hand")
-    } else remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    } else null
     val color = if (contentColor == Color.Unspecified) LocalContentColor.current else contentColor
     val preferredDurationStyle = LocalTaskDurationStyle.current
     val durationStyle = if (trackedTime) preferredDurationStyle.copy(automaticUnits = true) else preferredDurationStyle
@@ -80,7 +81,8 @@ fun TaskTimerIndicator(
             imageVector = icon,
             contentDescription = if (running) uiText("Секундомер работает") else uiText("Секундомер на паузе"),
             tint = color,
-            modifier = Modifier.size(if (compact) 18.dp else 24.dp).graphicsLayer { rotationZ = angle.value }
+            modifier = Modifier.size(if (compact) 18.dp else 24.dp)
+                .then(if (angle == null) Modifier else Modifier.graphicsLayer { rotationZ = angle.value })
         )
         Text(
             text = durationStyle.format(elapsed, compact),
@@ -144,9 +146,7 @@ fun CountdownIndicator(
             ),
             label = "countdownAngle"
         )
-    } else {
-        remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    }
+    } else null
     val color = when {
         finished -> MaterialTheme.colorScheme.error
         contentColor != Color.Unspecified -> contentColor
@@ -161,7 +161,8 @@ fun CountdownIndicator(
                 else -> uiText("Таймер на паузе")
             },
             tint = color,
-            modifier = Modifier.size(if (compact) 18.dp else 24.dp).then(if (animateIcon) Modifier.graphicsLayer { rotationZ = rotation.value } else Modifier)
+            modifier = Modifier.size(if (compact) 18.dp else 24.dp)
+                .then(if (rotation == null) Modifier else Modifier.graphicsLayer { rotationZ = rotation.value })
         )
         Text(
             text = if (finished) uiText("Время вышло") else durationStyle.format(remaining, compact),

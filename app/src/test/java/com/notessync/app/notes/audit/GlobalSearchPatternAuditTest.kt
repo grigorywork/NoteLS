@@ -51,4 +51,15 @@ class GlobalSearchPatternAuditTest {
         assertEquals(note,db.noteDao().getById(note.id))
     }
 
+    @Test fun `search preserves matches behind a null character and the original case rules`() = runBlocking<Unit> {
+        val note = NoteEntity(title = "Prefix\u0000TitleTail", content = "Body\u0000NeedleTail and Ёж", createdAt = 100, updatedAt = 200)
+            .let { it.copy(id = db.noteDao().upsert(it)) }
+        assertEquals(listOf(note.id), ids("titletail"))
+        assertEquals(listOf(note.id), ids("needletail"))
+        assertEquals(listOf(note.id), ids("prefix\u0000titletail"))
+        assertEquals(listOf(note.id), ids("Ёж"))
+        assertTrue(ids("ёж").isEmpty())
+        assertEquals(note, db.noteDao().getById(note.id))
+    }
+
 }

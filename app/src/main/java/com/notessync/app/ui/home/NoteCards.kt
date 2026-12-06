@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -122,14 +123,13 @@ private fun NoteCard(
     selecting: Boolean = false, selected: Boolean = false, active: Boolean = true, deadlineNow: Long = System.currentTimeMillis(),
     onProtection: (() -> Unit)? = null, compact: Boolean = false, timeOnly: Boolean = false
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
     val glass = LocalGlassTheme.current
     val container = noteCardContainer(note)
     val accent = noteAccent(note, container)
-    val cardColors = CardDefaults.elevatedCardColors(containerColor = container,
+    val cardColors = CardDefaults.cardColors(containerColor = container,
         contentColor = if (note.isTask && note.isCompleted) Color(0xFF1D1B20) else MaterialTheme.colorScheme.onSurfaceVariant)
 
-    ElevatedCard(
+    Card(
         colors = cardColors,
         shape = if (glass.enabled) GlassPanelShape else CardDefaults.elevatedShape,
         modifier = Modifier
@@ -199,7 +199,7 @@ private fun NoteCard(
                         // HF-1: в карточках списка тоже отрисованный текст, без ** и [ ].
                         text = remember(note.content, note.textFormat) { MarkdownLite.parse(notePreviewText(note.content), formatting = note.textFormat, clipFormatting = true) },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = LocalContentColor.current.copy(alpha = 0.75f),
+                        color = LocalContentColor.current.let { if (note.isTask) it.copy(alpha = .75f) else it },
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -231,7 +231,7 @@ private fun NoteCard(
                         }
                     } else formatDateTime(note.updatedAt),
                     style = MaterialTheme.typography.bodySmall,
-                    color = LocalContentColor.current.copy(alpha = 0.65f)
+                    color = LocalContentColor.current.let { if (note.isTask) it.copy(alpha = .65f) else it }
                 )
             }
             if (note.isTask && !selecting && !note.isDeleted) {
@@ -280,19 +280,6 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
             .toSortedMap(reverseOrder())
         else emptyMap()
     }
-    val keys = remember(locked, pinned, unpinned, days, byDay) {
-        buildList {
-            locked.forEach { add("locked-${it.id}:${it.syncId}") }
-            if (pinned.isNotEmpty()) {
-                add("day-pinned")
-                pinned.forEach { add(it.cardKey()) }
-            }
-            if (byDay) days.forEach { (day, rows) ->
-                add("day-$day")
-                rows.forEach { add(it.cardKey()) }
-            } else unpinned.forEach { add(it.cardKey()) }
-        }
-    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val columns = if (grid && maxWidth >= 280.dp) 2 else 1
         var previousColumns by rememberSaveable { mutableIntStateOf(columns) }
@@ -302,6 +289,17 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
         var anchorAtStart by rememberSaveable { mutableStateOf(!state.canScrollBackward) }
         LaunchedEffect(layout, columns, state) {
             if (previousLayout != layout || previousColumns != columns) {
+                val keys = buildList {
+                    locked.forEach { add("locked-${it.id}:${it.syncId}") }
+                    if (pinned.isNotEmpty()) {
+                        add("day-pinned")
+                        pinned.forEach { add(it.cardKey()) }
+                    }
+                    if (byDay) days.forEach { (day, rows) ->
+                        add("day-$day")
+                        rows.forEach { add(it.cardKey()) }
+                    } else unpinned.forEach { add(it.cardKey()) }
+                }
                 if (keys.isNotEmpty()) {
                     val position = anchorKey?.let(keys::indexOf) ?: -1
                     val revealFirstDay = previousLayout != layout && byDay && anchorAtStart
@@ -326,8 +324,11 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
             }
         }
         val noteCard: @Composable (NoteCardEntry, Boolean) -> Unit = { note, timeOnly ->
-            val key = note.cardKey()
-            val active by remember(state, key) { derivedStateOf { state.layoutInfo.visibleItemsInfo.any { it.key == key } } }
+            val active = if (note.isTask && (note.taskTimerStartedAt != null || note.taskCountdownEndAt != null)) {
+                val key = note.cardKey()
+                val visible by remember(state, key) { derivedStateOf { state.layoutInfo.visibleItemsInfo.any { it.key == key } } }
+                visible
+            } else false
             if (grid) NoteGridCard(note, photos[note.id], showPriority,
                 { onOpen(note) }, { onDelete(note) }, { onToggleCompleted(note) }, { onToggleTimer(note) },
                 { onSelect(note) }, { onPin(note) }, { onRestore(note) }, selected.isNotEmpty(), note.id in selected, active, deadlineNow, { onProtection(note) })

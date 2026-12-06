@@ -59,7 +59,7 @@ internal fun TableFormattingBar(table: NoteTable, viewModel: NoteEditorViewModel
         }
         Box {
             IconButton(onClick = { popup = FormatPopup(FormatAnchor.TOP, FormatMenu.FULL) }, enabled = enabled,
-                modifier = Modifier.testTag("table-format-open").semantics { contentDescription = uiText("Оформление текста") }) { Text("Aa") }
+                modifier = Modifier.testTag("table-format-open").semantics { contentDescription = uiText("Оформление ячеек") }) { Text("Aa") }
             FormattingPopup(popup, FormatAnchor.TOP, { popup = it }, active, true, null, actions,
                 cellMode = true, mixedKinds = mixed, onReset = { viewModel.clearTableStyles(ref, scope) })
         }

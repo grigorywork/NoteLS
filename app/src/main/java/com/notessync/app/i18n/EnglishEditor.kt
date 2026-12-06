@@ -41,6 +41,7 @@ internal fun MutableMap<String, String>.addEditorEnglish() {
     put("Оформление выделения", "Selection formatting")
     put("Сбросить секундомер", "Reset stopwatch")
     put("Оформление текста", "Text formatting")
+    put("Оформление ячеек", "Cell formatting")
     put("Нумерованный", "Numbered")
     put("Буквенный", "Lettered")
     put("Маркированный", "Bulleted")
