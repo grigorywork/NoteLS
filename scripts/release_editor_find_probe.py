@@ -34,7 +34,22 @@ def fresh_find_root():
     return root
 
 
-def await_selected_glyph(capture):
+def expected_find_frame(root, body_sha, count):
+    if root.get('root-package') != ui.PACKAGE:
+        return False
+    visible = [node for node in root.iter('node') if node.get('package') == ui.PACKAGE and ui.bounds(node)]
+    editors = [node for node in visible if node.get('class') == 'android.widget.EditText']
+    focused = [node for node in editors if node.get('focused') == 'true']
+    bodies = [node for node in editors if hashlib.sha256(node.get('text', '').encode()).hexdigest() == body_sha]
+    counters = [node for node in visible if node.get('text') == count]
+    return len(bodies) == len(counters) == len(focused) == 1 and focused[0].get('text') == 'needle'
+
+
+def input_method_visible(status):
+    return all(re.search(rf'\b{flag}=true\b', status) for flag in ('mInputShown', 'mIsInputViewShown'))
+
+
+def await_selected_glyph(capture, body_sha, count):
     def ready():
         try:
             return capture()
@@ -46,6 +61,14 @@ def await_selected_glyph(capture):
                 'Selected glyph outside current editor viewport above the keyboard',
             )
             if any(f'failure=java.lang.IllegalStateException: {message}\n' in str(error) for message in unsettled):
+                return None
+            details = str(error)
+            incomplete = 'failure=java.lang.IllegalStateException: Actual body, focused query or match count missing\n' in details
+            ime_unlisted = 'failure=java.lang.IllegalStateException: Query keyboard missing\n' in details
+            if (incomplete or ime_unlisted) and expected_find_frame(ui.tree(), body_sha, count):
+                # The editor tree and its IME window can update separately during scrolling.
+                if ime_unlisted and not input_method_visible(ui.adb('shell', 'dumpsys', 'input_method')):
+                    raise
                 return None
             raise
 
@@ -90,7 +113,7 @@ def main():
 
     def capture(label, offset, count):
         ui.wait_for_control(count)
-        event = await_selected_glyph(lambda: helper.capture(OUT, label, body_sha, offset, count))
+        event = await_selected_glyph(lambda: helper.capture(OUT, label, body_sha, offset, count), body_sha, count)
         events.append(event)
         (OUT / (label + '-input-method.txt')).write_text(ui.adb('shell', 'dumpsys', 'input_method'))
         return event
