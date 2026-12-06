@@ -50,6 +50,7 @@ import com.notessync.app.ui.notes.NoteFilter
 import com.notessync.app.ui.notes.NotesViewModel
 import com.notessync.app.ui.screens.NotesListScreen
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -68,7 +69,8 @@ import java.util.UUID
 @Config(sdk = [28], application = Application::class, qualifiers = "ru-w320dp-h800dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NotebookObjectsUiTest {
-    @get:Rule val compose = createComposeRule()
+    // Let the test clock run Compose on the UI thread when Room emits from a worker.
+    @get:Rule val compose = createComposeRule(effectContext = StandardTestDispatcher())
     private val context get() = RuntimeEnvironment.getApplication()
     private val models = ViewModelStore()
 
@@ -268,7 +270,7 @@ class NotebookObjectsUiTest {
         compose.onNodeWithTag("board-fact-recipient").performTextInput("Технадзор")
         compose.onNodeWithTag("board-fact-comment").performTextInput("Рег. № 17")
         compose.onNodeWithText("Сохранить").performClick()
-        await("Сейчас на этапах")
+        await("Сохранённые данные")
         val stored = runBlocking { requireNotNull(db.notebookObjectDao().get(book.id, objectId)?.boardPayload) }
         val board = (BoardPayloads.decode(stored) as BoardPayload.Editable).board
         val fact = runBlocking {
@@ -276,7 +278,6 @@ class NotebookObjectsUiTest {
             BoardStageFactPayload.decode(row.payload)
         }
         org.junit.Assert.assertTrue(board.facts.isEmpty())
-        await("Сохранённые данные")
         compose.onNodeWithText("Технадзор").assertIsDisplayed()
         compose.onNodeWithText("Рег. № 17").performClick()
         compose.onNodeWithTag("board-fact-recipient").assertIsDisplayed()
