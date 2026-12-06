@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -70,6 +71,7 @@ import java.util.UUID
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NotebookObjectsUiTest {
     // Let the test clock run Compose on the UI thread when Room emits from a worker.
+    @OptIn(ExperimentalTestApi::class)
     @get:Rule val compose = createComposeRule(effectContext = StandardTestDispatcher())
     private val context get() = RuntimeEnvironment.getApplication()
     private val models = ViewModelStore()
