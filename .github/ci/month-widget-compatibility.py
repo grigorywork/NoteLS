@@ -91,7 +91,15 @@ def main():
         probe.running.wait(lambda: not ui.adb("shell", pid_command).strip(), "NoteLS process still alive")
         retained = probe.host_snapshot("month", "default", 1.0, "month-retained", True, retained=True, alpha=89)
         assert retained["widget_id"] == mounted["widget_id"]
-        assert not ui.adb("shell", pid_command).strip()
+        after = ui.adb("shell", pid_command).split()
+        (args.output / "provider-process.json").write_text(json.dumps({
+            "killed_pid": pids[0], "exit_observed": True, "after_host_inspection": after,
+        }, indent=2) + "\n")
+        if after:
+            events = ui.adb("shell", "logcat", "-b", "events", "-d")
+            relevant = [entry for entry in events.splitlines() if ui.PACKAGE in entry]
+            (args.output / "provider-process-events.txt").write_text("\n".join(relevant[-100:]) + "\n")
+        assert not after, ("Provider restarted during host inspection", after)
         result = {
             "status": "success", "source": args.source, "apk_sha256": apk_sha256,
             "image": args.system_image, "sdk": int(sdk), "sdk_minor": int(sdk_minor or "0"),

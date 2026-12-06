@@ -1,15 +1,15 @@
-name: NoteLS Android 1.10.90 compatibility
+name: NoteLS 1.10.90 Android 12L widget verification
 
 on:
   push:
-    branches: [codex/notels-android-code111-compat-20261206]
+    branches: [codex/notels-code111-android12l-probe]
 
 permissions:
   actions: read
   contents: read
 
 concurrency:
-  group: notels-android-code111-compat-20261206
+  group: notels-code111-android12l-probe
   cancel-in-progress: false
 
 env:
@@ -27,21 +27,8 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - {image: "26", target: default}
-          - {image: "27", target: default}
-          - {image: "28", target: default}
-          - {image: "29", target: google_apis}
-          - {image: "30", target: google_apis}
-          - {image: "31", target: google_apis}
-          - {image: "32", target: google_apis}
-          - {image: "33", target: google_apis}
-          - {image: "34", target: google_apis}
-          - {image: "35", target: google_apis}
-          - {image: "36", target: google_apis}
-          - {image: "36.1", target: google_apis}
-          - {image: "37.0", target: google_apis}
-          - {image: "37.1", target: google_apis_ps16k}
-          - {image: "37.2", target: google_apis_ps16k}
+          - {image: "32", target: default, suffix: "32"}
+          - {image: "32", target: google_apis, suffix: "32-google-apis"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -102,6 +89,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: notels-android-code111-compat-${{ matrix.image }}
+          name: notels-android-code111-compat-${{ matrix.suffix }}
           path: compatibility/
           if-no-files-found: warn
