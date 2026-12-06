@@ -1,0 +1,87 @@
+name: NoteLS two active hours of performance and sync audit
+
+on:
+  push:
+    branches: [codex/notels-audit-perf-sync-20261206]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notels-audit-perf-sync-20261206
+  cancel-in-progress: false
+
+env:
+  APP_SOURCE: 4b43448dfd60f9603a56f97a60955b432628378d
+  ACTIVE_SECONDS: "3600"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        seed: [2026120671, 2026120673]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare the frozen application and disposable audit test
+        run: |
+          git fetch --no-tags --depth=1 origin "$APP_SOURCE"
+          git diff --exit-code "$APP_SOURCE" -- app desktop shared scripts
+          python3 scripts/prepare_robolectric_runtime.py
+          install -D .github/ci/audit/CloudPerformanceSyncAudit.kt \
+            app/src/test/java/com/notessync/app/audit/CloudPerformanceSyncAudit.kt
+          cat > "$RUNNER_TEMP/notels-audit.init.gradle" <<'GRADLE'
+          allprojects {
+              tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+                  testLogging.showStandardStreams = true
+                  maxHeapSize = '768m'
+                  jvmArgs '-XX:+UseSerialGC', '-XX:ActiveProcessorCount=1'
+              }
+          }
+          GRADLE
+      - name: Exercise Room, search and synchronization state
+        env:
+          AUDIT_SEED: ${{ matrix.seed }}
+        run: |
+          set -o pipefail
+          export JAVA_TOOL_OPTIONS="-Dnotels.audit.active.seconds=$ACTIVE_SECONDS -Dnotels.audit.seed=$AUDIT_SEED"
+          ./gradlew -I "$RUNNER_TEMP/notels-audit.init.gradle" :app:testDebugUnitTest \
+            --tests 'com.notessync.app.audit.CloudPerformanceSyncAudit' --max-workers=2 --console=plain --no-daemon \
+            2>&1 | tee android-audit.log
+          grep -F 'CLOUD_ROOM_AUDIT status=completed' android-audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-perf-sync-audit-${{ matrix.seed }}
+          path: |
+            android-audit.log
+            app/build/test-results/testDebugUnitTest/
+            app/schemas/com.notessync.app.data.local.AppDatabase/24.json
+          if-no-files-found: warn
+      - name: Check existing synchronization and search regressions
+        if: matrix.seed == 2026120671
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --tests 'com.notessync.app.sync.*' \
+            --tests '*GlobalSearchPatternAuditTest' --max-workers=2 --console=plain --no-daemon \
+            2>&1 | tee android-sync-tests.log
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.seed == 2026120671
+        with:
+          name: notels-perf-sync-audit-regressions
+          path: |
+            android-sync-tests.log
+            app/build/test-results/testDebugUnitTest/
+          if-no-files-found: warn
