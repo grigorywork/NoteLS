@@ -17,6 +17,24 @@ import release_settings_gc_probe as ui
 
 
 SAMPLE = 5_350
+PLAIN_MARKER = 'NotelsPlainSearchControl'
+
+
+def seed_search_controls(folder):
+    original = fixture.long_text
+
+    def with_plain_marker(note):
+        text = original(note)
+        if note != SAMPLE:
+            return text
+        start = len(text) - 200
+        return text[:start] + PLAIN_MARKER + text[start + len(PLAIN_MARKER):]
+
+    fixture.long_text = with_plain_marker
+    try:
+        return load.seed_fixture(folder)
+    finally:
+        fixture.long_text = original
 
 
 def search_short(term):
@@ -50,7 +68,7 @@ def compare_variant(apk, output, size, cores):
         load.measure_cold_launch(monitor, load.OS_TEXT)
     load.stop_app()
     with tempfile.TemporaryDirectory(prefix='notels-perf-compare-') as working:
-        seeded = load.seed_fixture(Path(working))
+        seeded = seed_search_controls(Path(working))
     trials, scrolls = [], []
     for index in range(3):
         scrolls.append(scroll.measure_round(output, f'scroll-{index+1}', size, cores))
@@ -58,8 +76,9 @@ def compare_variant(apk, output, size, cores):
             start = load.measure_cold_launch(monitor, fixture.note_title(fixture.NOTE_COUNT))
             title_ready, title = monitor.measure(lambda: search_short(fixture.note_title(SAMPLE)))
             end_ready, end = monitor.measure(lambda: search_short(fixture.tail_marker(SAMPLE)))
-        trial = {'start':start, 'title_search':title, 'text_search':end,
-                 'title_from_input_ms':title_ready, 'text_from_input_ms':end_ready}
+            plain_ready, plain = monitor.measure(lambda: search_short(PLAIN_MARKER))
+        trial = {'start':start, 'title_search':title, 'text_search':end, 'plain_search':plain,
+                 'title_from_input_ms':title_ready, 'text_from_input_ms':end_ready, 'plain_from_input_ms':plain_ready}
         trials.append(trial)
         print(output.name, index+1, json.dumps(trial), flush=True)
     load.stop_app()

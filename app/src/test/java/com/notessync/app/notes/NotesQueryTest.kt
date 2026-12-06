@@ -88,7 +88,7 @@ class NotesQueryTest {
 
     @Test
     fun `поиск экранирует LIKE и сохраняет исходные литералы для запасного пути`() {
-        val q = NotesViewModel.buildQuery("100%_\\", NoteFilter.All, NoteSort.BY_DATE)
+        val q = NotesViewModel.buildQuery("amount%_\\", NoteFilter.All, NoteSort.BY_DATE)
         assertEquals(2, q.argCount)
         val bound = mutableMapOf<Int, String>()
         q.bindTo(object : androidx.sqlite.db.SupportSQLiteProgram {
@@ -100,8 +100,8 @@ class NotesQueryTest {
             override fun clearBindings() = Unit
             override fun close() = Unit
         })
-        assertEquals("100%_\\", bound[1])
-        assertEquals("%100\\%\\_\\\\%", bound[2])
+        assertEquals("amount%_\\", bound[1])
+        assertEquals("%amount\\%\\_\\\\%", bound[2])
     }
 
     @Test

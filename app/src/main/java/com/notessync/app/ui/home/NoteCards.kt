@@ -9,6 +9,10 @@ import androidx.compose.material.icons.filled.PushPin
 import com.notessync.app.ui.notes.noteCardContainer
 import com.notessync.app.ui.notes.noteAccent
 import com.notessync.app.ui.notes.NoteCardMenu
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.*
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -261,7 +265,8 @@ private fun NoteCard(
 @Composable
 internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnlockTarget>, layout: NotesLayout,
     photos: Map<Long, AttachmentEntity>, showPriority: Boolean,
-    state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
+    gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
+    listState: LazyListState = rememberLazyListState(),
     onOpen: (NoteCardEntry) -> Unit, onUnlock: (TaskUnlockTarget) -> Unit, onDelete: (NoteCardEntry) -> Unit,
     onToggleCompleted: (NoteCardEntry) -> Unit, onToggleTimer: (NoteCardEntry) -> Unit,
     selected: Set<Long> = emptySet(), onSelect: (NoteCardEntry) -> Unit = {},
@@ -284,10 +289,10 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
         val columns = if (grid && maxWidth >= 280.dp) 2 else 1
         var previousColumns by rememberSaveable { mutableIntStateOf(columns) }
         var previousLayout by rememberSaveable { mutableStateOf(layout) }
-        var anchorIndex by rememberSaveable { mutableIntStateOf(state.firstVisibleItemIndex) }
+        var anchorIndex by rememberSaveable { mutableIntStateOf(if (grid) gridState.firstVisibleItemIndex else listState.firstVisibleItemIndex) }
         var anchorKey by rememberSaveable { mutableStateOf<String?>(null) }
-        var anchorAtStart by rememberSaveable { mutableStateOf(!state.canScrollBackward) }
-        LaunchedEffect(layout, columns, state) {
+        var anchorAtStart by rememberSaveable { mutableStateOf(if (grid) !gridState.canScrollBackward else !listState.canScrollBackward) }
+        LaunchedEffect(layout, columns, gridState, listState) {
             if (previousLayout != layout || previousColumns != columns) {
                 val keys = buildList {
                     locked.forEach { add("locked-${it.id}:${it.syncId}") }
@@ -303,18 +308,24 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
                 if (keys.isNotEmpty()) {
                     val position = anchorKey?.let(keys::indexOf) ?: -1
                     val revealFirstDay = previousLayout != layout && byDay && anchorAtStart
-                    state.scrollToItem(when {
+                    val target = when {
                         revealFirstDay -> 0
                         position >= 0 -> position
                         else -> anchorIndex.coerceIn(keys.indices)
-                    })
+                    }
+                    if (grid) gridState.scrollToItem(target) else listState.scrollToItem(target)
                 }
                 previousLayout = layout
                 previousColumns = columns
             }
             snapshotFlow {
-                state.layoutInfo.visibleItemsInfo.firstOrNull { (it.key as? String)?.startsWith("day-") == false }
-                    ?.let { Triple(it.key as String, it.index, !state.canScrollBackward) }
+                if (grid) {
+                    gridState.layoutInfo.visibleItemsInfo.firstOrNull { (it.key as? String)?.startsWith("day-") == false }
+                        ?.let { Triple(it.key as String, it.index, !gridState.canScrollBackward) }
+                } else {
+                    listState.layoutInfo.visibleItemsInfo.firstOrNull { (it.key as? String)?.startsWith("day-") == false }
+                        ?.let { Triple(it.key as String, it.index, !listState.canScrollBackward) }
+                }
             }.collect { anchor ->
                 if (anchor != null) {
                     anchorKey = anchor.first
@@ -326,7 +337,12 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
         val noteCard: @Composable (NoteCardEntry, Boolean) -> Unit = { note, timeOnly ->
             val active = if (note.isTask && (note.taskTimerStartedAt != null || note.taskCountdownEndAt != null)) {
                 val key = note.cardKey()
-                val visible by remember(state, key) { derivedStateOf { state.layoutInfo.visibleItemsInfo.any { it.key == key } } }
+                val visible by remember(grid, gridState, listState, key) {
+                    derivedStateOf {
+                        if (grid) gridState.layoutInfo.visibleItemsInfo.any { it.key == key }
+                        else listState.layoutInfo.visibleItemsInfo.any { it.key == key }
+                    }
+                }
                 visible
             } else false
             if (grid) NoteGridCard(note, photos[note.id], showPriority,
@@ -337,23 +353,28 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
                 { onRestore(note) }, selected.isNotEmpty(), note.id in selected, active, deadlineNow, { onProtection(note) },
                 compact = layout == NotesLayout.COMPACT, timeOnly = timeOnly)
         }
-        LazyVerticalStaggeredGrid(columns = StaggeredGridCells.Fixed(columns), state = state,
-            modifier = Modifier.fillMaxSize().testTag("notes-cards"),
-            contentPadding = PaddingValues(start = if (grid) 16.dp else 0.dp, end = if (grid) 16.dp else 0.dp,
-                top = if (grid) 6.dp else 0.dp, bottom = 160.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalItemSpacing = if (grid) 12.dp else 0.dp
-        ) {
-            items(locked, key = { "locked-${it.id}:${it.syncId}" }, span = { StaggeredGridItemSpan.FullLine }) { task ->
-                LockedTaskCard({ onUnlock(task) }, horizontalPadding = if (grid) 0.dp else 16.dp)
+        val cardsModifier = Modifier.fillMaxSize().testTag("notes-cards")
+        if (grid) {
+            LazyVerticalStaggeredGrid(columns = StaggeredGridCells.Fixed(columns), state = gridState,
+                modifier = cardsModifier, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 160.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalItemSpacing = 12.dp) {
+                items(locked, key = { "locked-${it.id}:${it.syncId}" }, span = { StaggeredGridItemSpan.FullLine }) { task ->
+                    LockedTaskCard({ onUnlock(task) }, horizontalPadding = 0.dp)
+                }
+                items(unpinned, key = NoteCardEntry::cardKey, contentType = { "grid" }) { noteCard(it, false) }
             }
-            if (pinned.isNotEmpty()) {
-                item("day-pinned", contentType = "day", span = StaggeredGridItemSpan.FullLine) { NoteDayHeading(uiText("Закреплённые")) }
-                items(pinned, key = NoteCardEntry::cardKey, contentType = { "list" }) { noteCard(it, false) }
+        } else {
+            LazyColumn(state = listState, modifier = cardsModifier, contentPadding = PaddingValues(bottom = 160.dp)) {
+                items(locked, key = { "locked-${it.id}:${it.syncId}" }) { task -> LockedTaskCard({ onUnlock(task) }) }
+                if (pinned.isNotEmpty()) {
+                    item("day-pinned", contentType = "day") { NoteDayHeading(uiText("Закреплённые")) }
+                    items(pinned, key = NoteCardEntry::cardKey, contentType = { "list" }) { noteCard(it, false) }
+                }
+                if (byDay) days.forEach { (day, rows) ->
+                    item("day-$day", contentType = "day") { NoteDayHeading(noteDayLabel(day, today)) }
+                    items(rows, key = NoteCardEntry::cardKey, contentType = { "list" }) { noteCard(it, true) }
+                } else items(unpinned, key = NoteCardEntry::cardKey, contentType = { "list" }) { noteCard(it, false) }
             }
-            if (byDay) days.forEach { (day, rows) ->
-                item("day-$day", contentType = "day", span = StaggeredGridItemSpan.FullLine) { NoteDayHeading(noteDayLabel(day, today)) }
-                items(rows, key = NoteCardEntry::cardKey, contentType = { "list" }) { noteCard(it, true) }
-            } else items(unpinned, key = NoteCardEntry::cardKey, contentType = { if (grid) "grid" else "list" }) { noteCard(it, false) }
         }
     }
 }
