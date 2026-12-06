@@ -160,8 +160,9 @@ fun main(args: Array<String>) {
                 check(workArea.contains(bounds)) { "Window $bounds exceeds the available area $workArea" }
                 val image = Robot(window.graphicsConfiguration.device).createScreenCapture(bounds)
                 check(ImageIO.write(image, "png", directory.resolve("window.png").toFile()))
+                val platform = if (com.sun.jna.Platform.isLinux()) "Linux" else "Windows"
                 Files.writeString(directory.resolve("window-ready.txt"), if (snapshot?.reopened == true)
-                    "NoteLS Windows library reopened" else "NoteLS Windows ready")
+                    "NoteLS $platform library reopened" else "NoteLS $platform ready")
                 exitApplication()
             }
         }

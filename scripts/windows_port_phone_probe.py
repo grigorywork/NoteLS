@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -23,6 +24,7 @@ def tap_field(document, field_index):
 def phone_roundtrip(invite):
     phone_note = "PhoneInteropSynthetic"
     desktop_note = "DesktopInteropSynthetic"
+    desktop_name = "NoteLS Linux" if sys.platform.startswith("linux") else "NoteLS Windows"
     ui.tap_when_ready("Новая заметка")
     editor = ui.wait_for_root(ui.PACKAGE, lambda root: any(
         node.get("class") == "android.widget.EditText" and ui.bounds(node) for node in root.iter()
@@ -49,15 +51,15 @@ def phone_roundtrip(invite):
     ui.tap_when_ready("Начать синхронизацию")
     ui.wait_for_root(ui.PACKAGE, lambda root: (
         ui.match_path(root, "Готово") is not None
-        and any("NoteLS Windows" in node.get("text", "") for node in root.iter())
-    ), seconds=45, description="completed bidirectional exchange with NoteLS Windows")
-    ui.snapshot("phone-sync-complete", expected_package=ui.PACKAGE, required_text="NoteLS Windows")
+        and any(desktop_name in node.get("text", "") for node in root.iter())
+    ), seconds=45, description=f"completed bidirectional exchange with {desktop_name}")
+    ui.snapshot("phone-sync-complete", expected_package=ui.PACKAGE, required_text=desktop_name)
     ui.tap_when_ready("ОК")
     ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
     ui.wait_for_control(desktop_note)
     ui.snapshot("phone-imported-desktop-task", expected_package=ui.PACKAGE, required_text=desktop_note)
     ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, "DesktopAutoSynthetic") is not None,
-                     seconds=45, description="automatically imported Windows task")
+                     seconds=45, description="automatically imported desktop task")
     ui.snapshot("phone-imported-automatic-task", expected_package=ui.PACKAGE, required_text="DesktopAutoSynthetic")
     ui.tap_when_ready("Меню")
     ui.tap_when_ready("DesktopInteropWork")

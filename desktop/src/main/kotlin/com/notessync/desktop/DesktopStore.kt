@@ -6,6 +6,7 @@ import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookDto
 import com.notessync.app.sync.protocol.WorkspaceChanges
+import com.sun.jna.Platform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
@@ -39,8 +40,11 @@ internal fun uuid() = UUID.randomUUID().toString()
 
 internal fun dataDirectory(): Path {
     val home = Path.of(System.getProperty("user.home"))
-    val local = System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)?.let(Path::of)
-        ?: home.resolve(".local").resolve("share")
+    val local = if (Platform.isLinux()) {
+        System.getenv("XDG_DATA_HOME")?.takeIf(String::isNotBlank)?.let(Path::of)?.takeIf(Path::isAbsolute)
+    } else {
+        System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)?.let(Path::of)
+    } ?: home.resolve(".local").resolve("share")
     return local.resolve("NoteLS")
 }
 

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.notessync.app.sync.protocol.NoteDto
+import com.sun.jna.Platform
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -11,6 +12,9 @@ import java.awt.MenuItem
 import java.awt.PopupMenu
 import java.awt.SystemTray
 import java.awt.TrayIcon
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
 
 internal class DesktopTray private constructor(private val tray: SystemTray, private val icon: TrayIcon) : AutoCloseable {
@@ -40,12 +44,29 @@ internal class DesktopTray private constructor(private val tray: SystemTray, pri
 
 private data class DesktopAlert(val id: String, val at: Long, val countdown: Boolean)
 
+private val notifySend = Path.of("/usr/bin/notify-send")
+
+private fun notifyLinux(title: String, message: String) {
+    runCatching {
+        val process = ProcessBuilder(notifySend.toString(), "--app-name=NoteLS", "--icon=notels",
+            "--", title, message)
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            .redirectError(ProcessBuilder.Redirect.DISCARD)
+            .start()
+        process.outputStream.close()
+        process.onExit().orTimeout(10, TimeUnit.SECONDS).exceptionally {
+            process.destroyForcibly()
+        }
+    }
+}
+
 @Composable
 internal fun DesktopReminders(store: DesktopStore, library: Library, tray: DesktopTray?, active: Boolean) {
     val started = remember { System.currentTimeMillis() }
     val delivered = remember { mutableSetOf<DesktopAlert>() }
-    LaunchedEffect(library.notes, tray, active) {
-        if (tray == null || !active) return@LaunchedEffect
+    val nativeLinux = remember { Platform.isLinux() && Files.isExecutable(notifySend) }
+    LaunchedEffect(library.notes, tray, active, nativeLinux) {
+        if (!active || tray == null && !nativeLinux) return@LaunchedEffect
         val due = library.notes.values.asSequence().flatMap { note -> note.reminders(started) }
             .filter { it !in delivered }.sortedBy(DesktopAlert::at).toList()
         for (alert in due) {
@@ -63,7 +84,8 @@ internal fun DesktopReminders(store: DesktopStore, library: Library, tray: Deskt
                     val hidden = note.isProtected || note.diary == true || owner?.needsPassword() == true ||
                         (owner == null && note.notebookSyncId != null)
                     val text = if (hidden) t("Защищённая запись", "Protected item") else displayTitle(note).take(120)
-                    tray.notify(if (alert.countdown) t("Время вышло", "Time is up") else t("Напоминание", "Reminder"), text)
+                    val title = if (alert.countdown) t("Время вышло", "Time is up") else t("Напоминание", "Reminder")
+                    if (nativeLinux) notifyLinux(title, text) else tray?.notify(title, text)
                 }
             }
         }

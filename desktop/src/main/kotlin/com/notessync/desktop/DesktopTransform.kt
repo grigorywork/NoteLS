@@ -43,15 +43,17 @@ import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.nio.file.StandardOpenOption.WRITE
 
 private class DesktopTransformSecrets(directory: Path, provider: AiProvider) : TransformSecrets {
-    private val file = directory.resolve("text-transform-${provider.name.lowercase(java.util.Locale.ROOT)}.dpapi")
+    private val secretName = "text-transform-${provider.name.lowercase(java.util.Locale.ROOT)}"
+    private val file = desktopSecretFile(directory, secretName)
+    private val cipher = desktopSecretCipher(directory, secretName)
 
     override suspend fun read(): String? = withContext(Dispatchers.IO) {
         if (!Files.exists(file, NOFOLLOW_LINKS)) return@withContext null
         try {
-            check(WindowsDataProtection.available)
+            check(cipher.available)
             val packed = Files.newInputStream(file, NOFOLLOW_LINKS).use { it.readNBytes(16_385) }
             require(packed.size in 1..16_384)
-            val clear = WindowsDataProtection.decrypt(packed)
+            val clear = cipher.decrypt(packed)
             try {
                 clear.toString(Charsets.UTF_8).also { require(TransformLimits.validKey(it)) }
             } finally {
@@ -63,9 +65,9 @@ private class DesktopTransformSecrets(directory: Path, provider: AiProvider) : T
     }
 
     override suspend fun save(value: String): Unit = withContext(Dispatchers.IO) {
-        require(TransformLimits.validKey(value) && WindowsDataProtection.available)
+        require(TransformLimits.validKey(value) && cipher.available)
         val clear = value.toByteArray(Charsets.UTF_8)
-        val packed = try { WindowsDataProtection.encrypt(clear) } finally { clear.fill(0) }
+        val packed = try { cipher.encrypt(clear) } finally { clear.fill(0) }
         val temp = Files.createTempFile(file.parent, ".transform-", ".tmp")
         try {
             Files.write(temp, packed)

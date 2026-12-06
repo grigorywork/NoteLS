@@ -75,5 +75,12 @@
     "signed_run": 47527270921,
     "artifact": 15936316593,
     "apk_sha256": "b4b00f4fb37d3b6dcbdf83e583cc83593ed2475e14a0d33aea11b7db867b0e19"
+  },
+  {
+    "version_code": 108,
+    "source": "27cc9076bbaa4ff77ef948b20bbffa04a3bbb8aa",
+    "signed_run": 47585123079,
+    "artifact": 15960726489,
+    "apk_sha256": "dbac6a26863883517f04251aa00c0ec4f4053fbb1e353b390592a406d1f4990b"
   }
 ]
