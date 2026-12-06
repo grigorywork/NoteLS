@@ -44,8 +44,10 @@ def tap_path(path):
 
 def table_indicator(name, selected):
     def matches(root):
-        return any(node.get("content-desc") == "Таблица" and node.get("selected") == str(selected).lower()
-                   and node.get("clickable") == "true" for node in root.iter())
+        path = ui.match_path(root, "Таблица") or ()
+        # Compose exports the selection on the clickable parent of the label as checked.
+        return any(node.get("clickable") == "true" and node.get("checkable") == "true"
+                   and node.get("checked") == str(selected).lower() for node in path)
 
     ui.wait_for_root(ui.PACKAGE, matches, description="table indicator " + name)
     ui.snapshot(name, expected_package=ui.PACKAGE)
