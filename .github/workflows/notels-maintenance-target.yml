@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_SOURCE: 4fd8dd5aa1e1de33716d4be62a010c9cd5352030
+  APP_SOURCE: ed81f7bbff3efd9c87667f54e6b9e0e99baf2484
   ACTIVE_SECONDS: "30"
 
 jobs:
