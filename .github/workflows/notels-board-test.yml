@@ -1,0 +1,46 @@
+name: NoteLS board UI dispatcher check
+
+on:
+  push:
+    branches: [codex/notels-maintenance-90-board-test]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notels-maintenance-90-board-test
+  cancel-in-progress: false
+
+jobs:
+  boards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare the exact Robolectric runtime
+        run: python3 scripts/prepare_robolectric_runtime.py
+      - name: Verify the original board UI scenarios
+        run: |
+          mkdir -p board-reports
+          for pass in 1 2 3; do
+            ./gradlew :app:testDebugUnitTest --rerun \
+              --tests '*NotebookObjectsUiTest' --tests '*ObjectBoardInputTest' \
+              --console=plain --max-workers=2 --no-daemon
+            cp -R app/build/test-results/testDebugUnitTest "board-reports/$pass"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: board-ui-dispatcher-reports
+          path: |
+            board-reports/
+            app/build/reports/tests/testDebugUnitTest/
