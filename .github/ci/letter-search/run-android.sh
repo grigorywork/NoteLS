@@ -34,5 +34,5 @@ result.update(database='Android framework SQLite on a disposable emulator', app_
 (output / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
 PY
 
-adb shell rm "$remote/probe.jar" "$remote/fixture.gz"
-adb shell rmdir "$remote"
+adb shell ls -la "$remote" > letter-search-proof/disposable-files-before-cleanup.txt
+adb shell rm -r "$remote"
