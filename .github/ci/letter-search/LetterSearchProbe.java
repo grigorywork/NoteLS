@@ -30,6 +30,7 @@ public final class LetterSearchProbe {
         + "WHERE grams MATCH ?3 AND " + MATCH + " ORDER BY n.id";
     private static final char[] HEX = "0123456789abcdef".toCharArray();
     private static final long CODE_POINT_MASK = (1L << 21) - 1;
+    private static final int INDEX_BATCH_SIZE = 12;
 
     private static final class Grams {
         private long[] table = new long[2048];
@@ -164,15 +165,29 @@ public final class LetterSearchProbe {
     private static void build(SQLiteDatabase database) {
         database.execSQL("CREATE VIRTUAL TABLE grams USING fts4(body, content='', tokenize=simple)");
         database.beginTransaction();
-        try (Cursor read = database.rawQuery("SELECT id, CAST(lower(title) AS BLOB), "
-                + "CAST(lower(content) AS BLOB) FROM notes", null)) {
+        try {
             Grams grams = new Grams();
-            while (read.moveToNext()) {
-                grams.clear();
-                addGrams(text(read, 1), grams);
-                addGrams(text(read, 2), grams);
-                database.execSQL("INSERT INTO grams(docid,body) VALUES(?,?)", new Object[]{read.getLong(0), encode(grams)});
+            long last = 0;
+            int indexed = 0;
+            while (true) {
+                int visited = 0;
+                // Small keyset pages avoid re-running LOWER for earlier rows on each CursorWindow refill.
+                try (Cursor read = database.rawQuery("SELECT id, CAST(lower(title) AS BLOB), CAST(lower(content) AS BLOB) "
+                        + "FROM notes WHERE id > ? ORDER BY id LIMIT " + INDEX_BATCH_SIZE, new String[]{Long.toString(last)})) {
+                    while (read.moveToNext()) {
+                        last = read.getLong(0);
+                        grams.clear();
+                        addGrams(text(read, 1), grams);
+                        addGrams(text(read, 2), grams);
+                        database.execSQL("INSERT INTO grams(docid,body) VALUES(?,?)", new Object[]{last, encode(grams)});
+                        visited++;
+                    }
+                }
+                indexed += visited;
+                if (visited < INDEX_BATCH_SIZE) break;
             }
+            if (indexed != 10_703) throw new IllegalStateException("Index rows " + indexed);
+            System.out.println("Indexed " + indexed + " synthetic rows before optimize");
             database.execSQL("INSERT INTO grams(grams) VALUES ('optimize')");
             database.setTransactionSuccessful();
         } finally {
@@ -229,7 +244,10 @@ public final class LetterSearchProbe {
         File path = new File(args[1]);
         if (path.exists()) throw new IllegalStateException("Disposable database already exists");
         try (SQLiteDatabase database = SQLiteDatabase.openOrCreateDatabase(path, null)) {
+            long seedStart = SystemClock.elapsedRealtimeNanos();
             seed(database, new File(args[0]));
+            double seedTime = millis(seedStart);
+            System.out.println("Created synthetic database in " + seedTime + " ms");
             long original = path.length();
             long start = SystemClock.elapsedRealtimeNanos();
             build(database);
@@ -240,7 +258,7 @@ public final class LetterSearchProbe {
                 queries.put(term, compare(database, term));
             }
             JSONObject proof = new JSONObject().put("api", Build.VERSION.SDK_INT).put("fingerprint", Build.FINGERPRINT)
-                .put("sqlite", scalar(database, "SELECT sqlite_version()", null)).put("original_bytes", original)
+                .put("sqlite", scalar(database, "SELECT sqlite_version()", null)).put("original_bytes", original).put("seed_ms", seedTime)
                 .put("index_bytes", indexBytes).put("index_ms", indexTime).put("queries", queries);
             System.out.println(proof.toString());
         } finally {

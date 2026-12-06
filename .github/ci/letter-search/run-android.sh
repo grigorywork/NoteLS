@@ -29,7 +29,7 @@ assert result['queries']['Таблица помогает']['matches'] == 10_700
 assert result['queries']['несуществующееслово']['matches'] == 0
 assert not result['queries']['KЭ']['used_index']
 result.update(database='Android framework SQLite on a disposable emulator', app_apk=False,
-              index_tokenizer='packed-code-points',
+              index_tokenizer='packed-code-points', cursor_page_size=12,
               fixture_sha256=hashlib.sha256(Path(sys.argv[2]).read_bytes()).hexdigest())
 (output / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
 PY
