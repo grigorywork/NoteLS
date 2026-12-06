@@ -22,6 +22,7 @@ def show_chooser():
     choice = ui.adb("shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.CHOOSER")
     package = re.findall(r"([\w.]+)/[\w.$]+", choice)[-1]
     nonce = uuid.uuid4().hex
+    ui.adb("shell", "am", "force-stop", caller.PACKAGE)
     status = ui.adb("shell", "am", "start", "-W", "-n", caller.PACKAGE + "/.CallerActivity",
                     "--es", "proof_mode", "share", "--es", "proof_nonce", nonce)
     assert re.search(r"(?m)^Status:\s*ok\s*$", status), status
@@ -52,6 +53,7 @@ def table_indicator(name, selected):
 
 
 def select_icon(alias, label):
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     ui.open_settings()
     launcher.tap_icon(label)
     launcher.wait_launcher(alias)
