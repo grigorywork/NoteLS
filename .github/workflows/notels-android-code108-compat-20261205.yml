@@ -1,0 +1,123 @@
+name: NoteLS Android 1.10.87 compatibility
+
+on:
+  push:
+    branches: [codex/notels-android-code108-compat-20261205]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: notels-android-code108-compat-20261205
+  cancel-in-progress: false
+
+env:
+  SOURCE: 27cc9076bbaa4ff77ef948b20bbffa04a3bbb8aa
+  SIGNED_RUN: "47585123079"
+  APK_SHA256: dbac6a26863883517f04251aa00c0ec4f4053fbb1e353b390592a406d1f4990b
+
+jobs:
+  verify:
+    name: Android system image ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {image: "26", target: default}
+          - {image: "27", target: default}
+          - {image: "28", target: default}
+          - {image: "29", target: google_apis}
+          - {image: "30", target: google_apis}
+          - {image: "31", target: default}
+          - {image: "32", target: google_apis}
+          - {image: "33", target: google_apis}
+          - {image: "34", target: google_apis}
+          - {image: "35", target: google_apis}
+          - {image: "36", target: google_apis}
+          - {image: "36.1", target: google_apis}
+          - {image: "37.0", target: google_apis}
+          - {image: "37.1", target: google_apis_ps16k}
+          - {image: "37.2", target: google_apis_ps16k}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.SIGNED_RUN }}
+          name: NoteLS-permanent-signature-${{ env.SOURCE }}
+          path: release-apk
+      - name: Verify the exact minified NoteLS 1.10.87 release
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, re, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, "scripts")
+          from corrective_release_binding import assert_badging
+          source = os.environ["SOURCE"]
+          package = Path("release-apk")
+          apk = package / "NoteLS-1.10.87-code108-permanent-signature.apk"
+          assert hashlib.sha256(apk.read_bytes()).hexdigest() == os.environ["APK_SHA256"]
+          assert f"Источник: {source}\n" in (package / "README.txt").read_text()
+          tools = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
+          signature = subprocess.check_output(
+              [tools / "apksigner", "verify", "--verbose", "--print-certs", apk], text=True,
+          )
+          pin = Path(".github/signing-certificate.sha256").read_text().strip()
+          assert re.findall(r"^Signer #\d+ certificate SHA-256 digest: (\w+)$", signature, re.M) == [pin]
+          for scheme in (2, 3):
+              assert re.search(fr"Verified using v{scheme} scheme .*: true", signature)
+          badging = subprocess.check_output([tools / "aapt2", "dump", "badging", apk], text=True)
+          profile = assert_badging(badging)
+          assert profile["version"] == "1.10.87" and profile["code"] == 108
+          PY
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --action=add --name-match=kvm
+      - name: Launch NoteLS and retain the widget on the mounted host
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          system-image-api-level: ${{ matrix.image }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: >-
+            PYTHONPATH=scripts python3 .github/ci/month-widget-compatibility.py
+            --apk release-apk/NoteLS-1.10.87-code108-permanent-signature.apk
+            --source "$SOURCE" --expected-sha256 "$APK_SHA256"
+            --system-image '${{ matrix.image }}'
+            --output compatibility
+            && if [ '${{ matrix.image }}' = "28" ] || [ '${{ matrix.image }}' = "35" ]; then
+            adb shell pm clear com.notessync.app
+            && PYTHONPATH=scripts python3 .github/ci/month-widget-narrow-observation.py
+            --apk release-apk/NoteLS-1.10.87-code108-permanent-signature.apk
+            --expected-sha256 "$APK_SHA256" --image '${{ matrix.image }}' --output compatibility/narrow
+            && adb shell pm clear com.notessync.app
+            && PYTHONPATH=scripts python3 .github/ci/shared-note-native-smoke.py
+            --apk release-apk/NoteLS-1.10.87-code108-permanent-signature.apk
+            --expected-sha256 "$APK_SHA256" --output compatibility/share;
+            fi
+            && if [ '${{ matrix.image }}' = "35" ]; then
+            adb shell pm clear com.notessync.app
+            && PYTHONPATH=scripts python3 .github/ci/notes-layout-switch-candidate.py
+            --apk release-apk/NoteLS-1.10.87-code108-permanent-signature.apk
+            --expected-sha256 "$APK_SHA256" --output compatibility/layout;
+            fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-android-code108-compat-${{ matrix.image }}
+          path: compatibility/
+          if-no-files-found: warn
