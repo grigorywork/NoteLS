@@ -66,12 +66,23 @@ class FindReadinessTest(unittest.TestCase):
             tree.assert_called_once_with()
             self.assertEqual(2, capture.call_count)
 
+        unlisted_ime = AssertionError('failure=java.lang.IllegalStateException: Query keyboard missing\n')
+        capture = Mock(side_effect=[unlisted_ime, {'counter': '1 / 3'}])
+        with patch.object(probe.ui, 'tree', return_value=exact), patch.object(probe.ui, 'adb',
+                return_value='mInputShown=true mIsInputViewShown=true') as input_method, patch.object(probe.running.time, 'sleep'):
+            self.assertEqual({'counter': '1 / 3'}, probe.await_selected_glyph(capture, body_sha, '1 / 3'))
+            input_method.assert_called_once_with('shell', 'dumpsys', 'input_method')
+            self.assertEqual(2, capture.call_count)
+
     def test_missing_keyboard_and_lost_focus_fail_without_waiting(self):
+        exact, body_sha = self.captured_frame()
         for message in ('Query keyboard missing', 'Search navigation stole query focus'):
             failure = AssertionError(f'INSTRUMENTATION_RESULT: failure=java.lang.IllegalStateException: {message}\n')
             capture = Mock(side_effect=failure)
-            with self.subTest(message=message), self.assertRaisesRegex(AssertionError, message):
-                probe.await_selected_glyph(capture, 'unused', '1 / 3')
+            with self.subTest(message=message), patch.object(probe.ui, 'tree', return_value=exact), \
+                    patch.object(probe.ui, 'adb', return_value='mInputShown=true mIsInputViewShown=false'), \
+                    self.assertRaisesRegex(AssertionError, message):
+                probe.await_selected_glyph(capture, body_sha, '1 / 3')
             capture.assert_called_once_with()
 
         incomplete = 'Actual body, focused query or match count missing'

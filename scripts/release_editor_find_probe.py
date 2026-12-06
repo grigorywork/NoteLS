@@ -45,6 +45,10 @@ def expected_find_frame(root, body_sha, count):
     return len(bodies) == len(counters) == len(focused) == 1 and focused[0].get('text') == 'needle'
 
 
+def input_method_visible(status):
+    return all(re.search(rf'\b{flag}=true\b', status) for flag in ('mInputShown', 'mIsInputViewShown'))
+
+
 def await_selected_glyph(capture, body_sha, count):
     def ready():
         try:
@@ -58,9 +62,13 @@ def await_selected_glyph(capture, body_sha, count):
             )
             if any(f'failure=java.lang.IllegalStateException: {message}\n' in str(error) for message in unsettled):
                 return None
-            incomplete = 'failure=java.lang.IllegalStateException: Actual body, focused query or match count missing\n'
-            if incomplete in str(error) and expected_find_frame(ui.tree(), body_sha, count):
-                # The IME resize can briefly replace the native editor tree between captures.
+            details = str(error)
+            incomplete = 'failure=java.lang.IllegalStateException: Actual body, focused query or match count missing\n' in details
+            ime_unlisted = 'failure=java.lang.IllegalStateException: Query keyboard missing\n' in details
+            if (incomplete or ime_unlisted) and expected_find_frame(ui.tree(), body_sha, count):
+                # The editor tree and its IME window can update separately during scrolling.
+                if ime_unlisted and not input_method_visible(ui.adb('shell', 'dumpsys', 'input_method')):
+                    raise
                 return None
             raise
 
