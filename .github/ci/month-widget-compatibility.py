@@ -10,6 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import release_calendar_typography_probe as probe
+from release_launcher_icon_probe import text_targets as launcher_text_targets
 
 
 def main():
@@ -44,14 +45,7 @@ def main():
 
     installed = ui.adb("install", "-r", args.apk)
     assert installed.strip().endswith("Success"), installed
-    gradient = ui.PACKAGE + "/" + ui.PACKAGE + ".launcher.GradientIcon"
-    text_targets = {}
-    for action, mime in (("SEND", "text/plain"), ("SEND", "text/html"), ("PROCESS_TEXT", "text/plain")):
-        result = ui.adb("shell", "cmd", "package", "resolve-activity", "--brief",
-                        "-a", "android.intent.action." + action, "-c", "android.intent.category.DEFAULT",
-                        "-t", mime, "-p", ui.PACKAGE)
-        assert gradient in [line.strip() for line in result.splitlines()], result
-        text_targets[f"{action} {mime}"] = True
+    text_targets = launcher_text_targets("GradientIcon")
     ui.adb("shell", "wm", "size", "960x1920")
     ui.adb("shell", "wm", "density", "480")
     ui.adb("shell", "settings", "put", "system", "font_scale", "1.0")
