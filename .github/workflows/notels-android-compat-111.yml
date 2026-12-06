@@ -27,7 +27,6 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - {image: "32", target: default, suffix: "32"}
           - {image: "32", target: google_apis, suffix: "32-google-apis"}
     steps:
       - uses: actions/checkout@v4

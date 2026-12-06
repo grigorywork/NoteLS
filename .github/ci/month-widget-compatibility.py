@@ -5,6 +5,7 @@ import datetime
 import hashlib
 import json
 import tempfile
+import time
 import uuid
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -51,6 +52,7 @@ def main():
     ui.adb("shell", "settings", "put", "system", "font_scale", "1.0")
     hierarchy = probe.LiveHierarchy()
     widget_host = probe.CalendarWidgetHost()
+    mounted_started = None
     try:
         hierarchy.prepare()
         ui.tree = hierarchy.tree
@@ -83,6 +85,7 @@ def main():
         probe.tap("Зелёные и зачёркнутые")
         probe.tap("35%")
         widget_host.prepare()
+        mounted_started = time.monotonic()
         mounted = probe.host_snapshot("month", "default", 1.0, "month-mounted", True, alpha=89)
         pid_command = f"pidof {ui.PACKAGE} || true"
         pids = ui.adb("shell", pid_command).split()
@@ -118,6 +121,43 @@ def main():
             (args.output / "failure-crash.txt").write_text(ui.adb("logcat", "-b", "crash", "-d"))
         except Exception:
             pass
+        initial_path = args.output / "month-mounted.json"
+        if mounted_started is not None and initial_path.is_file():
+            initial = json.loads(initial_path.read_text())
+            if initial["dates"] == 0 and initial["background_alpha"] == 255:
+                details = {
+                    "initial_widget_id": initial["widget_id"],
+                    "initial_elapsed_ms": round((time.monotonic() - mounted_started) * 1000),
+                }
+                for label, command in {
+                    "appwidget": ("shell", "dumpsys", "appwidget"),
+                    "broadcasts": ("shell", "dumpsys", "activity", "broadcasts"),
+                    "widget-logcat": ("logcat", "-d", "-b", "main", "-b", "system", "-s", "AppWidgetServiceImpl",
+                                      "AppWidgetHostView", "RemoteViews", "AndroidRuntime", "CalendarWidget", "ActivityManager"),
+                }.items():
+                    try:
+                        (args.output / f"failure-{label}.txt").write_text(ui.adb(*command))
+                    except Exception as diagnostic_error:
+                        print(f"Could not collect {label}: {diagnostic_error}")
+                try:
+                    delayed = probe.host_snapshot("month", "default", 1.0, "diagnostic-delayed", True,
+                                                  retained=True, alpha=89)
+                    assert delayed["widget_id"] == initial["widget_id"]
+                    details.update({"same_widget_ready": True, "late_report": delayed["report"],
+                                    "recovered_by_elapsed_ms": round((time.monotonic() - mounted_started) * 1000)})
+                    pid_command = f"pidof {ui.PACKAGE} || true"
+                    pids = ui.adb("shell", pid_command).split()
+                    assert len(pids) == 1 and pids[0].isdigit(), pids
+                    ui.adb("shell", "kill", "-KILL", pids[0])
+                    probe.running.wait(lambda: not ui.adb("shell", pid_command).strip(), "NoteLS process still alive")
+                    retained = probe.host_snapshot("month", "default", 1.0, "diagnostic-retained", True,
+                                                   retained=True, alpha=89)
+                    assert retained["widget_id"] == initial["widget_id"]
+                    assert not ui.adb("shell", pid_command).strip()
+                    details["retained_after_recovery"] = retained
+                except Exception as diagnostic_error:
+                    details["observation_error"] = str(diagnostic_error)
+                (args.output / "late-widget-observation.json").write_text(json.dumps(details, indent=2) + "\n")
         raise
     finally:
         widget_host.close()
