@@ -79,12 +79,12 @@ internal fun NotebookBoardPane(
             raw?.let { BoardPayloads.decode(it) } ?: BoardPayload.Editable(ObjectBoard())
         }.flowOn(Dispatchers.Default)
     }
-    val payload by boardFlow.collectAsStateWithLifecycle(null)
+    val payload by boardFlow.collectAsStateWithLifecycle(null, context = Dispatchers.Main.immediate)
     val cardsFlow = remember(owner.id, owner.syncId, objectId, search, sort, protection, showList) {
         model.boardCards(owner, search, sort, protection, objectId, tasksOnly = showList)
     }
     val boardCards = if (payload is BoardPayload.Unsupported) emptyList()
-        else cardsFlow.collectAsStateWithLifecycle(emptyList()).value
+        else cardsFlow.collectAsStateWithLifecycle(emptyList(), context = Dispatchers.Main.immediate).value
     val queueChangedText = uiText("Порядок очереди изменён")
     val undoText = uiText("Отменить")
     suspend fun edit(card: NoteCardEntry?, change: BoardEdit): Boolean {
@@ -148,7 +148,7 @@ internal fun NotebookBoardPane(
                 deadlineNow = deadlineNow)
             if (showTemplates && !showList && currentActive()) {
                 val flow = remember(templates) { templates.observe() }
-                val items by flow.collectAsStateWithLifecycle(initialValue = emptyList())
+                val items by flow.collectAsStateWithLifecycle(emptyList(), context = Dispatchers.Main.immediate)
                 BoardTemplatesDialog(
                     currentPayload.board, items, dismiss = { showTemplates = false },
                     save = { previous, name, columns ->
@@ -180,11 +180,11 @@ internal fun NotebookBoardPane(
                     val flow = remember(owner.id, owner.syncId, objectId, sort, protection) {
                         model.boardCards(owner, "", sort, protection, objectId, tasksOnly = true)
                     }
-                    val rows by flow.collectAsStateWithLifecycle(emptyList())
+                    val rows by flow.collectAsStateWithLifecycle(emptyList(), context = Dispatchers.Main.immediate)
                     remember(rows, notebooks, protection) { visibleNotes(rows, notebooks, protection) }
                 }
                 val factsFlow = remember(owner.id, owner.syncId, objectId, protection) { store.observeFacts(owner, objectId, protection) }
-                val storedFacts by factsFlow.collectAsStateWithLifecycle(initialValue = null)
+                val storedFacts by factsFlow.collectAsStateWithLifecycle(null, context = Dispatchers.Main.immediate)
                 val inlineFacts = currentPayload.board.facts
                 val facts = remember(storedFacts, inlineFacts) {
                     storedFacts?.let { values ->
