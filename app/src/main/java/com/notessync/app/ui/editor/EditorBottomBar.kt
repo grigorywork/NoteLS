@@ -60,7 +60,7 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
             active = viewModel.activeFormatting, advanced = settingsState.advancedFormatting,
             activeList = activeEditorList(viewModel), popup = ui.formatPopup, onPopup = { ui.formatPopup = it },
             actions = editorFormattingActions(viewModel), enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.previewMode,
-            showTables = settingsState.showTables,
+            showTables = settingsState.showTables, hasTables = !viewModel.tables?.blocks.isNullOrEmpty(),
             onTable = { ui.dismissMenus(); if (viewModel.tables?.blocks.isNullOrEmpty()) ui.showAddTable = true else ui.popup = EditorPopup.TABLES },
             onInsert = { ui.showPhotoMenu = true }, board = boardTools)
         DropdownMenu(ui.popup == EditorPopup.TABLES, { ui.dismissMenus() }) {

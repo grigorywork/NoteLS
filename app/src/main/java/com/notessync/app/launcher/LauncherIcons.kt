@@ -8,7 +8,7 @@ import com.notessync.app.R
 
 /** Stable manifest names: keep these aliases across future updates. */
 enum class LauncherIcon(val alias: String, val title: String, val artwork: Int, val outline: Int? = null) {
-    GRADIENT("GradientIcon", "Градиент", R.drawable.launcher_gradient),
+    GRADIENT("GradientIcon", "Градиент", R.mipmap.launcher_gradient),
     GLASS("GlassIcon", "Розовое стекло", R.drawable.launcher_glass, R.drawable.launcher_glass_outline),
     FROSTED("FrostedIcon", "Матовый", R.drawable.launcher_frosted),
     PAPER("PaperIcon", "Лист с галочкой", R.drawable.launcher_paper)

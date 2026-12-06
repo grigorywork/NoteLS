@@ -21,11 +21,20 @@ public final class CallerActivity extends Activity implements View.OnClickListen
         if(nonce==null || !nonce.matches("[0-9a-f]{32}")) throw new IllegalArgumentException("Fresh synthetic nonce required");
         LinearLayout column=new LinearLayout(this); column.setOrientation(LinearLayout.VERTICAL);column.setPadding(32,64,32,32);
         TextView label=new TextView(this);label.setText("Audit caller uid "+android.os.Process.myUid()+" nonce "+nonce);column.addView(label);
-        button=new Button(this);button.setText("Launch synthetic QuickNote");button.setAllCaps(false);button.setOnClickListener(this);column.addView(button);
+        button=new Button(this);
+        button.setText("share".equals(getIntent().getStringExtra("proof_mode")) ? "Share synthetic text" : "Launch synthetic QuickNote");
+        button.setAllCaps(false);button.setOnClickListener(this);column.addView(button);
         setContentView(column);
     }
     @Override public void onClick(View view) {
         String mode=getIntent().getStringExtra("proof_mode");
+        if("share".equals(mode)) {
+            Intent text=new Intent(Intent.ACTION_SEND).setType("text/plain").setPackage("com.notessync.app")
+                .putExtra(Intent.EXTRA_TEXT,"Synthetic text shared into NoteLS")
+                .putExtra(Intent.EXTRA_SUBJECT,"NoteLS share indicator");
+            startActivity(Intent.createChooser(text,null));
+            return;
+        }
         if(!"empty".equals(mode) && !"public".equals(mode) && !"protected".equals(mode)) throw new IllegalArgumentException("Fixture mode only");
         long day=getIntent().getLongExtra("proof_day",Long.MIN_VALUE);
         if(day < -25567 || day > 47846) throw new IllegalArgumentException("Bounded fixture day only");

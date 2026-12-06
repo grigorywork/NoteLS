@@ -68,14 +68,19 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
         android.graphics.Bitmap original=android.graphics.Bitmap.createBitmap(pixels,pixels,android.graphics.Bitmap.Config.ARGB_8888);
         defaultIcon.setBounds(0,0,pixels,pixels);defaultIcon.draw(new android.graphics.Canvas(original));
         int defaultDark=0;
+        int[] defaultPixels=null;
         try{
             for(int y=0;y<pixels;y++)for(int x=0;x<pixels;x++){
                 int c=original.getPixel(x,y);
                 if(android.graphics.Color.alpha(c)>240 && android.graphics.Color.red(c)<125 &&
                     android.graphics.Color.green(c)<80 && android.graphics.Color.blue(c)<145)defaultDark++;
             }
+            if(expected>=109){
+                defaultPixels=new int[pixels*pixels];
+                original.getPixels(defaultPixels,0,pixels,0,0,pixels,pixels);
+            }
         }finally{original.recycle();}
-        if(defaultDark!=0)throw new IllegalStateException("Default application and Planner acquired the Glass contour");
+        if(expected<109 && defaultDark!=0)throw new IllegalStateException("Legacy application artwork acquired the Glass contour");
         android.content.Intent query = new android.content.Intent(android.content.Intent.ACTION_MAIN)
             .addCategory(android.content.Intent.CATEGORY_LAUNCHER).setPackage(pkg);
         java.util.List<android.content.pm.ResolveInfo> active=pm.queryIntentActivities(query,0);
@@ -84,6 +89,7 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
         org.json.JSONArray all=new org.json.JSONArray();
         for(android.content.pm.ResolveInfo row:pm.queryIntentActivities(query,android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS))all.put(row.activityInfo.name);
         if(all.length()!=(expected>=106?4:3))throw new IllegalStateException("Unexpected launcher alias count");
+        boolean defaultMatchesGradient=false;
         if(expected>=106){
             android.content.ComponentName gradient=new android.content.ComponentName(pkg,pkg+".launcher.GradientIcon");
             android.content.pm.ActivityInfo gradientInfo=pm.getActivityInfo(gradient,android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS);
@@ -103,6 +109,12 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
                         android.graphics.Color.green(c)<80 && android.graphics.Color.blue(c)<145)contour++;
                 }
                 if(contour<=10)throw new IllegalStateException("Missing gradient checkmark contour");
+                if(expected>=109){
+                    int[] gradientPixels=new int[pixels*pixels];
+                    gradientBitmap.getPixels(gradientPixels,0,pixels,0,0,pixels,pixels);
+                    defaultMatchesGradient=java.util.Arrays.equals(defaultPixels,gradientPixels);
+                    if(!defaultMatchesGradient)throw new IllegalStateException("Application artwork must match the gradient launcher");
+                }
                 File output=getContext().getExternalFilesDir(null);
                 if(output==null)throw new IllegalStateException("No owned gradient output directory");
                 try(FileOutputStream out=new FileOutputStream(new File(output,"gradient-"+nonce+".png"))){
@@ -129,6 +141,7 @@ JAVA = JAVA.replace('    private AccessibilityNodeInfo liveRoot', r'''
         report.put("launcher_count",active.size());report.put("active_alias",alias.getClassName());report.put("all_aliases",all);
         report.put("main_enabled",mainEnabled);report.put("main_component_state",mainState);
         report.put("default_resource",defaultResource);report.put("default_icon_dark_pixels",defaultDark);
+        report.put("default_matches_gradient",defaultMatchesGradient);
         report.put("system_round_icon_config",useRoundIcon);report.put("system_round_icon_config_id",roundConfigId);
         report.put("system_round_icon_config_name",roundConfigName);
         try(FileOutputStream out=new FileOutputStream(new File(base,"icon-"+nonce+".json"))){out.write(report.toString().getBytes("UTF-8"));}
@@ -295,7 +308,11 @@ def validate_default_icon(report):
     assert type(report['system_round_icon_config_id']) is int and report['system_round_icon_config_id']>0
     assert report['system_round_icon_config_name']=='android:bool/config_useRoundIcon'
     expected='com.notessync.app:mipmap/'+('ic_launcher_round' if report['system_round_icon_config'] else 'ic_launcher')
-    assert report['default_resource']==expected and report['default_icon_dark_pixels']==0
+    assert report['default_resource']==expected
+    if report['version_code'] >= 109:
+        assert report['default_icon_dark_pixels'] > 10 and report['default_matches_gradient'] is True
+    else:
+        assert report['default_icon_dark_pixels'] == 0
 
 
 class LauncherArtwork(live.LiveHierarchy):

@@ -123,7 +123,7 @@ class LauncherArtworkGuards(unittest.TestCase):
         root=self.root();self.assertFalse(artwork.calendar(root))
 
     def default_icon(self,rounded):
-        return {'system_round_icon_config':rounded,'system_round_icon_config_id':0x1110267,
+        return {'version_code':108,'system_round_icon_config':rounded,'system_round_icon_config_id':0x1110267,
                 'system_round_icon_config_name':'android:bool/config_useRoundIcon',
                 'default_resource':'com.notessync.app:mipmap/'+('ic_launcher_round' if rounded else 'ic_launcher'),
                 'default_icon_dark_pixels':0}
@@ -151,6 +151,15 @@ class LauncherArtworkGuards(unittest.TestCase):
                           ('system_round_icon_config_name','android:bool/other_flag')]:
             wrong=self.default_icon(True);wrong[key]=value
             with self.assertRaises(AssertionError):helper.validate_default_icon(wrong)
+
+    def test_new_application_artwork_requires_matching_visible_gradient(self):
+        for rounded in (True, False):
+            report = dict(self.default_icon(rounded), version_code=109, default_icon_dark_pixels=11,
+                          default_matches_gradient=True)
+            helper.validate_default_icon(report)
+            for key, value in (('default_icon_dark_pixels', 0), ('default_matches_gradient', False)):
+                with self.assertRaises(AssertionError):
+                    helper.validate_default_icon(dict(report, **{key: value}))
 
 
 if __name__=='__main__':unittest.main()

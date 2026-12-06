@@ -15,6 +15,13 @@ internal object LauncherArtwork {
     suspend fun preview(context: Context, icon: LauncherIcon, pixels: Int): Bitmap? = withContext(Dispatchers.IO) {
         require(pixels in 32..512)
         val resources = context.resources
+        if (icon == LauncherIcon.GRADIENT) {
+            val drawable = requireNotNull(ResourcesCompat.getDrawable(resources, icon.artwork, null)).mutate()
+            return@withContext Bitmap.createBitmap(pixels, pixels, Bitmap.Config.ARGB_8888).also { target ->
+                drawable.setBounds(0, 0, pixels, pixels)
+                drawable.draw(Canvas(target))
+            }
+        }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true; inScaled = false }
         BitmapFactory.decodeResource(resources, icon.artwork, bounds)
         var sample = 1

@@ -220,6 +220,11 @@ def main():
     ui.open_settings()
     ui.tap_when_ready("Тёмная")
     ui.wait_pref("theme_mode", "DARK")
+    icon_upgrade = args.previous_code == 108 and args.candidate_code == 109
+    if icon_upgrade:
+        import release_launcher_icon_probe as launcher
+        launcher.tap_icon("Лист с галочкой")
+        launcher.wait_launcher("PaperIcon")
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     board_fixture = seed_upgrade_board() if (args.previous_code, args.candidate_code) == (97, 98) else None
     launch()
@@ -229,13 +234,16 @@ def main():
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
 
     month_upgrade = None
-    if (args.previous_code, args.candidate_code) in {(106, 107), (107, 108)}:
+    if (args.previous_code, args.candidate_code) in {(106, 107), (107, 108), (108, 109)}:
         month_upgrade = install_over_existing_month(candidate, args.output, args.candidate_code,
                                                     previous_static=args.previous_code >= 107)
     else:
         install = ui.adb("install", "-r", candidate)
         assert install.strip().endswith("Success"), install
     require_installed_code(args.candidate_code)
+    if icon_upgrade:
+        launcher.wait_launcher("PaperIcon")
+        upgraded_text_targets = launcher.text_targets("PaperIcon")
     launch()
     ui.wait_for_control(TITLE)
     candidate_pss = ui.pss_kib()
@@ -263,6 +271,8 @@ def main():
         result["ordinary_board"] = read_upgraded_board(board_fixture)
     if month_upgrade is not None:
         result["ordinary_month_widget"] = month_upgrade
+    if icon_upgrade:
+        result["retained_text_targets"] = upgraded_text_targets
     (args.output / "upgrade-result.json").write_text(json.dumps(result, indent=2) + "\n")
 
 

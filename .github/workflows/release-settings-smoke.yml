@@ -122,6 +122,7 @@ jobs:
             if [ '${{ steps.input.outputs.version_code }}' -ge 97 ]; then python3 scripts/release_notebook_board_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/notebook-board-api28 --schema-json release-settings-probe/room-schema.json; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 98 ]; then python3 scripts/release_workspace_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/workspace-api28 --schema-json release-settings-probe/room-schema.json; fi
             if [ '${{ steps.input.outputs.room_version }}' -ge 24 ]; then python3 scripts/release_calendar_entry_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/calendar-entry-api28 --schema-json release-settings-probe/room-schema.json; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 109 ]; then python3 scripts/release_share_table_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/share-table-api28; fi
       - name: Verify launcher choices on Android 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -147,6 +148,7 @@ jobs:
             if [ '${{ steps.input.outputs.version_code }}' -ge 97 ]; then python3 scripts/release_notebook_board_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/notebook-board-api35 --schema-json release-settings-probe/room-schema.json; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 98 ]; then python3 scripts/release_workspace_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/workspace-api35 --schema-json release-settings-probe/room-schema.json --stress; fi
             if [ '${{ steps.input.outputs.room_version }}' -ge 24 ]; then python3 scripts/release_calendar_entry_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/calendar-entry-api35 --schema-json release-settings-probe/room-schema.json; fi
+            if [ '${{ steps.input.outputs.version_code }}' -ge 109 ]; then python3 scripts/release_share_table_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/share-table-api35; fi
             if [ '${{ steps.input.outputs.version_code }}' -ge 97 ]; then python3 scripts/release_home_system_back_probe.py --apk '${{ steps.input.outputs.apk_path }}' --output release-settings-probe/home-system-back-api35; fi
       - uses: actions/upload-artifact@v4
         if: always()

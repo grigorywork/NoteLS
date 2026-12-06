@@ -92,13 +92,6 @@ class LauncherArtworkTest {
             println("ICON_ADAPTIVE api=$api size=$size dark=$count")
             assertTrue("Contour must remain visible in the actual adaptive mask at $size px", count > 10)
             save(bitmap, "adaptive-api$api-$size"); bitmap.recycle()
-            for (resource in listOf(R.mipmap.ic_launcher, R.mipmap.ic_launcher_round)) {
-                val unchanged = draw(app.resources.getDrawable(resource, null), size)
-                val defaultDark = pixels(unchanged).count(::dark)
-                println("ICON_DEFAULT api=$api size=$size resource=$resource dark=$defaultDark")
-                assertEquals("Default application artwork must remain without the new contour", 0, defaultDark)
-                unchanged.recycle()
-            }
         }
         assertEquals(R.mipmap.ic_launcher, app.applicationInfo.icon)
         val gradientAlias = ComponentName(app.packageName, app.packageName + ".launcher.GradientIcon")
@@ -108,7 +101,13 @@ class LauncherArtworkTest {
         assertTrue(gradient is AdaptiveIconDrawable)
         for (size in listOf(48, 96)) {
             val bitmap = draw(gradient, size)
-            assertTrue("Gradient checkmark outline must remain visible at $size px", pixels(bitmap).count(::dark) > 10)
+            val expected = pixels(bitmap)
+            assertTrue("Gradient checkmark outline must remain visible at $size px", expected.count(::dark) > 10)
+            for (resource in listOf(R.mipmap.ic_launcher, R.mipmap.ic_launcher_round)) {
+                val default = draw(app.resources.getDrawable(resource, null), size)
+                assertArrayEquals("The application icon must match the default launcher", expected, pixels(default))
+                default.recycle()
+            }
             save(bitmap, "gradient-api$api-$size")
             bitmap.recycle()
         }

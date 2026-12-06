@@ -52,7 +52,7 @@ internal data class BoardFormattingControls(
 internal fun FormattingToolbar(
     active: Map<FormatKind, String?>, advanced: Boolean, activeList: MarkdownEdit.ListKind?,
     popup: FormatPopup?, onPopup: (FormatPopup?) -> Unit, actions: FormattingActions,
-    enabled: Boolean, showTables: Boolean, onTable: () -> Unit, onInsert: () -> Unit,
+    enabled: Boolean, showTables: Boolean, hasTables: Boolean, onTable: () -> Unit, onInsert: () -> Unit,
     board: BoardFormattingControls? = null
 ) {
     @Composable fun RowScope.font() {
@@ -94,10 +94,18 @@ internal fun FormattingToolbar(
     @Composable fun RowScope.table() {
         if (showTables) BoxWithConstraints(Modifier.weight(1f)) {
             val showCaption = board == null && maxWidth >= 48.dp && MaterialTheme.typography.labelSmall.fontSize.value <= 13f
-            IconButton(onClick = onTable, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Default.GridOn, uiText("Таблица"), Modifier.size(18.dp))
-                    if (showCaption) Text(uiText("Таблица"), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            val label = uiText("Таблица")
+            IconButton(onClick = onTable, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                .semantics { contentDescription = label; selected = hasTables }) {
+                Column(
+                    Modifier.background(
+                        if (hasTables) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                        RoundedCornerShape(8.dp)
+                    ).padding(horizontal = 3.dp, vertical = 3.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(Icons.Default.GridOn, null, Modifier.size(18.dp))
+                    if (showCaption) Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
             }
         }

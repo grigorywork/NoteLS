@@ -91,6 +91,20 @@ class FormattingPanelPositionTest {
         assertTrue("панель сверху", panel.center.y < viewport.center.y)
     }
 
+    @Test fun `table button reflects creation and removal of the last table`() {
+        editor()
+        val table = compose.onNodeWithContentDescription("Таблица")
+        table.assertIsNotSelected().performClick()
+        compose.onNodeWithText("Добавить").performClick()
+        compose.onNodeWithContentDescription("Закрыть таблицу").performClick()
+        table.assertIsSelected().performClick()
+        compose.onNodeWithText("Таблица 3 × 3 · 1").performClick()
+        compose.onNodeWithContentDescription("Ещё").performClick()
+        compose.onNodeWithText("Удалить таблицу").performClick()
+        compose.onNodeWithText("Удалить").performClick()
+        table.assertIsNotSelected()
+    }
+
     @Test fun `more menu moves the panel to the top and back without duplicates`() {
         editor()
         compose.onNodeWithContentDescription("Действия").performClick()
