@@ -2,7 +2,6 @@ package com.notessync.app.ui.editor
 
 import com.notessync.app.i18n.uiText
 import com.notessync.app.ui.notes.audio.*
-import android.content.Intent
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -20,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -34,54 +32,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.notessync.app.ui.notes.tables.AddTableDialog
-import com.notessync.app.ui.notes.tables.TableEditorDialog
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.notessync.app.reminders.ReminderTime
 import com.notessync.app.ui.common.SetPasswordDialog
 import com.notessync.app.ui.common.UnlockPasswordDialog
 import com.notessync.app.ui.notes.NoteEditorViewModel
-import com.notessync.app.ui.notes.photos.PhotoPreviewDialog
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import com.notessync.app.ui.tasks.taskColorOptions
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
-import kotlinx.coroutines.launch
-import java.io.File
 import java.util.Calendar
-import com.notessync.app.settings.SettingsState
-import com.notessync.app.data.local.entity.AttachmentEntity
-import kotlinx.coroutines.CoroutineScope
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState,
-    attachments: List<AttachmentEntity>, snackbarHostState: SnackbarHostState, scope: CoroutineScope, onDelete: () -> Unit,
-    boardCard: Boolean = false) {
-    val context = LocalContext.current
-    val visiblePhoto = attachments.firstOrNull { it.id == ui.openPhoto }
-    if (visiblePhoto != null) PhotoPreviewDialog(visiblePhoto, settingsState.photoResize, snackbarHostState,
-        onSave = { viewModel.savePhotoSize(visiblePhoto, it) },
-        onOriginal = { scope.launch {
-            if (viewModel.canOpenAttachment(visiblePhoto)) openAttachment(context, visiblePhoto.filePath, visiblePhoto.mimeType) {
-                viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value)
-            }
-        } },
-        onDismiss = { ui.openPhoto = null })
-
+internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState,
+    onTableAdded: (String) -> Unit, onDelete: () -> Unit, boardCard: Boolean = false) {
     if (ui.showAddTable) AddTableDialog(onDismiss = { ui.showAddTable = false },
         remainingCells = com.notessync.app.notes.tables.NoteTables.MAX_CELLS - (viewModel.tables?.cellCount ?: 0),
         remainingTables = com.notessync.app.notes.tables.NoteTables.MAX_TABLES - (viewModel.tables?.blocks?.size ?: 0)) { rows, columns ->
-        viewModel.addTable(rows, columns)?.let { ui.openTable = it; ui.showAddTable = false }
+        viewModel.addTable(rows, columns)?.let { id ->
+            ui.showAddTable = false
+            onTableAdded(id)
+        }
     }
-    val visibleTable = ui.openTable
-    if (visibleTable != null && settingsState.showTables) TableEditorDialog(visibleTable, viewModel,
-        snackbarHostState = snackbarHostState, onDismiss = { ui.openTable = null })
 
     if (ui.showTimerResetDialog) {
         AlertDialog(
@@ -156,7 +131,7 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, se
         val options = taskColorOptions + listOfNotNull(extraColor)
         AlertDialog(
             onDismissRequest = { ui.showColorDialog = false },
-            title = { Text(if (viewModel.isTask) uiText("Цвет задачи") else uiText("Цвет заметки")) },
+            title = { Text(if (viewModel.isTask) uiText("Цвет задачи") else uiText("Фон заметки")) },
             text = {
                 FlowRow {
                     if (!viewModel.isTask) FilterChip(selected = viewModel.noteColor.isEmpty(), onClick = {
@@ -290,18 +265,6 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState, se
             },
             dismissButton = {
                 TextButton(onClick = { ui.showTimePickerFor = null }) { Text(uiText("Отмена")) }
-            }
-        )
-    }
-}
-private suspend fun openAttachment(context: android.content.Context, path: String, mime: String, stillAllowed: () -> Boolean) {
-    runCatching {
-        val uri = withContext(Dispatchers.IO) { FileProvider.getUriForFile(context, "com.notessync.app.fileprovider", File(path)) }
-        if (!stillAllowed()) return
-        context.startActivity(
-            Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, mime)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
         )
     }

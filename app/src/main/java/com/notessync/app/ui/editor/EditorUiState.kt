@@ -31,8 +31,7 @@ internal class EditorUiState {
         get() = popup == EditorPopup.INSERT
         set(value) { toggle(EditorPopup.INSERT, value) }
     var showAddTable by mutableStateOf(false)
-    var openPhoto by mutableStateOf<Long?>(null)
-    var openTable by mutableStateOf<String?>(null)
+    var activeTable by mutableStateOf<String?>(null)
     var showDeleteDialog by mutableStateOf(false)
     var showNotebookMenu: Boolean
         get() = popup == EditorPopup.NOTEBOOK
@@ -62,13 +61,13 @@ internal class EditorUiState {
     var showVoice by mutableStateOf(false)
     var showMedia by mutableStateOf(false)
     var selectionRect by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
-    val modalOpen: Boolean get() = showAddTable || openTable != null || openPhoto != null || showDeleteDialog || showTagDialog ||
+    val modalOpen: Boolean get() = showAddTable || showDeleteDialog || showTagDialog ||
         showColorDialog || showTimerResetDialog || showCountdownUntil || showCountdownCustomDialog || showTransform ||
         showDatePicker || showTimePickerFor != null || showDeadlinePicker || calendarDayAction != null || showMedia
     fun dismissMenus() { popup = null; formatting = null }
     fun closePrivatePanels() {
         selectionToolbar.hide(); dismissMenus(); find.close()
-        openPhoto = null; openTable = null; showMedia = false; showVoice = false
+        activeTable = null; showMedia = false; showVoice = false
         showAddTable = false; showDeleteDialog = false; showTagDialog = false; showColorDialog = false
         showTimerResetDialog = false; showCountdownUntil = false; showCountdownCustomDialog = false
         showTaskPasswordDialog = false; showTaskProtectionMenu = false; showRemoveTaskProtection = false

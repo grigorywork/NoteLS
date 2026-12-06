@@ -16,8 +16,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
@@ -62,6 +63,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -74,6 +76,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -84,7 +87,9 @@ import com.notessync.app.ui.calendar.CalendarOccurrence
 import com.notessync.app.ui.notes.EditorMessage
 import com.notessync.app.ui.notes.EditorScaffold
 import com.notessync.app.ui.notes.NoteEditorViewModel
-import com.notessync.app.ui.notes.PhotoAttachmentGrid
+import com.notessync.app.ui.notes.noteBackground
+import com.notessync.app.ui.notes.photos.InlineNotePhoto
+import com.notessync.app.ui.notes.tables.InlineNoteTable
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -105,19 +110,27 @@ fun NoteEditorScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val titleFocus = remember { FocusRequester() }
     val contentFocus = remember { FocusRequester() }
-    LaunchedEffect(viewModel.historyRestoreVersion, viewModel.previewMode, ui.openTable) {
-        if (viewModel.historyRestoreVersion > 0 && !viewModel.previewMode && ui.openTable == null && viewModel.editorField != EditorField.TABLE) {
-            if (viewModel.editorField == EditorField.TITLE) titleFocus.requestFocus() else contentFocus.requestFocus()
-        }
-    }
+    var pendingTextFocus by remember(viewModel) { mutableStateOf<EditorField?>(null) }
+    val scroll = rememberLazyListState()
 
     val attachments by viewModel.attachments.collectAsStateWithLifecycle()
     val notebooks by viewModel.notebooks.collectAsStateWithLifecycle()
     val captureState by viewModel.audioCapture.state.collectAsStateWithLifecycle()
     val audioPlaying by remember(viewModel) { viewModel.audioPlayback.state.map { it.active }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(initialValue = false)
-    val photos = remember(attachments) { attachments.filterNot { it.mimeType.startsWith("audio/", ignoreCase = true) } }
-    val audios = remember(attachments) { attachments.filter { it.mimeType.startsWith("audio/", ignoreCase = true) } }
+    val noteId = viewModel.currentNoteId
+    val photos = remember(attachments, noteId) {
+        attachments.filter { it.noteId == noteId && !it.mimeType.startsWith("audio/", ignoreCase = true) }
+    }
+    val audios = remember(attachments, noteId) {
+        attachments.filter { it.noteId == noteId && it.mimeType.startsWith("audio/", ignoreCase = true) }
+    }
+    val photoCount by rememberUpdatedState(photos.size)
+    suspend fun revealText() {
+        if (scroll.layoutInfo.visibleItemsInfo.none { it.key == "text" }) {
+            scroll.scrollToItem(photoCount + 1)
+        }
+    }
 
     val settingsState by remember { SettingsRepository.get(context).state }.collectAsStateWithLifecycle()
     // Revocation is event-only and must also invalidate an editor retained in a stopped OS task.
@@ -156,7 +169,10 @@ fun NoteEditorScreen(
                         if (focusAfterVoice) scope.launch {
                             if (currentEditor.value === viewModel && ui.showVoice && !voiceClosing && !viewModel.accessDenied && !viewModel.previewMode &&
                                 !viewModel.isClosing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
-                                viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value)) contentFocus.requestFocus()
+                                viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value)) {
+                                revealText()
+                                pendingTextFocus = EditorField.CONTENT
+                            }
                         }
                         focusAfterVoice = false
                     }
@@ -227,6 +243,7 @@ fun NoteEditorScreen(
     LaunchedEffect(editorVisible, viewModel.isReady) {
         if (viewModel.isReady && !editorVisible) {
             focusAfterVoice = false
+            pendingTextFocus = null
             ui.closePrivatePanels()
             voiceManager.cancel(); voicePartial = ""
             viewModel.audioCapture.cancel(); viewModel.audioPlayback.stop()
@@ -407,12 +424,42 @@ fun NoteEditorScreen(
         else cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
     }
     val onReminderAction: () -> Unit = { openReminderMenu() }
+    val tableEntries = if (settingsState.showTables) viewModel.tables?.blocks.orEmpty() else emptyList()
+    val imeVisible = imeInsets.getBottom(LocalDensity.current) > 0
+    val editable = viewModel.isReady && !viewModel.isClosing && !viewModel.previewMode
+    val selectTable: (String) -> Unit = { id ->
+        ui.activeTable = id
+        scope.launch {
+            withFrameNanos { }
+            val index = viewModel.tables?.blocks?.indexOfFirst { it.id == id } ?: -1
+            // Audio and text each own one list item ahead of the tables.
+            if (index >= 0) scroll.scrollToItem(photoCount + 2 + index)
+        }
+    }
+    LaunchedEffect(viewModel.historyRestoreVersion, editable) {
+        if (!editable) pendingTextFocus = null
+        if (viewModel.historyRestoreVersion > 0 && editable) {
+            when (val field = viewModel.editorField) {
+                EditorField.TABLE -> if (settingsState.showTables) viewModel.focusedTableCell?.let { selectTable(it.tableId) }
+                EditorField.TITLE -> if (boardCard) titleFocus.requestFocus() else {
+                    revealText()
+                    pendingTextFocus = field
+                }
+                EditorField.CONTENT -> {
+                    revealText()
+                    pendingTextFocus = field
+                }
+            }
+        }
+    }
     EditorScaffold(
         imeInsets = imeInsets,
         containerColor = MaterialTheme.colorScheme.background.let { background ->
-            if (boardCard) com.notessync.app.ui.board.boardTint(
-                if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor, background, strength = .12f
-            ) else background
+            when {
+                !viewModel.isTask -> noteBackground(viewModel.noteColor, background)
+                boardCard -> com.notessync.app.ui.board.boardTint(viewModel.taskColor, background, strength = .12f)
+                else -> background
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -428,8 +475,10 @@ fun NoteEditorScreen(
                     onFind = {
                         // Invalidate recognition callbacks in the click itself, before another main-loop callback or frame.
                         ui.showVoice = false; focusAfterVoice = false; voiceManager.cancel()
+                        pendingTextFocus = null
                         ui.find.start(viewModel.editorIdentity)
-                    }, boardCard = boardCard,
+                        scope.launch { revealText() }
+                    }, boardCard = boardCard, hasAudioAttachments = audios.isNotEmpty() || captureState.busy,
                     titleContent = if (boardCard) {
                         {
                             if (viewModel.previewMode) {
@@ -453,7 +502,7 @@ fun NoteEditorScreen(
                     ) else null
                     EditorFormattingPanel(viewModel, ui, settingsState, notebooks, "formatting-panel-top",
                         formattingAllowed(), captureState.busy, voiceClosing, onRecordAudioAction, onGalleryAction,
-                        onCameraAction, onReminderAction, voiceIdle(), boardTools)
+                        onCameraAction, onReminderAction, voiceIdle(), boardTools, onTableSelected = selectTable)
                 }
             }
         },
@@ -462,33 +511,53 @@ fun NoteEditorScreen(
                 onRecordAudio = onRecordAudioAction, onGallery = onGalleryAction, onCamera = onCameraAction,
                 onReminder = onReminderAction, voiceIdle = voiceIdle(),
                 showFormatting = formattingAllowed(), panelOnTop = formattingOnTop,
-                showDates = imeInsets.getBottom(LocalDensity.current) == 0)
+                showDates = !imeVisible, onTableSelected = selectTable)
         }
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-        val viewportHeight = maxHeight
-        val inputMinHeight = if (boardCard) 112.dp else (viewportHeight - 120.dp).coerceAtLeast(160.dp)
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            if (!ui.showMedia) {
-            AudioRecordingPanel(viewModel.audioCapture, captureState)
-            AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
-                scope.launch { snackbarHostState.showSnackbar(message) }
+            val viewportHeight = maxHeight
+            val inputMinHeight = when {
+                tableEntries.isNotEmpty() -> 88.dp
+                boardCard -> 112.dp
+                else -> (viewportHeight - 120.dp).coerceAtLeast(160.dp)
             }
-            if (photos.isNotEmpty()) {
-                PhotoAttachmentGrid(
-                    attachments = photos,
-                    onOpen = { ui.openPhoto = it.id },
-                    onRemove = viewModel::removeAttachment
-                )
+            val tableHeight = (viewportHeight * .8f).coerceIn(192.dp, 460.dp)
+            LazyColumn(Modifier.fillMaxSize().testTag("note-editor-content"), state = scroll) {
+                items(photos, key = { "photo-${it.syncId}" }) { photo ->
+                    InlineNotePhoto(photo, editable, settingsState.photoResize,
+                        onSave = { size -> viewModel.savePhotoSize(photo, size) },
+                        onRemove = { viewModel.removeAttachment(photo) })
+                }
+                item("audio") {
+                    if (!ui.showMedia) Column {
+                        AudioRecordingPanel(viewModel.audioCapture, captureState)
+                        AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
+                            scope.launch { snackbarHostState.showSnackbar(message) }
+                        }
+                    }
+                }
+                item("text") {
+                    LaunchedEffect(pendingTextFocus, editable) {
+                        val field = pendingTextFocus ?: return@LaunchedEffect
+                        pendingTextFocus = null
+                        if (editable && !ui.find.open && viewModel.editorReadable(protection)) {
+                            if (field == EditorField.TITLE) titleFocus.requestFocus() else contentFocus.requestFocus()
+                        }
+                    }
+                    Column {
+                        EditorTaskControls(viewModel, ui, settingsState, showColor = !boardCard)
+                        EditorTextFields(viewModel, ui, settingsState, historyKeys, titleFocus, contentFocus,
+                            captureState.busy, voiceState, voiceClosing, inputMinHeight, viewportHeight,
+                            selectionToolbar, find.takeIf { ui.find.open && findReadable }, showTitle = !boardCard)
+                    }
+                }
+                items(tableEntries, key = { "table-${it.id}" }) { table ->
+                    InlineNoteTable(table, viewModel, tableHeight,
+                        showFormatting = ui.activeTable?.let { it == table.id } ?: (table == tableEntries.firstOrNull()),
+                        imeVisible = imeVisible, editable = editable, onSelect = { ui.activeTable = table.id })
+                }
+                item("subtasks") { EditorSubtasks(viewModel, settingsState) }
             }
-            }
-            EditorTaskControls(viewModel, ui, settingsState, showColor = !boardCard)
-
-            EditorTextFields(viewModel, ui, settingsState, historyKeys, titleFocus, contentFocus, captureState.busy, voiceState, voiceClosing,
-                inputMinHeight, viewportHeight, selectionToolbar, find.takeIf { ui.find.open && findReadable }, showTitle = !boardCard)
-            EditorSubtasks(viewModel, settingsState)
-
-        }
         }
     }
 
@@ -496,8 +565,7 @@ fun NoteEditorScreen(
     if (ui.showMedia) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ui.showMedia = false }) {
         Column(Modifier.fillMaxWidth()) {
             AudioRecordingPanel(viewModel.audioCapture, captureState)
-            if (photos.isEmpty() && audios.isEmpty()) Text(uiText("Нет вложений"), Modifier.padding(16.dp))
-            PhotoAttachmentGrid(photos, onOpen = { ui.showMedia = false; ui.openPhoto = it.id }, onRemove = viewModel::removeAttachment)
+            if (audios.isEmpty()) Text(uiText("Нет вложений"), Modifier.padding(16.dp))
             AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
                 scope.launch { snackbarHostState.showSnackbar(message) }
             }
@@ -535,8 +603,7 @@ fun NoteEditorScreen(
             else applyCalendar(copies = listOf(CalendarOccurrence(day)))
         }
     }
-    EditorDialogs(viewModel, ui, settingsState, attachments, snackbarHostState, scope,
-        onDelete = { deleteNote() }, boardCard = boardCard)
+    EditorDialogs(viewModel, ui, onTableAdded = selectTable, onDelete = { deleteNote() }, boardCard = boardCard)
 }
 
 private fun openNotificationSettings(context: android.content.Context) {

@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.compositeOver
 import com.notessync.app.data.local.model.*
 import com.notessync.app.ui.tasks.taskColorOption
+import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import com.notessync.app.ui.theme.LocalGlassTheme
 
 @Composable
@@ -20,8 +21,14 @@ internal fun noteCardContainer(note: NoteListEntry): Color {
     val palette = taskColorOption(if (note.isTask) note.taskColor else note.noteColor)
     val glass = LocalGlassTheme.current
     return if (note.isTask && note.isCompleted) palette.completedContainer.copy(alpha = if (glass.enabled) .55f else 1f)
-        else if (note.isTask || note.noteColor.isNotEmpty()) lerp(MaterialTheme.colorScheme.surfaceVariant, palette.accent, .08f)
-        else MaterialTheme.colorScheme.surfaceVariant
+        else if (note.isTask) lerp(MaterialTheme.colorScheme.surfaceVariant, palette.accent, .08f)
+        else noteBackground(note.noteColor, MaterialTheme.colorScheme.surfaceVariant)
+}
+
+internal fun noteBackground(key: String, base: Color): Color {
+    val accent = taskColorOptionOrNull(key)?.accent ?: return base
+    return if (base.alpha == 0f) accent.copy(alpha = .22f)
+        else lerp(base, accent.copy(alpha = base.alpha), .22f)
 }
 
 /** Keep the selected hue, with readable text in both themes. No per-frame color calculation. */

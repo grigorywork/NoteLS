@@ -30,7 +30,7 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
     onExit: () -> Unit, onCalendar: () -> Unit, voiceEnabled: Boolean, onVoice: () -> Unit,
     onFormattingPanelChange: (FormattingBarPosition) -> Unit, transformIdle: Boolean = true,
     onFind: () -> Unit = { ui.showVoice = false; ui.find.start(viewModel.editorIdentity) },
-    boardCard: Boolean = false,
+    boardCard: Boolean = false, hasAudioAttachments: Boolean = false,
     titleContent: (@Composable () -> Unit)? = null) {
     val context = LocalContext.current.applicationContext
     val quickTransform = remember(context) { quickTransformAvailability(context) }
@@ -138,12 +138,12 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                             })
                         // Task mode and task colour have one visible entry in the editor row.
                         if (!viewModel.isTask && !boardCard) {
-                            DropdownMenuItem(text = { Text(uiText("Цвет заметки")) },
+                            DropdownMenuItem(text = { Text(uiText("Фон заметки")) },
                                 leadingIcon = { Icon(Icons.Default.Palette, null) }, onClick = { ui.dismissMenus(); ui.showColorDialog = true })
                         }
                         DropdownMenuItem(text = { Text(uiText("Календарь")) }, leadingIcon = { Icon(Icons.Default.CalendarMonth, null) },
                             onClick = { ui.dismissMenus(); onCalendar() })
-                        DropdownMenuItem(text = { Text(uiText("Вложения")) }, leadingIcon = { Icon(Icons.Default.AttachFile, null) },
+                        if (hasAudioAttachments) DropdownMenuItem(text = { Text(uiText("Вложения")) }, leadingIcon = { Icon(Icons.Default.AttachFile, null) },
                             onClick = { ui.dismissMenus(); ui.showMedia = true })
                         if (viewModel.exists) DropdownMenuItem(text = { Text(uiText("Удалить")) },
                             enabled = !viewModel.isPhotoBusy, leadingIcon = { Icon(Icons.Default.Delete, null) },

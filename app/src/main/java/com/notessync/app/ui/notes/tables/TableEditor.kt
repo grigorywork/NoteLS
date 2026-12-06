@@ -37,18 +37,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.key.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.notessync.app.notes.tables.*
-import com.notessync.app.ui.notes.EditorScaffold
-import com.notessync.app.ui.notes.NoteEditorViewModel
-import com.notessync.app.ui.notes.text.EditorHistoryActions
 import com.notessync.app.ui.notes.text.HistoryInput
 import kotlin.math.roundToInt
 
@@ -76,61 +71,6 @@ fun AddTableDialog(onDismiss: () -> Unit, remainingCells: Int = NoteTables.MAX_C
         dismissButton = { TextButton(onClick = onDismiss) { Text(uiText("Отмена")) } })
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun TableEditorDialog(id: String, viewModel: NoteEditorViewModel, snackbarHostState: SnackbarHostState, onDismiss: () -> Unit,
-    imeInsets: WindowInsets = WindowInsets.ime) {
-    val table = viewModel.tables?.find(id)
-    if (table == null) { LaunchedEffect(Unit) { onDismiss() }; return }
-    var delete by remember { mutableStateOf(false) }
-    var more by remember { mutableStateOf(false) }
-    var geometry by remember { mutableStateOf(false) }
-    val imeVisible = imeInsets.getBottom(LocalDensity.current) > 0
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Surface(Modifier.fillMaxSize().onPreviewKeyEvent {
-            if (!viewModel.historyEnabled || !it.isCtrlPressed || it.type != KeyEventType.KeyDown) false
-            else when (it.key) {
-                Key.Z -> { if (it.isShiftPressed) viewModel.redo() else viewModel.undo(); true }
-                Key.Y -> { viewModel.redo(); true }
-                Key.V, Key.X -> { viewModel.prepareClipboardEdit(); false }
-                else -> false
-            }
-        }) {
-            EditorScaffold(imeInsets = imeInsets, snackbarHost = { SnackbarHost(snackbarHostState) }, topBar = {
-                Column {
-                    TopAppBar(title = { Text(uiText("Таблица"), maxLines = 1, overflow = TextOverflow.Ellipsis) }, navigationIcon = {
-                        IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack, uiText("Закрыть таблицу")) }
-                    }, actions = {
-                        if (viewModel.historyEnabled) {
-                            IconButton(onClick = viewModel::undo, enabled = viewModel.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, uiText("Отменить")) }
-                            IconButton(onClick = viewModel::redo, enabled = viewModel.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, uiText("Повторить", context = "history")) }
-                        }
-                        Box {
-                            IconButton(onClick = { more = true }) { Icon(Icons.Default.MoreVert, uiText("Ещё")) }
-                            DropdownMenu(more, { more = false }) {
-                                DropdownMenuItem(text = { Text(uiText("Удалить таблицу")) },
-                                    onClick = { more = false; delete = true })
-                            }
-                        }
-                    })
-                    TableFormattingBar(table, viewModel) { geometry = !geometry }
-                }
-            }, bottomBar = { Spacer(Modifier.navigationBarsPadding()) }) {
-                TableGrid(table, viewModel::onTableCellChange, viewModel::resizeTableColumn, viewModel::resizeTableRow,
-                    onFocus = viewModel::focusTableCell, onClipboardEdit = viewModel::prepareClipboardEdit,
-                    restoreVersion = viewModel.historyRestoreVersion,
-                    restoreCell = viewModel.focusedTableCell.takeIf { viewModel.editorField == EditorField.TABLE },
-                    restoreSelection = viewModel.focusedTableSelection,
-                    showControls = geometry && !imeVisible)
-            }
-        }
-        if (delete) AlertDialog(onDismissRequest = { delete = false }, title = { Text(uiText("Удалить таблицу?")) },
-            text = { Text(uiText("Будут удалены все её ячейки.")) },
-            confirmButton = { TextButton(onClick = { viewModel.removeTable(id); onDismiss() }) { Text(uiText("Удалить")) } },
-            dismissButton = { TextButton(onClick = { delete = false }) { Text(uiText("Отмена")) } })
-    }
-}
-
 /** Only visible rows are composed. A shared scroll state aligns all columns without polling. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -144,7 +84,9 @@ fun TableGrid(
     restoreVersion: Long = 0,
     restoreCell: TableCellRef? = null,
     restoreSelection: EditorSelection? = null,
-    showControls: Boolean = true
+    showControls: Boolean = true,
+    editable: Boolean = true,
+    modifier: Modifier = Modifier.fillMaxSize()
 ) {
     val density = LocalDensity.current.density
     val systemFontScale = LocalDensity.current.fontScale
@@ -167,9 +109,9 @@ fun TableGrid(
         val largest = table.columnWidths.indices.maxOf { c -> styleLookup[row to c]?.get(FormatKind.SIZE)?.toFloatOrNull() ?: baseTextStyle.fontSize.value }
         return maxOf(saved, largest * systemFontScale * 1.35f + 16f)
     }
-    LaunchedEffect(restoreVersion) {
+    LaunchedEffect(restoreVersion, editable) {
         val cell = restoreCell ?: return@LaunchedEffect
-        if (restoreVersion > 0 && cell.tableId == table.id && table.contains(cell.row, cell.column)) {
+        if (editable && restoreVersion > 0 && cell.tableId == table.id && table.contains(cell.row, cell.column)) {
             selectedRow = cell.row; selectedColumn = cell.column
             vertical.scrollToItem(cell.row)
             horizontal.scrollTo((table.columnWidths.take(cell.column).sum() * density).roundToInt())
@@ -178,8 +120,8 @@ fun TableGrid(
             requesters[cell.row][cell.column].requestFocus()
         }
     }
-    Column(Modifier.fillMaxSize()) {
-        if (showControls) FlowRow(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.Center) {
+    Column(modifier) {
+        if (showControls && editable) FlowRow(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.Center) {
             Text(uiText("Столбец %1\$s", (selectedColumn + 1)), Modifier.align(Alignment.CenterVertically))
             IconButton(onClick = { onColumnWidth(table.id, selectedColumn, table.columnWidths[selectedColumn] - 16) },
                 enabled = table.columnWidths[selectedColumn] > NoteTables.MIN_WIDTH) { Icon(Icons.Default.Remove, uiText("Уже")) }
@@ -199,7 +141,7 @@ fun TableGrid(
                 Row(Modifier.width(width(column).dp).height(48.dp).border(0.5.dp, MaterialTheme.colorScheme.outline),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text("${column + 1}", Modifier.weight(1f).padding(start = 8.dp))
-                    Box(Modifier.size(48.dp).testTag("column-handle-$column")
+                    if (showControls && editable) Box(Modifier.size(48.dp).testTag("column-handle-$column")
                         .semantics { contentDescription = uiText("Ширина столбца %1\$s", (column + 1)) }
                         .pointerInput(table.id, column, table.columnWidths[column], density) {
                             detectHorizontalDragGestures(onDragStart = { columnDrag = column to table.columnWidths[column].toFloat() },
@@ -214,10 +156,10 @@ fun TableGrid(
                 }
             }
         }
-        LazyColumn(state = vertical, modifier = Modifier.fillMaxWidth().weight(1f).testTag("table-rows")) {
+        LazyColumn(state = vertical, modifier = Modifier.fillMaxWidth().weight(1f, fill = false).testTag("table-rows")) {
             items(table.cells.indices.toList(), key = { it }) { row ->
                 Row(Modifier.fillMaxWidth().horizontalScroll(horizontal)) {
-                    Box(Modifier.width(48.dp).height(height(row).dp).testTag("row-handle-$row")
+                    val rowResize = if (showControls && editable) Modifier.testTag("row-handle-$row")
                         .semantics { contentDescription = uiText("Высота строки %1\$s", (row + 1)) }
                         .pointerInput(table.id, row, table.rowHeights[row], density) {
                             detectVerticalDragGestures(onDragStart = { rowDrag = row to table.rowHeights[row].toFloat() },
@@ -228,9 +170,11 @@ fun TableGrid(
                                 }, onDragEnd = {
                                     rowDrag?.let { onRowHeight(table.id, it.first, it.second.roundToInt()) }; rowDrag = null
                                 }, onDragCancel = { rowDrag = null })
-                        }, contentAlignment = Alignment.Center) {
+                        } else Modifier
+                    Box(Modifier.width(48.dp).height(height(row).dp).then(rowResize), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("${row + 1}"); Icon(Icons.Default.DragHandle, null)
+                            Text("${row + 1}")
+                            if (showControls && editable) Icon(Icons.Default.DragHandle, null)
                         }
                     }
                     table.columnWidths.indices.forEach { column ->
@@ -250,7 +194,7 @@ fun TableGrid(
                             BasicTextField(value = displayed, onValueChange = {
                                 if (it.text.length <= NoteTables.MAX_CELL_TEXT) localValue = it
                                 onCell(ref, displayed, it)
-                            },
+                            }, readOnly = !editable,
                                 textStyle = remember(baseTextStyle, cellStyle) { tableCellTextStyle(baseTextStyle, cellStyle) },
                                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                                 modifier = Modifier.width(width(column).dp).height(height(row).dp)

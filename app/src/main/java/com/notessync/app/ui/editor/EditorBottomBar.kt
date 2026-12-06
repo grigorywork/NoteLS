@@ -36,10 +36,12 @@ import com.notessync.app.data.local.entity.NotebookEntity
 internal fun EditorBottomBar(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState,
     notebooks: List<NotebookEntity>, recordingBusy: Boolean, voiceClosing: Boolean,
     onRecordAudio: () -> Unit, onGallery: () -> Unit, onCamera: () -> Unit, onReminder: () -> Unit,
-    voiceIdle: Boolean = true, showFormatting: Boolean = true, panelOnTop: Boolean = false, showDates: Boolean) {
+    voiceIdle: Boolean = true, showFormatting: Boolean = true, panelOnTop: Boolean = false, showDates: Boolean,
+    onTableSelected: (String) -> Unit) {
     Column(androidx.compose.ui.Modifier.navigationBarsPadding()) {
         if (!panelOnTop) EditorFormattingPanel(viewModel, ui, settingsState, notebooks, "formatting-panel-bottom",
-            showFormatting, recordingBusy, voiceClosing, onRecordAudio, onGallery, onCamera, onReminder, voiceIdle)
+            showFormatting, recordingBusy, voiceClosing, onRecordAudio, onGallery, onCamera, onReminder, voiceIdle,
+            onTableSelected = onTableSelected)
         if (showDates && viewModel.isReady && !viewModel.accessDenied) {
             val dates = viewModel.editorDates
             EditorDatesFooter(dates?.createdAt, dates?.updatedAt)
@@ -54,7 +56,8 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
     notebooks: List<NotebookEntity>, testTag: String, showToolbar: Boolean = true,
     recordingBusy: Boolean = false, voiceClosing: Boolean = false,
     onRecordAudio: () -> Unit = {}, onGallery: () -> Unit = {}, onCamera: () -> Unit = {},
-    onReminder: () -> Unit = {}, voiceIdle: Boolean = true, boardTools: BoardFormattingControls? = null) {
+    onReminder: () -> Unit = {}, voiceIdle: Boolean = true, boardTools: BoardFormattingControls? = null,
+    onTableSelected: (String) -> Unit) {
     Box(androidx.compose.ui.Modifier.testTag(testTag)) {
         if (showToolbar) com.notessync.app.ui.notes.text.FormattingToolbar(
             active = viewModel.activeFormatting, advanced = settingsState.advancedFormatting,
@@ -67,7 +70,7 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
             DropdownMenuItem(text = { Text(uiText("Новая таблица")) }, onClick = { ui.dismissMenus(); ui.showAddTable = true })
             viewModel.tables?.blocks.orEmpty().forEachIndexed { index, table ->
                 DropdownMenuItem(text = { Text(uiText("Таблица %1\$s × %2\$s", table.rowCount, table.columnCount) + " · ${index + 1}") },
-                    onClick = { ui.dismissMenus(); ui.openTable = table.id })
+                    onClick = { ui.dismissMenus(); onTableSelected(table.id) })
             }
         }
         DropdownMenu(expanded = ui.showPhotoMenu, onDismissRequest = { ui.showPhotoMenu = false }) {

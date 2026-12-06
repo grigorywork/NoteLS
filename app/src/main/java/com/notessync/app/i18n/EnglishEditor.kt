@@ -252,6 +252,7 @@ internal fun MutableMap<String, String>.addEditorEnglish() {
     put("Минуты", "Minutes")
     put("Цвет задачи", "Task color")
     put("Цвет заметки", "Note color")
+    put("Фон заметки", "Note background")
     put("Пароль задачи", "Task password")
     put("Снять защиту задачи", "Remove task protection")
     put("Удалить заметку?", "Delete this note?")

@@ -101,13 +101,12 @@ class TableEditorTest {
             compose.onNodeWithText("Столбцы: 1–10").performTextReplacement("2")
             compose.onNodeWithText("Добавить").performClick()
             compose.onNodeWithTag("cell-0-0").performTextInput("Сохранить")
-            compose.onNodeWithContentDescription("Закрыть таблицу").performClick()
             compose.onNodeWithContentDescription("Таблица").performClick()
             compose.onNodeWithText("Таблица 2 × 2 · 1").performClick()
             compose.onNodeWithTag("cell-0-0").assertTextEquals("Сохранить")
-            compose.onNodeWithContentDescription("Закрыть таблицу").performClick()
             compose.runOnIdle { SettingsRepository.get(app).setShowTables(false) }
             compose.onNodeWithContentDescription("Таблица").assertDoesNotExist()
+            compose.onNodeWithTag("cell-0-0").assertDoesNotExist()
             assertEquals("Сохранить", vm.tables!!.blocks[0].cells[0][0])
         } finally { store.clear(); AppDatabase.closeInstance() }
     }
