@@ -12,6 +12,8 @@ import java.io.EOFException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
+internal const val SYNC_SESSION_MAX_MS = 30 * 60 * 1000L
+
 class SyncException(message: String) : Exception(message)
 
 enum class SyncPhase {
@@ -93,10 +95,10 @@ class SyncSession(
         handshake()
         dataSource.ensureSyncIds()
         try {
-            // Фаза 2: принимаем изменения сервера.
-            val applied = receiveChanges()
-            // Фаза 3: отдаём свои изменения.
-            val sent = sendMyChanges()
+            // A streamed reply reflects the local snapshot before incoming notes without files become live.
+            var streamedSent: Int? = null
+            val applied = receiveChanges { streamedSent = sendMyChanges() }
+            val sent = streamedSent ?: sendMyChanges()
             // Фаза 4: запрашиваем недостающие вложения.
             val gotFiles = requestAttachments(applied.missingAttachments)
             signalRequestsFinished()
@@ -152,10 +154,10 @@ class SyncSession(
         return changes.notes.size
     }
 
-    private suspend fun receiveChanges(): ApplyStats {
+    private suspend fun receiveChanges(beforeApply: suspend () -> Unit = {}): ApplyStats {
         onProgress(SyncProgress(SyncPhase.EXCHANGING_CHANGES))
         if (streamedChanges) {
-            return receiveStreamedChanges(transport, checkNotNull(streamedSource), ::readMessage) {
+            return receiveStreamedChanges(transport, checkNotNull(streamedSource), ::readMessage, beforeApply) {
                 onProgress(SyncProgress(SyncPhase.EXCHANGING_CHANGES))
             }
         }

@@ -5,7 +5,6 @@ import com.notessync.app.sync.crypto.SessionCrypto
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.FrameTransport
-import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.SyncMessage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -78,6 +77,7 @@ internal suspend fun receiveStreamedChanges(
     transport: FrameTransport,
     source: StreamedChangesDataSource,
     readMessage: () -> SyncMessage,
+    beforeApply: suspend () -> Unit,
     active: () -> Unit
 ): ApplyStats {
     val start = transport.bytesReceived.get()
@@ -112,7 +112,7 @@ internal suspend fun receiveStreamedChanges(
                             "Invalid sync note page"
                         }
                         budget.accept(page, transport.bytesReceived.get() - before)
-                        page.notes.filterToPurges(purges)
+                        for (note in page.notes) if (note.purged == true) purges.add(note.syncId)
                         staging.sendMessage(message)
                         frames++
                     }
@@ -121,6 +121,7 @@ internal suspend fun receiveStreamedChanges(
                 }
             }
         }
+        beforeApply()
         val metadata = source.applyChangePage(first.set, purges)
         val missing = ArrayList<AttachmentDto>(metadata.missingAttachments)
         var notes = metadata.appliedNotes
@@ -144,10 +145,6 @@ internal suspend fun receiveStreamedChanges(
     } finally {
         file.delete()
     }
-}
-
-private fun List<NoteDto>.filterToPurges(purges: MutableSet<String>) {
-    for (note in this) if (note.purged == true) purges.add(note.syncId)
 }
 
 private fun changeStagingFile(directory: File): File {

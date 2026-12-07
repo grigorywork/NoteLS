@@ -229,6 +229,7 @@ internal suspend fun exchange(
     val output = socket.getOutputStream()
     val crypto = established ?: PairingHandshake.establish(input, output, secret, client)
     socket.soTimeout = 120_000
+    socket.tcpNoDelay = true
     val trusted = known?.takeIf { it.state.value.let { state -> state.ready && state.available } }
     val context = currentCoroutineContext()
     val session = SyncSession(FrameTransport(input, output, crypto), DesktopSyncSource(store),

@@ -45,7 +45,9 @@ class StreamedChangesTest {
             emit(ChangeSet(notes = listOf(note("tombstone", "").copy(purged = true, deleted = true))))
         }
         val receiverStore = FakeSyncDataSource()
+        var applyingIncoming = false
         val receiver = Endpoint(folder.newFolder(), receiverStore) { emit ->
+            assertFalse("A reply must not echo incoming notes before their files arrive", applyingIncoming)
             emit(ChangeSet())
             emit(ChangeSet(notes = listOf(note("back", "B"))))
         }
@@ -54,6 +56,7 @@ class StreamedChangesTest {
             ApplyStats(appliedNotes = changes.notes.size)
         }
         receiver.onPage = { changes, purges ->
+            applyingIncoming = true
             assertEquals(setOf("tombstone"), purges)
             if (changes.notes.isEmpty()) assertEquals("book", changes.notebooks.single().syncId)
             assertTrue(changes.notes.all { it.purged == true || it.content == body })

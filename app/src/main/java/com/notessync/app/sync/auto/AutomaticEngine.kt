@@ -150,6 +150,7 @@ internal class AutomaticEngine(
     private fun launchAttempt(socket: Socket, peer: TrustedPeer, client: Boolean, endpoint: PeerEndpoint? = null, crypto: SessionCrypto? = null): Deferred<Unit> {
         val result = scope.async(start = CoroutineStart.LAZY) {
             var secure = crypto
+            socket.tcpNoDelay = true
             if (client) {
                 socket.connect(InetSocketAddress(endpoint!!.host, endpoint.port), 5_000)
                 socket.soTimeout = 5_000
@@ -177,7 +178,7 @@ internal class AutomaticEngine(
         }
         val attempt = Attempt(peer.id, peer.revision, client, socket, result)
         active.set(attempt)
-        val timeout = guarded { delay(10 * 60_000L); runCatching { socket.close() }; result.cancel() }
+        val timeout = guarded { delay(SYNC_SESSION_MAX_MS); runCatching { socket.close() }; result.cancel() }
         result.invokeOnCompletion {
             timeout.cancel(); active.compareAndSet(attempt, null); resources.release(socket); serial.unlock()
             // The outgoing retry loop reports an error only after the last attempt.

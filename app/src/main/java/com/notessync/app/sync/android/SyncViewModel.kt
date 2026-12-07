@@ -159,7 +159,7 @@ class SyncViewModel internal constructor(
         }
         sessionJob = worker
         val deadline = viewModelScope.launch {
-            delay(MAX_SESSION_MS)
+            delay(SYNC_SESSION_MAX_MS)
             if (_uiState.value.generation == token) {
                 worker.cancel(); owned.close()
                 update(token) { it.copy(mode = SyncMode.ERROR, sessionCode = "", qrPayload = "", error = uiText("Время обмена истекло")) }
@@ -181,6 +181,7 @@ class SyncViewModel internal constructor(
         currentCoroutineContext().ensureActive()
         update(token) { it.copy(mode = SyncMode.SYNCING, sessionCode = "", qrPayload = "") }
         socket.soTimeout = IO_TIMEOUT_MS
+        socket.tcpNoDelay = true
         socket.use { SyncWorkGate.transfer(automatic = false) {
             val started = System.currentTimeMillis()
             val transport = FrameTransport(socket.getInputStream(), socket.getOutputStream(), crypto)
@@ -246,7 +247,6 @@ class SyncViewModel internal constructor(
         private const val CONNECT_TIMEOUT_MS = 10_000
         private const val HANDSHAKE_TIMEOUT_MS = 5_000
         private const val IO_TIMEOUT_MS = 120_000
-        private const val MAX_SESSION_MS = 10 * 60 * 1000L
         private const val MAX_FAILED_ATTEMPTS = 16
         private const val PREFS_NAME = "sync_prefs"
         private const val KEY_LAST_SYNC = "last_sync_at"

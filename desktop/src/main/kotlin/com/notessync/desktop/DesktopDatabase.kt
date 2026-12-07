@@ -34,7 +34,13 @@ internal class DesktopDatabase(directory: Path) : Closeable {
             statement("PRAGMA journal_mode = DELETE")
             statement("PRAGMA synchronous = FULL")
             statement("PRAGMA secure_delete = ON")
-            statement("PRAGMA max_page_count = 65536")
+            val pageSize = connection.createStatement().use { query ->
+                query.executeQuery("PRAGMA page_size").use { row ->
+                    check(row.next())
+                    row.getLong(1)
+                }
+            }
+            statement("PRAGMA max_page_count = ${MAX_DATABASE_BYTES / pageSize}")
             statement("CREATE TABLE IF NOT EXISTS desktop_preferences (id INTEGER PRIMARY KEY CHECK(id = 1), payload TEXT NOT NULL)")
             initial = when (schemaVersion()) {
                 0 -> {
@@ -239,6 +245,7 @@ internal class DesktopDatabase(directory: Path) : Closeable {
 
     private companion object {
         const val MAX_LEGACY_BYTES = 192L * 1024 * 1024
+        const val MAX_DATABASE_BYTES = 3L * 1024 * 1024 * 1024
         const val HEADER = 0
         const val NOTE = 1
         const val BOOK = 2
