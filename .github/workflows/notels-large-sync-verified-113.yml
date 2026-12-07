@@ -1,0 +1,127 @@
+name: Verify NoteLS with a full media library and desktop peer
+
+on:
+  push:
+    branches: [codex/notels-large-sync-verified-113]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: notels-large-sync-verified-113
+  cancel-in-progress: false
+
+env:
+  EXPECTED_SOURCE: 1d5e22886e40f56d30bf2a2e0d559891ea0871a2
+
+jobs:
+  target:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify the candidate and run Android tests
+        run: |
+          git fetch --no-tags --depth=1 origin "$EXPECTED_SOURCE"
+          git diff --exit-code "$EXPECTED_SOURCE" -- app desktop shared scripts
+          python3 scripts/prepare_robolectric_runtime.py
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --tests 'com.notessync.app.sync.*' --tests '*NotesCardsLayoutTest' \
+            --tests '*HomeQueryProjectionTest' --tests '*NotePreviewFormattingRegressionTest' \
+            :app:lintDebug --max-workers=2 --console=plain --no-daemon 2>&1 | tee optimization-target.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-large-sync-scroll-target
+          path: |
+            optimization-target.log
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.*
+            app/schemas/com.notessync.app.data.local.AppDatabase/24.json
+          if-no-files-found: warn
+      - name: Assemble a debug APK for matched performance trials
+        run: ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --console=plain --max-workers=1 --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notels-large-sync-scroll-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  desktop:
+    needs: target
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Desktop synchronization and persistence tests
+        run: ./gradlew -p desktop test --max-workers=2 --console=plain --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-large-sync-desktop-tests
+          path: desktop/build/test-results/test/
+
+  large-native:
+    needs: [target, desktop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: notels-large-sync-scroll-debug
+          path: candidate
+      - name: Prepare the exact Android package and desktop transport test
+        run: |
+          git fetch --no-tags --depth=1 origin "$EXPECTED_SOURCE"
+          git diff --exit-code "$EXPECTED_SOURCE" -- app desktop shared scripts
+          { sha256sum candidate/app-debug.apk | awk '{print "CANDIDATE_APK_SHA="$1}'; } >> "$GITHUB_ENV"
+          install -m 0644 .github/ci/large-sync/AndroidPeerLoad.kt desktop/src/test/kotlin/com/notessync/desktop/AndroidPeerTest.kt
+          ./gradlew -p desktop '-Dorg.gradle.jvmargs=-Xmx1152m' testClasses --max-workers=2 --console=plain --no-daemon
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg python3-pil
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --action=add --name-match=kvm
+          df -h .
+      - name: Transfer all 10,700 media notes and receive 68 large notes in return
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2 -partition-size 6144
+          script: >-
+            PYTHONPATH=scripts:.github/ci/note-media-load /usr/bin/python3
+            .github/ci/large-sync/android-large-sync-probe.py --apk candidate/app-debug.apk
+            --source "$EXPECTED_SOURCE" --sha256 "$CANDIDATE_APK_SHA" --output large-sync-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-large-sync-native
+          path: |
+            large-sync-evidence/
+            desktop/build/reports/tests/androidPeerTest/
+          if-no-files-found: warn
