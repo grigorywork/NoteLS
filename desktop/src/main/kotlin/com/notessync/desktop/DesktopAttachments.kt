@@ -3,6 +3,7 @@ package com.notessync.desktop
 import com.notessync.app.sync.core.Hashing
 import com.notessync.app.sync.core.SyncLimits
 import com.notessync.app.sync.protocol.AttachmentDto
+import com.notessync.app.notes.photos.PhotoDisplaySize
 import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
@@ -13,8 +14,19 @@ import java.security.MessageDigest
 import java.util.HexFormat
 import java.util.Locale
 
-internal data class AttachmentEdits(val added: List<Path> = emptyList(), val removed: Set<String> = emptySet()) {
-    val hasChanges get() = added.isNotEmpty() || removed.isNotEmpty()
+internal data class AttachmentEdits(
+    val added: List<Path> = emptyList(),
+    val removed: Set<String> = emptySet(),
+    val photoSizes: Map<String, PhotoDisplaySize> = emptyMap(),
+    val newPhotoSizes: Map<Path, PhotoDisplaySize> = emptyMap()
+) {
+    val hasChanges get() = added.isNotEmpty() || removed.isNotEmpty() || photoSizes.isNotEmpty()
+}
+
+internal fun AttachmentDto.withPhotoSize(size: PhotoDisplaySize): AttachmentDto {
+    require(mimeType.startsWith("image/"))
+    val bounded = size.bounded()
+    return copy(displayWidthDp = bounded.width, displayHeightDp = bounded.height)
 }
 
 internal data class StagedAttachment(val file: Path, val meta: AttachmentDto)

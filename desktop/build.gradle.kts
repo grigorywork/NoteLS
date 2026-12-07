@@ -7,7 +7,7 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val desktopVersion = "1.10.86"
+val desktopVersion = "1.10.87"
 val materialIconsVersion = "1.7.3"
 val sqliteDriver = "org.xerial:sqlite-jdbc:3.54.1.0"
 val windowsHost = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
@@ -24,6 +24,7 @@ val sharedSources = tasks.register<Sync>("prepareSharedSources") {
             "$sharedPackage/notes/board/*.kt",
             "$sharedPackage/notes/drawing/NoteDrawing.kt",
             "$sharedPackage/notes/history/EditorHistory.kt",
+            "$sharedPackage/notes/photos/PhotoDisplaySize.kt",
             "$sharedPackage/notes/tables/NoteTables.kt",
             "$sharedPackage/notes/text/TextFormatting.kt",
             "$sharedPackage/notes/search/NoteTextSearch.kt",
@@ -150,7 +151,7 @@ val editorIcons = tasks.register<Jar>("editorIconsJar") {
         val filled = listOf(
             "AutoFixHigh", "BorderColor", "CalendarMonth", "Event", "FontDownload", "FormatAlignCenter", "FormatAlignJustify",
             "FormatBold", "FormatColorText", "FormatItalic", "FormatSize", "FormatUnderlined", "ShortText",
-            "StrikethroughS", "Visibility", "VisibilityOff"
+            "StrikethroughS", "TableChart", "Visibility", "VisibilityOff"
         )
         val mirrored = listOf(
             "FormatAlignLeft", "FormatAlignRight", "FormatIndentIncrease", "FormatListBulleted", "Redo", "Undo"

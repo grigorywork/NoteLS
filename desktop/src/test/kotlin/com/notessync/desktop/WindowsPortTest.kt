@@ -8,6 +8,9 @@ import com.notessync.app.notes.board.QueueTarget
 import com.notessync.app.notes.board.documentBoardTemplate
 import com.notessync.app.notes.board.documentStageNames
 import com.notessync.app.notes.board.planTemplate
+import com.notessync.app.notes.photos.PhotoDisplaySize
+import com.notessync.app.notes.tables.NoteTables
+import com.notessync.app.notes.tables.TableCellRef
 import com.notessync.app.security.PasswordProtector
 import com.notessync.app.sync.core.Hashing
 import com.notessync.app.sync.core.SyncAcknowledgements
@@ -199,6 +202,58 @@ class WindowsPortTest {
                 fields = EditorFields(attachments = AttachmentEdits(removed = setOf(note.attachments.single().syncId))))
             assertTrue(desktop.current.notes.getValue(id).attachments.isEmpty())
             assertEquals(id == first, Files.exists(blob))
+        }
+    }
+
+    @Test fun photoSizeAndInlineTableEditsSurviveRestartAndCalendarCopy() {
+        val directory = folder.newFolder().toPath()
+        val png = folder.newFolder().toPath().resolve("parity.png")
+        assertTrue(ImageIO.write(BufferedImage(5, 3, BufferedImage.TYPE_INT_ARGB), "png", png.toFile()))
+        val originalBytes = Files.readAllBytes(png)
+        val tableId = uuid()
+        val tables = NoteTables().add(tableId, 3, 3)
+            .editCell(TableCellRef(tableId, 0, 0), "Смета")
+            .resizeColumn(tableId, 0, 240).resizeRow(tableId, 0, 100)
+        val originalSize = PhotoDisplaySize(192, 144)
+        val editedSize = PhotoDisplaySize(216, 162)
+        val originalId = DesktopStore(directory).use { desktop ->
+            val commands = WorkspaceCommands(desktop)
+            val id = commands.saveNote(null, null, null, false, "Фото и таблица", "Текст", null,
+                fields = EditorFields(attachments = AttachmentEdits(listOf(png), newPhotoSizes = mapOf(png to originalSize))))
+            val note = desktop.current.notes.getValue(id)
+            val meta = note.attachments.single()
+            assertEquals(originalSize.width, meta.displayWidthDp)
+            assertEquals(originalSize.height, meta.displayHeightDp)
+            val blob = desktop.files.resolve(meta.sha256)
+            val modified = Files.getLastModifiedTime(blob)
+            assertFails {
+                commands.saveNote(note, null, null, false, note.title, note.content, null,
+                    fields = EditorFields(attachments = AttachmentEdits(removed = setOf(meta.syncId),
+                        photoSizes = mapOf(meta.syncId to editedSize))))
+            }
+            assertEquals(note, desktop.current.notes.getValue(id))
+            commands.saveNote(note, null, null, false, note.title, note.content, null,
+                fields = EditorFields(tables = tables.encode(), color = "mint",
+                    attachments = AttachmentEdits(photoSizes = mapOf(meta.syncId to editedSize))),
+                calendarCopies = listOf(CalendarOccurrence(java.time.LocalDate.of(2026, 12, 12).toEpochDay(), 10 * 60)))
+            assertEquals(modified, Files.getLastModifiedTime(blob))
+            assertContentEquals(originalBytes, Files.readAllBytes(blob))
+            id
+        }
+        DesktopStore(directory).use { desktop ->
+            val original = desktop.current.notes.getValue(originalId)
+            val copy = desktop.current.notes.values.single { it.syncId != originalId }
+            assertEquals(CalendarTimeDto(600), copy.calendarTime)
+            for (note in listOf(original, copy)) {
+                assertEquals("mint", note.noteColor)
+                assertEquals(tables, NoteTables.decode(note.tablesData.orEmpty()))
+                val meta = note.attachments.single()
+                assertEquals(editedSize.width, meta.displayWidthDp)
+                assertEquals(editedSize.height, meta.displayHeightDp)
+                assertEquals(note.syncId, meta.noteSyncId)
+                assertContentEquals(originalBytes, Files.readAllBytes(desktop.files.resolve(meta.sha256)))
+            }
+            assertTrue(original.attachments.single().syncId != copy.attachments.single().syncId)
         }
     }
 
@@ -683,6 +738,30 @@ class WindowsPortTest {
             }
             assertEquals(queue, editable(clientStore, book, objectId).visibleColumnId(id))
             assertEquals("Synthetic", clientStore.current.notes.getValue(id).content)
+        }
+    }
+
+    @Test fun desktopStreamTransfersMoreThanTheLegacyMetadataLimit() = store { serverStore, _ ->
+        val body = "Строка для обмена. ".repeat(20_000)
+        val source = List(116) { index -> NoteDto(uuid(), "Большая заметка $index", body, false, false, 1, 1) }
+        assertTrue(body.encodeToByteArray().size.toLong() * source.size > 64L * 1024 * 1024)
+        serverStore.edit { state -> state.copy(notes = source.associateBy(NoteDto::syncId)) }
+        DesktopStore(folder.newFolder().toPath()).use { clientStore ->
+            val secret = PairingSecret.generate()
+            runBlocking(Dispatchers.IO) {
+                ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { socket ->
+                    val listener = async {
+                        socket.accept().use { exchange(serverStore, it, secret, false) }
+                    }
+                    val client = Socket(InetAddress.getLoopbackAddress(), socket.localPort).use {
+                        exchange(clientStore, it, secret, true)
+                    }
+                    assertEquals(0, client.conflicts)
+                    assertEquals(0, listener.await().conflicts)
+                }
+            }
+            assertEquals(source.associateBy(NoteDto::syncId), clientStore.current.notes)
+            assertEquals(0L, Files.list(clientStore.directory.resolve(".sync-changes")).use { it.count() })
         }
     }
 

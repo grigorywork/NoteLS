@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,6 +63,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -77,6 +77,7 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -92,7 +93,9 @@ import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.NotebookDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.nio.file.Files
@@ -156,7 +159,8 @@ private sealed interface Overlay {
     data class NotePassword(val note: NoteDto, val remove: Boolean = false) : Overlay
     data class Countdown(val note: NoteDto) : Overlay
     data class Unlock(val credentials: Credentials, val onSuccess: () -> Unit) : Overlay
-    data class Editor(val note: NoteDto?, val task: Boolean, val column: String? = null, val day: LocalDate? = null) : Overlay
+    data class Editor(val note: NoteDto?, val task: Boolean, val column: String? = null, val day: LocalDate? = null,
+        val initialText: String = "") : Overlay
     data class Assign(val note: NoteDto) : Overlay
     data class MoveNotebook(val note: NoteDto) : Overlay
     data class Purge(val note: NoteDto) : Overlay
@@ -357,9 +361,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     }
     val board = (payload as? BoardPayload.Editable)?.board
     val boardScroll = remember(noteParent, objectId) { LazyListState() }
-    val matching = if (!hasAccess || objectIndex) emptyList() else remember(library.notes, library.notebooks, project,
-        section, selectedBook, objectId, unlockedBooks, unlockedNotes, search, clock, allTasks, showBoard, settings.archiveCompleted) {
-        val query = search.trim()
+    val listClock = if (section == Section.LATE || section == Section.RUNNING) clock else 0L
+    val eligible = if (!hasAccess || objectIndex) emptyList() else remember(library.notes, library.notebooks, project,
+        section, selectedBook, objectId, access, listClock, allTasks, showBoard, settings.archiveCompleted) {
         library.notes.values.asSequence().filter { it.purged != true }.filter { note ->
             val owner = library.notebooks[note.notebookSyncId]
             if (note.diary == true || owner?.isDiary == true) {
@@ -375,9 +379,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 Section.TASKS -> !note.deleted && note.isTask
                 Section.OPEN -> !note.deleted && note.isTask && !note.isCompleted
                 Section.LATE -> !note.deleted && note.isTask && !note.isCompleted &&
-                    note.taskDeadline?.at?.let { it < clock } == true
+                    note.taskDeadline?.at?.let { it < listClock } == true
                 Section.RUNNING -> !note.deleted && note.isTask && !note.isCompleted && canRead(note) &&
-                    (note.taskTimerStartedAt != null || (note.taskCountdownEndAt ?: 0) > clock)
+                    (note.taskTimerStartedAt != null || (note.taskCountdownEndAt ?: 0) > listClock)
                 Section.COMPLETED -> !note.deleted && note.isTask && note.isCompleted
                 Section.CALENDAR -> !note.deleted && note.dayKey != null
                 Section.FAVORITES -> !note.deleted && note.favorite
@@ -386,11 +390,24 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
             if (settings.archiveCompleted && !showBoard && section != Section.COMPLETED &&
                 section != Section.TRASH && note.isTask && note.isCompleted) return@filter false
             val notebook = library.notebooks[note.notebookSyncId]
-            val visibleParent = note.notebookSyncId == null || (notebook != null && unlocked(notebook))
-                visibleParent && (query.isBlank() || (canRead(note) &&
-                    (note.title.contains(query, true) || note.content.contains(query, true) ||
-                        note.tagNames.any { it.contains(query, true) })))
+            note.notebookSyncId == null || (notebook != null && unlocked(notebook))
         }.sortedWith(compareByDescending<NoteDto> { it.pinned == true }.thenByDescending { it.updatedAt }).toList()
+    }
+    val query = search.trim()
+    val matching = if (query.isEmpty()) eligible else key(query, eligible, access, library.notebooks) {
+        var matches by remember { mutableStateOf(emptyList<NoteDto>()) }
+        LaunchedEffect(Unit) {
+            matches = withContext(Dispatchers.Default) {
+                val context = currentCoroutineContext()
+                val ignoreCase = query.any { it != ' ' && it !in '0'..'9' }
+                eligible.filter { note ->
+                    context.ensureActive()
+                    canRead(note) && (note.title.contains(query, ignoreCase) || note.content.contains(query, ignoreCase) ||
+                        note.tagNames.any { it.contains(query, ignoreCase) })
+                }
+            }
+        }
+        matches
     }
 
     fun move(note: NoteDto, column: String?, position: QueueTarget? = null) {
@@ -423,8 +440,18 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     }
     val editor = overlay as? Overlay.Editor
     val editorPage = editor?.let { it.note?.let(::canRead) ?: hasAccess } == true
-    fun newEntry(task: Boolean, column: String? = null) {
-        overlay = Overlay.Editor(null, task, column, day.takeIf { section == Section.CALENDAR })
+    fun newEntry(task: Boolean, column: String? = null, initialText: String = "") {
+        overlay = Overlay.Editor(null, task, column, day.takeIf { section == Section.CALENDAR }, initialText)
+    }
+    val clipboard = LocalClipboardManager.current
+    fun noteFromClipboard() {
+        val text = runCatching { clipboard.getText()?.text }.getOrNull()
+        when {
+            text.isNullOrBlank() -> message = t("В буфере обмена нет текста.", "The clipboard has no text.")
+            text.length > DESKTOP_EDITOR_BODY_LIMIT ->
+                message = t("Текст из буфера слишком длинный.", "The clipboard text is too long.")
+            else -> newEntry(task = false, initialText = text)
+        }
     }
     if (!settingsPage && !editorPage) ModalNavigationDrawer(
         drawerState = drawer,
@@ -484,6 +511,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                                         }
                                     })
                                 }
+                            }
+                            if (canAdd && !newTaskOnly && !showBoard && overlay == null && !writing) {
+                                add(t("Новая заметка из буфера", "New note from clipboard") to ::noteFromClipboard)
                             }
                             add(t("Заблокировать записи", "Lock protected items") to ::lockAll)
                             add(t("Настройки", "Settings") to { overlay = Overlay.Settings })
@@ -613,8 +643,10 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 } else {
                     val calendar = section == Section.CALENDAR
                     val notesGrid = rememberLazyGridState()
-                    if (calendar) CalendarView(month, day, settings,
-                        matching.asSequence().filter(::canRead).mapNotNull(NoteDto::dayKey).groupingBy { it }.eachCount(),
+                    val counts = if (calendar) remember(matching, access) {
+                        matching.asSequence().filter(::canRead).mapNotNull(NoteDto::dayKey).groupingBy { it }.eachCount()
+                    } else emptyMap()
+                    if (calendar) CalendarView(month, day, settings, counts,
                         selectMonth = { month = it; day = com.notessync.app.ui.calendar.CalendarMath.initialSelection(it, LocalDate.now()) },
                         selectDate = { day = it; month = YearMonth.from(it) })
                     SearchField(search, { search = it }, t("Поиск", "Search"), trailing = if (calendar) null else ({
@@ -625,19 +657,24 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                             }) { store.edit { it.copy(preferences = it.settings.copy(layout = layout)) } }
                         }
                     }))
-                    val visible = if (calendar) {
+                    val visible = if (calendar) remember(matching, access, day) {
                         matching.filter { it.dayKey == day.toEpochDay() }
                             .sortedBy { if (canRead(it)) it.calendarTime?.minute ?: -1 else -1 }
                     } else matching
                     if (visible.isEmpty()) EmptyState(t("Здесь пока пусто.", "Nothing here yet."))
                     val layout = if (calendar) NotesLayout.LIST else settings.layout
+                    val locale = UiStrings.locale
+                    val zone = ZoneId.systemDefault()
+                    val timestamps = remember(locale, zone) { DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", locale).withZone(zone) }
+                    val times = remember(locale, zone) { DateTimeFormatter.ofPattern("HH:mm", locale).withZone(zone) }
                     val noteCard: @Composable (NoteDto, Modifier, Boolean) -> Unit = { note, placement, timeOnly ->
                         val readable = canRead(note)
                         val canAssign = readable && !note.deleted && note.isTask &&
                             note.notebookSyncId?.let { library.project(it).mode?.enabled } == true
                         NoteRow(note, readable, active = !minimized, showPriority = settings.showTaskPriorities, onOpen = { openNote(note) },
                             onDone = { perform(forNote = note.syncId) { commands.toggleDone(note) } },
-                            actions = if (readable) buildList {
+                            actions = if (readable) ({
+                            buildList {
                                 if (canAssign) add(t("Объект…", "Assign object…") to { overlay = Overlay.Assign(note) })
                                 if (note.deleted) {
                                     add(t("Восстановить", "Restore") to { perform(forNote = note.syncId) { commands.setDeleted(note, false) } })
@@ -662,8 +699,13 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                                     })
                                     add(t("В корзину", "Move to trash") to { perform(forNote = note.syncId) { commands.setDeleted(note, true) } })
                                 }
-                            } else emptyList(), modifier = placement, showCalendarTime = calendar,
-                            compact = layout == NotesLayout.COMPACT, timeOnly = timeOnly)
+                            } }) else null, modifier = placement, showCalendarTime = calendar,
+                            compact = layout == NotesLayout.COMPACT, timestampFormatter = if (timeOnly) times else timestamps,
+                            loadPhoto = { meta ->
+                                val latest = store.current
+                                check(access.note(latest, note.syncId))
+                                DesktopSyncSource(store).verifiedAttachment(latest.notes.getValue(note.syncId), meta)
+                            })
                     }
                     val contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = if (canAdd) 88.dp else 12.dp)
                     val cells = if (layout == NotesLayout.GRID) GridCells.Adaptive(300.dp) else GridCells.Fixed(1)
@@ -674,7 +716,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     LazyVerticalGrid(cells, state = notesGrid, contentPadding = contentPadding,
                         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(spacing)) {
                         fun rows(notes: List<NoteDto>) {
-                            gridItems(notes, key = { "note-${it.syncId}" }) {
+                            gridItems(notes, key = { "note-${it.syncId}" }, contentType = NoteDto::isTask) {
                                 val placement = if (settings.animations) Modifier.animateItem(
                                     fadeInSpec = tween(160), placementSpec = tween(180), fadeOutSpec = null) else Modifier
                                 card(it, placement)
@@ -690,7 +732,6 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                                 }
                                 rows(pinned)
                             }
-                            val zone = ZoneId.systemDefault()
                             val today = LocalDate.now(zone)
                             val days = unpinned.groupBy { Instant.ofEpochMilli(it.updatedAt).atZone(zone).toLocalDate() }
                                 .toSortedMap(reverseOrder())
@@ -788,7 +829,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
             val editorMessages = remember { SnackbarHostState() }
             val editorScope = rememberCoroutineScope()
             EditorScreen(dialog.note, dialog.task, writing, settings, ::dismiss, calendarDay = dialog.day,
-                messages = editorMessages,
+                messages = editorMessages, initialText = dialog.initialText,
                 allowCalendarScheduling = dialog.note?.diary != true &&
                     library.notebooks[dialog.note?.notebookSyncId ?: noteParent]?.isDiary != true,
                 reload = if (changed && current != null) { { overlay = Overlay.Editor(current, current.isTask) } } else null,
@@ -959,7 +1000,8 @@ private fun Sidebar(library: Library, section: Section, selectedBook: String?, c
     open: (NotebookDto) -> Unit, addBook: () -> Unit, settings: () -> Unit) {
     var searchOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    ModalDrawerSheet(Modifier.width(360.dp), drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+    ModalDrawerSheet(Modifier.width(360.dp),
+        drawerContainerColor = desktopOverlayColor(MaterialTheme.colorScheme.surfaceContainerLow)) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(t("Заметки", "Notes"), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             MenuButton(t("Разделы", "Sections"), listOf(
@@ -1004,11 +1046,16 @@ private fun Sidebar(library: Library, section: Section, selectedBook: String?, c
 
 @Composable
 internal fun MenuButton(label: String, entries: List<Pair<String, () -> Unit>>) {
+    MenuButton(label) { entries }
+}
+
+@Composable
+internal fun MenuButton(label: String, entries: () -> List<Pair<String, () -> Unit>>) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) { Icon(Icons.Default.MoreVert, label) }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            entries.forEach { (text, click) ->
+        DesktopDropdownMenu(expanded, { expanded = false }) {
+            entries().forEach { (text, click) ->
                 DropdownMenuItem(text = { Text(text) }, onClick = { expanded = false; click() })
             }
         }
@@ -1041,7 +1088,7 @@ private fun NotesLayoutMenu(layout: NotesLayout, enabled: Boolean, select: (Note
         IconButton(onClick = { expanded = true }, enabled = enabled) {
             Icon(Icons.Default.List, t("Вид заметок", "Notes layout"))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DesktopDropdownMenu(expanded, { expanded = false }) {
             NotesLayout.entries.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option.label()) },

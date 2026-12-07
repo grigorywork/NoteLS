@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.HorizontalScrollbar
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -43,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -83,10 +85,11 @@ import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.ui.tasks.taskColorOption
 import com.notessync.app.ui.tasks.TaskPriority
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
+import com.notessync.app.notes.photos.PhotoDisplaySize
+import com.notessync.app.sync.protocol.AttachmentDto
+import java.nio.file.Path
 import java.time.Instant
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import com.notessync.app.i18n.UiStrings
 import com.notessync.app.ui.calendar.calendarTimeLabel
 
 internal fun Modifier.menuDescription(label: String) = semantics { contentDescription = label }
@@ -95,18 +98,24 @@ private fun unplaced() = t("Без колонки", "Unplaced")
 
 @Composable
 internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPriority: Boolean, onOpen: () -> Unit, onDone: () -> Unit,
-    actions: List<Pair<String, () -> Unit>>, modifier: Modifier = Modifier, showCalendarTime: Boolean = false,
-    compact: Boolean = false, timeOnly: Boolean = false) {
+    actions: (() -> List<Pair<String, () -> Unit>>)?, modifier: Modifier = Modifier, showCalendarTime: Boolean = false,
+    compact: Boolean = false, timestampFormatter: DateTimeFormatter, loadPhoto: (AttachmentDto) -> Path) {
     val palette = if (!readable) null else taskColorOptionOrNull(if (note.isTask) note.taskColor else note.noteColor)
     val colors = MaterialTheme.colorScheme
-    val background = when {
-        palette == null -> colors.surfaceVariant
-        note.isTask && note.isCompleted -> palette.completedContainer
-        else -> lerp(colors.surfaceVariant, palette.accent, .08f)
+    val background = remember(readable, palette, note.isTask, note.isCompleted, note.noteColor, colors.surfaceVariant) {
+        when {
+            !readable -> colors.surfaceVariant
+            !note.isTask -> desktopNoteBackground(note.noteColor, colors.surfaceVariant)
+            palette == null -> colors.surfaceVariant
+            note.isCompleted -> palette.completedContainer
+            else -> lerp(colors.surfaceVariant, palette.accent, .08f)
+        }
     }
     val accent = readableAccent(palette?.accent, background)
     val subtitle = readableAccent(colors.onSurfaceVariant, background)
-    Surface(modifier.fillMaxWidth().clickable(onClick = onOpen), color = background, shape = MaterialTheme.shapes.medium) {
+    val shape = MaterialTheme.shapes.medium
+    val cardModifier = modifier.fillMaxWidth().clickable(onClick = onOpen)
+    val content: @Composable () -> Unit = {
         Row(Modifier.padding(start = if (note.isTask && readable) 4.dp else 12.dp, end = 2.dp,
             top = if (compact) 0.dp else 5.dp, bottom = if (compact) 0.dp else 5.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -121,14 +130,22 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPrio
                 Text(title,
                     color = accent, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     textDecoration = if (readable && note.isCompleted) TextDecoration.LineThrough else null)
+                if (readable && !compact) {
+                    if (!note.tablesData.isNullOrBlank()) {
+                        Text(t("Таблица", "Table"), style = MaterialTheme.typography.labelSmall, color = subtitle)
+                    }
+                    val photo = remember(note.attachments) { note.attachments.firstOrNull { inlinePhoto(it.mimeType) } }
+                    if (photo != null) key(photo.syncId, photo.sha256) {
+                        val size = PhotoDisplaySize(photo.displayWidthDp ?: PhotoDisplaySize.DEFAULT_WIDTH,
+                            photo.displayHeightDp ?: PhotoDisplaySize.DEFAULT_HEIGHT).bounded()
+                        DesktopInlinePhoto(size, { loadPhoto(photo) }, previewHeight = 120)
+                    }
+                }
                 if (readable && !compact && note.content.isNotBlank()) Text(note.content.take(300), maxLines = 2,
                     overflow = TextOverflow.Ellipsis, color = subtitle, style = MaterialTheme.typography.bodyMedium)
                 if (readable) {
-                    val locale = UiStrings.locale
-                    val zone = ZoneId.systemDefault()
-                    val timestamp = remember(note.updatedAt, locale, timeOnly, zone) {
-                        DateTimeFormatter.ofPattern(if (timeOnly) "HH:mm" else "dd.MM.yyyy HH:mm", locale).withZone(zone)
-                            .format(Instant.ofEpochMilli(note.updatedAt))
+                    val timestamp = remember(note.updatedAt, timestampFormatter) {
+                        timestampFormatter.format(Instant.ofEpochMilli(note.updatedAt))
                     }
                     Text(timestamp, color = subtitle, style = MaterialTheme.typography.bodySmall)
                     TaskDueLabel(note)
@@ -136,9 +153,11 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPrio
                     TaskClockStatus(note, active)
                 }
             }
-            if (actions.isNotEmpty()) MenuButton(t("Действия записи", "Item actions"), actions)
+            if (actions != null) MenuButton(t("Действия записи", "Item actions"), actions)
         }
     }
+    if (compact) Box(cardModifier.background(background, shape)) { content() }
+    else Surface(cardModifier, color = background, shape = shape, content = content)
 }
 
 @Composable
@@ -153,15 +172,17 @@ private fun PriorityLabel(note: NoteDto) {
 @Composable
 private fun readableAccent(accent: Color?, background: Color): Color {
     val backdrop = if (MaterialTheme.colorScheme.onSurface.luminance() > .5f) Color(0xff121318) else Color(0xfffaf8ff)
-    val opaque = background.compositeOver(backdrop)
-    val fallback = if (opaque.luminance() > .179f) Color(0xff191b22) else Color.White
-    return remember(accent, opaque, fallback) {
-        if (accent == null) fallback else (0..20).asSequence().map { lerp(accent, fallback, it / 20f) }
-            .firstOrNull {
-                val a = it.luminance()
-                val b = opaque.luminance()
-                (maxOf(a, b) + .05f) / (minOf(a, b) + .05f) >= 4.5f
-            } ?: fallback
+    return remember(accent, background, backdrop) {
+        val luminance = background.compositeOver(backdrop).luminance()
+        val fallback = if (luminance > .179f) Color(0xff191b22) else Color.White
+        if (accent != null) {
+            for (step in 0..20) {
+                val color = lerp(accent, fallback, step / 20f)
+                val value = color.luminance()
+                if ((maxOf(value, luminance) + .05f) / (minOf(value, luminance) + .05f) >= 4.5f) return@remember color
+            }
+        }
+        fallback
     }
 }
 

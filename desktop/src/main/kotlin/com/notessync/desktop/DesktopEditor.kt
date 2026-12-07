@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -53,6 +52,7 @@ import androidx.compose.material.icons.filled.FormatUnderlined
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShortText
 import androidx.compose.material.icons.filled.StrikethroughS
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
@@ -60,6 +60,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -98,6 +99,7 @@ import com.notessync.app.notes.history.EditorField
 import com.notessync.app.notes.history.EditorHistory
 import com.notessync.app.notes.history.EditorSelection
 import com.notessync.app.notes.history.EditorSnapshot
+import com.notessync.app.notes.photos.PhotoDisplaySize
 import com.notessync.app.notes.subtasks.Subtasks
 import com.notessync.app.notes.tables.NoteTables
 import com.notessync.app.notes.text.FormatKind
@@ -134,20 +136,19 @@ import com.notessync.app.ui.calendar.CalendarOccurrence
 import com.notessync.app.ui.calendar.calendarSchedulingYears
 import com.notessync.app.ui.calendar.calendarTimeLabel
 
-private const val BODY_LIMIT = 200_000
 private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
 private enum class CalendarAction { MOVE, COPY, WEEKLY }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings: DesktopSettings, dismiss: () -> Unit,
-    messages: SnackbarHostState, calendarDay: LocalDate? = null,
+    messages: SnackbarHostState, calendarDay: LocalDate? = null, initialText: String = "",
     allowCalendarScheduling: Boolean = true, reload: (() -> Unit)? = null,
     onSave: (String, String, TaskDeadlineDto?, Long?, EditorFields, List<CalendarOccurrence>, Boolean) -> Unit,
     export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>, dataDirectory: Path,
     openMedia: (AttachmentDto) -> Path, boardProbe: BoardGeometry? = null) {
-    val initial = remember(note) {
-        val content = note?.content.orEmpty()
+    val initial = remember(note, initialText) {
+        val content = note?.content ?: initialText
         val format = editableFormatting(note?.textFormat.orEmpty(), content)
         val tables = runCatching { NoteTables.decode(JsonDepth.bounded(note?.tablesData.orEmpty())) }.getOrNull()
         val drawing = runCatching { Drawings.decode(note?.drawingData.orEmpty()) }.getOrNull()
@@ -157,7 +158,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 com.notessync.app.notes.history.EditorCursor(), tables ?: NoteTables(), subtasks.orEmpty(), drawing ?: DrawingState()))
     }
     val readOnly = note?.deleted == true || reload != null
-    val largeBody = initial.content.length > BODY_LIMIT
+    val largeBody = initial.content.length > DESKTOP_EDITOR_BODY_LIMIT
     val readOnlyBody = readOnly || largeBody || initial.format == null
     var draft by remember(note) { mutableStateOf(initial.snapshot) }
     var pageStart by remember(note) { mutableStateOf(0) }
@@ -182,6 +183,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     var query by remember { mutableStateOf("") }
     var misses by remember { mutableStateOf(false) }
     var preview by remember(note) { mutableStateOf(false) }
+    var tableMenu by remember(note) { mutableStateOf(false) }
+    var createTable by remember(note) { mutableStateOf(false) }
     var transform by remember(note) { mutableStateOf<TransformSelection?>(null) }
     var mediaPreview by remember(note) { mutableStateOf<MediaPreviewRequest?>(null) }
     var discard by remember(note) { mutableStateOf(false) }
@@ -202,6 +205,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     var time by remember(note) { mutableStateOf(originalTime) }
     var pendingMedia by remember(note) { mutableStateOf(emptyList<Path>()) }
     var removedMedia by remember(note) { mutableStateOf(emptySet<String>()) }
+    var photoSizes by remember(note) { mutableStateOf(emptyMap<String, PhotoDisplaySize>()) }
+    var newPhotoSizes by remember(note) { mutableStateOf(emptyMap<Path, PhotoDisplaySize>()) }
     var recorded by remember(note) { mutableStateOf(emptySet<Path>()) }
     val liveEditor = remember(note) { AtomicBoolean(true) }
     val canRecord by rememberUpdatedState(!readOnly && !busy && settings.audioRecording)
@@ -216,6 +221,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         }
     } }
     val audio by recorder.state.collectAsState()
+    val editMedia = !readOnly && !busy && !audio.busy
+    val visibleMedia = remember(note, removedMedia) { note?.attachments.orEmpty().filterNot { it.syncId in removedMedia } }
     DisposableEffect(recorder) {
         onDispose {
             liveEditor.set(false)
@@ -254,7 +261,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     }
 
     fun changeBody(value: TextFieldValue) {
-        if (readOnlyBody || value.text.length > BODY_LIMIT) return
+        if (readOnlyBody || value.text.length > DESKTOP_EDITOR_BODY_LIMIT) return
         val selection = draft.cursor.content
         val kind = if (bodyComposition != null || value.composition != null) EditKind.COMPOSITION else EditKind.INPUT
         modify(kind) {
@@ -284,7 +291,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     fun editLines(change: (TextFieldValue) -> TextFieldValue) {
         modify { current ->
             val next = change(TextFieldValue(current.content, current.cursor.content.textRange()))
-            if (next.text.length > BODY_LIMIT) return@modify current
+            if (next.text.length > DESKTOP_EDITOR_BODY_LIMIT) return@modify current
             current.copy(content = next.text, formatting = current.formatting.editedLines(current.content, next.text),
                 cursor = current.cursor.copy(content = next.selection.editorSelection(), field = EditorField.CONTENT, pending = emptyMap()))
         }
@@ -319,7 +326,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         subtasks = draft.subtasks.takeIf { initial.subtasksEditable && it != initial.snapshot.subtasks },
         drawing = draft.drawing.takeIf { initial.drawing != null && it != initial.snapshot.drawing }
             ?.let { runCatching { Drawings.encode(it) }.getOrNull() },
-        attachments = AttachmentEdits(pendingMedia, removedMedia),
+        attachments = AttachmentEdits(pendingMedia, removedMedia, photoSizes, newPhotoSizes),
         color = color.takeIf { it != originalColor },
         tags = tags.takeIf { it != note?.tagNames.orEmpty() },
         priority = priority.takeIf { task && it != originalPriority },
@@ -407,6 +414,18 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 if (preview) finding = false
             }
             if (!preview) EditorTool(Icons.Default.Search, t("Найти в тексте", "Find in text"), active = finding) { finding = !finding }
+            if (settings.showTables && initial.tables != null) Box {
+                val editable = !readOnly && !busy && !preview
+                EditorTool(Icons.Default.TableChart, t("Таблица", "Table"), active = draft.tables.blocks.isNotEmpty(),
+                    enabled = editable) { tableMenu = true }
+                DesktopDropdownMenu(tableMenu && editable, { tableMenu = false }) {
+                    DropdownMenuItem(text = { Text(t("Добавить таблицу", "Add table")) },
+                        enabled = draft.tables.blocks.size < NoteTables.MAX_TABLES, onClick = {
+                            tableMenu = false
+                            createTable = true
+                        })
+                }
+            }
             if (settings.transformEnabled && !readOnlyBody && !preview) {
                 val selection = draft.cursor.content
                 val selected = selection.start != selection.end
@@ -424,7 +443,9 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         val timeLabel = calendarTimeLabel(note?.calendarTime?.minute)
         if (timeLabel == null) dateLabel else "$dateLabel · $timeLabel"
     }
+    val background = MaterialTheme.colorScheme.background
     EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), calendarDateLabel, ::back, save, messages,
+        background = if (task) background else desktopNoteBackground(color, background),
         canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true, historyActions = {
             if (settings.editorHistory) {
                 EditorTool(Icons.AutoMirrored.Filled.Undo, t("Отменить", "Undo"), history.canUndo && !readOnly && !busy) { undo(false) }
@@ -435,7 +456,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                     enabled = !readOnly && !busy && !audio.busy, active = scheduledDayKey != null) {
                     calendarMenu = true
                 }
-                DropdownMenu(expanded = calendarMenu && !readOnly && !busy, onDismissRequest = { calendarMenu = false }) {
+                DesktopDropdownMenu(calendarMenu && !readOnly && !busy, { calendarMenu = false }) {
                     DropdownMenuItem(text = {
                         Text(if (scheduledDayKey == null) t("Назначить дату", "Set date")
                         else t("Перенести на другой день", "Move to another day"))
@@ -471,6 +492,31 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         if (error || !encodable) Text(t("Достигнут предел содержимого.", "The content limit was reached."),
             color = MaterialTheme.colorScheme.error)
         if (settings.formattingAtTop) formatToolbar()
+        if (reload == null) {
+            visibleMedia.filter { inlinePhoto(it.mimeType) }.forEach { meta -> key(meta.syncId, meta.sha256) {
+                val original = PhotoDisplaySize(meta.displayWidthDp ?: PhotoDisplaySize.DEFAULT_WIDTH,
+                    meta.displayHeightDp ?: PhotoDisplaySize.DEFAULT_HEIGHT).bounded()
+                DesktopInlinePhoto(photoSizes[meta.syncId] ?: original, { openMedia(meta) },
+                    onResize = if (editMedia) ({ size ->
+                        photoSizes = if (size == original) photoSizes - meta.syncId else photoSizes + (meta.syncId to size)
+                    }) else null,
+                    onRemove = if (editMedia) ({
+                        photoSizes = photoSizes - meta.syncId
+                        removedMedia = removedMedia + meta.syncId
+                    }) else null,
+                    onExport = if (!busy) ({ export(meta) }) else null)
+            } }
+            pendingMedia.filter { it.mediaMime()?.let(::inlinePhoto) == true }.forEach { path -> key(path) {
+                DesktopInlinePhoto(newPhotoSizes[path] ?: PhotoDisplaySize(), { path },
+                    onResize = if (editMedia) ({ size ->
+                        newPhotoSizes = if (size == PhotoDisplaySize()) newPhotoSizes - path else newPhotoSizes + (path to size)
+                    }) else null,
+                    onRemove = if (editMedia) ({
+                        newPhotoSizes = newPhotoSizes - path
+                        pendingMedia = pendingMedia - path
+                    }) else null)
+            } }
+        }
         if (finding) {
             OutlinedTextField(query, { query = it; misses = false }, Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text(t("Поиск по тексту", "Find in text")) }, isError = misses)
@@ -551,6 +597,11 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             }) { Text(t("В конец текста", "End of text")) }
         }
         if (!settings.formattingAtTop) formatToolbar()
+        if (settings.showTables && initial.tables != null) {
+            EditorTables(draft.tables, !readOnly && !busy && !preview, createTable, { createTable = false }) { edit ->
+                modify { it.copy(tables = edit(it.tables)) }
+            }
+        }
         if (task) {
             TaskDateField(date, enabled = !readOnly && !busy, settings = settings, zone = zone,
                 reportTodayBounds = boardProbe?.let { probe -> { bounds -> probe.editorToday = bounds } },
@@ -617,7 +668,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                     color = MaterialTheme.colorScheme.error)
             }
         }
-        Choice(t("Цвет карточки", "Card color") + " · " +
+        Choice((if (task) t("Цвет карточки", "Card color") else t("Фон заметки", "Note background")) + " · " +
             (taskColorOptionOrNull(color)?.label ?: t("По умолчанию", "Default")),
             listOf("" to t("По умолчанию", "Default")) + taskColorOptions.map { it.key to it.label },
             enabled = !readOnly && !busy) { color = it }
@@ -641,19 +692,17 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 }
             }
         }
-        if (settings.showTables && initial.tables != null) {
-            EditorTables(draft.tables, !readOnly && !busy) { edit -> modify { it.copy(tables = edit(it.tables)) } }
-        }
         if (initial.subtasksEditable) EditorSubtasks(draft.subtasks, !readOnly && !busy) { change ->
             modify { it.copy(subtasks = Subtasks.checked(change(it.subtasks))) }
         }
         if (initial.drawing?.unsupported?.isEmpty() == true) EditorDrawing(draft.drawing, !readOnly && !busy) { drawing ->
             modify { it.copy(drawing = drawing) }
         }
-        if (!readOnly || note?.attachments?.isNotEmpty() == true) {
+        val otherMedia = visibleMedia.filterNot { reload == null && inlinePhoto(it.mimeType) }
+        if (!readOnly || otherMedia.isNotEmpty()) {
             Text(t("Вложения", "Attachments"), style = MaterialTheme.typography.titleSmall)
         }
-        note?.attachments?.filterNot { it.syncId in removedMedia }?.forEachIndexed { index, meta ->
+        otherMedia.forEachIndexed { index, meta ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { export(meta) }, enabled = !busy, modifier = Modifier.weight(1f)) {
                     Text(t("Сохранить вложение", "Save attachment") + " ${index + 1} · ${meta.mimeType}")
@@ -668,7 +717,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 }
             }
         }
-        pendingMedia.forEach { path ->
+        pendingMedia.filterNot { reload == null && it.mediaMime()?.let(::inlinePhoto) == true }.forEach { path ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (path in recorded) t("Аудиозапись", "Recording") else path.fileName.toString(),
                     Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -750,7 +799,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             dismiss = { transform = null }, accept = { result ->
                 if (!valid()) false else {
                     val next = source.body.replaceRange(source.start, source.end, result)
-                    if (next.length > BODY_LIMIT) false else {
+                    if (next.length > DESKTOP_EDITOR_BODY_LIMIT) false else {
                         modify { current ->
                             val format = current.formatting.edited(current.content, next, source.start, source.end)
                             current.copy(content = next, formatting = format, cursor = current.cursor.copy(
@@ -768,7 +817,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save: () -> Unit,
-    messages: SnackbarHostState, canSave: Boolean,
+    messages: SnackbarHostState, background: Color, canSave: Boolean,
     canGoBack: Boolean, showSave: Boolean, historyActions: @Composable () -> Unit, content: @Composable () -> Unit) {
     val keys = Modifier.onPreviewKeyEvent { key ->
         if (key.type != KeyEventType.KeyDown) false
@@ -780,7 +829,7 @@ private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save:
             true
         } else false
     }
-    Scaffold(keys.fillMaxSize(), snackbarHost = { SnackbarHost(messages) }, topBar = {
+    Scaffold(keys.fillMaxSize(), containerColor = background, snackbarHost = { SnackbarHost(messages) }, topBar = {
         TopAppBar(title = {
             Column {
                 Text(title)

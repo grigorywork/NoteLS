@@ -59,31 +59,20 @@ import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun EditorTables(tables: NoteTables, editable: Boolean, change: ((NoteTables) -> NoteTables) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    var creating by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf<String?>(null) }
-    val table = selected?.let(tables::find) ?: tables.blocks.firstOrNull()
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { expanded = !expanded }) {
-            Text(t("Таблицы", "Tables") + if (tables.blocks.isEmpty()) "" else " (${tables.blocks.size})")
-        }
-        if (editable) TextButton(onClick = { creating = true }) { Text(t("Добавить таблицу", "Add table")) }
-    }
-    if (creating) {
-        var rows by remember { mutableStateOf("2") }
-        var columns by remember { mutableStateOf("2") }
+internal fun EditorTables(tables: NoteTables, editable: Boolean, create: Boolean, closeCreator: () -> Unit,
+    change: ((NoteTables) -> NoteTables) -> Unit) {
+    if (create && editable) {
+        var rows by remember { mutableStateOf("3") }
+        var columns by remember { mutableStateOf("3") }
         val rowCount = rows.toIntOrNull()
         val columnCount = columns.toIntOrNull()
-        Form(t("Новая таблица", "New table"), { creating = false },
-            enabled = rowCount != null && rowCount in 1..NoteTables.MAX_ROWS &&
+        Form(t("Новая таблица", "New table"), closeCreator,
+            enabled = tables.blocks.size < NoteTables.MAX_TABLES && rowCount != null && rowCount in 1..NoteTables.MAX_ROWS &&
                 columnCount != null && columnCount in 1..NoteTables.MAX_COLUMNS,
             confirm = {
                 val id = uuid()
                 change { it.add(id, requireNotNull(rowCount), requireNotNull(columnCount)) }
-                selected = id
-                expanded = true
-                creating = false
+                closeCreator()
             }, confirmLabel = t("Добавить", "Add")) {
             OutlinedTextField(rows, { if (it.length <= 2 && it.all(Char::isDigit)) rows = it },
                 label = { Text(t("Строки", "Rows")) }, singleLine = true)
@@ -91,14 +80,12 @@ internal fun EditorTables(tables: NoteTables, editable: Boolean, change: ((NoteT
                 label = { Text(t("Колонки", "Columns")) }, singleLine = true)
         }
     }
-    if (expanded && table != null) key(table.id) {
+    tables.blocks.forEach { table -> key(table.id) {
         var cell by remember { mutableStateOf<TableCellRef?>(null) }
         var scope by remember { mutableStateOf(TableFormatScope.CELL) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val label = t("Таблица", "Table")
-            if (tables.blocks.size > 1) Choice(label, tables.blocks.mapIndexed { index, item ->
-                item.id to "$label ${index + 1}"
-            }) { selected = it }
+            Text(t("Таблица", "Table") + " ${table.rowCount} × ${table.columnCount}",
+                style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             if (editable) TextButton(onClick = { change { it.remove(table.id) } }) { Text(t("Удалить таблицу", "Remove table")) }
         }
         cell?.takeIf { editable }?.let { active ->
@@ -118,10 +105,12 @@ internal fun EditorTables(tables: NoteTables, editable: Boolean, change: ((NoteT
                 Choice(t("Фон", "Fill"), highlights()) { fill ->
                     change { it.formatCells(active, scope, FormatKind.HIGHLIGHT, fill) }
                 }
-                Choice(t("Ширина", "Width"), listOf(80, 120, 160, 240, 320, 480, 600).map { it to it.toString() }) { width ->
+                Choice(t("Ширина", "Width") + " ${table.columnWidths[active.column]}",
+                    listOf(80, 120, 160, 240, 320, 480, 600).map { it to it.toString() }) { width ->
                     change { it.resizeColumn(table.id, active.column, width) }
                 }
-                Choice(t("Высота", "Height"), listOf(64, 80, 100, 140, 180, 260, 400).map { it to it.toString() }) { height ->
+                Choice(t("Высота", "Height") + " ${table.rowHeights[active.row]}",
+                    listOf(64, 80, 100, 140, 180, 260, 400).map { it to it.toString() }) { height ->
                     change { it.resizeRow(table.id, active.row, height) }
                 }
                 TextButton(onClick = { change { it.clearStyles(active, scope) } }) {
@@ -151,7 +140,7 @@ internal fun EditorTables(tables: NoteTables, editable: Boolean, change: ((NoteT
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable

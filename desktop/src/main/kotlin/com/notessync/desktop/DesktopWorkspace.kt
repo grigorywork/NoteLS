@@ -152,19 +152,26 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
     ): String {
         require(calendarCopies.size <= MAX_WEEKLY_COPIES && calendarCopies.distinctBy { it.day }.size == calendarCopies.size)
         require(TaskDeadlines.valid(deadline?.at)) { "Invalid task deadline" }
-        require(before?.content == content || content.length <= 200_000)
+        require(before?.content == content || content.length <= DESKTOP_EDITOR_BODY_LIMIT)
         fields.requireValid(content)
         val id = before?.syncId ?: uuid()
-        val removals = fields.attachments.removed
+        val media = fields.attachments
+        val removals = media.removed
         val originalAttachments = before?.attachments.orEmpty()
         require(removals.all { removed -> originalAttachments.any { it.syncId == removed } })
+        require(media.photoSizes.keys.all { photo -> originalAttachments.any { it.syncId == photo && photo !in removals } })
+        require(media.newPhotoSizes.keys.all { it in media.added && it.mediaMime()?.startsWith("image/") == true })
+        val retained = if (!media.hasChanges) originalAttachments else originalAttachments
+            .filterNot { it.syncId in removals }
+            .map { meta -> media.photoSizes[meta.syncId]?.let(meta::withPhotoSize) ?: meta }
         val staged = mutableListOf<StagedAttachment>()
         try {
-            for (file in fields.attachments.added) {
-                staged.add(stageAttachment(file, store.files, id))
+            for (file in media.added) {
+                val attachment = stageAttachment(file, store.files, id)
+                val size = media.newPhotoSizes[file]
+                staged.add(if (size == null) attachment else attachment.copy(meta = attachment.meta.withPhotoSize(size)))
             }
-            val attachments = if (!fields.attachments.hasChanges) originalAttachments
-                else originalAttachments.filterNot { it.syncId in removals } + staged.map { it.meta }
+            val attachments = if (staged.isEmpty()) retained else retained + staged.map { it.meta }
             val edit: (Library) -> Library = { library ->
                 if (before == null) {
                     val book = notebook?.let { library.notebooks[it]?.takeUnless(NotebookDto::deleted) ?: error("Missing notebook") }

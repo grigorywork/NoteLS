@@ -13,6 +13,8 @@ import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
 import kotlinx.serialization.json.Json
 
+internal const val DESKTOP_EDITOR_BODY_LIMIT = 200_000
+
 internal data class EditorFields(
     val formatting: String? = null,
     val tables: String? = null,

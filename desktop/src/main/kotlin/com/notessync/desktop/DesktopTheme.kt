@@ -8,7 +8,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -16,6 +19,8 @@ import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.Density
 import com.notessync.app.settings.AppFont
 import com.notessync.app.ui.theme.glassified
+import com.notessync.app.ui.theme.glassTintColor
+import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import java.util.Locale
 
 private val light = lightColorScheme(
@@ -54,6 +59,40 @@ private val accents = mapOf(
     AccentColor.TEAL to Palette(0xff006874, 0xff97f0ff, 0xff4fd8eb, 0xff004f58, 0xff001f24)
 )
 
+private val LocalGlassBackdrop = staticCompositionLocalOf<Color?> { null }
+
+@Composable
+internal fun desktopOverlayColor(color: Color): Color {
+    val backdrop = LocalGlassBackdrop.current ?: return color
+    return color.compositeOver(backdrop)
+}
+
+@Composable
+internal fun DesktopOverlayTheme(content: @Composable () -> Unit) {
+    val backdrop = LocalGlassBackdrop.current
+    if (backdrop == null) {
+        content()
+        return
+    }
+    val colors = MaterialTheme.colorScheme
+    val opaque = remember(colors, backdrop) {
+        colors.copy(
+            surface = colors.surface.compositeOver(backdrop),
+            surfaceContainerLow = colors.surfaceContainerLow.compositeOver(backdrop),
+            surfaceContainer = colors.surfaceContainer.compositeOver(backdrop),
+            surfaceContainerHigh = colors.surfaceContainerHigh.compositeOver(backdrop),
+            surfaceContainerHighest = colors.surfaceContainerHighest.compositeOver(backdrop)
+        )
+    }
+    MaterialTheme(colorScheme = opaque, content = content)
+}
+
+internal fun desktopNoteBackground(key: String, base: Color): Color {
+    val accent = taskColorOptionOrNull(key)?.accent ?: return base
+    return if (base.alpha == 0f) accent.copy(alpha = .22f)
+    else lerp(base, accent.copy(alpha = base.alpha), .22f)
+}
+
 @Composable
 internal fun DesktopTheme(settings: DesktopSettings, content: @Composable () -> Unit) {
     val useDark = when (settings.theme) {
@@ -79,7 +118,11 @@ internal fun DesktopTheme(settings: DesktopSettings, content: @Composable () -> 
     val typography = remember(settings.font) { desktopTypography(settings.font) }
     val density = LocalDensity.current
     val scale = settings.fontScale.takeIf(Float::isFinite)?.coerceIn(0.85f, 1.5f) ?: 1f
-    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * scale)) {
+    val glassBackdrop = if (settings.glassStyle) glassTintColor(appearance.tint, useDark) else null
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale * scale),
+        LocalGlassBackdrop provides glassBackdrop
+    ) {
         MaterialTheme(colorScheme = colors, typography = typography) {
             if (settings.glassStyle) DesktopGlass(appearance, useDark, colors.primary, content)
             else content()

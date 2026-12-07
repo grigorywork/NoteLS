@@ -363,7 +363,7 @@ internal fun <T> Choice(label: String, choices: List<Pair<T, String>>, enabled: 
         } else {
             EditorTool(icon, label, enabled) { expanded = true }
         }
-        DropdownMenu(expanded, { expanded = false }) {
+        DesktopDropdownMenu(expanded, { expanded = false }) {
             choices.forEach { (value, text) ->
                 DropdownMenuItem(text = { Text(text) }, enabled = enabled, onClick = { expanded = false; select(value) })
             }
@@ -372,10 +372,22 @@ internal fun <T> Choice(label: String, choices: List<Pair<T, String>>, enabled: 
 }
 
 @Composable
+internal fun DesktopDropdownMenu(expanded: Boolean, dismiss: () -> Unit,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    var opened by remember { mutableStateOf(false) }
+    if (expanded || opened) {
+        androidx.compose.runtime.SideEffect { if (expanded) opened = true }
+        DesktopOverlayTheme {
+            DropdownMenu(expanded, dismiss, content = content)
+        }
+    }
+}
+
+@Composable
 internal fun Form(title: String, dismiss: () -> Unit, confirm: (() -> Unit)? = null,
     enabled: Boolean = true, confirmLabel: String = t("Сохранить", "Save"), scroll: Boolean = true,
     content: @Composable () -> Unit) {
-    AlertDialog(
+    DesktopOverlayTheme { AlertDialog(
         onDismissRequest = dismiss,
         title = { Text(title) },
         text = {
@@ -392,5 +404,5 @@ internal fun Form(title: String, dismiss: () -> Unit, confirm: (() -> Unit)? = n
             else TextButton(onClick = dismiss) { Text(t("Закрыть", "Close")) }
         },
         dismissButton = { if (confirm != null) TextButton(onClick = dismiss) { Text(t("Отмена", "Cancel")) } }
-    )
+    ) }
 }
