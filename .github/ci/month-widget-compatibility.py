@@ -4,6 +4,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import subprocess
 import tempfile
 import uuid
 from pathlib import Path
@@ -11,6 +12,32 @@ from zoneinfo import ZoneInfo
 
 import release_calendar_typography_probe as probe
 from release_launcher_icon_probe import text_targets as launcher_text_targets
+
+
+def host_diagnostics(ui, output, label):
+    packages = (ui.PACKAGE, probe.HOST)
+    try:
+        observed = {
+            package: ui.adb("shell", f"pidof {package} || true").strip()
+            for package in packages
+        }
+        (output / f"{label}-pids.json").write_text(json.dumps(observed, indent=2) + "\n")
+        if label != "final":
+            return
+        for report, command in {
+            "activity-events": ("logcat", "-b", "events", "-d", "-v", "threadtime"),
+            "activity-tasks": ("dumpsys", "activity", "activities"),
+            "foreground-window": ("dumpsys", "window", "windows"),
+            "system-messages": ("logcat", "-b", "system", "-d", "-v", "threadtime"),
+        }.items():
+            lines = ui.adb("shell", *command).splitlines()
+            selected = [line for line in lines if any(package in line for package in packages)]
+            (output / f"{report}.txt").write_text("\n".join(selected[-150:]) + "\n")
+        for package in packages:
+            exits = ui.adb("shell", "dumpsys", "activity", "exit-info", package)
+            (output / f"exit-info-{package}.txt").write_text(exits)
+    except (OSError, subprocess.SubprocessError) as error:
+        (output / f"{label}-diagnostic-error.txt").write_text(str(error))
 
 
 def main():
@@ -84,11 +111,13 @@ def main():
         probe.tap("35%")
         widget_host.prepare()
         mounted = probe.host_snapshot("month", "default", 1.0, "month-mounted", True, alpha=89)
+        host_diagnostics(ui, args.output, "mounted")
         pid_command = f"pidof {ui.PACKAGE} || true"
         pids = ui.adb("shell", pid_command).split()
         assert len(pids) == 1 and pids[0].isdigit(), pids
         ui.adb("shell", "kill", "-KILL", pids[0])
         probe.running.wait(lambda: not ui.adb("shell", pid_command).strip(), "NoteLS process still alive")
+        host_diagnostics(ui, args.output, "after-notels-exit")
         retained = probe.host_snapshot("month", "default", 1.0, "month-retained", True, retained=True, alpha=89)
         assert retained["widget_id"] == mounted["widget_id"]
         assert not ui.adb("shell", pid_command).strip()
@@ -112,6 +141,7 @@ def main():
             pass
         raise
     finally:
+        host_diagnostics(ui, args.output, "final")
         widget_host.close()
         if hierarchy.temporary:
             hierarchy.temporary.cleanup()
