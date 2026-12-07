@@ -116,8 +116,9 @@ jobs:
           printf '%s\n' "$FEDORA_RUN" > "$scratch/evidence/build-run.txt"
           mkdir evidence
           set +e
-          runuser -u note-proof -- env XDG_DATA_HOME="$scratch/data" XDG_RUNTIME_DIR="$scratch/runtime" JAVA_HOME="$JAVA_HOME" \
+          runuser -u note-proof -- env LANG=C.UTF-8 XDG_DATA_HOME="$scratch/data" XDG_RUNTIME_DIR="$scratch/runtime" JAVA_HOME="$JAVA_HOME" \
             dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' bash -euo pipefail -c '
+            cd "$2"
             openbox >/dev/null 2>&1 &
             timeout 150s "$JAVA_HOME/bin/java" "$2/DesktopParityProbe.java" "$1" "$2/evidence"
             python3 "$2/desktop-fixture.py" "$2/data/NoteLS" --verify-width 192 --output "$2/evidence/retained.json"
