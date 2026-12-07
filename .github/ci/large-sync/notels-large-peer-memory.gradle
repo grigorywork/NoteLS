@@ -1,0 +1,5 @@
+allprojects {
+    tasks.withType(Test).configureEach {
+        if (name == 'androidPeerTest') maxHeapSize = '2048m'
+    }
+}
