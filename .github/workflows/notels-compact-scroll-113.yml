@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  EXPECTED_SOURCE: c62cf1103bfde785d6d9d065c59af71f29f0bd5c
+  EXPECTED_SOURCE: 97a98b92fea01e22896f6e3e8056be43eb208330
   BASELINE_RUN: '47717798597'
   BASELINE_APK_SHA: c2e500da832490712ea7b7e562143dd58b484b1a4c4de7acad8e125930f09154
   BASELINE_NAME: notels-perf-sync-optimization-debug-only
