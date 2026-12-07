@@ -118,6 +118,13 @@ def main():
         ui.adb("shell", "kill", "-KILL", pids[0])
         probe.running.wait(lambda: not ui.adb("shell", pid_command).strip(), "NoteLS process still alive")
         host_diagnostics(ui, args.output, "after-notels-exit")
+        assert not ui.adb("shell", pid_command).strip()
+        mounted_launch = json.loads((args.output / "month-mounted-launch.json").read_text())
+        ui.snapshot(
+            "month-before-host-reentry", expected_package=probe.HOST,
+            expected_nonce=mounted_launch["nonce"], required_text=probe.FIXTURE_PREFIX,
+        )
+        assert not ui.adb("shell", pid_command).strip()
         retained = probe.host_snapshot("month", "default", 1.0, "month-retained", True, retained=True, alpha=89)
         assert retained["widget_id"] == mounted["widget_id"]
         assert not ui.adb("shell", pid_command).strip()

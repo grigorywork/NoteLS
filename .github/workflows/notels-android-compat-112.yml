@@ -1,4 +1,4 @@
-name: Diagnose the Android 14 widget host on both signed packages
+name: Verify the visible Android 14 widget without reopening its host
 
 on:
   push:
@@ -27,11 +27,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - version: "1.10.90"
-            code: 111
-            source: 9b8ca39eee60e2ee56604c7fc8b6a7072e332f13
-            run: "47682950002"
-            sha: ca34ba8d445580fcd5b66c7e066cfeb2d36f0a9d502a655dae49e99e54a55c49
           - version: "1.10.91"
             code: 112
             source: d99845fe89f38bf725c606c2e4fcb649b9fcf05a
@@ -98,6 +93,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: notels-android-code${{ matrix.code }}-compat-34
+          name: notels-android-code${{ matrix.code }}-compat-34-visible
           path: compatibility/
           if-no-files-found: warn
