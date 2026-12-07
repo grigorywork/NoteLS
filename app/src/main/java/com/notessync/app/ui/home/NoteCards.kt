@@ -2,6 +2,7 @@ package com.notessync.app.ui.home
 
 import com.notessync.app.i18n.uiText
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import com.notessync.app.security.biometrics.*
 import androidx.compose.runtime.derivedStateOf
@@ -15,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.*
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -135,17 +138,13 @@ private fun NoteCard(
     val glass = LocalGlassTheme.current
     val container = noteCardContainer(note)
     val accent = noteAccent(note, container)
-    val cardColors = CardDefaults.cardColors(containerColor = container,
-        contentColor = if (note.isTask && note.isCompleted) Color(0xFF1D1B20) else MaterialTheme.colorScheme.onSurfaceVariant)
-
-    Card(
-        colors = cardColors,
-        shape = if (glass.enabled) GlassPanelShape else CardDefaults.elevatedShape,
-        modifier = Modifier
-            .fillMaxWidth().testTag("note-card-${note.id}").combinedClickable(onClick = onClick, onLongClick = onSelect)
-            .padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 6.dp)
-            .then(if (glass.enabled) Modifier.glassBorder() else Modifier)
-    ) {
+    val contentColor = if (note.isTask && note.isCompleted) Color(0xFF1D1B20) else MaterialTheme.colorScheme.onSurfaceVariant
+    val shape = if (glass.enabled) GlassPanelShape else CardDefaults.elevatedShape
+    val cardModifier = Modifier
+        .fillMaxWidth().testTag("note-card-${note.id}").combinedClickable(onClick = onClick, onLongClick = onSelect)
+        .padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 6.dp)
+        .then(if (glass.enabled) Modifier.glassBorder() else Modifier)
+    val body: @Composable () -> Unit = {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -251,6 +250,15 @@ private fun NoteCard(
             }
             NoteCardMenu(note, onDelete, onSelect, onPin, onRestore, onProtection)
         }
+    }
+    if (compact) {
+        // Text and controls sit inside the rounded padding; an offscreen clipping layer is unnecessary.
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
+            Box(cardModifier.background(container, shape)) { body() }
+        }
+    } else {
+        Card(colors = CardDefaults.cardColors(containerColor = container, contentColor = contentColor),
+            shape = shape, modifier = cardModifier) { body() }
     }
 }
 
