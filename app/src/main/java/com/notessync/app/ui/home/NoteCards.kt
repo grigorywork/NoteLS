@@ -77,6 +77,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -168,8 +169,11 @@ private fun NoteCard(
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (note.isTask && showPriority && note.taskPriority != 0) {
+                val priority = note.isTask && showPriority && note.taskPriority != 0
+                if (!priority && !note.isProtected && !note.isPinned && !note.isFavorite) {
+                    CardTitle(note.title, accent)
+                } else Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (priority) {
                         Icon(androidx.compose.material.icons.Icons.Default.Flag,
                             contentDescription = com.notessync.app.ui.tasks.TaskPriority.from(note.taskPriority).label,
                             tint = com.notessync.app.ui.tasks.priorityColor(note.taskPriority), modifier = Modifier.padding(end = 4.dp))
@@ -190,14 +194,7 @@ private fun NoteCard(
                             modifier = Modifier.padding(end = 4.dp)
                         )
                     }
-                    Text(
-                        text = notePreviewText(note.title, 256).ifBlank { uiText("Без названия") },
-                        style = MaterialTheme.typography.titleMedium,
-                        // Этап 35: активная задача — заголовок цветом задачи.
-                        color = accent,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    CardTitle(note.title, accent)
                 }
                 if (!compact && note.hasTables) Text(uiText("Таблица"), style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -255,6 +252,13 @@ private fun NoteCard(
             NoteCardMenu(note, onDelete, onSelect, onPin, onRestore, onProtection)
         }
     }
+}
+
+@Composable
+private fun CardTitle(title: String, color: Color) {
+    Text(notePreviewText(title, 256).ifBlank { uiText("Без названия") },
+        style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1,
+        overflow = TextOverflow.Ellipsis)
 }
 
 /** Keep the same visible record across lane changes and insertion of date headings. */
@@ -369,25 +373,45 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
                 items(locked, key = { "locked-${it.id}:${it.syncId}" }) { task -> LockedTaskCard({ onUnlock(task) }) }
                 if (pinned.isNotEmpty()) {
                     item("day-pinned", contentType = "day") { NoteDayHeading(uiText("Закреплённые")) }
-                    items(pinned, key = NoteCardEntry::cardKey, contentType = { "list" }) { noteCard(it, false) }
+                    items(pinned, key = NoteCardEntry::cardKey, contentType = { it.isTask }) { noteCard(it, false) }
                 }
                 if (byDay) days.forEach { (day, rows) ->
                     item("day-$day", contentType = "day") { NoteDayHeading(noteDayLabel(day, today)) }
-                    items(rows, key = NoteCardEntry::cardKey, contentType = { "list" }) { noteCard(it, true) }
-                } else items(unpinned, key = NoteCardEntry::cardKey, contentType = { "list" }) { noteCard(it, false) }
+                    items(rows, key = NoteCardEntry::cardKey, contentType = { it.isTask }) { noteCard(it, true) }
+                } else items(unpinned, key = NoteCardEntry::cardKey, contentType = { it.isTask }) { noteCard(it, false) }
             }
         }
     }
 }
 
 // One formatter per visible list on the UI thread, shared by recycled card compositions.
-private class CardTimestamps(locale: Locale, zone: ZoneId, timeZone: TimeZone) {
-    private val dateTime = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale)
-        .apply { this.timeZone = timeZone }
-    private val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(zone)
+internal class CardTimestamps(locale: Locale, zone: ZoneId, private val timeZone: TimeZone) {
+    private val dateTime by lazy(LazyThreadSafetyMode.NONE) {
+        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).apply { this.timeZone = timeZone }
+    }
+    private val time by lazy(LazyThreadSafetyMode.NONE) {
+        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(zone)
+    }
+    private val minutePrecision by lazy(LazyThreadSafetyMode.NONE) {
+        (dateTime as? SimpleDateFormat)?.toPattern()?.none { it == 's' || it == 'S' } == true
+    }
+    private var lastMinute = Long.MIN_VALUE
+    private var lastOffset = 0
+    private var lastDate = ""
 
-    fun format(timestamp: Long, timeOnly: Boolean): String =
-        if (timeOnly) time.format(Instant.ofEpochMilli(timestamp)) else dateTime.format(Date(timestamp))
+    fun format(timestamp: Long, timeOnly: Boolean): String {
+        if (timeOnly) return time.format(Instant.ofEpochMilli(timestamp))
+        val offset = timeZone.getOffset(timestamp)
+        // Historical time zones can shift by seconds and split a UTC minute.
+        if (!minutePrecision || offset % 60_000 != 0) return dateTime.format(Date(timestamp))
+        val minute = Math.floorDiv(timestamp, 60_000L)
+        if (minute != lastMinute || offset != lastOffset) {
+            lastDate = dateTime.format(Date(timestamp))
+            lastMinute = minute
+            lastOffset = offset
+        }
+        return lastDate
+    }
 }
 
 private fun NoteCardEntry.cardKey() = "note-$id:$syncId"
