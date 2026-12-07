@@ -2,6 +2,7 @@ package com.notessync.app.sync.core
 
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.ChangeSet
+import java.io.File
 
 /**
  * Источник данных для синхронизации. Абстракция над Room, чтобы ядро
@@ -39,6 +40,16 @@ interface SyncDataSource {
         notebooks = versions.notebooks.map { com.notessync.app.sync.protocol.NotebookDto(it.syncId, "", false, it.updatedAt) },
         notes = versions.notes.map { com.notessync.app.sync.protocol.NoteDto(it.syncId, "", "", false, false, 0, it.updatedAt) }
     ))
+}
+
+interface StreamedChangesDataSource : SyncDataSource {
+    val changeStagingDirectory: File
+
+    /** One header with notebooks/workspace, then bounded groups containing only notes. */
+    suspend fun visitChangesSince(since: Long, emit: suspend (ChangeSet) -> Unit)
+
+    /** Apply a page after the whole incoming snapshot has passed wire validation. */
+    suspend fun applyChangePage(changes: ChangeSet, snapshotPurges: Set<String>): ApplyStats
 }
 
 data class SyncVersion(val syncId: String, val updatedAt: Long)

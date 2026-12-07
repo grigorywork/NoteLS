@@ -22,7 +22,7 @@ import com.notessync.app.sync.protocol.WorkspaceModeDto
 import com.notessync.app.ui.tasks.TaskDeadlines
 import java.util.UUID
 
-internal fun mergeChanges(before: Library, incoming: ChangeSet): Pair<Library, ApplyStats> {
+internal fun mergeChanges(before: Library, incoming: ChangeSet, snapshotPurges: Set<String> = emptySet()): Pair<Library, ApplyStats> {
     SyncLimits.changes(incoming)
     require(incoming.notebooks.map { it.syncId }.toSet().size == incoming.notebooks.size)
     require(incoming.notes.map { it.syncId }.toSet().size == incoming.notes.size)
@@ -117,6 +117,7 @@ internal fun mergeChanges(before: Library, incoming: ChangeSet): Pair<Library, A
     }
 
     val purged = notes.values.filter { it.purged == true }.mapTo(hashSetOf()) { it.syncId }
+    purged.addAll(snapshotPurges)
     val workspace = mergeWorkspace(before.workspace, incoming.workspace, notebooks, purged)
     val oldProjects = before.workspace.notebooks.associateBy { it.notebookSyncId }
     workspace.notebooks.filter { oldProjects[it.notebookSyncId] != it }.forEach { changedBooks += it.notebookSyncId }

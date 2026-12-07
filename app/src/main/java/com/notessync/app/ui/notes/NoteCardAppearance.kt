@@ -35,25 +35,32 @@ internal fun noteBackground(key: String, base: Color): Color {
 /** Keep the selected hue, with readable text in both themes. No per-frame color calculation. */
 @Composable
 internal fun noteAccent(note: NoteListEntry, container: Color): Color {
-    val background = container.compositeOver(MaterialTheme.colorScheme.surface)
-    val fallback = if (background.luminance() > .179f) Color(0xFF1D1B20) else Color.White
-    val raw = if (note.isTask) taskColorOption(note.taskColor).accent
-        else if (note.noteColor.isNotEmpty()) taskColorOption(note.noteColor).accent else fallback
-    return remember(raw, background, fallback) {
-        (0..20).asSequence().map { lerp(raw, fallback, it / 20f) }.firstOrNull { color ->
-            val a = color.luminance(); val b = background.luminance()
-            (maxOf(a, b) + .05f) / (minOf(a, b) + .05f) >= 4.5f
-        } ?: fallback
+    val surface = MaterialTheme.colorScheme.surface
+    val color = if (note.isTask) note.taskColor else note.noteColor.takeIf(String::isNotEmpty)
+    return remember(surface, container, color) {
+        val background = container.compositeOver(surface).luminance()
+        val fallback = if (background > .179f) Color(0xFF1D1B20) else Color.White
+        if (color == null) return@remember fallback
+        val raw = taskColorOption(color).accent
+        for (step in 0..20) {
+            val candidate = lerp(raw, fallback, step / 20f)
+            val foreground = candidate.luminance()
+            if ((maxOf(foreground, background) + .05f) / (minOf(foreground, background) + .05f) >= 4.5f) {
+                return@remember candidate
+            }
+        }
+        fallback
     }
 }
 
 @Composable
 internal fun NoteCardMenu(note: NoteCardEntry, onDelete: () -> Unit, onSelect: () -> Unit,
     onPin: () -> Unit, onRestore: () -> Unit, onProtection: (() -> Unit)? = null) {
-    var open by remember { mutableStateOf(false) }
+    // Keep a previously opened menu for its exit transition. Unused rows need no popup setup.
+    var open by remember { mutableStateOf<Boolean?>(null) }
     Box {
         IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, uiText("Действия")) }
-        AppDropdownMenu(open, { open = false }) {
+        if (open != null) AppDropdownMenu(open == true, { open = false }) {
             DropdownMenuItem(text = { Text(uiText("Выбрать")) }, leadingIcon = { Icon(Icons.Default.CheckBox, null) },
                 onClick = { open = false; onSelect() })
             if (!note.isDeleted) DropdownMenuItem(text = { Text(if (note.isPinned) uiText("Открепить") else uiText("Закрепить")) },

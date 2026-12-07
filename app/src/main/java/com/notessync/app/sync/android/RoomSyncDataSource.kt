@@ -14,6 +14,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import com.notessync.app.data.local.AppDatabase
+import com.notessync.app.data.local.dao.SyncNotePageKey
+import com.notessync.app.data.local.dao.SyncNoteRow
 import com.notessync.app.data.local.entity.AttachmentEntity
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NoteTagCrossRef
@@ -23,6 +25,8 @@ import com.notessync.app.security.ProtectionSession
 import com.notessync.app.sync.core.ApplyStats
 import com.notessync.app.sync.core.ConflictResolver
 import com.notessync.app.sync.core.Hashing
+import com.notessync.app.sync.core.MAX_STREAMED_NOTES
+import com.notessync.app.sync.core.StreamedChangesDataSource
 import com.notessync.app.sync.core.SyncDataSource
 import com.notessync.app.sync.core.SyncLimits
 import com.notessync.app.sync.protocol.AttachmentDto
@@ -49,11 +53,16 @@ class RoomSyncDataSource(
         val work = currentCoroutineContext()
         file.inputStream().use { Hashing.sha256Hex(it, SyncLimits.ATTACHMENT_BYTES) { work.ensureActive() } }
     }
-) : StreamingSyncDataSource {
+) : StreamingSyncDataSource, StreamedChangesDataSource {
 
     private val attachmentsDir = File(context.filesDir, "attachments")
     private val incomingDir = File(attachmentsDir, ".sync-incoming")
     private val sweptIncoming = java.util.concurrent.atomic.AtomicBoolean(false)
+    override val changeStagingDirectory = File(context.cacheDir, "sync-changes")
+
+    private data class CapturedNote(val note: NoteEntity, val notebook: String?, val tags: List<String>,
+        val files: List<AttachmentEntity>, val diary: Boolean, val subtasks: List<com.notessync.app.notes.subtasks.Subtask>,
+        val drawing: String)
 
     override suspend fun ensureSyncIds() {
         // UPDATE preserves dependent rows; INSERT OR REPLACE would cascade-delete attachments/tags.
@@ -82,39 +91,89 @@ class RoomSyncDataSource(
     }
 
     override suspend fun getChangesSince(since: Long): ChangeSet = withContext(Dispatchers.IO) {
-        data class Captured(val note: NoteEntity, val notebook: String?, val tags: List<String>, val files: List<AttachmentEntity>, val diary: Boolean, val subtasks: List<com.notessync.app.notes.subtasks.Subtask>, val drawing: String)
-        // One consistent SQL snapshot; no file open/hash is performed while holding this transaction.
-        val snapshot = db.withTransaction {
-            val workspaceRows = db.workspaceSyncDao().snapshot(since)
-            val notebooks = workspaceRows.mapNotNullTo(mutableListOf()) { row ->
-                row.notebook?.toDto(row.payload)
-            }
+        val (header, captured) = db.withTransaction {
             val rows = db.noteDao().getSyncSnapshotSince(since)
-            val capturedBooks = notebooks.mapTo(hashSetOf()) { it.syncId }
-            for (ids in rows.filter { it.linkedNotebookDiary && it.linkedNotebookSyncId !in capturedBooks }.mapNotNull { it.note.notebookId }.distinct().chunked(200)) {
-                notebooks.addAll(db.notebookDao().getByIds(ids).map { it.toDto() })
-            }
-            val notes = ArrayList<Captured>(rows.size)
-            for (group in rows.chunked(200)) {
-                val ids = group.map { it.note.id }
-                val files = db.attachmentDao().getForSyncNotes(ids).groupBy { it.noteId }
-                val tags = db.tagDao().getForSyncNotes(ids).groupBy { it.noteId }
-                val children = db.subtaskDao().getForNotes(ids).groupBy { it.noteId }
-                for (row in group) notes.add(Captured(row.note, row.linkedNotebookSyncId,
-                    tags[row.note.id].orEmpty().map { it.name }, files[row.note.id].orEmpty(), row.linkedNotebookDiary, children[row.note.id].orEmpty().map { it.item() },
-                    if (row.note.isPurged) "" else row.linkedDrawingData))
-            }
-            Triple(notebooks, notes, workspaceRows)
+            val diaryParents = rows.mapNotNull { row ->
+                row.note.notebookId?.takeIf { row.linkedNotebookDiary }?.let { it to row.linkedNotebookSyncId }
+            }.toMap()
+            captureHeader(since, diaryParents) to rows.chunked(200).flatMap { captureNotes(it) }
         }
-        val notes = ArrayList<NoteDto>(snapshot.second.size)
-        for (row in snapshot.second) {
-            currentCoroutineContext().ensureActive()
-            notes.add(row.note.toDto(row.notebook, row.tags, row.files.mapNotNull { it.toDto(row.note.syncId) }, row.diary, row.subtasks, row.drawing))
-        }
-        ChangeSet(notebooks = snapshot.first, notes = notes, workspace = captureWorkspaceChanges(snapshot.third))
+        header.copy(notes = transportNotes(captured))
     }
 
-    override suspend fun applyChanges(changes: ChangeSet): ApplyStats = withContext(Dispatchers.IO) {
+    override suspend fun visitChangesSince(since: Long, emit: suspend (ChangeSet) -> Unit): Unit = withContext(Dispatchers.IO) {
+        val (header, keys) = db.withTransaction {
+            val keys = db.noteDao().getSyncPageKeys(since, MAX_STREAMED_NOTES + 1)
+            require(keys.size <= MAX_STREAMED_NOTES) { "Too many notes in sync snapshot" }
+            val diaryParents = keys.mapNotNull { key ->
+                key.notebookId?.takeIf { key.linkedNotebookDiary }?.let { it to key.linkedNotebookSyncId }
+            }.toMap()
+            captureHeader(since, diaryParents) to keys
+        }
+        emit(header)
+        val page = ArrayList<SyncNotePageKey>(32)
+        var textBytes = 0L
+        for (key in keys) {
+            if (page.isNotEmpty() && (page.size == 32 || textBytes + key.textBytes > 2 * 1024 * 1024)) {
+                emit(readPage(page))
+                page.clear()
+                textBytes = 0
+            }
+            page.add(key)
+            textBytes += key.textBytes
+        }
+        if (page.isNotEmpty()) emit(readPage(page))
+    }
+
+    private suspend fun readPage(keys: List<SyncNotePageKey>): ChangeSet {
+        currentCoroutineContext().ensureActive()
+        val byId = keys.associateBy { it.id }
+        val captured = db.withTransaction {
+            val rows = db.noteDao().getSyncSnapshotByIds(keys.map { it.id })
+            // A later edit is sent on the next exchange and must not be acknowledged by this one.
+            captureNotes(rows.filter { row ->
+                val key = byId.getValue(row.note.id)
+                row.note.updatedAt == key.updatedAt && row.note.notebookId == key.notebookId &&
+                    row.linkedNotebookSyncId == key.linkedNotebookSyncId && row.linkedNotebookDiary == key.linkedNotebookDiary
+            })
+        }
+        return ChangeSet(notes = transportNotes(captured))
+    }
+
+    private suspend fun captureHeader(since: Long, diaryParents: Map<Long, String?>): ChangeSet {
+        val workspace = db.workspaceSyncDao().snapshot(since)
+        val notebooks = workspace.mapNotNullTo(mutableListOf()) { it.notebook?.toDto(it.payload) }
+        val capturedBooks = notebooks.mapTo(hashSetOf()) { it.syncId }
+        for (ids in diaryParents.filterValues { it !in capturedBooks }.keys.chunked(200)) {
+            notebooks.addAll(db.notebookDao().getByIds(ids).map { it.toDto() })
+        }
+        return ChangeSet(notebooks = notebooks, workspace = captureWorkspaceChanges(workspace))
+    }
+
+    private suspend fun captureNotes(rows: List<SyncNoteRow>): List<CapturedNote> {
+        if (rows.isEmpty()) return emptyList()
+        val ids = rows.map { it.note.id }
+        val files = db.attachmentDao().getForSyncNotes(ids).groupBy { it.noteId }
+        val tags = db.tagDao().getForSyncNotes(ids).groupBy { it.noteId }
+        val children = db.subtaskDao().getForNotes(ids).groupBy { it.noteId }
+        return rows.map { row ->
+            val id = row.note.id
+            CapturedNote(row.note, row.linkedNotebookSyncId, tags[id].orEmpty().map { it.name }, files[id].orEmpty(),
+                row.linkedNotebookDiary, children[id].orEmpty().map { it.item() }, row.linkedDrawingData)
+        }
+    }
+
+    private suspend fun transportNotes(captured: List<CapturedNote>): List<NoteDto> =
+        captured.map { row ->
+            currentCoroutineContext().ensureActive()
+            row.note.toDto(row.notebook, row.tags, row.files.mapNotNull { it.toDto(row.note.syncId) },
+                row.diary, row.subtasks, row.drawing)
+        }
+
+    override suspend fun applyChanges(changes: ChangeSet): ApplyStats =
+        applyChangePage(changes, changes.notes.filter { it.purged == true }.mapTo(hashSetOf()) { it.syncId })
+
+    override suspend fun applyChangePage(changes: ChangeSet, snapshotPurges: Set<String>): ApplyStats = withContext(Dispatchers.IO) {
         SyncLimits.changes(changes)
         val appliedNotebooks = linkedSetOf<String>()
         var appliedNotes = 0
@@ -173,8 +232,7 @@ class RoomSyncDataSource(
                 if (notebookChanged) appliedNotebooks.add(dto.syncId)
             }
 
-            val incomingPurges = changes.notes.asSequence().filter { it.purged == true }.map { it.syncId }.toSet()
-            appliedNotebooks += db.applyWorkspaceChanges(changes.workspace, incomingPurges)
+            appliedNotebooks += db.applyWorkspaceChanges(changes.workspace, snapshotPurges)
             for (incoming in changes.notes) {
                 val committed = linkedSetOf<Long>()
                 syncTransaction(afterCommit = { changedAlarms.addAll(committed) }) {

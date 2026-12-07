@@ -25,6 +25,12 @@ internal const val RUNNING_TASKS_SQL = RUNNING_TASK_SELECT + "AND (notes.taskTim
 
 internal const val EDITOR_DATES_SQL = "SELECT n.id, n.syncId, n.isDeleted, n.isPurged, n.isProtected, n.notebookId, COALESCE((b.isProtected OR b.isDiary), 0) AS notebookProtected, COALESCE(b.isDiary, 0) AS notebookDiary, n.createdAt, n.updatedAt, n.dayKey, n.calendarMinute, COALESCE(b.isDeleted, 0) AS notebookDeleted, (n.notebookId IS NOT NULL AND b.id IS NULL) AS notebookMissing FROM notes n LEFT JOIN notebooks b ON b.id = n.notebookId WHERE n.id = :id"
 
+private const val SYNC_NOTE_SNAPSHOT = """SELECT notes.*, notebooks.syncId AS linkedNotebookSyncId,
+    COALESCE(notebooks.isDiary, 0) AS linkedNotebookDiary,
+    CASE WHEN notes.isPurged THEN '' ELSE COALESCE(note_drawings.data, '') END AS linkedDrawingData
+    FROM notes LEFT JOIN notebooks ON notebooks.id = notes.notebookId
+    LEFT JOIN note_drawings ON note_drawings.noteId = notes.id"""
+
 @Dao
 interface NoteDao {
     @androidx.room.Transaction
@@ -228,7 +234,25 @@ interface NoteDao {
 
     @androidx.room.Transaction
     suspend fun getSyncSnapshotSince(since: Long): List<SyncNoteRow> =
-        NoteFragments.assemble(readFragmentRows(NoteFragments.query("SELECT notes.*, notebooks.syncId AS linkedNotebookSyncId, COALESCE(notebooks.isDiary, 0) AS linkedNotebookDiary, CASE WHEN notes.isPurged THEN '' ELSE COALESCE(note_drawings.data, '') END AS linkedDrawingData FROM notes LEFT JOIN notebooks ON notebooks.id = notes.notebookId LEFT JOIN note_drawings ON note_drawings.noteId = notes.id WHERE notes.dirty = 1 OR notes.updatedAt > ?", arrayOf(since))))
+        NoteFragments.assemble(readFragmentRows(NoteFragments.query(
+            "$SYNC_NOTE_SNAPSHOT WHERE notes.dirty = 1 OR notes.updatedAt > ?", arrayOf(since))))
+
+    @Query("""SELECT notes.id, notes.updatedAt, notes.notebookId, notebooks.syncId AS linkedNotebookSyncId,
+        COALESCE(notebooks.isDiary, 0) AS linkedNotebookDiary,
+        LENGTH(CAST(notes.title AS BLOB)) + LENGTH(CAST(notes.content AS BLOB)) +
+        LENGTH(CAST(notes.tablesData AS BLOB)) + LENGTH(CAST(notes.textFormat AS BLOB)) +
+        COALESCE(LENGTH(CAST(note_drawings.data AS BLOB)), 0) AS textBytes
+        FROM notes LEFT JOIN notebooks ON notebooks.id = notes.notebookId
+        LEFT JOIN note_drawings ON note_drawings.noteId = notes.id
+        WHERE notes.dirty = 1 OR notes.updatedAt > :since ORDER BY notes.id LIMIT :limit""")
+    suspend fun getSyncPageKeys(since: Long, limit: Int): List<SyncNotePageKey>
+
+    suspend fun getSyncSnapshotByIds(ids: List<Long>): List<SyncNoteRow> {
+        require(ids.isNotEmpty())
+        val placeholders = ids.joinToString(",") { "?" }
+        return NoteFragments.assemble(readFragmentRows(NoteFragments.query(
+            "$SYNC_NOTE_SNAPSHOT WHERE notes.id IN ($placeholders)", ids.toTypedArray())))
+    }
 
     @Query("UPDATE notes SET dirty = 0 WHERE syncId IN (:syncIds)")
     suspend fun markSyncedBySyncId(syncIds: List<String>)

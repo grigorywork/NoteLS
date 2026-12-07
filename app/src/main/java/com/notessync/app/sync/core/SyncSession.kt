@@ -59,6 +59,8 @@ class SyncSession(
     var peerSupportsTrust: Boolean = false
         private set
     private var peerSupportsBatchedChanges = false
+    private val streamedSource = dataSource as? StreamedChangesDataSource
+    private var streamedChanges = false
 
     private val offeredAttachments = mutableSetOf<String>()
     private var pendingAcknowledgements = SyncAcknowledgements()
@@ -112,7 +114,7 @@ class SyncSession(
     private suspend fun handshake() {
         onProgress(SyncProgress(SyncPhase.HANDSHAKE))
         transport.sendMessage(SyncMessage.Hello(deviceId = deviceId, deviceName = deviceName,
-            trustedPairing = trustedPairing, batchedChanges = true))
+            trustedPairing = trustedPairing, batchedChanges = true, streamedChanges = streamedSource != null))
         when (val msg = readMessage()) {
             is SyncMessage.Hello -> {
                 if (msg.protocol != SyncMessage.PROTOCOL_VERSION) {
@@ -125,6 +127,7 @@ class SyncSession(
                 peerId = msg.deviceId
                 peerSupportsTrust = msg.trustedPairing
                 peerSupportsBatchedChanges = msg.batchedChanges
+                streamedChanges = msg.streamedChanges && streamedSource != null
             }
             is SyncMessage.Error -> throw SyncException(uiText("Другая сторона: %1\$s", (msg.message)))
             else -> throw SyncException(uiText("Ожидалось приветствие"))
@@ -133,6 +136,11 @@ class SyncSession(
 
     private suspend fun sendMyChanges(): Int {
         onProgress(SyncProgress(SyncPhase.EXCHANGING_CHANGES))
+        if (streamedChanges) {
+            pendingAcknowledgements = sendStreamedChanges(transport, checkNotNull(streamedSource),
+                lastSyncAt(), offeredAttachments) { onProgress(SyncProgress(SyncPhase.EXCHANGING_CHANGES)) }
+            return pendingAcknowledgements.notes.size
+        }
         val changes = dataSource.getChangesSince(lastSyncAt())
         SyncLimits.changes(changes)
         for (note in changes.notes) for (attachment in note.attachments) offeredAttachments.add(attachment.syncId)
@@ -146,6 +154,11 @@ class SyncSession(
 
     private suspend fun receiveChanges(): ApplyStats {
         onProgress(SyncProgress(SyncPhase.EXCHANGING_CHANGES))
+        if (streamedChanges) {
+            return receiveStreamedChanges(transport, checkNotNull(streamedSource), ::readMessage) {
+                onProgress(SyncProgress(SyncPhase.EXCHANGING_CHANGES))
+            }
+        }
         val phaseStart = transport.bytesReceived.get()
         val first = when (val msg = readMessage()) {
             is SyncMessage.Changes -> msg.set
@@ -159,7 +172,7 @@ class SyncSession(
             currentCoroutineContext().ensureActive()
             when (val next = readMessage()) {
                 SyncMessage.ChangesDone -> {
-                    val changes = combinedNotes?.let { first.copy(notes = it).also(SyncLimits::changes) } ?: first
+                    val changes = combinedNotes?.let { first.copy(notes = it).also { set -> SyncLimits.changes(set) } } ?: first
                     return dataSource.applyChanges(changes)
                 }
                 is SyncMessage.Changes -> {

@@ -2,6 +2,7 @@ package com.notessync.desktop
 
 import com.notessync.app.sync.core.ApplyStats
 import com.notessync.app.sync.core.Hashing
+import com.notessync.app.sync.core.StreamedChangesDataSource
 import com.notessync.app.sync.core.StreamingSyncDataSource
 import com.notessync.app.sync.core.SyncAcknowledgements
 import com.notessync.app.sync.core.SyncAttachmentSink
@@ -36,8 +37,9 @@ import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.util.concurrent.TimeUnit
 
-internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyncDataSource {
+internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyncDataSource, StreamedChangesDataSource {
     private var offered: Map<String, AttachmentDto>? = null
+    override val changeStagingDirectory = store.directory.resolve(".sync-changes").toFile()
 
     override suspend fun ensureSyncIds() = Unit
 
@@ -51,11 +53,19 @@ internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyn
         return ChangeSet(state.notebooks.values.toList(), complete, state.workspace)
     }
 
-    override suspend fun applyChanges(changes: ChangeSet): ApplyStats {
+    override suspend fun visitChangesSince(since: Long, emit: suspend (ChangeSet) -> Unit) {
+        val snapshot = getChangesSince(since)
+        emit(snapshot.copy(notes = emptyList()))
+        snapshot.notes.asSequence().chunked(32).forEach { emit(ChangeSet(notes = it)) }
+    }
+
+    override suspend fun applyChanges(changes: ChangeSet): ApplyStats = applyChangePage(changes, emptySet())
+
+    override suspend fun applyChangePage(changes: ChangeSet, snapshotPurges: Set<String>): ApplyStats {
         currentCoroutineContext().ensureActive()
         var stats = ApplyStats()
         val state = store.edit {
-            val result = mergeChanges(it, changes)
+            val result = mergeChanges(it, changes, snapshotPurges)
             stats = result.second
             result.first
         }

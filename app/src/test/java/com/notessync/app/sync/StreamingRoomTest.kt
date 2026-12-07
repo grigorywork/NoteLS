@@ -49,6 +49,32 @@ class StreamingRoomTest {
         AttachmentDto(id, note.syncId, "audio/mp4", bytes.size.toLong(), Hashing.sha256Hex(bytes))
     private fun incoming() = File(files, "attachments/.sync-incoming")
 
+    @Test fun `paged snapshot preserves metadata without acknowledging a late edit`() = runBlocking {
+        val dao = db.noteDao()
+        val book = db.notebookDao().upsert(NotebookEntity(syncId = "book", name = "Work", updatedAt = 1))
+        val modified = NoteEntity(syncId = "edited", content = "Original", notebookId = book, updatedAt = 2L)
+        val modifiedId = dao.upsert(modified)
+        val body = "Длинная заметка ".repeat(5_000)
+        repeat(40) { index -> dao.upsert(NoteEntity(syncId = "note-$index", content = body, notebookId = book, updatedAt = 2L)) }
+        val source = RoomSyncDataSource(context, db)
+        val titles = mutableListOf<String>()
+        var batches = 0
+        source.visitChangesSince(Long.MIN_VALUE) { page ->
+            if (batches++ == 0) {
+                assertEquals("book", page.notebooks.single().syncId)
+                assertTrue(page.notes.isEmpty())
+                dao.update(modified.copy(id = modifiedId, content = "Changed locally", updatedAt = 3L))
+            } else {
+                assertTrue(page.notes.size <= 32)
+                assertTrue(page.notes.all { it.content == body && it.notebookSyncId == "book" })
+                titles.addAll(page.notes.map { it.syncId })
+            }
+        }
+        assertTrue(batches >= 3)
+        assertEquals((0 until 40).map { "note-$it" }, titles)
+        assertEquals("Changed locally", dao.getById(modifiedId)!!.content)
+    }
+
     @Test fun `disk receiver stages bytes privately and atomically publishes only verified content`() = runBlocking {
         val note = parent(); val block = ByteArray(64 * 1024) { (it % 251).toByte() }; val blocks = 65
         val digest = MessageDigest.getInstance("SHA-256"); repeat(blocks) { digest.update(block) }

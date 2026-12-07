@@ -112,7 +112,8 @@ sealed interface SyncMessage {
         val deviceName: String,
         val protocol: Int = PROTOCOL_VERSION,
         val trustedPairing: Boolean = false,
-        @EncodeDefault(EncodeDefault.Mode.NEVER) val batchedChanges: Boolean = false
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val batchedChanges: Boolean = false,
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val streamedChanges: Boolean = false
     ) : SyncMessage
 
     @Serializable

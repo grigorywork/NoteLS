@@ -12,7 +12,7 @@ internal object SyncLimits {
             "Invalid attachment metadata"
         }
     }
-    fun changes(set: ChangeSet) {
+    fun changes(set: ChangeSet, seenAttachments: MutableSet<String> = HashSet()) {
         set.workspace?.let(::validateWorkspaceChanges)
         for (book in set.notebooks) if (book.isDiary == true) {
             require(!book.deleted && book.isProtected && com.notessync.app.notes.diary.DiaryPrivacy.validCredentials(book.passwordHash, book.passwordSalt)) { "Invalid diary metadata" }
@@ -27,10 +27,9 @@ internal object SyncLimits {
         }
         for (note in set.notes) note.subtasks?.let { com.notessync.app.notes.subtasks.Subtasks.checked(it) }
         for (note in set.notes) note.drawingData?.let { com.notessync.app.notes.drawing.Drawings.decode(it) }
-        val seen = HashSet<String>()
         for (note in set.notes) for (meta in note.attachments) {
             attachment(meta)
-            require(meta.noteSyncId == note.syncId && seen.add(meta.syncId)) { "Invalid attachment owner" }
+            require(meta.noteSyncId == note.syncId && seenAttachments.add(meta.syncId)) { "Invalid attachment owner" }
         }
     }
 }

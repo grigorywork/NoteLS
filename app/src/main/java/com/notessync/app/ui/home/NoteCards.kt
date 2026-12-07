@@ -64,7 +64,6 @@ import com.notessync.app.ui.notes.NoteGridCard
 import com.notessync.app.ui.notes.NotePhotoPreview
 import com.notessync.app.data.local.model.*
 import com.notessync.app.i18n.UiStrings
-import com.notessync.app.ui.common.formatDateTime
 import com.notessync.app.ui.tasks.*
 import com.notessync.app.ui.notes.md.MarkdownLite
 import com.notessync.app.ui.tasks.CountdownIndicator
@@ -77,6 +76,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 @Composable
 private fun LockedTaskCard(onClick: () -> Unit, horizontalPadding: Dp = 16.dp) {
@@ -117,6 +120,7 @@ private fun LockedTaskCard(onClick: () -> Unit, horizontalPadding: Dp = 16.dp) {
 @Composable
 private fun NoteCard(
     note: NoteCardEntry,
+    timestamps: CardTimestamps,
     showPriority: Boolean = true,
     photo: AttachmentEntity? = null,
     onClick: () -> Unit,
@@ -139,7 +143,7 @@ private fun NoteCard(
         modifier = Modifier
             .fillMaxWidth().testTag("note-card-${note.id}").combinedClickable(onClick = onClick, onLongClick = onSelect)
             .padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 6.dp)
-            .glassBorder()
+            .then(if (glass.enabled) Modifier.glassBorder() else Modifier)
     ) {
         Row(
             modifier = Modifier
@@ -226,14 +230,8 @@ private fun NoteCard(
                 }
                 if (note.isTask) TaskDeadlineLabel(note.taskDueAt, deadlineNow, note.isCompleted, accent)
                 Text(
-                    text = if (timeOnly && note.updatedAt != 0L) {
-                        val locale = UiStrings.locale
-                        val zone = ZoneId.systemDefault()
-                        remember(note.updatedAt, locale, zone) {
-                            DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(zone)
-                                .format(Instant.ofEpochMilli(note.updatedAt))
-                        }
-                    } else formatDateTime(note.updatedAt),
+                    text = if (note.updatedAt == 0L) uiText("Никогда") else
+                        remember(note.updatedAt, timestamps, timeOnly) { timestamps.format(note.updatedAt, timeOnly) },
                     style = MaterialTheme.typography.bodySmall,
                     color = LocalContentColor.current.let { if (note.isTask) it.copy(alpha = .65f) else it }
                 )
@@ -276,6 +274,9 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
     val grid = layout == NotesLayout.GRID
     val byDay = layout == NotesLayout.BY_DAY
     val zone = ZoneId.systemDefault()
+    val locale = UiStrings.locale
+    val timeZone = TimeZone.getDefault()
+    val timestamps = remember(locale, zone, timeZone) { CardTimestamps(locale, zone, timeZone) }
     val today = Instant.ofEpochMilli(deadlineNow).atZone(zone).toLocalDate()
     val (pinned, unpinned) = remember(notes, byDay) {
         if (byDay) notes.partition { it.isPinned } else emptyList<NoteCardEntry>() to notes
@@ -348,7 +349,7 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
             if (grid) NoteGridCard(note, photos[note.id], showPriority,
                 { onOpen(note) }, { onDelete(note) }, { onToggleCompleted(note) }, { onToggleTimer(note) },
                 { onSelect(note) }, { onPin(note) }, { onRestore(note) }, selected.isNotEmpty(), note.id in selected, active, deadlineNow, { onProtection(note) })
-            else NoteCard(note, showPriority, photos[note.id], { onOpen(note) }, { onDelete(note) },
+            else NoteCard(note, timestamps, showPriority, photos[note.id], { onOpen(note) }, { onDelete(note) },
                 { onToggleCompleted(note) }, { onToggleTimer(note) }, { onSelect(note) }, { onPin(note) },
                 { onRestore(note) }, selected.isNotEmpty(), note.id in selected, active, deadlineNow, { onProtection(note) },
                 compact = layout == NotesLayout.COMPACT, timeOnly = timeOnly)
@@ -377,6 +378,16 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
             }
         }
     }
+}
+
+// One formatter per visible list on the UI thread, shared by recycled card compositions.
+private class CardTimestamps(locale: Locale, zone: ZoneId, timeZone: TimeZone) {
+    private val dateTime = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale)
+        .apply { this.timeZone = timeZone }
+    private val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(zone)
+
+    fun format(timestamp: Long, timeOnly: Boolean): String =
+        if (timeOnly) time.format(Instant.ofEpochMilli(timestamp)) else dateTime.format(Date(timestamp))
 }
 
 private fun NoteCardEntry.cardKey() = "note-$id:$syncId"
