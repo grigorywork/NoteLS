@@ -1,5 +1,9 @@
 # NoteLS для Windows x64
 
+## NoteLS 1.10.87
+
+Распакуйте архив и запустите `NoteLS-1.10.87.exe`. Проверено обновление поверх 1.10.84. [Установщик Windows](https://github.com/grigorywork/NoteLS/actions/runs/47852845914/artifacts/16073443767) · [Изменения и проверки](notes-desktop-1.10.87.md)
+
 ## NoteLS 1.10.80
 
 Распакуйте архив и запустите `NoteLS-1.10.80.exe`. Установщик выпущен без цифровой подписи. [Установщик EXE в ZIP](https://github.com/grigorywork/NoteLS/actions/runs/46965958865/artifacts/15654575615)
