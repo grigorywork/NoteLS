@@ -17,6 +17,21 @@ import release_settings_gc_probe as ui
 from windows_port_phone_probe import tap_field, wait_invite
 
 
+def launch_for_fixture(expected):
+    for _ in range(3):
+        load.stop_app()
+        try:
+            load.launch(expected)
+        except load.LauncherDidNotRespond:
+            continue
+        except Exception:
+            (ui.OUT / 'launch-failure.png').write_bytes(ui.adb('exec-out', 'screencap', '-p', binary=True))
+            (ui.OUT / 'launch-crashes.txt').write_text(ui.adb('logcat', '-b', 'crash', '-d'))
+            raise
+        return
+    raise AssertionError('Pixel Launcher interrupted all three NoteLS launch attempts')
+
+
 def start_exchange(invite):
     ui.tap_when_ready('Синхронизация')
     ui.tap_when_ready('Ввести код вручную')
@@ -77,21 +92,19 @@ def main():
     assert hashlib.sha256(args.apk.read_bytes()).hexdigest() == args.sha256
     proof = ui.root_device()
     assert int(ui.adb('shell', 'getprop', 'ro.build.version.sdk')) == 35
-    assert ui.adb('install', str(args.apk)).strip().endswith('Success')
+    assert ui.adb('install', '-g', str(args.apk)).strip().endswith('Success')
     live = LiveHierarchy()
     try:
         live.prepare()
         ui.tree = live.tree
-        status = ui.adb('shell', 'am', 'start', '-W', '-n', ui.PACKAGE + '/.MainActivity')
-        assert 'Status: ok' in status
-        ui.wait_for_control('Новая заметка')
+        launch_for_fixture(load.OS_TEXT)
         load.stop_app()
         with tempfile.TemporaryDirectory(prefix='notels-large-sync-seed-') as folder:
             seeded = load.seed_fixture(Path(folder))
         assert seeded['notes'] == seeded['tables'] == seeded['voice_notes'] == 10_700
         assert seeded['photos'] == 21_400 and seeded['device_files'] == 32_100
         (output / 'android-seed.json').write_text(json.dumps(seeded, indent=2) + '\n')
-        load.launch(fixture.note_title(fixture.NOTE_COUNT))
+        launch_for_fixture(fixture.note_title(fixture.NOTE_COUNT))
         with tempfile.TemporaryDirectory(prefix='notels-large-sync-peer-') as folder, (output / 'desktop.log').open('w') as log:
             working = Path(folder)
             with subprocess.Popen([

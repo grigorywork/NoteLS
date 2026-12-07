@@ -1,124 +1,22 @@
-name: Verify compact NoteLS rows on Android 15
+name: Retest large NoteLS exchange from the verified Android build
 
 on:
   push:
-    branches: [codex/notels-compact-scroll-113]
+    branches: [codex/notels-large-sync-native-113]
 
 permissions:
   actions: read
   contents: read
 
 concurrency:
-  group: notels-compact-scroll-113
+  group: notels-large-sync-native-113
   cancel-in-progress: false
 
 env:
   EXPECTED_SOURCE: 97a98b92fea01e22896f6e3e8056be43eb208330
-  BASELINE_RUN: '47717798597'
-  BASELINE_APK_SHA: c2e500da832490712ea7b7e562143dd58b484b1a4c4de7acad8e125930f09154
-  BASELINE_NAME: notels-perf-sync-optimization-debug-only
 
 jobs:
-  target:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository/org/robolectric
-          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Verify the candidate and run Android tests
-        run: |
-          git fetch --no-tags --depth=1 origin "$EXPECTED_SOURCE"
-          git diff --exit-code "$EXPECTED_SOURCE" -- app desktop shared scripts
-          python3 scripts/prepare_robolectric_runtime.py
-          set -o pipefail
-          ./gradlew :app:testDebugUnitTest --tests 'com.notessync.app.sync.*' --tests '*NotesCardsLayoutTest' \
-            --tests '*CardTimestampsTest' --tests '*HomeQueryProjectionTest' --tests '*NotePreviewFormattingRegressionTest' \
-            :app:lintDebug --max-workers=2 --console=plain --no-daemon 2>&1 | tee optimization-target.log
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: notels-compact-scroll-target
-          path: |
-            optimization-target.log
-            app/build/test-results/testDebugUnitTest/
-            app/build/reports/lint-results-debug.*
-            app/schemas/com.notessync.app.data.local.AppDatabase/24.json
-          if-no-files-found: warn
-      - name: Assemble a debug APK for matched performance trials
-        run: ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --console=plain --max-workers=1 --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: notels-compact-scroll-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-
-  native:
-    needs: target
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {api: 35, target: google_apis, order: baseline-first, flag: "--reverse-order"}
-          - {api: 35, target: google_apis, order: candidate-first, flag: ""}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ env.BASELINE_RUN }}
-          name: ${{ env.BASELINE_NAME }}
-          path: baseline
-      - uses: actions/download-artifact@v4
-        with:
-          name: notels-compact-scroll-debug
-          path: candidate
-      - name: Verify the exact baseline and prepare a disposable emulator
-        run: |
-          printf '%s  %s\n' "$BASELINE_APK_SHA" baseline/app-debug.apk | sha256sum --check
-          { sha256sum candidate/app-debug.apk | awk '{print "CANDIDATE_APK_SHA="$1}'; } >> "$GITHUB_ENV"
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg python3-pil
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --action=add --name-match=kvm
-      - name: Measure both builds in the same Android environment
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: ${{ matrix.api }}
-          target: ${{ matrix.target }}
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2 -partition-size 6144
-          script: >-
-            PYTHONPATH=scripts:.github/ci/note-media-load /usr/bin/python3
-            .github/ci/note-media-load/compare_home_changes.py
-            --baseline baseline/app-debug.apk --baseline-sha "$BASELINE_APK_SHA"
-            --candidate candidate/app-debug.apk --candidate-sha "$CANDIDATE_APK_SHA"
-            --candidate-source "$EXPECTED_SOURCE" ${{ matrix.flag }} --output performance-proof
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: notels-compact-scroll-${{ matrix.order }}
-          path: performance-proof/
-          if-no-files-found: warn
-
   large-native:
-    needs: target
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -130,12 +28,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - uses: actions/download-artifact@v4
         with:
+          github-token: ${{ github.token }}
+          run-id: 47773490500
           name: notels-compact-scroll-debug
           path: candidate
       - name: Prepare the exact Android package and desktop transport test
         run: |
           git fetch --no-tags --depth=1 origin "$EXPECTED_SOURCE"
           git diff --exit-code "$EXPECTED_SOURCE" -- app desktop shared scripts
+          printf '%s  %s\n' 8b327b7877d5a1db8b3b4820013a930e37f38843aad4a989aa628ec352690bc8 candidate/app-debug.apk | sha256sum --check
           { sha256sum candidate/app-debug.apk | awk '{print "CANDIDATE_APK_SHA="$1}'; } >> "$GITHUB_ENV"
           install -m 0644 .github/ci/large-sync/AndroidPeerLoad.kt desktop/src/test/kotlin/com/notessync/desktop/AndroidPeerTest.kt
           ./gradlew -p desktop '-Dorg.gradle.jvmargs=-Xmx1152m' testClasses --max-workers=2 --console=plain --no-daemon
