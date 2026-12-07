@@ -385,9 +385,9 @@ internal fun NotesCardsLayout(notes: List<NoteCardEntry>, locked: List<TaskUnloc
 }
 
 // One formatter per visible list on the UI thread, shared by recycled card compositions.
-internal class CardTimestamps(locale: Locale, zone: ZoneId, private val timeZone: TimeZone) {
+internal class CardTimestamps(locale: Locale, zone: ZoneId, private val displayTimeZone: TimeZone) {
     private val dateTime by lazy(LazyThreadSafetyMode.NONE) {
-        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).apply { this.timeZone = timeZone }
+        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).apply { timeZone = displayTimeZone }
     }
     private val time by lazy(LazyThreadSafetyMode.NONE) {
         DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(zone)
@@ -401,7 +401,7 @@ internal class CardTimestamps(locale: Locale, zone: ZoneId, private val timeZone
 
     fun format(timestamp: Long, timeOnly: Boolean): String {
         if (timeOnly) return time.format(Instant.ofEpochMilli(timestamp))
-        val offset = timeZone.getOffset(timestamp)
+        val offset = displayTimeZone.getOffset(timestamp)
         // Historical time zones can shift by seconds and split a UTC minute.
         if (!minutePrecision || offset % 60_000 != 0) return dateTime.format(Date(timestamp))
         val minute = Math.floorDiv(timestamp, 60_000L)
