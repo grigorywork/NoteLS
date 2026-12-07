@@ -95,7 +95,8 @@ public class DesktopParityProbe {
         click(initial.x + initial.width - 26, initial.y + 25);
         Thread.sleep(200);
         capture("photo-controls", robot.createScreenCapture(screen));
-        click(initial.x + 98, initial.y + initial.height + 24);
+        System.out.println("Fixture photo: " + initial);
+        click(initial.x + 112, initial.y + initial.height + 25);
         Photo resized = awaitPhoto(photo -> photo.width < initial.width * .94 && photo.width > initial.width * .82);
         capture("resized", resized.image());
         robot.mouseMove(resized.bounds().x + 450, resized.bounds().y + resized.bounds().height - 20);
