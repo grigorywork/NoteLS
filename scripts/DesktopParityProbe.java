@@ -44,23 +44,40 @@ public class DesktopParityProbe {
 
     private static Rectangle photoBounds(BufferedImage image) {
         int left = image.getWidth(), right = -1, top = image.getHeight(), bottom = -1;
-        int pink = 0, green = 0;
+        int rows = 0;
         for (int y = 0; y < image.getHeight(); y++) {
-            for (int x = 0; x < image.getWidth(); x++) {
-                int rgb = image.getRGB(x, y);
+            int pinkStart = 0, pinkEnd = 0, greenStart = 0, greenEnd = 0;
+            int mode = 0, start = 0;
+            for (int x = 0; x <= image.getWidth(); x++) {
+                int rgb = x < image.getWidth() ? image.getRGB(x, y) : 0;
                 int red = (rgb >> 16) & 255, g = (rgb >> 8) & 255, blue = rgb & 255;
-                boolean pinkPixel = Math.abs(red - 230) <= 12 && Math.abs(g - 15) <= 12 && Math.abs(blue - 112) <= 12;
-                boolean greenPixel = Math.abs(red - 30) <= 12 && Math.abs(g - 204) <= 12 && Math.abs(blue - 76) <= 12;
-                if (!pinkPixel && !greenPixel) continue;
-                pink += pinkPixel ? 1 : 0;
-                green += greenPixel ? 1 : 0;
-                left = Math.min(left, x);
-                right = Math.max(right, x);
+                boolean pinkPixel = Math.abs(red - 230) <= 25 && Math.abs(g - 15) <= 25 && Math.abs(blue - 112) <= 25;
+                boolean greenPixel = Math.abs(red - 30) <= 25 && Math.abs(g - 204) <= 25 && Math.abs(blue - 76) <= 25;
+                int next = pinkPixel ? 1 : greenPixel ? 2 : 0;
+                if (next != mode) {
+                    if (mode == 1 && x - start > pinkEnd - pinkStart) {
+                        pinkStart = start;
+                        pinkEnd = x;
+                    }
+                    if (mode == 2 && x - start > greenEnd - greenStart) {
+                        greenStart = start;
+                        greenEnd = x;
+                    }
+                    mode = next;
+                    start = x;
+                }
+            }
+            int pink = pinkEnd - pinkStart, green = greenEnd - greenStart;
+            if (pink >= 45 && green >= 45 && green * 2 >= pink && pink * 2 >= green &&
+                greenStart >= pinkEnd && greenStart - pinkEnd <= 6) {
+                left = Math.min(left, pinkStart);
+                right = Math.max(right, greenEnd - 1);
                 top = Math.min(top, y);
                 bottom = Math.max(bottom, y);
+                rows++;
             }
         }
-        if (pink < 400 || green < 400) return null;
+        if (rows < 30) return null;
         Rectangle bounds = new Rectangle(left, top, right - left + 1, bottom - top + 1);
         double aspect = (double) bounds.width / bounds.height;
         return aspect >= 3.2 && aspect <= 4.3 ? bounds : null;
@@ -104,6 +121,7 @@ public class DesktopParityProbe {
         Thread.sleep(350);
         capture("table-inline", robot.createScreenCapture(screen));
         chord(KeyEvent.VK_CONTROL, KeyEvent.VK_S);
+        robot.mouseMove(screen.width / 2, screen.height - 120);
         Photo saved = awaitPhoto(photo -> photo.width < home.bounds().width * .94);
         capture("saved-home", saved.image());
         chord(KeyEvent.VK_ALT, KeyEvent.VK_F4);
