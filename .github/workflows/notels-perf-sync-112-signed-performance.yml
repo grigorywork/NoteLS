@@ -83,7 +83,7 @@ jobs:
             .github/ci/note-media-load/compare_home_changes.py
             --baseline "baseline/$BASELINE_FILE" --baseline-sha "$BASELINE_APK_SHA"
             --candidate "candidate/$CANDIDATE_FILE" --candidate-sha "$CANDIDATE_APK_SHA"
-            --candidate-source "$EXPECTED_SOURCE" --reverse-order --output performance-proof
+            --candidate-source "$EXPECTED_SOURCE" --output performance-proof
       - uses: actions/upload-artifact@v4
         if: always()
         with:
