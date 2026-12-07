@@ -19,7 +19,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -80,67 +83,69 @@ internal fun EditorTables(tables: NoteTables, editable: Boolean, create: Boolean
                 label = { Text(t("Колонки", "Columns")) }, singleLine = true)
         }
     }
-    tables.blocks.forEach { table -> key(table.id) {
-        var cell by remember { mutableStateOf<TableCellRef?>(null) }
-        var scope by remember { mutableStateOf(TableFormatScope.CELL) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t("Таблица", "Table") + " ${table.rowCount} × ${table.columnCount}",
-                style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            if (editable) TextButton(onClick = { change { it.remove(table.id) } }) { Text(t("Удалить таблицу", "Remove table")) }
-        }
-        cell?.takeIf { editable }?.let { active ->
-            val scopes = listOf(TableFormatScope.CELL to t("Ячейка", "Cell"), TableFormatScope.ROW to t("Строка", "Row"),
-                TableFormatScope.COLUMN to t("Колонка", "Column"), TableFormatScope.TABLE to t("Таблица", "Table"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Choice(scopes.first { it.first == scope }.second, scopes) { scope = it }
-                Choice(t("Начертание", "Text style"), listOf(FormatKind.BOLD to t("Жирный", "Bold"),
-                    FormatKind.ITALIC to t("Курсив", "Italic"), FormatKind.UNDERLINE to t("Подчеркнуть", "Underline"),
-                    FormatKind.STRIKE to t("Зачеркнуть", "Strikethrough"))) { kind ->
-                    val next = if (table.styleAt(active.row, active.column)[kind] == "1") null else "1"
-                    change { it.formatCells(active, scope, kind, next) }
-                }
-                Choice(t("Цвет текста", "Text color"), formatColors()) { color ->
-                    change { it.formatCells(active, scope, FormatKind.COLOR, color) }
-                }
-                Choice(t("Фон", "Fill"), highlights()) { fill ->
-                    change { it.formatCells(active, scope, FormatKind.HIGHLIGHT, fill) }
-                }
-                Choice(t("Ширина", "Width") + " ${table.columnWidths[active.column]}",
-                    listOf(80, 120, 160, 240, 320, 480, 600).map { it to it.toString() }) { width ->
-                    change { it.resizeColumn(table.id, active.column, width) }
-                }
-                Choice(t("Высота", "Height") + " ${table.rowHeights[active.row]}",
-                    listOf(64, 80, 100, 140, 180, 260, 400).map { it to it.toString() }) { height ->
-                    change { it.resizeRow(table.id, active.row, height) }
-                }
-                TextButton(onClick = { change { it.clearStyles(active, scope) } }) {
-                    Text(t("Сбросить формат", "Clear formatting"))
+    tables.blocks.forEach { table ->
+        key(table.id) {
+            var cell by remember { mutableStateOf<TableCellRef?>(null) }
+            var scope by remember { mutableStateOf(TableFormatScope.CELL) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(t("Таблица", "Table") + " ${table.rowCount} × ${table.columnCount}",
+                    style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                if (editable) TextButton(onClick = { change { it.remove(table.id) } }) { Text(t("Удалить таблицу", "Remove table")) }
+            }
+            cell?.takeIf { editable }?.let { active ->
+                val scopes = listOf(TableFormatScope.CELL to t("Ячейка", "Cell"), TableFormatScope.ROW to t("Строка", "Row"),
+                    TableFormatScope.COLUMN to t("Колонка", "Column"), TableFormatScope.TABLE to t("Таблица", "Table"))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Choice(scopes.first { it.first == scope }.second, scopes) { scope = it }
+                    Choice(t("Начертание", "Text style"), listOf(FormatKind.BOLD to t("Жирный", "Bold"),
+                        FormatKind.ITALIC to t("Курсив", "Italic"), FormatKind.UNDERLINE to t("Подчеркнуть", "Underline"),
+                        FormatKind.STRIKE to t("Зачеркнуть", "Strikethrough"))) { kind ->
+                        val next = if (table.styleAt(active.row, active.column)[kind] == "1") null else "1"
+                        change { it.formatCells(active, scope, kind, next) }
+                    }
+                    Choice(t("Цвет текста", "Text color"), formatColors()) { color ->
+                        change { it.formatCells(active, scope, FormatKind.COLOR, color) }
+                    }
+                    Choice(t("Фон", "Fill"), highlights()) { fill ->
+                        change { it.formatCells(active, scope, FormatKind.HIGHLIGHT, fill) }
+                    }
+                    Choice(t("Ширина", "Width") + " ${table.columnWidths[active.column]}",
+                        listOf(80, 120, 160, 240, 320, 480, 600).map { it to it.toString() }) { width ->
+                        change { it.resizeColumn(table.id, active.column, width) }
+                    }
+                    Choice(t("Высота", "Height") + " ${table.rowHeights[active.row]}",
+                        listOf(64, 80, 100, 140, 180, 260, 400).map { it to it.toString() }) { height ->
+                        change { it.resizeRow(table.id, active.row, height) }
+                    }
+                    TextButton(onClick = { change { it.clearStyles(active, scope) } }) {
+                        Text(t("Сбросить формат", "Clear formatting"))
+                    }
                 }
             }
-        }
-        val horizontal = rememberScrollState()
-        val base = MaterialTheme.typography.bodyMedium
-        val contentWidth = (table.columnWidths.sum() + 6 * (table.columnCount - 1)).dp
-        Row(Modifier.fillMaxWidth().horizontalScroll(horizontal)) {
-            LazyColumn(Modifier.width(contentWidth).heightIn(max = 300.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                itemsIndexed(table.cells) { row, cells ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        cells.forEachIndexed { column, text ->
-                            val style = tableCellTextStyle(base, table.styleAt(row, column))
-                            OutlinedTextField(text, { value ->
-                                if (value.length <= NoteTables.MAX_CELL_TEXT)
-                                    change { it.editCell(TableCellRef(table.id, row, column), value) }
-                            }, Modifier.width(table.columnWidths[column].dp).height(table.rowHeights[row].dp)
-                                .onFocusChanged { if (it.isFocused) cell = TableCellRef(table.id, row, column) }
-                                .menuDescription(t("Ячейка", "Cell") + " ${row + 1}, ${column + 1}"),
-                                textStyle = style, readOnly = !editable)
+            val horizontal = rememberScrollState()
+            val base = MaterialTheme.typography.bodyMedium
+            val contentWidth = (table.columnWidths.sum() + 6 * (table.columnCount - 1)).dp
+            Row(Modifier.fillMaxWidth().horizontalScroll(horizontal)) {
+                LazyColumn(Modifier.width(contentWidth).heightIn(max = 300.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    itemsIndexed(table.cells) { row, cells ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            cells.forEachIndexed { column, text ->
+                                val style = tableCellTextStyle(base, table.styleAt(row, column))
+                                OutlinedTextField(text, { value ->
+                                    if (value.length <= NoteTables.MAX_CELL_TEXT)
+                                        change { it.editCell(TableCellRef(table.id, row, column), value) }
+                                }, Modifier.width(table.columnWidths[column].dp).height(table.rowHeights[row].dp)
+                                    .onFocusChanged { if (it.isFocused) cell = TableCellRef(table.id, row, column) }
+                                    .menuDescription(t("Ячейка", "Cell") + " ${row + 1}, ${column + 1}"),
+                                    textStyle = style, readOnly = !editable)
+                            }
                         }
                     }
                 }
             }
         }
-    } }
+    }
 }
 
 @Composable
@@ -183,7 +188,11 @@ internal fun EditorSubtasks(subtasks: List<Subtask>, editable: Boolean,
 @Composable
 internal fun EditorDrawing(drawing: DrawingState, editable: Boolean, change: (DrawingState) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    TextButton(onClick = { open = !open }) { Text(t("Рисунок", "Drawing")) }
+    TextButton(onClick = { open = !open }) {
+        Icon(Icons.Default.Edit, null)
+        Text(if (drawing.present || open) t("Рисунок", "Drawing") else t("Добавить рисунок", "Add drawing"),
+            Modifier.padding(start = 8.dp))
+    }
     if (!open) return
     val document = drawing.document ?: InkDocument()
     var color by remember { mutableStateOf(0xff202124L) }

@@ -387,22 +387,24 @@ internal fun DesktopDropdownMenu(expanded: Boolean, dismiss: () -> Unit,
 internal fun Form(title: String, dismiss: () -> Unit, confirm: (() -> Unit)? = null,
     enabled: Boolean = true, confirmLabel: String = t("Сохранить", "Save"), scroll: Boolean = true,
     content: @Composable () -> Unit) {
-    DesktopOverlayTheme { AlertDialog(
-        onDismissRequest = dismiss,
-        title = { Text(title) },
-        text = {
-            val scrolling = if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier
-            Column(Modifier.fillMaxWidth().heightIn(max = 510.dp).onPreviewKeyEvent { key ->
-                if (confirm != null && enabled && key.type == KeyEventType.KeyDown && key.isCtrlPressed && key.key == Key.S) {
-                    confirm(); true
-                } else false
-            }.then(scrolling).padding(end = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
-        },
-        confirmButton = {
-            if (confirm != null) Button(onClick = confirm, enabled = enabled) { Text(confirmLabel) }
-            else TextButton(onClick = dismiss) { Text(t("Закрыть", "Close")) }
-        },
-        dismissButton = { if (confirm != null) TextButton(onClick = dismiss) { Text(t("Отмена", "Cancel")) } }
-    ) }
+    DesktopOverlayTheme {
+        AlertDialog(
+            onDismissRequest = dismiss,
+            title = { Text(title) },
+            text = {
+                val scrolling = if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier
+                Column(Modifier.fillMaxWidth().heightIn(max = 510.dp).onPreviewKeyEvent { key ->
+                    if (confirm != null && enabled && key.type == KeyEventType.KeyDown && key.isCtrlPressed && key.key == Key.S) {
+                        confirm(); true
+                    } else false
+                }.then(scrolling).padding(end = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+            },
+            confirmButton = {
+                if (confirm != null) Button(onClick = confirm, enabled = enabled) { Text(confirmLabel) }
+                else TextButton(onClick = dismiss) { Text(t("Закрыть", "Close")) }
+            },
+            dismissButton = { if (confirm != null) TextButton(onClick = dismiss) { Text(t("Отмена", "Cancel")) } }
+        )
+    }
 }

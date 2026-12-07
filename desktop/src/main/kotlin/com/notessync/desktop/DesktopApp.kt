@@ -45,6 +45,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ModalDrawerSheet
@@ -63,7 +64,6 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -394,10 +394,10 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         }.sortedWith(compareByDescending<NoteDto> { it.pinned == true }.thenByDescending { it.updatedAt }).toList()
     }
     val query = search.trim()
-    val matching = if (query.isEmpty()) eligible else key(query, eligible, access, library.notebooks) {
-        var matches by remember { mutableStateOf(emptyList<NoteDto>()) }
-        LaunchedEffect(Unit) {
-            matches = withContext(Dispatchers.Default) {
+    val searchMatches = if (query.isEmpty() || eligible.isEmpty()) eligible else {
+        val result = remember(query, eligible, access, library.notebooks) { mutableStateOf<List<NoteDto>?>(null) }
+        LaunchedEffect(result) {
+            result.value = withContext(Dispatchers.Default) {
                 val context = currentCoroutineContext()
                 val ignoreCase = query.any { it != ' ' && it !in '0'..'9' }
                 eligible.filter { note ->
@@ -407,8 +407,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 }
             }
         }
-        matches
+        result.value
     }
+    val matching = searchMatches.orEmpty()
 
     fun move(note: NoteDto, column: String?, position: QueueTarget? = null) {
         val parent = noteParent ?: return
@@ -661,7 +662,8 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         matching.filter { it.dayKey == day.toEpochDay() }
                             .sortedBy { if (canRead(it)) it.calendarTime?.minute ?: -1 else -1 }
                     } else matching
-                    if (visible.isEmpty()) EmptyState(t("Здесь пока пусто.", "Nothing here yet."))
+                    if (searchMatches == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    else if (visible.isEmpty()) EmptyState(t("Здесь пока пусто.", "Nothing here yet."))
                     val layout = if (calendar) NotesLayout.LIST else settings.layout
                     val locale = UiStrings.locale
                     val zone = ZoneId.systemDefault()

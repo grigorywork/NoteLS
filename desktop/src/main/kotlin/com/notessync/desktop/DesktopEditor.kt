@@ -493,29 +493,33 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             color = MaterialTheme.colorScheme.error)
         if (settings.formattingAtTop) formatToolbar()
         if (reload == null) {
-            visibleMedia.filter { inlinePhoto(it.mimeType) }.forEach { meta -> key(meta.syncId, meta.sha256) {
-                val original = PhotoDisplaySize(meta.displayWidthDp ?: PhotoDisplaySize.DEFAULT_WIDTH,
-                    meta.displayHeightDp ?: PhotoDisplaySize.DEFAULT_HEIGHT).bounded()
-                DesktopInlinePhoto(photoSizes[meta.syncId] ?: original, { openMedia(meta) },
-                    onResize = if (editMedia) ({ size ->
-                        photoSizes = if (size == original) photoSizes - meta.syncId else photoSizes + (meta.syncId to size)
-                    }) else null,
-                    onRemove = if (editMedia) ({
-                        photoSizes = photoSizes - meta.syncId
-                        removedMedia = removedMedia + meta.syncId
-                    }) else null,
-                    onExport = if (!busy) ({ export(meta) }) else null)
-            } }
-            pendingMedia.filter { it.mediaMime()?.let(::inlinePhoto) == true }.forEach { path -> key(path) {
-                DesktopInlinePhoto(newPhotoSizes[path] ?: PhotoDisplaySize(), { path },
-                    onResize = if (editMedia) ({ size ->
-                        newPhotoSizes = if (size == PhotoDisplaySize()) newPhotoSizes - path else newPhotoSizes + (path to size)
-                    }) else null,
-                    onRemove = if (editMedia) ({
-                        newPhotoSizes = newPhotoSizes - path
-                        pendingMedia = pendingMedia - path
-                    }) else null)
-            } }
+            visibleMedia.filter { inlinePhoto(it.mimeType) }.forEach { meta ->
+                key(meta.syncId, meta.sha256) {
+                    val original = PhotoDisplaySize(meta.displayWidthDp ?: PhotoDisplaySize.DEFAULT_WIDTH,
+                        meta.displayHeightDp ?: PhotoDisplaySize.DEFAULT_HEIGHT).bounded()
+                    DesktopInlinePhoto(photoSizes[meta.syncId] ?: original, { openMedia(meta) },
+                        onResize = if (editMedia) ({ size ->
+                            photoSizes = if (size == original) photoSizes - meta.syncId else photoSizes + (meta.syncId to size)
+                        }) else null,
+                        onRemove = if (editMedia) ({
+                            photoSizes = photoSizes - meta.syncId
+                            removedMedia = removedMedia + meta.syncId
+                        }) else null,
+                        onExport = if (!busy) ({ export(meta) }) else null)
+                }
+            }
+            pendingMedia.filter { it.mediaMime()?.let(::inlinePhoto) == true }.forEach { path ->
+                key(path) {
+                    DesktopInlinePhoto(newPhotoSizes[path] ?: PhotoDisplaySize(), { path },
+                        onResize = if (editMedia) ({ size ->
+                            newPhotoSizes = if (size == PhotoDisplaySize()) newPhotoSizes - path else newPhotoSizes + (path to size)
+                        }) else null,
+                        onRemove = if (editMedia) ({
+                            newPhotoSizes = newPhotoSizes - path
+                            pendingMedia = pendingMedia - path
+                        }) else null)
+                }
+            }
         }
         if (finding) {
             OutlinedTextField(query, { query = it; misses = false }, Modifier.fillMaxWidth(), singleLine = true,
