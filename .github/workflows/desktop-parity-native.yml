@@ -1,0 +1,133 @@
+name: Installed NoteLS editor on Windows and Fedora
+
+on:
+  push:
+    branches: [codex/notels-desktop-parity-native-20261207]
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  RELEASE_SOURCE: '46b4becdae354150e6f9309cb8d4a39adeb21c91'
+  WINDOWS_RUN: '47852845914'
+  FEDORA_RUN: '0'
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.WINDOWS_RUN }}
+          name: NoteLS-Windows-x64-setup-exe
+          path: candidate
+      - name: Install release and exercise inline content in its normal window
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $file = Get-Item candidate/NoteLS-1.10.87.exe
+          if ((Get-FileHash $file -Algorithm SHA256).Hash -ne '728e3599a58e96ee555ade3b58613db40f8747c94833405fe61f77747c8f9280') { throw 'Unexpected release EXE' }
+          $install = Start-Process -FilePath $file.FullName -ArgumentList '/qn /norestart' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw ('Installer returned ' + $install.ExitCode) }
+          $exe = Join-Path $env:ProgramFiles 'NoteLS\NoteLS.exe'
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'NoteLS visual fixture'
+          $data = Join-Path $env:LOCALAPPDATA 'NoteLS'
+          New-Item evidence -ItemType Directory -Force | Out-Null
+          $env:RELEASE_SOURCE | Set-Content -Encoding ascii evidence/source.txt
+          $env:WINDOWS_RUN | Set-Content -Encoding ascii evidence/build-run.txt
+          python scripts/desktop-fixture.py $data
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create fixture' }
+          java scripts/DesktopParityProbe.java $exe evidence
+          if ($LASTEXITCODE -ne 0) { throw 'Native editor interaction failed' }
+          python scripts/desktop-fixture.py $data --verify-width 192 --output evidence/retained.json
+          if ($LASTEXITCODE -ne 0) { throw 'Edited data differs after closing NoteLS' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-parity-windows-native
+          path: evidence/
+
+  fedora:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    container: fedora:44
+    timeout-minutes: 14
+    steps:
+      - name: Install native desktop verification tools
+        run: >-
+          dnf -qy install git tar gzip unzip findutils gtk3 xorg-x11-server-Xvfb xorg-x11-xauth
+          xdotool xprop openbox python3 dbus-daemon desktop-file-utils sqlite shadow-utils util-linux
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47790681381
+          name: NoteLS-Fedora-x86_64
+          path: previous
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.FEDORA_RUN }}
+          name: NoteLS-Fedora-x86_64
+          path: candidate
+      - name: Upgrade installed RPM and exercise inline content in its normal window
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' 'dd12da1afdd2eebcbd4bfc0068a773fdc8a074282bc20424f2f3b95f4acfa2ee' \
+            previous/notels-1.10.86-1.x86_64.rpm | sha256sum --check
+          printf '%s  %s\n' 'unavailable' candidate/notels-1.10.87-1.x86_64.rpm | sha256sum --check
+          test "$(cat candidate/source.txt)" = "$RELEASE_SOURCE"
+          dnf -qy install ./previous/notels-1.10.86-1.x86_64.rpm
+          binary=$(rpm -ql notels | awk '/\/bin\/NoteLS$/ { print }')
+          useradd --create-home note-proof
+          scratch=$(mktemp -d)
+          install -d -m 0700 "$scratch/runtime" "$scratch/data" "$scratch/evidence"
+          install -m 0644 scripts/desktop-fixture.py scripts/DesktopParityProbe.java "$scratch/"
+          chown -R note-proof:note-proof "$scratch"
+          runuser -u note-proof -- python3 "$scratch/desktop-fixture.py" "$scratch/data/NoteLS"
+          runuser -u note-proof -- env XDG_DATA_HOME="$scratch/data" XDG_RUNTIME_DIR="$scratch/runtime" \
+            dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' bash -euo pipefail -c '
+            openbox >/dev/null 2>&1 &
+            "$1" > "$2/evidence/previous.log" 2>&1 &
+            old=$!
+            window=$(timeout 30s xdotool search --sync --onlyvisible --name "^NoteLS$" | head -n 1)
+            test -n "$window"
+            xdotool windowactivate --sync "$window" key alt+F4
+            wait "$old"
+            ' bash "$binary" "$scratch"
+          runuser -u note-proof -- python3 "$scratch/desktop-fixture.py" "$scratch/data/NoteLS" \
+            --verify-width 216 --output "$scratch/evidence/before-upgrade.json"
+          dnf -qy upgrade ./candidate/notels-1.10.87-1.x86_64.rpm
+          rpm -q notels | tee "$scratch/evidence/installed-rpm.txt"
+          printf '%s\n' "$RELEASE_SOURCE" > "$scratch/evidence/source.txt"
+          printf '%s\n' "$FEDORA_RUN" > "$scratch/evidence/build-run.txt"
+          mkdir evidence
+          set +e
+          runuser -u note-proof -- env XDG_DATA_HOME="$scratch/data" XDG_RUNTIME_DIR="$scratch/runtime" JAVA_HOME="$JAVA_HOME" \
+            dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' bash -euo pipefail -c '
+            openbox >/dev/null 2>&1 &
+            timeout 150s "$JAVA_HOME/bin/java" "$2/DesktopParityProbe.java" "$1" "$2/evidence"
+            python3 "$2/desktop-fixture.py" "$2/data/NoteLS" --verify-width 192 --output "$2/evidence/retained.json"
+            ' bash "$binary" "$scratch"
+          status=$?
+          set -e
+          cp -a "$scratch/evidence/." evidence/
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-parity-fedora-native
+          path: evidence/
