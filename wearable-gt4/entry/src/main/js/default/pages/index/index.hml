@@ -1,0 +1,31 @@
+<div class="root">
+ <div class="panel" if="{{home}}">
+  <text class="title">NoteLS Lite</text>
+  <input type="button" class="wide" value="Заметки" onclick="notes"/>
+  <input type="button" class="wide" value="Задачи" onclick="tasks"/>
+  <text class="status">{{status}}</text>
+ </div>
+ <div class="panel" if="{{listing}}">
+  <text class="title">{{heading}} {{itemCount}}</text>
+  <list class="body"><list-item class="bodyitem"><text class="bodytext">{{itemText}}</text></list-item></list>
+  <div class="row"><input type="button" class="small" value="‹" onclick="prev"/><input type="button" class="small" value="+" onclick="newItem"/><input type="button" class="small" value="›" onclick="next"/></div>
+  <div class="row"><input type="button" class="small" value="Прав." onclick="editItem"/><input type="button" class="small" value="Удал." onclick="askDelete"/><input type="button" class="small" value="Домой" onclick="backHome"/></div>
+  <input if="{{isTask}}" type="button" class="wide2" value="{{toggleLabel}}" onclick="toggle"/>
+  <text class="status">{{status}}</text>
+ </div>
+ <div class="panel" if="{{editor}}">
+  <text class="sub">{{count}} • {{langLabel}}</text>
+  <text class="preview">{{preview}}</text>
+  <div class="row"><input type="button" class="key" value="{{keys[0]}}" onclick="k0"/><input type="button" class="key" value="{{keys[1]}}" onclick="k1"/><input type="button" class="key" value="{{keys[2]}}" onclick="k2"/></div>
+  <div class="row"><input type="button" class="key" value="{{keys[3]}}" onclick="k3"/><input type="button" class="key" value="{{keys[4]}}" onclick="k4"/><input type="button" class="key" value="{{keys[5]}}" onclick="k5"/></div>
+  <div class="row"><input type="button" class="small" value="{{langLabel}}" onclick="changeLanguage"/><input type="button" class="small" value="{{caseLabel}}" onclick="changeCase"/><input type="button" class="small" value="Пробел" onclick="space"/></div>
+  <div class="row"><input type="button" class="small" value="⌫" onclick="erase"/><input type="button" class="small" value="Отмена" onclick="cancel"/><input type="button" class="save" value="✓" onclick="save"/></div>
+  <text class="status">{{status}}</text>
+ </div>
+ <div class="panel" if="{{confirm}}">
+  <text class="title">Удалить запись?</text>
+  <input type="button" class="wide" value="Нет" onclick="noDelete"/>
+  <input type="button" class="wide" value="Удалить" onclick="deleteItem"/>
+  <text class="status">{{status}}</text>
+ </div>
+</div>
