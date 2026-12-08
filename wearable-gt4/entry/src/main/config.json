@@ -1,0 +1,44 @@
+{
+  "app": {
+    "bundleName": "com.notessync.wearable",
+    "vendor": "MSS9LN",
+    "version": {
+      "code": 1,
+      "name": "0.1.0"
+    },
+    "apiVersion": {
+      "compatible": 10,
+      "target": 10
+    }
+  },
+  "deviceConfig": {
+    "default": {}
+  },
+  "module": {
+    "deviceType": [
+      "liteWearable"
+    ],
+    "distro": {
+      "deliveryWithInstall": true,
+      "moduleName": "entry",
+      "moduleType": "entry"
+    },
+    "abilities": [
+      {
+        "name": "default",
+        "icon": "$media:icon",
+        "label": "NoteLS Lite",
+        "visible": true,
+        "type": "page"
+      }
+    ],
+    "js": [
+      {
+        "pages": [
+          "pages/index/index"
+        ],
+        "name": "default"
+      }
+    ]
+  }
+}
