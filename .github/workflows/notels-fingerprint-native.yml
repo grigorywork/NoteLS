@@ -12,6 +12,14 @@ jobs:
   fingerprint:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 35
+            target: google_apis
+          - api: 28
+            target: default
     env:
       ANDROID_RUN: '48657243507'
       EXPECTED_SOURCE: '2469801d9be66892ccc2aac2b8bd115a6ba39b34'
@@ -70,33 +78,20 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Enroll and unlock on Android 15
-        id: android15
+      - name: Enroll and unlock on Android API ${{ matrix.api }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
-          target: google_apis
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
           arch: x86_64
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
           script: >-
-            python3 scripts/release_fingerprint_probe.py --apk fingerprint-input/notels.apk --output fingerprint-evidence/api35 --notebook --resume-editor --protected-entries-negative
-      - name: Enroll and unlock on Android 9
-        if: ${{ !cancelled() && steps.bind.outcome == 'success' }}
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 28
-          target: default
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
-          script: >-
-            python3 scripts/release_fingerprint_probe.py --apk fingerprint-input/notels.apk --output fingerprint-evidence/api28 --notebook --resume-editor --protected-entries-negative
+            python3 scripts/release_fingerprint_probe.py --apk fingerprint-input/notels.apk --output fingerprint-evidence/api${{ matrix.api }} --notebook --resume-editor --protected-entries-negative
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-fingerprint-emulator-evidence
+          name: android-fingerprint-api${{ matrix.api }}-emulator-evidence
           path: fingerprint-evidence/
           if-no-files-found: warn

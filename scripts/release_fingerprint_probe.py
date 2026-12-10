@@ -131,6 +131,38 @@ def confirm_system_pin(root, settings):
     ui.adb("shell", "input", "keyevent", "ENTER")
 
 
+def api28_fingerprint_count():
+    report = json.loads(ui.adb("shell", "dumpsys", "fingerprint"))
+    assert report["service"] == "Fingerprint Manager", report
+    count, = [user["count"] for user in report["prints"] if user["id"] == 0]
+    assert type(count) is int and count in (0, 1), count
+    return count
+
+
+def finish_api28_sensor_contacts(budget):
+    contacts = 0
+    for _ in range(budget):
+        if api28_fingerprint_count() == 1:
+            break
+        dump = ui.adb("shell", "dumpsys", "window", "windows")
+        focused = re.search(r"(?m)^\s*mCurrentFocus=Window\{([0-9a-f]+ u0 com\.android\.settings/"
+                            r"(?:com\.android\.settings)?\.fingerprint\.FingerprintEnroll(Enrolling|Finish))\}\s*$", dump)
+        assert focused is not None, "Android 9 fingerprint enrollment no longer has focus"
+        if focused.group(2) == "Finish":
+            break
+        header = "Window{" + focused.group(1) + "}:"
+        windows = re.split(r"(?m)^[ \t]*Window #\d+ ", dump)
+        window, = [entry for entry in windows if entry.startswith(header + "\n")]
+        assert all(state in window for state in ("mHasSurface=true", "isReadyForDisplay()=true",
+                    "mDrawState=HAS_DRAWN", "mLastHidden=false", "isOnScreen=true", "isVisible=true")), (
+                        "Android 9 fingerprint enrollment is not drawn", window)
+        if contacts == 0:
+            (ui.OUT / "api28-enrolling-window.txt").write_text(focused.group(0).strip() + "\n" + window, encoding="utf-8")
+        fingerprint_touch()
+        contacts += 1
+    return contacts
+
+
 def enroll_in_settings(settings, api):
     # Stock English AOSP Settings. Android 9 uses its fingerprint-specific introduction button.
     done_label = "Fingerprint added"
@@ -148,7 +180,11 @@ def enroll_in_settings(settings, api):
             return "done"
         if system_pin_field(root, settings) is not None:
             return "pin"
-        if api == 35 and visible(root, "Set up Pixel Imprint") and button(root, "MORE") is not None:
+        pixel_imprint_intro = visible(root, "Set up Pixel Imprint") or any(
+            node.get("resource-id") == settings + ":id/footer_message_2" and "Pixel Imprint" in node.get("text", "")
+            for node in root.iter()
+        )
+        if api == 35 and pixel_imprint_intro and button(root, "MORE") is not None:
             return "more"
         if consent(root) is not None:
             return "consent"
@@ -158,17 +194,34 @@ def enroll_in_settings(settings, api):
 
     previous = None
     contacts = 0
+    observed_api28_find_sensor = False
+    if api == 28:
+        assert api28_fingerprint_count() == 0, "The Android 9 fixture must start without enrolled fingerprints"
     for _ in range(24):
+        unrecognized = False
+
         def ready(root):
+            nonlocal unrecognized
             current = stage(root)
             if current is None:
+                unrecognized = True
                 ET.ElementTree(root).write(ui.OUT / "enrollment-unrecognized.xml", encoding="utf-8")
-            return current is not None and (current == "contact" or current != previous)
+            return current is not None and (current in ("contact", "more") or current != previous)
 
-        root = ui.wait_for_root(settings,
-            ready, description="official fingerprint enrollment state after " + (previous or "launch"))
+        description = "official fingerprint enrollment state after " + (previous or "launch")
+        try:
+            root = ui.wait_for_root(settings, ready, description=description)
+        except AssertionError as error:
+            if not (observed_api28_find_sensor and not unrecognized and previous == "contact" and
+                    str(error).startswith(f"Fresh live control missing: {settings}: {description} (")):
+                raise
+            # Android 9 can lose accessibility here while Settings Enrolling stays focused and drawn.
+            contacts += finish_api28_sensor_contacts(24 - contacts)
+            root = ui.wait_for_control(done_label, package=settings)
         previous = stage(root)
         if previous == "done":
+            if api == 28:
+                assert api28_fingerprint_count() == 1, "Android 9 did not enroll exactly one fingerprint"
             ui.snapshot("01-system-fingerprint-enrolled", expected_package=settings, required_text=done_label)
             system_button(settings, "Done")
             return contacts
@@ -179,6 +232,8 @@ def enroll_in_settings(settings, api):
         elif previous == "consent":
             tap_node(consent(root))
         else:
+            if api == 28 and contacts == 0:
+                observed_api28_find_sensor = visible(root, "Touch the sensor")
             fingerprint_touch()
             contacts += 1
     raise AssertionError("Android Settings did not complete fingerprint enrollment")
