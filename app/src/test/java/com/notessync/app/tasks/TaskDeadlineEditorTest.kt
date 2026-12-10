@@ -2,12 +2,15 @@ package com.notessync.app.tasks
 
 import android.app.Application
 import android.app.AlarmManager
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
+import androidx.room.withTransaction
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.settings.*
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.*
 import org.junit.*
 import org.junit.Assert.*
@@ -86,5 +89,64 @@ class TaskDeadlineEditorTest {
         assertFalse(vm.setDeadlineAndStartCountdown(System.currentTimeMillis() - 1))
         assertEquals(selected, vm.taskDueAt)
         assertEquals(selected, vm.taskCountdownEndAt)
+    }
+
+    @Test fun `open editor adopts committed changes to the deadline without a save`() = runTest(dispatcher) {
+        val original = 1_900_000_001_234L
+        vm.chooseTaskDeadline(original)
+        vm.saveNow(force = true)
+        val dao = AppDatabase.get(app).noteDao()
+        val before = requireNotNull(dao.getById(vm.currentNoteId))
+        val edited = before.copy(taskDueAt = original + 60_000, updatedAt = before.updatedAt + 1)
+        dao.update(edited)
+        awaitDeadline(edited.taskDueAt)
+        dao.update(edited.copy(taskDueAt = null, updatedAt = edited.updatedAt + 1))
+        awaitDeadline(null)
+    }
+
+    @Test fun `start from a stale displayed deadline cannot commit or schedule a mismatched timer`() = runTest(dispatcher) {
+        val original = 1_900_000_001_234L
+        vm.chooseTaskDeadline(original)
+        vm.saveNow(force = true)
+        val db = AppDatabase.get(app)
+        val dao = db.noteDao()
+        val before = requireNotNull(dao.getById(vm.currentNoteId))
+        val edited = before.copy(taskDueAt = original + 60_000, updatedAt = before.updatedAt + 1)
+        db.withTransaction {
+            dao.update(edited)
+            withContext(Dispatchers.Main.immediate) {
+                assertEquals(original, vm.taskDueAt)
+                assertTrue(vm.startCountdownForTaskDeadline())
+            }
+        }
+        assertTrue(vm.flushOnExit())
+        assertEquals(edited, dao.getById(before.id))
+        assertNull(vm.taskCountdownEndAt)
+        assertTrue(shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.isEmpty())
+    }
+
+    @Test fun `a task completed concurrently receives neither the chosen deadline nor the timer`() = runTest(dispatcher) {
+        vm.onTitleChange(androidx.compose.ui.text.input.TextFieldValue("Task"))
+        vm.saveNow(force = true)
+        val db = AppDatabase.get(app)
+        val dao = db.noteDao()
+        val before = requireNotNull(dao.getById(vm.currentNoteId))
+        val completed = before.copy(isCompleted = true, taskCompletedAt = before.updatedAt, updatedAt = before.updatedAt + 1)
+        db.withTransaction {
+            dao.update(completed)
+            withContext(Dispatchers.Main.immediate) {
+                assertFalse(vm.isCompleted)
+                assertTrue(vm.setDeadlineAndStartCountdown(1_900_000_001_234L))
+            }
+        }
+        assertTrue(vm.flushOnExit())
+        assertEquals(completed, dao.getById(before.id))
+        assertNull(vm.taskDueAt)
+        assertNull(vm.taskCountdownEndAt)
+        assertTrue(shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.isEmpty())
+    }
+
+    private suspend fun awaitDeadline(expected: Long?) = withContext(Dispatchers.Default) {
+        withTimeout(15_000) { snapshotFlow { vm.taskDueAt }.first { it == expected } }
     }
 }

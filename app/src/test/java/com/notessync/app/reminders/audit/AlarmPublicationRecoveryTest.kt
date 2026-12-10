@@ -77,4 +77,21 @@ class AlarmPublicationRecoveryTest {
         assertEquals(setOf(rows[0].id),targetIds());assertTrue(recovery.getBoolean("pending",false));assertEquals(0L,recovery.getLong("cursor",-1))
         for(row in rows)assertEquals(row,db.noteDao().getById(row.id))
     }
+
+    @Test fun `only an accepted current timer can still publish after its target passes`() = runBlocking<Unit> {
+        val target = System.currentTimeMillis() - 1
+        val task = NoteEntity(title = "Deadline already reached", isTask = true, taskDueAt = target,
+            taskCountdownEndAt = target, taskCountdownMillis = 50).let { it.copy(id = db.noteDao().upsert(it)) }
+        val ids = setOf(task.id)
+        val accepted = AlarmReconciler.AcceptedTimer(task.id, task.syncId, target)
+
+        AlarmReconciler.refreshNotes(app, db, ids)
+        AlarmReconciler.refreshNotes(app, db, ids, accepted.copy(target = target + 1))
+        assertTrue(targetIds().isEmpty())
+
+        AlarmReconciler.refreshNotes(app, db, ids, accepted)
+        val intent = shadowOf(shadowOf(alarms).scheduledAlarms.single().operation).savedIntent
+        assertEquals(target, intent.getLongExtra(ReminderReceiver.EXTRA_EXPECTED_AT, -1))
+        assertTrue(intent.getBooleanExtra(ReminderReceiver.EXTRA_IS_TIMER, false))
+    }
 }

@@ -24,4 +24,5 @@ internal fun mergeExternalTaskTiming(local: NoteEntity, previous: NoteEntity?, f
 internal fun NoteEntity.withTaskMetadata(value: com.notessync.app.data.local.model.TaskMetadataSnapshot) = copy(
     isTask = value.isTask, isCompleted = value.isCompleted, taskElapsedMillis = value.taskElapsedMillis,
     taskTimerStartedAt = value.taskTimerStartedAt, taskCountdownMillis = value.taskCountdownMillis,
-    taskCountdownEndAt = value.taskCountdownEndAt, taskCompletedAt = value.taskCompletedAt, reminderAt = value.reminderAt)
+    taskCountdownEndAt = value.taskCountdownEndAt, taskCompletedAt = value.taskCompletedAt, reminderAt = value.reminderAt,
+    taskDueAt = value.taskDueAt)

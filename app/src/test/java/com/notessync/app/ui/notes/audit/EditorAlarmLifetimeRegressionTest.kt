@@ -53,4 +53,24 @@ class EditorAlarmLifetimeRegressionTest {
         val alarms = app.getSystemService(AlarmManager::class.java)
         assertEquals("Closing the editor must not lose a committed requested reminder", 1, shadowOf(alarms).scheduledAlarms.size)
     }
+
+    @Test fun `rejected deadline request does not drop a previously accepted duration alarm`() = runTest(dispatcher) {
+        val note = NoteEntity(title = "Fixture task", isTask = true).let { it.copy(id = db.noteDao().upsert(it)) }
+        val entered = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>()
+        lateinit var timing: EditorTaskTiming
+        timing = EditorTaskTiming(app, scope, { true }, { false }, { false }, { note.id },
+            persist = {
+                entered.complete(Unit); release.await()
+                db.noteDao().update(note.copy(taskCountdownEndAt = timing.taskCountdownEndAt)); true
+            }, report = {}, parentSyncId = { note.syncId })
+        timing.startCountdown(3_600_000)
+        entered.await()
+        val target = timing.taskCountdownEndAt
+        assertNotNull(target)
+        assertTrue(timing.startDeadlineCountdown(requireNotNull(target) + 3_600_000) { _, _ -> false })
+        release.complete(Unit)
+        timing.awaitIdle()
+        assertEquals(target, db.noteDao().getById(note.id)!!.taskCountdownEndAt)
+        assertEquals(1, shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.size)
+    }
 }

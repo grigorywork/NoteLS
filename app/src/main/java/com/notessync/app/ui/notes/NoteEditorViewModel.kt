@@ -455,6 +455,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
                         // Cache only what Room committed; a local accepted control can still be waiting to save.
                         lastSavedNote = committed
                         adoptTaskTiming(local, merged)
+                        if (taskDueAt == previous.taskDueAt) taskDueAt = committed.taskDueAt
                     }
                 }
         } catch (cancel: CancellationException) { throw cancel }
@@ -617,7 +618,11 @@ class NoteEditorViewModel @JvmOverloads constructor(
     }
 
     private data class TransformCommit(val source: com.notessync.app.ai.EditorTransformSource, val result: String)
-    private suspend fun persistNow(force: Boolean, transform: TransformCommit? = null, moveToDay: Long? = null): Boolean {
+    private data class DeadlineCountdown(val expectedDeadline: Long?, val target: Long, val remaining: Long,
+        val stillCurrent: () -> Boolean)
+
+    private suspend fun persistNow(force: Boolean, transform: TransformCommit? = null, moveToDay: Long? = null,
+        deadlineCountdown: DeadlineCountdown? = null): Boolean {
         if (deleted) return false
         if (!force && !exists && title.isBlank() && contentField.text.isBlank() && !hasTables && !hasSubtasks && !hasDrawing) return true
 
@@ -696,6 +701,13 @@ class NoteEditorViewModel @JvmOverloads constructor(
             val fresh = if (exists) noteDao.getById(currentNoteId) else null
             if (exists && (fresh == null || fresh.isDeleted || fresh.isPurged || fresh.syncId != syncId)) { deleted = true; return@withTransaction false }
             if (fresh != null && !NoteActions(app, db).canAccess(fresh)) { accessDenied = true; return@withTransaction false }
+            if (deadlineCountdown != null) {
+                if (!deadlineCountdown.stillCurrent()) return@withTransaction false
+                if (fresh != null && (!fresh.isTask || fresh.isCompleted ||
+                        (fresh.taskDueAt != deadlineCountdown.expectedDeadline && fresh.taskDueAt != deadlineCountdown.target))) {
+                    return@withTransaction false
+                }
+            }
             val freshBook = fresh?.notebookId?.let { db.notebookDao().getById(it) }
             val privateParent = freshBook?.takeIf { it.isDiary }
             // An external move/deletion wins over stale editor metadata, unless the user chose a destination.
@@ -722,12 +734,20 @@ class NoteEditorViewModel @JvmOverloads constructor(
                 }
                 baseNote = baseNote.copy(content = replacement, textFormat = withContext(Dispatchers.Default) { transformedFormat!!.encode() })
             }
-            accepted = true; acceptedNotebook = targetBook
             val local = baseNote.copy(tablesData = encodedTables, isPinned = fresh?.isPinned ?: false,
                 notebookId = targetId)
             val merged = mergeEditorNote(local, previous, fresh).let {
-                if (moveToDay == null) it else it.copy(dayKey = moveToDay)
+                when {
+                    deadlineCountdown != null -> {
+                        if (!it.isTask || it.isCompleted) return@withTransaction false
+                        it.copy(taskDueAt = deadlineCountdown.target, taskCountdownMillis = deadlineCountdown.remaining,
+                            taskCountdownEndAt = deadlineCountdown.target)
+                    }
+                    moveToDay != null -> it.copy(dayKey = moveToDay)
+                    else -> it
+                }
             }
+            accepted = true; acceptedNotebook = targetBook
             val note = if (fresh == null) merged else merged.copy(createdAt = fresh.createdAt, isProtected = fresh.isProtected,
                 passwordHash = fresh.passwordHash, passwordSalt = fresh.passwordSalt, updatedAt = nextChangeTimestamp(fresh.updatedAt, now))
             val freshSubtasks = if (exists) db.subtaskDao().get(currentNoteId).map { it.item() } else emptyList()
@@ -758,6 +778,10 @@ class NoteEditorViewModel @JvmOverloads constructor(
                     fresh?.isTask != note.isTask || fresh?.isCompleted != note.isCompleted) &&
                 (fresh?.reminderAt != null || fresh?.taskCountdownEndAt != null || note.reminderAt != null || note.taskCountdownEndAt != null)) {
                 com.notessync.app.reminders.AlarmReconciler.requireRecovery(app)
+            }
+            if (deadlineCountdown?.stillCurrent() == false) {
+                accepted = false
+                return@withTransaction false
             }
             val writtenId = if (exists) {
                 noteDao.update(note)
@@ -1098,16 +1122,30 @@ class NoteEditorViewModel @JvmOverloads constructor(
     fun countdownFinishedNow(now: Long = System.currentTimeMillis()) = timing.countdownFinishedNow(now)
     fun startCountdownUntil(target: Long) = timing.startCountdownUntil(target)
 
-    fun startCountdownForTaskDeadline(): Boolean = taskDueAt?.let(timing::startCountdownUntil) == true
+    fun startCountdownForTaskDeadline(): Boolean {
+        val target = taskDueAt ?: return false
+        return startDeadlineCountdown(target, expectedDeadline = lastSavedNote?.taskDueAt)
+    }
 
     fun setDeadlineAndStartCountdown(target: Long): Boolean {
-        if (!isReady || isClosing || accessDenied || !isTask || !com.notessync.app.ui.tasks.TaskDeadlines.valid(target)) return false
-        val previous = taskDueAt
-        // The existing timer command saves both fields before scheduling the alarm.
-        taskDueAt = target
-        if (timing.startCountdownUntil(target)) return true
-        taskDueAt = previous
-        return false
+        if (!com.notessync.app.ui.tasks.TaskDeadlines.valid(target)) return false
+        return startDeadlineCountdown(target, expectedDeadline = lastSavedNote?.taskDueAt)
+    }
+
+    private fun startDeadlineCountdown(target: Long, expectedDeadline: Long?): Boolean {
+        val displayedDeadline = taskDueAt
+        return timing.startDeadlineCountdown(target) { remaining, current ->
+            protection.awaitIdle()
+            saveMutex.withLock {
+                val stillCurrent = { current() && taskDueAt == displayedDeadline && editorAccessible(ProtectionSession.state.value) }
+                val saved = stillCurrent() && persistNow(force = true,
+                    deadlineCountdown = DeadlineCountdown(expectedDeadline, target, remaining, stillCurrent))
+                if (!saved && current() && !isClosing && editorAccessible(ProtectionSession.state.value)) {
+                    message = EditorMessage.SAVE_CONFLICT
+                }
+                saved
+            }
+        }
     }
     fun startCountdown(durationMillis: Long) = timing.startCountdown(durationMillis)
     fun pauseCountdown() = timing.pauseCountdown()

@@ -117,7 +117,8 @@ fun NoteEditorScreen(
     boardCard: Boolean = false
 ) {
     val scope = rememberCoroutineScope()
-    val ui = remember(viewModel) { EditorUiState() }
+    val countdownDeadlineOpen = rememberSaveable(viewModel) { mutableStateOf(false) }
+    val ui = remember(viewModel, countdownDeadlineOpen) { EditorUiState(countdownDeadlineOpen) }
     val selectionToolbar = ui.selectionToolbar
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }

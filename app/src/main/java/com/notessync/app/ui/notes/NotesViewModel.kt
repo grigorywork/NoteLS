@@ -383,6 +383,7 @@ class NotesViewModel @JvmOverloads constructor(
         active: () -> Boolean
     ) {
         viewModelScope.launch {
+            var acceptedTimer: com.notessync.app.reminders.AlarmReconciler.AcceptedTimer? = null
             val changed = db.withTransaction {
                 val session = ProtectionSession.state.value
                 val fresh = readBoardTask(owner, card, objectId, active) ?: return@withTransaction false
@@ -418,9 +419,13 @@ class NotesViewModel @JvmOverloads constructor(
                 com.notessync.app.reminders.AlarmReconciler.requireRecovery(getApplication())
                 if (!active() || ProtectionSession.state.value !== session ||
                     (command is BoardCountdown.StartUntil && command.at <= System.currentTimeMillis())) return@withTransaction false
-                noteDao.setBoardCountdown(card.id, card.syncId, owner.id, remaining, target, now, card.taskDueAt, newDeadline) == 1
+                val saved = noteDao.setBoardCountdown(card.id, card.syncId, owner.id, remaining, target, now, card.taskDueAt, newDeadline) == 1
+                if (saved && command is BoardCountdown.StartUntil) {
+                    acceptedTimer = com.notessync.app.reminders.AlarmReconciler.AcceptedTimer(card.id, card.syncId, command.at)
+                }
+                saved
             }
-            if (changed) com.notessync.app.reminders.AlarmReconciler.refreshNotes(getApplication(), db, setOf(card.id))
+            if (changed) com.notessync.app.reminders.AlarmReconciler.refreshNotes(getApplication(), db, setOf(card.id), acceptedTimer)
         }
     }
 
