@@ -148,6 +148,8 @@ def enroll_in_settings(settings, api):
             return "done"
         if system_pin_field(root, settings) is not None:
             return "pin"
+        if api == 35 and visible(root, "Set up Pixel Imprint") and button(root, "MORE") is not None:
+            return "more"
         if consent(root) is not None:
             return "consent"
         if any(visible(root, label) for label in sensor_labels):
@@ -157,9 +159,14 @@ def enroll_in_settings(settings, api):
     previous = None
     contacts = 0
     for _ in range(24):
+        def ready(root):
+            current = stage(root)
+            if current is None:
+                ET.ElementTree(root).write(ui.OUT / "enrollment-unrecognized.xml", encoding="utf-8")
+            return current is not None and (current == "contact" or current != previous)
+
         root = ui.wait_for_root(settings,
-            lambda root: stage(root) is not None and (stage(root) == "contact" or stage(root) != previous),
-            description="official fingerprint enrollment state")
+            ready, description="official fingerprint enrollment state after " + (previous or "launch"))
         previous = stage(root)
         if previous == "done":
             ui.snapshot("01-system-fingerprint-enrolled", expected_package=settings, required_text=done_label)
@@ -167,6 +174,8 @@ def enroll_in_settings(settings, api):
             return contacts
         if previous == "pin":
             confirm_system_pin(root, settings)
+        elif previous == "more":
+            tap_node(button(root, "MORE"))
         elif previous == "consent":
             tap_node(consent(root))
         else:
@@ -405,6 +414,7 @@ def main():
     except Exception:
         failed = True
         for name, command in (("activity", ("shell", "dumpsys", "activity", "activities")),
+                              ("window", ("shell", "dumpsys", "window", "windows")),
                               ("crash", ("shell", "logcat", "-b", "crash", "-d"))):
             try:
                 (ui.OUT / f"failure-{name}.txt").write_text(ui.adb(*command), encoding="utf-8")
