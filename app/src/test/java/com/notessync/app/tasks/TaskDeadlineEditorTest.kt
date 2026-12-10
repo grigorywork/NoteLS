@@ -2,7 +2,6 @@ package com.notessync.app.tasks
 
 import android.app.Application
 import android.app.AlarmManager
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.room.withTransaction
@@ -10,7 +9,6 @@ import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.settings.*
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.*
 import org.junit.*
 import org.junit.Assert.*
@@ -146,7 +144,14 @@ class TaskDeadlineEditorTest {
         assertTrue(shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.isEmpty())
     }
 
-    private suspend fun awaitDeadline(expected: Long?) = withContext(Dispatchers.Default) {
-        withTimeout(15_000) { snapshotFlow { vm.taskDueAt }.first { it == expected } }
+    private suspend fun awaitDeadline(expected: Long?) {
+        // This ViewModel test has no Compose view to dispatch global snapshot notifications.
+        val observed = withContext(Dispatchers.IO) {
+            withTimeoutOrNull(15_000) {
+                while (vm.taskDueAt != expected) delay(10)
+                true
+            }
+        }
+        assertTrue("Expected the open editor deadline $expected, read ${vm.taskDueAt}", observed == true)
     }
 }

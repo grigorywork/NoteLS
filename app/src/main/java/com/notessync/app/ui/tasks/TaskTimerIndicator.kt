@@ -176,7 +176,7 @@ fun CountdownIndicator(
                 .then(if (rotation == null) Modifier else Modifier.graphicsLayer { rotationZ = rotation.value })
         )
     }
-    val timerText: @Composable () -> Unit = {
+    val timerText: @Composable (Modifier) -> Unit = { textModifier ->
         val style = when {
             wrapClock -> MaterialTheme.typography.labelSmall
             compact -> MaterialTheme.typography.labelMedium
@@ -188,13 +188,16 @@ fun CountdownIndicator(
             maxLines = if (compact && !wrapClock) 1 else Int.MAX_VALUE,
             overflow = if (wrapClock) TextOverflow.Clip else TextOverflow.Ellipsis,
             color = color,
-            modifier = Modifier.padding(start = if (wrapClock) 0.dp else if (compact) 3.dp else 6.dp)
+            modifier = textModifier.padding(start = if (wrapClock) 0.dp else if (compact) 3.dp else 6.dp)
                 .semantics { contentDescription = fullClock }
         )
     }
     if (wrapClock) {
         FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(2.dp)) { timerIcon(); timerText() }
-    } else Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) { timerIcon(); timerText() }
+            verticalArrangement = Arrangement.spacedBy(2.dp)) { timerIcon(); timerText(Modifier) }
+    } else Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        timerIcon()
+        timerText(if (deadlineCountdown) Modifier.weight(1f) else Modifier)
+    }
 }
 
