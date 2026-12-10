@@ -130,14 +130,15 @@ def fingerprint_touch():
     assert ui.adb("emu", "finger", "remove").strip() == "OK", "Emulator did not release fingerprint contact"
 
 
-def system_pin_field(root, settings):
+def system_pin_field(root, package):
+    field_id = "lockPassword" if package == SYSTEM_UI else "password_entry"
     return next((field for field in field_nodes(root, password=True)
-                 if field.get("resource-id") == settings + ":id/password_entry"), None)
+                 if field.get("resource-id") == package + ":id/" + field_id), None)
 
 
-def confirm_system_pin(root, settings):
-    field = system_pin_field(root, settings)
-    assert field is not None, "Missing Android Settings PIN field"
+def confirm_system_pin(root, package):
+    field = system_pin_field(root, package)
+    assert field is not None, "Missing Android device PIN field"
     tap_node(field)
     ui.adb("shell", "input", "text", PIN)
     ui.adb("shell", "input", "keyevent", "ENTER")
@@ -310,6 +311,24 @@ def background_to_launcher(home):
     ui.wait_for_root(home, lambda root: True, description="Android launcher is in the foreground")
 
 
+def confirm_quick_note_device_pin(settings):
+    def use_pin(root):
+        candidate = button(root, "Use PIN")
+        return (root.get("root-package") == SYSTEM_UI and visible(root, ENTRY) and candidate is not None and
+                candidate.get("resource-id") == SYSTEM_UI + ":id/button_use_credential")
+
+    def pin_field(root):
+        package = root.get("root-package")
+        return package in (settings, SYSTEM_UI) and system_pin_field(root, package) is not None
+
+    root = ui.wait_for_root(None, lambda root: pin_field(root) or use_pin(root),
+                           description="Android credential confirmation for Quick Note")
+    if use_pin(root):
+        tap_node(button(root, "Use PIN"))
+        root = ui.wait_for_root(SYSTEM_UI, pin_field, description="SystemUI device PIN field")
+    confirm_system_pin(root, root.get("root-package"))
+
+
 def verify_app_and_quick_note(home, settings, resume_editor):
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     launch_main()
@@ -344,9 +363,7 @@ def verify_app_and_quick_note(home, settings, resume_editor):
     ui.tap_when_ready(FINGER_BUTTON)
     biometric_prompt(ENTRY)
     system_button(SYSTEM_UI, PHONE_PASSWORD)
-    pin_root = ui.wait_for_root(settings, lambda root: system_pin_field(root, settings) is not None,
-                                description="Android credential confirmation for Quick Note")
-    confirm_system_pin(pin_root, settings)
+    confirm_quick_note_device_pin(settings)
     ui.snapshot("07-quick-note-unlocked-by-device-pin", expected_package=ui.PACKAGE, required_text=QUICK_INPUT)
 
 
