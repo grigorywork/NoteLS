@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           chown -R notels-build:notels-build "$GITHUB_WORKSPACE" "$GRADLE_USER_HOME"
-          runuser -u notels-build -- env JAVA_HOME="$JAVA_HOME" PATH="$PATH" GRADLE_USER_HOME="$GRADLE_USER_HOME" \
+          runuser -u notels-build -- env LANG=C.UTF-8 LC_ALL=C.UTF-8 JAVA_HOME="$JAVA_HOME" PATH="$PATH" GRADLE_USER_HOME="$GRADLE_USER_HOME" \
             dbus-run-session -- bash -euo pipefail -c '
             export XDG_RUNTIME_DIR=$(mktemp -d)
             export XDG_DATA_HOME=$(mktemp -d)
