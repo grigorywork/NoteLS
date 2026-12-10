@@ -189,7 +189,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     var finding by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var misses by remember { mutableStateOf(false) }
-    var preview by remember(note) { mutableStateOf(false) }
+    var fullPreview by remember(note) { mutableStateOf(false) }
+    val preview = fullPreview && !compact
     var tableMenu by remember(note) { mutableStateOf(false) }
     var createTable by remember(note) { mutableStateOf(false) }
     var transform by remember(note) { mutableStateOf<TransformSelection?>(null) }
@@ -417,8 +418,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             }
             EditorTool(if (preview) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                 if (preview) t("Вернуться к тексту", "Back to text") else t("Чтение", "Reading view")) {
-                preview = !preview
-                if (preview) finding = false
+                fullPreview = !preview
+                if (fullPreview) finding = false
             }
             if (!preview) EditorTool(Icons.Default.Search, t("Найти в тексте", "Find in text"), active = finding) { finding = !finding }
             if (settings.showTables && initial.tables != null) Box {
@@ -506,8 +507,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         }
         if (error || !encodable) Text(t("Достигнут предел содержимого.", "The content limit was reached."),
             color = MaterialTheme.colorScheme.error)
-        if (settings.formattingAtTop) formatToolbar()
-        if (reload == null) {
+        if (!compact && settings.formattingAtTop) formatToolbar()
+        if (!compact && reload == null) {
             visibleMedia.filter { inlinePhoto(it.mimeType) }.forEach { meta ->
                 key(meta.syncId, meta.sha256) {
                     val original = PhotoDisplaySize(meta.displayWidthDp ?: PhotoDisplaySize.DEFAULT_WIDTH,
@@ -536,7 +537,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 }
             }
         }
-        if (finding) {
+        if (!compact && finding) {
             OutlinedTextField(query, { query = it; misses = false }, Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text(t("Поиск по тексту", "Find in text")) }, isError = misses)
             TextButton(enabled = query.isNotEmpty(), onClick = {
@@ -559,7 +560,14 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             if (key.type != KeyEventType.KeyDown || !key.isCtrlPressed) false else when (key.key) {
                 Key.Z -> if (settings.editorHistory) { undo(key.isShiftPressed); true } else false
                 Key.Y -> if (settings.editorHistory) { undo(true); true } else false
-                Key.F -> if (preview) false else { finding = true; true }
+                Key.F -> if (preview) false else {
+                    if (compact) {
+                        fullPreview = false
+                        expanded = true
+                    }
+                    finding = true
+                    true
+                }
                 else -> false
             }
         }
@@ -597,11 +605,12 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                         val selection = EditorSelection(start + value.selection.start, start + value.selection.end)
                         draft = draft.copy(cursor = draft.cursor.copy(content = selection))
                     } else changeBody(value)
-                }, Modifier.fillMaxWidth().heightIn(max = 240.dp).focusRequester(bodyFocus).then(shortcuts),
-                minLines = if (compact) 3 else 5, maxLines = 12, readOnly = readOnlyBody, visualTransformation = formatting,
+                }, Modifier.fillMaxWidth().heightIn(max = if (compact) 168.dp else 240.dp).focusRequester(bodyFocus).then(shortcuts),
+                minLines = if (compact) 3 else 5, maxLines = if (compact) 6 else 12,
+                readOnly = readOnlyBody, visualTransformation = formatting,
                 label = { Text(t("Текст", "Text")) })
         }
-        if (page != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (!compact && page != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(enabled = page.start > 0, onClick = { turnPage(0) }) {
                 Text(t("В начало текста", "Start of text"))
             }
@@ -615,8 +624,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 turnPage(documentWindow(draft.content, draft.content.length, backwards = true) { true }.start)
             }) { Text(t("В конец текста", "End of text")) }
         }
-        if (!settings.formattingAtTop) formatToolbar()
-        if (settings.showTables && initial.tables != null) {
+        if (!compact && !settings.formattingAtTop) formatToolbar()
+        if (!compact && settings.showTables && initial.tables != null) {
             EditorTables(draft.tables, !readOnly && !busy && !preview, createTable, { createTable = false }) { edit ->
                 modify { it.copy(tables = edit(it.tables)) }
             }
@@ -637,6 +646,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                     Text(t("Выберите другое время для этой даты.", "Choose a different time for this date."))
                 }) else null,
                 label = { Text(t("Время срока", "Deadline time") + " · HH:mm") })
+        }
+        if (!compact && task) {
             if (settings.showTaskPriorities) {
                 Choice(TaskPriority.from(priority).label, TaskPriority.entries.map { it.value to it.label },
                     enabled = !readOnly && !busy) { priority = it }
@@ -672,7 +683,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 }
             }
         }
-        if (reminderOpen || !readOnly && note?.isCompleted != true) {
+        if ((!compact || !validReminder) && (reminderOpen || !readOnly && note?.isCompleted != true)) {
             TextButton(onClick = { reminderOpen = !reminderOpen }) { Text(t("Напоминание", "Reminder")) }
             if (reminderOpen) {
                 val reminderReadOnly = readOnly || note?.isCompleted == true
@@ -687,6 +698,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                     color = MaterialTheme.colorScheme.error)
             }
         }
+        if (compact) return@EditorPage
         Choice((if (task) t("Цвет карточки", "Card color") else t("Фон заметки", "Note background")) + " · " +
             (taskColorOptionOrNull(color)?.label ?: t("По умолчанию", "Default")),
             listOf("" to t("По умолчанию", "Default")) + taskColorOptions.map { it.key to it.label },
@@ -849,7 +861,7 @@ private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save:
             true
         } else false
     }
-    val panel = if (compact) Modifier.padding(16.dp).sizeIn(maxWidth = 700.dp, maxHeight = 650.dp)
+    val panel = if (compact) Modifier.padding(16.dp).sizeIn(maxWidth = 620.dp, maxHeight = 500.dp)
         .fillMaxSize().shadow(16.dp, MaterialTheme.shapes.large) else Modifier.fillMaxSize()
     val probePanel = if (boardProbe == null) Modifier else Modifier.onGloballyPositioned {
         boardProbe.editorPanel = it.boundsInRoot()
@@ -874,12 +886,12 @@ private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save:
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Назад", "Back"), Modifier.size(20.dp))
                 }
             }, actions = {
-                historyActions()
+                if (!compact) historyActions()
                 if (resize != null) {
                     val probeResize = if (boardProbe == null) Modifier else Modifier.onGloballyPositioned {
                         boardProbe.editorResize = it.boundsInRoot()
                     }
-                    TextButton(onClick = resize, modifier = probeResize) {
+                    TextButton(onClick = resize, modifier = probeResize, enabled = canGoBack) {
                         Text(if (compact) t("Развернуть", "Expand") else t("Свернуть", "Collapse"))
                     }
                 }

@@ -153,7 +153,11 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
     }
     until("The native click did not open the task editor") { geometry.editorId == register }
-    fun compactEditor() = !geometry.editorPanel.isEmpty && geometry.editorPanel.width < geometry.viewport.width
+    fun compactEditor(): Boolean {
+        val panel = geometry.editorPanel
+        return !panel.isEmpty && panel.width < geometry.viewport.width &&
+            panel.width <= 622 * transform.scaleX && panel.height <= 502 * transform.scaleY
+    }
     until("The task editor did not open compactly over the board") {
         compactEditor() && !geometry.editorResize.isEmpty && geometry.lanes.values.any { !it.isEmpty }
     }
