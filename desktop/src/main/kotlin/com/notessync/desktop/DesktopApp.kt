@@ -626,7 +626,9 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         BoardView(board, taskList, ::openNote, ::move,
                             onNew = { newEntry(true, it) },
                             onColumn = { overlay = Overlay.ColumnEdit(it) },
-                            orderColumn = { column, offset -> perform(forBook = noteParent) { commands.orderColumn(noteParent, objectId, column, offset) } },
+                            orderColumn = { column, destination -> perform(forBook = noteParent) {
+                                commands.orderColumn(noteParent, objectId, column, destination)
+                            } },
                             onDeleteColumn = { overlay = Overlay.ColumnDelete(noteParent, objectId, it) },
                             onDone = { note -> perform(forNote = note.syncId) { commands.toggleDone(note) } },
                             enabled = !writing && !minimized && overlay == null, animate = settings.animations,

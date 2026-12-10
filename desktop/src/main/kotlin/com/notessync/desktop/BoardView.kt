@@ -60,7 +60,10 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.isPrimaryPressed
@@ -199,6 +202,7 @@ internal class BoardGeometry {
     var origin = Offset.Zero
     var viewport = Rect.Zero
     var draggedId: String? = null
+    var draggedColumnId: String? = null
     var editorId: String? = null
     var editorPanel = Rect.Zero
     var editorResize = Rect.Zero
@@ -210,6 +214,7 @@ internal class BoardGeometry {
     var editorDeadlineTimeFocused = false
     var editorTitle: String? = null
     val lanes = mutableMapOf<String?, Rect>()
+    val columnGrips = mutableMapOf<String, Rect>()
     val lists = mutableMapOf<String?, BoardList>()
     val cards = mutableMapOf<Pair<String?, String>, BoardCardBounds>()
     val titles = mutableMapOf<Pair<String?, String>, Rect>()
@@ -217,6 +222,13 @@ internal class BoardGeometry {
 
     fun source(point: Offset) = handles.entries.firstOrNull { it.value.contains(point) }?.key
         ?: titles.entries.firstOrNull { it.value.contains(point) }?.key
+
+    fun columnTarget(point: Offset, source: String, columns: Set<String>): String? {
+        if (!viewport.contains(point)) return null
+        return lanes.entries.firstNotNullOfOrNull { (id, bounds) ->
+            id?.takeIf { it != source && it in columns && bounds.contains(point) }
+        }
+    }
 
     fun drop(point: Offset, dragged: NoteDto, columns: Map<String, BoardColumn>): BoardTarget? {
         if (!viewport.contains(point)) return null
@@ -235,7 +247,7 @@ internal class BoardGeometry {
 @Composable
 internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDto) -> Unit,
     onMove: (NoteDto, String?, QueueTarget?) -> Unit, onNew: (String?) -> Unit,
-    onColumn: (BoardColumn) -> Unit, orderColumn: (BoardColumn, Int) -> Unit, onDeleteColumn: (BoardColumn) -> Unit,
+    onColumn: (BoardColumn) -> Unit, orderColumn: (String, String) -> Unit, onDeleteColumn: (BoardColumn) -> Unit,
     onDone: (NoteDto) -> Unit,
     enabled: Boolean, animate: Boolean, geometry: BoardGeometry, active: Boolean, horizontal: LazyListState, showPriority: Boolean,
     extraActions: (NoteDto) -> List<Pair<String, () -> Unit>>) {
@@ -246,15 +258,20 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
         }
     }
     val unplacedLabel = unplaced()
-    val lanes = remember(board, unplacedLabel) {
-        board.visibleColumns().map { Lane(it.id, it.name, it) } + Lane(null, unplacedLabel, null)
+    val columns = remember(board) { board.visibleColumns() }
+    val lanes = remember(columns, unplacedLabel) {
+        columns.map { Lane(it.id, it.name, it) } + Lane(null, unplacedLabel, null)
     }
+    val latestColumnIds by rememberUpdatedState(remember(columns) { columns.mapTo(hashSetOf(), BoardColumn::id) })
+    val latestColumnMove by rememberUpdatedState(orderColumn)
     val latestNotes by rememberUpdatedState(byId)
     val latestBoard by rememberUpdatedState(board)
     val latestMove by rememberUpdatedState(onMove)
     var dragging by remember { mutableStateOf<BoardDrag?>(null) }
+    var draggingColumn by remember { mutableStateOf<String?>(null) }
     var point by remember { mutableStateOf(Offset.Zero) }
     var hovering by remember { mutableStateOf<BoardTarget?>(null) }
+    var hoveringColumn by remember { mutableStateOf<String?>(null) }
     val density = LocalDensity.current
     val edge = with(density) { 38.dp.toPx() }
     val speed = with(density) { 10.dp.toPx() }
@@ -262,8 +279,10 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
     val laneColor = lerp(colors.surface, colors.surfaceVariant, .25f)
     val cardColor = lerp(colors.surface, colors.surfaceVariant, .43f)
 
-    LaunchedEffect(dragging?.note?.syncId, edge, speed) {
-        val drag = dragging ?: return@LaunchedEffect
+    LaunchedEffect(dragging?.note?.syncId, draggingColumn, edge, speed) {
+        val drag = dragging
+        val column = draggingColumn
+        if (drag == null && column == null) return@LaunchedEffect
         while (true) {
             withFrameNanos { }
             val viewport = geometry.viewport
@@ -275,6 +294,10 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                 else -> 0
             }
             if (h != 0) horizontal.scrollBy(h * speed)
+            if (column != null) {
+                hoveringColumn = geometry.columnTarget(position, column, latestColumnIds)
+            }
+            if (drag == null) continue
             val vertical = geometry.lists.values.firstNotNullOfOrNull { (list, visible) ->
                 if (!visible.contains(position)) null
                 else if (position.y < visible.top + edge && list.canScrollBackward) ScrollStep(list, -1)
@@ -296,6 +319,34 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                 val down = awaitFirstDown(requireUnconsumed = false)
                 if (down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
                 val initial = geometry.origin + down.position
+                val column = if (latestColumnIds.size < 2) null else geometry.columnGrips.entries.firstNotNullOfOrNull { (id, bounds) ->
+                    id.takeIf { it in latestColumnIds && bounds.contains(initial) }
+                }
+                if (column != null) {
+                    val start = awaitColumnGripDrag(down) ?: return@awaitEachGesture
+                    draggingColumn = column
+                    geometry.draggedColumnId = column
+                    point = geometry.origin + start.position
+                    try {
+                        val released = drag(start.id) { change ->
+                            point = geometry.origin + change.position
+                            hoveringColumn = geometry.columnTarget(point, column, latestColumnIds)
+                            change.consume()
+                        }
+                        if (released) {
+                            val up = currentEvent.changes.firstOrNull { it.id == start.id && it.changedToUp() }
+                            val destination = geometry.columnTarget(up?.let { geometry.origin + it.position } ?: point,
+                                column, latestColumnIds)
+                            up?.consume()
+                            if (destination != null && column in latestColumnIds) latestColumnMove(column, destination)
+                        }
+                    } finally {
+                        hoveringColumn = null
+                        draggingColumn = null
+                        geometry.draggedColumnId = null
+                    }
+                    return@awaitEachGesture
+                }
                 val key = geometry.source(initial) ?: return@awaitEachGesture
                 val card = geometry.cards[key] ?: return@awaitEachGesture
                 val note = latestNotes[key.second] ?: return@awaitEachGesture
@@ -334,7 +385,7 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
             }
         }) {
             val columnWidth = (maxWidth - 36.dp).coerceIn(220.dp, 304.dp)
-            LazyRow(state = horizontal, modifier = Modifier.fillMaxSize(), userScrollEnabled = dragging == null,
+            LazyRow(state = horizontal, modifier = Modifier.fillMaxSize(), userScrollEnabled = dragging == null && draggingColumn == null,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(lanes, key = { _, lane -> lane.id ?: "unplaced" }) { index, lane ->
                     DisposableEffect(lane.id) {
@@ -347,17 +398,25 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                     val laneCards = ordered[lane.id].orEmpty()
                     val columnColor = taskColorOptionOrNull(lane.column?.color)?.accent?.let { lerp(laneColor, it, .21f) }
                         ?: laneColor
-                    val targeted = hovering?.let { it.column == lane.id } == true
+                    val targeted = hovering?.let { it.column == lane.id } == true ||
+                        (hoveringColumn != null && hoveringColumn == lane.id)
                     val nextBorder = if (targeted) colors.primary else colors.outlineVariant.copy(alpha = .5f)
                     val border = if (animate) animateColorAsState(nextBorder, tween(120)).value else nextBorder
                     val lanePlacement = if (animate) Modifier.animateItem(fadeInSpec = null,
                         placementSpec = tween(180), fadeOutSpec = null) else Modifier
                     Surface(lanePlacement.width(columnWidth).fillMaxHeight().onGloballyPositioned {
                         geometry.lanes[lane.id] = it.boundsInRoot()
-                    }, shape = MaterialTheme.shapes.medium, color = columnColor,
+                    }.graphicsLayer { alpha = if (draggingColumn != null && draggingColumn == lane.id) .65f else 1f },
+                        shape = MaterialTheme.shapes.medium, color = columnColor,
                         border = BorderStroke(if (targeted) 2.dp else 1.dp, border)) {
                         Column(Modifier.fillMaxSize().padding(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (lane.id != null && columns.size > 1) {
+                                    DisposableEffect(lane.id) { onDispose { geometry.columnGrips.remove(lane.id) } }
+                                    BoardGrip(t("Перетащить колонку", "Drag column"), Modifier.size(44.dp).onGloballyPositioned {
+                                        geometry.columnGrips[lane.id] = it.boundsInRoot()
+                                    })
+                                }
                                 Text(lane.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
                                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text(laneCards.size.toString(), style = MaterialTheme.typography.labelSmall)
@@ -366,14 +425,18 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                                 }
                                 if (lane.column != null) MenuButton(t("Меню колонки", "Column menu"), buildList {
                                     add(t("Изменить", "Edit") to { onColumn(lane.column) })
-                                    if (index > 0) add(t("Левее", "Move left") to { orderColumn(lane.column, -1) })
-                                    if (index < lanes.lastIndex - 1) add(t("Правее", "Move right") to { orderColumn(lane.column, 1) })
+                                    columns.getOrNull(index - 1)?.let { previous ->
+                                        add(t("Левее", "Move left") to { orderColumn(lane.column.id, previous.id) })
+                                    }
+                                    columns.getOrNull(index + 1)?.let { next ->
+                                        add(t("Правее", "Move right") to { orderColumn(lane.column.id, next.id) })
+                                    }
                                     add(t("Удалить колонку…", "Delete column…") to { onDeleteColumn(lane.column) })
                                 })
                             }
                             LazyColumn(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned {
                                 geometry.lists[lane.id] = BoardList(listState, it.boundsInRoot())
-                            }, state = listState, userScrollEnabled = dragging == null,
+                            }, state = listState, userScrollEnabled = dragging == null && draggingColumn == null,
                                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 itemsIndexed(laneCards, key = { _, note -> note.syncId }) { position, note ->
                                     val key = lane.id to note.syncId
@@ -421,18 +484,9 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                                                 TaskClockStatus(note, active)
                                                 if (showPriority) PriorityLabel(note)
                                             }
-                                            Box(Modifier.size(36.dp).onGloballyPositioned {
+                                            BoardGrip(t("Перетащить карточку", "Drag task"), Modifier.size(36.dp).onGloballyPositioned {
                                                 geometry.handles[key] = it.boundsInRoot()
-                                            }.pointerHoverIcon(PointerIcon(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR))),
-                                                contentAlignment = Alignment.Center) {
-                                                Canvas(Modifier.size(18.dp).menuDescription(t("Перетащить карточку", "Drag task"))) {
-                                                    for (row in 0..2) for (column in 0..1) {
-                                                        val x = center.x + (column - .5f) * 5.dp.toPx()
-                                                        val y = center.y + (row - 1) * 5.dp.toPx()
-                                                        drawCircle(colors.onSurfaceVariant, 1.65.dp.toPx(), Offset(x, y))
-                                                    }
-                                                }
-                                            }
+                                            })
                                             MenuButton(t("Действия задачи", "Task actions"), buildList {
                                                 add(t("Открыть", "Open") to { onOpen(note) })
                                                 add((if (note.isCompleted) t("Вернуть в работу", "Reopen") else t("Выполнить", "Complete")) to { onDone(note) })
@@ -473,5 +527,32 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
             }
         }
         HorizontalScrollbar(rememberScrollbarAdapter(horizontal), Modifier.fillMaxWidth().padding(top = 5.dp))
+    }
+}
+
+private suspend fun AwaitPointerEventScope.awaitColumnGripDrag(down: PointerInputChange): PointerInputChange? {
+    while (true) {
+        // Reserve a drag from the grip before the horizontal list can start scrolling it.
+        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: return null
+        if (!change.pressed || change.isConsumed) return null
+        if ((change.position - down.position).getDistance() <= viewConfiguration.touchSlop) continue
+        change.consume()
+        awaitPointerEvent(PointerEventPass.Main)
+        return change
+    }
+}
+
+@Composable
+private fun BoardGrip(label: String, modifier: Modifier) {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Box(modifier.pointerHoverIcon(PointerIcon(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR))),
+        contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(18.dp).menuDescription(label)) {
+            for (row in 0..2) for (column in 0..1) {
+                val x = center.x + (column - .5f) * 5.dp.toPx()
+                val y = center.y + (row - 1) * 5.dp.toPx()
+                drawCircle(color, 1.65.dp.toPx(), Offset(x, y))
+            }
+        }
     }
 }

@@ -86,6 +86,28 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         }
         until("The native mouse gesture did not release its card") { geometry.draggedId == null }
     }
+    suspend fun dragColumn(source: String, target: String, order: List<String>) {
+        val before = board()
+        val grip = center(geometry.columnGrips.getValue(source))
+        val destination = Offset(center(geometry.lanes.getValue(target)).x, grip.y)
+        withContext(Dispatchers.IO) {
+            move(grip)
+            robot.mousePress(InputEvent.BUTTON1_DOWN_MASK)
+        }
+        try {
+            moveBetween(grip, destination)
+            until("The native mouse gesture did not pick up the column grip") { geometry.draggedColumnId == source }
+            check(geometry.draggedId == null && board() == before) { "Dragging the column changed the board before release" }
+        } finally {
+            robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
+        }
+        until("The released column did not move to the target position") { board().visibleColumns().map { it.id } == order }
+        check(board().placements == before.placements) { "Reordering a column changed card placements" }
+        delay(230)
+    }
+
+    dragColumn(queue, work, listOf(work, queue) + lanes.drop(2))
+    dragColumn(queue, work, lanes)
 
     check(queueOrder() == listOf(register, other))
     val handle = center(geometry.handles.getValue(queue to register))
@@ -207,5 +229,5 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     }
     repeat(2) { withFrameNanos { } }
     Files.writeString(store.directory.resolve("mouse-proof.txt"),
-        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, compact editor resize with draft, editor save-on-back, and Today after clearing a blank deadline passed.\n")
+        "Column grip reorder, queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, compact editor resize with draft, editor save-on-back, and Today after clearing a blank deadline passed.\n")
 }
