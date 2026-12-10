@@ -64,6 +64,16 @@ def column_control(label, action):
     click(min(choices, key=lambda node: ui.bounds(node)[0]))
 
 
+def column_grip(root, label):
+    title_box = ui.bounds(ui.match_path(root, label)[-1])
+    row_y = (title_box[1] + title_box[3]) // 2
+    grips = [box for node in root.iter() if node.get("content-desc") == "Перетащить колонку"
+             and (box := ui.bounds(node)) and box[2] <= title_box[0] and box[1] <= row_y < box[3]]
+    assert grips, f"Column grip missing: {label}"
+    left, top, right, bottom = max(grips, key=lambda box: box[2])
+    return (left + right) // 2, (top + bottom) // 2
+
+
 def set_screen(width, height, density):
     ui.adb("shell", "wm", "size", f"{width}x{height}")
     ui.adb("shell", "wm", "density", density)
@@ -260,6 +270,23 @@ def run(apk, schema, output):
         for node in root.iter() if ui.match_path(root, "Выполненные")),
         description="completed copy appears in the completed column")
     ui.snapshot("01-completed-wide", expected_package=ui.PACKAGE, required_text="Выполненные")
+    root = ui.wait_for_control(ACTIVE)
+    x, y = column_grip(root, ACTIVE)
+    to_x, _ = center(root, SIGNING)
+    assert x < to_x
+    column_drag = input_helper.drag("finger", (x, y, to_x, y))
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, ACTIVE) and ui.match_path(root, SIGNING)
+                     and center(root, SIGNING)[0] < center(root, ACTIVE)[0], description="column moved after grip release")
+    verify_placement(CREATED, ACTIVE)
+    column_control(ACTIVE, "Действия с колонкой")
+    ui.tap_when_ready("Удалить колонку")
+    ui.wait_for_control("Куда переместить карточки")
+    ui.snapshot("06-column-delete-wide", expected_package=ui.PACKAGE, required_text="Куда переместить карточки")
+    ui.tap_when_ready(SIGNING)
+    ui.tap_when_ready("Удалить")
+    verify_placement(CREATED, SIGNING)
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, ACTIVE) is None
+                     and ui.match_path(root, SIGNING), description="only the selected column was removed")
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     conn, _, _ = running.copy_database(fixture)
     persisted = json.loads(conn.execute("SELECT payload FROM object_boards WHERE notebookId=?", (work,)).fetchone()[0])
@@ -268,7 +295,8 @@ def run(apk, schema, output):
     edited = conn.execute("SELECT noteColor,content FROM notes WHERE syncId=?", (note,)).fetchone()
     assert edited == ("mint", BODY), edited
     created = conn.execute("SELECT syncId, notebookId FROM notes WHERE title=? AND isTask=0", (CREATED,)).fetchone()
-    assert created and created[1] == work and persisted["board"]["placements"][created[0]]["columnId"] == column_ids[ACTIVE]
+    assert persisted["board"]["columns"][column_ids[ACTIVE]]["deleted"]
+    assert created and created[1] == work and persisted["board"]["placements"][created[0]]["columnId"] == column_ids[SIGNING]
     timers = conn.execute("SELECT taskTimerStartedAt, taskCountdownEndAt, isCompleted FROM notes WHERE title=? ORDER BY id",
                           (TASK,)).fetchall()
     assert len(timers) == 2 and all(timers[0][:2]) and timers[0][2] == 0 and timers[1] == (None, None, 1), timers
@@ -281,7 +309,7 @@ def run(apk, schema, output):
         "both_task_clocks_survive_moves": True,
         "duplicate_clocks_inactive": True, "real_completed_column": True, "wide_comparison": True,
         "create_in_selected_column": True,
-        "finger": finger, "mouse": mouse,
+        "finger": finger, "mouse": mouse, "column_drag": column_drag, "deleted_column_preserves_notes": True,
     }
 
 
