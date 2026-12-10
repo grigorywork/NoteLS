@@ -394,6 +394,7 @@ def main():
         assert contacts > 0, "Fingerprint enrollment must use the virtual sensor"
         if args.notebook or args.protected_entries_negative:
             ui.wait_for_control(APP_SWITCH)
+            ui.tap_when_ready("Назад")  # Close the expanded protection section before leaving Settings.
             ui.tap_when_ready("Назад")
             verify_notebook(args.protected_entries_negative)
             protection_settings()
