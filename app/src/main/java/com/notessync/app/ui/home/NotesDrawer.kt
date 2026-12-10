@@ -1,6 +1,7 @@
 package com.notessync.app.ui.home
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.contentColorFor
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
@@ -69,6 +71,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import com.notessync.app.settings.SettingsState
 import com.notessync.app.security.ProtectionState
+import com.notessync.app.ui.settings.openPhoneSecuritySettings
 import com.notessync.app.ui.theme.AppDropdownMenu
 import com.notessync.app.ui.theme.LocalGlassTheme
 import com.notessync.app.ui.theme.overlayContainerColor
@@ -257,15 +260,26 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                                         }
                                     )
                                 }
-                                if (unlocked) DropdownMenuItem(
-                                    text = { Text(if (biometricEnrolled) uiText("Выключить биометрию") else uiText("Включить биометрию")) },
+                                if (biometricTag != null && (unlocked || !biometricEnrolled)) DropdownMenuItem(
+                                    text = { Text(uiText(if (biometricEnrolled) "Отключить вход по отпечатку" else "Включить вход по отпечатку")) },
+                                    leadingIcon = { Icon(Icons.Default.Fingerprint, contentDescription = null) },
                                     onClick = {
                                         menuOpen = false
                                         if (biometricEnrolled) {
                                             viewModel.biometrics.revoke(notebook.syncId) { success -> scope.launch { snackbarHostState.showSnackbar(if (success) uiText("Биометрия выключена") else uiText("Не удалось выключить биометрию")) } }
                                         } else if (canUseNotebookBiometrics(settingsContext)) {
-                                            notebookUi.biometricPasswordError = false; notebookUi.notebookToEnrollBiometric = notebook
-                                        } else scope.launch { snackbarHostState.showSnackbar(uiText("Биометрия недоступна. Проверьте отпечаток в настройках телефона.")) }
+                                            notebookUi.biometricPasswordError = false
+                                            notebookUi.notebookToEnrollBiometric = notebook
+                                        } else scope.launch {
+                                            val choice = snackbarHostState.showSnackbar(
+                                                uiText("Биометрия недоступна. Проверьте отпечаток в настройках телефона."),
+                                                actionLabel = uiText("Настроить отпечаток")
+                                            )
+                                            if (choice == SnackbarResult.ActionPerformed &&
+                                                !openPhoneSecuritySettings(settingsContext, enrollFingerprint = true)) {
+                                                snackbarHostState.showSnackbar(uiText("Не удалось открыть настройки телефона."))
+                                            }
+                                        }
                                     }
                                 )
                                 DropdownMenuItem(

@@ -17,6 +17,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.SharedNoteDraft
+import com.notessync.app.security.applock.AppLockGate
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.settings.ThemeMode
 import com.notessync.app.ui.navigation.AppNavHost
@@ -79,13 +80,15 @@ class MainActivity : FragmentActivity() {
                 glassAppearance = state.glassAppearance,
                 interfaceStyle = state.interfaceStyle
             ) {
-                AppNavHost(widgetRequest, onWidgetHandled = { handled ->
-                    if (widgetRequests.value?.sequence == handled) widgetRequests.value = null
-                }, calendarRequest = calendarRequest, onCalendarHandled = { handled ->
-                    if (calendarRequests.value == handled) calendarRequests.value = null
-                }, createNoteRequest = createNoteRequest, onCreateNoteHandled = { handled ->
-                    if (createNoteRequests.value == handled) createNoteRequests.value = null
-                }, sharedNotes = shareRequests)
+                AppLockGate(this@MainActivity) {
+                    AppNavHost(widgetRequest, onWidgetHandled = { handled ->
+                        if (widgetRequests.value?.sequence == handled) widgetRequests.value = null
+                    }, calendarRequest = calendarRequest, onCalendarHandled = { handled ->
+                        if (calendarRequests.value == handled) calendarRequests.value = null
+                    }, createNoteRequest = createNoteRequest, onCreateNoteHandled = { handled ->
+                        if (createNoteRequests.value == handled) createNoteRequests.value = null
+                    }, sharedNotes = shareRequests)
+                }
             }
         }
     }

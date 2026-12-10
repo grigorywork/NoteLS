@@ -24,7 +24,6 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +46,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,9 +58,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.backup.BackupManager
 import com.notessync.app.data.local.entity.NoteEntity
+import com.notessync.app.security.applock.AppLockGate
 import com.notessync.app.ui.theme.GlassPanelShape
 import com.notessync.app.ui.theme.LocalGlassTheme
 import com.notessync.app.ui.theme.NoteSyncTheme
@@ -73,8 +75,9 @@ import java.util.Locale
 
 /** Быстрая заметка к конкретному дню (Этап 8).
  *  Открывается тапом по дате в виджете; показывает список заметок этого дня. */
-class QuickNoteActivity : ComponentActivity() {
+class QuickNoteActivity : FragmentActivity() {
     private val quick: QuickTaskViewModel by viewModels()
+    private var showedQuickNote = false
 
     companion object {
         const val EXTRA_QUICK_ADD = "quickAdd"
@@ -85,11 +88,13 @@ class QuickNoteActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        quick.onStopped()
-        val widgetId = intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID)
-        if (widgetId != android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID) CalendarWidgetProvider.selectDay(this, widgetId, quick.dayKey)
-        val weekId = intent.getIntExtra(WeeklyWidgetProvider.EXTRA_WEEK_WIDGET_ID, android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID)
-        if (weekId != android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID) WeeklyWidgetProvider.selectDay(this, weekId, quick.dayKey)
+        if (showedQuickNote) {
+            quick.onStopped()
+            val widgetId = intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID)
+            if (widgetId != android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID) CalendarWidgetProvider.selectDay(this, widgetId, quick.dayKey)
+            val weekId = intent.getIntExtra(WeeklyWidgetProvider.EXTRA_WEEK_WIDGET_ID, android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID)
+            if (weekId != android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID) WeeklyWidgetProvider.selectDay(this, weekId, quick.dayKey)
+        }
         super.onStop()
     }
 
@@ -126,8 +131,11 @@ class QuickNoteActivity : ComponentActivity() {
                 interfaceStyle = accent.interfaceStyle,
                 glassBackdrop = false
             ) {
-                QuickNoteContent(viewModel = quick, startWithTime = intent.getBooleanExtra(EXTRA_QUICK_ADD, false),
-                    onClose = { quick.close { finish() } })
+                AppLockGate(this@QuickNoteActivity, compact = true) {
+                    SideEffect { showedQuickNote = true }
+                    QuickNoteContent(viewModel = quick, startWithTime = intent.getBooleanExtra(EXTRA_QUICK_ADD, false),
+                        onClose = { quick.close { finish() } })
+                }
             }
         }
     }

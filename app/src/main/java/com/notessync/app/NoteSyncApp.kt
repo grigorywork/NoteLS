@@ -7,6 +7,9 @@ import android.os.Build
 import android.os.Bundle
 import com.notessync.app.data.backup.BackupManager
 import com.notessync.app.reminders.createReminderChannel
+import com.notessync.app.security.ProtectionSession
+import com.notessync.app.security.applock.AppLockSession
+import com.notessync.app.security.applock.AppLockSettings
 
 class NoteSyncApp : Application() {
     private var widgetFontConfiguration: String? = null
@@ -53,6 +56,8 @@ class NoteSyncApp : Application() {
                 started = (started - 1).coerceAtLeast(0)
                 if (started == 0) com.notessync.app.sync.auto.AutomaticSyncRuntime.existing(this@NoteSyncApp)?.foreground(false)
                 if (started == 0 && !activity.isChangingConfigurations) {
+                    AppLockSession.lock()
+                    if (AppLockSettings.get(this@NoteSyncApp).enabled.value) ProtectionSession.lockAll()
                     BackupManager.requestAutoBackup(this@NoteSyncApp, afterNote = true)
                 }
             }

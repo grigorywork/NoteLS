@@ -26,7 +26,7 @@ class NotebookBiometricController(private val scope: CoroutineScope, private val
     private val _busy = MutableStateFlow(false)
     val busy = _busy.asStateFlow()
     val bindings = vault.bindings
-    init { scope.coroutineContext[Job]?.invokeOnCompletion { attempt?.close() } }
+    init { scope.coroutineContext[Job]?.invokeOnCompletion { cancel() } }
 
     fun unlockPassword(notebook: NotebookEntity, password: String, onResult: (Boolean) -> Unit) {
         cancel()
@@ -58,7 +58,10 @@ class NotebookBiometricController(private val scope: CoroutineScope, private val
             finally {
                 authorization.close()
                 if (attempt === authorization) attempt = null
-                if (generation == token) { _busy.value = false; onResult(accepted) }
+                if (generation == token) {
+                    _busy.value = false
+                    if (isActive) onResult(accepted)
+                }
             }
         }.invokeOnCompletion { authorization.close() }
     }
@@ -85,18 +88,20 @@ class NotebookBiometricController(private val scope: CoroutineScope, private val
                     }
                     if (!verified) throw WrongPassword()
                 }
-                if (!authorization.isCurrent() || !matches(notebook.id, binding)) throw StaleNotebook()
+                if (!matches(notebook.id, binding) || !authorization.isCurrent()) throw StaleNotebook()
                 check(generation == token)
-                challenge = vault.prepare(binding, enroll)
+                // Keep ownership of any allocated alias if cancellation arrives while prepare returns from IO.
+                withContext(NonCancellable) { challenge = vault.prepare(binding, enroll) }
+                ensureActive()
                 if (generation != token) return@launch
-                if (!authorization.isCurrent() || !matches(notebook.id, binding)) throw StaleNotebook()
-                _request.value = Request(token, notebook.id, challenge)
+                if (!matches(notebook.id, binding) || !authorization.isCurrent()) throw StaleNotebook()
+                _request.value = Request(token, notebook.id, checkNotNull(challenge))
                 challenge = null // The pending request owns cleanup now.
                 transferred = true
                 onReady(PrepareResult.READY)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                if (generation == token) onReady(when (error) { is WrongPassword -> PrepareResult.PASSWORD; is StaleNotebook -> PrepareResult.STALE; else -> PrepareResult.UNAVAILABLE })
+                if (isActive && generation == token) onReady(when (error) { is WrongPassword -> PrepareResult.PASSWORD; is StaleNotebook -> PrepareResult.STALE; else -> PrepareResult.UNAVAILABLE })
             } finally {
                 challenge?.let { unused -> withContext(NonCancellable) { runCatching { vault.discard(unused) } } }
                 if (!transferred) {
@@ -113,11 +118,13 @@ class NotebookBiometricController(private val scope: CoroutineScope, private val
         val authorization = attempt ?: return
         _request.value = null // Consume before any suspension; disposing the prompt cannot reuse it.
         _busy.value = true
-        scope.launch {
+        // The consumed request still needs cleanup when its owner is canceled before the first dispatch.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             var accepted = false
             try {
+                ensureActive()
                 val binding = request.challenge.binding
-                if (generation == request.token && authorization.isCurrent() && matches(request.notebookId, binding)) {
+                if (matches(request.notebookId, binding) && generation == request.token && authorization.isCurrent()) {
                     val cryptoVerified = vault.verify(request.challenge, authenticated)
                     accepted = db.withTransaction {
                         val fresh = matches(request.notebookId, binding)
@@ -133,7 +140,7 @@ class NotebookBiometricController(private val scope: CoroutineScope, private val
                 authorization.close()
                 if (attempt === authorization) attempt = null
                 if (!accepted) withContext(NonCancellable) { runCatching { vault.discard(request.challenge) } }
-                if (generation == request.token) {
+                if (isActive && generation == request.token) {
                     _busy.value = false
                     onResult(accepted)
                 }
@@ -153,7 +160,8 @@ class NotebookBiometricController(private val scope: CoroutineScope, private val
     fun revoke(syncId: String, onResult: (Boolean) -> Unit) {
         cancel()
         scope.launch {
-            val success = runCatching { ready.await(); vault.revoke(syncId) }.isSuccess
+            val success = try { ready.await(); vault.revoke(syncId); true }
+            catch (error: Exception) { if (error is CancellationException) throw error else false }
             onResult(success)
         }
     }

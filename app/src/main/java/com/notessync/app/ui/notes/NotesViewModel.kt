@@ -96,7 +96,7 @@ class NotesViewModel @JvmOverloads constructor(
     private val cardSettings = settings.map { it.archiveCompletedTasks to (it.notesLayout == NotesLayout.COMPACT) }.distinctUntilChanged()
     private val archiveSetting = cardSettings.map { it.first }.distinctUntilChanged()
     val biometrics = com.notessync.app.security.biometrics.NotebookBiometricController(viewModelScope, db,
-        com.notessync.app.security.biometrics.AndroidNotebookBiometricVault(application))
+        com.notessync.app.security.biometrics.AndroidNotebookBiometricVault.get(application))
 
     internal val taskPasswords = com.notessync.app.security.TaskPasswordController(viewModelScope, db)
     internal val listProtection = com.notessync.app.security.ListTaskProtection(application, db, viewModelScope)

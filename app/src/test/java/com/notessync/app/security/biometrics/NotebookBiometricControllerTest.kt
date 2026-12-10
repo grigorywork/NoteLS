@@ -118,6 +118,21 @@ class NotebookBiometricControllerTest {
         vault.discarded.await(); runCurrent()
         assertFalse(callback); assertNull(controller.request.value); assertTrue(controller.bindings.value.isEmpty())
     }
+    @Test fun `disposing owner during enrollment preparation still discards allocated key`() = runTest(dispatcher) {
+        val entered = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>()
+        vault.beforePrepare = { entered.complete(Unit); release.await() }
+        var callback = false
+        controller.prepare(book, true, "owner-password") { callback = true }
+        entered.await(); scope.cancel(); release.complete(Unit)
+        vault.discarded.await(); runCurrent()
+        assertFalse(callback); assertNull(controller.request.value); assertFalse(controller.busy.value)
+    }
+    @Test fun `disposing owner with a displayed enrollment prompt discards its pending key`() = runTest(dispatcher) {
+        prepare(true)
+        scope.cancel()
+        vault.discarded.await(); runCurrent()
+        assertNull(controller.request.value); assertTrue(controller.bindings.value.isEmpty())
+    }
     @Test fun `missing sensor key or corrupt ciphertext grants no access and revoke removes permission`() = runTest(dispatcher) {
         enroll(); vault.available = false
         val ready = CompletableDeferred<NotebookBiometricController.PrepareResult>()
@@ -168,13 +183,13 @@ class NotebookBiometricControllerTest {
                 check(bindings.value[binding.syncId] == binding.credentialTag)
                 cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
             }
-            cipher.updateAAD(binding.credentialTag.toByteArray())
             val bytes = data.copyOf().also { if (corrupt && it.isNotEmpty()) it[0] = (it[0].toInt() xor 1).toByte() }
             return BiometricChallenge(binding, enroll, cipher, "test-software", bytes)
         }
         override suspend fun verify(challenge: BiometricChallenge, cipher: Cipher): Boolean {
             beforeVerify()
             if (!challenge.consume(cipher)) return false
+            cipher.updateAAD(challenge.binding.credentialTag.toByteArray())
             return if (challenge.enroll) {
                 data = cipher.doFinal("permission".toByteArray()); iv = cipher.iv
                 bindings.value = mapOf(challenge.binding.syncId to challenge.binding.credentialTag); true

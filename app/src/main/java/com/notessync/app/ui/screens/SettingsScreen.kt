@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -146,6 +147,10 @@ fun SettingsScreen(onBack: () -> Unit, onOpenSync: () -> Unit, initialGroup: Str
                     )
                 }
 
+            }
+            SettingsGroup("protection", uiText("Защита"), Icons.Default.Lock, expandedGroup == "protection", !busy,
+                onToggle = { expandedGroup = if (expandedGroup == "protection") null else "protection" }) {
+                AppProtectionSettings(snackbarHostState)
             }
             SettingsGroup("backup", uiText("Резервное копирование"), Icons.Default.Backup, expandedGroup == "backup", !busy,
                 onToggle = { expandedGroup = if (expandedGroup == "backup") null else "backup" }) {

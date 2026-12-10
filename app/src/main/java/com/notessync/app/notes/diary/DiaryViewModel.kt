@@ -28,7 +28,7 @@ class DiaryViewModel(application: Application) : AndroidViewModel(application) {
     val books = db.notebookDao().observeDiaries().stateIn(viewModelScope, SharingStarted.WhileSubscribed(0, 0), null)
     internal val book = combine(books, selected) { books, id -> books?.firstOrNull { it.id == id } ?: books?.firstOrNull() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(0, 0), null)
-    private val controller = NotebookBiometricController(viewModelScope, db, AndroidNotebookBiometricVault(application))
+    private val controller = NotebookBiometricController(viewModelScope, db, AndroidNotebookBiometricVault.get(application))
     private val operation = MutableStateFlow(false)
     val busy = combine(operation, controller.busy) { a, b -> a || b }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(0, 0), false)

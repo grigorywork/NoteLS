@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.*
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -17,13 +18,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.ui.common.SetPasswordDialog
 import com.notessync.app.ui.common.UnlockPasswordDialog
 import com.notessync.app.ui.tasks.*
 import com.notessync.app.ui.notes.NotesViewModel
+import com.notessync.app.ui.settings.openPhoneSecuritySettings
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 
@@ -34,6 +39,9 @@ internal fun HomeNotebookDialogs(viewModel: NotesViewModel, notebookUi: HomeNote
     biometricRequest: NotebookBiometricController.Request?, drawerState: DrawerState, scope: CoroutineScope,
     snackbarHostState: SnackbarHostState, onOpenEditor: (Long, Boolean) -> Unit,
     onSelectNotebook: (NotebookEntity, Boolean) -> Unit) {
+    val unlockTarget = notebookUi.notebookToUnlock
+    var fingerprintMessage by remember(unlockTarget) { mutableStateOf<String?>(null) }
+
     if (notebookUi.showCreateNotebook) {
         NotebookNameDialog(
             title = uiText("Новый блокнот"),
@@ -82,7 +90,7 @@ internal fun HomeNotebookDialogs(viewModel: NotesViewModel, notebookUi: HomeNote
     }
 
     notebookUi.notebookToEnrollBiometric?.let { notebook ->
-        UnlockPasswordDialog(title = uiText("Включить биометрию: пароль блокнота"), showError = notebookUi.biometricPasswordError,
+        UnlockPasswordDialog(title = uiText("Подтвердите пароль блокнота"), showError = notebookUi.biometricPasswordError,
             onDismiss = { notebookUi.notebookToEnrollBiometric = null; viewModel.biometrics.cancel() }, busy = biometricBusy,
             onConfirm = { password -> viewModel.biometrics.prepare(notebook, true, password) { ready ->
                 when (ready) {
@@ -90,7 +98,11 @@ internal fun HomeNotebookDialogs(viewModel: NotesViewModel, notebookUi: HomeNote
                     NotebookBiometricController.PrepareResult.PASSWORD -> notebookUi.biometricPasswordError = true
                     else -> {
                         notebookUi.notebookToEnrollBiometric = null
-                        scope.launch { snackbarHostState.showSnackbar(uiText("Биометрия недоступна. Откройте блокнот паролем и повторите.")) }
+                        if (notebookUi.notebookToUnlock?.notebook?.syncId == notebook.syncId) {
+                            fingerprintMessage = "Биометрия недоступна. Введите пароль."
+                        } else scope.launch {
+                            snackbarHostState.showSnackbar(uiText("Биометрия недоступна. Проверьте отпечаток в настройках телефона."))
+                        }
                     }
                 }
             } }
@@ -107,24 +119,53 @@ internal fun HomeNotebookDialogs(viewModel: NotesViewModel, notebookUi: HomeNote
                         onSelectNotebook(book, target.openLegacyBoard)
                         scope.launch { drawerState.close() }
                     }
-                } else scope.launch { snackbarHostState.showSnackbar(if (accepted) uiText("Биометрия включена") else uiText("Биометрия не подтверждена. Используйте пароль.")) }
+                } else if (!accepted && notebookUi.notebookToUnlock?.notebook?.syncId == request.challenge.binding.syncId) {
+                    fingerprintMessage = "Биометрия не подтверждена. Используйте пароль."
+                } else scope.launch {
+                    snackbarHostState.showSnackbar(uiText(if (accepted) "Биометрия включена" else "Биометрия не подтверждена. Используйте пароль."))
+                }
             } },
             onFallback = { viewModel.biometrics.cancelIfPending(request) },
             onDisposed = { viewModel.biometrics.cancelIfPending(request) })
     }
 
-    notebookUi.notebookToUnlock?.let { target ->
+    unlockTarget?.takeUnless { notebookUi.notebookToEnrollBiometric != null || biometricRequest?.challenge?.enroll == true }?.let { target ->
         val notebook = target.notebook
         val biometricTag = remember(notebook) { NotebookBiometricBinding.from(notebook)?.credentialTag }
+        val enrolled = biometricTag != null && biometricBindings[notebook.syncId] == biometricTag
+        val context = LocalContext.current
+        var available by remember(context, target) { mutableStateOf(canUseNotebookBiometrics(context)) }
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { available = canUseNotebookBiometrics(context) }
         UnlockPasswordDialog(
             title = uiText("Открыть «%1\$s»", (notebook.name)),
             showError = notebookUi.notebookUnlockError,
             busy = biometricBusy,
             alternative = {
-                if (biometricTag != null && biometricBindings[notebook.syncId] == biometricTag) TextButton(
-                    enabled = !biometricBusy,
-                    onClick = { viewModel.biometrics.prepare(notebook, false) { ready -> if (ready != NotebookBiometricController.PrepareResult.READY) scope.launch { snackbarHostState.showSnackbar(uiText("Биометрия недоступна. Введите пароль.")) } } }
-                ) { Text(uiText("Открыть по биометрии")) }
+                if (biometricTag != null && !notebook.isDiary) {
+                    when {
+                        available && enrolled -> TextButton(enabled = !biometricBusy, onClick = {
+                            fingerprintMessage = null
+                            viewModel.biometrics.prepare(notebook, false) { ready ->
+                                if (ready != NotebookBiometricController.PrepareResult.READY) {
+                                    fingerprintMessage = "Биометрия недоступна. Введите пароль."
+                                }
+                            }
+                        }) { Text(uiText("Открыть по отпечатку")) }
+                        available -> TextButton(enabled = !biometricBusy, onClick = {
+                            fingerprintMessage = null
+                            notebookUi.biometricPasswordError = false
+                            notebookUi.notebookToEnrollBiometric = notebook
+                        }) { Text(uiText("Включить вход по отпечатку")) }
+                        enrolled -> TextButton(enabled = !biometricBusy, onClick = {
+                            if (!openPhoneSecuritySettings(context, enrollFingerprint = true)) {
+                                fingerprintMessage = "Не удалось открыть настройки телефона."
+                            }
+                        }) { Text(uiText("Настроить отпечаток")) }
+                    }
+                }
+                fingerprintMessage?.let { message ->
+                    Text(uiText(message), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             },
             onDismiss = { notebookUi.notebookToUnlock = null; viewModel.biometrics.cancel() },
             onConfirm = { password ->

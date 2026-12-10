@@ -2,6 +2,7 @@ package com.notessync.app.security.biometrics
 
 import android.app.Application
 import android.content.Context
+import android.content.ContextWrapper
 import android.security.keystore.KeyProperties
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
@@ -16,6 +17,11 @@ import org.robolectric.annotation.Config
 @Config(sdk = [30], application = Application::class, manifest = Config.NONE)
 class NotebookBiometricKeySpecTest {
     private val alias = "notels.biometric.11111111-1111-1111-1111-111111111111"
+    @Test fun `different owners share the application vault and its binding state`() {
+        val app = RuntimeEnvironment.getApplication()
+        val vault = AndroidNotebookBiometricVault.get(app)
+        assertSame(vault, AndroidNotebookBiometricVault.get(ContextWrapper(app)))
+    }
     @Test fun `modern key requires per use strong biometric and invalidates on enrollment changes`() {
         val spec = AndroidNotebookBiometricVault(RuntimeEnvironment.getApplication()).keySpec(alias)
         assertTrue(spec.isUserAuthenticationRequired); assertEquals(0, spec.userAuthenticationValidityDurationSeconds)

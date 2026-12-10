@@ -9,6 +9,8 @@ import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.i18n.UiLanguage
 import com.notessync.app.settings.*
 import com.notessync.app.security.ProtectionSession
+import com.notessync.app.security.applock.AppLockSession
+import com.notessync.app.security.applock.AppLockSettings
 import com.notessync.app.widget.WidgetNoteLinks
 import kotlinx.coroutines.runBlocking
 import org.junit.*
@@ -32,7 +34,11 @@ class MainActivityLaunchTest {
             AppDatabase.closeInstance(); app.deleteDatabase("notessync.db"); ProtectionSession.lockAll()
             SettingsRepository.get(app).apply { setUiLanguage(UiLanguage.RUSSIAN); setBackupFrequency(BackupFrequency.MANUAL) }
         }
-        override fun after() { AppDatabase.closeInstance(); ProtectionSession.lockAll() }
+        override fun after() {
+            runBlocking { AppLockSettings.get(RuntimeEnvironment.getApplication()).disable() }
+            AppDatabase.closeInstance()
+            ProtectionSession.lockAll()
+        }
     }
     val compose = createAndroidComposeRule<MainActivity>()
     private val diagnostics = object : org.junit.rules.TestWatcher() {
@@ -54,5 +60,24 @@ class MainActivityLaunchTest {
         compose.onNodeWithContentDescription("Search notes").assertIsDisplayed()
         compose.runOnIdle { SettingsRepository.get(compose.activity).setUiLanguage(UiLanguage.RUSSIAN) }
         compose.onNodeWithContentDescription("Поиск заметок").assertIsDisplayed()
+    }
+
+    @Test fun `entry screen shields navigation and discards a previous foreground authorization`() {
+        val notes = hasContentDescription("Поиск заметок")
+        val gate = hasTestTag("app-lock-screen")
+        await(notes)
+        val originalGeneration = AppLockSession.state.value.generation
+        runBlocking { assertTrue(AppLockSettings.get(RuntimeEnvironment.getApplication()).enable(originalGeneration)) }
+
+        compose.runOnIdle { AppLockSession.lock() }
+        await(gate)
+        compose.onNode(notes).assertDoesNotExist()
+        compose.runOnIdle { AppLockSession.unlock(originalGeneration) }
+        compose.onNode(gate).assertIsDisplayed()
+        compose.onNode(notes).assertDoesNotExist()
+
+        compose.runOnIdle { AppLockSession.unlock(AppLockSession.state.value.generation) }
+        await(notes)
+        compose.onNode(gate).assertDoesNotExist()
     }
 }
