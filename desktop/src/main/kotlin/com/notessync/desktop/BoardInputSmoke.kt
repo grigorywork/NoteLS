@@ -19,6 +19,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import javax.imageio.ImageIO
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, book: String, item: String,
@@ -86,7 +87,7 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         }
         until("The native mouse gesture did not release its card") { geometry.draggedId == null }
     }
-    suspend fun dragColumn(source: String, target: String, order: List<String>) {
+    suspend fun dragColumn(source: String, target: String, order: List<String>, left: Float) {
         val before = board()
         val grip = center(geometry.columnGrips.getValue(source))
         val destination = Offset(center(geometry.lanes.getValue(target)).x, grip.y)
@@ -103,11 +104,16 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         }
         until("The released column did not move to the target position") { board().visibleColumns().map { it.id } == order }
         check(board().placements == before.placements) { "Reordering a column changed card placements" }
-        delay(230)
+        until("The board viewport did not keep both columns in view after reordering") {
+            val first = geometry.lanes[order.first()] ?: return@until false
+            val second = geometry.lanes[order[1]] ?: return@until false
+            !first.isEmpty && !second.isEmpty && abs(first.left - left) < 2 && first.right <= second.left
+        }
     }
 
-    dragColumn(queue, work, listOf(work, queue) + lanes.drop(2))
-    dragColumn(queue, work, lanes)
+    val left = geometry.lanes.getValue(queue).left
+    dragColumn(queue, work, listOf(work, queue) + lanes.drop(2), left)
+    dragColumn(queue, work, lanes, left)
 
     check(queueOrder() == listOf(register, other))
     val handle = center(geometry.handles.getValue(queue to register))
@@ -149,7 +155,7 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     until("The native click did not open the task editor") { geometry.editorId == register }
     fun compactEditor() = !geometry.editorPanel.isEmpty && geometry.editorPanel.width < geometry.viewport.width
     until("The task editor did not open compactly over the board") {
-        compactEditor() && geometry.lanes.values.any { !it.isEmpty }
+        compactEditor() && !geometry.editorResize.isEmpty && geometry.lanes.values.any { !it.isEmpty }
     }
     delay(230)
     val editorField = center(geometry.editorField)
@@ -184,10 +190,12 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     }
     click(geometry.editorResize)
     until("The task editor did not expand with its draft") {
-        geometry.editorPanel.width >= geometry.viewport.width && geometry.editorTitle == editedTitle
+        geometry.editorPanel.width >= geometry.viewport.width && !geometry.editorResize.isEmpty && geometry.editorTitle == editedTitle
     }
     click(geometry.editorResize)
-    until("The task editor did not return to compact size with its draft") { compactEditor() && geometry.editorTitle == editedTitle }
+    until("The task editor did not return to compact size with its draft") {
+        compactEditor() && !geometry.editorToday.isEmpty && geometry.editorTitle == editedTitle
+    }
     click(geometry.editorToday)
     until("The deadline controls did not appear after selecting Today") {
         !geometry.editorDeadlineTime.isEmpty && !geometry.editorClearDeadline.isEmpty

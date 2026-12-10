@@ -63,6 +63,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -132,6 +133,8 @@ private data class Credentials(val allowed: Boolean, val hash: String?, val salt
     fun verifies(password: String): Boolean = allowed && DiaryPrivacy.validCredentials(hash, salt) &&
         PasswordProtector.verify(password, PasswordRecord(requireNotNull(hash), requireNotNull(salt)))
 }
+
+private data class BoardScrollAnchor(val oldOrder: List<String>, val savedOrder: List<String>, val index: Int, val offset: Int)
 
 private fun NotebookDto.credentials() = Credentials(needsPassword(), passwordHash, passwordSalt)
 private fun NoteDto.credentials() = Credentials(isProtected, passwordHash, passwordSalt)
@@ -364,6 +367,15 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     }
     val board = (payload as? BoardPayload.Editable)?.board
     val boardScroll = remember(noteParent, objectId) { LazyListState() }
+    var scrollAfterColumnMove by remember(boardScroll) { mutableStateOf<BoardScrollAnchor?>(null) }
+    scrollAfterColumnMove?.let { anchor ->
+        val order = board?.visibleColumns()?.map(BoardColumn::id)
+        if (order != anchor.oldOrder) SideEffect {
+            // A reordered first column should not pull the viewport along with its stable key.
+            if (order == anchor.savedOrder) boardScroll.requestScrollToItem(anchor.index, anchor.offset)
+            scrollAfterColumnMove = null
+        }
+    }
     val listClock = if (section == Section.LATE || section == Section.RUNNING) clock else 0L
     val eligible = if (!hasAccess || objectIndex) emptyList() else remember(library.notes, library.notebooks, project,
         section, selectedBook, objectId, access, listClock, allTasks, showBoard, settings.archiveCompleted) {
@@ -626,9 +638,19 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                         BoardView(board, taskList, ::openNote, ::move,
                             onNew = { newEntry(true, it) },
                             onColumn = { overlay = Overlay.ColumnEdit(it) },
-                            orderColumn = { column, destination -> perform(forBook = noteParent) {
-                                commands.orderColumn(noteParent, objectId, column, destination)
-                            } },
+                            orderColumn = { column, destination ->
+                                val oldOrder = board.visibleColumns().map(BoardColumn::id)
+                                val index = boardScroll.firstVisibleItemIndex
+                                val offset = boardScroll.firstVisibleItemScrollOffset
+                                var savedOrder = oldOrder
+                                perform(after = {
+                                    if (savedOrder != oldOrder) {
+                                        scrollAfterColumnMove = BoardScrollAnchor(oldOrder, savedOrder, index, offset)
+                                    }
+                                }, forBook = noteParent) {
+                                    savedOrder = commands.orderColumn(noteParent, objectId, column, destination)
+                                }
+                            },
                             onDeleteColumn = { overlay = Overlay.ColumnDelete(noteParent, objectId, it) },
                             onDone = { note -> perform(forNote = note.syncId) { commands.toggleDone(note) } },
                             enabled = !writing && !minimized && overlay == null, animate = settings.animations,

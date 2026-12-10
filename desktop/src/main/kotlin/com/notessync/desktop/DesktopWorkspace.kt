@@ -320,14 +320,19 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
             board.putColumn(column.copy(name = validName(name), role = role, revision = revision))
         }
 
-    fun orderColumn(book: String, objectId: String?, columnId: String, destinationId: String) =
+    fun orderColumn(book: String, objectId: String?, columnId: String, destinationId: String): List<String> {
+        var savedOrder = emptyList<String>()
         editBoard(book, objectId) { board, revision ->
             val current = board.visibleColumns()
             val column = current.firstOrNull { it.id == columnId }
             val index = current.indexOfFirst { it.id == destinationId }
             check(index >= 0)
-            board.placeColumn(checkNotNull(column), index, revision)
+            val changed = board.placeColumn(checkNotNull(column), index, revision)
+            savedOrder = changed.visibleColumns().map(BoardColumn::id)
+            changed
         }
+        return savedOrder
+    }
 
     fun deleteColumn(book: String, objectId: String?, column: BoardColumn, destinationId: String?) =
         editBoard(book, objectId) { board, revision ->
