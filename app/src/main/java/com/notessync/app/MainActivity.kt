@@ -34,7 +34,9 @@ class MainActivity : FragmentActivity() {
         if (!entryRequests.receive(intent)) showEntryError()
     }
 
-    private fun showEntryError() = Toast.makeText(this, uiText("Не удалось открыть в NoteLS"), Toast.LENGTH_SHORT).show()
+    private fun showEntryError() = runOnUiThread {
+        if (!isFinishing && !isDestroyed) Toast.makeText(this, uiText("Не удалось открыть в NoteLS"), Toast.LENGTH_SHORT).show()
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

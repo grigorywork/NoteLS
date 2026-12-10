@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.notessync.app.widget.WidgetNoteLinks
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.DisposableEffect
@@ -90,20 +91,20 @@ internal fun AppNavHost(navController: NavHostController, entries: MainEntryRequ
             else null
         }
 
-        activity.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            if (!current()) return@repeatOnLifecycle
+        activity.repeatStartedOnMain {
+            if (!current()) return@repeatStartedOnMain
             try {
                 when (request) {
                     is NavigationRequest.Widget -> {
-                        val canOpen = canOpenWidget(request) ?: return@repeatOnLifecycle
-                        if (!current()) return@repeatOnLifecycle
+                        val canOpen = canOpenWidget(request) ?: return@repeatStartedOnMain
+                        if (!current()) return@repeatStartedOnMain
                         val note = request.note
                         if (canOpen) {
                             val editor = currentEditor()
                             val alreadyOpen = editor != null && editor.currentNoteId == note.noteId &&
                                 editor.editorIdentity == note.syncId
                             if (!alreadyOpen && editor?.saveNow() != false && current()) {
-                                val stillOpen = canOpenWidget(request) ?: return@repeatOnLifecycle
+                                val stillOpen = canOpenWidget(request) ?: return@repeatStartedOnMain
                                 if (stillOpen && current()) {
                                     navController.navigate(Routes.editor(note.noteId, widgetNoteSyncId = note.syncId))
                                 }
@@ -131,8 +132,8 @@ internal fun AppNavHost(navController: NavHostController, entries: MainEntryRequ
     val shareRequest by entries.share.collectAsStateWithLifecycle()
     LaunchedEffect(shareRequest) {
         val request = shareRequest ?: return@LaunchedEffect
-        activity.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            if (!canHandleEntry() || entries.share.value !== request) return@repeatOnLifecycle
+        activity.repeatStartedOnMain {
+            if (!canHandleEntry() || entries.share.value !== request) return@repeatStartedOnMain
             val previous = navController.currentBackStackEntry
             try {
                 navController.navigate(Routes.editor())
@@ -285,6 +286,9 @@ internal fun AppNavHost(navController: NavHostController, entries: MainEntryRequ
     }
 }
 
+/** Run entry handling on Android Main, including its continuation after Room returns from IO. */
+private suspend fun ComponentActivity.repeatStartedOnMain(block: suspend CoroutineScope.() -> Unit) =
+    withContext(Dispatchers.Main.immediate) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED, block) }
 
 /** Scoped language/theme wrappers retain the Activity as a base context. */
 private fun componentActivity(context: Context): ComponentActivity? {
