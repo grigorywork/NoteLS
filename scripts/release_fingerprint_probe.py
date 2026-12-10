@@ -94,7 +94,18 @@ def enter_app_field(value, index=0, password=False):
     root = ui.wait_for_root(ui.PACKAGE, lambda root: len(field_nodes(root, password)) > index,
                             description="editable fixture field")
     tap_node(field_nodes(root, password)[index])
-    ui.adb("shell", "input", "text", value.replace(" ", "%s"))
+    if password:
+        ui.adb("shell", "input", "text", value.replace(" ", "%s"))
+        return
+
+    def focused_field(root):
+        fields = field_nodes(root)
+        return len(fields) > index and fields[index].get("focused") == "true"
+
+    ui.wait_for_root(ui.PACKAGE, focused_field, description="focused editable fixture field")
+    # Burst injection can drop a character during Compose and IME startup on a busy emulator.
+    for char in value:
+        ui.adb("shell", "input", "text", "%s" if char == " " else char)
 
 
 def new_note(title):
