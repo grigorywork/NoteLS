@@ -71,9 +71,10 @@ def fresh_launch(component, *args):
     assert re.search(r"(?m)^Status:\s*ok\s*$", launched), launched
 
 
-def launch_main():
+def launch_main(clear_above=False):
+    flags = "0x34000000" if clear_above else "0x10200000"
     fresh_launch(".launcher.GradientIcon", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER",
-                 "-f", "0x10200000")
+                 "-f", flags)
 
 
 def resolve_package(action, *args):
@@ -253,7 +254,8 @@ def close_optional_face_setup(settings):
     root = ui.wait_for_root(None, enrollment_returned, description="NoteLS or optional Pixel face setup after enrollment")
     if root.get("root-package") == settings:
         ui.snapshot("20-optional-face-setup-skipped", expected_package=settings, required_text="Set up Face Unlock")
-        ui.adb("shell", "input", "keyevent", "BACK")
+        # Pixel returns from Face Unlock to the fingerprint introduction on Back. Fingerprint enrollment is complete.
+        launch_main(clear_above=True)
 
 
 def app_switch(root, checked):
