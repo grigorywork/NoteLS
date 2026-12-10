@@ -243,6 +243,19 @@ def biometric_prompt(title):
     return ui.wait_for_root(SYSTEM_UI, lambda root: visible(root, title), description="system biometric prompt: " + title)
 
 
+def close_optional_face_setup(settings):
+    def enrollment_returned(root):
+        package = root.get("root-package")
+        return (package == ui.PACKAGE and visible(root, APP_SWITCH)) or (
+            package == settings and visible(root, "Set up Face Unlock")
+        )
+
+    root = ui.wait_for_root(None, enrollment_returned, description="NoteLS or optional Pixel face setup after enrollment")
+    if root.get("root-package") == settings:
+        ui.snapshot("20-optional-face-setup-skipped", expected_package=settings, required_text="Set up Face Unlock")
+        ui.adb("shell", "input", "keyevent", "BACK")
+
+
 def app_switch(root, checked):
     path = ui.match_path(root, APP_SWITCH) or ()
     return next((node for node in reversed(path) if node.get("checkable") == "true"
@@ -456,6 +469,8 @@ def main():
         ui.tap_when_ready("Настроить отпечаток")
         contacts = enroll_in_settings(settings, api)
         assert contacts > 0, "Fingerprint enrollment must use the virtual sensor"
+        if api == 35:
+            close_optional_face_setup(settings)
         if args.notebook or args.protected_entries_negative:
             ui.wait_for_control(APP_SWITCH)
             ui.tap_when_ready("Назад")  # Close the expanded protection section before leaving Settings.
