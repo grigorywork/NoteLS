@@ -48,7 +48,7 @@ jobs:
             install -m 0755 /usr/bin/gnome-keyring-daemon "$XDG_RUNTIME_DIR/gnome-keyring-daemon"
             printf "%s" "notels-disposable-keyring" | "$XDG_RUNTIME_DIR/gnome-keyring-daemon" --unlock
             export NOTELS_FEDORA_KEYRING_TEST=1
-            ./gradlew -p desktop test createDistributable --console=plain --max-workers=2 --no-daemon
+            ./gradlew "-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8" -p desktop test createDistributable --console=plain --max-workers=2 --no-daemon
           '
       - name: Package the native application and verify its dependencies
         shell: bash
