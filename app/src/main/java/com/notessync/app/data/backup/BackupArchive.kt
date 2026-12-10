@@ -49,7 +49,7 @@ internal object BackupArchive {
         }
     }
 
-    /** Preview stops at the small manifest rather than inflating all the photographs. */
+    /** Preview reads only the small manifest. */
     fun inspect(input: InputStream): Info = ZipInputStream(input.buffered()).use { zip ->
         val entry = zip.nextEntry ?: error(uiText("В архиве нет манифеста NoteLS"))
         require(entry.name == MANIFEST && !entry.isDirectory) { uiText("В архиве нет манифеста NoteLS") }
@@ -64,7 +64,7 @@ internal object BackupArchive {
         val relative = if (normalized.startsWith(ATTACHMENTS)) normalized.removePrefix(ATTACHMENTS)
             else normalized.substringAfter("/attachments/", normalized)
         require(relative.isNotBlank() && !relative.startsWith('/') && ':' !in relative &&
-            relative.split('/').none { it.isBlank() || it == "." || it == ".." }) { uiText("Некорректный путь фотографии") }
+            relative.split('/').none { it.isBlank() || it == "." || it == ".." }) { uiText("Некорректный путь вложения") }
         return relative
     }
 

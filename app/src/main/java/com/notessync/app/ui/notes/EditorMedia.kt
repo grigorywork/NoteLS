@@ -12,7 +12,6 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import com.notessync.app.data.attachments.FileAttachmentStore
 import com.notessync.app.data.attachments.PhotoAttachmentStore
@@ -25,9 +24,11 @@ import com.notessync.app.data.local.model.nextChangeTimestamp
 import com.notessync.app.security.ProtectionSession
 import com.notessync.app.sync.core.SyncLimits
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -88,6 +89,8 @@ internal class EditorMedia(private val app: Application, private val db: AppData
     private val cameraStore = CameraCaptureStore(app)
     private var cameraToken: String? = savedState["cameraCapture"]
     private var cameraProcessing = false
+    private var fileImportJob by mutableStateOf<Job?>(null)
+    val isFileImportBusy get() = fileImportJob != null
     var isPhotoBusy by mutableStateOf(cameraToken != null)
         private set
 
@@ -141,12 +144,13 @@ internal class EditorMedia(private val app: Application, private val db: AppData
         }
     }
 
-    fun attachFiles(uris: List<Uri>, nameNewNote: (String) -> Unit = {}) {
+    fun attachFiles(uris: List<Uri>, awaitReady: suspend () -> Unit = {}, nameNewNote: (String) -> Boolean = { false }) {
         if (uris.isEmpty() || isPhotoBusy || isClosing) return
         isPhotoBusy = true
-        scope.launch {
+        val request = scope.launch(start = CoroutineStart.LAZY) {
+            val running = currentCoroutineContext()[Job]
             try {
-                snapshotFlow { isReady || accessDenied }.first { it }
+                awaitReady()
                 var tooLarge = false
                 var failed = false
                 for (uri in uris) {
@@ -163,13 +167,26 @@ internal class EditorMedia(private val app: Application, private val db: AppData
                 if (tooLarge) parent.report(EditorMessage.FILE_TOO_LARGE)
                 else if (failed) parent.report(EditorMessage.FILE_IMPORT_FAILED)
             } finally {
-                isPhotoBusy = false
+                if (fileImportJob === running) {
+                    fileImportJob = null
+                    isPhotoBusy = false
+                }
             }
         }
+        fileImportJob = request
+        if (!request.start()) cancelFileImport()
     }
 
-    private suspend fun importFile(uri: Uri, nameNewNote: (String) -> Unit): Boolean {
+    fun cancelFileImport() {
+        val request = fileImportJob ?: return
+        fileImportJob = null
+        isPhotoBusy = false
+        request.cancel()
+    }
+
+    private suspend fun importFile(uri: Uri, nameNewNote: (String) -> Boolean): Boolean {
         val attachmentId = UUID.randomUUID().toString()
+        val request = checkNotNull(currentCoroutineContext()[Job])
         var committed = false
         try {
             // Read the provider before saving a new note. A rejected file need not create an empty note.
@@ -177,11 +194,11 @@ internal class EditorMedia(private val app: Application, private val db: AppData
             return saveMutex.withLock {
                 if (isClosing || deleted || accessDenied || exists && accessibleParent() == null) return@withLock false
                 withContext(NonCancellable) {
-                    if (!exists) {
-                        nameNewNote(stored.displayName)
-                        parent.persistParent()
-                    }
+                    if (!request.isActive) return@withContext false
+                    val newNote = !exists
+                    if (newNote) parent.persistParent()
                     val change = db.withTransaction {
+                        if (!request.isActive) return@withTransaction null
                         val before = accessibleParent() ?: return@withTransaction null
                         attachmentDao.upsert(AttachmentEntity(syncId = attachmentId, noteId = currentNoteId,
                             filePath = stored.file.absolutePath, mimeType = stored.mimeType, sizeBytes = stored.sizeBytes,
@@ -192,6 +209,7 @@ internal class EditorMedia(private val app: Application, private val db: AppData
                     if (change != null) {
                         metadataCommitted(change)
                         BackupManager.noteChanged()
+                        if (newNote && nameNewNote(stored.displayName)) parent.persistParent()
                     }
                     committed
                 }
@@ -379,5 +397,5 @@ internal class EditorMedia(private val app: Application, private val db: AppData
         }
     }
 
-    fun close() { audioPlayback.close(); audioCapture.close() }
+    fun close() { cancelFileImport(); audioPlayback.close(); audioCapture.close() }
 }

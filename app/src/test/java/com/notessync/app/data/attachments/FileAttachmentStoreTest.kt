@@ -8,7 +8,6 @@ import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.notessync.app.data.local.AppDatabase
@@ -22,8 +21,11 @@ import com.notessync.app.ui.notes.NoteEditorViewModel
 import java.io.File
 import java.io.RandomAccessFile
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -152,19 +154,43 @@ class FileAttachmentStoreTest {
         assertTrue(AppDatabase.get(app).noteDao().observeAll().first().isEmpty())
     }
 
+    @Test fun `cancelling a slow provider immediately releases the editor without creating a note`() = runTest(dispatcher) {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        provider.beforeOpen = {
+            entered.countDown()
+            check(release.await(10, TimeUnit.SECONDS))
+        }
+        val editor = NoteEditorViewModel(app, SavedStateHandle()).also { models.put("editor", it) }
+        try {
+            editor.acceptSharedNote(SharedNoteDraft("", files = listOf(uri)))
+            assertTrue(withContext(Dispatchers.IO) { entered.await(10, TimeUnit.SECONDS) })
+            assertTrue(editor.isFileImportBusy)
+            editor.cancelFileImport()
+            assertFalse(editor.isPhotoBusy)
+            assertTrue(editor.flushOnExit())
+            assertTrue(AppDatabase.get(app).noteDao().observeAll().first().isEmpty())
+        } finally {
+            release.countDown()
+        }
+    }
+
     private suspend fun awaitImport(editor: NoteEditorViewModel) = withContext(Dispatchers.Default) {
-        withTimeout(15_000) { snapshotFlow { !editor.isPhotoBusy }.first { it } }
+        withTimeout(15_000) { while (editor.isPhotoBusy) delay(5) }
     }
 
     private class FixtureProvider : ContentProvider() {
         lateinit var file: File
         var name = "Папка/Смета.pdf"
         var type: String? = "application/pdf"
+        var beforeOpen: (() -> Unit)? = null
 
         override fun onCreate() = true
         override fun getType(uri: Uri): String? = type
-        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor =
-            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+            beforeOpen?.invoke()
+            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        }
 
         override fun query(uri: Uri, projection: Array<out String>?, selection: String?,
             selectionArgs: Array<out String>?, sortOrder: String?): MatrixCursor =

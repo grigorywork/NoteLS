@@ -2,11 +2,14 @@ package com.notessync.app.data.backup
 
 import android.app.Application
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import com.notessync.app.R
 import com.notessync.app.data.backup.crypto.*
 import com.notessync.app.data.local.AppDatabase
+import com.notessync.app.data.local.entity.AttachmentEntity
 import com.notessync.app.data.local.entity.NoteEntity
+import com.notessync.app.i18n.uiText
 import com.notessync.app.settings.*
 import kotlinx.coroutines.runBlocking
 import org.junit.*
@@ -17,6 +20,9 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
 import java.io.*
+import java.nio.file.Files
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = Application::class, manifest = Config.NONE)
@@ -60,6 +66,82 @@ class EncryptedBackupIntegrationTest {
         db.noteDao().update(db.noteDao().getById(id)!!.copy(title = "Changed"))
         assertTrue(restore(file).isSuccess); assertEquals("private_unique_123", db.noteDao().getById(id)!!.title)
         assertNull(BackupManager.identity(app)) // Import never silently changes auto-backup recipient.
+    }
+    @Test fun `encrypted backup restores files with names and exact bytes alongside unnamed legacy rows`() = runBlocking {
+        setup()
+        val note = db.noteDao().upsert(NoteEntity(title = "Documents"))
+        val fixtures = listOf(
+            "Договор.pdf" to ByteArray(96 * 1024 + 17) { (it % 251).toByte() },
+            "Пустой.txt" to ByteArray(0),
+            null to byteArrayOf(4, 8, 15)
+        )
+        val original = fixtures.mapIndexed { index, (name, bytes) ->
+            val file = File(app.filesDir, "attachments/document-$index").apply { parentFile!!.mkdirs(); writeBytes(bytes) }
+            val attachment = AttachmentEntity(noteId = note, filePath = file.path, mimeType = "application/octet-stream",
+                sizeBytes = bytes.size.toLong() + if (name == null) 1L else 0L, displayName = name)
+            db.attachmentDao().upsert(attachment)
+            attachment to bytes
+        }
+        val file = archive()
+        original.forEach { (attachment, _) -> File(attachment.filePath).delete() }
+
+        val result = restore(file)
+        assertTrue(result.exceptionOrNull()?.stackTraceToString(), result.isSuccess)
+        val restored = db.attachmentDao().getByNoteId(note).associateBy(AttachmentEntity::syncId)
+        assertEquals(original.size, restored.size)
+        for ((attachment, bytes) in original) {
+            val copy = restored.getValue(attachment.syncId)
+            assertNotEquals(attachment.filePath, copy.filePath)
+            assertEquals(attachment.displayName, copy.displayName)
+            assertEquals(attachment.sizeBytes, copy.sizeBytes)
+            assertArrayEquals(bytes, File(copy.filePath).readBytes())
+        }
+    }
+    @Test fun `invalid declared or mismatching named attachment sizes leave live notes and files untouched`() = runBlocking {
+        setup()
+        val note = db.noteDao().upsert(NoteEntity(title = "Archived"))
+        val bytes = byteArrayOf(2, 4, 6)
+        val source = File(app.filesDir, "attachments/named-document").apply { parentFile!!.mkdirs(); writeBytes(bytes) }
+        val attachment = AttachmentEntity(noteId = note, filePath = source.path, mimeType = "application/pdf",
+            sizeBytes = bytes.size.toLong(), displayName = "Смета.pdf")
+        db.attachmentDao().upsert(attachment)
+        val valid = archive()
+        db.noteDao().update(db.noteDao().getById(note)!!.copy(title = "Current"))
+        val originals = source.parentFile!!.list().orEmpty().toSet()
+
+        val staged = Files.createTempDirectory(app.cacheDir.toPath(), "named-archive-fixture-").toFile()
+        try {
+            BackupManager.unlock(app, Uri.fromFile(valid), password).use { access ->
+                valid.inputStream().use { input -> BackupEncryptedIO.read(input, access) { BackupArchive.extract(it, staged) } }
+            }
+            val cases = listOf(
+                100_000_000L to "Недопустимый размер вложения в резервной копии",
+                4L to "Размер вложения не совпадает с данными резервной копии"
+            )
+            for ((declaredSize, expected) in cases) {
+                SQLiteDatabase.openDatabase(File(staged, BackupArchive.DATABASE).path, null, SQLiteDatabase.OPEN_READWRITE).use { snapshot ->
+                    snapshot.execSQL("UPDATE attachments SET sizeBytes = ?", arrayOf(declaredSize))
+                    snapshot.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use {
+                        assertTrue(it.moveToFirst()); assertEquals(0, it.getInt(0))
+                    }
+                }
+                val malformed = File(staged, "invalid.zip")
+                ZipOutputStream(malformed.outputStream()).use { zip ->
+                    for (entry in listOf(BackupArchive.MANIFEST, BackupArchive.DATABASE, "attachments/named-document")) {
+                        zip.putNextEntry(ZipEntry(entry))
+                        File(staged, entry).inputStream().use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
+                }
+
+                val result = BackupManager.restore(app, Uri.fromFile(malformed))
+                assertEquals(uiText(expected), result.exceptionOrNull()?.message)
+                assertEquals("Current", db.noteDao().getById(note)!!.title)
+                assertEquals(source.path, db.attachmentDao().getBySyncId(attachment.syncId)?.filePath)
+                assertArrayEquals(bytes, source.readBytes())
+                assertEquals(originals, source.parentFile!!.list().orEmpty().toSet())
+            }
+        } finally { staged.deleteRecursively() }
     }
     @Test fun `wrong password and late authentication failure leave current live data unchanged`() = runBlocking {
         setup(); val id = db.noteDao().upsert(NoteEntity(title = "Archived")); val file = archive()

@@ -55,6 +55,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
@@ -377,6 +378,7 @@ fun NoteEditorScreen(
         voiceManager.cancel()
         val audioSaved = viewModel.audioCapture.finish()
         viewModel.audioPlayback.stop()
+        viewModel.cancelFileImport()
         if (viewModel.isClosing || viewModel.isPhotoBusy) return
         voiceClosing = true
         scope.launch {
@@ -389,6 +391,7 @@ fun NoteEditorScreen(
     fun deleteNote() {
         ui.showDeleteDialog = false
         voiceClosing = true
+        viewModel.cancelFileImport()
         voiceManager.cancel()
         val discardedAudio = viewModel.audioCapture.cancel()
         viewModel.audioPlayback.stop()
@@ -624,7 +627,13 @@ fun NoteEditorScreen(
                 }
                 item("audio") {
                     if (viewModel.isPhotoBusy) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
+                        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            LinearProgressIndicator(Modifier.weight(1f))
+                            if (viewModel.isFileImportBusy) {
+                                TextButton(onClick = viewModel::cancelFileImport) { Text(uiText("Отменить импорт")) }
+                            }
+                        }
                     }
                     if (!ui.showMedia) {
                         AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
@@ -669,13 +678,23 @@ fun NoteEditorScreen(
     EditorSelectionMenu(selectionToolbar, viewModel, ui, settingsState)
     if (ui.showMedia) {
         val container = BottomSheetDefaults.ContainerColor
+        val fileCards = remember(files, photos, audios) {
+            files + photos.filter { it.displayName != null } + audios.filter { it.displayName != null }
+        }
         androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ui.showMedia = false },
             containerColor = overlayContainerColor(container, LocalGlassTheme.current.enabled), contentColor = contentColorFor(container)) {
-            Column(Modifier.fillMaxWidth()) {
-                AudioRecordingPanel(viewModel.audioCapture, captureState)
-                if (audios.isEmpty()) Text(uiText("Нет вложений"), Modifier.padding(16.dp))
-                AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
-                    scope.launch { snackbarHostState.showSnackbar(message) }
+            LazyColumn(Modifier.fillMaxWidth()) {
+                item("audio") {
+                    AudioRecordingPanel(viewModel.audioCapture, captureState)
+                    if (audios.isEmpty() && fileCards.isEmpty()) Text(uiText("Нет вложений"), Modifier.padding(16.dp))
+                    AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
+                        scope.launch { snackbarHostState.showSnackbar(message) }
+                    }
+                }
+                items(fileCards, key = { "sheet-file-${it.syncId}" }) { file ->
+                    InlineNoteFile(file, enabled = !viewModel.isClosing, editable = editable,
+                        onOpen = { openFile(file) }, onSaveCopy = { selectFileCopyDestination(file) },
+                        onRemove = { viewModel.removeAttachment(file) })
                 }
             }
         }

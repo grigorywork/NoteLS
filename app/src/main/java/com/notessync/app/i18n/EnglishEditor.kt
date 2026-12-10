@@ -4,6 +4,7 @@ internal fun MutableMap<String, String>.addEditorEnglish() {
     put("Рисунок", "Drawing")
     put("Добавить рисунок", "Add drawing")
     put("Прикрепить файл", "Attach file")
+    put("Отменить импорт", "Cancel import")
     put("Меньше 100 МБ на файл", "Under 100 MB per file")
     put("Файл", "File")
     put("Открыть", "Open")

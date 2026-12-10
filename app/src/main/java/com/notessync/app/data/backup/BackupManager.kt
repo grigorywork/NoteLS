@@ -6,11 +6,15 @@ import kotlinx.coroutines.ensureActive
 import com.notessync.app.i18n.uiText
 
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.reminders.ReminderScheduler
 import com.notessync.app.settings.SettingsRepository
+import com.notessync.app.sync.core.SyncLimits
+import com.notessync.app.sync.protocol.MAX_ATTACHMENT_NAME_LENGTH
+import com.notessync.app.sync.protocol.attachmentDisplayName
 import com.notessync.app.widget.CalendarWidgetProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +42,7 @@ object BackupManager {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val revision = AtomicLong(0)
     private var backedUpRevision = 0L
+    private const val ATTACHMENT_ROWS = "SELECT filePath, sizeBytes, displayName, id FROM attachments"
     private val tables = listOf(
         "notebooks", "tags", "notes", "note_tag_cross_ref", "attachments", "custom_quotes",
         "quote_library_state", "note_subtasks", "note_drawings", "object_boards",
@@ -83,7 +88,7 @@ object BackupManager {
                 File(live.path + "-wal").takeIf { it.isFile }?.copyTo(File(snapshot.path + "-wal"))
             }
             val info: BackupInfo
-            val photos = linkedMapOf<String, File>()
+            val attachments = linkedMapOf<String, File>()
             SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
                 db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use {
                     check(it.moveToFirst() && it.getInt(0) == 0) { uiText("База занята, повторите копирование") }
@@ -93,26 +98,27 @@ object BackupManager {
                 }
                 info = BackupInfo(System.currentTimeMillis(), count, db.version)
                 val root = File(context.filesDir, "attachments").canonicalFile
-                db.rawQuery("SELECT filePath FROM attachments", null).use { cursor ->
+                db.rawQuery(ATTACHMENT_ROWS, null).use { cursor ->
                     while (cursor.moveToNext()) {
-                        val photo = File(cursor.getString(0)).canonicalFile
-                        check(photo.path.startsWith(root.path + File.separator) && photo.isFile) {
-                            uiText("Не найдено вложение: %1\$s", (photo.name))
+                        val file = File(cursor.getString(0)).canonicalFile
+                        check(file.path.startsWith(root.path + File.separator) && file.isFile) {
+                            uiText("Не найдено вложение: %1\$s", file.name)
                         }
-                        photos[photo.relativeTo(root).invariantSeparatorsPath] = photo
-                        require(photos.size <= BackupArchive.MAX_ENTRIES - 2) { uiText("Слишком много файлов в копии") }
+                        cursor.checkNamedAttachmentSize(file)
+                        attachments[file.relativeTo(root).invariantSeparatorsPath] = file
+                        require(attachments.size <= BackupArchive.MAX_ENTRIES - 2) { uiText("Слишком много файлов в копии") }
                     }
                 }
             }
             val manifest = BackupArchive.manifest(info.archiveInfo()).toByteArray(Charsets.UTF_8)
-            val totalBytes = snapshot.length() + manifest.size + photos.values.sumOf { it.length() }
+            val totalBytes = snapshot.length() + manifest.size + attachments.values.sumOf { it.length() }
             require(totalBytes <= BackupArchive.MAX_BYTES) { uiText("Слишком большой объём резервной копии") }
             ZipOutputStream(out.buffered()).use { zip ->
                 zip.putNextEntry(ZipEntry(BackupArchive.MANIFEST))
                 zip.write(manifest)
                 zip.closeEntry()
                 zip.addFile(BackupArchive.DATABASE, snapshot)
-                photos.forEach { (path, file) -> zip.addFile(BackupArchive.ATTACHMENTS + path, file) }
+                attachments.forEach { (path, file) -> zip.addFile(BackupArchive.ATTACHMENTS + path, file) }
             }
             return info
         } finally { temp.deleteRecursively() }
@@ -196,18 +202,23 @@ object BackupManager {
                         check(it.moveToFirst()); it.getLong(0)
                     }
                     check(count == info.noteCount) { uiText("Число заметок не совпадает с манифестом") }
-                    check(incoming.mkdirs()) { uiText("Не удалось подготовить фотографии") }
-                    packed.query("SELECT id, filePath FROM attachments").use { cursor ->
+                    check(incoming.mkdirs()) { uiText("Не удалось подготовить вложения") }
+                    val attachmentBuffer = ByteArray(32 * 1024)
+                    packed.query(ATTACHMENT_ROWS).use { cursor ->
                         while (cursor.moveToNext()) {
-                            val relative = BackupArchive.relativeAttachmentPath(cursor.getString(1))
-                            val photo = File(temp, BackupArchive.ATTACHMENTS + relative)
-                            check(photo.isFile) { uiText("В копии отсутствует фотография") }
+                            job.ensureActive()
+                            val relative = BackupArchive.relativeAttachmentPath(cursor.getString(0))
+                            val file = File(temp, BackupArchive.ATTACHMENTS + relative)
+                            check(file.isFile) { uiText("В копии отсутствует вложение") }
+                            val expectedBytes = cursor.checkNamedAttachmentSize(file)
                             val stableName = UUID.nameUUIDFromBytes(relative.toByteArray(Charsets.UTF_8)).toString()
                             val target = File(incoming, stableName)
-                            check(target.parentFile!!.isDirectory || target.parentFile!!.mkdirs())
-                            if (!target.isFile) photo.copyTo(target)
+                            if (!target.isFile) {
+                                copyRestoredAttachment(file, target, attachmentBuffer, expectedBytes) { job.ensureActive() }
+                            }
+                            if (expectedBytes != null) checkAttachmentLength(target, expectedBytes)
                             packed.execSQL("UPDATE attachments SET filePath = ? WHERE id = ?",
-                                arrayOf(target.absolutePath, cursor.getLong(0)))
+                                arrayOf(target.absolutePath, cursor.getLong(3)))
                         }
                     }
                     val live = AppDatabase.get(context)
@@ -248,6 +259,40 @@ object BackupManager {
             finally {
                 if (!committed) incoming.deleteRecursively()
                 temp.deleteRecursively()
+            }
+        }
+    }
+
+    private fun Cursor.checkNamedAttachmentSize(file: File): Long? {
+        val name = getString(2) ?: return null // Unnamed legacy rows may have an older size hint.
+        require(name.length <= MAX_ATTACHMENT_NAME_LENGTH && attachmentDisplayName(name) == name) {
+            uiText("Некорректное имя вложения в резервной копии")
+        }
+        require(getType(1) == Cursor.FIELD_TYPE_INTEGER) { uiText("Недопустимый размер вложения в резервной копии") }
+        val expectedBytes = getLong(1)
+        require(expectedBytes in 0..SyncLimits.ATTACHMENT_BYTES) { uiText("Недопустимый размер вложения в резервной копии") }
+        checkAttachmentLength(file, expectedBytes)
+        return expectedBytes
+    }
+
+    private fun checkAttachmentLength(file: File, expectedBytes: Long) {
+        require(file.length() == expectedBytes) { uiText("Размер вложения не совпадает с данными резервной копии") }
+    }
+
+    private fun copyRestoredAttachment(file: File, target: File, buffer: ByteArray,
+        expectedBytes: Long?, checkCancelled: () -> Unit) {
+        val limit = expectedBytes ?: BackupArchive.MAX_BYTES
+        file.inputStream().use { input ->
+            target.outputStream().use { output ->
+                var copied = 0L
+                while (true) {
+                    checkCancelled()
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    require(count.toLong() <= limit - copied) { uiText("Размер вложения не совпадает с данными резервной копии") }
+                    output.write(buffer, 0, count)
+                    copied += count
+                }
             }
         }
     }

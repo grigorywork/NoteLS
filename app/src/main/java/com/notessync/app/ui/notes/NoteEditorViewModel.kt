@@ -169,6 +169,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
             override fun report(message: EditorMessage) { this@NoteEditorViewModel.message = message }
         }, audioDependencies)
     val isPhotoBusy: Boolean get() = media.isPhotoBusy
+    val isFileImportBusy: Boolean get() = media.isFileImportBusy
     val audioPlayback: AudioPlayback get() = media.audioPlayback
     val audioCapture: AudioCapture get() = media.audioCapture
     private val timing = EditorTaskTiming(app, viewModelScope, task = { isTask }, completed = { isCompleted },
@@ -584,11 +585,12 @@ class NoteEditorViewModel @JvmOverloads constructor(
         titleField = TextFieldValue(initialTitle, TextRange(initialTitle.length))
         contentField = TextFieldValue(draft.content, TextRange(draft.content.length))
         if (draft.files.isNotEmpty()) {
-            media.attachFiles(draft.files) { fileName ->
+            media.attachFiles(draft.files, awaitReady = { accessLoaded.first { it } }) { fileName ->
                 if (title.isBlank() && contentField.text.isBlank()) {
                     val sharedTitle = draft.title.ifBlank { fileName }
                     titleField = TextFieldValue(sharedTitle, TextRange(sharedTitle.length))
-                }
+                    true
+                } else false
             }
             if (draft.content.isBlank()) return
         }
@@ -1172,6 +1174,7 @@ class NoteEditorViewModel @JvmOverloads constructor(
     fun startAudioRecording() { if (editorReadable(ProtectionSession.state.value)) media.startAudioRecording() }
     fun attach(uri: Uri) { if (editorReadable(ProtectionSession.state.value)) media.attach(uri) }
     fun attachFile(uri: Uri) { if (editorReadable(ProtectionSession.state.value)) media.attachFiles(listOf(uri)) }
+    fun cancelFileImport() = media.cancelFileImport()
     suspend fun openFile(attachment: AttachmentEntity): Intent? =
         if (editorReadable(ProtectionSession.state.value)) media.openFile(attachment) else null
     suspend fun saveFileCopy(attachmentId: String, uri: Uri): Boolean =
