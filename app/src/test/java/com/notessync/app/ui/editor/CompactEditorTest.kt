@@ -120,8 +120,17 @@ class CompactEditorTest {
         val layouts = mutableListOf<TextLayoutResult>()
         timer.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         val clock = layouts.single()
-        assertTrue(Regex("[0-9]+д [0-9]{2}:[0-9]{2}:[0-9]{2}").matches(clock.layoutInput.text.text))
-        assertFalse(clock.hasVisualOverflow)
+        val text = clock.layoutInput.text.text
+        assertTrue(text, Regex("[0-9]+д [0-9]{2}:[0-9]{2}:[0-9]{2}").matches(text))
+        assertFalse("$text, measured ${clock.size}, paragraph ${clock.multiParagraph.width}×${clock.multiParagraph.height}",
+            clock.hasVisualOverflow)
+        for (index in text.indices) {
+            if (!text[index].isDigit()) continue
+            val digit = clock.getBoundingBox(index)
+            assertTrue("Digit ${text[index]} at $index is outside ${clock.size}: $digit",
+                digit.left >= -1f && digit.top >= -1f &&
+                    digit.right <= clock.size.width + 1f && digit.bottom <= clock.size.height + 1f)
+        }
         timer.performClick()
         compose.onNodeWithText("До срока выполнения").assertExists()
     }
