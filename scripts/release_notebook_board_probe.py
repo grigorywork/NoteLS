@@ -26,6 +26,7 @@ BODY = "Original note body"
 SECOND_NOTE = "Second notebook card"
 CREATED = "Created from board"
 PROTECTED = "PROTECTED_BOARD_FIXTURE"
+PHONE = (540, 1000, 200)
 
 
 def new_id():
@@ -80,6 +81,23 @@ def set_screen(width, height, density):
     time.sleep(.8)
 
 
+def verify_task_footer(root, display_dump):
+    width, height, _ = PHONE
+    frames = re.findall(r"\btype=navigationBars frame=\[0,(\d+)\]\[(\d+),(\d+)\][^\n]*\bvisible=true\b", display_dump)
+    navigation_tops = [top for top, right, bottom in (map(int, frame) for frame in frames)
+                       if right == width and top < bottom == height]
+    assert navigation_tops, "Visible bottom navigation inset missing from the window manager"
+    navigation_top = min(navigation_tops)
+    footer = {}
+    for label in ("Открыть задачу", "Готово"):
+        path = ui.match_path(root, label)
+        button = next((node for node in reversed(path or ()) if node.get("clickable") == "true"), None)
+        box = ui.bounds(button) if button is not None else None
+        assert box and box[3] <= navigation_top, (label, box, navigation_top)
+        footer[label] = box
+    return {"navigation_top": navigation_top, "footer_bounds": footer}
+
+
 def start_notes():
     launch = ui.adb("shell", "am", "start", "-W", "-n", ui.PACKAGE + "/.MainActivity")
     assert re.search(r"(?m)^Status:\s*ok\s*$", launch), launch
@@ -121,7 +139,7 @@ def run(apk, schema, output):
     input_helper = DrawingInput()
     input_helper.prepare()
     ui.tree = input_helper.tree
-    set_screen(540, 1000, 200)
+    set_screen(*PHONE)
     start_notes()
     ui.tap_when_ready("Действия со списком")
     ui.tap_when_ready("Настройки")
@@ -190,6 +208,10 @@ def run(apk, schema, output):
     ui.tap_when_ready(TASK)
     ui.wait_for_control("Открыть задачу")
     ui.snapshot("03-task-panel-phone", expected_package=ui.PACKAGE, required_text="Открыть задачу")
+    task_footer_geometry = None
+    if api >= 35:
+        task_footer_geometry = verify_task_footer(ET.parse(output / "03-task-panel-phone.xml").getroot(),
+                                                 ui.adb("shell", "dumpsys", "window", "displays"))
     ui.adb("shell", "input", "keyevent", "BACK")
     ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, "Открыть задачу") is None
                      and ui.match_path(root, TASK), description="system Back closes just the task panel")
@@ -306,6 +328,7 @@ def run(apk, schema, output):
         "status": "success", "api": api, "apk_sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
         "main_and_notebook_board": True, "separate_card_and_column_colors": True, "protected_card_hidden": True,
         "same_notebook_after_editor": True, "system_back_closes_card": True, "compact_task_panel": True,
+        "task_footer_geometry": task_footer_geometry,
         "both_task_clocks_survive_moves": True,
         "duplicate_clocks_inactive": True, "real_completed_column": True, "wide_comparison": True,
         "create_in_selected_column": True,

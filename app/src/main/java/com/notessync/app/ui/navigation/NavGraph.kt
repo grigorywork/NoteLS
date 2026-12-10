@@ -205,7 +205,7 @@ internal fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandle
             val expanded = rememberSaveable { mutableStateOf(false) }
             val compact = entry.arguments?.getBoolean("compactTask") == true && !expanded.value &&
                 (!editor.isReady || editor.isTask)
-            BoardEditorCard(compact = compact) {
+            BoardEditorCard(compact = compact, hostWindowManager = activity.windowManager) {
                 if (compact) BoardTaskPanel(editor, onClose = { back() }, onOpenEditor = { expanded.value = true })
                 else editorContent(true)
             }
