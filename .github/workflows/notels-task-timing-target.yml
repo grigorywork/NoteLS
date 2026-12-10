@@ -29,6 +29,7 @@ jobs:
             --tests '*TaskDeadline*Test' --tests '*TaskDuration*Test' --tests '*BoardCardQueryTest' \
             --tests '*QuickTaskUiTest' --tests '*CountdownTargetTest' --tests '*CalendarExternalNavigationTest' \
             --tests '*ReminderPickerTimezoneAuditTest' --tests '*CompactEditorTest' \
+            --tests '*AlarmPublicationRecoveryTest' --tests '*EditorAlarmLifetimeRegressionTest' \
             --console=plain --max-workers=2 --no-daemon
       - name: Lint and package the debug APK
         run: |
@@ -54,7 +55,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
           script: >-
-            python3 scripts/release_task_deadline_countdown_probe.py --apk app/build/outputs/apk/debug/app-debug.apk --output task-timing-evidence/api35 --verify-time-wheels
+            python3 scripts/release_task_deadline_countdown_probe.py --apk app/build/outputs/apk/debug/app-debug.apk --output task-timing-evidence/api35 --schema-json app/schemas/com.notessync.app.data.local.AppDatabase/25.json --verify-time-wheels
       - uses: actions/upload-artifact@v4
         if: always()
         with:
