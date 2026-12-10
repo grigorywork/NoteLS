@@ -1,5 +1,6 @@
 package com.notessync.app.ui.editor
 
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,7 +10,7 @@ import com.notessync.app.ui.notes.text.FormatPopup
 internal enum class EditorPopup { INSERT, NOTEBOOK, REMINDER, COUNTDOWN, TASK, MORE, TABLES, FORMAT, VOICE_OPTIONS, CALENDAR }
 
 @Stable
-internal class EditorUiState {
+internal class EditorUiState(countdownDeadlineOpen: MutableState<Boolean> = mutableStateOf(false)) {
     val find = EditorFindState()
     val selectionToolbar = EditorSelectionToolbar()
     private var currentPopup by mutableStateOf<EditorPopup?>(null)
@@ -43,7 +44,7 @@ internal class EditorUiState {
         get() = popup == EditorPopup.COUNTDOWN
         set(value) { toggle(EditorPopup.COUNTDOWN, value) }
     var showCountdownUntil by mutableStateOf(false)
-    var showCountdownDeadline by mutableStateOf(false)
+    var showCountdownDeadline by countdownDeadlineOpen
     var showCountdownCustomDialog by mutableStateOf(false)
     var showTaskPasswordDialog by mutableStateOf(false)
     var showTaskProtectionMenu by mutableStateOf(false)

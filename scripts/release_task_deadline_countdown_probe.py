@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 import release_running_task_probe as running
 import release_settings_gc_probe as ui
 from live_hierarchy_probe import LiveHierarchy
+from release_fingerprint_probe import enter_app_field
 
 
 TITLE = "Deadline countdown fixture"
@@ -69,12 +70,8 @@ def leave_editor():
 
 def create_task():
     ui.tap_when_ready("Новая задача")
-    root = ui.wait_for_control("Название задачи")
-    fields = [node for node in root.iter() if node.get("class") == "android.widget.EditText"
-              and node.get("enabled") == "true" and ui.bounds(node)]
-    assert fields, "No editable task title"
-    tap_box(ui.bounds(min(fields, key=lambda node: ui.bounds(node)[1])))
-    ui.adb("shell", "input", "text", TITLE.replace(" ", "%s"))
+    ui.wait_for_control("Название задачи")
+    enter_app_field(TITLE)
     ui.wait_for_control(TITLE)
     leave_editor()
 
@@ -137,28 +134,28 @@ def calendar_day(root, target):
 
 
 def wheel_selection(root, label):
-    wheel = next((node for node in root.iter() if node.get("content-desc") == label
-                  and node.get("scrollable") == "true" and ui.bounds(node)), None)
-    if wheel is None:
-        return None
-    for node in wheel.iter():
+    selections = []
+    for node in root.iter("node"):
+        if node.get("selected") != "true" and node.get("checked") != "true":
+            continue
         match = re.fullmatch(rf"{re.escape(label)} (\d\d)", node.get("content-desc", ""))
-        if match and (node.get("selected") == "true" or node.get("checked") == "true") and ui.bounds(node):
-            return int(match[1]), ui.bounds(node), ui.bounds(wheel)
-    return None
+        if match and (item := ui.bounds(node)) is not None:
+            selections.append((int(match[1]), item))
+    assert len(selections) <= 1, (label, selections)
+    return next(iter(selections), None)
 
 
 def scroll_wheel(label, original):
     root = ui.wait_for_root(ui.PACKAGE, lambda root: (value := wheel_selection(root, label)) is not None
                             and value[0] == original, description=f"{label} wheel at {original:02d}")
-    _, item, wheel = wheel_selection(root, label)
-    x, y = (item[0] + item[2]) // 2, (item[1] + item[3]) // 2
-    distance = item[3] - item[1]
-    assert y + distance < wheel[3], (label, item, wheel)
-    ui.adb("shell", "input", "swipe", x, y, x, y + distance, 450)
-    root = ui.wait_for_root(ui.PACKAGE, lambda root: (value := wheel_selection(root, label)) is not None
-                            and value[0] < original, description=f"scroll changes the {label} selection")
-    return wheel_selection(root, label)[0]
+    _, (left, top, right, bottom) = wheel_selection(root, label)
+    x = (left + right) // 2
+    # Start in the selected item. Its own bounds suffice when Android flattens
+    # the LazyColumn and doesn't expose a scrollable ancestor in this window.
+    inset = max(1, (bottom - top) // 12)
+    ui.adb("shell", "input", "swipe", x, top + inset, x, bottom - inset, 450)
+    ui.wait_for_root(ui.PACKAGE, lambda root: (value := wheel_selection(root, label)) is not None
+                     and value[0] < original, description=f"scroll changes the {label} selection")
 
 
 def choose_future_end_of_day(today, target, verify_wheels):
@@ -174,8 +171,14 @@ def choose_future_end_of_day(today, target, verify_wheels):
     ui.wait_for_control(DUE_TIME)
     wheel = None
     if verify_wheels:
-        wheel = {"hour": scroll_wheel("Часы", 23), "minute": scroll_wheel("Минуты", 59)}
-        ui.snapshot("03a-deadline-wheels-scrolled", expected_package=ui.PACKAGE, required_text=DUE_TIME)
+        ui.snapshot("03a-deadline-wheels-initial", expected_package=ui.PACKAGE, required_text=DUE_TIME)
+        scroll_wheel("Часы", 23)
+        scroll_wheel("Минуты", 59)
+        ui.snapshot("03b-deadline-wheels-scrolled", expected_package=ui.PACKAGE, required_text=DUE_TIME)
+        root = ET.parse(ui.OUT / "03b-deadline-wheels-scrolled.xml").getroot()
+        assert (hours := wheel_selection(root, "Часы")) is not None and hours[0] < 23
+        assert (minutes := wheel_selection(root, "Минуты")) is not None and minutes[0] < 59
+        wheel = {"hour": hours[0], "minute": minutes[0]}
     ui.snapshot("03-deadline-end-of-day-action", expected_package=ui.PACKAGE, required_text=END_OF_DAY)
     ui.tap_when_ready(END_OF_DAY)
     return wheel

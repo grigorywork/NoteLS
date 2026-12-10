@@ -11,7 +11,7 @@ object TaskCompletion {
         if (!note.isTask) return note
         val next = toggle(TaskMetadataSnapshot(note.id, note.syncId, note.isTask, note.isCompleted,
             note.taskElapsedMillis, note.taskTimerStartedAt, note.taskCountdownMillis,
-            note.taskCountdownEndAt, note.taskCompletedAt, note.reminderAt), now)
+            note.taskCountdownEndAt, note.taskCompletedAt, note.reminderAt, note.taskDueAt), now)
         return note.copy(isCompleted = next.isCompleted, taskCompletedAt = next.taskCompletedAt,
             taskElapsedMillis = next.taskElapsedMillis, taskTimerStartedAt = next.taskTimerStartedAt,
             taskCountdownMillis = next.taskCountdownMillis, taskCountdownEndAt = next.taskCountdownEndAt,

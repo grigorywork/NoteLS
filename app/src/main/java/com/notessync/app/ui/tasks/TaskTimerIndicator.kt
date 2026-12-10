@@ -183,7 +183,7 @@ fun CountdownIndicator(
             else -> MaterialTheme.typography.titleSmall
         }
         Text(
-            text = if (finished || deadlineCountdown) fullClock else durationStyle.format(remaining, compact),
+            text = if (compact && !finished && !deadlineCountdown) durationStyle.format(remaining, compact = true) else fullClock,
             style = style.copy(fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace),
             maxLines = if (compact && !wrapClock) 1 else Int.MAX_VALUE,
             overflow = if (wrapClock) TextOverflow.Clip else TextOverflow.Ellipsis,

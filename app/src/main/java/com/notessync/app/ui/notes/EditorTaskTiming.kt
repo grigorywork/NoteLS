@@ -24,6 +24,7 @@ internal class EditorTaskTiming(private val app: Application, private val scope:
     private val canStart get() = scope.isActive && acceptsNew() && !deleted
     @Volatile private var reminderGeneration = 0L
     @Volatile private var countdownGeneration = 0L
+    @Volatile private var deadlineRequestGeneration = 0L
     private val pending = ConcurrentHashMap.newKeySet<Job>()
     var taskElapsedMillis by mutableLongStateOf(0L)
     var taskTimerStartedAt by mutableStateOf<Long?>(null)
@@ -58,6 +59,19 @@ internal class EditorTaskTiming(private val app: Application, private val scope:
         if (!canStart || !isTask || isCompleted || target <= now) return false
         taskCountdownMillis = target - now; taskCountdownEndAt = target; launchCountdown(target); return true
     }
+    fun startDeadlineCountdown(target: Long, persistDeadline: suspend (Long, () -> Boolean) -> Boolean): Boolean {
+        val now = System.currentTimeMillis()
+        if (!canStart || !isTask || isCompleted || target <= now) return false
+        val request = ++deadlineRequestGeneration
+        command {
+            val current = { request == deadlineRequestGeneration && !deleted && isTask && !isCompleted }
+            if (current() && persistDeadline(target - now, current) && taskCountdownEndAt == target) {
+                // A rejected staged deadline must leave the previous accepted alarm in force.
+                scheduleCountdown(++countdownGeneration, target)
+            }
+        }
+        return true
+    }
     fun startCountdown(durationMillis: Long) {
         val now = System.currentTimeMillis()
         if (durationMillis <= 0 || durationMillis > Long.MAX_VALUE - now) return
@@ -81,17 +95,22 @@ internal class EditorTaskTiming(private val app: Application, private val scope:
     }
     private fun countdownValid(token: Long, target: Long) = token == countdownGeneration && !deleted && isTask && !isCompleted && taskCountdownEndAt == target
     private fun launchCountdown(target: Long) {
+        deadlineRequestGeneration++
         val token = ++countdownGeneration
         command {
-            if (!countdownValid(token, target) || !persist() || !countdownValid(token, target)) return@command
-            val id = currentNoteId; val syncId = parentSyncId()
-            if (id <= 0 || syncId.isBlank()) return@command
-            val current = { countdownValid(token, target) && id == currentNoteId && syncId == parentSyncId() }
-            if (alarms.schedule(id, syncId, target, true, current) == AlarmCommandResult.UNAVAILABLE && current()) report(EditorMessage.REMINDER_SCHEDULE_FAILED)
+            if (countdownValid(token, target) && persist()) scheduleCountdown(token, target)
         }
+    }
+    private suspend fun scheduleCountdown(token: Long, target: Long) {
+        if (!countdownValid(token, target)) return
+        val id = currentNoteId; val syncId = parentSyncId()
+        if (id <= 0 || syncId.isBlank()) return
+        val current = { countdownValid(token, target) && id == currentNoteId && syncId == parentSyncId() }
+        if (alarms.schedule(id, syncId, target, true, current) == AlarmCommandResult.UNAVAILABLE && current()) report(EditorMessage.REMINDER_SCHEDULE_FAILED)
     }
     fun cancelCountdownAlarm() {
         if (!canStart) return
+        deadlineRequestGeneration++
         val token = ++countdownGeneration
         command {
             if (!persist() || token != countdownGeneration || taskCountdownEndAt != null || deleted || !exists) return@command

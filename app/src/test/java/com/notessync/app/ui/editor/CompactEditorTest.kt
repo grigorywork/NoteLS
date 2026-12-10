@@ -55,9 +55,12 @@ class CompactEditorTest {
     }
     @After fun after() { store.clear(); AppDatabase.closeInstance() }
     private fun editor(task: Boolean = true, text: String = "1. Первая\n2. Вторая", elapsedMillis: Long = 0L,
+        deadline: Long? = null,
         onOpenCalendar: () -> Unit = {}): NoteEditorViewModel {
+        val duration = deadline?.let { it - System.currentTimeMillis() } ?: 25 * 60_000L
         val id = runBlocking { AppDatabase.get(app).noteDao().upsert(NoteEntity(title = "План на день", content = text, isTask = task,
-            taskCountdownMillis = if (task) 25 * 60_000 else 0, taskElapsedMillis = elapsedMillis)) }
+            taskCountdownMillis = if (task) duration else 0, taskElapsedMillis = elapsedMillis,
+            taskDueAt = deadline, taskCountdownEndAt = deadline)) }
         val vm = NoteEditorViewModel(app, SavedStateHandle(mapOf("noteId" to id))).also { store.put("editor", it) }
         compose.setContent {
             density = LocalDensity.current.density
@@ -105,6 +108,22 @@ class CompactEditorTest {
         compose.onNodeWithContentDescription("Параметры задачи").performClick()
         compose.onNodeWithText("Срок задачи").assertIsDisplayed()
         compose.onAllNodes(hasText("Пароль", substring = true)).assertCountEquals(0)
+    }
+    @Test fun `deadline timer fits on a separate row at 320dp with large text`() {
+        fontScale.value = 1.5f
+        editor(deadline = System.currentTimeMillis() + 3L * 24 * 60 * 60_000 + 4 * 60_000L)
+        val timer = compose.onNodeWithTag("editor-countdown").assertIsDisplayed()
+        val timerBounds = timer.fetchSemanticsNode().boundsInRoot
+        val watch = compose.onNodeWithTag("editor-stopwatch").fetchSemanticsNode().boundsInRoot
+        assertTrue(timerBounds.top >= watch.bottom - 1f)
+        assertTrue(timerBounds.width >= 300 * density && timerBounds.height >= 44 * density - 1f)
+        val layouts = mutableListOf<TextLayoutResult>()
+        timer.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val clock = layouts.single()
+        assertTrue(Regex("[0-9]+д [0-9]{2}:[0-9]{2}:[0-9]{2}").matches(clock.layoutInput.text.text))
+        assertFalse(clock.hasVisualOverflow)
+        timer.performClick()
+        compose.onNodeWithText("До срока выполнения").assertExists()
     }
     @Test fun `table creation opens from an unfocused note and retains its text`() {
         val vm = editor(task = false, text = "Сохранить этот текст")
