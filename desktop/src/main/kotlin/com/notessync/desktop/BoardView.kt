@@ -94,7 +94,7 @@ import com.notessync.app.ui.calendar.calendarTimeLabel
 
 internal fun Modifier.menuDescription(label: String) = semantics { contentDescription = label }
 
-private fun unplaced() = t("Без колонки", "Unplaced")
+internal fun unplaced() = t("Без колонки", "Unplaced")
 
 @Composable
 internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPriority: Boolean, onOpen: () -> Unit, onDone: () -> Unit,
@@ -200,6 +200,8 @@ internal class BoardGeometry {
     var viewport = Rect.Zero
     var draggedId: String? = null
     var editorId: String? = null
+    var editorPanel = Rect.Zero
+    var editorResize = Rect.Zero
     var editorField = Rect.Zero
     var editorToday = Rect.Zero
     var editorClearDeadline = Rect.Zero
@@ -233,7 +235,8 @@ internal class BoardGeometry {
 @Composable
 internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDto) -> Unit,
     onMove: (NoteDto, String?, QueueTarget?) -> Unit, onNew: (String?) -> Unit,
-    onColumn: (BoardColumn) -> Unit, orderColumn: (BoardColumn, Int) -> Unit, onDone: (NoteDto) -> Unit,
+    onColumn: (BoardColumn) -> Unit, orderColumn: (BoardColumn, Int) -> Unit, onDeleteColumn: (BoardColumn) -> Unit,
+    onDone: (NoteDto) -> Unit,
     enabled: Boolean, animate: Boolean, geometry: BoardGeometry, active: Boolean, horizontal: LazyListState, showPriority: Boolean,
     extraActions: (NoteDto) -> List<Pair<String, () -> Unit>>) {
     val byId = remember(notes) { notes.associateBy { it.syncId } }
@@ -365,6 +368,7 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                                     add(t("Изменить", "Edit") to { onColumn(lane.column) })
                                     if (index > 0) add(t("Левее", "Move left") to { orderColumn(lane.column, -1) })
                                     if (index < lanes.lastIndex - 1) add(t("Правее", "Move right") to { orderColumn(lane.column, 1) })
+                                    add(t("Удалить колонку…", "Delete column…") to { onDeleteColumn(lane.column) })
                                 })
                             }
                             LazyColumn(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned {

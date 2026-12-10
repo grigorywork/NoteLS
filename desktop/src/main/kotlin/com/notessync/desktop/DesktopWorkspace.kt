@@ -17,6 +17,7 @@ import com.notessync.app.notes.board.boardFactOrder
 import com.notessync.app.notes.board.isBoardUuid
 import com.notessync.app.notes.board.moveInQueue
 import com.notessync.app.notes.board.planTemplate
+import com.notessync.app.notes.board.removeColumnTo
 import com.notessync.app.notes.board.stableTemplateColumnIds
 import com.notessync.app.notes.board.valid
 import com.notessync.app.security.PasswordRecord
@@ -325,6 +326,12 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
             val index = current.indexOf(column)
             check(index >= 0)
             board.placeColumn(column, (index + offset).coerceIn(current.indices), revision)
+        }
+
+    fun deleteColumn(book: String, objectId: String?, column: BoardColumn, destinationId: String?) =
+        editBoard(book, objectId) { board, revision ->
+            check(board.columns[column.id] == column && !column.deleted)
+            checkNotNull(board.removeColumnTo(column.id, destinationId, revision))
         }
 
     fun move(book: String, objectId: String?, note: String, column: String?, target: QueueTarget? = null): MoveUndo? {

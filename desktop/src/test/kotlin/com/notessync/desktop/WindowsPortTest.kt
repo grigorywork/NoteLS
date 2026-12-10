@@ -512,6 +512,35 @@ class WindowsPortTest {
         assertFails { commands.assign(note, origin) }
     }
 
+    @Test fun deletingColumnsMovesCardsAndPreservesTheTasksOnDisk() {
+        val path = folder.newFolder().toPath()
+        val ids = DesktopStore(path).use { store ->
+            val commands = WorkspaceCommands(store)
+            val (book, objectId, sourceId) = seedBoard(store, commands)
+            val board = editable(store, book, objectId)
+            val source = board.columns.getValue(sourceId)
+            val destination = board.visibleColumns().first { it.id != sourceId }
+            val task = commands.saveNote(null, book, objectId, true, "Переносимая", "Содержимое", null, source.id)
+            val note = store.current.notes.getValue(task)
+            val before = editable(store, book, objectId)
+            assertFails { commands.deleteColumn(book, objectId, source, uuid()) }
+            assertEquals(before, editable(store, book, objectId))
+            commands.deleteColumn(book, objectId, source, destination.id)
+            assertEquals(destination.id, editable(store, book, objectId).visibleColumnId(task))
+            commands.deleteColumn(book, objectId, destination, null)
+            assertEquals(note, store.current.notes.getValue(task))
+            Triple(book, objectId, task)
+        }
+        DesktopStore(path).use { store ->
+            val (book, objectId, task) = ids
+            val board = editable(store, book, objectId)
+            assertEquals(2, board.columns.values.count { it.deleted })
+            assertNull(board.placements.getValue(task).columnId)
+            assertTrue(!store.current.notes.getValue(task).deleted)
+            assertEquals(objectId, store.current.objectFor(store.current.notes.getValue(task)))
+        }
+    }
+
     @Test fun historicalFactsStayEditableAfterTaskMovesForward() = store { store, commands ->
         val (book, item, queue) = seedBoard(store, commands)
         val id = commands.saveNote(null, book, item, true, "Акт", "", null, queue)

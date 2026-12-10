@@ -1,5 +1,6 @@
 package com.notessync.desktop
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -68,9 +70,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -80,6 +84,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.selected
@@ -146,7 +151,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     allowCalendarScheduling: Boolean = true, reload: (() -> Unit)? = null,
     onSave: (String, String, TaskDeadlineDto?, Long?, EditorFields, List<CalendarOccurrence>, Boolean) -> Unit,
     export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>, dataDirectory: Path,
-    openMedia: (AttachmentDto) -> Path, boardProbe: BoardGeometry? = null) {
+    openMedia: (AttachmentDto) -> Path, boardProbe: BoardGeometry? = null, boardTask: Boolean = false) {
     val initial = remember(note, initialText) {
         val content = note?.content ?: initialText
         val format = editableFormatting(note?.textFormat.orEmpty(), content)
@@ -174,6 +179,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     }
 
     val history = remember(note, settings.editorHistory) { EditorHistory() }
+    var expanded by remember(note?.syncId) { mutableStateOf(false) }
+    val compact = boardTask && !expanded
     var titleComposition by remember(note) { mutableStateOf<TextRange?>(null) }
     var bodyComposition by remember(note) { mutableStateOf<TextRange?>(null) }
     var error by remember(note) { mutableStateOf(false) }
@@ -445,8 +452,14 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     }
     val background = MaterialTheme.colorScheme.background
     EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), calendarDateLabel, ::back, save, messages,
-        background = if (task) background else desktopNoteBackground(color, background),
-        canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true, historyActions = {
+        background = when {
+            boardTask -> desktopOverlayColor(background)
+            task -> background
+            else -> desktopNoteBackground(color, background)
+        },
+        canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true,
+        compact = compact, resize = if (boardTask) ({ expanded = !expanded }) else null, boardProbe = boardProbe,
+        historyActions = {
             if (settings.editorHistory) {
                 EditorTool(Icons.AutoMirrored.Filled.Undo, t("Отменить", "Undo"), history.canUndo && !readOnly && !busy) { undo(false) }
                 EditorTool(Icons.AutoMirrored.Filled.Redo, t("Повторить", "Redo"), history.canRedo && !readOnly && !busy) { undo(true) }
@@ -472,9 +485,11 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             onDispose {
                 boardProbe?.editorId = null
                 boardProbe?.editorTitle = null
-                boardProbe?.editorToday = androidx.compose.ui.geometry.Rect.Zero
-                boardProbe?.editorClearDeadline = androidx.compose.ui.geometry.Rect.Zero
-                boardProbe?.editorDeadlineTime = androidx.compose.ui.geometry.Rect.Zero
+                boardProbe?.editorPanel = Rect.Zero
+                boardProbe?.editorResize = Rect.Zero
+                boardProbe?.editorToday = Rect.Zero
+                boardProbe?.editorClearDeadline = Rect.Zero
+                boardProbe?.editorDeadlineTime = Rect.Zero
                 boardProbe?.editorDeadlineTimeValue = null
                 boardProbe?.editorDeadlineTimeFocused = false
             }
@@ -583,7 +598,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                         draft = draft.copy(cursor = draft.cursor.copy(content = selection))
                     } else changeBody(value)
                 }, Modifier.fillMaxWidth().heightIn(max = 240.dp).focusRequester(bodyFocus).then(shortcuts),
-                minLines = 5, maxLines = 12, readOnly = readOnlyBody, visualTransformation = formatting,
+                minLines = if (compact) 3 else 5, maxLines = 12, readOnly = readOnlyBody, visualTransformation = formatting,
                 label = { Text(t("Текст", "Text")) })
         }
         if (page != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -822,7 +837,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
 @Composable
 private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save: () -> Unit,
     messages: SnackbarHostState, background: Color, canSave: Boolean,
-    canGoBack: Boolean, showSave: Boolean, historyActions: @Composable () -> Unit, content: @Composable () -> Unit) {
+    canGoBack: Boolean, showSave: Boolean, compact: Boolean, resize: (() -> Unit)?, boardProbe: BoardGeometry?,
+    historyActions: @Composable () -> Unit, content: @Composable () -> Unit) {
     val keys = Modifier.onPreviewKeyEvent { key ->
         if (key.type != KeyEventType.KeyDown) false
         else if (key.key == Key.Escape && canGoBack) {
@@ -833,24 +849,46 @@ private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save:
             true
         } else false
     }
-    Scaffold(keys.fillMaxSize(), containerColor = background, snackbarHost = { SnackbarHost(messages) }, topBar = {
-        TopAppBar(title = {
-            Column {
-                Text(title)
-                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }, navigationIcon = {
-            IconButton(onClick = back, enabled = canGoBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Назад", "Back"), Modifier.size(20.dp))
-            }
-        }, actions = {
-            historyActions()
-            if (showSave) EditorTool(Icons.Default.Check, t("Сохранить", "Save"), enabled = canSave, action = save)
-        })
-    }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+    val panel = if (compact) Modifier.padding(16.dp).sizeIn(maxWidth = 700.dp, maxHeight = 650.dp)
+        .fillMaxSize().shadow(16.dp, MaterialTheme.shapes.large) else Modifier.fillMaxSize()
+    val probePanel = if (boardProbe == null) Modifier else Modifier.onGloballyPositioned {
+        boardProbe.editorPanel = it.boundsInRoot()
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        if (compact) {
+            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = .32f)).pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                }
+            })
+        }
+        Scaffold(panel.then(probePanel).then(keys), containerColor = background, snackbarHost = { SnackbarHost(messages) }, topBar = {
+            TopAppBar(title = {
+                Column {
+                    Text(title)
+                    if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }, navigationIcon = {
+                IconButton(onClick = back, enabled = canGoBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Назад", "Back"), Modifier.size(20.dp))
+                }
+            }, actions = {
+                historyActions()
+                if (resize != null) {
+                    val probeResize = if (boardProbe == null) Modifier else Modifier.onGloballyPositioned {
+                        boardProbe.editorResize = it.boundsInRoot()
+                    }
+                    TextButton(onClick = resize, modifier = probeResize) {
+                        Text(if (compact) t("Развернуть", "Expand") else t("Свернуть", "Collapse"))
+                    }
+                }
+                if (showSave) EditorTool(Icons.Default.Check, t("Сохранить", "Save"), enabled = canSave, action = save)
+            })
+        }) { padding ->
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+        }
     }
 }
 

@@ -125,6 +125,10 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
     }
     until("The native click did not open the task editor") { geometry.editorId == register }
+    fun compactEditor() = !geometry.editorPanel.isEmpty && geometry.editorPanel.width < geometry.viewport.width
+    until("The task editor did not open compactly over the board") {
+        compactEditor() && geometry.lanes.values.any { !it.isEmpty }
+    }
     delay(230)
     val editorField = center(geometry.editorField)
     withContext(Dispatchers.IO) {
@@ -156,6 +160,12 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
         robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
         robot.waitForIdle()
     }
+    click(geometry.editorResize)
+    until("The task editor did not expand with its draft") {
+        geometry.editorPanel.width >= geometry.viewport.width && geometry.editorTitle == editedTitle
+    }
+    click(geometry.editorResize)
+    until("The task editor did not return to compact size with its draft") { compactEditor() && geometry.editorTitle == editedTitle }
     click(geometry.editorToday)
     until("The deadline controls did not appear after selecting Today") {
         !geometry.editorDeadlineTime.isEmpty && !geometry.editorClearDeadline.isEmpty
@@ -197,5 +207,5 @@ internal suspend fun exerciseBoardMouse(window: Window, store: DesktopStore, boo
     }
     repeat(2) { withFrameNanos { } }
     Files.writeString(store.directory.resolve("mouse-proof.txt"),
-        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, editor save-on-back, and Today after clearing a blank deadline passed.\n")
+        "Queue reorder, cross-column move, horizontal auto-scroll, outside drop cancellation, compact editor resize with draft, editor save-on-back, and Today after clearing a blank deadline passed.\n")
 }

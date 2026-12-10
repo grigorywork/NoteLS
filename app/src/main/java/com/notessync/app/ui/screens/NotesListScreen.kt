@@ -138,7 +138,7 @@ fun NotesListScreen(
     onOpenDiary: () -> Unit = {},
     onCreateEntry: ((Boolean, NotebookEntity?) -> Unit)? = null,
     onCreateBoardEntry: ((NotebookEntity, String?, Boolean, String?) -> Unit)? = null,
-    onOpenBoardEntry: ((NotebookEntity, NoteCardEntry) -> Unit)? = null,
+    onOpenBoardEntry: ((NotebookEntity, NoteCardEntry, Boolean) -> Unit)? = null,
     onExit: (() -> Unit)? = null,
     boardSavedState: SavedStateHandle? = null
 ) {
@@ -548,11 +548,11 @@ fun NotesListScreen(
                                     else onOpenEditor(-1L, task)
                                 }
                             },
-                            onOpen = { note ->
+                            onOpen = { note, compact ->
                                 performBoardAction {
                                     if (!active() || !boardStore.canOpen(owner, note, item?.id) || !active()) false
                                     else {
-                                        if (onOpenBoardEntry != null) onOpenBoardEntry(owner, note)
+                                        if (onOpenBoardEntry != null) onOpenBoardEntry(owner, note, compact)
                                         else onOpenEditor(note.id, note.isTask)
                                         true
                                     }
@@ -641,11 +641,11 @@ fun NotesListScreen(
                                     },
                                     onError = { performBoardAction { false } },
                                     onCreate = { column, task -> openBoardEntry(owner, column, task) },
-                                    onOpen = { note ->
+                                    onOpen = { note, compact ->
                                         performBoardAction {
                                             if (!boardActive(owner) || !boardStore.canOpen(owner, note) || !boardActive(owner)) false
                                             else {
-                                                if (onOpenBoardEntry != null) onOpenBoardEntry(owner, note)
+                                                if (onOpenBoardEntry != null) onOpenBoardEntry(owner, note, compact)
                                                 else onOpenEditor(note.id, note.isTask)
                                                 true
                                             }

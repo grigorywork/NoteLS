@@ -178,6 +178,13 @@ def run(apk, schema, output):
     ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, "Закрыть карточку") is None
                      and ui.match_path(root, TASK), description="close card returns to the same board")
     ui.tap_when_ready(TASK)
+    ui.wait_for_control("Открыть задачу")
+    ui.snapshot("03-task-panel-phone", expected_package=ui.PACKAGE, required_text="Открыть задачу")
+    ui.adb("shell", "input", "keyevent", "BACK")
+    ui.wait_for_root(ui.PACKAGE, lambda root: ui.match_path(root, "Открыть задачу") is None
+                     and ui.match_path(root, TASK), description="system Back closes just the task panel")
+    ui.tap_when_ready(TASK)
+    ui.tap_when_ready("Открыть задачу")
     ui.wait_for_control("Цвет задачи")
     ui.snapshot("03-task-editor-phone", expected_package=ui.PACKAGE, required_text=TASK)
     ui.adb("shell", "input", "keyevent", "BACK")
@@ -187,6 +194,7 @@ def run(apk, schema, output):
     set_screen(1500, 1050, 160)
     root = ui.wait_for_control(SIGNING)
     ui.tap_when_ready(TASK)
+    ui.tap_when_ready("Открыть задачу")
     ui.wait_for_control("Дополнительные инструменты")
     ui.snapshot("03-task-editor-wide", expected_package=ui.PACKAGE, required_text=TASK)
     ui.tap_when_ready("Дополнительные инструменты")
@@ -269,7 +277,8 @@ def run(apk, schema, output):
     return {
         "status": "success", "api": api, "apk_sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
         "main_and_notebook_board": True, "separate_card_and_column_colors": True, "protected_card_hidden": True,
-        "same_notebook_after_editor": True, "system_back_closes_card": True, "both_task_clocks_survive_moves": True,
+        "same_notebook_after_editor": True, "system_back_closes_card": True, "compact_task_panel": True,
+        "both_task_clocks_survive_moves": True,
         "duplicate_clocks_inactive": True, "real_completed_column": True, "wide_comparison": True,
         "create_in_selected_column": True,
         "finger": finger, "mouse": mouse,

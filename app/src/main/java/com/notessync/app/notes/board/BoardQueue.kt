@@ -17,6 +17,26 @@ internal val queuePlacementOrder = compareBy<BoardPlacement>(
 
 internal fun BoardPlacement.orderRank() = queueRank ?: "i" + noteId.replace("-", "") + "1"
 
+/** Rank a batch at the tail with the same spacing and overflow rules as a single queue move. */
+internal fun ObjectBoard.appendQueuePlacements(
+    noteIds: List<String>,
+    columnId: String,
+    revision: BoardRevision
+): List<BoardPlacement>? {
+    var tail = placements.values.asSequence().filter { !it.deleted && it.columnId == columnId }
+        .maxWithOrNull(queuePlacementOrder)
+    val appended = ArrayList<BoardPlacement>(noteIds.size)
+    for (id in noteIds) {
+        val previous = tail
+        val position = freePosition(previous?.position, null) ?: requireNotNull(previous).position
+        val placement = BoardPlacement(id, columnId, position, revision)
+            .between(previous, null, previous = null, newCardFromLeft = false) ?: return null
+        appended += placement
+        tail = placement
+    }
+    return appended
+}
+
 internal fun ObjectBoard.moveInQueue(
     noteId: String,
     columnId: String,

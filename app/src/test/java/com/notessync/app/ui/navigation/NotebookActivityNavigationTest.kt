@@ -151,4 +151,40 @@ class NotebookActivityNavigationTest {
         assertEquals(work.id, saved.notebookId)
         assertEquals("Исходный текст", saved.content)
     }
+
+    @Test fun `board task panel edits metadata and expands the same task without losing its document`() {
+        val dao = AppDatabase.get(app).noteDao()
+        val task = NoteEntity(notebookId = work.id, title = "Задача на доске", content = "Подробности задачи",
+            isTask = true, taskDueAt = 1_780_110_000_000L)
+        val id = runBlocking { dao.upsert(task) }
+        awaitNode(hasContentDescription("Доска"))
+        compose.onNodeWithContentDescription("Доска").performClick()
+        compose.onNodeWithText("Выбрать блокнот").performClick()
+        compose.onNodeWithTag("board-notebook-${work.id}").performClick()
+        awaitNode(hasText(task.title))
+        compose.onNodeWithText(task.title).performClick()
+
+        awaitNode(hasTestTag("board-task-title"))
+        compose.onNodeWithTag("board-task-panel").assertIsDisplayed()
+        compose.onNodeWithTag("editor-body").assertDoesNotExist()
+        compose.onNodeWithTag("board-task-title").performTextReplacement("Готовая задача на доске")
+        compose.onNode(hasText("Срок:", substring = true) and hasAnyAncestor(hasTestTag("board-task-panel"))).performClick()
+        compose.onNodeWithText("Убрать срок").performClick()
+        compose.onNodeWithTag("board-task-completion").performClick().assertIsSelected()
+        compose.onNodeWithTag("board-task-open-editor").performClick()
+
+        awaitNode(hasTestTag("board-editor-card") and hasAnyDescendant(hasTestTag("editor-body")))
+        compose.onNodeWithTag("board-task-panel").assertDoesNotExist()
+        compose.onNodeWithTag("editor-title").assertTextContains("Готовая задача на доске")
+        compose.onNodeWithContentDescription("Закрыть карточку").performClick()
+        await { compose.onAllNodesWithTag("board-editor-card").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithContentDescription("Список").assertIsDisplayed()
+        val saved = runBlocking { requireNotNull(dao.getById(id)) }
+        assertEquals(task.syncId, saved.syncId)
+        assertEquals(task.notebookId, saved.notebookId)
+        assertEquals(task.content, saved.content)
+        assertEquals("Готовая задача на доске", saved.title)
+        assertTrue(saved.isCompleted)
+        assertNull(saved.taskDueAt)
+    }
 }

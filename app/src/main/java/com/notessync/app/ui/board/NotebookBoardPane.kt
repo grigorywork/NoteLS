@@ -51,7 +51,7 @@ internal fun NotebookBoardPane(
     onDeadlineChanged: (Long?) -> Unit,
     onError: () -> Unit,
     onCreate: (String?, Boolean) -> Unit,
-    onOpen: (NoteCardEntry) -> Unit,
+    onOpen: (NoteCardEntry, Boolean) -> Unit,
     onDuplicate: (NoteCardEntry) -> Unit,
     onComplete: (NoteCardEntry) -> Unit,
     onMoveCompleted: (NoteCardEntry, String?) -> Unit,
@@ -133,11 +133,12 @@ internal fun NotebookBoardPane(
             }
             DisposableEffect(owner.syncId, objectId) { onDispose { reportDeadline(null) } }
             LaunchedEffect(owner.syncId, objectId, nextDeadline) { reportDeadline(nextDeadline) }
-            if (showList) NotebookObjectTasks(cards, onOpen, onComplete, onCreate = { onCreate(null, true) },
+            if (showList) NotebookObjectTasks(cards, { onOpen(it, false) }, onComplete, onCreate = { onCreate(null, true) },
                 onMove = onMoveToObject)
             else ObjectBoardView(currentPayload.board, cards,
                 edit = { card, change -> scope.launch { edit(card, change) } },
-                onCreate = onCreate, onOpen = onOpen, onDuplicate = onDuplicate,
+                onCreate = onCreate, onOpen = { onOpen(it, true) }, onDuplicate = onDuplicate,
+                onOpenFull = { onOpen(it, false) },
                 onComplete = onComplete, onMoveCompleted = onMoveCompleted,
                 onTimer = { model.toggleBoardTimer(owner, it, objectId) { currentActive() } },
                 onCountdown = { card, command -> model.editBoardCountdown(owner, card, command, objectId) { currentActive() } },

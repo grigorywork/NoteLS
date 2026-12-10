@@ -70,6 +70,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -78,6 +79,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -165,6 +167,7 @@ private sealed interface Overlay {
     data class MoveNotebook(val note: NoteDto) : Overlay
     data class Purge(val note: NoteDto) : Overlay
     data class ColumnEdit(val item: BoardColumn? = null) : Overlay
+    data class ColumnDelete(val book: String, val objectId: String?, val column: BoardColumn) : Overlay
     data object Templates : Overlay
     data object Analytics : Overlay
     data class Sync(val fromSettings: Boolean = false) : Overlay
@@ -441,6 +444,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
     }
     val editor = overlay as? Overlay.Editor
     val editorPage = editor?.let { it.note?.let(::canRead) ?: hasAccess } == true
+    val boardTaskEditor = editorPage && editor?.task == true && board != null
     fun newEntry(task: Boolean, column: String? = null, initialText: String = "") {
         overlay = Overlay.Editor(null, task, column, day.takeIf { section == Section.CALENDAR }, initialText)
     }
@@ -454,10 +458,11 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
             else -> newEntry(task = false, initialText = text)
         }
     }
-    if (!settingsPage && !editorPage) ModalNavigationDrawer(
+    if (!settingsPage && (!editorPage || boardTaskEditor)) ModalNavigationDrawer(
         drawerState = drawer,
         gesturesEnabled = false,
-        modifier = Modifier.fillMaxSize().onPreviewKeyEvent { key ->
+        modifier = Modifier.fillMaxSize().then(if (boardTaskEditor) Modifier
+            .focusProperties { canFocus = false }.clearAndSetSemantics {} else Modifier).onPreviewKeyEvent { key ->
             if (key.type != KeyEventType.KeyDown) false
             else if (key.key == Key.Escape && drawer.isOpen) {
                 closeDrawer()
@@ -622,6 +627,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                             onNew = { newEntry(true, it) },
                             onColumn = { overlay = Overlay.ColumnEdit(it) },
                             orderColumn = { column, offset -> perform(forBook = noteParent) { commands.orderColumn(noteParent, objectId, column, offset) } },
+                            onDeleteColumn = { overlay = Overlay.ColumnDelete(noteParent, objectId, it) },
                             onDone = { note -> perform(forNote = note.syncId) { commands.toggleDone(note) } },
                             enabled = !writing && !minimized && overlay == null, animate = settings.animations,
                             geometry = boardGeometry ?: remember { BoardGeometry() }, active = !minimized,
@@ -881,7 +887,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                     check(access.note(store.current, note.syncId))
                     DesktopSyncSource(store).verifiedAttachment(note, meta)
                 }
-            }, boardProbe = boardGeometry)
+            }, boardProbe = boardGeometry, boardTask = boardTaskEditor)
         }
         is Overlay.Assign -> if (canRead(dialog.note)) {
             val entries = library.project(requireNotNull(dialog.note.notebookSyncId)).objects.filterNot { it.deleted }
@@ -915,6 +921,31 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 if (dialog.item == null) commands.addColumn(noteParent, objectId, name, role)
                 else commands.editColumn(noteParent, objectId, dialog.item, name, role)
             } }
+        }
+        is Overlay.ColumnDelete -> if (board != null && noteParent == dialog.book && objectId == dialog.objectId && hasAccess) {
+            var destinationId by remember(dialog) { mutableStateOf<String?>(null) }
+            val destinations = listOf(null to unplaced()) + board.visibleColumns()
+                .filterNot { it.id == dialog.column.id }.map { it.id to it.name }
+            val selected = destinations.firstOrNull { it.first == destinationId }
+            Form(t("Удалить колонку?", "Delete column?"), dismiss = { if (!writing) dismiss() },
+                confirm = {
+                    val target = destinationId
+                    perform(after = { undo = null; dismiss() }, forBook = dialog.book) {
+                        commands.deleteColumn(dialog.book, dialog.objectId, dialog.column, target)
+                    }
+                },
+                enabled = !writing && selected != null && board.columns[dialog.column.id] == dialog.column,
+                confirmLabel = t("Удалить колонку", "Delete column")) {
+                Text(dialog.column.name, style = MaterialTheme.typography.titleSmall)
+                if (destinations.size > 1 || selected == null) {
+                    Text(t("Куда перенести задачи", "Move tasks to"))
+                    Choice(selected?.second ?: t("Выберите колонку", "Choose a column"), destinations, enabled = !writing) {
+                        destinationId = it
+                    }
+                } else {
+                    Text(t("Задачи останутся в разделе «Без колонки».", "Tasks will be kept in the Unplaced section."))
+                }
+            }
         }
         Overlay.Templates -> if (board != null && noteParent != null && hasAccess) {
             TemplatesDialog(board, library.availableTemplates(), writing, ::dismiss,
