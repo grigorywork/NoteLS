@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.CameraAlt
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.testTag
@@ -31,12 +33,13 @@ import com.notessync.app.ui.theme.AppDropdownMenu
 internal fun EditorBottomBar(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState,
     notebooks: List<NotebookEntity>, recordingBusy: Boolean, voiceClosing: Boolean,
     onRecordAudio: () -> Unit, onGallery: () -> Unit, onCamera: () -> Unit, onReminder: () -> Unit,
+    onAttachFile: () -> Unit,
     voiceIdle: Boolean = true, showFormatting: Boolean = true, panelOnTop: Boolean = false, showDates: Boolean,
     onTableSelected: (String) -> Unit) {
     Column(androidx.compose.ui.Modifier.navigationBarsPadding()) {
         if (!panelOnTop) EditorFormattingPanel(viewModel, ui, settingsState, notebooks, "formatting-panel-bottom",
             showFormatting, recordingBusy, voiceClosing, onRecordAudio, onGallery, onCamera, onReminder, voiceIdle,
-            onTableSelected = onTableSelected)
+            onAttachFile = onAttachFile, onTableSelected = onTableSelected)
         if (showDates && viewModel.isReady && !viewModel.accessDenied) {
             val dates = viewModel.editorDates
             EditorDatesFooter(dates?.createdAt, dates?.updatedAt)
@@ -52,6 +55,7 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
     recordingBusy: Boolean = false, voiceClosing: Boolean = false,
     onRecordAudio: () -> Unit = {}, onGallery: () -> Unit = {}, onCamera: () -> Unit = {},
     onReminder: () -> Unit = {}, voiceIdle: Boolean = true, boardTools: BoardFormattingControls? = null,
+    onAttachFile: () -> Unit,
     onTableSelected: (String) -> Unit) {
     Box(androidx.compose.ui.Modifier.testTag(testTag)) {
         if (showToolbar) com.notessync.app.ui.notes.text.FormattingToolbar(
@@ -73,6 +77,18 @@ internal fun EditorFormattingPanel(viewModel: NoteEditorViewModel, ui: EditorUiS
                 leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                 enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
                 onClick = { ui.dismissMenus(); viewModel.addDrawing() })
+            DropdownMenuItem(
+                text = {
+                    Column {
+                        Text(uiText("Прикрепить файл"))
+                        Text(uiText("Меньше 100 МБ на файл"), style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                leadingIcon = { Icon(Icons.Default.AttachFile, contentDescription = null) },
+                enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied && !viewModel.previewMode &&
+                    !viewModel.isPhotoBusy && !recordingBusy && !voiceClosing && voiceIdle,
+                onClick = { ui.dismissMenus(); onAttachFile() }
+            )
             if (!viewModel.isDiaryEntry) DropdownMenuItem(text = { Text(uiText("Блокнот")) }, leadingIcon = { Icon(Icons.Default.Folder, null) },
                 onClick = { ui.showNotebookMenu = true })
             DropdownMenuItem(text = { Text(uiText("Теги")) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Label, null) },

@@ -17,6 +17,9 @@ interface SyncDataSource {
     /** Дельта: всё, что менялось локально с момента [since] или помечено dirty. */
     suspend fun getChangesSince(since: Long): ChangeSet
 
+    /** A legacy peer must not overwrite data it could not receive in a previous exchange. */
+    suspend fun requiresFileAttachmentSupport(): Boolean = false
+
     /**
      * Применяет чужой пакет изменений. Возвращает статистику.
      * Конфликтные копии включаются в [ApplyStats.conflicts].

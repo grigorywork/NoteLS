@@ -26,6 +26,11 @@ interface AttachmentDao {
     @Query("SELECT COUNT(*) FROM attachments WHERE noteId = :noteId")
     suspend fun countByNoteId(noteId: Long): Int
 
+    @Query("""SELECT EXISTS(SELECT 1 FROM attachments a JOIN notes n ON n.id = a.noteId
+        WHERE n.isPurged = 0 AND (a.sizeBytes > :legacyLimit OR (a.displayName IS NOT NULL
+        AND a.mimeType NOT LIKE 'image/%' AND a.mimeType NOT LIKE 'audio/%')))""")
+    suspend fun requiresFileAttachmentSupport(legacyLimit: Long): Boolean
+
     @Query("SELECT * FROM attachments WHERE syncId = :syncId")
     suspend fun getBySyncId(syncId: String): AttachmentEntity?
 

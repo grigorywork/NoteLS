@@ -43,6 +43,10 @@ internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyn
 
     override suspend fun ensureSyncIds() = Unit
 
+    override suspend fun requiresFileAttachmentSupport(): Boolean = store.current.notes.values.any { note ->
+        note.purged != true && note.attachments.any(SyncLimits::requiresFileAttachmentSupport)
+    }
+
     override suspend fun getChangesSince(since: Long): ChangeSet {
         val state = store.current
         val validated = mutableMapOf<Pair<String, Long>, Boolean>()
@@ -70,8 +74,10 @@ internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyn
             result.first
         }
         val missing = changes.notes.flatMap { peer ->
-            val current = state.notes[peer.syncId]
-            peer.attachments.filter { current != null && it in current.attachments && !fileAvailable(it) }
+            val sent = peer.attachments.associateBy { it.syncId }
+            state.notes[peer.syncId]?.attachments.orEmpty().filter { current ->
+                sent[current.syncId]?.let(current::sameFileAs) == true && !fileAvailable(current)
+            }
         }
         return stats.copy(missingAttachments = missing)
     }
@@ -92,7 +98,12 @@ internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyn
         attachment(attachmentSyncId)?.let(::fileAvailable) == true
 
     override suspend fun readAttachmentBytes(attachmentSyncId: String): ByteArray? =
-        openAttachment(attachmentSyncId)?.use { it.input.readBytes() }
+        openAttachment(attachmentSyncId)?.use { source ->
+            require(source.sizeBytes <= SyncLimits.LEGACY_ATTACHMENT_BYTES) { "Legacy attachment is too large" }
+            val data = source.input.readNBytes(source.sizeBytes.toInt())
+            require(data.size.toLong() == source.sizeBytes && source.input.read() == -1) { "Attachment size changed" }
+            data
+        }
 
     override suspend fun openAttachment(attachmentSyncId: String): SyncAttachmentSource? {
         val sent = offered
@@ -105,6 +116,9 @@ internal class DesktopSyncSource(private val store: DesktopStore) : StreamingSyn
     }
 
     override suspend fun writeAttachmentBytes(meta: AttachmentDto, data: ByteArray) {
+        require(meta.sizeBytes <= SyncLimits.LEGACY_ATTACHMENT_BYTES && data.size.toLong() <= SyncLimits.LEGACY_ATTACHMENT_BYTES) {
+            "Legacy attachment is too large"
+        }
         receiveAttachment(meta).use { it.output.write(data); it.commit() }
     }
 

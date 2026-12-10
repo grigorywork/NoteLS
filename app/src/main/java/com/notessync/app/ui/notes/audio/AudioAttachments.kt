@@ -75,7 +75,8 @@ fun AudioAttachmentList(attachments: List<AttachmentEntity>, playback: AudioPlay
                         }) { Icon(if (active) Icons.Default.Pause else Icons.Default.PlayArrow,
                             if (active) uiText("Пауза") else uiText("Воспроизвести аудио")) }
                         Column(Modifier.weight(1f)) {
-                            Text(uiText("Аудиозапись"), style = MaterialTheme.typography.titleSmall)
+                            Text(attachment.displayName?.takeIf { it.isNotBlank() } ?: uiText("Аудиозапись"),
+                                style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(audioDate(attachment.createdAt) + " · " + formatBytes(attachment.sizeBytes),
                                 style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }

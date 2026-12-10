@@ -26,6 +26,7 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipBox
@@ -76,7 +77,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -116,6 +119,7 @@ import com.notessync.app.ui.editor.documentWindow
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
+import com.notessync.app.sync.protocol.attachmentDisplayName
 import com.notessync.app.ui.tasks.TaskDeadlines
 import com.notessync.app.ui.notes.md.ListAlphabet
 import com.notessync.app.ui.notes.md.MarkdownEdit
@@ -150,7 +154,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     messages: SnackbarHostState, calendarDay: LocalDate? = null, initialText: String = "",
     allowCalendarScheduling: Boolean = true, reload: (() -> Unit)? = null,
     onSave: (String, String, TaskDeadlineDto?, Long?, EditorFields, List<CalendarOccurrence>, Boolean) -> Unit,
-    export: (AttachmentDto) -> Unit, selectMedia: () -> List<Path>, dataDirectory: Path,
+    export: (AttachmentDto) -> Unit, selectAttachments: () -> List<Path>, dataDirectory: Path,
     openMedia: (AttachmentDto) -> Path, boardProbe: BoardGeometry? = null, boardTask: Boolean = false) {
     val initial = remember(note, initialText) {
         val content = note?.content ?: initialText
@@ -212,6 +216,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     }
     var time by remember(note) { mutableStateOf(originalTime) }
     var pendingMedia by remember(note) { mutableStateOf(emptyList<Path>()) }
+    var attachmentError by remember(note) { mutableStateOf<String?>(null) }
     var removedMedia by remember(note) { mutableStateOf(emptySet<String>()) }
     var photoSizes by remember(note) { mutableStateOf(emptyMap<String, PhotoDisplaySize>()) }
     var newPhotoSizes by remember(note) { mutableStateOf(emptyMap<Path, PhotoDisplaySize>()) }
@@ -524,7 +529,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                         onExport = if (!busy) ({ export(meta) }) else null)
                 }
             }
-            pendingMedia.filter { it.mediaMime()?.let(::inlinePhoto) == true }.forEach { path ->
+            pendingMedia.filter { inlinePhoto(it.attachmentMime()) }.forEach { path ->
                 key(path) {
                     DesktopInlinePhoto(newPhotoSizes[path] ?: PhotoDisplaySize(), { path },
                         onResize = if (editMedia) ({ size ->
@@ -630,6 +635,41 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 modify { it.copy(tables = edit(it.tables)) }
             }
         }
+        if (!compact) {
+            visibleMedia.filter { documentAttachment(it.mimeType) }.forEach { meta ->
+                DocumentAttachmentRow(attachmentDisplayName(meta.displayName) ?: t("Файл", "File"), busy,
+                    onExport = if (reload == null) ({ export(meta) }) else null,
+                    onRemove = if (!readOnly) ({ removedMedia = removedMedia + meta.syncId }) else null)
+            }
+            pendingMedia.filter { documentAttachment(it.attachmentMime()) }.forEach { path ->
+                DocumentAttachmentRow(attachmentDisplayName(path.fileName.toString()) ?: t("Файл", "File"), busy,
+                    onRemove = { pendingMedia = pendingMedia - path })
+            }
+            if (!readOnly) {
+                TextButton(onClick = {
+                    val selected = selectAttachments()
+                    if (selected.isNotEmpty()) {
+                        val selection = (pendingMedia + selected).distinct()
+                        attachmentError = if (selection.size > MAX_PENDING_ATTACHMENTS) {
+                            t("За один раз можно прикрепить до $MAX_PENDING_ATTACHMENTS файлов.",
+                                "Attach up to $MAX_PENDING_ATTACHMENTS files at once.")
+                        } else try {
+                            selected.forEach { it.checkAttachmentSource() }
+                            pendingMedia = selection
+                            null
+                        } catch (_: AttachmentTooLargeException) {
+                            t("Размер файла должен быть меньше 100 МБ.", "Files must be smaller than 100 MB.")
+                        } catch (_: Exception) {
+                            t("Не удалось прочитать выбранный файл.", "The selected file could not be read.")
+                        }
+                    }
+                }, enabled = !busy && !audio.busy && pendingMedia.size < MAX_PENDING_ATTACHMENTS) {
+                    Icon(fileAttachmentIcon, null, Modifier.size(20.dp))
+                    Text(t("Прикрепить файл", "Attach file"), Modifier.padding(start = 4.dp))
+                }
+                attachmentError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        }
         if (task) {
             TaskDateField(date, enabled = !readOnly && !busy, settings = settings, zone = zone,
                 reportTodayBounds = boardProbe?.let { probe -> { bounds -> probe.editorToday = bounds } },
@@ -729,16 +769,21 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         if (initial.drawing?.unsupported?.isEmpty() == true) EditorDrawing(draft.drawing, !readOnly && !busy) { drawing ->
             modify { it.copy(drawing = drawing) }
         }
-        val otherMedia = visibleMedia.filterNot { reload == null && inlinePhoto(it.mimeType) }
-        if (!readOnly || otherMedia.isNotEmpty()) {
+        val otherMedia = visibleMedia.filter { !documentAttachment(it.mimeType) && (reload != null || !inlinePhoto(it.mimeType)) }
+        val otherPendingMedia = pendingMedia.filter {
+            val mime = it.attachmentMime()
+            !documentAttachment(mime) && (reload != null || !inlinePhoto(mime))
+        }
+        if (otherMedia.isNotEmpty() || otherPendingMedia.isNotEmpty()) {
             Text(t("Вложения", "Attachments"), style = MaterialTheme.typography.titleSmall)
         }
         otherMedia.forEachIndexed { index, meta ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { export(meta) }, enabled = !busy, modifier = Modifier.weight(1f)) {
-                    Text(t("Сохранить вложение", "Save attachment") + " ${index + 1} · ${meta.mimeType}")
+                    Text(attachmentDisplayName(meta.displayName)
+                        ?: (t("Сохранить вложение", "Save attachment") + " ${index + 1} · ${meta.mimeType}"))
                 }
-                if (previewableMedia(meta.mimeType) && reload == null) {
+                if (previewableMedia(meta.mimeType, meta.sizeBytes) && reload == null) {
                     TextButton(onClick = { mediaPreview = MediaPreviewRequest(meta.mimeType) { openMedia(meta) } }, enabled = !busy) {
                         Text(t("Открыть", "Open"))
                     }
@@ -748,11 +793,15 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 }
             }
         }
-        pendingMedia.filterNot { reload == null && it.mediaMime()?.let(::inlinePhoto) == true }.forEach { path ->
+        otherPendingMedia.forEach { path ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(if (path in recorded) t("Аудиозапись", "Recording") else path.fileName.toString(),
+                val name = if (path in recorded) t("Аудиозапись", "Recording")
+                    else attachmentDisplayName(path.fileName.toString()) ?: t("Файл", "File")
+                Text(name,
                     Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                path.mediaMime()?.takeIf(::previewableMedia)?.let { mime ->
+                val mime = path.attachmentMime()
+                val size = remember(path) { runCatching { Files.size(path) }.getOrNull() }
+                if (size != null && previewableMedia(mime, size)) {
                     TextButton(onClick = { mediaPreview = MediaPreviewRequest(mime) { path } }, enabled = !busy) {
                         Text(t("Открыть", "Open"))
                     }
@@ -769,13 +818,6 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             }
         }
         if (!readOnly) {
-            TextButton(onClick = {
-                val selection = (pendingMedia + selectMedia()).distinct()
-                if (selection.size <= MAX_PENDING_ATTACHMENTS) pendingMedia = selection
-                else error = true
-            }, enabled = !busy && !audio.busy && pendingMedia.size < MAX_PENDING_ATTACHMENTS) {
-                Text(t("Добавить фото или аудио…", "Add photo or audio…"))
-            }
             if (settings.audioRecording || audio.busy) FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 when (audio.phase) {
                     AudioCapturePhase.IDLE -> TextButton(onClick = recorder::start,
@@ -844,6 +886,49 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             })
     }
 }
+
+@Composable
+private fun DocumentAttachmentRow(name: String, busy: Boolean, onExport: (() -> Unit)? = null, onRemove: (() -> Unit)?) {
+    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(fileAttachmentIcon, null, Modifier.size(20.dp))
+            Text(name, Modifier.weight(1f).padding(vertical = 12.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (onExport != null) TextButton(onClick = onExport, enabled = !busy) {
+                Text(t("Сохранить копию", "Save copy"))
+            }
+            if (onRemove != null) TextButton(onClick = onRemove, enabled = !busy) {
+                Text(t("Удалить", "Remove"))
+            }
+        }
+    }
+}
+
+private val fileAttachmentIcon = ImageVector.Builder("Attachment", 24.dp, 24.dp, 24f, 24f).path(fill = SolidColor(Color.Black)) {
+    moveTo(16.5f, 6f)
+    verticalLineTo(17.5f)
+    curveTo(16.5f, 19.71f, 14.71f, 21.5f, 12.5f, 21.5f)
+    curveTo(10.29f, 21.5f, 8.5f, 19.71f, 8.5f, 17.5f)
+    verticalLineTo(5.5f)
+    curveTo(8.5f, 4.12f, 9.62f, 3f, 11f, 3f)
+    curveTo(12.38f, 3f, 13.5f, 4.12f, 13.5f, 5.5f)
+    verticalLineTo(16f)
+    curveTo(13.5f, 16.55f, 13.05f, 17f, 12.5f, 17f)
+    curveTo(11.95f, 17f, 11.5f, 16.55f, 11.5f, 16f)
+    verticalLineTo(6f)
+    horizontalLineTo(10f)
+    verticalLineTo(16f)
+    curveTo(10f, 17.38f, 11.12f, 18.5f, 12.5f, 18.5f)
+    curveTo(13.88f, 18.5f, 15f, 17.38f, 15f, 16f)
+    verticalLineTo(5.5f)
+    curveTo(15f, 3.29f, 13.21f, 1.5f, 11f, 1.5f)
+    curveTo(8.79f, 1.5f, 7f, 3.29f, 7f, 5.5f)
+    verticalLineTo(17.5f)
+    curveTo(7f, 20.54f, 9.46f, 23f, 12.5f, 23f)
+    curveTo(15.54f, 23f, 18f, 20.54f, 18f, 17.5f)
+    verticalLineTo(6f)
+    close()
+}.build()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

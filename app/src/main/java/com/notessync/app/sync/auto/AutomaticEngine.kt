@@ -17,7 +17,9 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
 
-internal enum class AutoPhase { LOADING, PAUSED, DISABLED, PAIR_FIRST, NO_WIFI, WAITING, SYNCING, SUCCESS, ERROR, UNAVAILABLE }
+internal enum class AutoPhase {
+    LOADING, PAUSED, DISABLED, PAIR_FIRST, NO_WIFI, WAITING, SYNCING, SUCCESS, FILES_REQUIRE_UPDATE, ERROR, UNAVAILABLE
+}
 internal data class AutoStatus(val phase: AutoPhase = AutoPhase.PAIR_FIRST, val peer: String = "")
 
 /** Foreground owner; every resource belongs to this network generation. Discovery is not trust. */
@@ -135,6 +137,10 @@ internal class AutomaticEngine(
                             launchAttempt(socket, peer, client = true, endpoint = endpoint).await()
                             break
                         } catch (cancel: CancellationException) { throw cancel }
+                        catch (_: LegacyAttachmentPeerException) {
+                            if (scope.isActive) report(AutoStatus(AutoPhase.FILES_REQUIRE_UPDATE, peer.name))
+                            break
+                        }
                         catch (_: Exception) { if (attempt == 2 && scope.isActive) report(AutoStatus(AutoPhase.ERROR, peer.name)) }
                     }
                     val repeat = synchronized(pendingLock) {
@@ -182,7 +188,10 @@ internal class AutomaticEngine(
         result.invokeOnCompletion {
             timeout.cancel(); active.compareAndSet(attempt, null); resources.release(socket); serial.unlock()
             // The outgoing retry loop reports an error only after the last attempt.
-            if (!client && it != null && it !is CancellationException && scope.isActive) report(AutoStatus(AutoPhase.ERROR, peer.name))
+            if (!client && it != null && it !is CancellationException && scope.isActive) {
+                val phase = if (it is LegacyAttachmentPeerException) AutoPhase.FILES_REQUIRE_UPDATE else AutoPhase.ERROR
+                report(AutoStatus(phase, peer.name))
+            }
         }
         result.start()
         return result

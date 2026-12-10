@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
+import com.notessync.app.data.attachments.FileAttachmentStore
 import com.notessync.app.data.attachments.PhotoAttachmentStore
 import com.notessync.app.data.attachments.PhotoTooLargeException
 import com.notessync.app.data.backup.BackupManager
@@ -22,6 +23,7 @@ import com.notessync.app.data.local.entity.AttachmentEntity
 import com.notessync.app.data.local.model.TransformAccess
 import com.notessync.app.data.local.model.nextChangeTimestamp
 import com.notessync.app.security.ProtectionSession
+import com.notessync.app.sync.core.SyncLimits
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -31,6 +33,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
@@ -75,6 +78,7 @@ internal class EditorMedia(private val app: Application, private val db: AppData
     }
     private fun metadataCommitted(change: VersionChange) = parent.metadataChanged(change.before, change.after)
     private val photoStore = PhotoAttachmentStore(app)
+    private val fileStore = FileAttachmentStore(app)
     private val audioFiles = audioDependencies?.files ?: AudioFiles(app)
     val audioPlayback = AudioPlayback(audioDependencies?.playbackFactory ?: AndroidAudioPlaybackFactory(app), ::resolveAudio,
         audioDependencies?.dispatcher ?: Dispatchers.IO)
@@ -124,7 +128,8 @@ internal class EditorMedia(private val app: Application, private val db: AppData
         if (noteDao.getAccess(currentNoteId)?.allowed(currentNoteId, syncId, ProtectionSession.state.value) != true) return@withContext null
         val root = File(app.filesDir, "attachments").canonicalFile
         val file = File(row.filePath).canonicalFile
-        file.takeIf { it.toPath().startsWith(root.toPath()) && it != root && it.isFile && it.length() in 1..MAX_AUDIO_BYTES }?.absolutePath
+        file.takeIf { it.toPath().startsWith(root.toPath()) && it != root && it.isFile &&
+            it.length() in 1..SyncLimits.ATTACHMENT_BYTES }?.absolutePath
     }
 
     fun attach(uri: Uri) {
@@ -133,6 +138,102 @@ internal class EditorMedia(private val app: Application, private val db: AppData
         scope.launch {
             try { importPhoto { photoStore.import(uri, it) } }
             finally { isPhotoBusy = false }
+        }
+    }
+
+    fun attachFiles(uris: List<Uri>, nameNewNote: (String) -> Unit = {}) {
+        if (uris.isEmpty() || isPhotoBusy || isClosing) return
+        isPhotoBusy = true
+        scope.launch {
+            try {
+                snapshotFlow { isReady || accessDenied }.first { it }
+                var tooLarge = false
+                var failed = false
+                for (uri in uris) {
+                    try {
+                        if (!loaded || accessDenied || deleted || isClosing || exists && accessibleParent() == null) break
+                        if (!importFile(uri, nameNewNote)) failed = true
+                    } catch (_: PhotoTooLargeException) {
+                        tooLarge = true
+                    } catch (error: Exception) {
+                        if (error is CancellationException) throw error
+                        failed = true
+                    }
+                }
+                if (tooLarge) parent.report(EditorMessage.FILE_TOO_LARGE)
+                else if (failed) parent.report(EditorMessage.FILE_IMPORT_FAILED)
+            } finally {
+                isPhotoBusy = false
+            }
+        }
+    }
+
+    private suspend fun importFile(uri: Uri, nameNewNote: (String) -> Unit): Boolean {
+        val attachmentId = UUID.randomUUID().toString()
+        var committed = false
+        try {
+            // Read the provider before saving a new note. A rejected file need not create an empty note.
+            val stored = runInterruptible(Dispatchers.IO) { fileStore.import(uri, attachmentId) }
+            return saveMutex.withLock {
+                if (isClosing || deleted || accessDenied || exists && accessibleParent() == null) return@withLock false
+                withContext(NonCancellable) {
+                    if (!exists) {
+                        nameNewNote(stored.displayName)
+                        parent.persistParent()
+                    }
+                    val change = db.withTransaction {
+                        val before = accessibleParent() ?: return@withTransaction null
+                        attachmentDao.upsert(AttachmentEntity(syncId = attachmentId, noteId = currentNoteId,
+                            filePath = stored.file.absolutePath, mimeType = stored.mimeType, sizeBytes = stored.sizeBytes,
+                            displayName = stored.displayName))
+                        markMetadataChanged(before)
+                    }
+                    committed = change != null
+                    if (change != null) {
+                        metadataCommitted(change)
+                        BackupManager.noteChanged()
+                    }
+                    committed
+                }
+            }
+        } finally {
+            if (!committed) withContext(NonCancellable + Dispatchers.IO) { fileStore.deleteUncommitted(attachmentId) }
+        }
+    }
+
+    suspend fun openFile(attachment: AttachmentEntity): Intent? {
+        return try {
+            val (fresh, access) = readableAttachment(attachment.syncId) ?: return null
+            withContext(Dispatchers.IO) {
+                if (fresh.id == attachment.id && fresh.noteId == attachment.noteId &&
+                    access.allowed(ProtectionSession.state.value)) fileStore.viewIntent(fresh) else null
+            }
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            null
+        }
+    }
+
+    suspend fun saveFileCopy(attachmentId: String, uri: Uri): Boolean {
+        return try {
+            val (attachment, access) = readableAttachment(attachmentId) ?: return false
+            runInterruptible(Dispatchers.IO) {
+                fileStore.saveCopy(attachment, uri) { !isClosing && !deleted && !accessDenied &&
+                    currentNoteId == attachment.noteId && access.allowed(ProtectionSession.state.value) }
+            }
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            false
+        }
+    }
+
+    private suspend fun readableAttachment(attachmentId: String): Pair<AttachmentEntity, TransformAccess>? {
+        if (!loaded || deleted || accessDenied || isClosing) return null
+        return db.withTransaction {
+            val access = accessibleParent() ?: return@withTransaction null
+            val attachment = attachmentDao.getBySyncId(attachmentId)
+                ?.takeIf { it.noteId == currentNoteId } ?: return@withTransaction null
+            attachment to access
         }
     }
 

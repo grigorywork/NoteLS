@@ -161,7 +161,7 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
         val originalAttachments = before?.attachments.orEmpty()
         require(removals.all { removed -> originalAttachments.any { it.syncId == removed } })
         require(media.photoSizes.keys.all { photo -> originalAttachments.any { it.syncId == photo && photo !in removals } })
-        require(media.newPhotoSizes.keys.all { it in media.added && it.mediaMime()?.startsWith("image/") == true })
+        require(media.newPhotoSizes.keys.all { it in media.added && it.attachmentMime().startsWith("image/") })
         val retained = if (!media.hasChanges) originalAttachments else originalAttachments
             .filterNot { it.syncId in removals }
             .map { meta -> media.photoSizes[meta.syncId]?.let(meta::withPhotoSize) ?: meta }

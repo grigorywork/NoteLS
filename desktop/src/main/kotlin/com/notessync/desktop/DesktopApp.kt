@@ -867,6 +867,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                 reload = if (changed && current != null) { { overlay = Overlay.Editor(current, current.isTask) } } else null,
                 onSave = { title, content, deadline, dayKey, fields, calendarCopies, keepOpen ->
                     var saved: String? = null
+                    var attachmentTooLarge = false
                     perform(after = {
                         if (keepOpen) {
                             saved?.let { store.current.notes[it]?.let(::openNote) }
@@ -878,31 +879,41 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
                                 editorMessages.showSnackbar(status)
                             }
                         } else dismiss()
-                    }, forBook = noteParent, forNote = dialog.note?.syncId) {
-                        saved = commands.saveNote(dialog.note, noteParent, objectId, dialog.task, title, content, deadline, dialog.column,
-                            dayKey = dayKey, fields = fields, calendarCopies = calendarCopies)
+                    }, forBook = noteParent, forNote = dialog.note?.syncId, onFailure = {
+                        editorScope.launch {
+                            editorMessages.showSnackbar(if (attachmentTooLarge)
+                                t("Размер файла должен быть меньше 100 МБ.", "Files must be smaller than 100 MB.")
+                            else t("Не удалось сохранить запись.", "The item could not be saved."))
+                        }
+                    }) {
+                        try {
+                            saved = commands.saveNote(dialog.note, noteParent, objectId, dialog.task, title, content, deadline, dialog.column,
+                                dayKey = dayKey, fields = fields, calendarCopies = calendarCopies)
+                        } catch (failure: AttachmentTooLargeException) {
+                            attachmentTooLarge = true
+                            throw failure
+                        }
                     }
                 }, export = { meta ->
                 val picker = JFileChooser()
-                picker.selectedFile = java.io.File("NoteLS-${meta.syncId.take(8)}" + attachmentSuffix(meta.mimeType))
+                val name = safeDesktopAttachmentName(meta.displayName) ?: "NoteLS-${meta.syncId.take(8)}" + attachmentSuffix(meta.mimeType)
+                picker.selectedFile = java.io.File(name)
                 if (picker.showSaveDialog(null) == JFileChooser.APPROVE_OPTION) {
                     val destination = picker.selectedFile.toPath()
                     if (!java.nio.file.Files.exists(destination) || javax.swing.JOptionPane.showConfirmDialog(null,
                             t("Заменить существующий файл?", "Replace the existing file?"),
                             "NoteLS", javax.swing.JOptionPane.YES_NO_OPTION) == javax.swing.JOptionPane.YES_OPTION) {
-                        perform(forNote = dialog.note?.syncId) {
+                        perform(forNote = dialog.note?.syncId, onFailure = {
+                            editorScope.launch { editorMessages.showSnackbar(t("Не удалось сохранить копию файла.", "The file copy could not be saved.")) }
+                        }) {
                             DesktopSyncSource(store).exportAttachment(requireNotNull(dialog.note), meta, destination)
                         }
                     }
                 }
-            }, selectMedia = {
+            }, selectAttachments = {
                 val picker = JFileChooser()
                 picker.isMultiSelectionEnabled = true
-                picker.isAcceptAllFileFilterUsed = false
-                picker.fileFilter = object : javax.swing.filechooser.FileFilter() {
-                    override fun accept(file: java.io.File) = file.isDirectory || file.toPath().mediaMime() != null
-                    override fun getDescription() = t("Фото и аудио", "Photos and audio")
-                }
+                picker.dialogTitle = t("Прикрепить файл", "Attach file")
                 if (picker.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) picker.selectedFiles.map { it.toPath() }
                 else emptyList()
             }, dataDirectory = store.directory, openMedia = { meta ->

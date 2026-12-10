@@ -16,6 +16,7 @@ import androidx.room.withTransaction
 import com.notessync.app.notes.history.*
 import com.notessync.app.settings.SettingsRepository
 import android.app.Application
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -579,8 +580,18 @@ class NoteEditorViewModel @JvmOverloads constructor(
 
     internal fun acceptSharedNote(draft: SharedNoteDraft) {
         check(!exists && !isTask && navigationNotebook == null && title.isEmpty() && contentField.text.isEmpty())
-        titleField = TextFieldValue(draft.title, TextRange(draft.title.length))
+        val initialTitle = if (draft.files.isEmpty() || draft.content.isNotBlank()) draft.title else ""
+        titleField = TextFieldValue(initialTitle, TextRange(initialTitle.length))
         contentField = TextFieldValue(draft.content, TextRange(draft.content.length))
+        if (draft.files.isNotEmpty()) {
+            media.attachFiles(draft.files) { fileName ->
+                if (title.isBlank() && contentField.text.isBlank()) {
+                    val sharedTitle = draft.title.ifBlank { fileName }
+                    titleField = TextFieldValue(sharedTitle, TextRange(sharedTitle.length))
+                }
+            }
+            if (draft.content.isBlank()) return
+        }
         viewModelScope.launch {
             accessLoaded.first { it }
             try {
@@ -1160,6 +1171,11 @@ class NoteEditorViewModel @JvmOverloads constructor(
 
     fun startAudioRecording() { if (editorReadable(ProtectionSession.state.value)) media.startAudioRecording() }
     fun attach(uri: Uri) { if (editorReadable(ProtectionSession.state.value)) media.attach(uri) }
+    fun attachFile(uri: Uri) { if (editorReadable(ProtectionSession.state.value)) media.attachFiles(listOf(uri)) }
+    suspend fun openFile(attachment: AttachmentEntity): Intent? =
+        if (editorReadable(ProtectionSession.state.value)) media.openFile(attachment) else null
+    suspend fun saveFileCopy(attachmentId: String, uri: Uri): Boolean =
+        editorReadable(ProtectionSession.state.value) && media.saveFileCopy(attachmentId, uri)
     suspend fun prepareCameraCapture(): Uri? = if (editorReadable(ProtectionSession.state.value)) media.prepareCameraCapture() else null
     fun finishCameraCapture(success: Boolean) = media.finishCameraCapture(success)
     suspend fun savePhotoSize(photo: AttachmentEntity, requested: PhotoDisplaySize): Boolean = media.savePhotoSize(photo, requested)

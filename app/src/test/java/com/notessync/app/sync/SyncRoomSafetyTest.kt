@@ -65,6 +65,23 @@ class SyncRoomSafetyTest {
         assertTrue(importing.isCancelled)
         assertNull(db.notebookDao().getBySyncId("cancel-book")); assertNull(db.noteDao().getBySyncId("cancel-note"))
     }
+    @Test fun `named empty document round trips and keeps its label when omitted by later metadata`() = runBlocking {
+        val id = UUID.randomUUID().toString()
+        val file = AttachmentDto(id, "document-note", "application/pdf", 0, Hashing.sha256Hex(byteArrayOf()),
+            displayName = "Пустой документ.pdf")
+        val note = NoteDto(file.noteSyncId, "Скан", "", false, false, 1, 2, attachments = listOf(file))
+        assertFalse(source.requiresFileAttachmentSupport())
+        assertEquals(listOf(file), source.applyChanges(ChangeSet(notes = listOf(note))).missingAttachments)
+        assertFalse(source.hasAttachmentBytes(id))
+        source.receiveAttachment(file).use { it.commit() }
+        assertTrue(source.requiresFileAttachmentSupport())
+        assertTrue(source.hasAttachmentBytes(id))
+        assertEquals(file.displayName, db.attachmentDao().getBySyncId(id)?.displayName)
+
+        val update = note.copy(updatedAt = 3, attachments = listOf(file.copy(displayName = null)))
+        assertTrue(source.applyChanges(ChangeSet(notes = listOf(update))).missingAttachments.isEmpty())
+        assertEquals(file, source.getChangesSince(0).notes.single().attachments.single().copy(displayWidthDp = null, displayHeightDp = null))
+    }
     @Test fun `legacy empty identities are repaired without replacing notes books tags or attachment files`() = runBlocking {
         val book = db.notebookDao().upsert(com.notessync.app.data.local.entity.NotebookEntity(syncId = "", name = "Legacy book", dirty = false, updatedAt = 200))
         val note = NoteEntity(syncId = "", title = "Legacy", content = "Body 👩🏽‍💻", notebookId = book, dirty = false, updatedAt = 200)

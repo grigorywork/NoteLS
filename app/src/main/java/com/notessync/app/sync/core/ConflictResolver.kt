@@ -2,6 +2,7 @@ package com.notessync.app.sync.core
 
 import com.notessync.app.i18n.uiText
 
+import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.NoteDto
 import java.util.UUID
 
@@ -37,7 +38,8 @@ object ConflictResolver {
     }
 
     private fun contentDiffers(a: NoteDto, b: NoteDto): Boolean =
-        (b.taskDeadline != null && a.taskDeadline?.at != b.taskDeadline.at) || a.notebookSyncId != b.notebookSyncId || a.attachments.sortedBy { it.syncId } != b.attachments.sortedBy { it.syncId } || a.title != b.title || a.content != b.content || a.textFormat != b.textFormat || (b.tablesData != null && a.tablesData.orEmpty() != b.tablesData) || (b.subtasks != null && a.subtasks.orEmpty() != b.subtasks) || a.taskPriority != b.taskPriority || a.favorite != b.favorite ||
+        (b.taskDeadline != null && a.taskDeadline?.at != b.taskDeadline.at) || a.notebookSyncId != b.notebookSyncId ||
+            attachmentsDiffer(a.attachments, b.attachments) || a.title != b.title || a.content != b.content || a.textFormat != b.textFormat || (b.tablesData != null && a.tablesData.orEmpty() != b.tablesData) || (b.subtasks != null && a.subtasks.orEmpty() != b.subtasks) || a.taskPriority != b.taskPriority || a.favorite != b.favorite ||
             (b.drawingData != null && a.drawingData.orEmpty() != b.drawingData) ||
             a.deleted != b.deleted || (b.pinned != null && a.pinned != b.pinned) ||
             (b.noteColor != null && a.noteColor.orEmpty() != b.noteColor) || a.reminderAt != b.reminderAt ||
@@ -47,6 +49,11 @@ object ConflictResolver {
             a.taskTimerStartedAt != b.taskTimerStartedAt || a.taskCountdownMillis != b.taskCountdownMillis || a.taskCountdownEndAt != b.taskCountdownEndAt || a.taskCompletedAt != b.taskCompletedAt || a.isProtected != b.isProtected ||
             a.passwordHash != b.passwordHash || a.passwordSalt != b.passwordSalt ||
             a.tagNames.sorted() != b.tagNames.sorted()
+
+    private fun attachmentsDiffer(local: List<AttachmentDto>, remote: List<AttachmentDto>): Boolean =
+        local.size != remote.size || local.sortedBy(AttachmentDto::syncId).zip(remote.sortedBy(AttachmentDto::syncId)).any { (old, incoming) ->
+            old != incoming && (incoming.displayName != null || old.copy(displayName = null) != incoming)
+        }
 
     private fun conflictCopyOf(local: NoteDto): NoteDto {
         val copyId = UUID.randomUUID().toString()

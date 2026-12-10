@@ -25,10 +25,14 @@ interface StreamingSyncDataSource : SyncDataSource {
 
 internal suspend fun SyncDataSource.openTransferAttachment(id: String): SyncAttachmentSource? =
     if (this is StreamingSyncDataSource) openAttachment(id)
-    else readAttachmentBytes(id)?.let { SyncAttachmentSource(it.size.toLong(), it.inputStream()) }
+    else readAttachmentBytes(id)?.let {
+        require(it.size.toLong() <= SyncLimits.LEGACY_ATTACHMENT_BYTES) { "Legacy attachment is too large" }
+        SyncAttachmentSource(it.size.toLong(), it.inputStream())
+    }
 
 internal suspend fun SyncDataSource.receiveTransferAttachment(meta: AttachmentDto): SyncAttachmentSink {
     if (this is StreamingSyncDataSource) return receiveAttachment(meta)
+    require(meta.sizeBytes in 0..SyncLimits.LEGACY_ATTACHMENT_BYTES) { "Legacy attachment is too large" }
     val bytes = java.io.ByteArrayOutputStream(meta.sizeBytes.coerceIn(0L, 64L * 1024).toInt())
     return VerifiedAttachmentSink(meta, bytes, publish = { writeAttachmentBytes(meta, bytes.toByteArray()) }, cleanup = { bytes.reset() })
 }

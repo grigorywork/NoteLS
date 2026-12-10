@@ -7,11 +7,14 @@ import com.notessync.app.ui.notes.audio.*
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import android.Manifest
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -44,6 +47,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -65,6 +69,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -83,6 +88,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.notessync.app.data.local.entity.AttachmentEntity
 import com.notessync.app.reminders.ReminderScheduler
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.ui.theme.LocalGlassTheme
@@ -92,6 +98,7 @@ import com.notessync.app.ui.calendar.CalendarOccurrence
 import com.notessync.app.ui.notes.EditorMessage
 import com.notessync.app.ui.notes.EditorScaffold
 import com.notessync.app.ui.notes.NoteEditorViewModel
+import com.notessync.app.ui.notes.files.InlineNoteFile
 import com.notessync.app.ui.notes.noteBackground
 import com.notessync.app.ui.notes.photos.InlineNotePhoto
 import com.notessync.app.ui.notes.tables.InlineNoteTable
@@ -125,11 +132,11 @@ fun NoteEditorScreen(
     val audioPlaying by remember(viewModel) { viewModel.audioPlayback.state.map { it.active }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(initialValue = false)
     val noteId = viewModel.currentNoteId
-    val photos = remember(attachments, noteId) {
-        attachments.filter { it.noteId == noteId && !it.mimeType.startsWith("audio/", ignoreCase = true) }
+    val (photos, otherAttachments) = remember(attachments, noteId) {
+        attachments.filter { it.noteId == noteId }.partition { it.mimeType.startsWith("image/", ignoreCase = true) }
     }
-    val audios = remember(attachments, noteId) {
-        attachments.filter { it.noteId == noteId && it.mimeType.startsWith("audio/", ignoreCase = true) }
+    val (audios, files) = remember(otherAttachments) {
+        otherAttachments.partition { it.mimeType.startsWith("audio/", ignoreCase = true) }
     }
     val textIndex by rememberUpdatedState(photos.size + 2)
     suspend fun revealText() {
@@ -273,6 +280,22 @@ fun NoteEditorScreen(
     val photoPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri -> uri?.let(viewModel::attach) }
+    val documentPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let(viewModel::attachFile) }
+    var pendingFileCopyId by rememberSaveable { mutableStateOf<String?>(null) }
+    val fileCopyPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val attachmentId = pendingFileCopyId
+        pendingFileCopyId = null
+        val uri = result.data?.data
+        if (result.resultCode == Activity.RESULT_OK && attachmentId != null && uri != null) {
+            scope.launch {
+                val saved = viewModel.saveFileCopy(attachmentId, uri)
+                val message = uiText(if (saved) "Копия сохранена" else "Не удалось сохранить копию файла")
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     val cameraLauncher = rememberLauncherForActivityResult(
         com.notessync.app.ui.notes.photos.CameraCaptureContract()
     ) { viewModel.finishCameraCapture(it) }
@@ -330,6 +353,8 @@ fun NoteEditorScreen(
             EditorMessage.PHOTO_TOO_LARGE -> uiText("Фото больше 10 МБ. Выберите изображение меньшего размера.")
             EditorMessage.PHOTO_SIZE_FAILED -> uiText("Не удалось сохранить размер фото. Повторите попытку.")
             EditorMessage.PHOTO_IMPORT_FAILED -> uiText("Не удалось прикрепить фото. Попробуйте другое изображение.")
+            EditorMessage.FILE_TOO_LARGE -> uiText("Файл должен быть меньше 100 МБ.")
+            EditorMessage.FILE_IMPORT_FAILED -> uiText("Не удалось прикрепить файл. Проверьте доступ к файлу и свободное место.")
             EditorMessage.REMINDER_IN_PAST -> uiText("Выберите время напоминания в будущем.")
             EditorMessage.REMINDER_NOTIFICATIONS_DISABLED ->
                 uiText("Уведомления выключены. Разрешите их, чтобы видеть напоминания.")
@@ -421,10 +446,58 @@ fun NoteEditorScreen(
             ui.formatPopup?.anchor != com.notessync.app.ui.notes.text.FormatAnchor.CONTEXT))
     fun voiceIdle(): Boolean = voiceState == com.notessync.app.voice.VoiceState.IDLE
     val formattingOnTop = boardCard || settingsState.formattingBarPosition == FormattingBarPosition.TOP
-    var boardToolsExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var boardToolsExpanded by rememberSaveable { mutableStateOf(false) }
     val onRecordAudioAction: () -> Unit = { startAudioRecording() }
     val onGalleryAction: () -> Unit = {
         photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+    val onAttachFileAction: () -> Unit = {
+        val opened = try {
+            documentPicker.launch(arrayOf("*/*"))
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+        if (!opened) Toast.makeText(context, uiText("Не удалось открыть список файлов"), Toast.LENGTH_SHORT).show()
+    }
+    fun openFile(attachment: AttachmentEntity) {
+        scope.launch {
+            val opened = try {
+                val intent = viewModel.openFile(attachment)
+                if (intent != null && viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value)) {
+                    context.startActivity(intent)
+                    true
+                } else false
+            } catch (_: ActivityNotFoundException) {
+                false
+            } catch (_: SecurityException) {
+                false
+            }
+            if (!opened) Toast.makeText(context, uiText("Не удалось открыть файл"), Toast.LENGTH_SHORT).show()
+        }
+    }
+    fun selectFileCopyDestination(attachment: AttachmentEntity) {
+        if (pendingFileCopyId != null || !viewModel.editorReadable(com.notessync.app.security.ProtectionSession.state.value)) return
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = attachment.mimeType
+            putExtra(Intent.EXTRA_TITLE, attachment.displayName?.takeIf { it.isNotBlank() } ?: uiText("Файл"))
+        }
+        pendingFileCopyId = attachment.syncId
+        val opened = try {
+            fileCopyPicker.launch(intent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+        if (!opened) {
+            pendingFileCopyId = null
+            Toast.makeText(context, uiText("Не удалось сохранить копию файла"), Toast.LENGTH_SHORT).show()
+        }
     }
     val onCameraAction: () -> Unit = {
         if (context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startCamera()
@@ -520,14 +593,15 @@ fun NoteEditorScreen(
                     ) else null
                     EditorFormattingPanel(viewModel, ui, settingsState, notebooks, "formatting-panel-top",
                         formattingAllowed(), captureState.busy, voiceClosing, onRecordAudioAction, onGalleryAction,
-                        onCameraAction, onReminderAction, voiceIdle(), boardTools, onTableSelected = selectTable)
+                        onCameraAction, onReminderAction, voiceIdle(), boardTools,
+                        onAttachFile = onAttachFileAction, onTableSelected = selectTable)
                 }
             }
         },
         bottomBar = {
             EditorBottomBar(viewModel, ui, settingsState, notebooks, captureState.busy, voiceClosing,
                 onRecordAudio = onRecordAudioAction, onGallery = onGalleryAction, onCamera = onCameraAction,
-                onReminder = onReminderAction, voiceIdle = voiceIdle(),
+                onReminder = onReminderAction, onAttachFile = onAttachFileAction, voiceIdle = voiceIdle(),
                 showFormatting = formattingAllowed(), panelOnTop = formattingOnTop,
                 showDates = !imeVisible, onTableSelected = selectTable)
         }
@@ -535,7 +609,7 @@ fun NoteEditorScreen(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val viewportHeight = maxHeight
             val inputMinHeight = when {
-                tableEntries.isNotEmpty() -> 88.dp
+                tableEntries.isNotEmpty() || files.isNotEmpty() -> 88.dp
                 boardCard -> 112.dp
                 else -> (viewportHeight - 120.dp).coerceAtLeast(160.dp)
             }
@@ -549,6 +623,9 @@ fun NoteEditorScreen(
                         onRemove = { viewModel.removeAttachment(photo) })
                 }
                 item("audio") {
+                    if (viewModel.isPhotoBusy) {
+                        LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
+                    }
                     if (!ui.showMedia) {
                         AudioAttachmentList(audios, viewModel.audioPlayback, viewModel::removeAttachment) { message ->
                             scope.launch { snackbarHostState.showSnackbar(message) }
@@ -578,6 +655,11 @@ fun NoteEditorScreen(
                         onFocusRestored = { if (pendingTableFocus == restore) pendingTableFocus = null },
                         onSelect = { ui.activeTable = table.id },
                         modifier = if (editable) historyKeys else Modifier)
+                }
+                items(files, key = { "file-${it.syncId}" }) { file ->
+                    InlineNoteFile(file, enabled = !viewModel.isClosing, editable = editable,
+                        onOpen = { openFile(file) }, onSaveCopy = { selectFileCopyDestination(file) },
+                        onRemove = { viewModel.removeAttachment(file) })
                 }
                 item("subtasks") { EditorSubtasks(viewModel, settingsState) }
             }

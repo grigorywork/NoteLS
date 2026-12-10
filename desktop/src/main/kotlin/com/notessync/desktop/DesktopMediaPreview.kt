@@ -56,7 +56,8 @@ internal data class MediaPreviewRequest(val mime: String, val path: () -> Path) 
 
 private val supportedMediaPreview = setOf("image/jpeg", "image/png", "image/gif", "image/bmp", "audio/wav", "audio/x-wav", "audio/wave")
 
-internal fun previewableMedia(mime: String): Boolean = mime in supportedMediaPreview
+internal fun previewableMedia(mime: String, sizeBytes: Long? = null): Boolean = mime in supportedMediaPreview &&
+    (sizeBytes == null || !mime.startsWith("audio/") || sizeBytes in 1..SyncLimits.LEGACY_ATTACHMENT_BYTES)
 
 internal fun inlinePhoto(mime: String): Boolean = mime.startsWith("image/") && previewableMedia(mime)
 
@@ -211,6 +212,8 @@ private class WavPreview : AutoCloseable {
     private var closed = false
 
     fun prepare(path: Path) {
+        // Clip buffers the entire recording. Keep its old size bound as file attachments get larger.
+        require(Files.isRegularFile(path, NOFOLLOW_LINKS) && Files.size(path) in 1..SyncLimits.LEGACY_ATTACHMENT_BYTES)
         val opened = AudioSystem.getClip()
         try {
             AudioSystem.getAudioInputStream(path.toFile()).use(opened::open)

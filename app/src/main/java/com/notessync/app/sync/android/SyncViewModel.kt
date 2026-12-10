@@ -152,9 +152,11 @@ class SyncViewModel internal constructor(
                 // A cancelled predecessor can finish its existing per-note transaction before the next session starts.
                 sessionMutex.withLock { currentCoroutineContext().ensureActive(); block(owned) }
             } catch (cancel: CancellationException) { throw cancel }
-            catch (_: Exception) {
+            catch (error: Exception) {
+                val message = if (error is LegacyAttachmentPeerException) fileAttachmentUpdateMessage()
+                    else uiText("Не удалось завершить обмен. Проверьте Wi-Fi и ключ; обновите NoteLS на обоих устройствах.")
                 if (isActive) update(token) { it.copy(mode = SyncMode.ERROR, sessionCode = "", qrPayload = "",
-                    error = uiText("Не удалось завершить обмен. Проверьте Wi-Fi и ключ; обновите NoteLS на обоих устройствах.")) }
+                    error = message) }
             } finally { owned.close(); resources.compareAndSet(owned, null) }
         }
         sessionJob = worker

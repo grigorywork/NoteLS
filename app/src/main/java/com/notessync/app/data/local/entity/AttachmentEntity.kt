@@ -29,5 +29,6 @@ data class AttachmentEntity(
     val createdAt: Long = System.currentTimeMillis(),
     @ColumnInfo(defaultValue = "240") val displayWidthDp: Int = 240,
     @ColumnInfo(defaultValue = "180") val displayHeightDp: Int = 180,
-    @ColumnInfo(defaultValue = "0") val previewRevision: Long = 0
+    @ColumnInfo(defaultValue = "0") val previewRevision: Long = 0,
+    val displayName: String? = null
 )

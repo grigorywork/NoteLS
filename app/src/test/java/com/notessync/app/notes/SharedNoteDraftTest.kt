@@ -30,12 +30,35 @@ class SharedNoteDraftTest {
         assertEquals(SharedNoteDraft(link, "Article"), SharedNoteDraft.read(intent))
     }
 
-    @Test fun `a blank share or file-only clip does not create a text draft`() {
+    @Test fun `a blank share is ignored but a file-only clip creates a draft`() {
         val blank = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, " \n")
+        val source = Uri.parse("content://example.test/document")
         val file = Intent(Intent.ACTION_SEND).setType("text/plain").apply {
-            clipData = ClipData.newRawUri("File", Uri.parse("content://example.test/document"))
+            clipData = ClipData.newRawUri("File", source)
         }
         assertNull(SharedNoteDraft.read(blank))
-        assertNull(SharedNoteDraft.read(file))
+        assertEquals(SharedNoteDraft("", files = listOf(source)), SharedNoteDraft.read(file))
+    }
+
+    @Test fun `a multiple share keeps its caption and imports each distinct content uri once`() {
+        val audio = Uri.parse("content://example.test/recording.m4a")
+        val picture = Uri.parse("content://example.test/picture.jpg")
+        val document = Uri.parse("content://example.test/document.pdf")
+        val share = Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*")
+            .putParcelableArrayListExtra(Intent.EXTRA_STREAM, arrayListOf(audio, picture, audio))
+            .putExtra(Intent.EXTRA_TEXT, "Материалы встречи")
+            .putExtra(Intent.EXTRA_SUBJECT, "Встреча")
+            .apply {
+                clipData = ClipData.newRawUri("Picture", picture).also { it.addItem(ClipData.Item(document)) }
+            }
+        assertEquals(SharedNoteDraft("Материалы встречи", "Встреча", listOf(audio, picture, document)),
+            SharedNoteDraft.read(share))
+    }
+
+    @Test fun `file scheme and network streams are not accepted as attachments`() {
+        for (uri in listOf(Uri.parse("file:///somewhere/document.pdf"), Uri.parse("https://example.test/document.pdf"))) {
+            val intent = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri)
+            assertNull(SharedNoteDraft.read(intent))
+        }
     }
 }

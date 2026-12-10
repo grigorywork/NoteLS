@@ -24,6 +24,7 @@ data class NotebookDto(
     val boardPayload: String? = null
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class AttachmentDto(
     val syncId: String,
@@ -32,7 +33,8 @@ data class AttachmentDto(
     val sizeBytes: Long,
     val sha256: String,
     val displayWidthDp: Int? = null,
-    val displayHeightDp: Int? = null
+    val displayHeightDp: Int? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val displayName: String? = null
 )
 
 /** Absent wrapper: legacy peer. Present wrapper with null at: explicit deadline removal. */
@@ -113,7 +115,8 @@ sealed interface SyncMessage {
         val protocol: Int = PROTOCOL_VERSION,
         val trustedPairing: Boolean = false,
         @EncodeDefault(EncodeDefault.Mode.NEVER) val batchedChanges: Boolean = false,
-        @EncodeDefault(EncodeDefault.Mode.NEVER) val streamedChanges: Boolean = false
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val streamedChanges: Boolean = false,
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val largeAttachments: Boolean = false
     ) : SyncMessage
 
     @Serializable
@@ -137,9 +140,13 @@ sealed interface SyncMessage {
         val receivedAttachments: Int
     ) : SyncMessage
 
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     @SerialName("error")
-    data class Error(val message: String) : SyncMessage
+    data class Error(
+        val message: String,
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val fileAttachmentSupportRequired: Boolean = false
+    ) : SyncMessage
 
     companion object {
         const val PROTOCOL_VERSION = 2

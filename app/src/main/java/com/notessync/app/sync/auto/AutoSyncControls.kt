@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.notessync.app.i18n.uiText
 import com.notessync.app.settings.SettingsRepository
+import com.notessync.app.sync.core.fileAttachmentUpdateMessage
 import com.notessync.app.sync.trust.PeerSummary
 import com.notessync.app.ui.common.formatDateTime
 import kotlinx.coroutines.launch
@@ -88,6 +89,7 @@ private fun autoStatusLabel(status: AutoStatus): String = when (status.phase) {
     AutoPhase.WAITING -> uiText("Ожидание доверенного устройства")
     AutoPhase.SYNCING -> uiText("Обмен с %1\$s", status.peer)
     AutoPhase.SUCCESS -> uiText("Последний обмен: %1\$s", status.peer)
+    AutoPhase.FILES_REQUIRE_UPDATE -> fileAttachmentUpdateMessage()
     AutoPhase.ERROR -> uiText("Ошибка обмена. Проверьте Wi-Fi и откройте NoteLS на втором устройстве.")
     AutoPhase.UNAVAILABLE -> uiText("Не удалось прочитать связи. Повторите проверку или сбросьте связи.")
 }

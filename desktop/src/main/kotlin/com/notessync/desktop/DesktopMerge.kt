@@ -59,6 +59,7 @@ internal fun mergeChanges(before: Library, incoming: ChangeSet, snapshotPurges: 
             remoteParent?.deleted == true && !remoteParent.needsPassword() -> null
             else -> remote.notebookSyncId
         }
+        val localAttachments = local?.attachments.orEmpty().associateBy { it.syncId }
         val candidate = if (remote.purged == true) {
             NoteDto(remote.syncId, "", "", false, true, remote.createdAt, remote.updatedAt, purged = true)
         } else remote.copy(
@@ -70,7 +71,13 @@ internal fun mergeChanges(before: Library, incoming: ChangeSet, snapshotPurges: 
             pinned = remote.pinned ?: local?.pinned,
             noteColor = remote.noteColor ?: local?.noteColor,
             taskDeadline = remote.taskDeadline ?: local?.taskDeadline,
-            calendarTime = if (remote.dayKey == null) null else remote.calendarTime ?: local?.calendarTime
+            calendarTime = if (remote.dayKey == null) null else remote.calendarTime ?: local?.calendarTime,
+            attachments = remote.attachments.map { meta ->
+                val old = localAttachments[meta.syncId]
+                if (meta.displayName == null && old?.displayName != null && meta.sameFileAs(old)) {
+                    meta.copy(displayName = old.displayName)
+                } else meta
+            }
         ).let { entry ->
             if (entry.isTask && entry.isCompleted) entry.pauseClocks(now).copy(reminderAt = null)
             else if (entry.deleted) entry.pauseClocks(now)

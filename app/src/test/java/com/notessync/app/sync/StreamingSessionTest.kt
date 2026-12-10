@@ -70,8 +70,9 @@ class StreamingSessionTest {
             return VerifiedAttachmentSink(meta, output, publish = { ownsFile = true })
         }
     }
-    private fun devices(failAt: Long = Long.MAX_VALUE): Pair<Device, Device> {
-        val meta = AttachmentDto(UUID.randomUUID().toString(), "stream-note", "audio/mp4", size, Hashing.sha256Hex(Pattern(size)))
+    private fun devices(failAt: Long = Long.MAX_VALUE, length: Long = size): Pair<Device, Device> {
+        val meta = AttachmentDto(UUID.randomUUID().toString(), "stream-note", "application/pdf", length,
+            Hashing.sha256Hex(Pattern(length)), displayName = "Отчёт.pdf")
         return Device(meta, true, failAt).apply {
             notes[meta.noteSyncId] = NoteDto(meta.noteSyncId, "Stream", "Body", false, false, 1, 2, attachments = listOf(meta))
         } to Device(meta, false)
@@ -101,11 +102,13 @@ class StreamingSessionTest {
             return result.get(10, TimeUnit.SECONDS) to client
         } finally { server.close(); host.get()?.close(); worker.join(5_000); assertFalse(worker.isAlive) }
     }
-    @Test fun `encrypted transfer streams chunks without using either byte array API`() {
-        val (a, b) = devices(); val (server, client) = exchange(a, b)
+    @Test fun `encrypted transfer above the old limit streams chunks without using either byte array API`() {
+        val length = SyncLimits.LEGACY_ATTACHMENT_BYTES + 17
+        val (a, b) = devices(length = length); val (server, client) = exchange(a, b)
         assertTrue(server.toString(), server.isSuccess); assertTrue(client.toString(), client.isSuccess)
         assertTrue(a.opened.get()); assertTrue(a.sourceClosed.get()); assertTrue(b.sinkClosed.get())
-        assertEquals(size, b.written); assertTrue(b.ownsFile)
+        assertEquals(length, b.written); assertTrue(b.ownsFile)
+        assertEquals(a.meta, b.notes.getValue(a.meta.noteSyncId).attachments.single())
         assertTrue(a.largestRead.get() <= FrameTransport.CHUNK_BYTES)
         assertTrue(b.largestWrite.get() <= FrameTransport.CHUNK_BYTES)
         assertEquals(1, client.getOrThrow().receivedAttachments)

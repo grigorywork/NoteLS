@@ -19,7 +19,10 @@ private const val MAX_STREAMED_BYTES = 2L * 1024 * 1024 * 1024
 private const val MAX_STREAMED_FRAMES = 4_096
 private const val STAGING_EXPIRY_MS = 24 * 60 * 60 * 1000L
 
-private class ChangeStreamBudget(private val attachmentIds: MutableSet<String> = HashSet()) {
+private class ChangeStreamBudget(
+    private val supportsFileAttachments: Boolean,
+    private val attachmentIds: MutableSet<String> = HashSet()
+) {
     private val noteIds = HashSet<String>()
     private var bytes = 0L
     private var frames = 0
@@ -34,7 +37,7 @@ private class ChangeStreamBudget(private val attachmentIds: MutableSet<String> =
             }
         }
         require(noteIds.size <= MAX_STREAMED_NOTES) { "Too many notes in sync snapshot" }
-        SyncLimits.changes(changes, attachmentIds)
+        SyncLimits.changes(changes, attachmentIds, supportsFileAttachments)
         require(attachmentIds.size <= MAX_STREAMED_ATTACHMENTS) { "Too many attachments in sync snapshot" }
     }
 }
@@ -44,9 +47,10 @@ internal suspend fun sendStreamedChanges(
     source: StreamedChangesDataSource,
     since: Long,
     offered: MutableSet<String>,
+    supportsFileAttachments: Boolean,
     active: () -> Unit
 ): SyncAcknowledgements {
-    val budget = ChangeStreamBudget(offered)
+    val budget = ChangeStreamBudget(supportsFileAttachments, offered)
     var notebooks: List<SyncVersion>? = null
     val notes = mutableListOf<SyncVersion>()
     val writer = ChangeBatchWriter(transport) { batch, bytes ->
@@ -76,6 +80,7 @@ internal suspend fun sendStreamedChanges(
 internal suspend fun receiveStreamedChanges(
     transport: FrameTransport,
     source: StreamedChangesDataSource,
+    supportsFileAttachments: Boolean,
     readMessage: () -> SyncMessage,
     beforeApply: suspend () -> Unit,
     active: () -> Unit
@@ -83,11 +88,11 @@ internal suspend fun receiveStreamedChanges(
     val start = transport.bytesReceived.get()
     val first = when (val message = readMessage()) {
         is SyncMessage.Changes -> message
-        is SyncMessage.Error -> throw SyncException(uiText("Другая сторона: %1\$s", message.message))
+        is SyncMessage.Error -> throw message.asSyncFailure()
         else -> throw SyncException(uiText("Ожидался пакет изменений"))
     }
     require(first.set.notes.isEmpty()) { "Expected sync snapshot metadata" }
-    val budget = ChangeStreamBudget()
+    val budget = ChangeStreamBudget(supportsFileAttachments)
     budget.accept(first.set, transport.bytesReceived.get() - start)
     val purges = HashSet<String>()
     val seed = ByteArray(32).also { SecureRandom().nextBytes(it) }
@@ -116,7 +121,7 @@ internal suspend fun receiveStreamedChanges(
                         staging.sendMessage(message)
                         frames++
                     }
-                    is SyncMessage.Error -> throw SyncException(uiText("Другая сторона: %1\$s", message.message))
+                    is SyncMessage.Error -> throw message.asSyncFailure()
                     else -> throw SyncException(uiText("Синхронизация прервана"))
                 }
             }

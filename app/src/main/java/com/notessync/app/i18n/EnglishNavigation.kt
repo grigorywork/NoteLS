@@ -138,7 +138,7 @@ internal fun MutableMap<String, String>.addNavigationEnglish() {
     put("Цитата дня", "Quote of the day")
     put("Скопировать", "Copy")
     put("Поделиться", "Share")
-    put("Не удалось открыть текст в NoteLS", "Could not open the text in NoteLS")
+    put("Не удалось открыть в NoteLS", "Could not open in NoteLS")
     put("Сохранить в заметки", "Save to notes")
     put("Сканировать код", "Scan code")
     put("Без доступа к камере сканер не работает.\nМожно ввести адрес и код вручную.", "The scanner needs camera access.\nYou can enter the address and code manually.")

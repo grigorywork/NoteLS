@@ -38,7 +38,7 @@ class MainActivity : FragmentActivity() {
         if (SharedNoteDraft.handles(intent)) {
             val draft = SharedNoteDraft.read(intent)
             if (draft == null || sharedNotes.trySend(draft).isFailure) {
-                Toast.makeText(this, uiText("Не удалось открыть текст в NoteLS"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, uiText("Не удалось открыть в NoteLS"), Toast.LENGTH_SHORT).show()
             }
             return
         }

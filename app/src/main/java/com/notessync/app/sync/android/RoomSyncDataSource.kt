@@ -35,6 +35,7 @@ import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.data.local.entity.ObjectBoardEntity
 import com.notessync.app.notes.board.BoardPayloads
 import com.notessync.app.sync.protocol.NotebookDto
+import com.notessync.app.sync.protocol.attachmentDisplayName
 import com.notessync.app.sync.core.StreamingSyncDataSource
 import com.notessync.app.sync.core.SyncAttachmentSource
 import com.notessync.app.sync.core.SyncAttachmentSink
@@ -80,6 +81,9 @@ class RoomSyncDataSource(
             }
         }
     }
+
+    override suspend fun requiresFileAttachmentSupport(): Boolean =
+        db.attachmentDao().requiresFileAttachmentSupport(SyncLimits.LEGACY_ATTACHMENT_BYTES)
 
     private suspend fun assignMissingIds(load: suspend () -> List<Long>, assign: suspend (Long) -> Unit) {
         while (true) {
@@ -387,7 +391,10 @@ class RoomSyncDataSource(
                     sizeBytes = meta.sizeBytes,
                     createdAt = old?.createdAt ?: System.currentTimeMillis(),
                     displayWidthDp = size.width, displayHeightDp = size.height,
-                    previewRevision = old?.previewRevision ?: 0
+                    previewRevision = old?.previewRevision ?: 0,
+                    displayName = meta.displayName ?: old?.takeIf {
+                        it.mimeType == meta.mimeType && it.sizeBytes == meta.sizeBytes
+                    }?.displayName
                 )
             )
         }
@@ -415,15 +422,16 @@ class RoomSyncDataSource(
 
     override suspend fun hasAttachmentBytes(attachmentSyncId: String): Boolean = withContext(Dispatchers.IO) {
         if (!SAFE_ATTACHMENT_ID.matches(attachmentSyncId)) return@withContext true
-        val file = db.attachmentDao().getBySyncId(attachmentSyncId)?.let { File(it.filePath) } ?: attachmentFile(attachmentSyncId)
-        file.isFile && file.length() > 0
+        val row = db.attachmentDao().getBySyncId(attachmentSyncId)
+        val file = row?.let { File(it.filePath) } ?: attachmentFile(attachmentSyncId)
+        file.isFile && if (row != null) file.length() == row.sizeBytes else file.length() > 0
     }
 
     override suspend fun readAttachmentBytes(attachmentSyncId: String): ByteArray? = withContext(Dispatchers.IO) {
         if (!SAFE_ATTACHMENT_ID.matches(attachmentSyncId)) return@withContext null
         val file = db.attachmentDao().getBySyncId(attachmentSyncId)?.let { File(it.filePath) } ?: attachmentFile(attachmentSyncId)
         if (!file.isFile) return@withContext null
-        require(file.length() <= SyncLimits.ATTACHMENT_BYTES) { "Attachment too large" }
+        require(file.length() <= SyncLimits.LEGACY_ATTACHMENT_BYTES) { "Legacy attachment is too large" }
         // A growing file is bounded too; length() alone is not an allocation limit.
         file.inputStream().use { input ->
             val bytes = java.io.ByteArrayOutputStream()
@@ -431,7 +439,7 @@ class RoomSyncDataSource(
             while (true) {
                 val count = input.read(buffer)
                 if (count < 0) break
-                require(bytes.size().toLong() + count <= SyncLimits.ATTACHMENT_BYTES) { "Attachment too large" }
+                require(bytes.size().toLong() + count <= SyncLimits.LEGACY_ATTACHMENT_BYTES) { "Legacy attachment is too large" }
                 bytes.write(buffer, 0, count)
             }
             bytes.toByteArray()
@@ -490,6 +498,9 @@ class RoomSyncDataSource(
 
     override suspend fun writeAttachmentBytes(meta: AttachmentDto, data: ByteArray) = withContext(Dispatchers.IO + NonCancellable) {
         SyncLimits.attachment(meta)
+        require(meta.sizeBytes <= SyncLimits.LEGACY_ATTACHMENT_BYTES && data.size.toLong() <= SyncLimits.LEGACY_ATTACHMENT_BYTES) {
+            "Legacy attachment is too large"
+        }
         if (db.noteDao().findUnpurgedNoteId(meta.noteSyncId) == null) return@withContext
         receiveAttachment(meta).use { sink -> sink.output.write(data); sink.commit() }
     }
@@ -580,7 +591,8 @@ class RoomSyncDataSource(
             mimeType = mimeType,
             sizeBytes = file.length(),
             sha256 = attachmentDigest(file),
-            displayWidthDp = displayWidthDp, displayHeightDp = displayHeightDp
+            displayWidthDp = displayWidthDp, displayHeightDp = displayHeightDp,
+            displayName = attachmentDisplayName(displayName)
         )
     }
 

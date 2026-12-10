@@ -181,7 +181,7 @@ class WindowsPortTest {
     @Test fun attachmentEditsPublishBytesAndKeepSharedImagesUntilTheLastOwnerIsRemoved() = store { desktop, commands ->
         val directory = folder.newFolder().toPath()
         val png = directory.resolve("fixture.png")
-        val invalid = directory.resolve("unsupported.txt")
+        val invalid = directory.resolve("missing-document.txt")
         assertTrue(ImageIO.write(BufferedImage(3, 2, BufferedImage.TYPE_INT_ARGB), "png", png.toFile()))
         assertFails {
             commands.saveNote(null, null, null, false, "Rejected", "", null,
@@ -203,6 +203,59 @@ class WindowsPortTest {
             assertTrue(desktop.current.notes.getValue(id).attachments.isEmpty())
             assertEquals(id == first, Files.exists(blob))
         }
+    }
+
+    @Test fun documentsKeepTheirNamesAndCanBeEmptyOrHaveAnUnknownType() = store { desktop, commands ->
+        val directory = folder.newFolder().toPath()
+        val document = Files.writeString(directory.resolve("Смета.unknown"), "Document bytes")
+        val empty = Files.createFile(directory.resolve("empty"))
+        val oversized = directory.resolve("oversized.bin")
+        java.io.RandomAccessFile(oversized.toFile(), "rw").use { file ->
+            file.setLength(99_999_999L)
+            oversized.checkAttachmentSource()
+            file.setLength(100_000_000L)
+        }
+        kotlin.test.assertFailsWith<AttachmentTooLargeException> {
+            commands.saveNote(null, null, null, false, "Too large", "", null,
+                fields = EditorFields(attachments = AttachmentEdits(added = listOf(document, oversized))))
+        }
+        assertTrue(desktop.current.notes.isEmpty())
+        assertEquals(0L, Files.list(desktop.files).use { it.count() })
+
+        val id = commands.saveNote(null, null, null, false, "Documents", "", null,
+            fields = EditorFields(attachments = AttachmentEdits(added = listOf(document, empty))))
+        val note = desktop.current.notes.getValue(id)
+        assertEquals(listOf("Смета.unknown", "empty"), note.attachments.map { it.displayName })
+        assertEquals(listOf("application/octet-stream", "application/octet-stream"), note.attachments.map { it.mimeType })
+        assertEquals(0L, note.attachments.last().sizeBytes)
+        assertEquals("_CON.txt", safeDesktopAttachmentName("folder/CON.txt"))
+        val sync = DesktopSyncSource(desktop)
+        assertTrue(runBlocking { sync.requiresFileAttachmentSupport() })
+        val destination = directory.resolve("saved-copy.unknown")
+        sync.exportAttachment(note, note.attachments.first(), destination)
+        assertContentEquals(Files.readAllBytes(document), Files.readAllBytes(destination))
+    }
+
+    @Test fun anOlderPeerCanRequestMissingPhotoBytesWithoutDroppingTheLocalName() = store { desktop, commands ->
+        val directory = folder.newFolder().toPath()
+        val png = directory.resolve("Named.png")
+        assertTrue(ImageIO.write(BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB), "png", png.toFile()))
+        val id = commands.saveNote(null, null, null, false, "Photo", "", null,
+            fields = EditorFields(attachments = AttachmentEdits(added = listOf(png))))
+        val note = desktop.current.notes.getValue(id)
+        val meta = note.attachments.single()
+        val blob = desktop.files.resolve(meta.sha256)
+        Files.delete(blob)
+        val legacy = note.copy(updatedAt = note.updatedAt + 1, attachments = listOf(meta.copy(displayName = null)))
+        val sync = DesktopSyncSource(desktop)
+        runBlocking {
+            assertFalse(sync.requiresFileAttachmentSupport())
+            val result = sync.applyChanges(ChangeSet(notes = listOf(legacy)))
+            assertEquals(listOf(meta), result.missingAttachments)
+            sync.writeAttachmentBytes(result.missingAttachments.single(), Files.readAllBytes(png))
+        }
+        assertEquals(meta, desktop.current.notes.getValue(id).attachments.single())
+        assertContentEquals(Files.readAllBytes(png), Files.readAllBytes(blob))
     }
 
     @Test fun photoSizeAndInlineTableEditsSurviveRestartAndCalendarCopy() {

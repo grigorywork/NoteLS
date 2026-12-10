@@ -59,7 +59,7 @@ class LegacyMigrationRegressionTest {
         assertTrue(one.syncId.isNotBlank()); assertTrue(two.syncId.isNotBlank()); assertNotEquals(one.syncId,two.syncId)
         assertTrue(one.dirty); assertTrue(one.updatedAt > 2000)
         assertEquals(listOf("legacy tag"), db.tagDao().getTagNamesForNote(1))
-        assertEquals(1, db.attachmentDao().getByNoteId(1).size)
+        assertNull(db.attachmentDao().getByNoteId(1).single().displayName)
         assertTrue(db.notebookDao().getById(1)!!.syncId.isNotBlank())
         AppDatabase.closeInstance(); db = AppDatabase.get(app)
         assertEquals(one.syncId, db.noteDao().getById(1)!!.syncId)

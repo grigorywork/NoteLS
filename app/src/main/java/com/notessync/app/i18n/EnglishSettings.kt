@@ -133,6 +133,7 @@ internal fun MutableMap<String, String>.addSettingsEnglish() {
     put("Ошибка обмена. Проверьте Wi-Fi и откройте NoteLS на втором устройстве.", "Sync failed. Check Wi-Fi and open NoteLS on the other device.")
     put("Не удалось прочитать связи. Повторите проверку или сбросьте связи.", "Could not read connections. Check again or reset connections.")
     put("Для автосинхронизации обновите NoteLS на обоих устройствах", "Update NoteLS on both devices for automatic sync")
+    put("Для синхронизации документов и файлов больше 32 МиБ обновите NoteLS на обоих устройствах", "Update NoteLS on both devices to sync documents and files over 32 MiB")
     put("Связь сохранена. Автообмен работает при включённой настройке и открытом NoteLS на обоих устройствах.", "Connection saved. Automatic sync works when enabled and NoteLS is open on both devices.")
     put("Обмен завершён, но сохранить доверие не удалось. Повторите сопряжение.", "Sync completed, but trust could not be saved. Pair the devices again.")
     put("При поддержке обоими устройствами связь сохранится для последующего автообмена.", "If both devices support it, the connection will be saved for future automatic sync.")

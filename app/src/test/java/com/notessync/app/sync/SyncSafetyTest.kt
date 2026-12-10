@@ -15,8 +15,10 @@ class SyncSafetyTest {
     private fun note(meta: AttachmentDto) = NoteDto("note", "Title", "Private content", false, false, 0, 1, attachments = listOf(meta))
     private class Source : SyncDataSource by FakeSyncDataSource() {
         var initialized = 0; var applied = 0; var writes = 0; var reads = 0
+        var requiresUpdatedPeer = false
         var local = ChangeSet(); var missing = emptyList<AttachmentDto>()
         override suspend fun ensureSyncIds() { initialized++ }
+        override suspend fun requiresFileAttachmentSupport() = requiresUpdatedPeer
         override suspend fun getChangesSince(since: Long) = local
         override suspend fun applyChanges(changes: ChangeSet): ApplyStats { applied++; return ApplyStats(missingAttachments = missing) }
         override suspend fun writeAttachmentBytes(meta: AttachmentDto, data: ByteArray) { writes++ }
@@ -38,6 +40,52 @@ class SyncSafetyTest {
         val source = Source(); val set = ChangeSet(notes = listOf(note(meta(byteArrayOf(1)))))
         assertTrue(runCatching { session(wire(hello, SyncMessage.Changes(set)), source).runAsClient() }.isFailure)
         assertEquals(0, source.applied)
+    }
+    @Test fun `legacy peer cannot overwrite attachments it does not support`() = runBlocking {
+        val source = Source().apply { requiresUpdatedPeer = true }
+        val output = ByteArrayOutputStream()
+        val incoming = wire(hello, SyncMessage.Changes(ChangeSet(notes = listOf(note(meta(byteArrayOf(1)))))), SyncMessage.ChangesDone)
+        val session = SyncSession(FrameTransport(ByteArrayInputStream(incoming), output), source, "local", "Local", { 0 })
+        val failure = runCatching { session.runAsClient() }.exceptionOrNull()
+        assertTrue(failure is LegacyAttachmentPeerException)
+        val sent = FrameTransport(ByteArrayInputStream(output.toByteArray()), ByteArrayOutputStream())
+        assertTrue((sent.readFrame() as FrameTransport.Frame.Message).message is SyncMessage.Hello)
+        val error = (sent.readFrame() as FrameTransport.Frame.Message).message as SyncMessage.Error
+        assertEquals(failure?.message, error.message)
+        assertTrue(error.fileAttachmentSupportRequired)
+        assertNull(sent.readFrame())
+        assertEquals(0, source.initialized)
+        assertEquals(0, source.applied)
+    }
+    @Test fun `incompatible outbound attachment cannot be offered even after a legacy handshake`() = runBlocking {
+        val current = meta(byteArrayOf(1))
+        val large = current.copy(sizeBytes = SyncLimits.LEGACY_ATTACHMENT_BYTES + 1)
+        val document = current.copy(mimeType = "application/pdf", displayName = "Statement.pdf")
+        for (incompatible in listOf(large, document)) {
+            val source = Source().apply { local = ChangeSet(notes = listOf(note(incompatible))) }
+            val output = ByteArrayOutputStream()
+            val session = SyncSession(FrameTransport(ByteArrayInputStream(wire(hello)), output), source, "local", "Local", { 0 })
+            assertTrue(runCatching { session.runAsServer() }.exceptionOrNull() is LegacyAttachmentPeerException)
+            val sent = FrameTransport(ByteArrayInputStream(output.toByteArray()), ByteArrayOutputStream())
+            assertTrue((sent.readFrame() as FrameTransport.Frame.Message).message is SyncMessage.Hello)
+            assertTrue((sent.readFrame() as FrameTransport.Frame.Message).message is SyncMessage.Error)
+            assertNull(sent.readFrame())
+            assertEquals(0, source.reads)
+        }
+    }
+    @Test fun `file metadata validates decimal boundary and safe normalized names`() {
+        val valid = meta(byteArrayOf(1)).copy(sizeBytes = 99_999_999, displayName = "Отчёт.pdf")
+        SyncLimits.attachment(valid)
+        assertThrows(IllegalArgumentException::class.java) { SyncLimits.attachment(valid.copy(sizeBytes = 100_000_000)) }
+        assertThrows(IllegalArgumentException::class.java) { SyncLimits.attachment(valid.copy(displayName = "../report.pdf")) }
+        assertEquals("report.pdf", attachmentDisplayName("folder\\report\u202e.pdf"))
+        assertEquals("a".repeat(254), attachmentDisplayName("a".repeat(254) + "😄"))
+    }
+    @Test fun `omitted legacy filename alone does not produce a conflict copy`() {
+        val saved = note(meta(byteArrayOf(1)).copy(displayName = "photo.jpg"))
+        val incoming = saved.copy(updatedAt = saved.updatedAt + 1,
+            attachments = saved.attachments.map { it.copy(displayName = null) })
+        assertEquals(ConflictResolver.Resolution.ApplyRemote, ConflictResolver.resolve(saved, incoming, localDirty = true))
     }
     @Test fun `oversized negative wrong-owner duplicate and path metadata are rejected before applying`() = runBlocking {
         val valid = meta(byteArrayOf(1))
