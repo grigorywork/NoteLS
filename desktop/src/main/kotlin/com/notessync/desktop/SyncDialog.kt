@@ -31,8 +31,10 @@ import androidx.compose.ui.unit.dp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import com.notessync.app.sync.auto.AutoPhase
+import com.notessync.app.sync.core.LegacyAttachmentPeerException
 import com.notessync.app.sync.core.SyncResources
 import com.notessync.app.sync.core.SyncResult
+import com.notessync.app.sync.core.fileAttachmentUpdateMessage
 import com.notessync.app.sync.crypto.PairingSecret
 import com.notessync.app.sync.qr.SyncQr
 import kotlinx.coroutines.CancellationException
@@ -103,6 +105,8 @@ internal fun SyncDialog(store: DesktopStore, automatic: DesktopAutomaticSync?, a
                 if (current === owned) result = done
             } catch (cancel: CancellationException) {
                 throw cancel
+            } catch (_: LegacyAttachmentPeerException) {
+                if (current === owned) message = fileAttachmentUpdateMessage()
             } catch (_: Exception) {
                 if (current === owned) message = t("Обмен не завершился. Проверьте сеть, ключ и объём записей.",
                     "Sync did not finish. Check the network, pairing key and library size.")
@@ -191,6 +195,7 @@ private fun AutoSyncPanel(automatic: DesktopAutomaticSync, enabled: Boolean, bus
         AutoPhase.WAITING -> t("Ожидание доверенных устройств", "Waiting for trusted devices")
         AutoPhase.SYNCING -> t("Идёт обмен", "Sync in progress")
         AutoPhase.SUCCESS -> t("Обмен завершён", "Sync complete")
+        AutoPhase.FILES_REQUIRE_UPDATE -> fileAttachmentUpdateMessage()
         AutoPhase.ERROR -> t("Автообмен не завершился", "Automatic sync did not finish")
         AutoPhase.UNAVAILABLE -> t("Хранилище доверенных устройств недоступно", "Trusted device storage is unavailable")
     }
