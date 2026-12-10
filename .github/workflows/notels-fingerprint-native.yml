@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      ANDROID_RUN: '48649880743'
-      EXPECTED_SOURCE: 'd2fdea783991a33f642f5b2315b44b3fc36b0a40'
+      ANDROID_RUN: '48657243507'
+      EXPECTED_SOURCE: '2469801d9be66892ccc2aac2b8bd115a6ba39b34'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
