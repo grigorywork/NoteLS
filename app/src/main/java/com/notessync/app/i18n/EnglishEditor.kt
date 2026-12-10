@@ -224,6 +224,7 @@ internal fun MutableMap<String, String>.addEditorEnglish() {
     put("Первый день · %1\$s", "First day · %1\$s")
     put("Последний день · %1\$s", "Last day · %1\$s")
     put("Время · ЧЧ:ММ", "Time · HH:MM")
+    put("Выбрать время", "Choose time")
     put("Последний день должен быть не раньше первого.", "The last day must be on or after the first day.")
     put("Можно создать до %1\$s копий за раз.", "Create up to %1\$s copies at a time.")
     put("%1\$s · копий: %2\$s", "%1\$s · copies: %2\$s")

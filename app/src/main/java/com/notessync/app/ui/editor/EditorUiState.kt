@@ -43,6 +43,7 @@ internal class EditorUiState {
         get() = popup == EditorPopup.COUNTDOWN
         set(value) { toggle(EditorPopup.COUNTDOWN, value) }
     var showCountdownUntil by mutableStateOf(false)
+    var showCountdownDeadline by mutableStateOf(false)
     var showCountdownCustomDialog by mutableStateOf(false)
     var showTaskPasswordDialog by mutableStateOf(false)
     var showTaskProtectionMenu by mutableStateOf(false)
@@ -62,14 +63,14 @@ internal class EditorUiState {
     var showMedia by mutableStateOf(false)
     var selectionRect by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
     val modalOpen: Boolean get() = showAddTable || showDeleteDialog || showTagDialog ||
-        showColorDialog || showTimerResetDialog || showCountdownUntil || showCountdownCustomDialog || showTransform ||
+        showColorDialog || showTimerResetDialog || showCountdownUntil || showCountdownDeadline || showCountdownCustomDialog || showTransform ||
         showDatePicker || showTimePickerFor != null || showDeadlinePicker || calendarDayAction != null || showMedia
     fun dismissMenus() { popup = null; formatting = null }
     fun closePrivatePanels() {
         selectionToolbar.hide(); dismissMenus(); find.close()
         activeTable = null; showMedia = false; showVoice = false
         showAddTable = false; showDeleteDialog = false; showTagDialog = false; showColorDialog = false
-        showTimerResetDialog = false; showCountdownUntil = false; showCountdownCustomDialog = false
+        showTimerResetDialog = false; showCountdownUntil = false; showCountdownDeadline = false; showCountdownCustomDialog = false
         showTaskPasswordDialog = false; showTaskProtectionMenu = false; showRemoveTaskProtection = false
         showTransform = false; showDatePicker = false; showTimePickerFor = null
         showPriorityMenu = false; showDeadlinePicker = false; calendarDayAction = null

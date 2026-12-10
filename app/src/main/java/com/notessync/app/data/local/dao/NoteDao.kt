@@ -59,11 +59,14 @@ interface NoteDao {
 
     @Query(
         """UPDATE notes SET taskCountdownMillis = :remaining, taskCountdownEndAt = :target,
+           taskDueAt = COALESCE(:newDeadline, taskDueAt),
            updatedAt = CASE WHEN updatedAt < 9223372036854775807 THEN MAX(updatedAt + 1, :now) ELSE updatedAt END,
            dirty = 1 WHERE id = :id AND syncId = :syncId AND notebookId = :notebookId
-           AND isTask = 1 AND isCompleted = 0 AND isDeleted = 0 AND isPurged = 0"""
+           AND isTask = 1 AND isCompleted = 0 AND isDeleted = 0 AND isPurged = 0
+           AND (:newDeadline IS NULL OR taskDueAt IS :expectedDeadline)"""
     )
-    suspend fun setBoardCountdown(id: Long, syncId: String, notebookId: Long, remaining: Long, target: Long?, now: Long): Int
+    suspend fun setBoardCountdown(id: Long, syncId: String, notebookId: Long, remaining: Long, target: Long?,
+        now: Long, expectedDeadline: Long?, newDeadline: Long?): Int
 
     @Query(
         """UPDATE notes SET taskElapsedMillis = :elapsed, taskTimerStartedAt = :started,

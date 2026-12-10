@@ -1097,6 +1097,18 @@ class NoteEditorViewModel @JvmOverloads constructor(
     fun countdownRunning() = timing.countdownRunning()
     fun countdownFinishedNow(now: Long = System.currentTimeMillis()) = timing.countdownFinishedNow(now)
     fun startCountdownUntil(target: Long) = timing.startCountdownUntil(target)
+
+    fun startCountdownForTaskDeadline(): Boolean = taskDueAt?.let(timing::startCountdownUntil) == true
+
+    fun setDeadlineAndStartCountdown(target: Long): Boolean {
+        if (!isReady || isClosing || accessDenied || !isTask || !com.notessync.app.ui.tasks.TaskDeadlines.valid(target)) return false
+        val previous = taskDueAt
+        // The existing timer command saves both fields before scheduling the alarm.
+        taskDueAt = target
+        if (timing.startCountdownUntil(target)) return true
+        taskDueAt = previous
+        return false
+    }
     fun startCountdown(durationMillis: Long) = timing.startCountdown(durationMillis)
     fun pauseCountdown() = timing.pauseCountdown()
     fun resumeCountdown() = timing.resumeCountdown()

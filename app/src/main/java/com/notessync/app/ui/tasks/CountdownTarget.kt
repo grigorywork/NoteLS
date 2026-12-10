@@ -9,11 +9,16 @@ internal val taskCountdownPresets = listOf(
     "15 минут" to 15,
     "30 минут" to 30,
     "1 час" to 60,
-    "2 часа" to 120
+    "2 часа" to 120,
+    "3 часа" to 180
 )
 
 /** Nearest future local time. Handles DST gaps and both instants of an overlap. */
 object CountdownTarget {
+    fun endOfDay(now: Instant, zone: ZoneId): Instant? =
+        TaskDeadlines.endOfDay(now.atZone(zone).toLocalDate(), zone)
+            ?.let(Instant::ofEpochMilli)?.takeIf { it > now }
+
     fun next(now: Instant, hour: Int, minute: Int, zone: ZoneId): Instant {
         val time = LocalTime.of(hour, minute)
         val today = now.atZone(zone).toLocalDate()

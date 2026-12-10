@@ -22,9 +22,13 @@ object TaskDeadlines {
         }
     }
 
+    fun dayRanges(now: Long, zone: ZoneId): List<Pair<Long, Long>> =
+        dayRanges(Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), zone)
+
+    fun endOfDay(day: LocalDate, zone: ZoneId): Long? = dayRanges(day, zone).lastOrNull()?.second?.minus(1)
+
     /** A local date may occupy two separate UTC intervals when clocks cross midnight backwards. */
-    fun dayRanges(now: Long, zone: ZoneId): List<Pair<Long, Long>> {
-        val day = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    private fun dayRanges(day: LocalDate, zone: ZoneId): List<Pair<Long, Long>> {
         val midnight = day.atStartOfDay()
         val nextMidnight = day.plusDays(1).atStartOfDay()
         val rules = zone.rules

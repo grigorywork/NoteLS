@@ -21,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -41,6 +40,7 @@ import com.notessync.app.reminders.ReminderTime
 import com.notessync.app.ui.common.SetPasswordDialog
 import com.notessync.app.ui.common.UnlockPasswordDialog
 import com.notessync.app.ui.notes.NoteEditorViewModel
+import com.notessync.app.ui.tasks.ScrollTimePicker
 import com.notessync.app.ui.tasks.taskColorOptions
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import java.util.Calendar
@@ -254,7 +254,7 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState,
         AlertDialog(
             onDismissRequest = { ui.showTimePickerFor = null },
             title = { Text(uiText("Время")) },
-            text = { TimePicker(state = timeState) },
+            text = { ScrollTimePicker(timeState) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.setReminder(

@@ -24,7 +24,7 @@ fun CountdownUntilDialog(onDismiss: () -> Unit, onStart: (Long) -> Boolean) {
     val day = if (local.toLocalDate() == reference.atZone(zone).toLocalDate()) uiText("Сегодня") else uiText("Завтра")
     AlertDialog(onDismissRequest = onDismiss, title = { Text(uiText("Таймер до времени")) }, text = {
         Column(Modifier.fillMaxWidth()) {
-            TimeInput(time)
+            ScrollTimePicker(time)
             Text("$day, ${local.format(DateTimeFormatter.ofPattern("dd.MM HH:mm"))}")
             Text(uiText("Отсчёт начнётся сейчас."))
             if (expired) Text(uiText("Это время уже прошло. Проверьте новую дату."), color = MaterialTheme.colorScheme.error)

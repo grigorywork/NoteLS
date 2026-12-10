@@ -1,6 +1,8 @@
 package com.notessync.app.ui.tasks
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.*
@@ -24,16 +26,21 @@ import java.time.*
 
 @Composable
 internal fun TaskDeadlinePicker(value: Long?, enabled: Boolean, onChange: (Long?) -> Unit) =
-    TaskDeadlinePickerContent(value, enabled, onChange)
+    TaskDeadlinePickerContent(value, enabled, onChoose = { onChange(it); true })
 
 @Composable
 internal fun TaskDeadlineDialog(value: Long?, enabled: Boolean, onChange: (Long?) -> Unit, onDismiss: () -> Unit) =
-    TaskDeadlinePickerContent(value, enabled, onChange, showTrigger = false, onDismiss = onDismiss)
+    TaskDeadlinePickerContent(value, enabled, onChoose = { onChange(it); true }, showTrigger = false, onDismiss = onDismiss)
+
+@Composable
+internal fun CountdownDeadlineDialog(value: Long?, onDismiss: () -> Unit, onStart: (Long) -> Boolean) =
+    TaskDeadlinePickerContent(value, enabled = true, onChoose = { it?.let(onStart) == true },
+        showTrigger = false, onDismiss = onDismiss, forCountdown = true)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChange: (Long?) -> Unit,
-    showTrigger: Boolean = true, onDismiss: () -> Unit = {}) {
+private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChoose: (Long?) -> Boolean,
+    showTrigger: Boolean = true, onDismiss: () -> Unit = {}, forCountdown: Boolean = false) {
     var step by rememberSaveable { mutableIntStateOf(if (showTrigger) 0 else 1) }
     var day by rememberSaveable { mutableLongStateOf(LocalDate.now().toEpochDay()) }
     val zone = ZoneId.systemDefault()
@@ -42,13 +49,28 @@ private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChange: 
         label = { Text(value?.let { uiText("Срок: %1\$s", formatDateTime(it)) } ?: uiText("Срок задачи")) },
         leadingIcon = { Icon(Icons.Default.Event, null) })
     if (step == 1) {
-        val initial = value?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() } ?: LocalDate.now()
+        val today = LocalDate.now(zone)
+        val saved = value?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
+        val initial = if (forCountdown) maxOf(saved ?: today, today) else saved ?: today
         val bounded = initial.coerceIn(LocalDate.of(1900, 1, 1), LocalDate.of(2100, 12, 31))
-        val picker = rememberDatePickerState(initialSelectedDateMillis = bounded.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), yearRange = 1900..2100)
+        val selectable = remember(forCountdown, today) {
+            object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean = !forCountdown ||
+                    Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate() >= today
+                override fun isSelectableYear(year: Int) = !forCountdown || year >= today.year
+            }
+        }
+        val picker = rememberDatePickerState(initialSelectedDateMillis = bounded.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            yearRange = 1900..2100, selectableDates = selectable)
         DatePickerDialog(onDismissRequest = { close() }, confirmButton = {
-            TextButton(onClick = { picker.selectedDateMillis?.let { day = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay(); step = 2 } }) { Text(uiText("Далее")) }
+            TextButton(enabled = picker.selectedDateMillis != null, onClick = {
+                picker.selectedDateMillis?.let {
+                    day = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
+                    step = 2
+                }
+            }) { Text(uiText("Далее")) }
         }, dismissButton = {
-            Row { if (value != null) TextButton(onClick = { onChange(null); close() }) { Text(uiText("Убрать срок")) }
+            Row { if (value != null && !forCountdown) TextButton(onClick = { if (onChoose(null)) close() }) { Text(uiText("Убрать срок")) }
                 TextButton(onClick = { close() }) { Text(uiText("Отмена")) } }
         }) { DatePicker(picker) }
     }
@@ -60,14 +82,25 @@ private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChange: 
         val selected = LocalTime.of(picker.hour, picker.minute)
         val at = if (saved?.withSecond(0)?.withNano(0) == date.atTime(selected)) value
             else TaskDeadlines.localTimeMillis(date, selected, zone)?.takeIf { TaskDeadlines.valid(it) }
+        val now = System.currentTimeMillis()
+        val deadline = at?.takeIf { !forCountdown || it > now }
+        val dayEnd = if (forCountdown) TaskDeadlines.endOfDay(date, zone)?.takeIf { it > now && TaskDeadlines.valid(it) } else null
+        var rejected by remember(day, selected) { mutableStateOf(false) }
+        fun choose(target: Long) {
+            if (onChoose(target)) close() else rejected = true
+        }
         AlertDialog(onDismissRequest = { close() }, title = { Text(uiText("Время срока")) },
-            text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(uiText("Срок не включает напоминание или таймер."), style = MaterialTheme.typography.bodySmall)
-                TimeInput(picker)
+            text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!forCountdown) Text(uiText("Срок не включает напоминание или таймер."), style = MaterialTheme.typography.bodySmall)
+                ScrollTimePicker(picker)
+                if (forCountdown) TextButton(enabled = enabled && dayEnd != null, onClick = { dayEnd?.let(::choose) }) {
+                    Text(uiText("До конца выбранного дня"))
+                }
                 if (at == null) Text(uiText("Выберите другое время для этой даты."), color = MaterialTheme.colorScheme.error)
+                else if (rejected || (forCountdown && deadline == null)) Text(uiText("Выберите будущий срок."), color = MaterialTheme.colorScheme.error)
             } }, confirmButton = { TextButton(onClick = {
-                at?.let { onChange(it); close() }
-            }, enabled = enabled && at != null) { Text(uiText("Готово")) } },
+                deadline?.let(::choose)
+            }, enabled = enabled && deadline != null) { Text(uiText(if (forCountdown) "Запустить" else "Готово")) } },
             dismissButton = { TextButton(onClick = { close() }) { Text(uiText("Отмена")) } })
     }
 }

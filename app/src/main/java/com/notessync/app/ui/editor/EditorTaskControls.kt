@@ -17,6 +17,8 @@ import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.ui.tasks.*
 import com.notessync.app.ui.theme.LocalGlassTheme
 import com.notessync.app.ui.theme.AppDropdownMenu
+import java.time.Instant
+import java.time.ZoneId
 
 @Composable
 internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState,
@@ -61,7 +63,8 @@ internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiStat
                 IconButton(onClick = { ui.showCountdownMenu = true }, enabled = enabled && (!viewModel.isCompleted || active),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).testTag("editor-countdown")) {
                     if (active) CountdownIndicator(viewModel.taskCountdownMillis, viewModel.taskCountdownEndAt,
-                        compact = true, contentColor = MaterialTheme.colorScheme.primary)
+                        compact = true, contentColor = MaterialTheme.colorScheme.primary,
+                        deadlineCountdown = viewModel.taskDueAt != null && viewModel.taskDueAt == viewModel.taskCountdownEndAt)
                     else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         Icon(Icons.Default.HourglassEmpty, uiText("Таймер"), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                         Text("00:00", style = MaterialTheme.typography.labelMedium)
@@ -96,6 +99,8 @@ internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiStat
     }
     if (ui.showDeadlinePicker) TaskDeadlineDialog(viewModel.taskDueAt, enabled, viewModel::chooseTaskDeadline,
         onDismiss = { ui.showDeadlinePicker = false })
+    if (ui.showCountdownDeadline) CountdownDeadlineDialog(viewModel.taskDueAt,
+        onDismiss = { ui.showCountdownDeadline = false }, onStart = viewModel::setDeadlineAndStartCountdown)
 }
 
 /** One persistent checkbox, including ordinary notes; enabled task mode is green. */
@@ -117,6 +122,10 @@ private fun CountdownMenu(viewModel: NoteEditorViewModel, ui: EditorUiState) {
         taskCountdownPresets.forEach { (label, minutes) ->
             DropdownMenuItem(text = { Text(uiText(label)) }, onClick = { ui.dismissMenus(); viewModel.startCountdown(minutes * 60_000L) })
         }
+        DropdownMenuItem(text = { Text(uiText("До конца дня")) }, enabled = !viewModel.isCompleted, onClick = {
+            ui.dismissMenus()
+            CountdownTarget.endOfDay(Instant.now(), ZoneId.systemDefault())?.let { viewModel.startCountdownUntil(it.toEpochMilli()) }
+        })
         DropdownMenuItem(text = { Text(uiText("Своё время…")) }, onClick = { ui.dismissMenus(); ui.showCountdownCustomDialog = true })
         DropdownMenuItem(text = { Text(uiText("До времени…")) }, onClick = { ui.dismissMenus(); ui.showCountdownUntil = true })
         if (active) {
@@ -124,5 +133,10 @@ private fun CountdownMenu(viewModel: NoteEditorViewModel, ui: EditorUiState) {
                 onClick = { ui.dismissMenus(); if (viewModel.taskCountdownEndAt != null) viewModel.pauseCountdown() else viewModel.resumeCountdown() })
             DropdownMenuItem(text = { Text(uiText("Снять таймер")) }, onClick = { ui.dismissMenus(); viewModel.cancelCountdown() })
         }
+        DropdownMenuItem(text = { Text(uiText("До срока выполнения")) }, enabled = !viewModel.isCompleted,
+            onClick = {
+                ui.dismissMenus()
+                if (!viewModel.startCountdownForTaskDeadline()) ui.showCountdownDeadline = true
+            })
     }
 }

@@ -29,4 +29,17 @@ class TaskDeadlineClockTest {
         assertEquals(date.atTime(3, 30), Instant.ofEpochMilli(valid).atZone(zone).toLocalDateTime())
         assertNull(TaskDeadlines.localTimeMillis(LocalDate.MAX, LocalTime.NOON, ZoneOffset.UTC))
     }
+
+    @Test fun `day only deadline is the final instant of the local day across both clock changes`() {
+        val berlin = ZoneId.of("Europe/Berlin")
+        val spring = LocalDate.of(2027, 3, 28)
+        val autumn = LocalDate.of(2027, 10, 31)
+        val springEnd = Instant.parse("2027-03-28T21:59:59.999Z")
+        val autumnEnd = Instant.parse("2027-10-31T22:59:59.999Z")
+        assertEquals(springEnd.toEpochMilli(), TaskDeadlines.endOfDay(spring, berlin))
+        assertEquals(autumnEnd.toEpochMilli(), TaskDeadlines.endOfDay(autumn, berlin))
+        assertEquals(springEnd, CountdownTarget.endOfDay(Instant.parse("2027-03-28T10:00:00Z"), berlin))
+        assertNull(CountdownTarget.endOfDay(springEnd, berlin))
+        assertNull(TaskDeadlines.endOfDay(LocalDate.of(2011, 12, 30), ZoneId.of("Pacific/Apia")))
+    }
 }

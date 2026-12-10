@@ -6,6 +6,13 @@ import java.util.Locale
 
 class TaskDurationTest {
     private val style = TaskDurationStyle()
+
+    @Test fun `deadline countdown retains seconds and remainder hours while using days`() {
+        val left = ((2L * 24 + 10) * 3_600 + 11 * 60 + 30) * 1_000
+        assertEquals("2д 10:11:30", style.formatDeadlineCountdown(left))
+        assertEquals("2d 10:11:30", TaskDurationStyle(automaticUnits = false, english = true).formatDeadlineCountdown(left))
+        assertEquals("00:00:30", style.formatDeadlineCountdown(30_000))
+    }
     @Test fun `hour and day transitions retain full precision and compact minutes`() {
         assertEquals("00:00", style.format(0))
         assertEquals("00:59", style.format(59_999))

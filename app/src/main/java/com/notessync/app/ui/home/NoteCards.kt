@@ -220,7 +220,8 @@ private fun NoteCard(
                             countdownMillis = note.taskCountdownMillis,
                             endAt = note.taskCountdownEndAt,
                             modifier = Modifier.padding(top = 4.dp),
-                            animateIcon = true, contentColor = accent, active = active
+                            animateIcon = true, contentColor = accent, active = active,
+                            deadlineCountdown = note.taskDueAt != null && note.taskDueAt == note.taskCountdownEndAt
                         )
                     }
                 }

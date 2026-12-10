@@ -102,6 +102,31 @@ class BoardCardQueryTest {
     }
 
     @Test
+    fun boardDeadlineAndCountdownWriteTogetherAndRejectAStaleDeadline() = runBlocking {
+        val notebookId = db.notebookDao().upsert(NotebookEntity(name = "Board"))
+        val now = 1_800_000_000_000L
+        val task = NoteEntity(notebookId = notebookId, title = "Task", content = "Original text", isTask = true,
+            reminderAt = now + 15_000, updatedAt = now - 1, dirty = false)
+        val dao = db.noteDao()
+        val id = dao.upsert(task)
+        val due = now + 60_000
+
+        assertEquals(1, dao.setBoardCountdown(id, task.syncId, notebookId, due - now, due, now,
+            expectedDeadline = null, newDeadline = due))
+        val saved = task.copy(id = id, taskDueAt = due, taskCountdownMillis = due - now, taskCountdownEndAt = due,
+            updatedAt = now, dirty = true)
+        assertEquals(saved, dao.getById(id))
+
+        assertEquals(0, dao.setBoardCountdown(id, task.syncId, notebookId, 90_000, now + 90_000, now,
+            expectedDeadline = null, newDeadline = now + 90_000))
+        assertEquals(saved, dao.getById(id))
+
+        assertEquals(1, dao.setBoardCountdown(id, task.syncId, notebookId, 0, null, now,
+            expectedDeadline = null, newDeadline = null))
+        assertEquals(saved.copy(taskCountdownMillis = 0, taskCountdownEndAt = null, updatedAt = now + 1), dao.getById(id))
+    }
+
+    @Test
     fun unrelatedTagDoesNotExecuteBoardProjectionAgain() = runBlocking {
         val book = NotebookEntity(name = "Board").let { it.copy(id = db.notebookDao().upsert(it)) }
         val note = NoteEntity(notebookId = book.id, title = "First title").let { it.copy(id = db.noteDao().upsert(it)) }

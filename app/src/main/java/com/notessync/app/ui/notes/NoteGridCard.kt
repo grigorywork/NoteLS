@@ -82,7 +82,8 @@ internal fun NoteGridCard(note: NoteCardEntry, photo: AttachmentEntity?, showPri
                 }
                 TaskTimerIndicator(note.taskElapsedMillis, note.taskTimerStartedAt, contentColor = accent, animateIcon = true, active = active)
                 if (note.taskCountdownMillis > 0 || note.taskCountdownEndAt != null)
-                    CountdownIndicator(note.taskCountdownMillis, note.taskCountdownEndAt, animateIcon = true, contentColor = accent, active = active)
+                    CountdownIndicator(note.taskCountdownMillis, note.taskCountdownEndAt, animateIcon = true, contentColor = accent, active = active,
+                        deadlineCountdown = note.taskDueAt != null && note.taskDueAt == note.taskCountdownEndAt)
             }
             if (note.isTask) TaskDeadlineLabel(note.taskDueAt, deadlineNow, note.isCompleted, accent)
             Text(formatDateTime(note.updatedAt), style = MaterialTheme.typography.bodySmall,

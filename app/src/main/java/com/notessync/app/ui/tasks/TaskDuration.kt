@@ -2,6 +2,13 @@ package com.notessync.app.ui.tasks
 
 /** Display only: durations are absolute 24-hour days, not calendar dates or stored timer state. */
 data class TaskDurationStyle(val automaticUnits: Boolean = true, val english: Boolean = false) {
+    internal fun formatDeadlineCountdown(millis: Long): String {
+        val remaining = millis.coerceAtLeast(0L)
+        val days = remaining / 86_400_000L
+        val clock = TaskTimer.format(remaining % 86_400_000L)
+        return if (days == 0L) clock else "$days${if (english) 'd' else 'д'} $clock"
+    }
+
     fun format(millis: Long, compact: Boolean = false): String {
         val seconds = millis.coerceAtLeast(0L) / 1_000L
         val totalMinutes = seconds / 60L

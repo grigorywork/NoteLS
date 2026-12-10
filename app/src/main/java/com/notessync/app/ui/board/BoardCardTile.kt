@@ -96,7 +96,8 @@ internal fun BoardCardTile(
                     TaskTimerIndicator(note.taskElapsedMillis, note.taskTimerStartedAt, compact = true, trackedTime = true)
                 }
                 if (note.isTask && (note.taskCountdownMillis > 0 || note.taskCountdownEndAt != null)) {
-                    CountdownIndicator(note.taskCountdownMillis, note.taskCountdownEndAt, animateIcon = false, compact = true)
+                    CountdownIndicator(note.taskCountdownMillis, note.taskCountdownEndAt, animateIcon = false, compact = true,
+                        deadlineCountdown = note.taskDueAt != null && note.taskDueAt == note.taskCountdownEndAt)
                 }
             }
             if (queueNumber != null) QueueDragHandle(onHandlePosition)

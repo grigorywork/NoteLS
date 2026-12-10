@@ -67,4 +67,24 @@ class TaskDeadlineEditorTest {
         assertEquals(due, db.noteDao().getById(vm.currentNoteId)!!.taskDueAt)
     }
 
+    @Test fun `countdown uses the exact saved deadline and choosing a new deadline saves both fields`() = runTest(dispatcher) {
+        val original = 1_900_000_001_234L
+        vm.chooseTaskDeadline(original)
+        vm.saveNow(force = true)
+        assertTrue(vm.startCountdownForTaskDeadline())
+        vm.saveNow(force = true)
+        val dao = AppDatabase.get(app).noteDao()
+        assertEquals(original, dao.getById(vm.currentNoteId)!!.taskCountdownEndAt)
+
+        val selected = original + 86_400_000L
+        assertTrue(vm.setDeadlineAndStartCountdown(selected))
+        vm.saveNow(force = true)
+        val saved = dao.getById(vm.currentNoteId)!!
+        assertEquals(selected, saved.taskDueAt)
+        assertEquals(selected, saved.taskCountdownEndAt)
+        assertNull(saved.reminderAt)
+        assertFalse(vm.setDeadlineAndStartCountdown(System.currentTimeMillis() - 1))
+        assertEquals(selected, vm.taskDueAt)
+        assertEquals(selected, vm.taskCountdownEndAt)
+    }
 }

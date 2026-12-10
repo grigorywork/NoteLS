@@ -14,6 +14,9 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -102,6 +105,7 @@ fun TaskTimerIndicator(
  * затем плавный переворот на 180° (1.2 с), снова пауза и переворот до 360°.
  * На паузе и по финишу — неподвижные часы.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CountdownIndicator(
     countdownMillis: Long,
@@ -110,7 +114,8 @@ fun CountdownIndicator(
     contentColor: Color = Color.Unspecified,
     animateIcon: Boolean = true,
     active: Boolean = true,
-    compact: Boolean = false
+    compact: Boolean = false,
+    deadlineCountdown: Boolean = false
 ) {
     var now by remember(endAt) { mutableLongStateOf(System.currentTimeMillis()) }
     val running = endAt != null
@@ -152,7 +157,13 @@ fun CountdownIndicator(
         contentColor != Color.Unspecified -> contentColor
         else -> LocalContentColor.current
     }
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+    val wrapClock = compact && deadlineCountdown
+    val fullClock = when {
+        finished -> uiText("Время вышло")
+        deadlineCountdown -> durationStyle.formatDeadlineCountdown(remaining)
+        else -> durationStyle.format(remaining)
+    }
+    val timerIcon: @Composable () -> Unit = {
         Icon(
             imageVector = Icons.Default.HourglassEmpty,
             contentDescription = when {
@@ -164,15 +175,26 @@ fun CountdownIndicator(
             modifier = Modifier.size(if (compact) 18.dp else 24.dp)
                 .then(if (rotation == null) Modifier else Modifier.graphicsLayer { rotationZ = rotation.value })
         )
+    }
+    val timerText: @Composable () -> Unit = {
+        val style = when {
+            wrapClock -> MaterialTheme.typography.labelSmall
+            compact -> MaterialTheme.typography.labelMedium
+            else -> MaterialTheme.typography.titleSmall
+        }
         Text(
-            text = if (finished) uiText("Время вышло") else durationStyle.format(remaining, compact),
-            style = (if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall).copy(fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace),
-            maxLines = if (compact) 1 else Int.MAX_VALUE,
-            overflow = TextOverflow.Ellipsis,
+            text = if (finished || deadlineCountdown) fullClock else durationStyle.format(remaining, compact),
+            style = style.copy(fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace),
+            maxLines = if (compact && !wrapClock) 1 else Int.MAX_VALUE,
+            overflow = if (wrapClock) TextOverflow.Clip else TextOverflow.Ellipsis,
             color = color,
-            modifier = Modifier.padding(start = if (compact) 3.dp else 6.dp)
-                .semantics { contentDescription = if (finished) uiText("Время вышло") else durationStyle.format(remaining) }
+            modifier = Modifier.padding(start = if (wrapClock) 0.dp else if (compact) 3.dp else 6.dp)
+                .semantics { contentDescription = fullClock }
         )
     }
+    if (wrapClock) {
+        FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(2.dp)) { timerIcon(); timerText() }
+    } else Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) { timerIcon(); timerText() }
 }
 

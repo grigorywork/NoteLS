@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.ChevronLeft
@@ -33,6 +35,8 @@ import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import com.notessync.app.ui.motion.LocalAppMotion
+import com.notessync.app.ui.tasks.CountdownDeadlineDialog
+import com.notessync.app.ui.tasks.CountdownTarget
 import com.notessync.app.ui.tasks.taskCountdownPresets
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
@@ -102,6 +106,8 @@ import com.notessync.app.notes.board.ObjectBoard
 import com.notessync.app.notes.board.QueueTarget
 import com.notessync.app.notes.board.moveInQueue
 import com.notessync.app.notes.board.removeColumnTo
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import com.notessync.app.ui.theme.AppDropdownMenu
 import kotlinx.coroutines.launch
@@ -175,6 +181,7 @@ internal fun ObjectBoardView(
     val animate = LocalAppMotion.current.enabled
     val scope = rememberCoroutineScope()
     var countdownTarget by remember { mutableStateOf<NoteIdentity?>(null) }
+    var countdownDeadline by remember(countdownTarget) { mutableStateOf<NoteCardEntry?>(null) }
     var moveTarget by remember { mutableStateOf<NoteIdentity?>(null) }
     val countdownCard = countdownTarget?.let(notesByIdentity::get)?.takeIf { it.isTask && !it.isCompleted }
     val movingCard = moveTarget?.let(notesByIdentity::get)
@@ -597,11 +604,22 @@ internal fun ObjectBoardView(
         )
     }
     countdownCard?.let { card ->
-        AlertDialog(
+        val draft = countdownDeadline
+        if (draft != null) CountdownDeadlineDialog(
+            value = draft.taskDueAt,
+            onDismiss = { countdownDeadline = null },
+            onStart = { target ->
+                if (target <= System.currentTimeMillis()) false else {
+                    countdownTarget = null
+                    onCountdown(draft, BoardCountdown.StartUntil(target, setDeadline = true))
+                    true
+                }
+            }
+        ) else AlertDialog(
             onDismissRequest = { countdownTarget = null },
             title = { Text(uiText("Таймер")) },
             text = {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     val active = card.taskCountdownEndAt != null || card.taskCountdownMillis > 0
                     if (active) {
                         TextButton(onClick = {
@@ -619,7 +637,20 @@ internal fun ObjectBoardView(
                             onCountdown(card, BoardCountdown.Start(minutes * 60_000L))
                         }) { Text(uiText(label)) }
                     }
+                    TextButton(onClick = {
+                        CountdownTarget.endOfDay(Instant.now(), ZoneId.systemDefault())?.let { target ->
+                            countdownTarget = null
+                            onCountdown(card, BoardCountdown.StartUntil(target.toEpochMilli()))
+                        }
+                    }) { Text(uiText("До конца дня")) }
                     TextButton(onClick = { countdownTarget = null; onOpenFull(card) }) { Text(uiText("Своё время…")) }
+                    TextButton(onClick = {
+                        val dueAt = card.taskDueAt
+                        if (dueAt != null && dueAt > System.currentTimeMillis()) {
+                            countdownTarget = null
+                            onCountdown(card, BoardCountdown.StartUntil(dueAt, setDeadline = true))
+                        } else countdownDeadline = card
+                    }) { Text(uiText("До срока выполнения")) }
                 }
             },
             confirmButton = { TextButton(onClick = { countdownTarget = null }) { Text(uiText("Закрыть")) } }
@@ -692,6 +723,7 @@ private fun ColumnDestination(label: String, selected: Boolean, choose: () -> Un
 
 internal sealed interface BoardCountdown {
     data class Start(val durationMillis: Long) : BoardCountdown
+    data class StartUntil(val at: Long, val setDeadline: Boolean = false) : BoardCountdown
     data object Toggle : BoardCountdown
     data object Clear : BoardCountdown
 }

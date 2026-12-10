@@ -384,17 +384,24 @@ class NotesViewModel @JvmOverloads constructor(
     ) {
         viewModelScope.launch {
             val changed = db.withTransaction {
+                val session = ProtectionSession.state.value
                 val fresh = readBoardTask(owner, card, objectId, active) ?: return@withTransaction false
                 if (fresh.isCompleted || fresh.taskCountdownEndAt != card.taskCountdownEndAt ||
                     fresh.taskCountdownMillis != card.taskCountdownMillis) return@withTransaction false
 
                 val now = System.currentTimeMillis()
                 val endAt = fresh.taskCountdownEndAt
+                val newDeadline = (command as? BoardCountdown.StartUntil)?.takeIf { it.setDeadline }?.at
+                if (!TaskDeadlines.valid(newDeadline)) return@withTransaction false
                 val (remaining, target) = when (command) {
                     is BoardCountdown.Start -> {
                         val duration = command.durationMillis
                         if (duration <= 0 || duration > Long.MAX_VALUE - now) return@withTransaction false
                         duration to now + duration
+                    }
+                    is BoardCountdown.StartUntil -> {
+                        if (command.at <= now) return@withTransaction false
+                        TaskTimer.countdownRemaining(0L, command.at, now) to command.at
                     }
                     BoardCountdown.Toggle -> {
                         if (endAt != null) TaskTimer.countdownRemaining(fresh.taskCountdownMillis, endAt, now) to null
@@ -406,9 +413,12 @@ class NotesViewModel @JvmOverloads constructor(
                     }
                     BoardCountdown.Clear -> 0L to null
                 }
-                if (remaining == fresh.taskCountdownMillis && target == endAt) return@withTransaction false
+                if (remaining == fresh.taskCountdownMillis && target == endAt &&
+                    (newDeadline == null || newDeadline == card.taskDueAt)) return@withTransaction false
                 com.notessync.app.reminders.AlarmReconciler.requireRecovery(getApplication())
-                noteDao.setBoardCountdown(card.id, card.syncId, owner.id, remaining, target, now) == 1
+                if (!active() || ProtectionSession.state.value !== session ||
+                    (command is BoardCountdown.StartUntil && command.at <= System.currentTimeMillis())) return@withTransaction false
+                noteDao.setBoardCountdown(card.id, card.syncId, owner.id, remaining, target, now, card.taskDueAt, newDeadline) == 1
             }
             if (changed) com.notessync.app.reminders.AlarmReconciler.refreshNotes(getApplication(), db, setOf(card.id))
         }

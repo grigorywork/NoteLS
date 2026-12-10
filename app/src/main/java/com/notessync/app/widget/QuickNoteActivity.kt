@@ -63,6 +63,7 @@ import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.backup.BackupManager
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.security.applock.AppLockGate
+import com.notessync.app.ui.tasks.ScrollTimePicker
 import com.notessync.app.ui.theme.GlassPanelShape
 import com.notessync.app.ui.theme.LocalGlassTheme
 import com.notessync.app.ui.theme.NoteSyncTheme
@@ -169,7 +170,7 @@ internal fun QuickNoteContent(
         } else java.time.LocalTime.of(9, 0)
         val time = rememberTimePickerState(initialHour = initial?.hour ?: suggested.hour, initialMinute = initial?.minute ?: suggested.minute, is24Hour = true)
         AlertDialog(onDismissRequest = { showTime = false }, title = { Text(uiText("Время напоминания")) },
-            text = { TimeInput(time) }, confirmButton = {
+            text = { ScrollTimePicker(time) }, confirmButton = {
                 TextButton(onClick = {
                     val at = date.atTime(time.hour, time.minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
                     showTime = false

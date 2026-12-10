@@ -1,10 +1,19 @@
 package com.notessync.app.tasks
 
 import android.app.Application
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TimePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.notessync.app.data.local.entity.NotebookEntity
 import com.notessync.app.data.local.entity.TagEntity
 import com.notessync.app.i18n.UiLanguage
@@ -32,17 +41,40 @@ class TaskDeadlineUiTest {
         compose.onNodeWithText("Далее").performClick()
         compose.onNodeWithText("Время срока").assertIsDisplayed()
         compose.onNodeWithText("Срок не включает напоминание или таймер.").assertIsDisplayed()
-        compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("18")
-        compose.onAllNodes(hasSetTextAction())[1].performTextReplacement("30")
+        compose.onNodeWithContentDescription("Часы 22").performClick()
+        compose.onNodeWithContentDescription("Минуты 58").performClick()
         compose.onNodeWithText("Готово").performClick()
         compose.runOnIdle {
             val selected = Instant.ofEpochMilli(due!!).atZone(ZoneId.systemDefault())
-            assertEquals(LocalDate.now(), selected.toLocalDate()); assertEquals(LocalTime.of(18, 30), selected.toLocalTime())
+            assertEquals(LocalDate.now(), selected.toLocalDate()); assertEquals(LocalTime.of(22, 58), selected.toLocalTime())
         }
         compose.onNode(hasText("Срок:", substring = true)).performClick()
         compose.onNodeWithText("Убрать срок").performClick()
         compose.runOnIdle { assertNull(due) }
     }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test fun `compact time wheel centers the default and selects adjacent values with large text`() {
+        lateinit var time: TimePickerState
+        compose.setContent {
+            time = rememberTimePickerState(0, 58, is24Hour = true)
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 1.6f)) {
+                MaterialTheme {
+                    Box(Modifier.size(220.dp, 176.dp)) { ScrollTimePicker(time) }
+                }
+            }
+        }
+
+        compose.onNodeWithContentDescription("Часы 00").assertIsSelected()
+        compose.onNodeWithContentDescription("Минуты 58").assertIsSelected()
+        compose.onNodeWithContentDescription("Часы 01").assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription("Минуты 59").assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription("Часы 01").assertIsSelected()
+        compose.onNodeWithContentDescription("Минуты 59").assertIsSelected()
+        compose.runOnIdle { assertEquals(1, time.hour); assertEquals(59, time.minute) }
+    }
+
     @Test fun `running chip toggles the start-only filter and reset clears it`() {
         var filters by mutableStateOf(TaskFilters())
         compose.setContent { MaterialTheme { TaskFiltersBar(filters, false, emptyList(), emptyList()) { filters = it } } }
