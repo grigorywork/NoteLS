@@ -71,9 +71,10 @@ def fresh_launch(component, *args):
     assert re.search(r"(?m)^Status:\s*ok\s*$", launched), launched
 
 
-def launch_main():
+def launch_main(clear_above=False):
+    flags = "0x34000000" if clear_above else "0x10200000"
     fresh_launch(".launcher.GradientIcon", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER",
-                 "-f", "0x10200000")
+                 "-f", flags)
 
 
 def resolve_package(action, *args):
@@ -93,7 +94,18 @@ def enter_app_field(value, index=0, password=False):
     root = ui.wait_for_root(ui.PACKAGE, lambda root: len(field_nodes(root, password)) > index,
                             description="editable fixture field")
     tap_node(field_nodes(root, password)[index])
-    ui.adb("shell", "input", "text", value.replace(" ", "%s"))
+    if password:
+        ui.adb("shell", "input", "text", value.replace(" ", "%s"))
+        return
+
+    def focused_field(root):
+        fields = field_nodes(root)
+        return len(fields) > index and fields[index].get("focused") == "true"
+
+    ui.wait_for_root(ui.PACKAGE, focused_field, description="focused editable fixture field")
+    # Burst injection can drop a character during Compose and IME startup on a busy emulator.
+    for char in value:
+        ui.adb("shell", "input", "text", "%s" if char == " " else char)
 
 
 def new_note(title):
@@ -118,17 +130,50 @@ def fingerprint_touch():
     assert ui.adb("emu", "finger", "remove").strip() == "OK", "Emulator did not release fingerprint contact"
 
 
-def system_pin_field(root, settings):
+def system_pin_field(root, package):
+    field_id = "lockPassword" if package == SYSTEM_UI else "password_entry"
     return next((field for field in field_nodes(root, password=True)
-                 if field.get("resource-id") == settings + ":id/password_entry"), None)
+                 if field.get("resource-id") == package + ":id/" + field_id), None)
 
 
-def confirm_system_pin(root, settings):
-    field = system_pin_field(root, settings)
-    assert field is not None, "Missing Android Settings PIN field"
+def confirm_system_pin(root, package):
+    field = system_pin_field(root, package)
+    assert field is not None, "Missing Android device PIN field"
     tap_node(field)
     ui.adb("shell", "input", "text", PIN)
     ui.adb("shell", "input", "keyevent", "ENTER")
+
+
+def api28_fingerprint_count():
+    report = json.loads(ui.adb("shell", "dumpsys", "fingerprint"))
+    assert report["service"] == "Fingerprint Manager", report
+    count, = [user["count"] for user in report["prints"] if user["id"] == 0]
+    assert type(count) is int and count in (0, 1), count
+    return count
+
+
+def finish_api28_sensor_contacts(budget):
+    contacts = 0
+    for _ in range(budget):
+        if api28_fingerprint_count() == 1:
+            break
+        dump = ui.adb("shell", "dumpsys", "window", "windows")
+        focused = re.search(r"(?m)^\s*mCurrentFocus=Window\{([0-9a-f]+ u0 com\.android\.settings/"
+                            r"(?:com\.android\.settings)?\.fingerprint\.FingerprintEnroll(Enrolling|Finish))\}\s*$", dump)
+        assert focused is not None, "Android 9 fingerprint enrollment no longer has focus"
+        if focused.group(2) == "Finish":
+            break
+        header = "Window{" + focused.group(1) + "}:"
+        windows = re.split(r"(?m)^[ \t]*Window #\d+ ", dump)
+        window, = [entry for entry in windows if entry.startswith(header + "\n")]
+        assert all(state in window for state in ("mHasSurface=true", "isReadyForDisplay()=true",
+                    "mDrawState=HAS_DRAWN", "mLastHidden=false", "isOnScreen=true", "isVisible=true")), (
+                        "Android 9 fingerprint enrollment is not drawn", window)
+        if contacts == 0:
+            (ui.OUT / "api28-enrolling-window.txt").write_text(focused.group(0).strip() + "\n" + window, encoding="utf-8")
+        fingerprint_touch()
+        contacts += 1
+    return contacts
 
 
 def enroll_in_settings(settings, api):
@@ -148,6 +193,12 @@ def enroll_in_settings(settings, api):
             return "done"
         if system_pin_field(root, settings) is not None:
             return "pin"
+        pixel_imprint_intro = visible(root, "Set up Pixel Imprint") or any(
+            node.get("resource-id") == settings + ":id/footer_message_2" and "Pixel Imprint" in node.get("text", "")
+            for node in root.iter()
+        )
+        if api == 35 and pixel_imprint_intro and button(root, "MORE") is not None:
+            return "more"
         if consent(root) is not None:
             return "consent"
         if any(visible(root, label) for label in sensor_labels):
@@ -156,20 +207,46 @@ def enroll_in_settings(settings, api):
 
     previous = None
     contacts = 0
+    observed_api28_find_sensor = False
+    if api == 28:
+        assert api28_fingerprint_count() == 0, "The Android 9 fixture must start without enrolled fingerprints"
     for _ in range(24):
-        root = ui.wait_for_root(settings,
-            lambda root: stage(root) is not None and (stage(root) == "contact" or stage(root) != previous),
-            description="official fingerprint enrollment state")
+        unrecognized = False
+
+        def ready(root):
+            nonlocal unrecognized
+            current = stage(root)
+            if current is None:
+                unrecognized = True
+                ET.ElementTree(root).write(ui.OUT / "enrollment-unrecognized.xml", encoding="utf-8")
+            return current is not None and (current in ("contact", "more") or current != previous)
+
+        description = "official fingerprint enrollment state after " + (previous or "launch")
+        try:
+            root = ui.wait_for_root(settings, ready, description=description)
+        except AssertionError as error:
+            if not (observed_api28_find_sensor and not unrecognized and previous == "contact" and
+                    str(error).startswith(f"Fresh live control missing: {settings}: {description} (")):
+                raise
+            # Android 9 can lose accessibility here while Settings Enrolling stays focused and drawn.
+            contacts += finish_api28_sensor_contacts(24 - contacts)
+            root = ui.wait_for_control(done_label, package=settings)
         previous = stage(root)
         if previous == "done":
+            if api == 28:
+                assert api28_fingerprint_count() == 1, "Android 9 did not enroll exactly one fingerprint"
             ui.snapshot("01-system-fingerprint-enrolled", expected_package=settings, required_text=done_label)
             system_button(settings, "Done")
             return contacts
         if previous == "pin":
             confirm_system_pin(root, settings)
+        elif previous == "more":
+            tap_node(button(root, "MORE"))
         elif previous == "consent":
             tap_node(consent(root))
         else:
+            if api == 28 and contacts == 0:
+                observed_api28_find_sensor = visible(root, "Touch the sensor")
             fingerprint_touch()
             contacts += 1
     raise AssertionError("Android Settings did not complete fingerprint enrollment")
@@ -177,6 +254,20 @@ def enroll_in_settings(settings, api):
 
 def biometric_prompt(title):
     return ui.wait_for_root(SYSTEM_UI, lambda root: visible(root, title), description="system biometric prompt: " + title)
+
+
+def close_optional_face_setup(settings):
+    def enrollment_returned(root):
+        package = root.get("root-package")
+        return (package == ui.PACKAGE and visible(root, APP_SWITCH)) or (
+            package == settings and visible(root, "Set up Face Unlock")
+        )
+
+    root = ui.wait_for_root(None, enrollment_returned, description="NoteLS or optional Pixel face setup after enrollment")
+    if root.get("root-package") == settings:
+        ui.snapshot("20-optional-face-setup-skipped", expected_package=settings, required_text="Set up Face Unlock")
+        # Pixel returns from Face Unlock to the fingerprint introduction on Back. Fingerprint enrollment is complete.
+        launch_main(clear_above=True)
 
 
 def app_switch(root, checked):
@@ -220,6 +311,24 @@ def background_to_launcher(home):
     ui.wait_for_root(home, lambda root: True, description="Android launcher is in the foreground")
 
 
+def confirm_quick_note_device_pin(settings):
+    def use_pin(root):
+        candidate = button(root, "Use PIN")
+        return (root.get("root-package") == SYSTEM_UI and visible(root, ENTRY) and candidate is not None and
+                candidate.get("resource-id") == SYSTEM_UI + ":id/button_use_credential")
+
+    def pin_field(root):
+        package = root.get("root-package")
+        return package in (settings, SYSTEM_UI) and system_pin_field(root, package) is not None
+
+    root = ui.wait_for_root(None, lambda root: pin_field(root) or use_pin(root),
+                           description="Android credential confirmation for Quick Note")
+    if use_pin(root):
+        tap_node(button(root, "Use PIN"))
+        root = ui.wait_for_root(SYSTEM_UI, pin_field, description="SystemUI device PIN field")
+    confirm_system_pin(root, root.get("root-package"))
+
+
 def verify_app_and_quick_note(home, settings, resume_editor):
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     launch_main()
@@ -254,9 +363,7 @@ def verify_app_and_quick_note(home, settings, resume_editor):
     ui.tap_when_ready(FINGER_BUTTON)
     biometric_prompt(ENTRY)
     system_button(SYSTEM_UI, PHONE_PASSWORD)
-    pin_root = ui.wait_for_root(settings, lambda root: system_pin_field(root, settings) is not None,
-                                description="Android credential confirmation for Quick Note")
-    confirm_system_pin(pin_root, settings)
+    confirm_quick_note_device_pin(settings)
     ui.snapshot("07-quick-note-unlocked-by-device-pin", expected_package=ui.PACKAGE, required_text=QUICK_INPUT)
 
 
@@ -392,8 +499,11 @@ def main():
         ui.tap_when_ready("Настроить отпечаток")
         contacts = enroll_in_settings(settings, api)
         assert contacts > 0, "Fingerprint enrollment must use the virtual sensor"
+        if api == 35:
+            close_optional_face_setup(settings)
         if args.notebook or args.protected_entries_negative:
             ui.wait_for_control(APP_SWITCH)
+            ui.tap_when_ready("Назад")  # Close the expanded protection section before leaving Settings.
             ui.tap_when_ready("Назад")
             verify_notebook(args.protected_entries_negative)
             protection_settings()
@@ -404,6 +514,7 @@ def main():
     except Exception:
         failed = True
         for name, command in (("activity", ("shell", "dumpsys", "activity", "activities")),
+                              ("window", ("shell", "dumpsys", "window", "windows")),
                               ("crash", ("shell", "logcat", "-b", "crash", "-d"))):
             try:
                 (ui.OUT / f"failure-{name}.txt").write_text(ui.adb(*command), encoding="utf-8")
