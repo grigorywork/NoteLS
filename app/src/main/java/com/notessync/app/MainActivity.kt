@@ -9,45 +9,33 @@ import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.rememberNavController
 import com.notessync.app.i18n.uiText
 import com.notessync.app.notes.SharedNoteDraft
 import com.notessync.app.security.applock.AppLockGate
+import com.notessync.app.security.applock.AppLockSession
+import com.notessync.app.security.applock.AppLockSettings
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.settings.ThemeMode
 import com.notessync.app.ui.navigation.AppNavHost
+import com.notessync.app.ui.navigation.MainEntryRequests
 import com.notessync.app.ui.theme.NoteSyncTheme
-import com.notessync.app.widget.WidgetNoteLinks
-import com.notessync.app.widget.WidgetNoteRequest
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 
 class MainActivity : FragmentActivity() {
-    private val widgetRequests = MutableStateFlow<WidgetNoteRequest?>(null)
-    private val calendarRequests = MutableStateFlow<Long?>(null)
-    private val createNoteRequests = MutableStateFlow<Long?>(null)
-    private val sharedNotes = Channel<SharedNoteDraft>(Channel.BUFFERED)
-    private val shareRequests = sharedNotes.receiveAsFlow()
-    private var widgetSequence = 0L
+    private val entryRequests: MainEntryRequests by viewModels()
+
     private fun readRequests(intent: Intent) {
-        if (SharedNoteDraft.handles(intent)) {
-            val draft = SharedNoteDraft.read(intent)
-            if (draft == null || sharedNotes.trySend(draft).isFailure) {
-                Toast.makeText(this, uiText("Не удалось открыть в NoteLS"), Toast.LENGTH_SHORT).show()
-            }
-            return
-        }
-        val sequence = ++widgetSequence
-        widgetRequests.value = WidgetNoteLinks.read(intent, sequence)
-        calendarRequests.value = sequence.takeIf { com.notessync.app.widget.CalendarOpenLinks.matches(intent) }
-        createNoteRequests.value = sequence.takeIf { WidgetNoteLinks.createsNote(intent) }
+        if (!entryRequests.receive(intent)) showEntryError()
     }
+
+    private fun showEntryError() = Toast.makeText(this, uiText("Не удалось открыть в NoteLS"), Toast.LENGTH_SHORT).show()
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (!SharedNoteDraft.handles(intent)) setIntent(intent)
@@ -58,15 +46,14 @@ class MainActivity : FragmentActivity() {
         if (SharedNoteDraft.handles(launchIntent)) intent = Intent(this, MainActivity::class.java)
         super.onCreate(savedInstanceState)
         val settings = SettingsRepository.get(this)
+        val appLock = AppLockSettings.get(this)
         val initialSystemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         applySystemBarStyle(settings.state.value.themeMode.isDark(initialSystemDark))
         if (savedInstanceState == null) readRequests(launchIntent)
         setContent {
             val state by settings.state.collectAsStateWithLifecycle()
-            val widgetRequest by widgetRequests.collectAsState()
-            val calendarRequest by calendarRequests.collectAsState()
-            val createNoteRequest by createNoteRequests.collectAsState()
+            val navController = rememberNavController()
             val systemDark = isSystemInDarkTheme()
             val darkTheme = state.themeMode.isDark(systemDark)
             LaunchedEffect(darkTheme, systemDark) {
@@ -81,13 +68,9 @@ class MainActivity : FragmentActivity() {
                 interfaceStyle = state.interfaceStyle
             ) {
                 AppLockGate(this@MainActivity) {
-                    AppNavHost(widgetRequest, onWidgetHandled = { handled ->
-                        if (widgetRequests.value?.sequence == handled) widgetRequests.value = null
-                    }, calendarRequest = calendarRequest, onCalendarHandled = { handled ->
-                        if (calendarRequests.value == handled) calendarRequests.value = null
-                    }, createNoteRequest = createNoteRequest, onCreateNoteHandled = { handled ->
-                        if (createNoteRequests.value == handled) createNoteRequests.value = null
-                    }, sharedNotes = shareRequests)
+                    AppNavHost(navController, entryRequests,
+                        isEntryAuthorized = { !appLock.enabled.value || AppLockSession.state.value.unlocked },
+                        onEntryError = ::showEntryError)
                 }
             }
         }

@@ -133,6 +133,25 @@ class NotebookBiometricControllerTest {
         vault.discarded.await(); runCurrent()
         assertNull(controller.request.value); assertTrue(controller.bindings.value.isEmpty())
     }
+    @Test fun `another owner can disable fingerprint after proof verification before access is granted`() = runTest(dispatcher) {
+        enroll()
+        val request = prepare(false)
+        val verified = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>()
+        vault.afterVerify = { verified.complete(Unit); release.await() }
+        val result = CompletableDeferred<Boolean>()
+        controller.authenticate(request, request.challenge.cipher) { result.complete(it) }
+        verified.await()
+        val other = NotebookBiometricController(scope, db, vault)
+        val disabled = CompletableDeferred<Boolean>()
+        other.revoke(book.syncId) { disabled.complete(it) }
+        assertTrue(disabled.await()); assertTrue(controller.bindings.value.isEmpty())
+        release.complete(Unit)
+        assertFalse(result.await()); assertFalse(ProtectionSession.isUnlocked(book))
+
+        val fallback = CompletableDeferred<Boolean>()
+        controller.unlockPassword(book, "owner-password") { fallback.complete(it) }
+        assertTrue(fallback.await()); assertTrue(ProtectionSession.isUnlocked(book))
+    }
     @Test fun `missing sensor key or corrupt ciphertext grants no access and revoke removes permission`() = runTest(dispatcher) {
         enroll(); vault.available = false
         val ready = CompletableDeferred<NotebookBiometricController.PrepareResult>()
@@ -172,6 +191,7 @@ class NotebookBiometricControllerTest {
         private val key: SecretKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         private var iv = byteArrayOf(); private var data = byteArrayOf()
         var beforePrepare: suspend () -> Unit = {}; var beforeVerify: suspend () -> Unit = {}
+        var afterVerify: suspend () -> Unit = {}
         val discarded = CompletableDeferred<Unit>()
         var preparations = 0; var available = true; var corrupt = false
         override suspend fun load() {}
@@ -190,11 +210,15 @@ class NotebookBiometricControllerTest {
             beforeVerify()
             if (!challenge.consume(cipher)) return false
             cipher.updateAAD(challenge.binding.credentialTag.toByteArray())
-            return if (challenge.enroll) {
+            val verified = if (challenge.enroll) {
                 data = cipher.doFinal("permission".toByteArray()); iv = cipher.iv
                 bindings.value = mapOf(challenge.binding.syncId to challenge.binding.credentialTag); true
             } else runCatching { cipher.doFinal(challenge.ciphertext).contentEquals("permission".toByteArray()) }.getOrDefault(false)
+            if (verified) afterVerify()
+            return verified
         }
+        override suspend fun authorizeCurrent(challenge: BiometricChallenge, authorize: () -> Boolean): Boolean =
+            bindings.value[challenge.binding.syncId] == challenge.binding.credentialTag && authorize()
         override suspend fun discard(challenge: BiometricChallenge) {
             if (challenge.enroll) bindings.value = emptyMap()
             discarded.complete(Unit)

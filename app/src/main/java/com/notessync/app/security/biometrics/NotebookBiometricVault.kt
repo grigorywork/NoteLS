@@ -10,6 +10,8 @@ interface NotebookBiometricVault {
     suspend fun load()
     suspend fun prepare(binding: NotebookBiometricBinding, enroll: Boolean): BiometricChallenge
     suspend fun verify(challenge: BiometricChallenge, cipher: Cipher): Boolean
+    /** Publish access only while the exact proven enrollment is still registered. */
+    suspend fun authorizeCurrent(challenge: BiometricChallenge, authorize: () -> Boolean): Boolean
     suspend fun discard(challenge: BiometricChallenge)
     suspend fun revoke(syncId: String)
 }

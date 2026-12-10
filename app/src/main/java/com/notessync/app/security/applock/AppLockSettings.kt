@@ -6,6 +6,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** An authorization belongs to the current foreground session and never survives process death. */
@@ -27,6 +29,7 @@ internal object AppLockSession {
 /** The app entry setting is local to this installation, like the device credentials it uses. */
 internal class AppLockSettings private constructor(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("application_lock", Context.MODE_PRIVATE)
+    private val writes = Mutex()
     private val current = MutableStateFlow(preferences.getBoolean("enabled", false))
     val enabled = current.asStateFlow()
 
@@ -36,13 +39,15 @@ internal class AppLockSettings private constructor(context: Context) {
 
     private suspend fun setEnabled(value: Boolean, authenticatedGeneration: Long? = null): Boolean {
         return withContext(NonCancellable) {
-            val saved = withContext(Dispatchers.IO) { preferences.edit().putBoolean("enabled", value).commit() }
-            if (saved) {
-                authenticatedGeneration?.let(AppLockSession::unlock)
-                current.value = value
-                if (!value) AppLockSession.lock()
+            writes.withLock {
+                val saved = withContext(Dispatchers.IO) { preferences.edit().putBoolean("enabled", value).commit() }
+                if (saved) {
+                    authenticatedGeneration?.let(AppLockSession::unlock)
+                    current.value = value
+                    if (!value) AppLockSession.lock()
+                }
+                saved
             }
-            saved
         }
     }
 

@@ -132,6 +132,8 @@ class NotebookRevocationEpochAuditTest {
                 bindings.value = mapOf(challenge.binding.syncId to challenge.binding.credentialTag); true
             } else cipher.doFinal(challenge.ciphertext).contentEquals("synthetic permission".toByteArray())
         }
+        override suspend fun authorizeCurrent(challenge: BiometricChallenge, authorize: () -> Boolean): Boolean =
+            bindings.value[challenge.binding.syncId] == challenge.binding.credentialTag && authorize()
         override suspend fun discard(challenge: BiometricChallenge) {}
         override suspend fun revoke(syncId: String) { bindings.value = emptyMap() }
     }

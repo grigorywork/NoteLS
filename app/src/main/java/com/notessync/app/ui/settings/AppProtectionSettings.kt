@@ -4,6 +4,7 @@ import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.hardware.fingerprint.FingerprintManager
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
@@ -41,12 +42,21 @@ private enum class FingerprintAvailability {
     READY, NEEDS_SCREEN_LOCK, NEEDS_ENROLLMENT, UNAVAILABLE
 }
 
+@Suppress("DEPRECATION") // FingerprintManager distinguishes no enrollment on Android 9 and 10.
 private fun fingerprintAvailability(context: Context): FingerprintAvailability {
     if (context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure != true) {
         return FingerprintAvailability.NEEDS_SCREEN_LOCK
     }
     val result = runCatching { BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) }
         .getOrDefault(BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE)
+    if (result == BiometricManager.BIOMETRIC_STATUS_UNKNOWN && Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
+        val needsEnrollment = runCatching {
+            context.getSystemService(FingerprintManager::class.java)?.let {
+                it.isHardwareDetected && !it.hasEnrolledFingerprints()
+            } == true
+        }.getOrDefault(false)
+        if (needsEnrollment) return FingerprintAvailability.NEEDS_ENROLLMENT
+    }
     return when (result) {
         BiometricManager.BIOMETRIC_SUCCESS -> FingerprintAvailability.READY
         BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> FingerprintAvailability.NEEDS_ENROLLMENT

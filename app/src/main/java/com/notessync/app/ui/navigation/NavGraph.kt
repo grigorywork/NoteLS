@@ -5,26 +5,24 @@ import android.content.ContextWrapper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import com.notessync.app.notes.SharedNoteDraft
 import com.notessync.app.widget.WidgetNoteLinks
-import com.notessync.app.widget.WidgetNoteRequest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.dialog
-import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.notessync.app.sync.android.SyncViewModel
 import com.notessync.app.ui.board.BoardEditorCard
@@ -67,10 +65,8 @@ object Routes {
 }
 
 @Composable
-internal fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandled: (Long) -> Unit = {},
-    calendarRequest: Long? = null, onCalendarHandled: (Long) -> Unit = {},
-    createNoteRequest: Long? = null, onCreateNoteHandled: (Long) -> Unit = {}, sharedNotes: Flow<SharedNoteDraft>) {
-    val navController = rememberNavController()
+internal fun AppNavHost(navController: NavHostController, entries: MainEntryRequests,
+    isEntryAuthorized: () -> Boolean, onEntryError: () -> Unit) {
     // Синхронизация — процессная сессия: ViewModel живёт в Activity,
     // чтобы сканер и экран синхронизации видели один и тот же экземпляр.
     val context = LocalContext.current
@@ -82,53 +78,70 @@ internal fun AppNavHost(widgetRequest: WidgetNoteRequest? = null, onWidgetHandle
         if (entry.destination.route != Routes.EDITOR && entry.destination.route != Routes.BOARD_EDITOR) return null
         return androidx.lifecycle.ViewModelProvider(entry)[com.notessync.app.ui.notes.NoteEditorViewModel::class.java]
     }
-    suspend fun openFromWidget(route: String, singleTop: Boolean = false) {
-        suspendCancellableCoroutine<Unit> { continuation ->
-            activity.runOnUiThread {
-                if (continuation.isActive) {
-                    try {
-                        if (!activity.isDestroyed) navController.navigate(route) { launchSingleTop = singleTop }
-                        continuation.resume(Unit)
-                    } catch (error: Exception) { continuation.resumeWithException(error) }
-                }
-            }
+    fun canHandleEntry(): Boolean = !activity.isDestroyed && !activity.isFinishing &&
+        activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && isEntryAuthorized()
+
+    val navigationRequest by entries.navigation.collectAsStateWithLifecycle()
+    LaunchedEffect(navigationRequest) {
+        val request = navigationRequest ?: return@LaunchedEffect
+        fun current(): Boolean = canHandleEntry() && entries.navigation.value === request
+        suspend fun canOpenWidget(widget: NavigationRequest.Widget): Boolean? = withContext(Dispatchers.IO) {
+            if (isEntryAuthorized() && entries.navigation.value === widget) WidgetNoteLinks.canOpen(context, widget.note)
+            else null
         }
-    }
-    LaunchedEffect(widgetRequest) {
-        if (widgetRequest != null) {
+
+        activity.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            if (!current()) return@repeatOnLifecycle
             try {
-                if (withContext(Dispatchers.IO) { WidgetNoteLinks.canOpen(context, widgetRequest) }) {
-                    val current = currentEditor()
-                    val alreadyOpen = current != null && current.currentNoteId == widgetRequest.noteId &&
-                        current.editorIdentity == widgetRequest.syncId
-                    if (!alreadyOpen && current?.saveNow() != false &&
-                        withContext(Dispatchers.IO) { WidgetNoteLinks.canOpen(context, widgetRequest) }) {
-                        openFromWidget(Routes.editor(widgetRequest.noteId, widgetNoteSyncId = widgetRequest.syncId))
+                when (request) {
+                    is NavigationRequest.Widget -> {
+                        val canOpen = canOpenWidget(request) ?: return@repeatOnLifecycle
+                        if (!current()) return@repeatOnLifecycle
+                        val note = request.note
+                        if (canOpen) {
+                            val editor = currentEditor()
+                            val alreadyOpen = editor != null && editor.currentNoteId == note.noteId &&
+                                editor.editorIdentity == note.syncId
+                            if (!alreadyOpen && editor?.saveNow() != false && current()) {
+                                val stillOpen = canOpenWidget(request) ?: return@repeatOnLifecycle
+                                if (stillOpen && current()) {
+                                    navController.navigate(Routes.editor(note.noteId, widgetNoteSyncId = note.syncId))
+                                }
+                            }
+                        }
+                    }
+                    is NavigationRequest.Calendar, is NavigationRequest.CreateNote -> {
+                        if (currentEditor()?.saveNow() != false && current()) {
+                            if (request is NavigationRequest.Calendar) {
+                                navController.navigate(Routes.CALENDAR) { launchSingleTop = true }
+                            } else navController.navigate(Routes.editor())
+                        }
                     }
                 }
-            } finally { onWidgetHandled(widgetRequest.sequence) }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                if (current()) onEntryError()
+            }
+            // A stop or lock during the IO check must leave the request pending for the next authorized host.
+            if (current()) entries.finishNavigation(request)
         }
     }
-    LaunchedEffect(calendarRequest, createNoteRequest) {
-        val sequence = calendarRequest ?: createNoteRequest
-        if (sequence != null) {
-            val openCalendar = calendarRequest != null
+
+    val shareRequest by entries.share.collectAsStateWithLifecycle()
+    LaunchedEffect(shareRequest) {
+        val request = shareRequest ?: return@LaunchedEffect
+        activity.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            if (!canHandleEntry() || entries.share.value !== request) return@repeatOnLifecycle
+            val previous = navController.currentBackStackEntry
             try {
-                if (currentEditor()?.saveNow() != false) {
-                    if (openCalendar) openFromWidget(Routes.CALENDAR, singleTop = true)
-                    else openFromWidget(Routes.editor())
-                }
-            } finally {
-                if (openCalendar) onCalendarHandled(sequence) else onCreateNoteHandled(sequence)
-            }
-        }
-    }
-    LaunchedEffect(sharedNotes) {
-        sharedNotes.collect { draft ->
-            if (!activity.isDestroyed) {
                 navController.navigate(Routes.editor())
-                checkNotNull(currentEditor()).acceptSharedNote(draft)
+                checkNotNull(currentEditor()).acceptSharedNote(request.draft)
+            } catch (_: Exception) {
+                if (navController.currentBackStackEntry !== previous) navController.popBackStack()
+                onEntryError()
             }
+            entries.finishShare(request)
         }
     }
 

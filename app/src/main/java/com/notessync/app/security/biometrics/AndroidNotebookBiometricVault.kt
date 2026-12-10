@@ -129,6 +129,12 @@ class AndroidNotebookBiometricVault internal constructor(context: Context) : Not
         }
     }
 
+    override suspend fun authorizeCurrent(challenge: BiometricChallenge, authorize: () -> Boolean): Boolean =
+        writes.withLock {
+            val record = records[challenge.binding.syncId] ?: return@withLock false
+            record.alias == challenge.alias && record.tag == challenge.binding.credentialTag && authorize()
+        }
+
     override suspend fun discard(challenge: BiometricChallenge): Unit = withContext(Dispatchers.IO) {
         if (challenge.enroll) writes.withLock {
             val id = challenge.binding.syncId

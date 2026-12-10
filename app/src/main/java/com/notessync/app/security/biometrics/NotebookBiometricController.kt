@@ -129,8 +129,9 @@ class NotebookBiometricController(private val scope: CoroutineScope, private val
                     accepted = db.withTransaction {
                         val fresh = matches(request.notebookId, binding)
                         withContext(Dispatchers.Main.immediate) {
-                            val valid = cryptoVerified && fresh && generation == request.token
-                            valid && authorization.complete(grantAccess = !request.challenge.enroll)
+                            cryptoVerified && fresh && vault.authorizeCurrent(request.challenge) {
+                                generation == request.token && authorization.complete(grantAccess = !request.challenge.enroll)
+                            }
                         }
                     }
                 }

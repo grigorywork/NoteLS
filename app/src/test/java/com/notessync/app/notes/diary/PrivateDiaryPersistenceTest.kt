@@ -210,6 +210,7 @@ class PrivateDiaryPersistenceTest {
             override suspend fun load() {}
             override suspend fun prepare(binding: NotebookBiometricBinding, enroll: Boolean): BiometricChallenge = error("Not used")
             override suspend fun verify(challenge: BiometricChallenge, cipher: Cipher) = false
+            override suspend fun authorizeCurrent(challenge: BiometricChallenge, authorize: () -> Boolean) = false
             override suspend fun discard(challenge: BiometricChallenge) {}
             override suspend fun revoke(syncId: String) {}
         }

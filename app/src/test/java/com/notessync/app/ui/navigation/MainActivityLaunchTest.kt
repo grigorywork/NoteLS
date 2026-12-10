@@ -1,8 +1,10 @@
 package com.notessync.app.ui.navigation
 
 import android.app.Application
+import android.content.Intent
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
 import com.notessync.app.MainActivity
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
@@ -14,6 +16,8 @@ import com.notessync.app.security.applock.AppLockSettings
 import com.notessync.app.widget.WidgetNoteLinks
 import kotlinx.coroutines.runBlocking
 import org.junit.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
@@ -79,5 +83,65 @@ class MainActivityLaunchTest {
         compose.runOnIdle { AppLockSession.unlock(AppLockSession.state.value.generation) }
         await(notes)
         compose.onNode(gate).assertDoesNotExist()
+    }
+
+    @Test fun `equal shares remain distinct and wait for authorization through activity recreation`() {
+        val noteTitle = "Repeated locked share"
+        val body = "A synthetic queued share"
+        val database = AppDatabase.get(RuntimeEnvironment.getApplication())
+        val home = hasContentDescription("Поиск заметок")
+        val gate = hasTestTag("app-lock-screen")
+        await(home)
+        runBlocking { assertTrue(AppLockSettings.get(RuntimeEnvironment.getApplication()).enable(AppLockSession.state.value.generation)) }
+        val activity = compose.activity
+        compose.runOnIdle {
+            AppLockSession.lock()
+            repeat(2) {
+                val share = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, body).putExtra(Intent.EXTRA_SUBJECT, noteTitle)
+                InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, share)
+            }
+        }
+        await(gate)
+        assertTrue(runBlocking { database.noteDao().getRecentWidgetNotes().none { it.title == noteTitle } })
+        compose.activityRule.scenario.recreate()
+        await(gate)
+        assertTrue(runBlocking { database.noteDao().getRecentWidgetNotes().none { it.title == noteTitle } })
+
+        compose.runOnIdle { AppLockSession.unlock(AppLockSession.state.value.generation) }
+        await(hasText(body) and hasSetTextAction())
+        compose.waitUntil(10_000) {
+            ShadowSystemClock.advanceBy(Duration.ofMillis(350)); compose.waitForIdle()
+            runBlocking { database.noteDao().getRecentWidgetNotes().count { it.title == noteTitle } == 2 }
+        }
+        assertEquals(2, runBlocking { database.noteDao().getRecentWidgetNotes().filter { it.title == noteTitle }
+            .map { it.id }.distinct().size })
+    }
+
+    @Test fun `locked widget intent waits through recreation and Back opens the original home screen`() {
+        val database = AppDatabase.get(RuntimeEnvironment.getApplication())
+        val note = NoteEntity(id = 1, syncId = "locked-widget-entry", title = "Locked widget destination", content = "Fixture")
+        runBlocking { database.noteDao().upsert(note) }
+        val home = hasContentDescription("Поиск заметок")
+        val gate = hasTestTag("app-lock-screen")
+        await(home)
+        runBlocking { assertTrue(AppLockSettings.get(RuntimeEnvironment.getApplication()).enable(AppLockSession.state.value.generation)) }
+        val activity = compose.activity
+        compose.runOnIdle {
+            AppLockSession.lock()
+            val original = activity.intent
+            val widget = WidgetNoteLinks.intent(activity, 1, note.id, note.syncId)
+            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, widget)
+            // ActivityScenario links recreation to the original launch intent.
+            activity.intent = original
+        }
+        await(gate)
+        compose.onNode(hasText(note.title) and hasSetTextAction()).assertDoesNotExist()
+        compose.activityRule.scenario.recreate()
+        await(gate)
+        compose.runOnIdle { AppLockSession.unlock(AppLockSession.state.value.generation) }
+        await(hasText(note.title) and hasSetTextAction())
+        compose.onNodeWithContentDescription("Назад").performClick()
+        await(home)
     }
 }
