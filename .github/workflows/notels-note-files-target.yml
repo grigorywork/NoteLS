@@ -1,0 +1,77 @@
+name: NoteLS file sharing on Android 9 and 15
+
+on:
+  push:
+    branches: [codex/notels-note-files-target]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  share-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify the attachment and backup changes
+        run: |
+          python3 scripts/prepare_robolectric_runtime.py
+          ./gradlew :app:testDebugUnitTest --tests '*FileAttachmentStoreTest' --tests '*SharedNoteDraftTest' --tests '*EncryptedBackupIntegrationTest' --tests '*StreamingSessionTest' --tests '*SyncRoomSafetyTest' --tests '*SyncSafetyTest' --tests '*LegacyMigrationRegressionTest' --console=plain --max-workers=2 --no-daemon
+          ./gradlew :app:lintDebug --console=plain --max-workers=2 --no-daemon
+          ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --console=plain --max-workers=1 --no-daemon
+      - name: Bind the installed APK and generated Room 25 schema
+        id: bind
+        run: |
+          mkdir -p note-files-input note-files-evidence
+          cp app/build/outputs/apk/debug/app-debug.apk note-files-input/notels.apk
+          cp app/schemas/com.notessync.app.data.local.AppDatabase/25.json note-files-input/room-25.json
+          git rev-parse HEAD > note-files-evidence/source.txt
+          sha256sum note-files-input/notels.apk note-files-input/room-25.json > note-files-evidence/SHA256SUMS
+      - name: Enable emulator KVM access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise sharing on Android 9
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: >-
+            python3 scripts/release_share_files_probe.py --apk note-files-input/notels.apk --schema-json note-files-input/room-25.json --output note-files-evidence/api28
+      - name: Exercise sharing on Android 15
+        if: ${{ !cancelled() && steps.bind.outcome == 'success' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: >-
+            python3 scripts/release_share_files_probe.py --apk note-files-input/notels.apk --schema-json note-files-input/room-25.json --output note-files-evidence/api35
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-note-files-emulator-evidence
+          path: |
+            note-files-evidence/
+            note-files-input/
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/reports/lint-results-debug.*
+          if-no-files-found: warn
