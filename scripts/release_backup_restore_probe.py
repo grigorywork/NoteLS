@@ -46,28 +46,42 @@ def enter_password(index):
         return fields[index] if len(fields) > index else None
 
     root = ui.wait_for_root(ui.PACKAGE, lambda root: target(root) is not None, description="password field")
-    tap_node(target(root))
-    ui.wait_for_root(ui.PACKAGE, lambda root: target(root) is not None and target(root).get("focused") == "true",
-                     description="focused password field")
+    if index == 0:
+        tap_node(target(root))
+    else:
+        ui.adb("shell", "input", "keyevent", "KEYCODE_TAB")
+    try:
+        ui.wait_for_root(ui.PACKAGE, lambda root: target(root) is not None and target(root).get("focused") == "true",
+                         description=f"focused password field {index + 1}")
+    except AssertionError:
+        capture_password_dialog_failure()
+        raise
     for character in PASSWORD:
         ui.adb("shell", "input", "text", character)
 
 
 def finish_password_dialog(label, title):
     try:
-        ui.wait_for_control(title)
-        tap_ready(label)
+        root = ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, title) and button(root, label) is not None,
+                               description=f"enabled backup control {label}")
+        if label == "Сохранить":
+            (ui.OUT / "password-setup-action.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
+        tap_node(button(root, label))
     except AssertionError:
-        try:
-            root = ui.wait_for_root(ui.PACKAGE, lambda root: True)
-            for node in root.iter():
-                if node.get("password") == "true":
-                    node.set("text", "")
-            ET.ElementTree(root).write(ui.OUT / "password-dialog-failure.xml", encoding="utf-8")
-            (ui.OUT / "password-dialog-failure.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
-        except (AssertionError, subprocess.CalledProcessError):
-            pass
+        capture_password_dialog_failure()
         raise
+
+
+def capture_password_dialog_failure():
+    try:
+        root = ui.wait_for_root(ui.PACKAGE, lambda root: True)
+        for node in root.iter():
+            if node.get("password") == "true":
+                node.set("text", "")
+        ET.ElementTree(root).write(ui.OUT / "password-dialog-failure.xml", encoding="utf-8")
+        (ui.OUT / "password-dialog-failure.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
+    except (AssertionError, subprocess.CalledProcessError):
+        pass
 
 
 def backup_settings():
