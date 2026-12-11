@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -102,12 +103,13 @@ internal fun EditorColorDialog(background: String, taskColor: String?, boardCard
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BackgroundSwatches(selected: String, dark: Boolean, allowOrdinaryColors: Boolean, onSelect: (String) -> Unit) {
+private fun ColumnScope.BackgroundSwatches(selected: String, dark: Boolean, allowOrdinaryColors: Boolean,
+    onSelect: (String) -> Unit) {
     val currentColor = if (allowOrdinaryColors) taskColorOptionOrNull(selected) else null
     var showColors by rememberSaveable(selected) { mutableStateOf(currentColor != null) }
     if (showColors) {
         val extra = currentColor?.takeUnless { it in taskColorOptions }
-        FlowRow(Modifier.heightIn(max = 248.dp).verticalScroll(rememberScrollState()),
+        FlowRow(Modifier.weight(1f, fill = false).heightIn(max = 248.dp).verticalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             (taskColorOptions + listOfNotNull(extra)).forEach { color ->
                 FilterChip(selected = selected == color.key, onClick = { onSelect(color.key) },
@@ -117,7 +119,7 @@ private fun BackgroundSwatches(selected: String, dark: Boolean, allowOrdinaryCol
     } else LazyVerticalGrid(columns = GridCells.Adaptive(68.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.fillMaxWidth().heightIn(max = 304.dp).selectableGroup()) {
+        modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(max = 304.dp).selectableGroup()) {
         items(NoteBackgroundPreset.entries, key = { it.key }) { preset ->
             val shape = MaterialTheme.shapes.medium
             val chosen = selected == preset.key

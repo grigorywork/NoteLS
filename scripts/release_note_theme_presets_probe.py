@@ -267,6 +267,12 @@ def task_home_area(root):
 
 def verify_task_background(dark):
     launch_main()
+    settings_appearance()
+    ui.tap("Матовое стекло", scroll=True)
+    ui.wait_pref("interface_style", "GLASS")
+    ui.find("Настроить стекло", scroll=True)
+    ui.snapshot("09-frosted-style-enabled", expected_package=ui.PACKAGE, required_text="Настроить стекло")
+    leave_appearance()
     ui.tap_when_ready("Новая задача")
     ui.wait_for_control("Название задачи")
     enter_app_field(TASK)
@@ -274,6 +280,7 @@ def verify_task_background(dark):
     ui.tap_when_ready("Цвет задачи")
     root = ui.wait_for_control("Синий")
     assert visible(root, "Цвет метки") and visible(root, "Фон")
+    ui.snapshot("09-task-accent-in-colour-dialog", expected_package=ui.PACKAGE, required_text="Синий")
     ui.tap_when_ready("Синий")
     ui.wait_for_control("Параметры задачи")
     ui.tap_when_ready("Цвет задачи")
@@ -290,6 +297,7 @@ def verify_task_background(dark):
     assert saved[2:] == ("blue", "note_lavender")
 
     launch_main()
+    ui.wait_pref("interface_style", "GLASS")
     ui.tap_when_ready(TASK)
     reopened = prove_fill("11-task-background-reopened",
                           lambda root: editor_areas(root, TASK, "Описание задачи"), {"editor": rgb})
@@ -300,7 +308,7 @@ def verify_task_background(dark):
     ui.wait_for_control(TASK)
     cleared = task_color_rows()
     assert cleared[:3] == saved[:3] and cleared[3] == ""
-    return {"accent": saved[2], "background": saved[3], "editor": preview, "home": home,
+    return {"interface_style": "GLASS", "accent": saved[2], "background": saved[3], "editor": preview, "home": home,
             "reopened": reopened, "reset_preserved_accent": True}
 
 
