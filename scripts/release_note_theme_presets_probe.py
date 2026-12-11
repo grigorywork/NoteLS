@@ -129,25 +129,53 @@ def prove_fill(name, locate, expected=None):
             for part, (rgb, count) in output["samples"].items()}
 
 
+def enabled_target(root, label):
+    path = ui.match_path(root, label)
+    for node in reversed(path or ()):
+        if node.get("clickable") == "true" and node.get("enabled") == "true" and (box := ui.bounds(node)):
+            return tuple(box)
+    return None
+
+
 def swatch_targets(root):
     boxes = []
     for label in SWATCHES:
-        path = ui.match_path(root, label)
-        target = next((ui.bounds(node) for node in reversed(path or ()) if node.get("clickable") == "true"
-                       and node.get("enabled") == "true"), None)
+        target = enabled_target(root, label)
         if target is None:
             return None
-        boxes.append(tuple(target))
+        boxes.append(target)
     return len(set(boxes)) == len(SWATCHES)
 
 
-def show_picker(evidence=None):
-    ui.tap_when_ready("Действия")
-    ui.tap_when_ready(PALETTE)
-    if evidence is not None:
-        ui.snapshot(evidence, expected_package=ui.PACKAGE, required_text=PALETTE)
-    ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, BY_THEME) and swatch_targets(root),
-                     description="note background chooser with ten distinct swatches")
+def picker_ready(root, resetting):
+    if not (visible(root, PALETTE) and enabled_target(root, "Закрыть") and visible(root, BY_THEME)):
+        return False
+    if resetting:
+        # The saved key and exact editor fill prove selection. Android may omit
+        # radio selection flags and clip lower grid rows on the reopened dialog.
+        mint = enabled_target(root, "Мята")
+        reset = enabled_target(root, BY_THEME)
+        return mint is not None and reset is not None and mint != reset
+    return swatch_targets(root)
+
+
+def show_picker(evidence, *, resetting=False):
+    last_root = None
+
+    def ready(root):
+        nonlocal last_root
+        last_root = root
+        return picker_ready(root, resetting)
+
+    try:
+        ui.tap_when_ready("Действия")
+        ui.tap_when_ready(PALETTE)
+        ui.wait_for_root(ui.PACKAGE, ready, description="note background chooser with enabled reset" if resetting
+                         else "note background chooser with ten distinct swatches")
+    finally:
+        if last_root is not None:
+            ET.ElementTree(last_root).write(ui.OUT / (evidence + ".xml"), encoding="utf-8")
+        (ui.OUT / (evidence + ".png")).write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
 
 
 def settings_appearance():
@@ -255,7 +283,7 @@ def main():
 
     launch_main()
     enter_note(MINT)
-    show_picker()
+    show_picker("08a-reopened-background-reset", resetting=True)
     ui.tap_when_ready(BY_THEME)
     leave_note()
     plain = (app_presets["MINT_MIST"] if app_presets else baseline)["plain_card"]["rgb"]
