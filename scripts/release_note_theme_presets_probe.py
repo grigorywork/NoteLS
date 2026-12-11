@@ -6,6 +6,7 @@ from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
 from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
@@ -312,6 +313,67 @@ def verify_task_background(dark):
             "reopened": reopened, "reset_preserved_accent": True}
 
 
+def verify_short_note_palette():
+    def override(setting):
+        result = ui.adb("shell", "wm", setting)
+        pattern = r"Override size: (\d+x\d+)" if setting == "size" else r"Override density: (\d+)"
+        match = re.search(pattern, result)
+        return match[1] if match else None
+
+    def tap(box):
+        x1, y1, x2, y2 = box
+        ui.adb("shell", "input", "tap", (x1 + x2) // 2, (y1 + y2) // 2)
+
+    def pane(toggle, swatch):
+        def ready(root):
+            if not visible(root, PALETTE):
+                return False
+            boxes = [enabled_target(root, label) for label in (swatch, toggle, "Закрыть")]
+            return (all(boxes) and all(0 <= x1 < x2 <= 640 and 0 <= y1 < y2 <= 840 for x1, y1, x2, y2 in boxes)
+                    and all(a[3] <= b[1] for a, b in zip(boxes, boxes[1:])))
+
+        return ui.wait_for_root(ui.PACKAGE, ready, description=f"short palette with {swatch} and {toggle}")
+
+    def small_editor(root):
+        viewport = ui.bounds(root[0])
+        return (viewport and viewport[0] == 0 and viewport[2] == 640 and viewport[3] <= 840
+                and not visible(root, PALETTE) and enabled_target(root, "Цвет заметки"))
+
+    previous_size = override("size")
+    previous_density = override("density")
+    previous_scale = ui.adb("shell", "settings", "get", "system", "font_scale").strip()
+    try:
+        ui.adb("shell", "wm", "size", "640x840")
+        ui.adb("shell", "wm", "density", "320")
+        ui.adb("shell", "settings", "put", "system", "font_scale", "1.6")
+        assert (override("size"), override("density")) == ("640x840", "320")
+        assert ui.adb("shell", "settings", "get", "system", "font_scale").strip() == "1.6"
+        launch_main()
+        ui.tap_when_ready(MINT)
+        editor = ui.wait_for_root(ui.PACKAGE, small_editor, description="note edit controls at logical width 320 dp")
+        tap(enabled_target(editor, "Цвет заметки"))
+        presets = pane("Обычные цвета", "Мята")
+        ET.ElementTree(presets).write(ui.OUT / "12-short-note-backgrounds.xml", encoding="utf-8")
+        (ui.OUT / "12-short-note-backgrounds.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
+        tap(enabled_target(presets, "Обычные цвета"))
+        legacy_colors = pane("Выбрать фон", "Фиолетовый")
+        ET.ElementTree(legacy_colors).write(ui.OUT / "12-short-note-ordinary-colors.xml", encoding="utf-8")
+        (ui.OUT / "12-short-note-ordinary-colors.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
+        tap(enabled_target(legacy_colors, "Выбрать фон"))
+        tap(enabled_target(pane("Обычные цвета", "Мята"), "Закрыть"))
+        ui.wait_for_root(ui.PACKAGE, small_editor, description="note editor after closing the short palette")
+        return {"logical_display_dp": [320, 420], "editor_bounds_px": ui.bounds(editor[0]), "font_scale": 1.6,
+                "both_note_palettes_accessible": True}
+    finally:
+        ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+        ui.adb("shell", "wm", "size", previous_size or "reset")
+        ui.adb("shell", "wm", "density", previous_density or "reset")
+        if previous_scale == "null":
+            ui.adb("shell", "settings", "delete", "system", "font_scale")
+        else:
+            ui.adb("shell", "settings", "put", "system", "font_scale", previous_scale)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apk", type=Path, required=True)
@@ -367,11 +429,14 @@ def main():
     require_color(reset, "")
     assert all(reset[title][0] == saved[title][0] for title in reset), "Clearing the palette changed note identities"
     task_palette = verify_task_background(dark=args.verify_app_presets)
+    short_palette = verify_short_note_palette()
+    assert note_rows() == reset, "Opening both palettes in the short window changed the fixture"
     assert not any(path.name.endswith((".db", ".sqlite", ".sqlite3", "-wal", "-shm")) for path in ui.OUT.rglob("*"))
     result = {"api": api, "apk_sha256": hashlib.sha256(args.apk.read_bytes()).hexdigest(), "note_preset_labels": SWATCHES,
               "persisted_note_color": saved[MINT][1], "plain_note_color": saved[PLAIN][1],
               "same_opaque_light_fill": LIGHT_MINT, "home": home, "editor": editor, "reopened": reopened,
-              "app_presets": app_presets, "reset_to_app_theme": cleared, "task_palette": task_palette}
+              "app_presets": app_presets, "reset_to_app_theme": cleared, "task_palette": task_palette,
+              "short_note_palette": short_palette}
     (ui.OUT / "note-theme-presets-proof.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
 
 
