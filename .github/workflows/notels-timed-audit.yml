@@ -154,8 +154,8 @@ jobs:
           mkdir -p audit-evidence
           git_repo=(git -c "safe.directory=$GITHUB_WORKSPACE" -C "$GITHUB_WORKSPACE")
           {
-            test "$("${git_repo[@]}" rev-parse HEAD)" = "$GITHUB_SHA"
-            "${git_repo[@]}" cat-file -e "$APP_SOURCE^{commit}"
+            test "$("${git_repo[@]}" rev-parse HEAD)" = "$GITHUB_SHA" &&
+            "${git_repo[@]}" cat-file -e "$APP_SOURCE^{commit}" &&
             "${git_repo[@]}" diff --exit-code "$APP_SOURCE" -- . ':!.github/ci/timed-audit/' ':!.github/workflows/notels-timed-audit.yml'
           } 2>&1 | tee audit-evidence/source-check.log
           cp .github/ci/timed-audit/DesktopBackupStateAudit.kt audit-evidence/harness.kt
