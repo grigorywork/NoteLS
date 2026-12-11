@@ -1,0 +1,107 @@
+name: NoteLS Android note backgrounds and app themes
+
+on:
+  push:
+    branches: [codex/notels-note-themes-native]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  note-themes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 35
+            target: google_apis
+          - api: 28
+            target: default
+    env:
+      ANDROID_RUN: '48692267058'
+      EXPECTED_SOURCE: 'f015e325b4671d78c432bf3bacc503cb3ff8d4e0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Require successful Android checks for the exact source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo = os.environ['GITHUB_REPOSITORY']
+          run_id = os.environ['ANDROID_RUN']
+          run = json.loads(subprocess.check_output(['gh', 'api', f'repos/{repo}/actions/runs/{run_id}']))
+          assert run['path'] == '.github/workflows/android.yml' and run['conclusion'] == 'success'
+          assert run['head_repository']['full_name'] == repo and run['head_sha'] == os.environ['EXPECTED_SOURCE']
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.ANDROID_RUN }}
+          name: NoteLS-1.10.92-code113-cloud-debug-NOT-UPDATE
+          path: theme-input/build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.ANDROID_RUN }}
+          name: room-schemas
+          path: theme-input/schemas
+      - name: Bind the installed APK and Room schema to the source checks
+        id: bind
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, shutil, subprocess
+          from pathlib import Path
+          folder = Path('theme-input')
+          build = folder / 'build'
+          apk, = build.glob('*.apk')
+          assert {path.name for path in build.iterdir()} == {apk.name, 'SHA256SUMS', 'README.txt'}
+          digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+          assert (build / 'SHA256SUMS').read_text().splitlines() == [digest + '  ' + apk.name]
+          source = os.environ['EXPECTED_SOURCE']
+          assert f'Источник: {source}' in (build / 'README.txt').read_text().splitlines()
+          tools = Path(os.environ['ANDROID_HOME']) / 'build-tools' / '35.0.0'
+          badging = subprocess.check_output([str(tools / 'aapt2'), 'dump', 'badging', str(apk)], text=True)
+          assert "package: name='com.notessync.app' versionCode='113' versionName='1.10.92'" in badging
+          assert "minSdkVersion:'26'" in badging and "targetSdkVersion:'35'" in badging and 'application-debuggable' in badging
+          schema, = (folder / 'schemas').rglob('com.notessync.app.data.local.AppDatabase/25.json')
+          room = json.loads(schema.read_text())['database']
+          assert room['version'] == 25 and len(room['identityHash']) == 32
+          shutil.copyfile(apk, folder / 'notels.apk')
+          shutil.copyfile(schema, folder / 'room-25.json')
+          evidence = Path('theme-evidence')
+          evidence.mkdir()
+          (evidence / 'input.json').write_text(json.dumps({
+              'android_run': os.environ['ANDROID_RUN'], 'source': source, 'debug_not_update': True,
+              'apk_sha256': digest, 'room_identity_hash': room['identityHash'],
+          }, indent=2) + '\n')
+          PY
+      - name: Enable emulator KVM access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Apply a note background and switch app themes on Android API ${{ matrix.api }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: >-
+            python3 scripts/release_note_theme_presets_probe.py --apk theme-input/notels.apk --output theme-evidence/api${{ matrix.api }} --verify-app-presets
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-note-theme-api${{ matrix.api }}-emulator-evidence
+          path: theme-evidence/
+          if-no-files-found: warn
