@@ -31,7 +31,7 @@ jobs:
           --tests '*StreamingRoomTest' --tests '*StreamingSessionTest' --tests '*AttachmentOrphanAuditTest'
           --tests '*SyncFileConflictTest' --tests '*SyncRoomSafetyTest' --tests '*SyncAlarmCommitSafetyTest'
           --tests '*SyncAcknowledgement*Test' --tests '*EditorSyncPauseTest' --tests '*LegacyMigrationRegressionTest'
-          --tests '*BoardAttachmentIsolationTest' --tests '*PhotoPersistenceTest'
+          --tests '*BoardAttachmentIsolationTest' --tests '*PhotoPersistenceTest' --tests '*CalendarEditorTest'
           --console=plain --max-workers=2 --no-daemon
       - name: Lint and build the test APK
         run: |
@@ -41,9 +41,9 @@ jobs:
         run: |
           mkdir -p backup-sync-evidence
           cp app/build/outputs/apk/debug/app-debug.apk backup-sync-evidence/notels-debug.apk
-          cp app/schemas/com.notessync.app.data.local.AppDatabase/25.json backup-sync-evidence/room-25.json
+          cp app/schemas/com.notessync.app.data.local.AppDatabase/26.json backup-sync-evidence/room-26.json
           git rev-parse HEAD > backup-sync-evidence/source.txt
-          (cd backup-sync-evidence && sha256sum notels-debug.apk room-25.json > SHA256SUMS)
+          (cd backup-sync-evidence && sha256sum notels-debug.apk room-26.json > SHA256SUMS)
       - name: Enable emulator KVM access
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
