@@ -31,6 +31,7 @@ jobs:
           --tests '*StreamingRoomTest' --tests '*StreamingSessionTest' --tests '*AttachmentOrphanAuditTest'
           --tests '*SyncFileConflictTest' --tests '*SyncRoomSafetyTest' --tests '*SyncAlarmCommitSafetyTest'
           --tests '*SyncAcknowledgement*Test' --tests '*EditorSyncPauseTest' --tests '*LegacyMigrationRegressionTest'
+          --tests '*BoardAttachmentIsolationTest' --tests '*PhotoPersistenceTest'
           --console=plain --max-workers=2 --no-daemon
       - name: Lint and build the test APK
         run: |
