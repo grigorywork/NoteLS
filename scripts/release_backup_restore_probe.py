@@ -9,7 +9,6 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 from live_hierarchy_probe import LiveHierarchy
-from release_editor_find_probe import input_method_visible
 from release_fingerprint_probe import button, field_nodes, launch_main, new_note, tap_node, visible
 import release_running_task_probe as running
 import release_settings_gc_probe as ui
@@ -55,8 +54,6 @@ def enter_password(index):
 
 
 def finish_password_dialog(label, title):
-    if input_method_visible(ui.adb("shell", "dumpsys", "input_method")):
-        ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
     try:
         ui.wait_for_control(title)
         tap_ready(label)
