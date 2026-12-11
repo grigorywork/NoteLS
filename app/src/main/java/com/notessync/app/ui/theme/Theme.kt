@@ -114,7 +114,7 @@ fun accentPreviewColor(accent: AccentColor): Color = when (accent) {
     else -> AccentPalettes.getValue(accent).lightPrimary
 }
 
-private fun AppColorPreset.colorScheme() = run {
+internal fun AppColorPreset.colorScheme() = run {
     val base = if (dark == true) DarkColors else LightColors
     val canvas = Color(background)
     val panel = Color(surface)
@@ -123,10 +123,11 @@ private fun AppColorPreset.colorScheme() = run {
     val actionInk = Color(onPrimary)
     val action = Color(actionPrimary)
     val selection = lerp(panel, action, 0.15f)
+    val focusedContainer = lerp(panel, action, 0.30f)
     base.copy(
         primary = action, onPrimary = actionInk, primaryContainer = selection, onPrimaryContainer = ink,
         secondary = action, onSecondary = actionInk, secondaryContainer = selection, onSecondaryContainer = ink,
-        tertiary = action, onTertiary = actionInk, tertiaryContainer = selection, onTertiaryContainer = ink,
+        tertiary = action, onTertiary = actionInk, tertiaryContainer = focusedContainer, onTertiaryContainer = ink,
         background = canvas, onBackground = ink, surface = panel, onSurface = ink,
         surfaceVariant = card, onSurfaceVariant = ink,
         surfaceContainerLowest = canvas, surfaceContainerLow = card, surfaceContainer = panel,
