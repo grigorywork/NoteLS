@@ -134,12 +134,19 @@ def calendar_day(root, target):
 
 
 def wheel_selection(root, label):
+    wheels = [node for node in root.iter("node") if node.get("content-desc") == label
+              and node.get("scrollable") == "true" and ui.bounds(node)]
+    assert len(wheels) <= 1, label
+    if not wheels:
+        return None
+    wheel, = wheels
+    _, wheel_top, _, wheel_bottom = ui.bounds(wheel)
+    center = (wheel_top + wheel_bottom) // 2
     selections = []
-    for node in root.iter("node"):
-        if node.get("selected") != "true" and node.get("checked") != "true":
-            continue
+    for node in wheel.iter("node"):
         match = re.fullmatch(rf"{re.escape(label)} (\d\d)", node.get("content-desc", ""))
-        if match and (item := ui.bounds(node)) is not None:
+        if match and (item := ui.bounds(node)) is not None and item[1] <= center < item[3]:
+            assert any(child.get("text") == match[1] for child in node.iter("node")), (label, match[1])
             selections.append((int(match[1]), item))
     assert len(selections) <= 1, (label, selections)
     return next(iter(selections), None)
@@ -150,8 +157,7 @@ def scroll_wheel(label, original):
                             and value[0] == original, description=f"{label} wheel at {original:02d}")
     _, (left, top, right, bottom) = wheel_selection(root, label)
     x = (left + right) // 2
-    # Start in the selected item. Its own bounds suffice when Android flattens
-    # the LazyColumn and doesn't expose a scrollable ancestor in this window.
+    # The centered row is visibly selected even when Android omits selection flags from accessibility.
     inset = max(1, (bottom - top) // 12)
     ui.adb("shell", "input", "swipe", x, top + inset, x, bottom - inset, 450)
     ui.wait_for_root(ui.PACKAGE, lambda root: (value := wheel_selection(root, label)) is not None
