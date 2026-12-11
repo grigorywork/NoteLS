@@ -28,11 +28,17 @@ import java.time.ZoneId
 internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiState, settingsState: SettingsState,
     showColor: Boolean = true) {
     val enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.taskProtectionBusy
+    val colorEnabled = enabled && !viewModel.previewMode
     if (!viewModel.isTask) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 TaskModeButton(viewModel, ui, enabled)
+                if (showColor) IconButton(onClick = { ui.dismissMenus(); ui.showColorDialog = true }, enabled = colorEnabled,
+                    modifier = Modifier.size(44.dp).testTag("editor-note-color")) {
+                    Icon(Icons.Default.Palette, uiText("Цвет заметки"), Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.primary)
+                }
                 viewModel.notebookName?.let { name -> TextButton(onClick = { ui.showNotebookMenu = true }, enabled = enabled && !viewModel.isDiaryEntry) {
                     Icon(Icons.Default.FolderOpen, null, Modifier.size(16.dp))
                     Text(name, style = MaterialTheme.typography.labelMedium, maxLines = 1)
@@ -54,7 +60,7 @@ internal fun EditorTaskControls(viewModel: NoteEditorViewModel, ui: EditorUiStat
                             uiText(if (viewModel.isCompleted) "Выполнено" else "Выполнить"), Modifier.size(20.dp),
                             tint = if (viewModel.isCompleted) MaterialTheme.colorScheme.primary else LocalContentColor.current)
                     }
-                    if (showColor) IconButton(onClick = { ui.dismissMenus(); ui.showColorDialog = true }, enabled = enabled,
+                    if (showColor) IconButton(onClick = { ui.dismissMenus(); ui.showColorDialog = true }, enabled = colorEnabled,
                         modifier = Modifier.size(44.dp).testTag("editor-task-color")) {
                         Icon(Icons.Default.ChangeHistory, uiText("Цвет задачи"), Modifier.size(18.dp),
                             tint = taskColorOption(viewModel.taskColor).accent)

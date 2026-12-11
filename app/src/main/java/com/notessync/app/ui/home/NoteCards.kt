@@ -8,6 +8,7 @@ import com.notessync.app.security.biometrics.*
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.material.icons.filled.PushPin
 import com.notessync.app.ui.notes.noteCardContainer
+import com.notessync.app.ui.notes.noteCardContentColor
 import com.notessync.app.ui.notes.noteAccent
 import com.notessync.app.ui.notes.NoteCardMenu
 import androidx.compose.foundation.lazy.LazyColumn
@@ -138,7 +139,7 @@ private fun NoteCard(
     val glass = LocalGlassTheme.current
     val container = noteCardContainer(note)
     val accent = noteAccent(note, container)
-    val contentColor = if (note.isTask && note.isCompleted) Color(0xFF1D1B20) else MaterialTheme.colorScheme.onSurfaceVariant
+    val contentColor = noteCardContentColor(note)
     val shape = if (glass.enabled) GlassPanelShape else CardDefaults.elevatedShape
     val cardModifier = Modifier
         .fillMaxWidth().testTag("note-card-${note.id}").combinedClickable(onClick = onClick, onLongClick = onSelect)

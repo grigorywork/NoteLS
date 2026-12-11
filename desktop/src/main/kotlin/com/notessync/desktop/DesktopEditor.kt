@@ -22,6 +22,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
@@ -130,6 +131,7 @@ import com.notessync.app.ui.notes.md.MarkdownEdit
 import com.notessync.app.ui.notes.md.ParagraphEdit
 import com.notessync.app.ui.notes.text.FormattedTextTransformation
 import com.notessync.app.ui.notes.text.formattedPreview
+import com.notessync.app.ui.tasks.DEFAULT_TASK_COLOR
 import com.notessync.app.ui.tasks.TaskPriority
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import com.notessync.app.ui.tasks.taskColorOptions
@@ -247,8 +249,10 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             recorded.forEach { runCatching { Files.deleteIfExists(it) } }
         }
     }
-    val originalColor = if (task) note?.taskColor ?: "violet" else note?.noteColor.orEmpty()
-    var color by remember(note) { mutableStateOf(originalColor) }
+    val originalTaskColor = note?.taskColor ?: DEFAULT_TASK_COLOR
+    val originalNoteColor = note?.noteColor.orEmpty()
+    var taskColor by remember(note) { mutableStateOf(originalTaskColor) }
+    var noteColor by remember(note) { mutableStateOf(originalNoteColor) }
     var tags by remember(note) { mutableStateOf(note?.tagNames.orEmpty()) }
     var newTag by remember(note) { mutableStateOf("") }
     val originalPriority = note?.taskPriority ?: 0
@@ -344,7 +348,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         drawing = draft.drawing.takeIf { initial.drawing != null && it != initial.snapshot.drawing }
             ?.let { runCatching { Drawings.encode(it) }.getOrNull() },
         attachments = AttachmentEdits(pendingMedia, removedMedia, photoSizes, newPhotoSizes),
-        color = color.takeIf { it != originalColor },
+        taskColor = taskColor.takeIf { task && it != originalTaskColor },
+        noteColor = noteColor.takeIf { it != originalNoteColor },
         tags = tags.takeIf { it != note?.tagNames.orEmpty() },
         priority = priority.takeIf { task && it != originalPriority },
         clocks = EditorClocks.of(timing).takeIf { task && it != EditorClocks.of(taskDraft) },
@@ -462,13 +467,10 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
     }
     val background = MaterialTheme.colorScheme.background
     val dark = LocalDesktopDark.current
+    val defaultBackground = if (boardTask) desktopOverlayColor(background) else background
     EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), calendarDateLabel, ::back, save, messages,
-        background = when {
-            boardTask -> desktopOverlayColor(background)
-            task -> background
-            else -> desktopNoteBackground(color, background, dark)
-        },
-        matchNoteHeader = !task && NoteBackgroundPreset.forKey(color) != null,
+        background = desktopNoteBackground(noteColor, defaultBackground, dark, task),
+        matchNoteHeader = NoteBackgroundPreset.forKey(noteColor) != null,
         canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true,
         compact = compact, resize = if (boardTask) ({ expanded = !expanded }) else null, boardProbe = boardProbe,
         historyActions = {
@@ -476,7 +478,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 EditorTool(Icons.AutoMirrored.Filled.Undo, t("Отменить", "Undo"), history.canUndo && !readOnly && !busy) { undo(false) }
                 EditorTool(Icons.AutoMirrored.Filled.Redo, t("Повторить", "Redo"), history.canRedo && !readOnly && !busy) { undo(true) }
             }
-            if (!task) EditorNoteBackgroundButton(color, enabled = !readOnly && !busy) { color = it }
+            if (!task) EditorColorMenu(noteColor, enabled = !readOnly && !busy, onNoteColor = { noteColor = it })
             if (allowCalendarScheduling) Box {
                 EditorTool(Icons.Default.CalendarMonth, t("Дата в календаре", "Calendar date"),
                     enabled = !readOnly && !busy && !audio.busy, active = scheduledDayKey != null) {
@@ -746,10 +748,8 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             }
         }
         if (compact) return@EditorPage
-        if (task) Choice(t("Цвет карточки", "Card color") + " · " +
-            (taskColorOptionOrNull(color)?.label ?: t("По умолчанию", "Default")),
-            listOf("" to t("По умолчанию", "Default")) + taskColorOptions.map { it.key to it.label },
-            enabled = !readOnly && !busy) { color = it }
+        if (task) EditorColorMenu(noteColor, enabled = !readOnly && !busy, onNoteColor = { noteColor = it },
+            taskColor = taskColor, onTaskColor = { taskColor = it })
         if (!readOnly || tags.isNotEmpty()) {
             Text(t("Теги", "Tags"), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -998,33 +998,64 @@ private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save:
 }
 
 @Composable
-private fun EditorNoteBackgroundButton(color: String, enabled: Boolean, onColor: (String) -> Unit) {
+private fun EditorColorMenu(noteColor: String, enabled: Boolean, onNoteColor: (String) -> Unit,
+    taskColor: String? = null, onTaskColor: (String) -> Unit = {}) {
     var expanded by remember { mutableStateOf(false) }
+    var backgroundOptions by remember { mutableStateOf(false) }
     val dark = LocalDesktopDark.current
     val base = MaterialTheme.colorScheme.surfaceVariant
-    val outline = MaterialTheme.colorScheme.outlineVariant
-    val shape = MaterialTheme.shapes.small
+    val default = "" to t("По умолчанию", "Default")
+    val accentOptions = taskColorOptions.map { it.key to it.label }
+    val task = taskColor != null
     Box {
-        EditorTool(Icons.Default.Palette, t("Фон заметки", "Note background"), enabled, active = color.isNotEmpty()) {
-            expanded = true
+        if (task) {
+            val currentAccent = taskColorOptionOrNull(taskColor)?.label ?: default.second
+            OutlinedButton(onClick = { backgroundOptions = false; expanded = true }, enabled = enabled) {
+                Text(t("Цвет карточки", "Card color") + " · $currentAccent ▾")
+            }
+        } else {
+            EditorTool(Icons.Default.Palette, t("Фон заметки", "Note background"), enabled, active = noteColor.isNotEmpty()) {
+                expanded = true
+            }
         }
         DesktopDropdownMenu(expanded && enabled, { expanded = false }) {
-            val options = listOf("" to t("По умолчанию", "Default")) +
-                NoteBackgroundPreset.entries.map { it.key to t(it.labelRu, it.labelEn) } +
-                taskColorOptions.map { it.key to it.label }
-            for ((key, label) in options) {
-                DropdownMenuItem(text = { Text(label) }, leadingIcon = {
-                    Box(Modifier.size(24.dp).background(desktopNoteBackground(key, base, dark), shape)
-                        .border(1.dp, outline, shape))
-                }, trailingIcon = {
-                    if (key == color) Icon(Icons.Default.Check, null, Modifier.size(18.dp))
-                }, modifier = Modifier.semantics { selected = key == color }, onClick = {
-                    expanded = false
-                    onColor(key)
-                })
+            if (task && !backgroundOptions) {
+                DropdownMenuItem(text = { Text(t("Цвет фона", "Background color")) }, leadingIcon = {
+                    Icon(Icons.Default.Palette, null, Modifier.size(22.dp))
+                }, onClick = { backgroundOptions = true })
+                for ((key, label) in listOf(default) + accentOptions) {
+                    EditorColorOption(label, taskColorOptionOrNull(key)?.accent ?: base, key == taskColor) {
+                        expanded = false
+                        onTaskColor(key)
+                    }
+                }
+            } else {
+                if (task) DropdownMenuItem(text = { Text(t("Цвет карточки", "Card color")) }, leadingIcon = {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(22.dp))
+                }, onClick = { backgroundOptions = false })
+                val named = NoteBackgroundPreset.entries.map { it.key to t(it.labelRu, it.labelEn) }
+                val selected = if (task) NoteBackgroundPreset.forKey(noteColor)?.key.orEmpty() else noteColor
+                val options = listOf(default) + named + (if (task) emptyList() else accentOptions)
+                for ((key, label) in options) {
+                    EditorColorOption(label, desktopNoteBackground(key, base, dark, task), key == selected) {
+                        expanded = false
+                        onNoteColor(key)
+                    }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun EditorColorOption(label: String, swatch: Color, selected: Boolean, select: () -> Unit) {
+    val shape = MaterialTheme.shapes.small
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    DropdownMenuItem(text = { Text(label) }, leadingIcon = {
+        Box(Modifier.size(24.dp).background(swatch, shape).border(1.dp, outline, shape))
+    }, trailingIcon = {
+        if (selected) Icon(Icons.Default.Check, null, Modifier.size(18.dp))
+    }, modifier = Modifier.semantics { this.selected = selected }, onClick = select)
 }
 
 private fun TextFormatting.forWindow(window: DocumentWindow): TextFormatting = copy(

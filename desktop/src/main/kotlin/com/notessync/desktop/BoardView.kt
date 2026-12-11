@@ -107,13 +107,13 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPrio
     val colors = MaterialTheme.colorScheme
     val dark = LocalDesktopDark.current
     val background = remember(readable, palette, note.isTask, note.isCompleted, note.noteColor, colors.surfaceVariant, dark) {
-        when {
-            !readable -> colors.surfaceVariant
-            !note.isTask -> desktopNoteBackground(note.noteColor, colors.surfaceVariant, dark)
-            palette == null -> colors.surfaceVariant
+        if (!readable) return@remember colors.surfaceVariant
+        val fallback = when {
+            !note.isTask || palette == null -> colors.surfaceVariant
             note.isCompleted -> palette.completedContainer
             else -> lerp(colors.surfaceVariant, palette.accent, .08f)
         }
+        desktopNoteBackground(note.noteColor, fallback, dark, task = note.isTask)
     }
     val accent = readableAccent(palette?.accent, background)
     val subtitle = readableAccent(colors.onSurfaceVariant, background)
@@ -277,6 +277,7 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
     val edge = with(density) { 38.dp.toPx() }
     val speed = with(density) { 10.dp.toPx() }
     val colors = MaterialTheme.colorScheme
+    val dark = LocalDesktopDark.current
     val laneColor = lerp(colors.surface, colors.surfaceVariant, .25f)
     val cardColor = lerp(colors.surface, colors.surfaceVariant, .43f)
 
@@ -449,7 +450,8 @@ internal fun BoardView(board: ObjectBoard, notes: List<NoteDto>, onOpen: (NoteDt
                                         }
                                     }
                                     val taskHue = taskColorOption(note.taskColor).accent
-                                    val taskBackground = lerp(cardColor, taskHue, if (note.isCompleted) .25f else .15f)
+                                    val defaultBackground = lerp(cardColor, taskHue, if (note.isCompleted) .25f else .15f)
+                                    val taskBackground = desktopNoteBackground(note.noteColor, defaultBackground, dark, task = true)
                                     val taskAccent = readableAccent(taskHue, taskBackground)
                                     val placement = if (animate) Modifier.animateItem(fadeInSpec = null,
                                         placementSpec = tween(180), fadeOutSpec = null) else Modifier

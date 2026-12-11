@@ -30,7 +30,7 @@ import com.notessync.app.ui.tasks.taskColorOption
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import com.notessync.app.ui.theme.AppDropdownMenu
 
-private val boardColors = listOf("slate", "cyan", "blue", "violet", "pink", "mint", "yellow")
+internal val boardColorOptions = listOf("slate", "cyan", "blue", "violet", "pink", "mint", "yellow")
     .map(::taskColorOption)
 
 internal fun boardColor(key: String?): Color? =
@@ -48,7 +48,7 @@ internal fun BoardColorMenu(expanded: Boolean, label: String, selectedKey: Strin
         Text(label, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             style = MaterialTheme.typography.titleSmall)
         FlowRow(Modifier.padding(horizontal = 16.dp), maxItemsInEachRow = 4) {
-            boardColors.forEach { option ->
+            boardColorOptions.forEach { option ->
                 val chosen = selectedKey == option.key
                 IconButton(onClick = { onSelect(option.key) }, modifier = Modifier.size(48.dp).semantics {
                     contentDescription = option.label

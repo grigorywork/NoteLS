@@ -139,6 +139,7 @@ internal fun MutableMap<String, String>.addEditorEnglish() {
     put("Размер: %1\$s", "Size: %1\$s")
     put("Цвет текста", "Text color")
     put("Фон", "Background")
+    put("Цвет метки", "Accent color")
     put("Низкий контраст: текст может быть плохо виден", "Low contrast: the text may be hard to read")
     put("Сбросить оформление", "Reset appearance")
     put("Аналитика", "Analytics")

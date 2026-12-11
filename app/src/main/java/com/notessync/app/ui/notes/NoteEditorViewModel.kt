@@ -36,7 +36,9 @@ import com.notessync.app.notes.SharedNoteDraft
 import com.notessync.app.ui.notes.md.MarkdownEdit
 import com.notessync.app.ui.tasks.DEFAULT_TASK_COLOR
 import com.notessync.app.ui.tasks.TaskTimer
+import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import com.notessync.app.ui.tasks.toOrdinaryNote
+import com.notessync.appearance.NoteBackgroundPreset
 import com.notessync.app.widget.CalendarWidgetProvider
 import com.notessync.app.reminders.ReminderScheduler
 import com.notessync.app.security.PasswordProtector
@@ -1112,7 +1114,15 @@ class NoteEditorViewModel @JvmOverloads constructor(
     }
 
     fun chooseTaskColor(color: String) {
-        if (isTask) taskColor = color else noteColor = color
+        if (!isTask || previewMode || protection.busy || !editorReadable(ProtectionSession.state.value)) return
+        if (color.isEmpty() || taskColorOptionOrNull(color) != null) taskColor = color
+    }
+
+    fun chooseNoteBackground(color: String) {
+        if (previewMode || protection.busy || !editorReadable(ProtectionSession.state.value)) return
+        if (color.isEmpty() || NoteBackgroundPreset.forKey(color) != null || (!isTask && taskColorOptionOrNull(color) != null)) {
+            noteColor = color
+        }
     }
 
     fun toggleTaskTimer() = timing.toggleTaskTimer()

@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.notessync.appearance.NoteBackgroundPreset
 import com.notessync.app.ui.board.BoardPaintBlob
-import com.notessync.app.ui.board.BoardColorMenu
 import com.notessync.app.ui.board.boardColor
 import com.notessync.app.ui.notes.color
 import com.notessync.app.ui.theme.AppDropdownMenu
@@ -71,18 +70,15 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                         Icon(Icons.AutoMirrored.Filled.Redo, uiText("Повторить", context = "history"), Modifier.size(20.dp))
                     }
                 }
-                if (boardCard) Box {
+                if (boardCard) {
                     val key = if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor
                     val paletteLabel = uiText(if (viewModel.isTask) "Цвет задачи" else "Цвет заметки")
                     val notePreset = if (viewModel.isTask) null else NoteBackgroundPreset.forKey(key)
                     IconButton(onClick = { ui.dismissMenus(); ui.showColorDialog = true },
-                        enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
+                        enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied &&
+                            !viewModel.previewMode && !viewModel.taskProtectionBusy,
                         modifier = Modifier.size(44.dp).semantics { contentDescription = paletteLabel }) {
                         BoardPaintBlob(notePreset?.color(LocalGlassTheme.current.dark) ?: boardColor(key) ?: MaterialTheme.colorScheme.primary)
-                    }
-                    if (viewModel.isTask) BoardColorMenu(ui.showColorDialog, paletteLabel, key, onDismiss = { ui.showColorDialog = false }) {
-                        viewModel.chooseTaskColor(it)
-                        ui.showColorDialog = false
                     }
                 }
                 Box {
@@ -151,11 +147,6 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                                 ui.dismissMenus()
                                 onFormattingPanelChange(if (panelOnTop) FormattingBarPosition.BOTTOM else FormattingBarPosition.TOP)
                             })
-                        // Task mode and task colour have one visible entry in the editor row.
-                        if (!viewModel.isTask && !boardCard) {
-                            DropdownMenuItem(text = { Text(uiText("Фон заметки")) },
-                                leadingIcon = { Icon(Icons.Default.Palette, null) }, onClick = { ui.dismissMenus(); ui.showColorDialog = true })
-                        }
                         if (hasAudioAttachments) DropdownMenuItem(text = { Text(uiText("Вложения")) }, leadingIcon = { Icon(Icons.Default.AttachFile, null) },
                             onClick = { ui.dismissMenus(); ui.showMedia = true })
                         if (viewModel.exists) DropdownMenuItem(text = { Text(uiText("Удалить")) },

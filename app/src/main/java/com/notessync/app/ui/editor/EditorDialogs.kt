@@ -2,8 +2,6 @@ package com.notessync.app.ui.editor
 
 import com.notessync.app.i18n.uiText
 import com.notessync.app.ui.notes.audio.*
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,12 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -39,14 +35,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.notessync.app.reminders.ReminderTime
 import com.notessync.app.ui.common.SetPasswordDialog
 import com.notessync.app.ui.common.UnlockPasswordDialog
-import com.notessync.app.ui.notes.NoteBackgroundDialog
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.ui.tasks.ScrollTimePicker
-import com.notessync.app.ui.tasks.taskColorOptions
-import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import java.util.Calendar
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState,
     onTableAdded: (String) -> Unit, onDelete: () -> Unit, boardCard: Boolean = false) {
@@ -126,42 +119,19 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState,
         )
     }
 
-    if (ui.showColorDialog && !viewModel.isTask) {
-        NoteBackgroundDialog(viewModel.noteColor, onDismiss = { ui.showColorDialog = false }) { key ->
-            viewModel.chooseTaskColor(key)
-            ui.showColorDialog = false
-        }
-    } else if (ui.showColorDialog && !boardCard) {
-        val selected = viewModel.taskColor
-        val extraColor = taskColorOptionOrNull(selected)?.takeUnless { it in taskColorOptions }
-        val options = taskColorOptions + listOfNotNull(extraColor)
-        AlertDialog(
-            onDismissRequest = { ui.showColorDialog = false },
-            title = { Text(uiText("Цвет задачи")) },
-            text = {
-                FlowRow {
-                    options.forEach { option ->
-                        FilterChip(
-                            selected = selected == option.key,
-                            onClick = {
-                                viewModel.chooseTaskColor(option.key)
-                                ui.showColorDialog = false
-                            },
-                            label = { Text(option.label) },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Default.Palette,
-                                    contentDescription = null,
-                                    tint = option.accent
-                                )
-                            },
-                            modifier = Modifier.padding(end = 8.dp, bottom = 8.dp)
-                        )
-                    }
-                }
+    if (ui.showColorDialog && !viewModel.previewMode) {
+        EditorColorDialog(
+            background = viewModel.noteColor,
+            taskColor = viewModel.taskColor.takeIf { viewModel.isTask },
+            boardCard = boardCard,
+            onDismiss = { ui.showColorDialog = false },
+            onBackground = { color ->
+                viewModel.chooseNoteBackground(color)
+                ui.showColorDialog = false
             },
-            confirmButton = {
-                TextButton(onClick = { ui.showColorDialog = false }) { Text(uiText("Закрыть")) }
+            onTaskColor = { color ->
+                viewModel.chooseTaskColor(color)
+                ui.showColorDialog = false
             }
         )
     }

@@ -69,7 +69,7 @@ internal fun BoardCardTile(
     onHandlePosition: (Rect) -> Unit = {},
     queueOptions: List<Pair<String, () -> Unit>> = emptyList()
 ) {
-    val notePreset = if (note.isTask) null else NoteBackgroundPreset.forKey(note.noteColor)
+    val notePreset = NoteBackgroundPreset.forKey(note.noteColor)
     val cardColor = notePreset?.color(LocalGlassTheme.current.dark) ?:
         boardTint(if (note.isTask) note.taskColor else note.noteColor,
             background, strength = if (note.isCompleted) .25f else .15f)

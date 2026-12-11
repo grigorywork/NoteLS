@@ -34,8 +34,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Updated user choice: task colour and a persistent task-mode checkbox live in the row.
- * The checkbox stays visible in note mode, and neither action is duplicated in More.
+ * The persistent task-mode checkbox and the entry colour picker live in the row.
+ * Neither action is duplicated in More.
  * Text formatting still has one panel.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -94,10 +94,11 @@ class TaskEntryDedupTest {
         assertFalse(vm.isTask)
         compose.onNodeWithTag("editor-task-toggle").assertIsOff().assertExists()
         compose.onNodeWithTag("editor-task-color").assertDoesNotExist()
+        compose.onNodeWithTag("editor-note-color").assertIsDisplayed()
         assertEquals(1, count("Сделать задачей"))
         compose.onNodeWithText("Заметка").assertExists()
         compose.onNodeWithContentDescription("Действия").performClick()
-        compose.onNodeWithText("Фон заметки").assertExists()
+        compose.onNodeWithText("Фон заметки").assertDoesNotExist()
         compose.onAllNodesWithText("Сделать задачей").assertCountEquals(0)
         compose.onAllNodesWithText("Сделать заметкой").assertCountEquals(0)
     }
@@ -105,14 +106,46 @@ class TaskEntryDedupTest {
         val vm = editor(task = false)
         compose.onNodeWithTag("editor-task-toggle").assertIsOff()
         compose.onNodeWithContentDescription("Действия").performClick()
-        compose.onNodeWithText("Фон заметки").assertExists()
+        compose.onNodeWithText("Фон заметки").assertDoesNotExist()
         compose.onAllNodesWithText("Сделать задачей").assertCountEquals(0)
         compose.onNode(isPopup()).performKeyInput { pressKey(Key.Back) }
+        compose.onNodeWithTag("editor-note-color").performClick()
+        compose.onNodeWithText("Фон заметки").assertIsDisplayed()
+        compose.onNodeWithText("Обычные цвета").assertIsDisplayed()
+        compose.onNodeWithText("Закрыть").performClick()
         compose.onNodeWithTag("editor-task-toggle").performClick()
         compose.waitUntil(10_000) { compose.waitForIdle(); vm.isTask }
         assertTrue(vm.isTask)
         compose.onNodeWithTag("editor-task-toggle").assertIsOn().assertExists()
         compose.onNodeWithTag("editor-task-color").assertExists()
         assertEquals(1, count("Цвет задачи")); assertEquals(1, count("Оформление текста"))
+    }
+
+    @Test fun `task palette sets the mark and background independently and can reset the background`() {
+        val vm = editor(task = true)
+        val color = compose.onNodeWithTag("editor-task-color")
+        color.performClick()
+        compose.onNodeWithText("Цвет метки").assertIsDisplayed()
+        compose.onNodeWithText("Синий").performClick()
+        compose.runOnIdle {
+            assertEquals("blue", vm.taskColor)
+            assertEquals("", vm.noteColor)
+        }
+        color.performClick()
+        compose.onNodeWithText("Фон").performClick()
+        compose.onNodeWithText("Цвет задачи").assertIsDisplayed()
+        compose.onNodeWithText("Обычные цвета").assertDoesNotExist()
+        compose.onNodeWithText("Мята").performClick()
+        compose.runOnIdle {
+            assertEquals("blue", vm.taskColor)
+            assertEquals("note_mint", vm.noteColor)
+        }
+        color.performClick()
+        compose.onNodeWithText("Фон").performClick()
+        compose.onNodeWithText("По теме").performClick()
+        compose.runOnIdle {
+            assertEquals("blue", vm.taskColor)
+            assertEquals("", vm.noteColor)
+        }
     }
 }

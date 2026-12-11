@@ -107,10 +107,12 @@ def verify_inline_photo_and_background(title, expected_room, named_backgrounds):
     assert abs(photo_width(reduced) - .9 * photo_width(initial)) < 3, (initial, reduced)
     ui.snapshot("photo-inline-size", expected_package=ui.PACKAGE, required_text="Ширина 90%")
     ui.tap_when_ready("Готово")
-    ui.tap_when_ready("Действия")
-    ui.tap_when_ready("Фон заметки")
     if named_backgrounds:
+        ui.tap_when_ready("Цвет заметки")
         ui.tap_when_ready("Обычные цвета")
+    else:
+        ui.tap_when_ready("Действия")
+        ui.tap_when_ready("Фон заметки")
     ui.tap_when_ready("Мятный")
     ui.wait_for_control(title)
     ui.snapshot("background-editor-mint", expected_package=ui.PACKAGE, required_text=title)

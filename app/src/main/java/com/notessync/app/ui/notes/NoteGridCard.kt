@@ -44,9 +44,7 @@ internal fun NoteGridCard(note: NoteCardEntry, photo: AttachmentEntity?, showPri
     val glass = LocalGlassTheme.current
     val container = noteCardContainer(note)
     val accent = noteAccent(note, container)
-    val colors = CardDefaults.cardColors(containerColor = container,
-        contentColor = if (note.isTask && note.isCompleted) androidx.compose.ui.graphics.Color(0xFF1D1B20)
-            else MaterialTheme.colorScheme.onSurfaceVariant)
+    val colors = CardDefaults.cardColors(containerColor = container, contentColor = noteCardContentColor(note))
     Card(colors = colors, shape = if (glass.enabled) GlassPanelShape else MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth().testTag("note-card-${note.id}").combinedClickable(onClick = onClick, onLongClick = onSelect).glassBorder()) {
         Column(Modifier.padding(8.dp)) {

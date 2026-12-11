@@ -34,6 +34,7 @@ import com.notessync.app.sync.protocol.TaskDeadlineDto
 import com.notessync.app.sync.protocol.WorkspaceModeDto
 import com.notessync.app.ui.calendar.CalendarOccurrence
 import com.notessync.app.ui.calendar.MAX_WEEKLY_COPIES
+import com.notessync.app.ui.tasks.DEFAULT_TASK_COLOR
 import com.notessync.app.ui.tasks.TaskDeadlines
 import java.nio.file.Files
 import java.time.LocalDate
@@ -183,9 +184,9 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
                         diary = book?.isDiary == true, textFormat = fields.formatting.orEmpty(), attachments = attachments,
                         tablesData = fields.tables.orEmpty(), subtasks = fields.subtasks.orEmpty(),
                         pinned = false, purged = false, drawingData = fields.drawing.orEmpty(),
-                        taskColor = fields.color?.takeIf { isTask } ?: "violet",
+                        taskColor = fields.taskColor ?: DEFAULT_TASK_COLOR,
                         taskPriority = if (isTask) fields.priority ?: 0 else 0,
-                        noteColor = if (isTask) "" else fields.color.orEmpty(), tagNames = fields.tags.orEmpty())
+                        noteColor = fields.noteColor.orEmpty(), tagNames = fields.tags.orEmpty())
                     val saved = library.save(fields.applyTiming(note))
                     val assigned = if (notebook != null && objectId != null) saved.assign(notebook, id, objectId) else saved
                     if (column != null) {
@@ -203,9 +204,9 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
                         tablesData = fields.tables ?: before.tablesData,
                         subtasks = fields.subtasks ?: before.subtasks,
                         drawingData = fields.drawing ?: before.drawingData,
-                        taskColor = fields.color?.takeIf { before.isTask } ?: before.taskColor,
+                        taskColor = fields.taskColor ?: before.taskColor,
                         taskPriority = fields.priority?.takeIf { before.isTask } ?: before.taskPriority,
-                        noteColor = fields.color?.takeUnless { before.isTask } ?: before.noteColor,
+                        noteColor = fields.noteColor ?: before.noteColor,
                         tagNames = fields.tags ?: before.tagNames,
                         attachments = attachments)
                     val timed = fields.applyTiming(edited)

@@ -92,8 +92,9 @@ internal fun DesktopOverlayTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = opaque, content = content)
 }
 
-internal fun desktopNoteBackground(key: String?, base: Color, dark: Boolean): Color {
+internal fun desktopNoteBackground(key: String?, base: Color, dark: Boolean, task: Boolean = false): Color {
     NoteBackgroundPreset.forKey(key)?.let { return Color(if (dark) it.dark else it.light) }
+    if (task) return base
     val accent = taskColorOptionOrNull(key)?.accent ?: return base
     return if (base.alpha == 0f) accent.copy(alpha = .22f)
     else lerp(base, accent.copy(alpha = base.alpha), .22f)

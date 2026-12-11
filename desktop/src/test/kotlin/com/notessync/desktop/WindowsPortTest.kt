@@ -292,7 +292,7 @@ class WindowsPortTest {
             }
             assertEquals(note, desktop.current.notes.getValue(id))
             commands.saveNote(note, null, null, false, note.title, note.content, null,
-                fields = EditorFields(tables = tables.encode(), color = "mint",
+                fields = EditorFields(tables = tables.encode(), noteColor = "mint",
                     attachments = AttachmentEdits(photoSizes = mapOf(meta.syncId to editedSize))),
                 calendarCopies = listOf(CalendarOccurrence(java.time.LocalDate.of(2026, 12, 12).toEpochDay(), 10 * 60)))
             assertEquals(modified, Files.getLastModifiedTime(blob))
@@ -329,6 +329,8 @@ class WindowsPortTest {
             desktop.edit { it.copy(preferences = settings) }
             val id = commands.saveNote(null, null, null, false, "Original", "", null,
                 fields = EditorFields(attachments = AttachmentEdits(added = listOf(source))))
+            val task = commands.saveNote(null, null, null, true, "Original task", "", null,
+                fields = EditorFields(taskColor = "blue", noteColor = NoteBackgroundPreset.LINEN.key))
             val expected = desktop.current
             val backup = DesktopBackup(desktop)
             val password = "backup test fixture".toCharArray()
@@ -341,6 +343,8 @@ class WindowsPortTest {
             val meta = original.attachments.single()
             commands.saveNote(original, null, null, false, "Edited", "", null,
                 fields = EditorFields(attachments = AttachmentEdits(removed = setOf(meta.syncId))))
+            commands.saveNote(expected.notes.getValue(task), null, null, true, "Edited task", "", null,
+                fields = EditorFields(taskColor = "pink", noteColor = ""))
             desktop.edit { it.copy(preferences = it.settings.copy(accent = AccentColor.TEAL,
                 colorPreset = AppColorPreset.MINT_MIST.name)) }
             val changed = desktop.current
@@ -470,7 +474,7 @@ class WindowsPortTest {
             assertEquals(ThemeMode.LIGHT, store.current.settings.theme)
             assertEquals(AppColorPreset.DEFAULT, store.current.settings.appColorPreset)
             note = WorkspaceCommands(store).saveNote(null, null, null, false, "Запись", "Текст", null,
-                fields = EditorFields(color = noteBackground))
+                fields = EditorFields(noteColor = noteBackground))
             store.edit { it.copy(preferences = chosen) }
         }
         val database = "jdbc:sqlite:${directory.resolve("library.sqlite3")}"
@@ -513,10 +517,46 @@ class WindowsPortTest {
         NoteBackgroundPreset.entries.forEach { preset ->
             assertEquals(Color(preset.light), desktopNoteBackground(preset.key, base, dark = false))
             assertEquals(Color(preset.dark), desktopNoteBackground(preset.key, base, dark = true))
+            assertEquals(Color(preset.light), desktopNoteBackground(preset.key, base, dark = false, task = true))
+            assertEquals(Color(preset.dark), desktopNoteBackground(preset.key, base, dark = true, task = true))
         }
         assertEquals(base, desktopNoteBackground("future-color", base, dark = false))
         assertFalse(base == desktopNoteBackground("mint", base, dark = false))
-        assertFails { EditorFields(color = NoteBackgroundPreset.MINT.key).requireValid("Task", isTask = true) }
+        assertEquals(base, desktopNoteBackground("mint", base, dark = false, task = true))
+        assertFails { EditorFields(taskColor = NoteBackgroundPreset.MINT.key).requireValid("Task", isTask = true) }
+    }
+
+    @Test fun taskBackgroundAndAccentPersistSeparatelyAndTheBackgroundResetReachesThePeer() = runBlocking {
+        val path = folder.newFolder().toPath()
+        val peerPath = folder.newFolder().toPath()
+        val background = NoteBackgroundPreset.LAVENDER.key
+        val id = DesktopStore(path).use { store ->
+            WorkspaceCommands(store).saveNote(null, null, null, true, "Task", "", null,
+                fields = EditorFields(taskColor = "blue", noteColor = background))
+        }
+        DesktopStore(path).use { store ->
+            val original = store.current.notes.getValue(id)
+            assertEquals("blue", original.taskColor)
+            assertEquals(background, original.noteColor)
+            WorkspaceCommands(store).saveNote(original, null, null, true, original.title, "", null,
+                fields = EditorFields(taskColor = "pink"))
+            val source = DesktopSyncSource(store)
+            val outgoing = source.getChangesSince(0)
+            DesktopStore(peerPath).use { peer ->
+                val replica = DesktopSyncSource(peer)
+                replica.applyChanges(outgoing)
+                source.markSynced(outgoing)
+                val received = peer.current.notes.getValue(id)
+                assertEquals("pink", received.taskColor)
+                assertEquals(background, received.noteColor)
+                WorkspaceCommands(peer).saveNote(received, null, null, true, received.title, "", null,
+                    fields = EditorFields(noteColor = ""))
+                source.applyChanges(replica.getChangesSince(0))
+                val reset = store.current.notes.getValue(id)
+                assertEquals("pink", reset.taskColor)
+                assertEquals("", reset.noteColor)
+            }
+        }
     }
 
     @Test fun editorRetainsPhoneFieldsWhenOtherFieldsAreSaved() = store { store, commands ->

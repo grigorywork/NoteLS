@@ -21,15 +21,24 @@ import com.notessync.app.ui.theme.AppDropdownMenu
 @Composable
 internal fun noteCardContainer(note: NoteListEntry): Color {
     val base = MaterialTheme.colorScheme.surfaceVariant
-    if (!note.isTask) return noteBackground(note.noteColor, base, LocalGlassTheme.current.dark)
+    val glass = LocalGlassTheme.current
+    if (!note.isTask) return noteBackground(note.noteColor, base, glass.dark)
+    NoteBackgroundPreset.forKey(note.noteColor)?.let { return it.color(glass.dark) }
     val palette = taskColorOption(note.taskColor)
-    return if (note.isCompleted) palette.completedContainer.copy(alpha = if (LocalGlassTheme.current.enabled) .55f else 1f)
+    return if (note.isCompleted) palette.completedContainer.copy(alpha = if (glass.enabled) .55f else 1f)
         else lerp(base, palette.accent, .08f)
 }
 
 internal fun NoteBackgroundPreset.color(darkMode: Boolean): Color = Color(if (darkMode) dark else light)
 
 internal fun notePresetForeground(dark: Boolean): Color = if (dark) Color(0xFFF3F1F4) else Color(0xFF242127)
+
+@Composable
+internal fun noteCardContentColor(note: NoteListEntry): Color = when {
+    NoteBackgroundPreset.forKey(note.noteColor) != null -> notePresetForeground(LocalGlassTheme.current.dark)
+    note.isTask && note.isCompleted -> Color(0xFF1D1B20)
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
+}
 
 internal fun noteBackground(key: String, base: Color, dark: Boolean): Color {
     NoteBackgroundPreset.forKey(key)?.let { return it.color(dark) }

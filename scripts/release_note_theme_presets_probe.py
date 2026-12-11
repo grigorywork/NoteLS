@@ -12,13 +12,14 @@ import xml.etree.ElementTree as ET
 import zlib
 
 from live_hierarchy_probe import LiveHierarchy
-from release_fingerprint_probe import launch_main, new_note, visible
+from release_fingerprint_probe import enter_app_field, launch_main, new_note, visible
 import release_running_task_probe as running
 import release_settings_gc_probe as ui
 
 
 MINT = "Mint probe"
 PLAIN = "Plain probe"
+TASK = "Task background probe"
 PALETTE = "Фон заметки"
 BY_THEME = "По теме"
 SWATCHES = ("Мята", "Лён", "Пион", "Небо", "Олива", "Лаванда", "Абрикос", "Океан", "Какао", "Оникс")
@@ -27,7 +28,7 @@ DARK_MINT = (50, 63, 58)
 APP_PRESETS = {
     "Тёплый лён": ("WARM_LINEN", (237, 233, 227)),
     "Сливовый вечер": ("PLUM_EVENING", (36, 32, 40)),
-    "Мятный туман": ("MINT_MIST", (23, 35, 32)),
+    "Мятный туман": ("MINT_MIST", (18, 37, 34)),
 }
 
 
@@ -77,10 +78,10 @@ def inset(box, left, top, right, bottom):
     return x + int(width * left), y + int(height * top), x + int(width * right), y + int(height * bottom)
 
 
-def editor_areas(root, title):
+def editor_areas(root, title, label="Текст заметки"):
     if not visible(root, title) or visible(root, BY_THEME):
         return None
-    body = ui.match_path(root, "Текст заметки")
+    body = ui.match_path(root, label)
     field = next((ui.bounds(node) for node in reversed(body or ()) if node.get("class") == "android.widget.EditText"), None)
     if field is not None:
         return {"editor": inset(field, .65, .26, .84, .60)}
@@ -174,8 +175,7 @@ def show_picker(evidence, *, resetting=False):
         return picker_ready(root, resetting)
 
     try:
-        ui.tap_when_ready("Действия")
-        ui.tap_when_ready(PALETTE)
+        ui.tap_when_ready("Цвет заметки")
         ui.wait_for_root(ui.PACKAGE, ready, description="note background chooser with enabled reset" if resetting
                          else "note background chooser with ten distinct swatches")
     finally:
@@ -247,6 +247,63 @@ def verify_app_presets():
     return proofs
 
 
+def task_color_rows():
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    running.wait(lambda: not running.process_id(), "The task fixture process did not stop")
+    with TemporaryDirectory(prefix="notels-task-background-") as directory:
+        connection, _, _ = running.copy_database(Path(directory))
+        with closing(connection):
+            row, = connection.execute("""SELECT id, syncId, taskColor, noteColor FROM notes
+                WHERE title=? AND isTask=1 AND isDeleted=0 AND isPurged=0""", (TASK,)).fetchall()
+    return row
+
+
+def task_home_area(root):
+    if not visible(root, "Новая задача"):
+        return None
+    card = enabled_target(root, TASK)
+    return {"task_card": inset(card, .62, .34, .77, .65)} if card else None
+
+
+def verify_task_background(dark):
+    launch_main()
+    ui.tap_when_ready("Новая задача")
+    ui.wait_for_control("Название задачи")
+    enter_app_field(TASK)
+    ui.wait_for_control(TASK)
+    ui.tap_when_ready("Цвет задачи")
+    root = ui.wait_for_control("Синий")
+    assert visible(root, "Цвет метки") and visible(root, "Фон")
+    ui.tap_when_ready("Синий")
+    ui.wait_for_control("Параметры задачи")
+    ui.tap_when_ready("Цвет задачи")
+    ui.tap_when_ready("Фон")
+    ui.wait_for_control("Лаванда")
+    ui.snapshot("09-task-background-in-colour-dialog", expected_package=ui.PACKAGE, required_text="Лаванда")
+    ui.tap_when_ready("Лаванда")
+    rgb = (62, 54, 70) if dark else (225, 218, 233)
+    preview = prove_fill("10-task-editor-background",
+                         lambda root: editor_areas(root, TASK, "Описание задачи"), {"editor": rgb})
+    ui.tap_when_ready("Назад")
+    home = prove_fill("10-task-background-on-home", task_home_area, {"task_card": rgb})
+    saved = task_color_rows()
+    assert saved[2:] == ("blue", "note_lavender")
+
+    launch_main()
+    ui.tap_when_ready(TASK)
+    reopened = prove_fill("11-task-background-reopened",
+                          lambda root: editor_areas(root, TASK, "Описание задачи"), {"editor": rgb})
+    ui.tap_when_ready("Цвет задачи")
+    ui.tap_when_ready("Фон")
+    ui.tap_when_ready(BY_THEME)
+    ui.tap_when_ready("Назад")
+    ui.wait_for_control(TASK)
+    cleared = task_color_rows()
+    assert cleared[:3] == saved[:3] and cleared[3] == ""
+    return {"accent": saved[2], "background": saved[3], "editor": preview, "home": home,
+            "reopened": reopened, "reset_preserved_accent": True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apk", type=Path, required=True)
@@ -301,11 +358,12 @@ def main():
     reset = note_rows()
     require_color(reset, "")
     assert all(reset[title][0] == saved[title][0] for title in reset), "Clearing the palette changed note identities"
+    task_palette = verify_task_background(dark=args.verify_app_presets)
     assert not any(path.name.endswith((".db", ".sqlite", ".sqlite3", "-wal", "-shm")) for path in ui.OUT.rglob("*"))
     result = {"api": api, "apk_sha256": hashlib.sha256(args.apk.read_bytes()).hexdigest(), "note_preset_labels": SWATCHES,
               "persisted_note_color": saved[MINT][1], "plain_note_color": saved[PLAIN][1],
               "same_opaque_light_fill": LIGHT_MINT, "home": home, "editor": editor, "reopened": reopened,
-              "app_presets": app_presets, "reset_to_app_theme": cleared}
+              "app_presets": app_presets, "reset_to_app_theme": cleared, "task_palette": task_palette}
     (ui.OUT / "note-theme-presets-proof.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
 
 

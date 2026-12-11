@@ -101,6 +101,8 @@ import com.notessync.app.ui.notes.EditorScaffold
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.ui.notes.files.InlineNoteFile
 import com.notessync.app.ui.notes.noteBackground
+import com.notessync.app.ui.notes.color
+import com.notessync.appearance.NoteBackgroundPreset
 import com.notessync.app.ui.notes.photos.InlineNotePhoto
 import com.notessync.app.ui.notes.tables.InlineNoteTable
 import kotlinx.coroutines.launch
@@ -548,11 +550,11 @@ fun NoteEditorScreen(
     EditorScaffold(
         imeInsets = imeInsets,
         containerColor = MaterialTheme.colorScheme.background.let { background ->
-            when {
-                !viewModel.isTask -> noteBackground(viewModel.noteColor, background, LocalGlassTheme.current.dark)
-                boardCard -> com.notessync.app.ui.board.boardTint(viewModel.taskColor, background, strength = .12f)
-                else -> background
-            }
+            val dark = LocalGlassTheme.current.dark
+            val base = if (boardCard && viewModel.isTask)
+                com.notessync.app.ui.board.boardTint(viewModel.taskColor, background, strength = .12f) else background
+            if (viewModel.isTask) NoteBackgroundPreset.forKey(viewModel.noteColor)?.color(dark) ?: base
+            else noteBackground(viewModel.noteColor, base, dark)
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {

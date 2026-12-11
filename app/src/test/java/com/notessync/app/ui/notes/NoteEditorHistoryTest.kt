@@ -61,7 +61,7 @@ class NoteEditorHistoryTest {
         val db = AppDatabase.get(app); val id = vm.currentNoteId
         val actions = com.notessync.app.notes.actions.NoteActions(app, db)
         actions.apply(setOf(id), com.notessync.app.notes.actions.NoteActions.Action.PIN)
-        text("Latest"); vm.chooseTaskColor("mint"); vm.saveNow()
+        text("Latest"); vm.chooseNoteBackground("mint"); vm.saveNow()
         assertTrue(db.noteDao().getById(id)!!.isPinned)
         assertEquals("mint", db.noteDao().getById(id)!!.noteColor)
         actions.apply(setOf(id), com.notessync.app.notes.actions.NoteActions.Action.TRASH)

@@ -22,7 +22,8 @@ internal data class EditorFields(
     val subtasks: List<Subtask>? = null,
     val drawing: String? = null,
     val attachments: AttachmentEdits = AttachmentEdits(),
-    val color: String? = null,
+    val taskColor: String? = null,
+    val noteColor: String? = null,
     val tags: List<String>? = null,
     val priority: Int? = null,
     val clocks: EditorClocks? = null,
@@ -34,7 +35,11 @@ internal data class EditorFields(
         subtasks?.let { Subtasks.checked(it) }
         drawing?.let { require(Drawings.decode(it).unsupported.isEmpty()) }
         require(attachments.added.size <= MAX_PENDING_ATTACHMENTS)
-        color?.let { require(it.isEmpty() || taskColorOptionOrNull(it) != null || (!isTask && NoteBackgroundPreset.forKey(it) != null)) }
+        taskColor?.let { require(isTask && (it.isEmpty() || taskColorOptionOrNull(it) != null)) }
+        noteColor?.let {
+            require(it.isEmpty() || NoteBackgroundPreset.forKey(it) != null ||
+                (!isTask && taskColorOptionOrNull(it) != null))
+        }
         tags?.let { require(it.all(String::isNotBlank)) }
         priority?.let { value -> require(TaskPriority.entries.any { it.value == value }) }
         reminder?.at?.let { require(it > System.currentTimeMillis()) }
