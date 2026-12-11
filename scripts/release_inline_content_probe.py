@@ -35,7 +35,7 @@ def fixture_png():
             + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
 
-def seed_photo(title):
+def seed_photo(title, expected_room=24):
     assert ui.adb("shell", "getprop", "ro.kernel.qemu").strip() == "1"
     assert ui.adb("shell", "id", "-u").strip() == "0"
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
@@ -59,7 +59,7 @@ def seed_photo(title):
         ui.adb("shell", "rm", "-f", upload)
         connection, remote_db, target = running.copy_database(Path(temp) / "room")
         with connection:
-            require_schema(connection, 24)
+            require_schema(connection, expected_room)
             parent, = connection.execute("SELECT id FROM notes WHERE title=? AND isDeleted=0", (title,)).fetchall()
             running.insert(connection, "attachments", {
                 "noteId": parent[0], "syncId": sync_id, "filePath": remote_photo, "mimeType": "image/png",
@@ -90,8 +90,8 @@ def assert_photo_bytes(fixture):
     assert hashlib.sha256(ui.adb("exec-out", "cat", path, binary=True)).hexdigest() == expected_digest
 
 
-def verify_inline_photo_and_background(title):
-    fixture = seed_photo(title)
+def verify_inline_photo_and_background(title, expected_room, named_backgrounds):
+    fixture = seed_photo(title, expected_room)
     status = ui.adb("shell", "am", "start", "-W", "-n", f"{ui.PACKAGE}/.MainActivity")
     assert re.search(r"(?m)^Status:\s*ok\s*$", status), status
     ui.wait_for_control("Новая заметка")
@@ -109,7 +109,8 @@ def verify_inline_photo_and_background(title):
     ui.tap_when_ready("Готово")
     ui.tap_when_ready("Действия")
     ui.tap_when_ready("Фон заметки")
-    ui.tap_when_ready("Обычные цвета")
+    if named_backgrounds:
+        ui.tap_when_ready("Обычные цвета")
     ui.tap_when_ready("Мятный")
     ui.wait_for_control(title)
     ui.snapshot("background-editor-mint", expected_package=ui.PACKAGE, required_text=title)
@@ -127,7 +128,7 @@ def verify_inline_photo_and_background(title):
     with tempfile.TemporaryDirectory(prefix="notels-inline-verify-") as temp:
         connection, _, _ = running.copy_database(Path(temp))
         try:
-            require_schema(connection, 24)
+            require_schema(connection, expected_room)
             geometry = connection.execute("SELECT displayWidthDp,displayHeightDp FROM attachments WHERE syncId=?",
                                           (fixture[0],)).fetchone()
             color = connection.execute("SELECT noteColor FROM notes WHERE title=? AND isDeleted=0", (title,)).fetchone()

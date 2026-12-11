@@ -93,13 +93,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apk", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--room-version", type=int, default=24)
     args = parser.parse_args()
     ui.OUT = args.output
     ui.OUT.mkdir(parents=True, exist_ok=True)
     ui.root_device()
     assert ui.adb("install", "-r", args.apk).strip().endswith("Success")
     installed = ui.adb("shell", "dumpsys", "package", ui.PACKAGE)
-    inline = int(re.search(r"(?m)^\s*versionCode=(\d+)\b", installed).group(1)) >= 110
+    version_code = int(re.search(r"(?m)^\s*versionCode=(\d+)\b", installed).group(1))
+    inline = version_code >= 110
     hierarchy = LiveHierarchy()
     fixture = caller.CallerFixture()
     try:
@@ -155,7 +157,8 @@ def main():
             ui.tap_when_ready("Назад")
             ui.wait_for_control("Новая заметка")
             result["inline_table_geometry_px"] = list(resized)
-            result["inline_photo_and_background"] = verify_inline_photo_and_background(TITLE)
+            result["inline_photo_and_background"] = verify_inline_photo_and_background(
+                TITLE, expected_room=args.room_version, named_backgrounds=version_code >= 114)
         (ui.OUT / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     finally:
         if fixture.temporary:

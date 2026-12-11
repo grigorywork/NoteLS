@@ -1,8 +1,10 @@
 import json,hashlib,tempfile,unittest
+from contextlib import closing
+import sqlite3
 from pathlib import Path
 from copy import deepcopy
 import corrective_outcomes as p
-from corrective_release_binding import assert_badging, bind, PIN
+from corrective_release_binding import assert_badging, bind, require_schema, PIN
 S=Path(__file__).parent
 class ActualUnsafeReleaseRejectionTest(unittest.TestCase):
     def fixture(self,name):
@@ -41,3 +43,17 @@ class ActualUnsafeReleaseRejectionTest(unittest.TestCase):
             self.assertEqual(22, assert_badging(badging)['room'])
             binding.write_text(json.dumps(newer | {'room': 21}))
             with self.assertRaises(AssertionError): bind(apk, binding)
+            latest = value | {'version': '1.10.93', 'code': 114, 'room': 26}
+            binding.write_text(json.dumps(latest))
+            self.assertEqual((latest['source'], latest['apk_sha256']), bind(apk, binding))
+            self.assertEqual(26, assert_badging(badging.replace("'97'", "'114'").replace("'1.10.74'", "'1.10.93'"))['room'])
+            binding.write_text(json.dumps(latest | {'room': 24}))
+            with self.assertRaises(AssertionError): bind(apk, binding)
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('PRAGMA user_version = 26')
+            db.execute('CREATE TABLE room_master_table(id INTEGER PRIMARY KEY, identity_hash TEXT)')
+            db.execute('INSERT INTO room_master_table VALUES(42, ?)', ('b71981405a3349c561335e713f65fae7',))
+            require_schema(db, 26)
+            with self.assertRaises(AssertionError): require_schema(db, 24)
+            db.execute('UPDATE room_master_table SET identity_hash = ?', ('0' * 32,))
+            with self.assertRaises(AssertionError): require_schema(db, 26)
