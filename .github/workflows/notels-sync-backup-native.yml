@@ -1,4 +1,4 @@
-name: NoteLS Android keyboard and backup restore retry
+name: NoteLS Android encrypted backup restore
 
 on:
   push:
@@ -9,67 +9,78 @@ permissions:
   actions: read
 
 jobs:
-  keyboard:
+  backup-restore:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 35
+            target: google_apis
+          - api: 28
+            target: default
     env:
-      TARGET_RUN: '48715351146'
-      EXPECTED_CHECKOUT: 'b2c8e1c2555018d305c0ffd3ea80b5c7250b192a'
-      EXPECTED_PRODUCT: '85a4b3dae0ae82c82fffdd464170d3eef3785bc2'
+      ANDROID_RUN: '48721725966'
+      EXPECTED_SOURCE: '7284611d90806396599f46baee160be643fc1709'
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Require completed tests, lint and APK creation for the exact target run
+      - name: Require successful Android checks for the exact source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
           import json, os, subprocess
           repo = os.environ['GITHUB_REPOSITORY']
-          endpoint = f"repos/{repo}/actions/runs/{os.environ['TARGET_RUN']}"
-          run = json.loads(subprocess.check_output(['gh', 'api', endpoint]))
-          assert run['status'] == 'completed' and run['head_repository']['full_name'] == repo
-          assert run['path'] == '.github/workflows/notels-sync-backup-target.yml'
-          assert run['head_sha'] == os.environ['EXPECTED_CHECKOUT']
-          subprocess.run(['git','merge-base','--is-ancestor',os.environ['EXPECTED_PRODUCT'],'HEAD'],check=True)
-          job, = json.loads(subprocess.check_output(['gh', 'api', endpoint + '/jobs']))['jobs']
-          steps = {step['name']: step['conclusion'] for step in job['steps']}
-          for name in ('Verify encrypted copies, restore rollback and attachment retries',
-                       'Lint and build the test APK', 'Bind the APK and generated schema'):
-              assert steps[name] == 'success', (name, steps[name])
+          run_id = os.environ['ANDROID_RUN']
+          run = json.loads(subprocess.check_output(['gh', 'api', f'repos/{repo}/actions/runs/{run_id}']))
+          assert run['path'] == '.github/workflows/android.yml' and run['conclusion'] == 'success'
+          assert run['head_repository']['full_name'] == repo and run['head_sha'] == os.environ['EXPECTED_SOURCE']
           PY
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ env.TARGET_RUN }}
-          name: backup-sync-target-reports
-          path: target-input
-      - name: Verify the identity of the already built APK
+          run-id: ${{ env.ANDROID_RUN }}
+          name: NoteLS-1.10.92-code113-cloud-debug-NOT-UPDATE
+          path: backup-input/build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.ANDROID_RUN }}
+          name: room-schemas
+          path: backup-input/schemas
+      - name: Bind the installed APK and Room schema to the source checks
+        id: bind
         run: |
           python3 - <<'PY'
-          import hashlib, json, os
+          import hashlib, json, os, shutil, subprocess
           from pathlib import Path
-          source = Path('target-input/backup-sync-evidence')
-          assert (source/'source.txt').read_text().strip() == os.environ['EXPECTED_CHECKOUT']
-          digests = {}
-          for line in (source/'SHA256SUMS').read_text().splitlines():
-              digest, name = line.split('  ', 1)
-              assert name in ('notels-debug.apk','room-25.json') and name not in digests
-              assert hashlib.sha256((source/name).read_bytes()).hexdigest() == digest
-              digests[name] = digest
-          assert set(digests) == {'notels-debug.apk','room-25.json'}
-          room = json.loads((source/'room-25.json').read_text())['database']
-          assert room['version'] == 25 and len(room['identityHash']) == 32
-          out = Path('backup-evidence')
-          out.mkdir()
-          (out/'input.json').write_text(json.dumps({'target_run': os.environ['TARGET_RUN'],
-              'source': os.environ['EXPECTED_PRODUCT'], 'checkout': os.environ['EXPECTED_CHECKOUT'],
-              'apk_sha256': digests['notels-debug.apk'], 'room_identity_hash': room['identityHash'],
+          folder = Path('backup-input')
+          build = folder / 'build'
+          apk, = build.glob('*.apk')
+          assert {path.name for path in build.iterdir()} == {apk.name, 'SHA256SUMS', 'README.txt'}
+          digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+          assert (build / 'SHA256SUMS').read_text().splitlines() == [digest + '  ' + apk.name]
+          source = os.environ['EXPECTED_SOURCE']
+          assert f'Источник: {source}' in (build / 'README.txt').read_text().splitlines()
+          tools = Path(os.environ['ANDROID_HOME']) / 'build-tools' / '35.0.0'
+          badging = subprocess.check_output([str(tools / 'aapt2'), 'dump', 'badging', str(apk)], text=True)
+          assert "package: name='com.notessync.app' versionCode='113' versionName='1.10.92'" in badging
+          assert "minSdkVersion:'26'" in badging and "targetSdkVersion:'35'" in badging and 'application-debuggable' in badging
+          schema, = (folder / 'schemas').rglob('com.notessync.app.data.local.AppDatabase/26.json')
+          room = json.loads(schema.read_text())['database']
+          assert room["version"] == 26 and len(room['identityHash']) == 32
+          shutil.copyfile(apk, folder / 'notels.apk')
+          shutil.copyfile(schema, folder / 'room-26.json')
+          evidence = Path('backup-evidence')
+          evidence.mkdir()
+          (evidence / 'input.json').write_text(json.dumps({
+              'android_run': os.environ['ANDROID_RUN'], 'source': source, 'debug_not_update': True,
+              'apk_sha256': digest, 'room_identity_hash': room['identityHash'],
           }, indent=2) + '\n')
           PY
       - name: Enable emulator KVM access
@@ -77,20 +88,20 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Create and restore an encrypted backup on Android 15
+      - name: Create an encrypted backup and restore it on Android API ${{ matrix.api }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
-          target: google_apis
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
           arch: x86_64
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
           script: >-
-            python3 scripts/release_backup_restore_probe.py --apk target-input/backup-sync-evidence/notels-debug.apk --output backup-evidence/api35
+            python3 scripts/release_backup_restore_probe.py --apk backup-input/notels.apk --output backup-evidence/api${{ matrix.api }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-backup-keyboard-retry-api35
+          name: android-backup-restore-api${{ matrix.api }}-emulator-evidence
           path: backup-evidence/
           if-no-files-found: warn
