@@ -1,0 +1,153 @@
+name: NoteLS backup and acknowledgement A/B
+
+on:
+  push:
+    branches: [codex/notels-post-audit-ab-20261211]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notels-ab-benchmark-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BASELINE: c073e75acc555544de2f129c4048f2e9e82f5757
+  TREATMENT: 5b44005e70df3639a5a3762af9ff842f9051b182
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run Android backup comparisons on one runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/benchmark-evidence"
+          mkdir "$evidence"
+          java -version > "$evidence/java.txt" 2>&1
+          src_file="$GITHUB_WORKSPACE/.github/ci/notels-ab/CloudOversizeBackupBenchmark.kt"
+          sha256sum "$src_file" > "$evidence/harness.sha256"
+          for label in baseline treatment; do
+            if [[ "$label" == baseline ]]; then source_sha=$BASELINE; else source_sha=$TREATMENT; fi
+            checkout="$RUNNER_TEMP/notels-$label"
+            git worktree add --detach "$checkout" "$source_sha"
+            git -C "$checkout" rev-parse HEAD > "$evidence/$label-source.txt"
+            install -D -m 0644 "$src_file" "$checkout/app/src/test/java/com/notessync/app/audit/CloudOversizeBackupBenchmark.kt"
+            (cd "$checkout" && python3 scripts/prepare_robolectric_runtime.py)
+          done
+          (
+            cd "$RUNNER_TEMP/notels-treatment"
+            ./gradlew :app:testDebugUnitTest --tests 'com.notessync.app.data.backup.*' :app:lintDebug \
+              --max-workers=2 --console=plain --no-daemon 2>&1 | tee "$evidence/android-regressions.log"
+            cp -a app/build/test-results/testDebugUnitTest "$evidence/android-regressions"
+            cp app/build/reports/lint-results-debug.xml "$evidence/android-lint.xml"
+          )
+          trial=0
+          for label in baseline treatment treatment baseline; do
+            trial=$((trial + 1))
+            output="$evidence/$trial-$label"
+            mkdir "$output"
+            (
+              cd "$RUNNER_TEMP/notels-$label"
+              export JAVA_TOOL_OPTIONS="-Dnotels.bench.backup.variant=$label -Dnotels.bench.backup.repetitions=2"
+              ./gradlew :app:testDebugUnitTest --rerun --tests 'com.notessync.app.audit.CloudOversizeBackupBenchmark' \
+                --max-workers=2 --console=plain --no-daemon 2>&1 | tee "$output/gradle.log"
+              cp app/build/test-results/testDebugUnitTest/TEST-com.notessync.app.audit.CloudOversizeBackupBenchmark.xml "$output/test.xml"
+            )
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-ab-android-backup
+          path: benchmark-evidence/
+          if-no-files-found: error
+
+  windows:
+    needs: backup
+    runs-on: windows-2022
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run desktop acknowledgement comparisons on one Windows runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = New-Item -ItemType Directory benchmark-evidence
+          java -version 2>&1 | Set-Content (Join-Path $evidence.FullName 'java.txt')
+          $sourceFile = (Resolve-Path .github/ci/notels-ab/DesktopDirtyAckBenchmark.kt).Path
+          (Get-FileHash $sourceFile -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content (Join-Path $evidence.FullName 'harness.sha256')
+          $init = Join-Path $env:RUNNER_TEMP 'notels-bench-test-heap.gradle'
+          'allprojects { tasks.withType(Test).configureEach { maxHeapSize = "2048m" } }' | Set-Content $init
+          $checkouts = @{}
+          foreach ($label in @('baseline', 'treatment')) {
+            $source = if ($label -eq 'baseline') { $env:BASELINE } else { $env:TREATMENT }
+            $checkout = Join-Path $env:RUNNER_TEMP "notels-$label"
+            git worktree add --detach $checkout $source
+            if ($LASTEXITCODE -ne 0) { throw "Failed to check out $label" }
+            git -C $checkout rev-parse HEAD | Set-Content (Join-Path $evidence.FullName "$label-source.txt")
+            Copy-Item $sourceFile (Join-Path $checkout 'desktop/src/test/kotlin/com/notessync/desktop/DesktopDirtyAckBenchmark.kt')
+            $checkouts[$label] = @{ path=$checkout; source=$source }
+          }
+          Push-Location ($checkouts['treatment'].path)
+          try {
+            .\gradlew.bat '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' -p desktop :test --tests com.notessync.desktop.WindowsPortTest --tests com.notessync.desktop.DesktopRestoreAutoSyncRegression --tests com.notessync.desktop.DesktopDirtyAcknowledgementTest --max-workers=2 --console=plain --no-daemon 2>&1 |
+              Tee-Object -FilePath (Join-Path $evidence.FullName 'windows-regressions.log')
+            if ($LASTEXITCODE -ne 0) { throw 'Desktop restore or acknowledgement regression failed' }
+            Copy-Item -Recurse desktop/build/test-results/test (Join-Path $evidence.FullName 'windows-regressions')
+          } finally {
+            Pop-Location
+          }
+          $trial = 0
+          foreach ($label in @('baseline', 'treatment', 'treatment', 'baseline', 'baseline', 'treatment')) {
+            $trial++
+            $checkout = $checkouts[$label]
+            $output = New-Item -ItemType Directory -Path (Join-Path $evidence.FullName "$trial-$label")
+            $report = Join-Path $output.FullName 'results.tsv'
+            $props = @(
+              "-Dnotels.bench.source=$($checkout.source)"
+              "-Dnotels.bench.variant=$label"
+              ('"-Dnotels.bench.report={0}"' -f $report)
+            )
+            if ($trial -le 4) {
+              $props += '-Dnotels.bench.warmups=0', '-Dnotels.bench.repeats=2'
+            } else {
+              $props += '-Dnotels.bench.observe.payload=true', '-Dnotels.bench.observe.dirty=true'
+            }
+            $env:JAVA_TOOL_OPTIONS = $props -join ' '
+            Push-Location $checkout.path
+            try {
+              .\gradlew.bat '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' -I $init -p desktop :test --rerun --tests com.notessync.desktop.DesktopDirtyAckBenchmark --max-workers=2 --console=plain --no-daemon 2>&1 |
+                Tee-Object -FilePath (Join-Path $output.FullName 'gradle.log')
+              if ($LASTEXITCODE -ne 0) { throw 'Desktop acknowledgement benchmark failed' }
+              Copy-Item desktop/build/test-results/test/TEST-com.notessync.desktop.DesktopDirtyAckBenchmark.xml (Join-Path $output.FullName 'test.xml')
+            } finally {
+              Pop-Location
+            }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-ab-windows-sync
+          path: benchmark-evidence/
+          if-no-files-found: error
