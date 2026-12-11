@@ -27,7 +27,7 @@ jobs:
           python3 scripts/prepare_robolectric_runtime.py
           ./gradlew :app:testDebugUnitTest \
             --tests '*NoteBackgroundTest' --tests '*AppColorPresetPreferencesTest' \
-            --tests '*Glass*Test' --tests '*NoteEditorHistoryTest' \
+            --tests '*AppPresetSchemeTest' --tests '*Glass*Test' --tests '*NoteEditorHistoryTest' \
             --tests '*EditorHistoryActionsTest' --tests '*BoardCardQueryTest' \
             --console=plain --max-workers=2 --no-daemon
       - name: Lint and package the debug APK
