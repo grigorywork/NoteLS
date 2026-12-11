@@ -151,11 +151,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git diff --exit-code "$APP_SOURCE" -- . ':!.github/ci/timed-audit/' ':!.github/workflows/notels-timed-audit.yml'
           mkdir -p audit-evidence
+          git_repo=(git -c "safe.directory=$GITHUB_WORKSPACE" -C "$GITHUB_WORKSPACE")
+          {
+            test "$("${git_repo[@]}" rev-parse HEAD)" = "$GITHUB_SHA"
+            "${git_repo[@]}" cat-file -e "$APP_SOURCE^{commit}"
+            "${git_repo[@]}" diff --exit-code "$APP_SOURCE" -- . ':!.github/ci/timed-audit/' ':!.github/workflows/notels-timed-audit.yml'
+          } 2>&1 | tee audit-evidence/source-check.log
           cp .github/ci/timed-audit/DesktopBackupStateAudit.kt audit-evidence/harness.kt
           cp audit-evidence/harness.kt desktop/src/test/kotlin/com/notessync/desktop/DesktopBackupStateAudit.kt
-          git rev-parse "$APP_SOURCE" > audit-evidence/source.txt
+          "${git_repo[@]}" rev-parse "$APP_SOURCE" > audit-evidence/source.txt
           sha256sum audit-evidence/harness.kt > audit-evidence/harness.sha256
           chown -R notels-audit:notels-audit "$GITHUB_WORKSPACE" "$GRADLE_USER_HOME"
       - name: Measure only completed Fedora scenario windows
