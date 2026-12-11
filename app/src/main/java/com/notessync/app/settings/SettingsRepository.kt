@@ -222,7 +222,7 @@ class SettingsRepository private constructor(context: Context) : SharedPreferenc
         photoResize = prefs.getBoolean("photo_resize", true),
         cameraCapture = prefs.getBoolean("camera_capture", true),
         audioRecording = prefs.getBoolean("audio_recording", true),
-        autoSyncEnabled = runCatching { prefs.getBoolean("auto_sync", true) }.getOrDefault(false),
+        autoSyncEnabled = runCatching { prefs.getBoolean(KEY_AUTO_SYNC, true) }.getOrDefault(false),
         aiEnabled = runCatching { prefs.getBoolean("ai_enabled", false) }.getOrDefault(false),
         quickTransformButton = runCatching { prefs.getBoolean("quick_transform_button", true) }.getOrDefault(true),
         aiProvider = enumPref("ai_provider", com.notessync.app.ai.AiProvider.LOCAL_RULES),
@@ -323,7 +323,13 @@ class SettingsRepository private constructor(context: Context) : SharedPreferenc
 
     fun setQuickTaskTime(value: Boolean) { prefs.edit().putBoolean("quick_task_time", value).apply(); _state.value = read() }
 
-    fun setAutoSyncEnabled(value: Boolean) { prefs.edit().putBoolean("auto_sync", value).apply(); _state.value = read() }
+    fun setAutoSyncEnabled(value: Boolean) { prefs.edit().putBoolean(KEY_AUTO_SYNC, value).apply(); _state.value = read() }
+
+    internal fun persistAutoSyncEnabled(value: Boolean): Boolean {
+        val saved = prefs.edit().putBoolean(KEY_AUTO_SYNC, value).commit()
+        _state.value = read()
+        return saved
+    }
 
     fun setAiEnabled(value: Boolean) { prefs.edit().putBoolean("ai_enabled", value).apply(); _state.value = read() }
     fun setQuickTransformButton(value: Boolean) { prefs.edit().putBoolean("quick_transform_button", value).apply(); _state.value = read() }
@@ -410,6 +416,7 @@ fun setFormattingBarPosition(value: FormattingBarPosition) { prefs.edit().putStr
 
     companion object {
         private const val PREFS = "settings"
+        private const val KEY_AUTO_SYNC = "auto_sync"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_APP_COLOR_PRESET = "app_color_preset"
         private const val KEY_FONT_SCALE = "font_scale"

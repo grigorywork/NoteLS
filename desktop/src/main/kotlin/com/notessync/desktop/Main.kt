@@ -109,7 +109,7 @@ fun main(args: Array<String>) {
             onDispose { nativeTray?.close() }
         }
         DesktopReminders(store, library, tray, settings.notifications)
-        DesktopAutoBackup(store, settings, active = !smoke)
+        val automaticBackupFailed = DesktopAutoBackup(store, settings, active = !smoke)
         Window(onCloseRequest = {
             if (settings.keepInTray && tray != null) visible = false else exitApplication()
         }, title = "NoteLS", icon = painterResource("notels-tray.png"), state = windowState, visible = visible) {
@@ -126,7 +126,8 @@ fun main(args: Array<String>) {
                         startBook = snapshot?.book?.takeIf { smokeView == "objects" || smokeView == "board" || dragSmoke || glassSmoke },
                         startObject = snapshot?.objectId?.takeIf { smokeView == "board" || dragSmoke || glassSmoke },
                         startDrawer = smokeView == "drawer", startSettings = smokeView == "settings" || settingsSmoke,
-                        boardGeometry = boardGeometry, settingsGeometry = settingsGeometry, automatic = automatic)
+                        boardGeometry = boardGeometry, settingsGeometry = settingsGeometry, automatic = automatic,
+                        automaticBackupFailed = automaticBackupFailed)
                 }
             }
             if (smoke) LaunchedEffect(window) {

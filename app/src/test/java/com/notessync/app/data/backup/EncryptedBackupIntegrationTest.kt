@@ -164,7 +164,8 @@ class EncryptedBackupIntegrationTest {
             BackupEncryptedIO.read(auto.file.inputStream(), lease) { it.readBytes() }
         }
         val legacy = File(auto.file.parentFile, "notels-auto-old.zip").apply { writeBytes(rawZip); setLastModified(1234567) }
-        val output = ByteArrayOutputStream(); BackupManager.exportCopy(app, legacy, output)
+        val legacyId = BackupManager.localBackups(app).single { it.file == legacy }.exportId
+        val output = ByteArrayOutputStream(); assertTrue(BackupManager.exportLocalCopy(app, legacyId) { output })
         assertArrayEquals(BackupEnvelopeCodec.MAGIC, output.toByteArray().copyOf(8))
         assertArrayEquals(rawZip, legacy.readBytes()) // Export does not destroy the local source.
         assertEquals(1, BackupManager.protectLocalCopies(app)); assertEquals(1234567L, legacy.lastModified())

@@ -4,6 +4,7 @@ internal fun MutableMap<String, String>.addBackupSecurityEnglish() {
     put("Слишком много файлов в копии", "Too many files in the backup")
     put("Слишком большой объём резервной копии", "The backup is too large")
     put("Сначала задайте пароль резервных копий", "Set a backup password first")
+    put("Эта локальная копия больше недоступна", "This local backup is no longer available")
     put("Это не зашифрованная копия NoteLS", "This is not an encrypted NoteLS backup")
     put("Не удалось прочитать защиту копий", "Could not read backup protection settings")
     put("Операция не выполнена. Проверьте пароль или файл и повторите.", "Operation failed. Check the password or file and try again.")

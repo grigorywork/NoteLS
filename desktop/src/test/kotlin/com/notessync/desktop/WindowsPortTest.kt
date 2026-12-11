@@ -1,6 +1,7 @@
 package com.notessync.desktop
 
 import androidx.compose.ui.graphics.Color
+import com.notessync.app.data.backup.crypto.BackupIdentity
 import com.notessync.app.notes.board.BoardColumnRole
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardRevision
@@ -45,6 +46,7 @@ import java.net.Socket
 import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.sql.DriverManager
+import java.sql.SQLException
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -54,6 +56,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -321,7 +324,8 @@ class WindowsPortTest {
             val commands = WorkspaceCommands(desktop)
             val source = directory.resolve("fixture.png")
             assertTrue(ImageIO.write(BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB), "png", source.toFile()))
-            val settings = DesktopSettings(animations = false, accent = AccentColor.GREEN)
+            val settings = DesktopSettings(animations = false, accent = AccentColor.GREEN,
+                colorPreset = AppColorPreset.PLUM_EVENING.name)
             desktop.edit { it.copy(preferences = settings) }
             val id = commands.saveNote(null, null, null, false, "Original", "", null,
                 fields = EditorFields(attachments = AttachmentEdits(added = listOf(source))))
@@ -337,6 +341,8 @@ class WindowsPortTest {
             val meta = original.attachments.single()
             commands.saveNote(original, null, null, false, "Edited", "", null,
                 fields = EditorFields(attachments = AttachmentEdits(removed = setOf(meta.syncId))))
+            desktop.edit { it.copy(preferences = it.settings.copy(accent = AccentColor.TEAL,
+                colorPreset = AppColorPreset.MINT_MIST.name)) }
             val changed = desktop.current
             assertFalse(Files.exists(desktop.files.resolve(meta.sha256)))
             assertFails { backup.restore(archive, "incorrect test password".toCharArray()) }
@@ -344,7 +350,7 @@ class WindowsPortTest {
             assertEquals(changed, desktop.current)
             assertEquals(0L, Files.list(desktop.files).use { it.count() })
             backup.restore(archive, password)
-            assertEquals(expected, desktop.current)
+            assertEquals(expected.copy(preferences = settings.copy(colorPreset = AppColorPreset.MINT_MIST.name)), desktop.current)
             assertContentEquals(Files.readAllBytes(source), Files.readAllBytes(desktop.files.resolve(meta.sha256)))
         }
     }
@@ -365,6 +371,51 @@ class WindowsPortTest {
         manager.restore(archives.last(), password)
         assertEquals("Saved", desktop.current.notes.getValue(id).title)
         assertTrue(desktop.current.settings.autoBackupConfiguredAt > 0)
+    }
+
+    @Test fun automaticBackupRetainsMigratedRecipientAndScheduleWhenConfigurationFails() {
+        val path = folder.newFolder().toPath()
+        val output = folder.newFolder().toPath()
+        val manual = output.resolve("manual${DesktopBackup.SUFFIX}")
+        val legacyPassword = "legacy backup fixture".toCharArray()
+        val legacyProfile = Json.encodeToString(BackupIdentity.serializer(), BackupIdentity.create(legacyPassword, rounds = 100_000))
+        val profilePath = path.resolve("backup-protection.json")
+        Files.writeString(profilePath, legacyProfile)
+        val database = "jdbc:sqlite:${path.resolve("library.sqlite3")}"
+        val copies = path.resolve(DesktopBackup.AUTOMATIC_DIR)
+
+        val expected = DesktopStore(path).use { desktop ->
+            val commands = WorkspaceCommands(desktop)
+            commands.saveNote(null, null, null, false, "Legacy copy fixture", "", null)
+            desktop.edit { it.copy(preferences = it.settings.copy(autoBackupConfiguredAt = 1L)) }
+            val manager = DesktopBackup(desktop)
+            manager.createAutomatic()
+            val before = desktop.current.settings
+            DriverManager.getConnection(database).use { connection ->
+                connection.createStatement().use { query ->
+                    query.executeQuery("SELECT profile FROM desktop_backup_protection WHERE id = 1").use {
+                        assertTrue(it.next())
+                        assertEquals(legacyProfile, it.getString(1))
+                    }
+                    query.executeUpdate("""CREATE TRIGGER test_unavailable_backup_profile BEFORE INSERT ON desktop_backup_protection
+                        BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END""")
+                }
+            }
+            assertFailsWith<SQLException> { manager.save(manual, "replacement backup fixture".toCharArray(), useForAutomatic = true) }
+            assertEquals(before, desktop.current.settings)
+            assertEquals(legacyProfile, Files.readString(profilePath))
+            before
+        }
+
+        DesktopStore(path).use { desktop ->
+            assertEquals(expected, desktop.current.settings)
+            val manager = DesktopBackup(desktop)
+            val existing = Files.list(copies).use { it.toList().toSet() }
+            manager.createAutomatic()
+            val next = Files.list(copies).use { it.toList().toSet() }.minus(existing).single()
+            manager.restore(next, legacyPassword)
+            assertEquals("Legacy copy fixture", desktop.current.notes.values.single().title)
+        }
     }
 
     @Test fun savesNotesAndReopensWithoutCreatingAnotherIdentity() {

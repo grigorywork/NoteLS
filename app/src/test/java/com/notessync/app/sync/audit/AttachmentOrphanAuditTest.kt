@@ -65,11 +65,26 @@ class AttachmentOrphanAuditTest {
         assertEquals(replacement,db.noteDao().getById(f.note.id))
         assertFalse(File(f.row.filePath).exists());assertTrue(staging().isEmpty())
     }
+    @Test fun `new bytes with the same attachment identity survive an older pending stream`() = runBlocking<Unit> {
+        val f = fixture()
+        val source = RoomSyncDataSource(app, db)
+        val newer = "New verified content".toByteArray()
+        source.receiveAttachment(f.meta).use { sink ->
+            sink.output.write(bytes)
+            val path = File(folder, "newer-${f.row.syncId}").apply { writeBytes(newer) }
+            val row = f.row.copy(filePath = path.absolutePath, sizeBytes = newer.size.toLong(), previewRevision = 1)
+            db.attachmentDao().upsert(row)
+            sink.commit()
+            assertEquals(row, db.attachmentDao().getBySyncId(f.row.syncId))
+            assertArrayEquals(newer, path.readBytes())
+        }
+        assertTrue(staging().isEmpty())
+    }
     @Test fun `unchanged live ownership publishes the exact verified payload and keeps the parent intact`()=runBlocking<Unit> {
         val f=fixture();val source=RoomSyncDataSource(app,db)
         source.receiveAttachment(f.meta).use {sink ->sink.output.write(bytes);sink.commit()}
-        assertArrayEquals(bytes,File(f.row.filePath).readBytes())
         val row=db.attachmentDao().getBySyncId(f.row.syncId)!!
+        assertArrayEquals(bytes,File(row.filePath).readBytes())
         assertEquals(f.note.id,row.noteId);assertEquals(bytes.size.toLong(),row.sizeBytes)
         assertEquals(f.note,db.noteDao().getById(f.note.id));assertTrue(staging().isEmpty())
     }

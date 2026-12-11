@@ -6,6 +6,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -25,6 +26,25 @@ class BackupArchiveTest {
         return output.toByteArray()
     }
     private fun extract(bytes: ByteArray) = BackupArchive.extract(ByteArrayInputStream(bytes), temporary.newFolder())
+
+    @Test fun `startup drops abandoned live snapshots and extracted copies from the private cache`() {
+        val cache = temporary.newFolder()
+        val snapshot = cache.resolve("snapshot-${UUID.randomUUID()}").apply { mkdir() }
+        snapshot.resolve(BackupArchive.DATABASE).writeBytes(database)
+        val restore = cache.resolve("restore-${UUID.randomUUID()}").apply { mkdir() }
+        restore.resolve("attachments").apply { mkdir() }.resolve("photo").writeText("temporary")
+        val imported = cache.resolve("restore-imported.zip").apply { writeText("imported") }
+        val similarlyNamed = cache.resolve("restore-${UUID.randomUUID()}").apply { writeText("cache file") }
+        val backup = temporary.newFile("kept.nlsbackup").apply { writeText("stored") }
+
+        BackupStaging.removeAbandoned(cache)
+
+        assertFalse(snapshot.exists())
+        assertFalse(restore.exists())
+        assertEquals("imported", imported.readText())
+        assertEquals("cache file", similarlyNamed.readText())
+        assertEquals("stored", backup.readText())
+    }
 
     @Test fun `v1 backup preserves database and nested photo bytes`() {
         val folder = temporary.newFolder()

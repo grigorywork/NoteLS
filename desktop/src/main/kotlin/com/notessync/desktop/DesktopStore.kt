@@ -90,6 +90,23 @@ internal class DesktopStore(val directory: Path) : Closeable {
     }
 
     @Synchronized
+    fun configureAutomaticBackup(profile: String, createdAt: Long) {
+        check(!closed)
+        val before = state.value
+        val settings = before.settings
+        val after = before.copy(preferences = settings.copy(
+            autoBackupConfiguredAt = nextTime(settings.autoBackupConfiguredAt), lastAutoBackupAt = createdAt))
+        database.save(before, after, backupProfile = profile)
+        state.value = after
+    }
+
+    @Synchronized
+    fun automaticBackupProfile(loadLegacy: () -> String): String {
+        check(!closed)
+        return database.readAutomaticBackupProfile() ?: loadLegacy().also(database::importAutomaticBackupProfile)
+    }
+
+    @Synchronized
     fun publishAttachment(meta: AttachmentDto, staged: Path, destination: Path) {
         check(!closed)
         require(staged.parent == files && destination.parent == files && destination.fileName.toString() == meta.sha256)

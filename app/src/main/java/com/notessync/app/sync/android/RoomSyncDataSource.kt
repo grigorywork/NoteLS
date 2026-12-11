@@ -44,6 +44,8 @@ import java.io.BufferedOutputStream
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.File
+import java.lang.ref.ReferenceQueue
+import java.lang.ref.WeakReference
 import java.util.UUID
 
 /** Реализация [SyncDataSource] поверх Room и файлового хранилища вложений. */
@@ -59,11 +61,28 @@ class RoomSyncDataSource(
     private val attachmentsDir = File(context.filesDir, "attachments")
     private val incomingDir = File(attachmentsDir, ".sync-incoming")
     private val sweptIncoming = java.util.concurrent.atomic.AtomicBoolean(false)
+    // A queued retry keeps its authorization until its descriptor is released by the session.
+    private val releasedRetries = ReferenceQueue<AttachmentDto>()
+    private val retainedRetries = HashMap<RetryKey, AttachmentEntity>()
     override val changeStagingDirectory = File(context.cacheDir, "sync-changes")
 
     private data class CapturedNote(val note: NoteEntity, val notebook: String?, val tags: List<String>,
         val files: List<AttachmentEntity>, val diary: Boolean, val subtasks: List<com.notessync.app.notes.subtasks.Subtask>,
         val drawing: String)
+
+    private class RetryKey(meta: AttachmentDto, queue: ReferenceQueue<AttachmentDto>? = null) :
+        WeakReference<AttachmentDto>(meta, queue) {
+        private val identity = System.identityHashCode(meta)
+        override fun hashCode(): Int = identity
+        override fun equals(other: Any?): Boolean =
+            this === other || (other is RetryKey && get()?.let { it === other.get() } == true)
+    }
+
+    private fun retainedRetry(meta: AttachmentDto, row: AttachmentEntity? = null): AttachmentEntity? =
+        synchronized(retainedRetries) {
+            while (true) retainedRetries.remove(releasedRetries.poll() as? RetryKey ?: break)
+            if (row == null) retainedRetries[RetryKey(meta)] else retainedRetries.put(RetryKey(meta, releasedRetries), row)
+        }
 
     override suspend fun ensureSyncIds() {
         // UPDATE preserves dependent rows; INSERT OR REPLACE would cascade-delete attachments/tags.
@@ -168,10 +187,12 @@ class RoomSyncDataSource(
     }
 
     private suspend fun transportNotes(captured: List<CapturedNote>): List<NoteDto> =
-        captured.map { row ->
+        captured.mapNotNull { row ->
             currentCoroutineContext().ensureActive()
-            row.note.toDto(row.notebook, row.tags, row.files.mapNotNull { it.toDto(row.note.syncId) },
-                row.diary, row.subtasks, row.drawing)
+            val files = if (row.note.isPurged) emptyList() else row.files.mapNotNull { it.toDto(row.note.syncId) }
+            // A missing payload is not an attachment removal. Do not offer or acknowledge a partial note.
+            if (!row.note.isPurged && files.size != row.files.size) null
+            else row.note.toDto(row.notebook, row.tags, files, row.diary, row.subtasks, row.drawing)
         }
 
     override suspend fun applyChanges(changes: ChangeSet): ApplyStats =
@@ -297,7 +318,19 @@ class RoomSyncDataSource(
         val missing = changes.notes.flatMap { dto ->
             if (dto.attachments.isEmpty()) return@flatMap emptyList()
             val version = db.noteDao().getSyncNoteState(dto.syncId)
-            if (version == null || version.isPurged || version.updatedAt != dto.updatedAt) return@flatMap emptyList()
+            if (version == null || version.isPurged || version.updatedAt < dto.updatedAt) return@flatMap emptyList()
+            if (version.updatedAt > dto.updatedAt) {
+                // A later local edit may keep an interrupted transfer's placeholder. Only the exact
+                // retained empty slot can be filled from the older snapshot, without merging its fields.
+                val rows = db.attachmentDao().getByNoteId(version.id).groupBy { it.syncId }
+                return@flatMap dto.attachments.mapNotNull { meta ->
+                    val row = rows[meta.syncId]?.singleOrNull() ?: return@mapNotNull null
+                    val slot = pendingAttachmentFile(meta)
+                    if (row.filePath != slot.absolutePath || slot.exists() || row.mimeType != meta.mimeType ||
+                        row.sizeBytes != meta.sizeBytes || row.displayName != meta.displayName) return@mapNotNull null
+                    meta.copy().also { retainedRetry(it, row) }
+                }
+            }
             dto.attachments.filter { meta ->
                 val path = db.attachmentDao().findOwnedSyncFile(meta.syncId, meta.noteSyncId) ?: return@filter false
                 val file = File(path)
@@ -386,7 +419,7 @@ class RoomSyncDataSource(
                     id = old?.id ?: 0,
                     syncId = meta.syncId,
                     noteId = localId,
-                    filePath = old?.filePath ?: attachmentFile(meta.syncId).absolutePath,
+                    filePath = old?.filePath?.takeIf { File(it).isFile } ?: pendingAttachmentFile(meta).absolutePath,
                     mimeType = meta.mimeType,
                     sizeBytes = meta.sizeBytes,
                     createdAt = old?.createdAt ?: System.currentTimeMillis(),
@@ -461,6 +494,17 @@ class RoomSyncDataSource(
     override suspend fun receiveAttachment(meta: AttachmentDto): SyncAttachmentSink = withContext(Dispatchers.IO) {
         currentCoroutineContext().ensureActive()
         SyncLimits.attachment(meta)
+        val attachments = db.attachmentDao()
+        val retry = retainedRetry(meta)
+        val expected = db.withTransaction {
+            val owner = db.noteDao().findUnpurgedNoteId(meta.noteSyncId) ?: return@withTransaction null
+            val row = attachments.getBySyncId(meta.syncId)?.takeIf { it.noteId == owner } ?: return@withTransaction null
+            if (retry != null && (row != retry || File(row.filePath).exists())) return@withTransaction null
+            if (File(row.filePath).name.startsWith("await-${row.syncId}-") &&
+                (row.filePath != pendingAttachmentFile(meta).absolutePath || row.mimeType != meta.mimeType ||
+                    row.sizeBytes != meta.sizeBytes)) return@withTransaction null
+            row
+        }
         check(incomingDir.isDirectory || incomingDir.mkdirs()) { "Cannot prepare sync file" }
         if (sweptIncoming.compareAndSet(false, true)) {
             val cutoff = System.currentTimeMillis() - 30L * 60 * 1000
@@ -473,24 +517,29 @@ class RoomSyncDataSource(
             currentCoroutineContext().ensureActive()
             withContext(Dispatchers.IO + NonCancellable) {
                 raw.fd.sync(); output.close()
-                val attachments = db.attachmentDao()
-                var detachedFile: File? = null
+                var destination: File? = null
                 var committed = false
                 try {
-                    db.withTransaction {
-                        val parentId = db.noteDao().findUnpurgedNoteId(meta.noteSyncId) ?: return@withTransaction
-                        val row = attachments.getBySyncId(meta.syncId) ?: return@withTransaction
-                        if (row.noteId != parentId) return@withTransaction
-                        // Copies can share the original path, including a path named after this row's UUID.
-                        val file = if (attachments.hasOtherFileReference(row.filePath, row.id)) {
-                            File.createTempFile("sync-", ".attachment", attachmentsDir).also { detachedFile = it }
-                        } else File(row.filePath)
+                    val previousPath = db.withTransaction {
+                        val owner = db.noteDao().findUnpurgedNoteId(meta.noteSyncId) ?: return@withTransaction null
+                        val row = attachments.getBySyncId(meta.syncId) ?: return@withTransaction null
+                        if (expected == null || row.id != expected.id || row.noteId != owner || row.noteId != expected.noteId ||
+                            row.filePath != expected.filePath || row.mimeType != expected.mimeType ||
+                            row.sizeBytes != expected.sizeBytes || row.previewRevision != expected.previewRevision) return@withTransaction null
+                        if (retry != null && File(row.filePath).exists()) return@withTransaction null
+                        // A fresh sibling keeps prior bytes available until the exact owner's row commits.
+                        val file = File.createTempFile("sync-", ".attachment", attachmentsDir).also { destination = it }
                         check(pending.renameTo(file)) { "Cannot publish sync file" }
-                        attachments.updateFile(meta.syncId, file.absolutePath, meta.sizeBytes)
+                        attachments.upsert(row.copy(filePath = file.absolutePath, sizeBytes = meta.sizeBytes,
+                            previewRevision = if (row.previewRevision == Long.MAX_VALUE) 0 else row.previewRevision + 1))
+                        row.filePath
                     }
                     committed = true
+                    if (previousPath != null && File(previousPath).isFile) runCatching {
+                        db.withTransaction { NoteActions.deleteUnreferencedFiles(context, db, listOf(previousPath)) }
+                    }
                 } finally {
-                    if (!committed) detachedFile?.delete()
+                    if (!committed) destination?.delete()
                 }
             }
         }, cleanup = { pending.delete() })
@@ -526,6 +575,9 @@ class RoomSyncDataSource(
         require(SAFE_ATTACHMENT_ID.matches(syncId)) { uiText("Некорректный syncId вложения") }
         return File(attachmentsDir, syncId)
     }
+
+    private fun pendingAttachmentFile(meta: AttachmentDto): File =
+        File(attachmentsDir, "await-${meta.syncId}-${meta.sha256}")
 
     private fun NotebookEntity.toDto(boardPayload: String? = null) = NotebookDto(
         syncId = syncId,
@@ -584,12 +636,14 @@ class RoomSyncDataSource(
     private suspend fun AttachmentEntity.toDto(noteSyncId: String): AttachmentDto? = withContext(Dispatchers.IO) {
         val file = File(filePath)
         if (!file.isFile) return@withContext null
-        require(file.length() <= SyncLimits.ATTACHMENT_BYTES) { "Attachment too large" }
+        val length = file.length()
+        require(length <= SyncLimits.ATTACHMENT_BYTES) { "Attachment too large" }
+        if (displayName != null && length != sizeBytes) return@withContext null
         AttachmentDto(
             syncId = syncId,
             noteSyncId = noteSyncId,
             mimeType = mimeType,
-            sizeBytes = file.length(),
+            sizeBytes = length,
             sha256 = attachmentDigest(file),
             displayWidthDp = displayWidthDp, displayHeightDp = displayHeightDp,
             displayName = attachmentDisplayName(displayName)

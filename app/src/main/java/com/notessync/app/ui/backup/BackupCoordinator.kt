@@ -9,7 +9,6 @@ import com.notessync.app.data.backup.crypto.*
 import com.notessync.app.i18n.uiText
 import com.notessync.app.settings.SettingsRepository
 import kotlinx.coroutines.*
-import java.io.File
 import javax.crypto.Cipher
 
 internal enum class BackupPasswordMode { SETUP, CHANGE, UNLOCK, ENROLL }
@@ -35,7 +34,6 @@ internal class BackupCoordinator(context: Context, private val scope: CoroutineS
     private var access: BackupAccess? = null
     private var generation = 0L
     private var active = true
-    var exportFile: File? = null
 
     suspend fun refresh() {
         try {
@@ -66,12 +64,11 @@ internal class BackupCoordinator(context: Context, private val scope: CoroutineS
         settings.setLastBackupAt(System.currentTimeMillis())
         message(uiText("Бэкап сохранён"))
     }
-    fun export(uri: Uri, file: File) = task {
-        withContext(Dispatchers.IO) {
-            context.contentResolver.openOutputStream(uri, "wt")?.use { BackupManager.exportCopy(context, file, it) }
-                ?: error("Output unavailable")
+    fun export(uri: Uri, id: String?) = task {
+        val saved = id != null && BackupManager.exportLocalCopy(context, id) {
+            context.contentResolver.openOutputStream(uri, "wt")
         }
-        message(uiText("Копия сохранена в выбранную папку"))
+        message(uiText(if (saved) "Копия сохранена в выбранную папку" else "Эта локальная копия больше недоступна"))
     }
     fun select(uri: Uri) = task {
         val token = ++generation

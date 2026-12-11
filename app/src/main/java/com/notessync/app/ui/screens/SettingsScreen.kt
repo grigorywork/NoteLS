@@ -49,7 +49,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.notessync.app.BuildConfig
-import com.notessync.app.data.backup.BackupManager
 import com.notessync.app.settings.SettingsRepository
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -74,10 +73,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenSync: () -> Unit, initialGroup: Str
     LaunchedEffect(state.lastAutoBackupAt, backup.showCopies, expandedGroup) {
         if (expandedGroup == "backup" || backup.showCopies) backup.refresh()
     }
-    val exportCopyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-        val file = backup.exportFile; backup.exportFile = null
-        if (uri != null && file != null) backup.export(uri, file)
-    }
+    val exportCopy = rememberLocalBackupExport(backup::export)
     val createBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) backup.create(uri)
     }
@@ -177,8 +173,5 @@ fun SettingsScreen(onBack: () -> Unit, onOpenSync: () -> Unit, initialGroup: Str
         }
     }
 
-    BackupDialogs(backup) { file ->
-        backup.exportFile = file
-        exportCopyLauncher.launch(BackupManager.suggestedFileName())
-    }
+    BackupDialogs(backup, exportCopy)
 }

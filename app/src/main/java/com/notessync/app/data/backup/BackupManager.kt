@@ -37,7 +37,7 @@ import java.util.zip.ZipOutputStream
 /** Finite, event-driven work only: no service, repeating job, wake lock or polling timer. */
 object BackupManager {
     data class BackupInfo(val createdAt: Long, val noteCount: Long, val dbVersion: Int, val encrypted: Boolean = false)
-    data class LocalBackup(val file: File, val info: BackupInfo)
+    data class LocalBackup(val file: File, val info: BackupInfo, val exportId: String)
     private val operation = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val revision = AtomicLong(0)
@@ -55,6 +55,12 @@ object BackupManager {
 
     fun requestAutoBackup(context: Context, afterNote: Boolean) {
         automaticQueue.request(context.applicationContext, afterNote)
+    }
+
+    internal fun removeAbandonedStagingOnStartup(context: Context) {
+        val app = context.applicationContext
+        // A new operation may start while this I/O task is queued. Share its lock.
+        scope.launch { operation.withLock { BackupStaging.removeAbandoned(app.cacheDir) } }
     }
 
     private suspend fun <T> snapshotOperation(context: Context, action: suspend () -> T): T {
@@ -138,10 +144,12 @@ object BackupManager {
     }
 
     suspend fun localBackups(context: Context): List<LocalBackup> = withContext(Dispatchers.IO) {
-        autoDirectories(context).flatMap { it.listFiles().orEmpty().toList() }
-            .filter { it.isFile && it.name.startsWith("notels-auto-") && it.extension in setOf("zip", "nlsbackup") }
-            .sortedByDescending { it.lastModified() }
-            .mapNotNull { file -> inspect(context, Uri.fromFile(file))?.let { LocalBackup(file, it) } }
+        autoDirectories(context).flatMapIndexed { index, directory ->
+            directory.listFiles().orEmpty().filter(::isLocalBackupFile).map { index to it }
+        }.sortedByDescending { (_, file) -> file.lastModified() }
+            .mapNotNull { (index, file) ->
+                inspect(context, Uri.fromFile(file))?.let { LocalBackup(file, it, "$index/${file.name}") }
+            }
             .take(5)
     }
 
@@ -149,9 +157,7 @@ object BackupManager {
         val pause = com.notessync.app.sync.auto.AutomaticSyncRuntime.existing(context)?.pauseManual()
             ?: com.notessync.app.sync.core.SyncWorkGate.pauseAutomatic()
         try {
-            val result = com.notessync.app.sync.core.SyncWorkGate.transfer(automatic = false) { restoreData(context, uri, access) }
-            if (result.isSuccess) SettingsRepository.get(context).setAutoSyncEnabled(false)
-            result
+            com.notessync.app.sync.core.SyncWorkGate.transfer(automatic = false) { restoreData(context, uri, access) }
         } finally { pause.close() }
     }
 
@@ -159,7 +165,7 @@ object BackupManager {
         operation.withLock {
             val temp = File(context.cacheDir, "restore-${UUID.randomUUID()}")
             val incoming = File(context.filesDir, "attachments/restored-${UUID.randomUUID()}")
-            var committed = false
+            var preserveIncoming = false
             try {
                 check(temp.mkdirs()) { uiText("Не удалось подготовить восстановление") }
                 val job = currentCoroutineContext()
@@ -230,15 +236,27 @@ object BackupManager {
                     ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getLong(0)) } }
                     com.notessync.app.reminders.AlarmReconciler.requireRecovery(context)
                     currentCoroutineContext().ensureActive()
-                    live.runInTransaction {
-                        val target = live.openHelper.writableDatabase
-                        tables.asReversed().forEach { target.execSQL("DELETE FROM `$it`") }
-                        tables.forEach { BackupTableCopy.copy(packed, target, it) { job.ensureActive() } }
-                        // Local numeric IDs may now belong to different protected notebooks.
-                        com.notessync.app.notes.diary.DiarySession.lock()
-                        com.notessync.app.security.ProtectionSession.lockAll()
+                    val settings = SettingsRepository.get(context)
+                    val autoSyncWasEnabled = settings.state.value.autoSyncEnabled
+                    try {
+                        // A restart after the database commit must not publish the restored data automatically.
+                        check(settings.persistAutoSyncEnabled(false)) { uiText("Не удалось подготовить восстановление") }
+                        live.runInTransaction {
+                            job.ensureActive()
+                            val target = live.openHelper.writableDatabase
+                            tables.asReversed().forEach { target.execSQL("DELETE FROM `$it`") }
+                            tables.forEach { BackupTableCopy.copy(packed, target, it) { job.ensureActive() } }
+                            // Local numeric IDs may now belong to different protected notebooks.
+                            com.notessync.app.notes.diary.DiarySession.lock()
+                            com.notessync.app.security.ProtectionSession.lockAll()
+                            preserveIncoming = true
+                        }
+                    } finally {
+                        if (autoSyncWasEnabled && !preserveIncoming) {
+                            // Room never marked a failed body successful. A failure during commit is uncertain.
+                            settings.persistAutoSyncEnabled(true)
+                        }
                     }
-                    committed = true
                     // Only after commit may files referenced by the old DB be removed.
                     // Nonessential refresh failures must not report a successful restore as failed.
                     runCatching {
@@ -257,7 +275,7 @@ object BackupManager {
             } catch (cancel: CancellationException) { throw cancel }
             catch (error: Exception) { Result.failure(error) }
             finally {
-                if (!committed) incoming.deleteRecursively()
+                if (!preserveIncoming) incoming.deleteRecursively()
                 temp.deleteRecursively()
             }
         }
@@ -340,17 +358,34 @@ object BackupManager {
         BackupProtection(context).configure(oldPassword, password)
         Unit
     }
-    suspend fun exportCopy(context: Context, file: File, output: OutputStream) = withContext(Dispatchers.IO) {
+    internal suspend fun exportLocalCopy(context: Context, id: String, openOutput: () -> OutputStream?): Boolean = withContext(Dispatchers.IO) {
         operation.withLock {
+            val index = id.substringBefore('/').toIntOrNull() ?: return@withLock false
+            val name = id.substringAfter('/', "")
+            if (name.isBlank() || '/' in name || '\\' in name) return@withLock false
+            val root = autoDirectories(context).getOrNull(index)?.canonicalFile ?: return@withLock false
+            val file = File(root, name).canonicalFile
+            if (file.parentFile != root || file.name != name || !isLocalBackupFile(file)) return@withLock false
+            val info = inspect(context, Uri.fromFile(file)) ?: return@withLock false
             val identity = BackupProtection(context).current() ?: error(uiText("Сначала задайте пароль резервных копий"))
             val job = currentCoroutineContext()
             file.inputStream().buffered().use { input ->
-                if (BackupEncryptedIO.encrypted(input)) BackupEncryptedIO.copy(input, output) { job.ensureActive() }
-                else BackupEncryptedIO.write(output, identity, createdAt = legacyCreatedAt(file),
-                    checkCancelled = { job.ensureActive() }) { BackupEncryptedIO.copy(input, it) { job.ensureActive() } }
+                val encrypted = BackupEncryptedIO.encrypted(input)
+                if (encrypted != info.encrypted) return@withLock false
+                job.ensureActive()
+                val target = openOutput() ?: error("Output unavailable")
+                target.use { output ->
+                    if (encrypted) BackupEncryptedIO.copy(input, output) { job.ensureActive() }
+                    else BackupEncryptedIO.write(output, identity, createdAt = info.createdAt,
+                        checkCancelled = { job.ensureActive() }) { BackupEncryptedIO.copy(input, it) { job.ensureActive() } }
+                }
             }
+            true
         }
     }
+
+    private fun isLocalBackupFile(file: File): Boolean = file.isFile && file.name.startsWith("notels-auto-") &&
+        (file.extension == "zip" || file.extension == "nlsbackup")
     suspend fun protectLocalCopies(context: Context): Int = withContext(Dispatchers.IO) {
         operation.withLock {
             val identity = BackupProtection(context).current() ?: error(uiText("Сначала задайте пароль резервных копий"))

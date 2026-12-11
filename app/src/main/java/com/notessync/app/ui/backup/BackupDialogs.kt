@@ -1,11 +1,14 @@
 package com.notessync.app.ui.backup
 
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -15,7 +18,6 @@ import com.notessync.app.data.backup.BackupManager
 import com.notessync.app.i18n.uiText
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.ui.common.formatDateTime
-import java.io.File
 
 @Composable
 internal fun rememberBackupCoordinator(settings: SettingsRepository, snackbar: SnackbarHostState): BackupCoordinator {
@@ -36,7 +38,21 @@ internal fun rememberBackupCoordinator(settings: SettingsRepository, snackbar: S
 }
 
 @Composable
-internal fun BackupDialogs(owner: BackupCoordinator, onExport: (File) -> Unit) {
+internal fun rememberLocalBackupExport(onResult: (Uri, String?) -> Unit): (BackupManager.LocalBackup) -> Unit {
+    var pendingId by rememberSaveable { mutableStateOf<String?>(null) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val id = pendingId
+        pendingId = null
+        if (uri != null) onResult(uri, id)
+    }
+    return { copy ->
+        pendingId = copy.exportId
+        launcher.launch(BackupManager.suggestedFileName())
+    }
+}
+
+@Composable
+internal fun BackupDialogs(owner: BackupCoordinator, onExport: (BackupManager.LocalBackup) -> Unit) {
     owner.passwordMode?.let { mode ->
         BackupPasswordDialog(mode, owner.busy, owner.restoreBiometric,
             onBiometric = { owner.biometric() },
@@ -52,7 +68,7 @@ internal fun BackupDialogs(owner: BackupCoordinator, onExport: (File) -> Unit) {
                     Text(if (copy.info.encrypted) uiText("Зашифрованная копия") else uiText("Старая копия без шифрования"))
                     Row {
                         TextButton(enabled = !owner.busy, onClick = { owner.showCopies = false; owner.select(Uri.fromFile(copy.file)) }) { Text(uiText("Восстановить")) }
-                        TextButton(enabled = !owner.busy && owner.identity != null, onClick = { owner.showCopies = false; onExport(copy.file) }) { Text(uiText("Сохранить в папку")) }
+                        TextButton(enabled = !owner.busy && owner.identity != null, onClick = { owner.showCopies = false; onExport(copy) }) { Text(uiText("Сохранить в папку")) }
                     }
                 }
             }

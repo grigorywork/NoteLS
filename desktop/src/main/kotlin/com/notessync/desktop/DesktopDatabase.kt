@@ -45,6 +45,7 @@ internal class DesktopDatabase(directory: Path) : Closeable {
             statement("CREATE TABLE IF NOT EXISTS desktop_preferences (id INTEGER PRIMARY KEY CHECK(id = 1), payload TEXT NOT NULL)")
             // Keep the preset outside the preferences JSON, which older builds decode strictly.
             statement("CREATE TABLE IF NOT EXISTS desktop_appearance (id INTEGER PRIMARY KEY CHECK(id = 1), color_preset TEXT NOT NULL)")
+            statement("CREATE TABLE IF NOT EXISTS desktop_backup_protection (id INTEGER PRIMARY KEY CHECK(id = 1), profile TEXT NOT NULL)")
             initial = when (schemaVersion()) {
                 0 -> {
                     val old = readLegacy()
@@ -77,7 +78,7 @@ internal class DesktopDatabase(directory: Path) : Closeable {
         }
     }
 
-    fun save(before: Library, after: Library) = transaction {
+    fun save(before: Library, after: Library, backupProfile: String? = null) = transaction {
         check(before.deviceId == after.deviceId && before.version == after.version)
         if (before.dark != after.dark) {
             val header = readHeader().copy(dark = after.dark)
@@ -89,7 +90,23 @@ internal class DesktopDatabase(directory: Path) : Closeable {
             else writePreferences(settings)
             writeAppearance(settings?.appColorPreset ?: AppColorPreset.DEFAULT)
         }
+        backupProfile?.let(::writeAutomaticBackupProfile)
         persistRows(before, after)
+    }
+
+    fun readAutomaticBackupProfile(): String? = connection.createStatement().use { query ->
+        query.executeQuery("SELECT profile FROM desktop_backup_protection WHERE id = 1").use {
+            if (it.next()) it.getString(1) else null
+        }
+    }
+
+    fun importAutomaticBackupProfile(profile: String) = transaction { writeAutomaticBackupProfile(profile) }
+
+    private fun writeAutomaticBackupProfile(profile: String) {
+        connection.prepareStatement("INSERT OR REPLACE INTO desktop_backup_protection (id,profile) VALUES (1,?)").use {
+            it.setString(1, profile)
+            it.executeUpdate()
+        }
     }
 
     private fun persistRows(before: Library, after: Library) {

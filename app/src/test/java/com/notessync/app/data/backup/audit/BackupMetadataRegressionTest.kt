@@ -45,9 +45,16 @@ class BackupMetadataRegressionTest {
     @Test fun `exporting copied legacy ZIP preserves manifest date`() = runBlocking {
         val original = legacy()
         assertEquals(createdAt, BackupManager.inspect(app, Uri.fromFile(original))!!.createdAt)
-        val bytes = ByteArrayOutputStream(); BackupManager.exportCopy(app, original, bytes)
+        val id = BackupManager.localBackups(app).single().exportId
+        val bytes = ByteArrayOutputStream(); assertTrue(BackupManager.exportLocalCopy(app, id) { bytes })
         val exported = File(app.cacheDir, "exported.nlsbackup").apply { writeBytes(bytes.toByteArray()) }
         assertEquals(createdAt, BackupManager.inspect(app, Uri.fromFile(exported))!!.createdAt)
+    }
+    @Test fun `removed local copy does not open the chosen destination`() = runBlocking {
+        val original = legacy()
+        val id = BackupManager.localBackups(app).single().exportId
+        assertTrue(original.delete())
+        assertFalse(BackupManager.exportLocalCopy(app, id) { error("Destination should remain unopened") })
     }
     @Test fun `converting copied legacy ZIP preserves manifest date and filesystem timestamp independently`() = runBlocking {
         val original = legacy()

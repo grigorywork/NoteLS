@@ -11,6 +11,7 @@ import com.notessync.app.sync.core.Hashing
 import com.notessync.app.sync.core.SyncLimits
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.ChangeSet
+import com.notessync.app.sync.protocol.NoteDto
 import kotlinx.coroutines.*
 import org.junit.*
 import org.junit.Assert.*
@@ -92,11 +93,100 @@ class StreamingRoomTest {
             assertFalse(stale.exists()); assertTrue(recent.exists())
             sink.commit()
         }
-        assertEquals(meta.sizeBytes, target.length()); assertEquals(meta.sha256, target.inputStream().use { Hashing.sha256Hex(it) })
         val row = db.attachmentDao().getBySyncId(meta.syncId)!!
+        val published = File(row.filePath)
+        assertNotEquals(target, published)
+        assertFalse(target.exists())
+        assertEquals(meta.sizeBytes, published.length())
+        assertEquals(meta.sha256, published.inputStream().use { Hashing.sha256Hex(it) })
         assertEquals(rowId, row.id); assertEquals(meta.sizeBytes, row.sizeBytes); assertEquals(1L, row.previewRevision)
         assertEquals(listOf(recent.name), incoming().listFiles()!!.map { it.name })
         source.openAttachment(meta.syncId)!!.use { assertEquals(meta.sizeBytes, it.sizeBytes); assertEquals(meta.sha256, Hashing.sha256Hex(it.input)) }
+    }
+
+    @Test fun `interrupted attachment retry keeps a newer local title and never exports an accidental deletion`() = runBlocking {
+        val bytes = byteArrayOf(2, 4, 6)
+        val note = NoteEntity(syncId = UUID.randomUUID().toString())
+        val attachment = meta(note, bytes).copy(mimeType = "application/pdf", displayName = "Fixture.pdf")
+        val remote = NoteDto(note.syncId, "Original title", "Body", false, false, 1, 100, attachments = listOf(attachment))
+        val snapshot = ChangeSet(notes = listOf(remote))
+        val source = RoomSyncDataSource(context, db)
+        assertEquals(listOf(attachment), source.applyChanges(snapshot).missingAttachments)
+        source.receiveAttachment(attachment).use { it.output.write(bytes[0].toInt()) }
+        val local = requireNotNull(db.noteDao().getBySyncId(note.syncId)).copy(title = "Local title", updatedAt = 200, dirty = true)
+        db.noteDao().update(local)
+        assertTrue(source.getChangesSince(Long.MIN_VALUE).notes.isEmpty())
+        source.visitChangesSince(Long.MIN_VALUE) { assertTrue(it.notes.isEmpty()) }
+
+        val different = attachment.copy(sha256 = Hashing.sha256Hex(byteArrayOf(1, 3, 5)))
+        assertTrue(source.applyChanges(ChangeSet(notes = listOf(remote.copy(attachments = listOf(different))))).missingAttachments.isEmpty())
+        val retry = source.applyChanges(snapshot)
+        assertEquals(0, retry.appliedNotes)
+        assertEquals(listOf(attachment), retry.missingAttachments)
+        source.receiveAttachment(retry.missingAttachments.single()).use { it.output.write(bytes); it.commit() }
+        assertEquals(local, db.noteDao().getById(local.id))
+        val exported = source.getChangesSince(Long.MIN_VALUE).notes.single()
+        assertEquals(local.title, exported.title)
+        assertEquals(attachment.sha256, exported.attachments.single().sha256)
+        val row = db.attachmentDao().getByNoteId(local.id).single()
+        assertArrayEquals(bytes, File(row.filePath).readBytes())
+
+        db.attachmentDao().deleteById(row.id)
+        assertTrue(source.applyChanges(snapshot).missingAttachments.isEmpty())
+        assertTrue(source.getChangesSince(Long.MIN_VALUE).notes.single().attachments.isEmpty())
+    }
+
+    @Test fun `failed attachment row commit preserves the previous file and cleans its sibling`() = runBlocking {
+        val note = parent()
+        val bytes = byteArrayOf(1, 2, 3)
+        val attachment = meta(note, bytes)
+        val prior = File(files, "attachments/${attachment.syncId}").apply { parentFile!!.mkdirs(); writeText("old") }
+        val row = AttachmentEntity(noteId = note.id, syncId = attachment.syncId, filePath = prior.absolutePath,
+            mimeType = attachment.mimeType, sizeBytes = 3).let { it.copy(id = db.attachmentDao().upsert(it)) }
+        db.openHelper.writableDatabase.execSQL("""CREATE TRIGGER reject_receive BEFORE INSERT ON attachments
+            BEGIN SELECT RAISE(ABORT, 'fixture rejects attachment publication'); END""")
+        val source = RoomSyncDataSource(context, db)
+        assertTrue(runCatching { source.receiveAttachment(attachment).use { it.output.write(bytes); it.commit() } }.isFailure)
+        assertEquals(row, db.attachmentDao().getBySyncId(row.syncId))
+        assertEquals("old", prior.readText())
+        assertEquals(listOf(prior.name), prior.parentFile!!.listFiles()!!.filter(File::isFile).map(File::getName))
+        assertTrue(incoming().listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun `queued retry cannot adopt a same-sized replacement before the stream opens`() = runBlocking {
+        val bytes = byteArrayOf(2, 4, 6)
+        val attachment = meta(NoteEntity(), bytes)
+        val remote = NoteDto(attachment.noteSyncId, "Original", "", false, false, 1, 100, attachments = listOf(attachment))
+        val snapshot = ChangeSet(notes = listOf(remote))
+        val source = RoomSyncDataSource(context, db)
+        source.applyChanges(snapshot)
+        val note = requireNotNull(db.noteDao().getBySyncId(remote.syncId))
+        db.noteDao().update(note.copy(title = "Local edit", updatedAt = 200))
+        val request = source.applyChanges(snapshot).missingAttachments.single()
+        val original = requireNotNull(db.attachmentDao().getBySyncId(attachment.syncId))
+        val newer = byteArrayOf(1, 3, 5)
+        val path = File(files, "attachments/${attachment.syncId}").apply { parentFile!!.mkdirs(); writeBytes(newer) }
+        val current = original.copy(filePath = path.absolutePath, previewRevision = 1)
+        db.attachmentDao().upsert(current)
+
+        source.receiveAttachment(request).use { it.output.write(bytes); it.commit() }
+        assertEquals(current, db.attachmentDao().getBySyncId(attachment.syncId))
+        assertArrayEquals(newer, path.readBytes())
+        assertTrue(incoming().listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun `an unnamed legacy attachment is offered even when its stored size is only a hint`() = runBlocking {
+        val note = parent()
+        val bytes = byteArrayOf(1, 3, 5)
+        val id = UUID.randomUUID().toString()
+        val file = File(files, "attachments/$id").apply { parentFile!!.mkdirs(); writeBytes(bytes) }
+        db.attachmentDao().upsert(AttachmentEntity(syncId = id, noteId = note.id, filePath = file.absolutePath,
+            mimeType = "image/jpeg", sizeBytes = 1))
+
+        val sent = RoomSyncDataSource(context, db).getChangesSince(Long.MIN_VALUE).notes.single().attachments.single()
+        assertEquals(bytes.size.toLong(), sent.sizeBytes)
+        assertEquals(Hashing.sha256Hex(bytes), sent.sha256)
+        assertNull(sent.displayName)
     }
     @Test fun `bad aborted oversized and purged stream writes preserve the previous file and clean staging`() = runBlocking {
         val note = parent(); val bytes = byteArrayOf(1, 2, 3); val meta = meta(note, bytes)

@@ -29,6 +29,7 @@ class NoteSyncApp : Application() {
         widgetFontConfiguration = widgetFontKey(resources.configuration)
         com.notessync.app.settings.SettingsRepository.get(this)
         com.notessync.app.sync.auto.AutomaticSyncRuntime.get(this)
+        BackupManager.removeAbandonedStagingOnStartup(this)
         createReminderChannel()
         com.notessync.app.tasks.running.RunningTaskNotifications.start(this)
         com.notessync.app.widget.CompactWidgetUpdates.startIfPresent(this)

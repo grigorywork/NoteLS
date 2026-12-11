@@ -9,6 +9,7 @@ import com.notessync.app.sync.core.SyncLimits
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.FrameTransport
+import com.notessync.appearance.AppColorPreset
 import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -32,19 +33,7 @@ internal class DesktopBackup(private val store: DesktopStore) {
         writeArchive(destination, identity, automatic = false)
         if (useForAutomatic) {
             val content = json.encodeToString(BackupIdentity.serializer(), identity)
-            val profile = store.directory.resolve(PROFILE)
-            val temp = Files.createTempFile(store.directory, ".backup-profile-", ".tmp")
-            try {
-                Files.writeString(temp, content)
-                FileChannel.open(temp, WRITE).use { it.force(true) }
-                Files.move(temp, profile, ATOMIC_MOVE, REPLACE_EXISTING)
-                store.edit { current ->
-                    current.copy(preferences = current.settings.copy(autoBackupConfiguredAt = nextTime(current.settings.autoBackupConfiguredAt),
-                        lastAutoBackupAt = System.currentTimeMillis()))
-                }
-            } finally {
-                runCatching { Files.deleteIfExists(temp) }
-            }
+            store.configureAutomaticBackup(content, System.currentTimeMillis())
         }
     }
 
@@ -53,11 +42,12 @@ internal class DesktopBackup(private val store: DesktopStore) {
         val directory = root.resolve(AUTOMATIC_DIR)
         Files.createDirectories(directory)
         require(Files.isDirectory(directory, NOFOLLOW_LINKS) && directory.toRealPath().parent == root)
-        val profile = root.resolve(PROFILE)
-        val encoded = Files.newInputStream(profile, NOFOLLOW_LINKS).use { it.readNBytes(16_385) }
-        require(encoded.size in 1..16_384)
-        val identity = json.decodeFromString(BackupIdentity.serializer(), JsonDepth.bounded(encoded.toString(Charsets.UTF_8)))
-        identity.validate()
+        val encoded = store.automaticBackupProfile {
+            val legacy = Files.newInputStream(root.resolve(LEGACY_PROFILE), NOFOLLOW_LINKS).use { it.readNBytes(MAX_PROFILE + 1) }
+            require(legacy.size in 1..MAX_PROFILE)
+            legacy.toString(Charsets.UTF_8).also { decodeIdentity(it) }
+        }
+        val identity = decodeIdentity(encoded)
         val created = System.currentTimeMillis()
         val file = directory.resolve("notels-auto-$created-${uuid()}$SUFFIX")
         writeArchive(file, identity, automatic = true)
@@ -66,6 +56,11 @@ internal class DesktopBackup(private val store: DesktopStore) {
             paths.filter { AUTO_NAME.matches(it.fileName.toString()) && Files.isRegularFile(it, NOFOLLOW_LINKS) }
                 .sorted(Comparator.reverseOrder()).skip(5).forEach { runCatching { Files.deleteIfExists(it) } }
         }
+    }
+
+    private fun decodeIdentity(encoded: String): BackupIdentity {
+        require(encoded.length in 1..MAX_PROFILE)
+        return json.decodeFromString(BackupIdentity.serializer(), JsonDepth.bounded(encoded)).also { it.validate() }
     }
 
     private fun writeArchive(destination: Path, identity: BackupIdentity, automatic: Boolean) {
@@ -125,8 +120,10 @@ internal class DesktopBackup(private val store: DesktopStore) {
             }
             store.editWithAttachments(staged) { current ->
                 val local = current.settings
-                val preferences = if (restored.preferences == null && local.autoBackupConfiguredAt <= 0) null
-                    else restored.settings.copy(autoBackupConfiguredAt = local.autoBackupConfiguredAt, lastAutoBackupAt = local.lastAutoBackupAt)
+                val keepLocalPreferences = local.autoBackupConfiguredAt > 0 || local.appColorPreset != AppColorPreset.DEFAULT
+                val preferences = if (restored.preferences == null && !keepLocalPreferences) null
+                    else restored.settings.copy(autoBackupConfiguredAt = local.autoBackupConfiguredAt,
+                        lastAutoBackupAt = local.lastAutoBackupAt, colorPreset = local.appColorPreset.name)
                 restored.copy(deviceId = current.deviceId, preferences = preferences)
             }
         } finally {
@@ -181,7 +178,8 @@ internal class DesktopBackup(private val store: DesktopStore) {
     companion object {
         const val SUFFIX = ".notels-win"
         const val AUTOMATIC_DIR = "automatic-copies"
-        private const val PROFILE = "backup-protection.json"
+        private const val LEGACY_PROFILE = "backup-protection.json"
+        private const val MAX_PROFILE = 16 * 1024
         private val AUTO_NAME = Regex("notels-auto-[0-9]+-[0-9a-f-]{36}\\.notels-win")
         private const val MANIFEST = "windows-library-v1.json"
         private const val MAX_MANIFEST = 192 * 1024 * 1024

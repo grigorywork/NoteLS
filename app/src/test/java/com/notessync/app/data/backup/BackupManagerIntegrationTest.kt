@@ -6,6 +6,7 @@ import android.net.Uri
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.AttachmentEntity
 import com.notessync.app.data.local.entity.NoteEntity
+import com.notessync.app.settings.SettingsRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -32,6 +33,7 @@ class BackupManagerIntegrationTest {
         context = RuntimeEnvironment.getApplication()
         context.deleteDatabase("notessync.db")
         database = AppDatabase.get(context)
+        SettingsRepository.get(context).setAutoSyncEnabled(true)
     }
 
     @After fun tearDown() { AppDatabase.closeInstance() }
@@ -55,6 +57,8 @@ class BackupManagerIntegrationTest {
 
         val result = EncryptedBackupFixture.restore(context, Uri.fromFile(file))
         assertTrue(result.exceptionOrNull()?.stackTraceToString(), result.isSuccess)
+        assertFalse(SettingsRepository.get(context).state.value.autoSyncEnabled)
+        assertFalse(context.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("auto_sync", true))
         assertEquals("До копии", database.noteDao().getById(id)!!.title)
         database.openHelper.readableDatabase.query("SELECT filePath FROM attachments").use {
             assertTrue(it.moveToFirst())
@@ -81,6 +85,7 @@ class BackupManagerIntegrationTest {
         )
 
         assertTrue(EncryptedBackupFixture.restore(context, Uri.fromFile(file)).isFailure)
+        assertTrue(SettingsRepository.get(context).state.value.autoSyncEnabled)
         assertEquals("Текущая заметка", database.noteDao().getById(id)!!.title)
         assertArrayEquals(byteArrayOf(1, 2, 3), photo.readBytes())
         database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM attachments").use {
@@ -92,6 +97,7 @@ class BackupManagerIntegrationTest {
         val id = database.noteDao().upsert(NoteEntity(title = "Не удалять"))
         val bad = File(context.cacheDir, "bad.zip").apply { writeText("not a zip") }
         assertTrue(EncryptedBackupFixture.restore(context, Uri.fromFile(bad)).isFailure)
+        assertTrue(SettingsRepository.get(context).state.value.autoSyncEnabled)
         assertEquals("Не удалять", database.noteDao().getById(id)!!.title)
     }
 }

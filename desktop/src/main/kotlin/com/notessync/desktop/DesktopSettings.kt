@@ -132,6 +132,7 @@ internal fun SettingsScreen(
     backup: (Boolean) -> Unit,
     probe: SettingsMouseGeometry? = null,
     dataDirectory: Path,
+    automaticBackupFailed: Boolean,
     update: ((DesktopSettings) -> DesktopSettings) -> Unit
 ) {
     val fonts = AppFont.entries.map { it to it.label }
@@ -298,6 +299,9 @@ internal fun SettingsScreen(
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }
+                if (automaticBackupFailed) Text(
+                    t("Не удалось создать автоматическую резервную копию.", "Automatic backup failed."),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
             SettingsGroup(t("О программе", "About"), Icons.Default.Info,
                 expanded == SettingsSection.ABOUT, settings.animations,

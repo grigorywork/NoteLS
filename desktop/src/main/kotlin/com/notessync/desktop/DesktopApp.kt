@@ -184,7 +184,7 @@ private sealed interface Overlay {
 internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, startBook: String?,
     startObject: String? = null, startDrawer: Boolean = false, startSettings: Boolean = false,
     boardGeometry: BoardGeometry? = null, settingsGeometry: SettingsMouseGeometry? = null,
-    automatic: DesktopAutomaticSync? = null) {
+    automatic: DesktopAutomaticSync? = null, automaticBackupFailed: Boolean) {
     val commands = remember(store) { WorkspaceCommands(store) }
     val scope = rememberCoroutineScope()
     var section by remember { mutableStateOf(if (startBook == null) Section.ALL else Section.BOOK) }
@@ -786,7 +786,7 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         overlay = Overlay.Sync(fromSettings = true)
     }, backup = { restore ->
         chooseBackup(restore, store.directory)?.let { overlay = Overlay.Backup(it, restore) }
-    }, probe = settingsGeometry, dataDirectory = store.directory) { change ->
+    }, probe = settingsGeometry, dataDirectory = store.directory, automaticBackupFailed = automaticBackupFailed) { change ->
         perform { store.edit { it.copy(preferences = change(it.settings)) } }
     }
     when (val dialog = overlay) {
