@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import re
+import shlex
 import time
 import uuid
 import xml.etree.ElementTree as ET
@@ -28,10 +29,18 @@ ENTRY = "Вход в NoteLS"
 FINGER_BUTTON = "Разблокировать по отпечатку"
 APP_SWITCH = "Вход по отпечатку"
 ENABLE_PROMPT = "Включить вход по отпечатку"
-PHONE_PASSWORD = "Пароль телефона"
+DEVICE_CONFIRMATION = "Подтвердите блокировку телефона"
+DEVICE_CREDENTIAL = "PIN, графический ключ или пароль"
+LEGACY_CONFIRMATION = "Системное подтверждение"
+LEGACY_ENROLLMENT = "Для включения входа по отпечатку нужен Android 11 или новее."
+CANCEL = "Отмена"
 QUICK_INPUT = "Быстрая задача"
 NOTEBOOK_ENROLL = "Включить биометрию блокнота"
 NOTEBOOK_REVOKE = "Отключить вход по отпечатку"
+NOTEBOOK_PASSWORD = "Пароль блокнота"
+NOTEBOOK_CONFIRM_PASSWORD = "Подтвердите пароль блокнота"
+NOTEBOOK_FINGER_BUTTON = "Открыть по отпечатку"
+NOTEBOOK_OPEN = f"Открыть «{BOOK}»"
 
 
 def visible(root, label):
@@ -270,39 +279,112 @@ def close_optional_face_setup(settings):
         launch_main(clear_above=True)
 
 
-def app_switch(root, checked):
+def app_switch(root, checked, enabled=True):
     path = ui.match_path(root, APP_SWITCH) or ()
     return next((node for node in reversed(path) if node.get("checkable") == "true"
-                 and node.get("checked") == str(checked).lower() and node.get("enabled") == "true"
-                 and node.get("clickable") == "true" and ui.bounds(node)), None)
+                 and node.get("checked") == str(checked).lower()
+                 and node.get("enabled") == str(enabled).lower()
+                 and (not enabled or node.get("clickable") == "true") and ui.bounds(node)), None)
 
 
-def enable_app_lock():
-    root = ui.wait_for_root(ui.PACKAGE, lambda root: app_switch(root, False) is not None,
-                            description="enrolled fingerprint can enable the application lock")
-    tap_node(app_switch(root, False))
-    biometric_prompt(ENABLE_PROMPT)
-    ui.snapshot("02-app-lock-enabling", expected_package=SYSTEM_UI, required_text=ENABLE_PROMPT)
-    fingerprint_touch()
-    ui.wait_for_root(ui.PACKAGE, lambda root: app_switch(root, True) is not None,
-                     description="application fingerprint lock is enabled")
-
-
-def gate_without_auth(artifact, hidden):
-    def entry_window(root):
+def device_pin_prompt(api, settings, title, artifact):
+    def ready(root):
         package = root.get("root-package")
-        return visible(root, ENTRY) and (package == SYSTEM_UI or
-            (package == ui.PACKAGE and button(root, FINGER_BUTTON) is not None))
+        if api == 35:
+            if package != SYSTEM_UI or not visible(root, title):
+                return False
+            assert not any(node.get("resource-id") == SYSTEM_UI + ":id/button_use_credential" and ui.bounds(node)
+                           for node in root.iter()), "Android 15 opened a combined biometric prompt instead of direct PIN"
+        elif package not in (settings, SYSTEM_UI):
+            return False
+        return system_pin_field(root, package) is not None
 
-    root = ui.wait_for_root(None, entry_window, description="NoteLS gate or its system fingerprint prompt")
-    if root.get("root-package") == SYSTEM_UI:
-        ui.adb("shell", "input", "keyevent", "BACK")
-    root = ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, ENTRY) and button(root, FINGER_BUTTON) is not None,
-                            description="NoteLS entry remains locked after dismissing the prompt")
+    root = ui.wait_for_root(None, ready, description="direct Android device PIN field: " + title)
+    package = root.get("root-package")
+    ui.snapshot(artifact, expected_package=package, required_text=title if api == 35 else None)
+    recorded = ET.parse(ui.OUT / (artifact + ".xml")).getroot()
+    assert ready(recorded), "Recorded system prompt must still show the PIN field"
+    return recorded, package
+
+
+def enable_app_lock(settings):
+    def enabled_switch(checked):
+        return ui.wait_for_root(ui.PACKAGE, lambda root: app_switch(root, checked) is not None,
+                                description=f"application protection switch checked={checked}")
+
+    for cancel, artifact in ((True, "21-app-lock-credential-before-cancel"), (False, "02-app-lock-enabling")):
+        root = enabled_switch(False)
+        tap_node(app_switch(root, False))
+        pin, package = device_pin_prompt(35, settings, DEVICE_CONFIRMATION, artifact)
+        if cancel:
+            ui.adb("shell", "input", "keyevent", "BACK")
+            enabled_switch(False)
+            ui.snapshot("22-cancelled-app-lock-still-disabled", expected_package=ui.PACKAGE, required_text=APP_SWITCH)
+            recorded = ET.parse(ui.OUT / "22-cancelled-app-lock-still-disabled.xml").getroot()
+            assert app_switch(recorded, False) is not None, "Cancelled confirmation must leave protection disabled"
+        else:
+            confirm_system_pin(pin, package)
+            enabled_switch(True)
+            ui.snapshot("23-app-lock-enabled-by-device-pin", expected_package=ui.PACKAGE, required_text=APP_SWITCH)
+            recorded = ET.parse(ui.OUT / "23-app-lock-enabled-by-device-pin.xml").getroot()
+            assert app_switch(recorded, True) is not None, "Verified device PIN must enable protection"
+
+
+def verify_legacy_app_enrollment_blocked():
+    def disabled(root):
+        return visible(root, LEGACY_ENROLLMENT) and app_switch(root, False, enabled=False) is not None
+
+    root = ui.wait_for_root(ui.PACKAGE, disabled, description="new application protection disabled on Android 9")
+    tap_node(app_switch(root, False, enabled=False))
+    ui.snapshot("21-legacy-app-enrollment-blocked", expected_package=ui.PACKAGE, required_text=LEGACY_ENROLLMENT)
+    recorded = ET.parse(ui.OUT / "21-legacy-app-enrollment-blocked.xml").getroot()
+    assert disabled(recorded), "Android 9 unexpectedly allowed new application fingerprint protection"
+
+
+def seed_legacy_app_lock(api):
+    # Reproduce the single persisted flag from a prior version on this freshly cleared emulator.
+    assert api == 28 and ui.PACKAGE == "com.notessync.app"
+    assert ui.adb("shell", "getprop", "ro.kernel.qemu").strip() == "1"
+    assert ui.adb("shell", "id", "-u").strip() == "0"
+    assert ui.adb("shell", "am", "get-current-user").strip() == "0"
+    assert api28_fingerprint_count() == 1, "Seeded legacy app lock requires actual Android fingerprint enrollment"
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    assert ui.adb("shell", f"if pidof {ui.PACKAGE} >/dev/null; then exit 1; fi").strip() == ""
+    uid = package_uid(ui.adb("shell", "pm", "list", "packages", "-U", ui.PACKAGE), ui.PACKAGE)
+    app = f"/data/user/0/{ui.PACKAGE}"
+    owner = ui.adb("shell", "stat", "-c", "%u:%g", app).strip()
+    assert re.fullmatch(rf"{uid}:\d+", owner), owner
+    prefs = app + "/shared_prefs"
+    target = prefs + "/application_lock.xml"
+    legacy = '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="enabled" value="true" /></map>'
+    ui.adb("shell", f"set -eu; test ! -e {target}; "
+           f"if test ! -d {prefs}; then mkdir -m 700 {prefs}; chown {owner} {prefs}; fi; "
+           f"umask 077; printf '%s\\n' {shlex.quote(legacy)} > {target}; "
+           f"chown {owner} {target}; restorecon {prefs} {target}")
+    written = ET.fromstring(ui.adb("shell", "cat", target))
+    assert written.tag == "map" and len(written) == 1 and written[0].tag == "boolean"
+    assert written[0].attrib == {"name": "enabled", "value": "true"}
+
+
+def credential_button(api):
+    return DEVICE_CREDENTIAL if api == 35 else LEGACY_CONFIRMATION
+
+
+def gate_without_auth(artifact, hidden, api):
+    def entry_window(root):
+        if not visible(root, ENTRY):
+            return False
+        package = root.get("root-package")
+        assert package != SYSTEM_UI, "Locked NoteLS started an unsolicited system authentication prompt"
+        return package == ui.PACKAGE and button(root, FINGER_BUTTON) is not None and (
+            button(root, credential_button(api)) is not None)
+
+    root = ui.wait_for_root(None, entry_window, description="locked NoteLS with two explicit authentication actions")
     assert all(not visible_fragment(root, label) for label in hidden), "Locked NoteLS exposed content before authentication"
     assert not field_nodes(root), "Locked NoteLS exposed an editor before authentication"
     ui.snapshot(artifact, expected_package=ui.PACKAGE, required_text=ENTRY)
     recorded = ET.parse(ui.OUT / (artifact + ".xml")).getroot()
+    assert entry_window(recorded), "Recorded gate was not ready for explicit authentication"
     assert all(not visible_fragment(recorded, label) for label in hidden) and not field_nodes(recorded), "Recorded gate exposed content"
 
 
@@ -311,28 +393,28 @@ def background_to_launcher(home):
     ui.wait_for_root(home, lambda root: True, description="Android launcher is in the foreground")
 
 
-def confirm_quick_note_device_pin(settings):
-    def use_pin(root):
-        candidate = button(root, "Use PIN")
-        return (root.get("root-package") == SYSTEM_UI and visible(root, ENTRY) and candidate is not None and
-                candidate.get("resource-id") == SYSTEM_UI + ":id/button_use_credential")
-
-    def pin_field(root):
-        package = root.get("root-package")
-        return package in (settings, SYSTEM_UI) and system_pin_field(root, package) is not None
-
-    root = ui.wait_for_root(None, lambda root: pin_field(root) or use_pin(root),
-                           description="Android credential confirmation for Quick Note")
-    if use_pin(root):
-        tap_node(button(root, "Use PIN"))
-        root = ui.wait_for_root(SYSTEM_UI, pin_field, description="SystemUI device PIN field")
-    confirm_system_pin(root, root.get("root-package"))
+def unlock_gate_with_pin(api, settings, artifact):
+    ui.tap_when_ready(credential_button(api))
+    pin, package = device_pin_prompt(api, settings, ENTRY, artifact)
+    confirm_system_pin(pin, package)
 
 
-def verify_app_and_quick_note(home, settings, resume_editor):
+def verify_app_and_quick_note(home, settings, api, resume_editor):
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     launch_main()
-    gate_without_auth("03-app-lock-hides-note", (NOTE, "Новая заметка"))
+    hidden = (NOTE, "Новая заметка")
+    gate_without_auth("03-app-lock-hides-note", hidden, api)
+    ui.tap_when_ready(FINGER_BUTTON)
+    biometric_prompt(ENTRY)
+    system_button(SYSTEM_UI, CANCEL)
+    ui.wait_for_control(credential_button(api))
+    gate_without_auth("24-main-gate-after-fingerprint-cancel", hidden, api)
+    unlock_gate_with_pin(api, settings, "25-main-direct-system-credential")
+    ui.snapshot("26-main-unlocked-with-device-pin", expected_package=ui.PACKAGE, required_text=NOTE)
+
+    ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+    launch_main()
+    gate_without_auth("27-main-gate-before-fingerprint", hidden, api)
     ui.tap_when_ready(FINGER_BUTTON)
     biometric_prompt(ENTRY)
     ui.snapshot("04-app-fingerprint-prompt", expected_package=SYSTEM_UI, required_text=ENTRY)
@@ -348,7 +430,7 @@ def verify_app_and_quick_note(home, settings, resume_editor):
         background_to_launcher(home)
         launch_main()
         assert ui.adb("shell", "pidof", "-s", ui.PACKAGE).strip() == pid, "Editor resumed in a different process"
-        gate_without_auth("12-main-editor-hidden-after-background", (NOTE, "Вставить"))
+        gate_without_auth("12-main-editor-hidden-after-background", (NOTE, "Вставить"), api)
         ui.tap_when_ready(FINGER_BUTTON)
         biometric_prompt(ENTRY)
         fingerprint_touch()
@@ -359,23 +441,50 @@ def verify_app_and_quick_note(home, settings, resume_editor):
     background_to_launcher(home)
     fresh_launch(".widget.QuickNoteActivity")
     assert ui.adb("shell", "pidof", "-s", ui.PACKAGE).strip() == pid, "Quick Note must re-lock in the same process"
-    gate_without_auth("06-background-quick-note-locked", (QUICK_INPUT, "Сохранить и новая задача", NOTE))
-    ui.tap_when_ready(FINGER_BUTTON)
-    biometric_prompt(ENTRY)
-    system_button(SYSTEM_UI, PHONE_PASSWORD)
-    confirm_quick_note_device_pin(settings)
+    gate_without_auth("06-background-quick-note-locked", (QUICK_INPUT, "Сохранить и новая задача", NOTE), api)
+    unlock_gate_with_pin(api, settings, "28-quick-note-direct-system-credential")
     ui.snapshot("07-quick-note-unlocked-by-device-pin", expected_package=ui.PACKAGE, required_text=QUICK_INPUT)
 
 
-def start_notebook_enrollment():
+def start_notebook_enrollment(settings, artifact, cancel_device_prompt=False):
     ui.tap_when_ready(ENABLE_PROMPT)
-    ui.wait_for_control("Подтвердите пароль блокнота")
+    pin, package = device_pin_prompt(35, settings, DEVICE_CONFIRMATION, artifact)
+    if cancel_device_prompt:
+        ui.adb("shell", "input", "keyevent", "BACK")
+        return
+    confirm_system_pin(pin, package)
+    ui.wait_for_control(NOTEBOOK_CONFIRM_PASSWORD)
+    ui.snapshot(artifact + "-notebook-password", expected_package=ui.PACKAGE, required_text=NOTEBOOK_CONFIRM_PASSWORD)
     enter_app_field(BOOK_PASSWORD, password=True)
     ui.tap_when_ready("Подтвердить")
     biometric_prompt(NOTEBOOK_ENROLL)
 
 
-def verify_notebook(cancel_enrollment=False):
+def assert_notebook_enrollment_disabled(artifact):
+    ui.tap_when_ready("Действия с блокнотом")
+    ui.snapshot(artifact, expected_package=ui.PACKAGE, required_text=ENABLE_PROMPT)
+    recorded = ET.parse(ui.OUT / (artifact + ".xml")).getroot()
+    assert button(recorded, ENABLE_PROMPT) is not None and not visible(recorded, NOTEBOOK_REVOKE), (
+        "The notebook must not have a biometric binding")
+    assert not visible(recorded, NOTEBOOK_CONFIRM_PASSWORD), "Enrollment opened without completing device confirmation"
+
+
+def relock_notebook(enrolled):
+    ui.tap_when_ready("Заблокировать")
+    ui.tap_when_ready(BOOK)
+    root = ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, NOTEBOOK_OPEN) and field_nodes(root, password=True),
+                            description="locked notebook still offers its own password")
+    assert not visible(root, PRIVATE_NOTE), "Locked notebook exposed its note"
+    assert visible(root, NOTEBOOK_FINGER_BUTTON) == enrolled, "Unexpected notebook fingerprint availability"
+
+
+def unlock_notebook_password():
+    enter_app_field(BOOK_PASSWORD, password=True)
+    ui.tap_when_ready("Подтвердить")
+    ui.wait_for_control(PRIVATE_NOTE)
+
+
+def verify_notebook(api, settings, cancel_enrollment=False):
     ui.tap_when_ready("Меню")
     ui.tap_when_ready("Новый блокнот")
     ui.wait_for_control("Название")
@@ -388,38 +497,56 @@ def verify_notebook(cancel_enrollment=False):
     ui.tap_when_ready("Меню")
     ui.tap_when_ready("Действия с блокнотом")
     ui.tap_when_ready("Защитить паролем")
-    ui.wait_for_control("Пароль блокнота")
+    ui.wait_for_control(NOTEBOOK_PASSWORD)
     enter_app_field(BOOK_PASSWORD, password=True)
     enter_app_field(BOOK_PASSWORD, index=1, password=True)
     ui.tap_when_ready("Сохранить")
     ui.tap_when_ready("Действия с блокнотом")
-    start_notebook_enrollment()
+    if api == 28:
+        ui.tap_when_ready(ENABLE_PROMPT)
+        ui.snapshot("29-legacy-notebook-enrollment-blocked", expected_package=ui.PACKAGE, required_text=LEGACY_ENROLLMENT)
+        assert_notebook_enrollment_disabled("30-legacy-notebook-still-disabled")
+        relock_notebook(enrolled=False)
+        ui.snapshot("31-legacy-notebook-password-gate", expected_package=ui.PACKAGE, required_text=NOTEBOOK_OPEN)
+        unlock_notebook_password()
+        ui.snapshot("32-legacy-notebook-recovered-by-password", expected_package=ui.PACKAGE, required_text=PRIVATE_NOTE)
+        return
+
+    start_notebook_enrollment(settings, "29-notebook-device-credential-before-cancel", cancel_device_prompt=True)
+    assert_notebook_enrollment_disabled("30-notebook-device-credential-cancelled")
+    start_notebook_enrollment(settings, "31-notebook-device-pin-before-password")
     if cancel_enrollment:
         ui.snapshot("14-notebook-enrollment-before-cancel", expected_package=SYSTEM_UI, required_text=NOTEBOOK_ENROLL)
-        system_button(SYSTEM_UI, "Пароль")
-        ui.tap_when_ready("Действия с блокнотом")
-        ui.snapshot("15-notebook-enrollment-still-disabled", expected_package=ui.PACKAGE, required_text=ENABLE_PROMPT)
-        cancelled = ET.parse(ui.OUT / "15-notebook-enrollment-still-disabled.xml").getroot()
-        assert visible(cancelled, ENABLE_PROMPT) and not visible(cancelled, NOTEBOOK_REVOKE), "Cancelled enrollment stored a binding"
-        start_notebook_enrollment()
+        system_button(SYSTEM_UI, CANCEL)
+        assert_notebook_enrollment_disabled("15-notebook-enrollment-still-disabled")
+        start_notebook_enrollment(settings, "32-notebook-device-pin-before-fingerprint")
     ui.snapshot("08-notebook-fingerprint-enrollment", expected_package=SYSTEM_UI, required_text=NOTEBOOK_ENROLL)
     fingerprint_touch()
 
     ui.tap_when_ready("Действия с блокнотом")
     ui.wait_for_control(NOTEBOOK_REVOKE)
-    ui.tap_when_ready("Заблокировать")
-    ui.tap_when_ready(BOOK)
-    root = ui.wait_for_control("Открыть по отпечатку")
-    assert not visible(root, PRIVATE_NOTE), "Locked notebook exposed its note"
-    ui.snapshot("09-notebook-locked", expected_package=ui.PACKAGE, required_text="Открыть по отпечатку")
-    ui.tap_when_ready("Открыть по отпечатку")
+    relock_notebook(enrolled=True)
+    ui.snapshot("09-notebook-locked", expected_package=ui.PACKAGE, required_text=NOTEBOOK_FINGER_BUTTON)
+    ui.tap_when_ready(NOTEBOOK_FINGER_BUTTON)
     biometric_prompt("Открыть блокнот")
     ui.snapshot("10-notebook-fingerprint-prompt", expected_package=SYSTEM_UI, required_text="Открыть блокнот")
     fingerprint_touch()
     ui.snapshot("11-notebook-unlocked", expected_package=ui.PACKAGE, required_text=PRIVATE_NOTE)
 
+    ui.tap_when_ready("Меню")
+    ui.tap_when_ready("Действия с блокнотом")
+    relock_notebook(enrolled=True)
+    ui.tap_when_ready(NOTEBOOK_FINGER_BUTTON)
+    biometric_prompt("Открыть блокнот")
+    system_button(SYSTEM_UI, NOTEBOOK_PASSWORD)
+    root = ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, NOTEBOOK_OPEN) and field_nodes(root, password=True),
+                            description="fingerprint fallback returns to the notebook password")
+    assert not visible(root, PRIVATE_NOTE), "Notebook password fallback must keep the content locked"
+    unlock_notebook_password()
+    ui.snapshot("33-notebook-recovered-by-own-password", expected_package=ui.PACKAGE, required_text=PRIVATE_NOTE)
 
-def verify_locked_share(home):
+
+def verify_locked_share(home, api):
     fixture = caller.CallerFixture()
     fixture.prepare()
     uid = package_uid(ui.adb("shell", "pm", "list", "packages", "-U", caller.PACKAGE), caller.PACKAGE)
@@ -451,7 +578,7 @@ def verify_locked_share(home):
     ui.snapshot("17-locked-share-chooser", expected_package=chooser, required_text="NoteLS")
     tap_node(button(chooser_root, "NoteLS"))
 
-    gate_without_auth("18-shared-text-hidden-before-fingerprint", (NOTE, SHARE_TITLE, SHARE_BODY, "Вставить"))
+    gate_without_auth("18-shared-text-hidden-before-fingerprint", (NOTE, SHARE_TITLE, SHARE_BODY, "Вставить"), api)
     assert ui.adb("shell", "pidof", "-s", ui.PACKAGE).strip() == pid, "The share must be held in the existing locked process"
     ui.tap_when_ready(FINGER_BUTTON)
     biometric_prompt(ENTRY)
@@ -467,7 +594,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apk", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--notebook", action="store_true", help="Also enroll and unlock a password-protected notebook")
+    parser.add_argument("--notebook", action="store_true",
+                        help="Also verify a protected notebook with the platform-supported authentication methods")
     parser.add_argument("--resume-editor", action="store_true", help="Also restore an open editor through the launcher")
     parser.add_argument("--protected-entries-negative", action="store_true",
                         help="Check cancelled notebook enrollment and deferred external text share")
@@ -488,6 +616,7 @@ def main():
     assert "Pin set to" in pin_setup, "A fresh emulator without an existing screen credential is required"
     failed = False
     share = None
+    notebook = args.notebook or args.protected_entries_negative
     try:
         action = "android.settings.BIOMETRIC_ENROLL" if api == 35 else "android.settings.FINGERPRINT_ENROLL"
         settings = resolve_package(action)
@@ -496,21 +625,43 @@ def main():
         launch_main()
         new_note(NOTE)
         protection_settings()
-        ui.tap_when_ready("Настроить отпечаток")
+        if api == 35:
+            ui.tap_when_ready("Настроить отпечаток")
+        else:
+            launched = ui.adb("shell", "am", "start", "-W", "-a", action, "-p", settings)
+            assert re.search(r"(?m)^Status:\s*ok\s*$", launched), launched
         contacts = enroll_in_settings(settings, api)
         assert contacts > 0, "Fingerprint enrollment must use the virtual sensor"
         if api == 35:
             close_optional_face_setup(settings)
-        if args.notebook or args.protected_entries_negative:
-            ui.wait_for_control(APP_SWITCH)
-            ui.tap_when_ready("Назад")  # Close the expanded protection section before leaving Settings.
-            ui.tap_when_ready("Назад")
-            verify_notebook(args.protected_entries_negative)
-            protection_settings()
-        enable_app_lock()
-        verify_app_and_quick_note(home, settings, args.resume_editor)
+            enable_app_lock(settings)
+            if notebook:
+                ui.tap_when_ready("Назад")  # Close the expanded protection section before leaving Settings.
+                ui.tap_when_ready("Назад")
+                ui.wait_for_control(NOTE)
+        else:
+            launch_main()
+            root = ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, APP_SWITCH) or
+                                    visible(root, "Действия со списком"),
+                                    description="NoteLS Protection settings or note list after Android enrollment")
+            if not visible(root, APP_SWITCH):
+                protection_settings()
+            assert api28_fingerprint_count() == 1
+            verify_legacy_app_enrollment_blocked()
+            seed_legacy_app_lock(api)
+            if notebook:
+                launch_main()
+                gate_without_auth("28-legacy-lock-active-before-notebook", (NOTE, "Новая заметка"), api)
+                ui.tap_when_ready(FINGER_BUTTON)
+                biometric_prompt(ENTRY)
+                fingerprint_touch()
+                ui.wait_for_control(NOTE)
+
+        if notebook:
+            verify_notebook(api, settings, args.protected_entries_negative)
+        verify_app_and_quick_note(home, settings, api, args.resume_editor)
         if args.protected_entries_negative:
-            share = verify_locked_share(home)
+            share = verify_locked_share(home, api)
     except Exception:
         failed = True
         for name, command in (("activity", ("shell", "dumpsys", "activity", "activities")),
@@ -543,11 +694,24 @@ def main():
         "system_settings_package": settings,
         "application_fingerprint_unlock": True,
         "application_contents_hidden_before_unlock": True,
+        "application_startup_requires_explicit_authentication": True,
+        "cancelled_fingerprint_keeps_application_locked": True,
+        "main_gate_device_pin_unlock": True,
+        "application_device_pin_required_before_enabling": api == 35,
+        "cancelled_application_device_confirmation_stayed_disabled": api == 35,
+        "modern_device_pin_without_fingerprint_detour": api == 35,
+        "legacy_new_application_enrollment_blocked": api == 28,
+        "legacy_existing_application_lock_fixture": api == 28,
         "quick_note_relocked_in_same_process": True,
         "quick_note_device_pin_fallback": True,
         "main_editor_restored_after_background": args.resume_editor,
-        "notebook_fingerprint_enrollment_and_unlock": args.notebook or args.protected_entries_negative,
-        "cancelled_notebook_fingerprint_enrollment_stayed_disabled": args.protected_entries_negative,
+        "notebook_fingerprint_enrollment_and_unlock": notebook and api == 35,
+        "notebook_device_pin_required_before_enrollment": notebook and api == 35,
+        "cancelled_notebook_device_confirmation_stayed_disabled": notebook and api == 35,
+        "cancelled_notebook_fingerprint_enrollment_stayed_disabled": args.protected_entries_negative and api == 35,
+        "legacy_new_notebook_enrollment_blocked": notebook and api == 28,
+        "notebook_password_recovery": notebook,
+        "notebook_checked_with_application_lock_enabled": notebook,
         "locked_text_share_delivered_after_authentication": share,
     }
     (ui.OUT / "fingerprint-proof.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

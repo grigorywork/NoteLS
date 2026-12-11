@@ -1,10 +1,8 @@
 package com.notessync.app.ui.settings
 
-import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.hardware.fingerprint.FingerprintManager
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
@@ -34,29 +32,24 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.notessync.app.i18n.uiText
+import com.notessync.app.security.applock.AppLockMethod
 import com.notessync.app.security.applock.AppLockPrompt
 import com.notessync.app.security.applock.AppLockSettings
+import com.notessync.app.security.applock.hasAppLockCredential
+import com.notessync.app.security.applock.supportsDeviceCredentialOnly
 import kotlinx.coroutines.launch
 
 private enum class FingerprintAvailability {
-    READY, NEEDS_SCREEN_LOCK, NEEDS_ENROLLMENT, UNAVAILABLE
+    READY, NEEDS_SCREEN_LOCK, NEEDS_ENROLLMENT, UNAVAILABLE, CREDENTIAL_UNSUPPORTED
 }
 
-@Suppress("DEPRECATION") // FingerprintManager distinguishes no enrollment on Android 9 and 10.
 private fun fingerprintAvailability(context: Context): FingerprintAvailability {
-    if (context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure != true) {
+    if (!supportsDeviceCredentialOnly()) return FingerprintAvailability.CREDENTIAL_UNSUPPORTED
+    if (!hasAppLockCredential(context)) {
         return FingerprintAvailability.NEEDS_SCREEN_LOCK
     }
     val result = runCatching { BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) }
         .getOrDefault(BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE)
-    if (result == BiometricManager.BIOMETRIC_STATUS_UNKNOWN && Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
-        val needsEnrollment = runCatching {
-            context.getSystemService(FingerprintManager::class.java)?.let {
-                it.isHardwareDetected && !it.hasEnrolledFingerprints()
-            } == true
-        }.getOrDefault(false)
-        if (needsEnrollment) return FingerprintAvailability.NEEDS_ENROLLMENT
-    }
     return when (result) {
         BiometricManager.BIOMETRIC_SUCCESS -> FingerprintAvailability.READY
         BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> FingerprintAvailability.NEEDS_ENROLLMENT
@@ -110,7 +103,7 @@ internal fun AppProtectionSettings(snackbarHostState: SnackbarHostState) {
     }
 
     pendingRequest?.let { request ->
-        AppLockPrompt(request, uiText("Включить вход по отпечатку"),
+        AppLockPrompt(request, uiText("Подтвердите блокировку телефона"), AppLockMethod.DEVICE_CREDENTIAL,
             onAccepted = { generation ->
                 if (pendingRequest == request) {
                     pendingRequest = null
@@ -123,10 +116,12 @@ internal fun AppProtectionSettings(snackbarHostState: SnackbarHostState) {
 
     val canChange = !saving && pendingRequest == null && (enabled || availability == FingerprintAvailability.READY)
     val description = when (availability) {
-        FingerprintAvailability.READY -> "Для резервного входа используйте PIN-код, графический ключ или пароль телефона."
+        FingerprintAvailability.READY -> "Для включения подтвердите PIN-код, графический ключ или пароль телефона."
         FingerprintAvailability.NEEDS_SCREEN_LOCK -> "Сначала настройте блокировку экрана телефона."
         FingerprintAvailability.NEEDS_ENROLLMENT -> "Добавьте отпечаток в настройках телефона."
         FingerprintAvailability.UNAVAILABLE -> "Отпечаток недоступен на этом устройстве."
+        FingerprintAvailability.CREDENTIAL_UNSUPPORTED -> if (enabled) "Для резервного входа используйте системное подтверждение Android."
+            else "Для включения входа по отпечатку нужен Android 11 или новее."
     }
     SettingsCard(Modifier.fillMaxWidth()) {
         SettingsItem(
@@ -142,7 +137,7 @@ internal fun AppProtectionSettings(snackbarHostState: SnackbarHostState) {
                     } else applyProtection(null)
                 }
         )
-        if (availability != FingerprintAvailability.READY) {
+        if (availability != FingerprintAvailability.READY && availability != FingerprintAvailability.CREDENTIAL_UNSUPPORTED) {
             val enrollment = availability == FingerprintAvailability.NEEDS_ENROLLMENT
             TextButton(
                 enabled = !saving && pendingRequest == null,

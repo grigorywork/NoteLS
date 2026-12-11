@@ -2,10 +2,12 @@ package com.notessync.app.i18n
 
 internal fun MutableMap<String, String>.addInfrastructureEnglish() {
     put("Вход в NoteLS", "Unlock NoteLS")
-    put("Подтвердите отпечаток или введите пароль телефона", "Use your fingerprint or phone passcode")
+    put("Выберите способ входа", "Choose how to unlock")
     put("В настройках телефона нужна блокировка экрана", "Set up a screen lock in your phone settings")
     put("Разблокировать по отпечатку", "Unlock with fingerprint")
-    put("Пароль телефона", "Phone passcode")
+    put("PIN, графический ключ или пароль", "PIN, pattern or password")
+    put("Подтвердите блокировку телефона", "Confirm your phone screen lock")
+    put("Системное подтверждение", "Android system confirmation")
     put("Это не резервная копия NoteLS", "This is not a NoteLS backup")
     put("Неподдерживаемый формат резервной копии", "Unsupported backup format")
     put("Повреждён манифест копии", "The backup manifest is damaged")

@@ -1,7 +1,9 @@
 package com.notessync.app.ui.navigation
 
 import android.app.Application
+import android.app.KeyguardManager
 import android.content.Intent
+import android.hardware.biometrics.BiometricManager
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -25,6 +27,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowBiometricManager
+import org.robolectric.shadows.ShadowKeyguardManager
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 
@@ -83,6 +88,33 @@ class MainActivityLaunchTest {
         compose.runOnIdle { AppLockSession.unlock(AppLockSession.state.value.generation) }
         await(notes)
         compose.onNode(gate).assertDoesNotExist()
+    }
+
+    @Test @Config(sdk = [35])
+    fun `locked entry offers fingerprint and device credential as independent choices through recreation`() {
+        val app = RuntimeEnvironment.getApplication()
+        val home = hasContentDescription("Поиск заметок")
+        val gate = hasTestTag("app-lock-screen")
+        val credential = "PIN, графический ключ или пароль"
+        val fingerprint = "Разблокировать по отпечатку"
+        await(home)
+        compose.runOnIdle {
+            Shadow.extract<ShadowKeyguardManager>(app.getSystemService(KeyguardManager::class.java)).setIsDeviceSecure(true)
+            Shadow.extract<ShadowBiometricManager>(app.getSystemService(BiometricManager::class.java))
+                .setAuthenticatorType(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+        }
+        runBlocking { assertTrue(AppLockSettings.get(app).enable(AppLockSession.state.value.generation)) }
+        compose.runOnIdle { AppLockSession.lock() }
+        await(gate)
+        compose.onNodeWithText(credential).assertIsDisplayed().assertIsEnabled()
+        compose.onNodeWithText(fingerprint).assertIsDisplayed().assertIsEnabled()
+        compose.onNode(home).assertDoesNotExist()
+
+        compose.activityRule.scenario.recreate()
+        await(gate)
+        compose.onNodeWithText(credential).assertIsDisplayed().assertIsEnabled()
+        compose.onNodeWithText(fingerprint).assertIsDisplayed().assertIsEnabled()
+        compose.onNode(home).assertDoesNotExist()
     }
 
     @Test fun `equal shares remain distinct and wait for authorization through activity recreation`() {

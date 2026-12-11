@@ -4,10 +4,12 @@ import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.ContextWrapper
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.biometric.BiometricPrompt
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -26,89 +28,78 @@ import androidx.lifecycle.withStarted
 import com.notessync.app.i18n.uiText
 import com.notessync.app.security.biometrics.canUseNotebookBiometrics
 
+internal enum class AppLockMethod { FINGERPRINT, DEVICE_CREDENTIAL, LEGACY_SYSTEM_CONFIRMATION }
+
 internal fun hasAppLockCredential(context: Context): Boolean =
     context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
 
-/** Only Android's successful fingerprint or device credential result can authorize an attempt. */
+internal fun supportsDeviceCredentialOnly(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+
 @Composable
-internal fun AppLockPrompt(requestId: Long, title: String, preferCredential: Boolean = false,
-    onAccepted: (Long) -> Unit, onDismissed: () -> Unit) {
+internal fun AppLockPrompt(
+    requestId: Long, title: String, method: AppLockMethod,
+    onAccepted: (Long) -> Unit, onDismissed: () -> Unit
+) {
+    if (method == AppLockMethod.LEGACY_SYSTEM_CONFIRMATION) {
+        LegacyAppLockPrompt(requestId, title, onAccepted, onDismissed)
+        return
+    }
+
     val context = LocalContext.current
     val activity = context.fragmentActivity()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val accepted by rememberUpdatedState(onAccepted)
     val dismissed by rememberUpdatedState(onDismissed)
-    var credential by remember(requestId) { mutableStateOf(preferCredential) }
-    var credentialLaunched by remember(requestId) { mutableStateOf(false) }
-    var credentialApproval by remember(requestId) { mutableStateOf<Long?>(null) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (credentialLaunched) {
-            credentialLaunched = false
-            if (result.resultCode == Activity.RESULT_OK && activity?.isFinishing == false) {
-                credentialApproval = AppLockSession.state.value.generation
-            } else dismissed()
-        }
-    }
-    credentialApproval?.let { generation ->
-        LaunchedEffect(generation) {
-            lifecycle.withStarted {
-                if (activity?.isFinishing == false && AppLockSession.state.value.generation == generation) {
-                    accepted(generation)
-                } else dismissed()
-            }
-        }
-    }
-
-    if (credential) LaunchedEffect(requestId) {
-        lifecycle.withStarted {
-            @Suppress("DEPRECATION") // The secure device credential works independently of enrolled biometrics on API 26+.
-            val intent = context.getSystemService(KeyguardManager::class.java)?.createConfirmDeviceCredentialIntent(title, null)
-            if (intent == null) dismissed()
-            else {
-                credentialLaunched = true
-                try { launcher.launch(intent) }
-                catch (_: Exception) {
-                    credentialLaunched = false
-                    dismissed()
-                }
-            }
-        }
-    } else DisposableEffect(requestId, activity, lifecycle) {
+    val cancelLabel = uiText("Отмена")
+    val credentialOnly = method == AppLockMethod.DEVICE_CREDENTIAL
+    DisposableEffect(requestId, method, activity, lifecycle) {
         var active = true
         var prompt: BiometricPrompt? = null
+
+        fun dismiss() {
+            if (!active) return
+            active = false
+            dismissed()
+        }
+
         fun showPrompt() {
             if (!active || prompt != null) return
-            if (activity == null || !canUseNotebookBiometrics(context)) {
-                dismissed()
+            if (activity == null || !hasAppLockCredential(context) ||
+                (credentialOnly && !supportsDeviceCredentialOnly()) ||
+                (!credentialOnly && !canUseNotebookBiometrics(context))
+            ) {
+                dismiss()
                 return
             }
             val generation = AppLockSession.state.value.generation
-            prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(context), object : BiometricPrompt.AuthenticationCallback() {
+            val created = BiometricPrompt(activity, ContextCompat.getMainExecutor(context), object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    if (active && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !activity.isFinishing &&
-                        AppLockSession.state.value.generation == generation) {
+                    if (!active) return
+                    val verified = !credentialOnly ||
+                        result.authenticationType == BiometricPrompt.AUTHENTICATION_RESULT_TYPE_DEVICE_CREDENTIAL
+                    if (verified && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !activity.isFinishing &&
+                        hasAppLockCredential(context) && AppLockSession.state.value.generation == generation
+                    ) {
+                        active = false
                         accepted(generation)
-                    }
+                    } else dismiss()
                 }
 
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    if (!active) return
-                    if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) credential = true else dismissed()
-                }
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) = dismiss()
             })
+            prompt = created
             val info = BiometricPrompt.PromptInfo.Builder().setTitle(title)
-                .setAllowedAuthenticators(BIOMETRIC_STRONG)
-                .setNegativeButtonText(uiText("Пароль телефона"))
-                .build()
-            try { prompt?.authenticate(info) }
-            catch (_: Exception) { dismissed() }
+                .setAllowedAuthenticators(if (credentialOnly) DEVICE_CREDENTIAL else BIOMETRIC_STRONG)
+            if (!credentialOnly) info.setNegativeButtonText(cancelLabel)
+            try { created.authenticate(info.build()) }
+            catch (_: Exception) { dismiss() }
         }
+
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_START) showPrompt()
             if (event == Lifecycle.Event.ON_STOP && active) {
-                active = false
+                dismiss()
                 prompt?.cancelAuthentication()
-                dismissed()
             }
         }
         lifecycle.addObserver(observer)
@@ -116,6 +107,51 @@ internal fun AppLockPrompt(requestId: Long, title: String, preferCredential: Boo
             lifecycle.removeObserver(observer)
             active = false
             prompt?.cancelAuthentication()
+        }
+    }
+}
+
+/** Android 8–10 cannot report which method its confirmation screen accepted. Only existing locks use it. */
+@Composable
+private fun LegacyAppLockPrompt(requestId: Long, title: String, onAccepted: (Long) -> Unit, onDismissed: () -> Unit) {
+    val context = LocalContext.current
+    val activity = context.fragmentActivity()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val accepted by rememberUpdatedState(onAccepted)
+    val dismissed by rememberUpdatedState(onDismissed)
+    var launched by remember(requestId) { mutableStateOf(false) }
+    var approval by remember(requestId) { mutableStateOf<Long?>(null) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (launched) {
+            launched = false
+            if (result.resultCode == Activity.RESULT_OK && activity?.isFinishing == false && hasAppLockCredential(context)) {
+                // Android's external activity can put NoteLS in the background before the result is delivered.
+                approval = AppLockSession.state.value.generation
+            } else dismissed()
+        }
+    }
+    approval?.let { generation ->
+        LaunchedEffect(generation) {
+            lifecycle.withStarted {
+                if (activity?.isFinishing == false && hasAppLockCredential(context) &&
+                    AppLockSession.state.value.generation == generation
+                ) accepted(generation) else dismissed()
+            }
+        }
+    }
+    LaunchedEffect(requestId) {
+        lifecycle.withStarted {
+            @Suppress("DEPRECATION") // For an existing protection setting on systems that lack typed credential-only results.
+            val intent = context.getSystemService(KeyguardManager::class.java)?.createConfirmDeviceCredentialIntent(title, null)
+            if (intent == null || activity?.isFinishing != false) dismissed()
+            else {
+                launched = true
+                try { launcher.launch(intent) }
+                catch (_: Exception) {
+                    launched = false
+                    dismissed()
+                }
+            }
         }
     }
 }

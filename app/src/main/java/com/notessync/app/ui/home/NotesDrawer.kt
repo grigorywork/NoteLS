@@ -7,6 +7,7 @@ import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.contentColorFor
 import com.notessync.app.i18n.uiText
 import com.notessync.app.security.biometrics.*
+import com.notessync.app.security.applock.supportsDeviceCredentialOnly
 import androidx.compose.foundation.lazy.staggeredgrid.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -267,6 +268,10 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                                         menuOpen = false
                                         if (biometricEnrolled) {
                                             viewModel.biometrics.revoke(notebook.syncId) { success -> scope.launch { snackbarHostState.showSnackbar(if (success) uiText("Биометрия выключена") else uiText("Не удалось выключить биометрию")) } }
+                                        } else if (!supportsDeviceCredentialOnly()) {
+                                            scope.launch {
+                                                snackbarHostState.showSnackbar(uiText("Для включения входа по отпечатку нужен Android 11 или новее."))
+                                            }
                                         } else if (canUseNotebookBiometrics(settingsContext)) {
                                             notebookUi.biometricPasswordError = false
                                             notebookUi.notebookToEnrollBiometric = notebook

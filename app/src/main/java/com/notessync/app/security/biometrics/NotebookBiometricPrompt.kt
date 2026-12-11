@@ -55,7 +55,7 @@ fun NotebookBiometricPrompt(request: NotebookBiometricController.Request,
                 .setTitle(if (request.challenge.enroll) uiText("Включить биометрию блокнота") else uiText("Открыть блокнот"))
                 .setSubtitle(uiText("Отпечаток или сильная биометрия телефона"))
                 .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
-                .setNegativeButtonText(uiText("Пароль"))
+                .setNegativeButtonText(uiText(if (request.challenge.enroll) "Отмена" else "Пароль блокнота"))
                 .build()
             try { prompt.authenticate(info, BiometricPrompt.CryptoObject(request.challenge.cipher)) }
             catch (_: Exception) { fallback() }

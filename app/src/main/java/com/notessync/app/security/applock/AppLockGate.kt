@@ -57,19 +57,18 @@ internal fun AppLockGate(activity: FragmentActivity, compact: Boolean = false, c
 @Composable
 private fun AppLockScreen(compact: Boolean, onAccepted: (Long) -> Unit) {
     val context = LocalContext.current
-    var fingerprint by remember(context) { mutableStateOf(canUseNotebookBiometrics(context)) }
     var credential by remember(context) { mutableStateOf(hasAppLockCredential(context)) }
+    var fingerprint by remember(context) { mutableStateOf(credential && canUseNotebookBiometrics(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        fingerprint = canUseNotebookBiometrics(context)
         credential = hasAppLockCredential(context)
+        fingerprint = credential && canUseNotebookBiometrics(context)
     }
+    val strictCredential = supportsDeviceCredentialOnly()
     var requestId by remember { mutableLongStateOf(0) }
-    var pending by remember { mutableStateOf(fingerprint) }
-    var credentialOnly by remember { mutableStateOf(false) }
-    fun request(useCredential: Boolean) {
-        credentialOnly = useCredential
+    var pending by remember { mutableStateOf<AppLockMethod?>(null) }
+    fun request(method: AppLockMethod) {
         requestId++
-        pending = true
+        pending = method
     }
 
     val frame = if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxSize().safeDrawingPadding()
@@ -80,22 +79,26 @@ private fun AppLockScreen(compact: Boolean, onAccepted: (Long) -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(uiText("Вход в NoteLS"), style = MaterialTheme.typography.headlineSmall)
-                Text(uiText(if (credential) "Подтвердите отпечаток или введите пароль телефона" else
-                    "В настройках телефона нужна блокировка экрана"), textAlign = TextAlign.Center)
-                if (fingerprint) Button(onClick = { request(false) }, enabled = !pending) {
+                Text(uiText(if (credential) "Выберите способ входа" else "В настройках телефона нужна блокировка экрана"),
+                    textAlign = TextAlign.Center)
+                if (fingerprint) Button(onClick = { request(AppLockMethod.FINGERPRINT) }, enabled = pending == null) {
                     Text(uiText("Разблокировать по отпечатку"))
                 }
-                if (credential) OutlinedButton(onClick = { request(true) }, enabled = !pending) {
-                    Text(uiText("Пароль телефона"))
+                if (credential) OutlinedButton(
+                    onClick = { request(if (strictCredential) AppLockMethod.DEVICE_CREDENTIAL else AppLockMethod.LEGACY_SYSTEM_CONFIRMATION) },
+                    enabled = pending == null
+                ) {
+                    Text(uiText(if (strictCredential) "PIN, графический ключ или пароль" else "Системное подтверждение"))
                 }
             }
         }
     }
-    if (pending) AppLockPrompt(requestId, uiText("Вход в NoteLS"), credentialOnly,
-        onAccepted = { generation ->
-            pending = false
+    pending?.let { method ->
+        AppLockPrompt(requestId, uiText("Вход в NoteLS"), method, onAccepted = { generation ->
+            pending = null
             onAccepted(generation)
-        }, onDismissed = { pending = false })
+        }, onDismissed = { pending = null })
+    }
 }
 
 @Composable
