@@ -99,20 +99,73 @@ def return_home():
     ui.wait_for_control("Новая заметка")
 
 
+def frequency_control(root):
+    title = "Автоматические копии"
+    rows = [node for node in root.iter("node") if node.get("clickable") == "true" and node.get("enabled") == "true"
+            and ui.bounds(node)
+            and any(title in node.get(attr, "").splitlines() for attr in ("text", "content-desc"))]
+    assert len(rows) <= 1, "Backup frequency row is ambiguous"
+    return rows[0] if rows else button(root, title)
+
+
+def capture_frequency_state(stem, root=None, screenshot=False):
+    try:
+        if root is None:
+            root = ui.wait_for_root(ui.PACKAGE, lambda root: True, description="backup frequency diagnostics")
+        safe = ET.fromstring(ET.tostring(root))
+        may_show_password = any(node.get("password") == "true" for node in safe.iter("node"))
+        for node in safe.iter("node"):
+            for attr in ("text", "content-desc"):
+                value = node.get(attr, "")
+                if node.get("password") == "true":
+                    node.set(attr, "")
+                elif PASSWORD in value:
+                    may_show_password = True
+                    node.set(attr, value.replace(PASSWORD, "[redacted]"))
+        ET.ElementTree(safe).write(ui.OUT / f"{stem}.xml", encoding="utf-8")
+        if screenshot and not may_show_password:
+            (ui.OUT / f"{stem}.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
+    except (AssertionError, subprocess.CalledProcessError):
+        # Evidence collection must never replace the failing assertion.
+        pass
+
+
 def set_frequency(label, value):
+    stem = f"frequency-{value.lower()}"
+    try:
+        choose_frequency_option(label, value, stem)
+    except AssertionError:
+        capture_frequency_state(f"{stem}-failure", screenshot=True)
+        raise
+
+
+def choose_frequency_option(label, value, stem):
+    width, height = [int(x) for x in re.findall(r"\d+", ui.adb("shell", "wm", "size"))][-2:]
     for attempt in range(9):
-        root = ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, "Настройки"), description="backup controls")
-        button = next((box for node in root.iter() if node.get("clickable") == "true" and node.get("enabled") == "true"
-                       and (node.get("text", "").startswith("Автоматические копии") or
-                            visible(node, "Автоматические копии")) and (box := ui.bounds(node))), None)
-        if button is not None:
-            ui.adb("shell", "input", "tap", (button[0] + button[2]) // 2, (button[1] + button[3]) // 2)
-            ui.tap_when_ready(label)
-            running.wait(lambda: preferences().get("backup_frequency") == value, f"persisted backup frequency {value}")
-            return
+        root = ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, "Настройки") and not field_nodes(root, password=True),
+                                description="backup controls outside the password dialog")
+        row = frequency_control(root)
+        direction = 1
+        if row is not None:
+            _, top, _, bottom = ui.bounds(row)
+            center = (top + bottom) // 2
+            if height * .22 <= center <= height * .78:
+                capture_frequency_state(f"{stem}-anchor", root)
+                tap_node(row)
+                popup = ui.wait_for_root(ui.PACKAGE,
+                    lambda candidate: button(candidate, label) is not None and visible(candidate, "Раз в день"),
+                    description=f"open backup frequency popup with enabled {label}")
+                capture_frequency_state(f"{stem}-menu", popup)
+                tap_node(button(popup, label))
+                running.wait(lambda: preferences().get("backup_frequency") == value, f"persisted backup frequency {value}")
+                return
+            if center < height * .22:
+                direction = -1
         if attempt < 8:
-            width, height = [int(x) for x in re.findall(r"\d+", ui.adb("shell", "wm", "size"))][-2:]
-            ui.adb("shell", "input", "swipe", width // 2, int(height * .78), width // 2, int(height * .35), 350)
+            start, end = int(height * .72), int(height * .42)
+            if direction < 0:
+                start, end = end, start
+            ui.adb("shell", "input", "swipe", width // 2, start, width // 2, end, 350)
     raise AssertionError("Automatic backup frequency control is not visible")
 
 
@@ -158,7 +211,8 @@ def main():
     enter_password(0)
     enter_password(1)
     finish_password_dialog("Сохранить", "Пароль резервных копий")
-    ui.wait_for_control("Изменить пароль копий")
+    ui.wait_for_root(ui.PACKAGE, lambda root: button(root, "Изменить пароль копий") is not None,
+                     description="backup password configured and controls enabled")
     set_frequency("После каждой заметки", "AFTER_NOTE")
     return_home()
     new_note(BEFORE)
