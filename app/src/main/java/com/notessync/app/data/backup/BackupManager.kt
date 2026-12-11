@@ -39,6 +39,7 @@ import java.util.zip.ZipOutputStream
 object BackupManager {
     data class BackupInfo(val createdAt: Long, val noteCount: Long, val dbVersion: Int, val encrypted: Boolean = false)
     data class LocalBackup(val file: File, val info: BackupInfo, val exportId: String)
+    private data class AttachmentDigest(val sha256: String, val sizeBytes: Long)
     private val operation = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val revision = AtomicLong(0)
@@ -104,6 +105,7 @@ object BackupManager {
             }
             val info: BackupInfo
             val attachments = linkedMapOf<String, File>()
+            val expectedDigests = linkedMapOf<File, AttachmentDigest>()
             SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
                 db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use {
                     check(it.moveToFirst() && it.getInt(0) == 0) { uiText("База занята, повторите копирование") }
@@ -113,7 +115,6 @@ object BackupManager {
                 }
                 info = BackupInfo(System.currentTimeMillis(), count, db.version)
                 val root = File(context.filesDir, "attachments").canonicalFile
-                val digests = hashMapOf<File, String>()
                 db.rawQuery(ATTACHMENT_ROWS, null).use { cursor ->
                     while (cursor.moveToNext()) {
                         checkCancelled()
@@ -123,15 +124,32 @@ object BackupManager {
                         }
                         val expectedDigest = cursor.getString(4)
                         val expectedBytes = cursor.checkAttachmentSize(file, expectedDigest)
-                        checkAttachmentDigest(file, expectedDigest, expectedBytes, digests, checkCancelled)
+                        if (expectedDigest != null) {
+                            requireValidAttachmentDigest(expectedDigest)
+                            val digest = AttachmentDigest(expectedDigest, checkNotNull(expectedBytes))
+                            val previous = expectedDigests.putIfAbsent(file, digest)
+                            check(previous == null || previous == digest) { uiText("Контрольная сумма вложения не совпадает") }
+                        }
                         attachments[file.relativeTo(root).invariantSeparatorsPath] = file
                         require(attachments.size <= BackupArchive.MAX_ENTRIES - 2) { uiText("Слишком много файлов в копии") }
                     }
                 }
             }
             val manifest = BackupArchive.manifest(info.archiveInfo()).toByteArray(Charsets.UTF_8)
-            val totalBytes = snapshot.length() + manifest.size + attachments.values.sumOf { it.length() }
-            require(totalBytes <= BackupArchive.MAX_BYTES) { uiText("Слишком большой объём резервной копии") }
+            // Only check file lengths until the full snapshot fits the archive quota.
+            var remainingBytes = BackupArchive.MAX_BYTES - snapshot.length() - manifest.size
+            for (file in attachments.values) {
+                if (remainingBytes < 0L) break
+                checkCancelled()
+                remainingBytes -= file.length()
+            }
+            require(remainingBytes >= 0L) { uiText("Слишком большой объём резервной копии") }
+            for ((file, expected) in expectedDigests) {
+                checkCancelled()
+                checkAttachmentLength(file, expected.sizeBytes)
+                val actual = readAttachmentDigest(file, expected.sizeBytes, checkCancelled)
+                check(actual == expected.sha256) { uiText("Контрольная сумма вложения не совпадает") }
+            }
             ZipOutputStream(out.buffered()).use { zip ->
                 zip.putNextEntry(ZipEntry(BackupArchive.MANIFEST))
                 zip.write(manifest)
@@ -315,12 +333,17 @@ object BackupManager {
     private fun checkAttachmentDigest(file: File, expected: String?, size: Long?,
         digests: MutableMap<File, String>, checkCancelled: () -> Unit) {
         if (expected == null) return
-        require(attachmentSha256.matches(expected)) { uiText("Некорректная контрольная сумма вложения") }
-        val actual = digests.getOrPut(file) {
-            file.inputStream().use { Hashing.sha256Hex(it, checkNotNull(size), checkCancelled) }
-        }
+        requireValidAttachmentDigest(expected)
+        val actual = digests.getOrPut(file) { readAttachmentDigest(file, checkNotNull(size), checkCancelled) }
         check(actual == expected) { uiText("Контрольная сумма вложения не совпадает") }
     }
+
+    private fun requireValidAttachmentDigest(expected: String) {
+        require(attachmentSha256.matches(expected)) { uiText("Некорректная контрольная сумма вложения") }
+    }
+
+    private fun readAttachmentDigest(file: File, size: Long, checkCancelled: () -> Unit): String =
+        file.inputStream().use { Hashing.sha256Hex(it, size, checkCancelled) }
 
     private fun checkAttachmentLength(file: File, expectedBytes: Long) {
         require(file.length() == expectedBytes) { uiText("Размер вложения не совпадает с данными резервной копии") }

@@ -9,7 +9,6 @@ import com.notessync.app.sync.core.SyncLimits
 import com.notessync.app.sync.protocol.AttachmentDto
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.sync.protocol.FrameTransport
-import com.notessync.appearance.AppColorPreset
 import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -28,9 +27,10 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 internal class DesktopBackup(private val store: DesktopStore) {
-    fun save(destination: Path, password: CharArray, useForAutomatic: Boolean = false) {
+    fun save(destination: Path, password: CharArray, useForAutomatic: Boolean = false, onArchiveSaved: () -> Unit = {}) {
         val identity = BackupIdentity.create(password)
         writeArchive(destination, identity, automatic = false)
+        onArchiveSaved()
         if (useForAutomatic) {
             val content = json.encodeToString(BackupIdentity.serializer(), identity)
             store.configureAutomaticBackup(content, System.currentTimeMillis())
@@ -120,10 +120,9 @@ internal class DesktopBackup(private val store: DesktopStore) {
             }
             store.editWithAttachments(staged) { current ->
                 val local = current.settings
-                val keepLocalPreferences = local.autoBackupConfiguredAt > 0 || local.appColorPreset != AppColorPreset.DEFAULT
-                val preferences = if (restored.preferences == null && !keepLocalPreferences) null
-                    else restored.settings.copy(autoBackupConfiguredAt = local.autoBackupConfiguredAt,
-                        lastAutoBackupAt = local.lastAutoBackupAt, colorPreset = local.appColorPreset.name)
+                // Commit the pause with the restored notes before the temporary sync lease ends.
+                val preferences = restored.settings.copy(autoSync = false, autoBackupConfiguredAt = local.autoBackupConfiguredAt,
+                    lastAutoBackupAt = local.lastAutoBackupAt, colorPreset = local.appColorPreset.name)
                 restored.copy(deviceId = current.deviceId, preferences = preferences)
             }
         } finally {

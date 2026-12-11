@@ -110,7 +110,11 @@ internal class DesktopDatabase(directory: Path) : Closeable {
     }
 
     private fun persistRows(before: Library, after: Library) {
-        persist(NOTE, NoteDto.serializer(), before.notes, after.notes, before.dirtyNotes, after.dirtyNotes)
+        if (before.notes !== after.notes) {
+            persist(NOTE, NoteDto.serializer(), before.notes, after.notes, before.dirtyNotes, after.dirtyNotes)
+        } else if (before.dirtyNotes != after.dirtyNotes) {
+            persistNoteFlags(after.notes.keys, before.dirtyNotes, after.dirtyNotes)
+        }
         persist(BOOK, NotebookDto.serializer(), before.notebooks, after.notebooks)
         if (before.workspace.notebooks !== after.workspace.notebooks) {
             persist(PROJECT, NotebookWorkspaceDto.serializer(),
@@ -120,6 +124,19 @@ internal class DesktopDatabase(directory: Path) : Closeable {
         if (before.workspace.templates !== after.workspace.templates) {
             persist(TEMPLATE, BoardTemplateDto.serializer(),
                 before.workspace.templates.associateBy { it.id }, after.workspace.templates.associateBy { it.id })
+        }
+    }
+
+    private fun persistNoteFlags(notes: Set<String>, oldDirty: Set<String>, dirty: Set<String>) {
+        connection.prepareStatement("UPDATE library_rows SET dirty = ? WHERE kind = $NOTE AND id = ?").use { update ->
+            for (id in oldDirty.asSequence() + dirty.asSequence()) {
+                val isDirty = id in dirty
+                if (isDirty == (id in oldDirty) || id !in notes) continue
+                update.setInt(1, if (isDirty) 1 else 0)
+                update.setString(2, id)
+                update.addBatch()
+            }
+            update.executeBatch()
         }
     }
 

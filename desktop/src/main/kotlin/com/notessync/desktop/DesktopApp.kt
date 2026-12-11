@@ -108,6 +108,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import javax.swing.JFileChooser
 
@@ -176,7 +177,7 @@ private sealed interface Overlay {
     data class Sync(val fromSettings: Boolean = false) : Overlay
     data object Settings : Overlay
     data class Backup(val path: Path, val restore: Boolean, val error: Boolean = false) : Overlay
-    data class BackupComplete(val restored: Boolean) : Overlay
+    data class BackupComplete(val restored: Boolean, val autoConfigurationFailed: Boolean = false) : Overlay
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1013,15 +1014,22 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         Overlay.Settings -> Unit
         is Overlay.Backup -> BackupDialog(dialog.path, dialog.restore, writing, dialog.error,
             dismiss = { overlay = Overlay.Settings }) { password, automaticBackups ->
+            val archiveSaved = AtomicBoolean()
             perform(after = {
                 if (dialog.restore) chooseSection(Section.ALL)
                 overlay = Overlay.BackupComplete(dialog.restore)
-            }, onFailure = { overlay = dialog.copy(error = true) }, exclusiveSync = true) {
+            }, onFailure = {
+                overlay = if (automaticBackups && archiveSaved.get()) {
+                    Overlay.BackupComplete(restored = false, autoConfigurationFailed = true)
+                } else {
+                    dialog.copy(error = true)
+                }
+            }, exclusiveSync = true) {
                 val chars = password.toCharArray()
                 try {
                     val manager = DesktopBackup(store)
                     if (dialog.restore) manager.restore(dialog.path, chars)
-                    else manager.save(dialog.path, chars, useForAutomatic = automaticBackups)
+                    else manager.save(dialog.path, chars, useForAutomatic = automaticBackups) { archiveSaved.set(true) }
                 } finally {
                     chars.fill('\u0000')
                 }
@@ -1029,7 +1037,11 @@ internal fun NoteLS(store: DesktopStore, library: Library, minimized: Boolean, s
         }
         is Overlay.BackupComplete -> {
             val label = if (dialog.restored) t("Копия восстановлена", "Backup restored") else t("Копия сохранена", "Backup saved")
-            Form(label, { overlay = Overlay.Settings }) {}
+            Form(label, { overlay = Overlay.Settings }) {
+                if (dialog.restored) Text(t("Автообмен выключен.", "Automatic sync is off."))
+                if (dialog.autoConfigurationFailed) Text(t("Ошибка настройки автоматических копий.",
+                    "An error occurred while updating automatic backup settings."))
+            }
         }
         null -> Unit
     }

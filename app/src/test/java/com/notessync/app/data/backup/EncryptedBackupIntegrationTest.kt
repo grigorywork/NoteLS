@@ -136,6 +136,63 @@ class EncryptedBackupIntegrationTest {
         assertArrayEquals(newBytes, File(row.filePath).readBytes())
     }
 
+    @Test fun `aggregate quota is checked before reading attachments for their checksum`() = runBlocking {
+        setup()
+        val note = db.noteDao().upsert(NoteEntity(title = "Over quota"))
+        val attachmentsRoot = File(app.filesDir, "attachments").apply { mkdirs() }
+        val folder = Files.createTempDirectory(attachmentsRoot.toPath(), "backup-quota-").toFile()
+        try {
+            val pending = File(folder, "pending.bin").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+            val row = AttachmentEntity(noteId = note, filePath = pending.absolutePath, mimeType = "application/octet-stream",
+                sizeBytes = pending.length(), displayName = pending.name, expectedSyncSha256 = Hashing.sha256Hex(byteArrayOf(4, 5, 6)))
+            val pendingId = db.attachmentDao().upsert(row)
+            repeat(22) { index ->
+                val file = File(folder, "large-$index.bin")
+                RandomAccessFile(file, "rw").use { it.setLength(99_999_999L) }
+                db.attachmentDao().upsert(AttachmentEntity(noteId = note, filePath = file.absolutePath,
+                    mimeType = "application/octet-stream", sizeBytes = file.length(), displayName = file.name))
+            }
+
+            val overQuota = runCatching { BackupManager.createBackup(app, ByteArrayOutputStream()) }.exceptionOrNull()
+            assertEquals(uiText("Слишком большой объём резервной копии"), overQuota?.message)
+            db.attachmentDao().upsert(row.copy(id = pendingId, expectedSyncSha256 = "invalid"))
+            val invalidDeclaration = runCatching { BackupManager.createBackup(app, ByteArrayOutputStream()) }.exceptionOrNull()
+            assertEquals(uiText("Некорректная контрольная сумма вложения"), invalidDeclaration?.message)
+            assertFalse(app.cacheDir.listFiles().orEmpty().any { it.name.startsWith("snapshot-") })
+        } finally { folder.deleteRecursively() }
+    }
+
+    @Test fun `rows sharing one file restore one copy and keep every declared checksum`() = runBlocking {
+        setup()
+        val note = db.noteDao().upsert(NoteEntity(title = "Shared attachment"))
+        val bytes = byteArrayOf(1, 2, 3)
+        val source = File(app.filesDir, "attachments/shared-backup.bin").apply { parentFile!!.mkdirs(); writeBytes(bytes) }
+        val sha256 = Hashing.sha256Hex(bytes)
+        val first = AttachmentEntity(noteId = note, filePath = source.absolutePath, mimeType = "application/octet-stream",
+            sizeBytes = bytes.size.toLong(), displayName = source.name, expectedSyncSha256 = sha256)
+        val second = first.copy(syncId = java.util.UUID.randomUUID().toString(), displayName = "second.bin")
+        val legacy = first.copy(syncId = java.util.UUID.randomUUID().toString(), sizeBytes = 1,
+            displayName = null, expectedSyncSha256 = null)
+        db.attachmentDao().upsert(first)
+        val secondId = db.attachmentDao().upsert(second)
+        db.attachmentDao().upsert(legacy)
+        val saved = archive()
+
+        db.attachmentDao().upsert(second.copy(id = secondId, expectedSyncSha256 = Hashing.sha256Hex(byteArrayOf(4, 5, 6))))
+        val conflict = runCatching { BackupManager.createBackup(app, ByteArrayOutputStream()) }.exceptionOrNull()
+        assertEquals(uiText("Контрольная сумма вложения не совпадает"), conflict?.message)
+
+        val result = restore(saved)
+        assertTrue(result.exceptionOrNull()?.stackTraceToString(), result.isSuccess)
+        val restored = db.attachmentDao().getByNoteId(note).associateBy { it.syncId }
+        val path = restored.values.map { it.filePath }.distinct().single()
+        assertArrayEquals(bytes, File(path).readBytes())
+        assertEquals(sha256, restored.getValue(first.syncId).expectedSyncSha256)
+        assertEquals(sha256, restored.getValue(second.syncId).expectedSyncSha256)
+        assertNull(restored.getValue(legacy.syncId).expectedSyncSha256)
+        assertEquals(1L, restored.getValue(legacy.syncId).sizeBytes)
+    }
+
     @Test fun `invalid declared or mismatching named attachment sizes leave live notes and files untouched`() = runBlocking {
         setup()
         val note = db.noteDao().upsert(NoteEntity(title = "Archived"))

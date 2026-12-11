@@ -350,7 +350,8 @@ class WindowsPortTest {
             assertEquals(changed, desktop.current)
             assertEquals(0L, Files.list(desktop.files).use { it.count() })
             backup.restore(archive, password)
-            assertEquals(expected.copy(preferences = settings.copy(colorPreset = AppColorPreset.MINT_MIST.name)), desktop.current)
+            assertEquals(expected.copy(preferences = settings.copy(autoSync = false,
+                colorPreset = AppColorPreset.MINT_MIST.name)), desktop.current)
             assertContentEquals(Files.readAllBytes(source), Files.readAllBytes(desktop.files.resolve(meta.sha256)))
         }
     }
@@ -378,6 +379,7 @@ class WindowsPortTest {
         val output = folder.newFolder().toPath()
         val manual = output.resolve("manual${DesktopBackup.SUFFIX}")
         val legacyPassword = "legacy backup fixture".toCharArray()
+        val replacementPassword = "replacement backup fixture".toCharArray()
         val legacyProfile = Json.encodeToString(BackupIdentity.serializer(), BackupIdentity.create(legacyPassword, rounds = 100_000))
         val profilePath = path.resolve("backup-protection.json")
         Files.writeString(profilePath, legacyProfile)
@@ -401,10 +403,23 @@ class WindowsPortTest {
                         BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END""")
                 }
             }
-            assertFailsWith<SQLException> { manager.save(manual, "replacement backup fixture".toCharArray(), useForAutomatic = true) }
+            var published = 0
+            val unavailable = output.resolve("missing").resolve(manual.fileName)
+            assertFails { manager.save(unavailable, replacementPassword, useForAutomatic = true) { published++ } }
+            assertEquals(0, published)
+            assertFalse(Files.exists(unavailable))
+            assertFailsWith<SQLException> {
+                manager.save(manual, replacementPassword, useForAutomatic = true) { published++ }
+            }
+            assertEquals(1, published)
             assertEquals(before, desktop.current.settings)
             assertEquals(legacyProfile, Files.readString(profilePath))
             before
+        }
+
+        DesktopStore(folder.newFolder().toPath()).use { restored ->
+            DesktopBackup(restored).restore(manual, replacementPassword)
+            assertEquals("Legacy copy fixture", restored.current.notes.values.single().title)
         }
 
         DesktopStore(path).use { desktop ->
