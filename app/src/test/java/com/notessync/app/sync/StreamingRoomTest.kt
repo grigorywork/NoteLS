@@ -143,7 +143,7 @@ class StreamingRoomTest {
         val prior = File(files, "attachments/${attachment.syncId}").apply { parentFile!!.mkdirs(); writeText("old") }
         val row = AttachmentEntity(noteId = note.id, syncId = attachment.syncId, filePath = prior.absolutePath,
             mimeType = attachment.mimeType, sizeBytes = 3).let { it.copy(id = db.attachmentDao().upsert(it)) }
-        db.openHelper.writableDatabase.execSQL("""CREATE TRIGGER reject_receive BEFORE INSERT ON attachments
+        db.openHelper.writableDatabase.execSQL("""CREATE TRIGGER reject_receive BEFORE UPDATE OF filePath ON attachments
             BEGIN SELECT RAISE(ABORT, 'fixture rejects attachment publication'); END""")
         val source = RoomSyncDataSource(context, db)
         assertTrue(runCatching { source.receiveAttachment(attachment).use { it.output.write(bytes); it.commit() } }.isFailure)

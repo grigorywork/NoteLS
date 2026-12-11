@@ -48,6 +48,9 @@ interface AttachmentDao {
     @Query("UPDATE attachments SET filePath = :filePath, sizeBytes = :sizeBytes, previewRevision = previewRevision + 1 WHERE syncId = :syncId")
     suspend fun updateFile(syncId: String, filePath: String, sizeBytes: Long)
 
+    @Query("UPDATE attachments SET filePath = :path, sizeBytes = :sizeBytes, previewRevision = :revision WHERE id = :id AND noteId = :owner")
+    suspend fun publishFile(id: Long, owner: Long, path: String, sizeBytes: Long, revision: Long): Int
+
     @Query("UPDATE attachments SET displayWidthDp = :width, displayHeightDp = :height WHERE id = :id AND noteId = :noteId")
     suspend fun updateDisplaySize(id: Long, noteId: Long, width: Int, height: Int): Int
 
