@@ -5,10 +5,12 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 
 from live_hierarchy_probe import LiveHierarchy
-from release_fingerprint_probe import button, enter_app_field, launch_main, new_note, tap_node, visible
+from release_editor_find_probe import input_method_visible
+from release_fingerprint_probe import button, field_nodes, launch_main, new_note, tap_node, visible
 import release_running_task_probe as running
 import release_settings_gc_probe as ui
 
@@ -37,6 +39,38 @@ def tap_ready(label, scroll=False):
     root = ui.wait_for_root(ui.PACKAGE, lambda root: button(root, label) is not None,
                             description=f"enabled backup control {label}")
     tap_node(button(root, label))
+
+
+def enter_password(index):
+    def target(root):
+        fields = field_nodes(root, password=True)
+        return fields[index] if len(fields) > index else None
+
+    root = ui.wait_for_root(ui.PACKAGE, lambda root: target(root) is not None, description="password field")
+    tap_node(target(root))
+    ui.wait_for_root(ui.PACKAGE, lambda root: target(root) is not None and target(root).get("focused") == "true",
+                     description="focused password field")
+    for character in PASSWORD:
+        ui.adb("shell", "input", "text", character)
+
+
+def finish_password_dialog(label, title):
+    if input_method_visible(ui.adb("shell", "dumpsys", "input_method")):
+        ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    try:
+        ui.wait_for_control(title)
+        tap_ready(label)
+    except AssertionError:
+        try:
+            root = ui.wait_for_root(ui.PACKAGE, lambda root: True)
+            for node in root.iter():
+                if node.get("password") == "true":
+                    node.set("text", "")
+            ET.ElementTree(root).write(ui.OUT / "password-dialog-failure.xml", encoding="utf-8")
+            (ui.OUT / "password-dialog-failure.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
+        except (AssertionError, subprocess.CalledProcessError):
+            pass
+        raise
 
 
 def backup_settings():
@@ -110,9 +144,9 @@ def main():
     backup_settings()
     tap_ready("Задать пароль копий", scroll=True)
     ui.wait_for_control("Пароль резервных копий")
-    enter_app_field(PASSWORD, index=0, password=True)
-    enter_app_field(PASSWORD, index=1, password=True)
-    tap_ready("Сохранить")
+    enter_password(0)
+    enter_password(1)
+    finish_password_dialog("Сохранить", "Пароль резервных копий")
     ui.wait_for_control("Изменить пароль копий")
     set_frequency("После каждой заметки", "AFTER_NOTE")
     return_home()
@@ -131,8 +165,8 @@ def main():
     ui.wait_for_control("Зашифрованная копия")
     tap_ready("Восстановить")
     ui.wait_for_control("Открыть зашифрованную копию")
-    enter_app_field(PASSWORD, password=True)
-    tap_ready("Продолжить")
+    enter_password(0)
+    finish_password_dialog("Продолжить", "Открыть зашифрованную копию")
     ui.snapshot("restore-confirmation", expected_package=ui.PACKAGE, required_text="Восстановить резервную копию?")
     tap_ready("Восстановить")
     running.wait(lambda: preferences().get("auto_sync") == "false", "restore durably stopped automatic sync")
