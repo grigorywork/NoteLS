@@ -95,7 +95,7 @@ internal fun MutableMap<String, String>.addSettingsEnglish() {
     put("Бэкап от %1\$s", "Backup from %1\$s")
     put("Бэкап NoteLS", "NoteLS backup")
     put(", заметок: %1\$s", ", notes: %1\$s")
-    put(".\n\nТекущие заметки, задачи и фото будут полностью заменены содержимым архива.", ".\n\nCurrent notes, tasks and photos will be completely replaced by the archive contents.")
+    put("Текущие заметки, задачи, блокноты и вложения будут заменены содержимым копии.", "This backup will replace current notes, tasks, notebooks, and attachments.")
     put("Данные восстановлены. Автообмен приостановлен.", "Data restored. Automatic sync is paused.")
     put("Не удалось восстановить: %1\$s", "Could not restore: %1\$s")
     put("ошибка", "error")

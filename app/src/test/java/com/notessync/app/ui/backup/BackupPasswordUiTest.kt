@@ -3,8 +3,10 @@ package com.notessync.app.ui.backup
 import android.app.Application
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
@@ -34,6 +36,22 @@ class BackupPasswordUiTest {
         } }
     }
     @get:Rule val compose = createComposeRule()
+
+    @Test fun `setup keeps its save button available with a keyboard inset`() {
+        var submitted = false
+        compose.setContent { Host {
+            val inset = with(LocalDensity.current) { 300.dp.roundToPx() }
+            BackupPasswordDialog(BackupPasswordMode.SETUP, false, false, {}, { first, second ->
+                first.fill('\u0000'); second.fill('\u0000'); submitted = true
+            }, {}, imeInsets = WindowInsets(bottom = inset))
+        } }
+        compose.onNodeWithText("Открыть диалог").performClick()
+        compose.onNodeWithText("Новый пароль").performScrollTo().performTextInput("fixture password")
+        compose.onNodeWithText("Повторите пароль").performScrollTo().performTextInput("fixture password")
+        compose.onNodeWithText("Сохранить").assertIsDisplayed().assertIsEnabled().performClick()
+        assertTrue(submitted)
+    }
+
     @Test fun `setup masks input requires matching minimum password and submits only on explicit action`() {
         var result: Pair<String,String>? = null
         compose.setContent { Host { BackupPasswordDialog(BackupPasswordMode.SETUP, false, false, {}, { a,b -> result = String(a) to String(b); a.fill('\u0000'); b.fill('\u0000') }, {}) } }
