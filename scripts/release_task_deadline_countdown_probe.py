@@ -143,10 +143,13 @@ def wheel_selection(root, label):
     _, wheel_top, _, wheel_bottom = ui.bounds(wheel)
     center = (wheel_top + wheel_bottom) // 2
     selections = []
+    texts = [(node.get("text"), box) for node in wheel.iter("node")
+             if node.get("text") and (box := ui.bounds(node)) is not None]
     for node in wheel.iter("node"):
         match = re.fullmatch(rf"{re.escape(label)} (\d\d)", node.get("content-desc", ""))
         if match and (item := ui.bounds(node)) is not None and item[1] <= center < item[3]:
-            assert any(child.get("text") == match[1] for child in node.iter("node")), (label, match[1])
+            assert any(text == match[1] and item[0] <= box[0] < box[2] <= item[2] and
+                       item[1] <= box[1] < box[3] <= item[3] for text, box in texts), (label, match[1])
             selections.append((int(match[1]), item))
     assert len(selections) <= 1, (label, selections)
     return next(iter(selections), None)
