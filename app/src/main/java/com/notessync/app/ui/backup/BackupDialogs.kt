@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -77,10 +78,10 @@ internal fun BackupDialogs(owner: BackupCoordinator, onExport: (BackupManager.Lo
         AlertDialog(onDismissRequest = owner::cancelRestore,
             title = { Text(uiText("Восстановить резервную копию?")) },
             text = {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(uiText("Бэкап от %1\$s", formatDateTime(info.createdAt)))
                     if (!info.encrypted) Text(uiText("Старая копия без шифрования. Её содержимое может прочитать любой получивший файл."), color = MaterialTheme.colorScheme.error)
-                    Text(uiText(".\n\nТекущие заметки, задачи и фото будут полностью заменены содержимым архива."))
+                    Text(uiText("Текущие заметки, задачи, блокноты и вложения будут заменены содержимым копии."))
                 }
             },
             confirmButton = { TextButton(enabled = !owner.busy, onClick = owner::restore) { Text(uiText("Восстановить")) } },

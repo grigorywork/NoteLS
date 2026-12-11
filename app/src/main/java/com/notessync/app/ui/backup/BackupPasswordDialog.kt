@@ -10,11 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.notessync.app.i18n.uiText
 
 @Composable
 internal fun BackupPasswordDialog(mode: BackupPasswordMode, busy: Boolean, biometrics: Boolean,
-    onBiometric: () -> Unit, onSubmit: (CharArray, CharArray) -> Unit, onDismiss: () -> Unit) {
+    onBiometric: () -> Unit, onSubmit: (CharArray, CharArray) -> Unit, onDismiss: () -> Unit,
+    imeInsets: WindowInsets = WindowInsets.ime) {
     var old by remember(mode) { mutableStateOf("") }
     var fresh by remember(mode) { mutableStateOf("") }
     var repeated by remember(mode) { mutableStateOf("") }
@@ -22,6 +24,8 @@ internal fun BackupPasswordDialog(mode: BackupPasswordMode, busy: Boolean, biome
     val needsOld = mode != BackupPasswordMode.SETUP
     val valid = (!needsOld || old.isNotEmpty()) && (!setting || fresh.length >= 8 && fresh == repeated)
     AlertDialog(onDismissRequest = { if (!busy) onDismiss() },
+        properties = DialogProperties(decorFitsSystemWindows = false),
+        modifier = Modifier.windowInsetsPadding(imeInsets),
         title = { Text(uiText(if (setting) "Пароль резервных копий" else "Открыть зашифрованную копию")) },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
