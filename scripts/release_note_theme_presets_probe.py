@@ -137,10 +137,20 @@ def enabled_target(root, label):
     return None
 
 
-def swatch_targets(root):
+def checked_target(root, label):
+    path = ui.match_path(root, label)
+    for node in reversed(path or ()):
+        if (node.get("checked") == "true" or node.get("selected") == "true") and node.get("enabled") == "true":
+            if box := ui.bounds(node):
+                return tuple(box)
+    return None
+
+
+def swatch_targets(root, selected=None):
     boxes = []
     for label in SWATCHES:
-        target = enabled_target(root, label)
+        # Compose exposes an already selected radio as checked without a click action.
+        target = checked_target(root, label) if label == selected else enabled_target(root, label)
         if target is None:
             return None
         boxes.append(target)
@@ -151,11 +161,7 @@ def picker_ready(root, resetting):
     if not (visible(root, PALETTE) and enabled_target(root, "Закрыть") and visible(root, BY_THEME)):
         return False
     if resetting:
-        # The saved key and exact editor fill prove selection. Android may omit
-        # radio selection flags and clip lower grid rows on the reopened dialog.
-        mint = enabled_target(root, "Мята")
-        reset = enabled_target(root, BY_THEME)
-        return mint is not None and reset is not None and mint != reset
+        return enabled_target(root, BY_THEME) is not None and swatch_targets(root, selected="Мята")
     return swatch_targets(root)
 
 
