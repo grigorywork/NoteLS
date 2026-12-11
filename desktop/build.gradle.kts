@@ -150,7 +150,7 @@ val editorIcons = tasks.register<Jar>("editorIconsJar") {
     from({ zipTree(extendedIconLibrary.singleFile) }) {
         val filled = listOf(
             "AutoFixHigh", "BorderColor", "CalendarMonth", "Event", "FontDownload", "FormatAlignCenter", "FormatAlignJustify",
-            "FormatBold", "FormatColorText", "FormatItalic", "FormatSize", "FormatUnderlined", "ShortText",
+            "FormatBold", "FormatColorText", "FormatItalic", "FormatSize", "FormatUnderlined", "Palette", "ShortText",
             "StrikethroughS", "TableChart", "Visibility", "VisibilityOff"
         )
         val mirrored = listOf(

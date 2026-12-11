@@ -22,7 +22,6 @@ import com.notessync.app.security.applock.AppLockGate
 import com.notessync.app.security.applock.AppLockSession
 import com.notessync.app.security.applock.AppLockSettings
 import com.notessync.app.settings.SettingsRepository
-import com.notessync.app.settings.ThemeMode
 import com.notessync.app.ui.navigation.AppNavHost
 import com.notessync.app.ui.navigation.MainEntryRequests
 import com.notessync.app.ui.theme.NoteSyncTheme
@@ -51,13 +50,13 @@ class MainActivity : FragmentActivity() {
         val appLock = AppLockSettings.get(this)
         val initialSystemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        applySystemBarStyle(settings.state.value.themeMode.isDark(initialSystemDark))
+        applySystemBarStyle(settings.state.value.darkAppearance(initialSystemDark))
         if (savedInstanceState == null) readRequests(launchIntent)
         setContent {
             val state by settings.state.collectAsStateWithLifecycle()
             val navController = rememberNavController()
             val systemDark = isSystemInDarkTheme()
-            val darkTheme = state.themeMode.isDark(systemDark)
+            val darkTheme = state.darkAppearance(systemDark)
             LaunchedEffect(darkTheme, systemDark) {
                 applySystemBarStyle(darkTheme)
             }
@@ -67,7 +66,8 @@ class MainActivity : FragmentActivity() {
                 fontScale = state.fontScale,
                 appFont = state.appFont,
                 glassAppearance = state.glassAppearance,
-                interfaceStyle = state.interfaceStyle
+                interfaceStyle = state.interfaceStyle,
+                appColorPreset = state.appColorPreset,
             ) {
                 AppLockGate(this@MainActivity) {
                     AppNavHost(navController, entryRequests,
@@ -93,10 +93,4 @@ class MainActivity : FragmentActivity() {
             navigationBarStyle = navigationStyle
         )
     }
-}
-
-private fun ThemeMode.isDark(systemDark: Boolean): Boolean = when (this) {
-    ThemeMode.SYSTEM -> systemDark
-    ThemeMode.LIGHT -> false
-    ThemeMode.DARK -> true
 }

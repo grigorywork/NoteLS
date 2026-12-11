@@ -99,10 +99,12 @@ fun glassBlurRadius(appearance: GlassAppearance, sdk: Int, ownBackdrop: Boolean 
 fun ColorScheme.glassified(
     dark: Boolean,
     appearance: GlassAppearance = GlassAppearance(),
-    externalBackdrop: Boolean = false
+    externalBackdrop: Boolean = false,
+    themedSurface: Color? = null,
 ): ColorScheme {
-    val base = if (appearance.tint == GlassTint.THEME) glassBaseColor(dark)
-        else lerp(glassBaseColor(dark), glassTintColor(appearance.tint, dark), 0.25f)
+    val surface = themedSurface ?: glassBaseColor(dark)
+    val base = if (appearance.tint == GlassTint.THEME) surface
+        else lerp(surface, glassTintColor(appearance.tint, dark), 0.25f)
     fun layer(a: Float) = base.copy(alpha = glassLayerAlpha(a, appearance, externalBackdrop))
     // Unknown desktop content must not show through unpanelled text either.
     val canvas = if (externalBackdrop) base.copy(alpha = 0.90f) else Color.Transparent
@@ -129,13 +131,16 @@ fun Color.glassified(alpha: Float = 0.55f): Color {
 @Composable
 fun AuroraBackground(
     dark: Boolean, accent: Color, modifier: Modifier = Modifier,
-    appearance: GlassAppearance = GlassAppearance()
+    appearance: GlassAppearance = GlassAppearance(),
+    themedBackground: Color? = null,
 ) {
     val safe = appearance.safe()
     val motion = LocalAppMotion.current.enabled
     // Reset on light/dark changes so intermediate backgrounds retain text contrast.
-    val base = key(dark) {
-        animateColorAsState(glassTintColor(safe.tint, dark), if (motion) tween(220) else snap(), label = "glass-base")
+    val background = if (safe.tint == GlassTint.THEME && themedBackground != null) themedBackground
+        else glassTintColor(safe.tint, dark)
+    val base = key(dark, themedBackground) {
+        animateColorAsState(background, if (motion) tween(220) else snap(), label = "glass-base")
     }
     val fallbackFrost = animateFloatAsState(if (Build.VERSION.SDK_INT < 31) safe.frost else 0f,
         if (motion) tween(220) else snap(), label = "glass-fallback-frost")

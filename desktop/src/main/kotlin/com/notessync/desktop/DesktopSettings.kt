@@ -57,8 +57,10 @@ import com.notessync.app.settings.BackupFrequency
 import com.notessync.app.settings.GlassAppearance
 import com.notessync.app.settings.GlassBackdrop
 import com.notessync.app.settings.GlassTint
+import com.notessync.appearance.AppColorPreset
 import com.sun.jna.Platform
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import java.awt.SystemTray
 import java.nio.file.Path
 import java.time.Instant
@@ -111,8 +113,11 @@ internal data class DesktopSettings(
     val transformProvider: AiProvider = AiProvider.LOCAL_RULES,
     val transformModel: String = "",
     val calendarFont: AppFont? = null,
-    val calendarTextSize: CalendarTextSize = CalendarTextSize.NORMAL
+    val calendarTextSize: CalendarTextSize = CalendarTextSize.NORMAL,
+    @Transient
+    val colorPreset: String = AppColorPreset.DEFAULT.name
 ) {
+    val appColorPreset get() = AppColorPreset.entries.firstOrNull { it.name == colorPreset } ?: AppColorPreset.DEFAULT
     val glass get() = GlassAppearance(glassTransparency, glassFrost, glassTint, glassBackdrop).safe()
     val transformConfig get() = TransformConfig(transformEnabled, transformProvider, transformProvider.fixedModel ?: transformModel)
 }
@@ -135,6 +140,8 @@ internal fun SettingsScreen(
         ThemeMode.LIGHT to t("Светлая", "Light"),
         ThemeMode.DARK to t("Тёмная", "Dark")
     )
+    val colorPresets = AppColorPreset.entries.map { it to t(it.labelRu, it.labelEn) }
+    val classicColors = settings.appColorPreset == AppColorPreset.DEFAULT
     val accents = AccentColor.entries.zip(listOf(
         t("Системный", "System"), t("Фиолетовый", "Violet"), t("Синий", "Blue"),
         t("Зелёный", "Green"), t("Оранжевый", "Orange"), t("Розовый", "Pink"), t("Бирюзовый", "Teal")
@@ -172,8 +179,13 @@ internal fun SettingsScreen(
                     switchModifier = if (probe == null) Modifier else Modifier.onGloballyPositioned { probe.animations = it.boundsInRoot() }) { value ->
                     update { it.copy(animations = value) }
                 }
-                SettingsChoice(t("Тема", "Theme"), settings.theme, themes, !busy) { value -> update { it.copy(theme = value) } }
-                SettingsChoice(t("Акцентный цвет", "Accent color"), settings.accent, accents, !busy) { value -> update { it.copy(accent = value) } }
+                SettingsChoice(t("Цветовая тема", "Color theme"), settings.appColorPreset, colorPresets, !busy) { value ->
+                    update { it.copy(colorPreset = value.name) }
+                }
+                SettingsChoice(t("Тема", "Theme"), settings.theme, themes, !busy && classicColors) { value -> update { it.copy(theme = value) } }
+                SettingsChoice(t("Акцентный цвет", "Accent color"), settings.accent, accents, !busy && classicColors) { value ->
+                    update { it.copy(accent = value) }
+                }
                 SettingsChoice(t("Шрифт", "Font"), settings.font, fonts, !busy) { value -> update { it.copy(font = value) } }
                 SettingsChoice(t("Размер шрифта", "Font size"), settings.fontScale, sizes, !busy) { value -> update { it.copy(fontScale = value) } }
                 SettingsChoice(t("Вид заметок", "Notes layout"), settings.layout, layouts, !busy) { value -> update { it.copy(layout = value) } }

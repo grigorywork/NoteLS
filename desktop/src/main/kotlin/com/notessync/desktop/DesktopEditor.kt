@@ -1,6 +1,7 @@
 package com.notessync.desktop
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -52,6 +54,7 @@ import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.FormatUnderlined
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShortText
 import androidx.compose.material.icons.filled.StrikethroughS
@@ -97,6 +100,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.notessync.app.ai.TransformLimits
+import com.notessync.appearance.NoteBackgroundPreset
 import com.notessync.app.audio.AudioCaptureMessage
 import com.notessync.app.audio.AudioCapturePhase
 import com.notessync.app.data.json.JsonDepth
@@ -457,12 +461,14 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
         if (timeLabel == null) dateLabel else "$dateLabel · $timeLabel"
     }
     val background = MaterialTheme.colorScheme.background
+    val dark = LocalDesktopDark.current
     EditorPage(if (task) t("Задача", "Task") else t("Заметка", "Note"), calendarDateLabel, ::back, save, messages,
         background = when {
             boardTask -> desktopOverlayColor(background)
             task -> background
-            else -> desktopNoteBackground(color, background)
+            else -> desktopNoteBackground(color, background, dark)
         },
+        matchNoteHeader = !task && NoteBackgroundPreset.forKey(color) != null,
         canSave = saveEnabled, canGoBack = !busy && !audio.busy, showSave = note?.deleted != true,
         compact = compact, resize = if (boardTask) ({ expanded = !expanded }) else null, boardProbe = boardProbe,
         historyActions = {
@@ -470,6 +476,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
                 EditorTool(Icons.AutoMirrored.Filled.Undo, t("Отменить", "Undo"), history.canUndo && !readOnly && !busy) { undo(false) }
                 EditorTool(Icons.AutoMirrored.Filled.Redo, t("Повторить", "Redo"), history.canRedo && !readOnly && !busy) { undo(true) }
             }
+            if (!task) EditorNoteBackgroundButton(color, enabled = !readOnly && !busy) { color = it }
             if (allowCalendarScheduling) Box {
                 EditorTool(Icons.Default.CalendarMonth, t("Дата в календаре", "Calendar date"),
                     enabled = !readOnly && !busy && !audio.busy, active = scheduledDayKey != null) {
@@ -739,7 +746,7 @@ internal fun EditorScreen(note: NoteDto?, task: Boolean, busy: Boolean, settings
             }
         }
         if (compact) return@EditorPage
-        Choice((if (task) t("Цвет карточки", "Card color") else t("Фон заметки", "Note background")) + " · " +
+        if (task) Choice(t("Цвет карточки", "Card color") + " · " +
             (taskColorOptionOrNull(color)?.label ?: t("По умолчанию", "Default")),
             listOf("" to t("По умолчанию", "Default")) + taskColorOptions.map { it.key to it.label },
             enabled = !readOnly && !busy) { color = it }
@@ -933,7 +940,7 @@ private val fileAttachmentIcon = ImageVector.Builder("Attachment", 24.dp, 24.dp,
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save: () -> Unit,
-    messages: SnackbarHostState, background: Color, canSave: Boolean,
+    messages: SnackbarHostState, background: Color, matchNoteHeader: Boolean, canSave: Boolean,
     canGoBack: Boolean, showSave: Boolean, compact: Boolean, resize: (() -> Unit)?, boardProbe: BoardGeometry?,
     historyActions: @Composable () -> Unit, content: @Composable () -> Unit) {
     val keys = Modifier.onPreviewKeyEvent { key ->
@@ -960,7 +967,8 @@ private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save:
             })
         }
         Scaffold(panel.then(probePanel).then(keys), containerColor = background, snackbarHost = { SnackbarHost(messages) }, topBar = {
-            TopAppBar(title = {
+            TopAppBar(colors = if (matchNoteHeader) TopAppBarDefaults.topAppBarColors(containerColor = background)
+                else TopAppBarDefaults.topAppBarColors(), title = {
                 Column {
                     Text(title)
                     if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelSmall,
@@ -985,6 +993,36 @@ private fun EditorPage(title: String, subtitle: String?, back: () -> Unit, save:
         }) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+        }
+    }
+}
+
+@Composable
+private fun EditorNoteBackgroundButton(color: String, enabled: Boolean, onColor: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val dark = LocalDesktopDark.current
+    val base = MaterialTheme.colorScheme.surfaceVariant
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    val shape = MaterialTheme.shapes.small
+    Box {
+        EditorTool(Icons.Default.Palette, t("Фон заметки", "Note background"), enabled, active = color.isNotEmpty()) {
+            expanded = true
+        }
+        DesktopDropdownMenu(expanded && enabled, { expanded = false }) {
+            val options = listOf("" to t("По умолчанию", "Default")) +
+                NoteBackgroundPreset.entries.map { it.key to t(it.labelRu, it.labelEn) } +
+                taskColorOptions.map { it.key to it.label }
+            for ((key, label) in options) {
+                DropdownMenuItem(text = { Text(label) }, leadingIcon = {
+                    Box(Modifier.size(24.dp).background(desktopNoteBackground(key, base, dark), shape)
+                        .border(1.dp, outline, shape))
+                }, trailingIcon = {
+                    if (key == color) Icon(Icons.Default.Check, null, Modifier.size(18.dp))
+                }, modifier = Modifier.semantics { selected = key == color }, onClick = {
+                    expanded = false
+                    onColor(key)
+                })
+            }
         }
     }
 }

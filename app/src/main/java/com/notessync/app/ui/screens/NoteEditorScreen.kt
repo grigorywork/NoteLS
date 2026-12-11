@@ -549,7 +549,7 @@ fun NoteEditorScreen(
         imeInsets = imeInsets,
         containerColor = MaterialTheme.colorScheme.background.let { background ->
             when {
-                !viewModel.isTask -> noteBackground(viewModel.noteColor, background)
+                !viewModel.isTask -> noteBackground(viewModel.noteColor, background, LocalGlassTheme.current.dark)
                 boardCard -> com.notessync.app.ui.board.boardTint(viewModel.taskColor, background, strength = .12f)
                 else -> background
             }

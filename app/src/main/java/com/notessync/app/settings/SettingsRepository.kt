@@ -7,12 +7,21 @@ import com.notessync.app.i18n.UiLanguage
 import com.notessync.app.i18n.UiStrings
 import com.notessync.app.reminders.createReminderChannel
 import com.notessync.app.widget.CalendarWidgetProvider
+import com.notessync.appearance.AppColorPreset
 import android.content.SharedPreferences
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ThemeMode {
+    SYSTEM, LIGHT, DARK;
+
+    fun isDark(systemDark: Boolean): Boolean = when (this) {
+        SYSTEM -> systemDark
+        LIGHT -> false
+        DARK -> true
+    }
+}
 enum class NotesLayout(val title: String) {
     LIST("Список"),
     GRID("Две колонки"),
@@ -141,6 +150,7 @@ data class SettingsState(
     val archiveCompletedTasks: Boolean = false,
     val drawerQuote: DrawerQuoteAppearance = DrawerQuoteAppearance(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val appColorPreset: AppColorPreset = AppColorPreset.DEFAULT,
     val fontScale: Float = 1.0f,
     // Прозрачность виджета-календаря (Этап 8): 0.0 — невидимый фон, 1.0 — непрозрачный.
     val widgetAlpha: Float = 0.85f,
@@ -170,7 +180,9 @@ data class SettingsState(
     val automaticDurationUnits: Boolean = true,
     val runningTaskNotifications: Boolean = true,
     val uiAnimations: Boolean = true
-)
+) {
+    fun darkAppearance(systemDark: Boolean): Boolean = appColorPreset.dark ?: themeMode.isDark(systemDark)
+}
 
 /** Настройки приложения (Этап 6): тема и размер шрифта. */
 class SettingsRepository private constructor(context: Context) : SharedPreferences.OnSharedPreferenceChangeListener {
@@ -228,6 +240,7 @@ class SettingsRepository private constructor(context: Context) : SharedPreferenc
             prefs.getLong("drawer_quote_text_color", 0L), prefs.getLong("drawer_quote_background", 0L)
         ).safe() }.getOrDefault(DrawerQuoteAppearance()),
         themeMode = enumPref(KEY_THEME, ThemeMode.SYSTEM),
+        appColorPreset = enumPref(KEY_APP_COLOR_PRESET, AppColorPreset.DEFAULT),
         fontScale = prefs.getFloat(KEY_FONT_SCALE, 1.0f),
         widgetAlpha = prefs.getFloat(KEY_WIDGET_ALPHA, 0.85f),
         completedStyle = enumPref(KEY_COMPLETED_STYLE, CompletedStyle.STRIKE),
@@ -268,6 +281,10 @@ class SettingsRepository private constructor(context: Context) : SharedPreferenc
 
     fun setThemeMode(mode: ThemeMode) {
         prefs.edit().putString(KEY_THEME, mode.name).apply()
+    }
+
+    fun setAppColorPreset(preset: AppColorPreset) {
+        prefs.edit().putString(KEY_APP_COLOR_PRESET, preset.name).apply()
     }
 
     fun setFontScale(scale: Float) {
@@ -394,6 +411,7 @@ fun setFormattingBarPosition(value: FormattingBarPosition) { prefs.edit().putStr
     companion object {
         private const val PREFS = "settings"
         private const val KEY_THEME = "theme_mode"
+        private const val KEY_APP_COLOR_PRESET = "app_color_preset"
         private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_WIDGET_ALPHA = "widget_alpha"
         private const val KEY_COMPLETED_STYLE = "completed_style"

@@ -1,5 +1,6 @@
 package com.notessync.desktop
 
+import androidx.compose.ui.graphics.Color
 import com.notessync.app.notes.board.BoardColumnRole
 import com.notessync.app.notes.board.BoardPayload
 import com.notessync.app.notes.board.BoardRevision
@@ -30,6 +31,8 @@ import com.notessync.app.sync.protocol.WorkspaceModeDto
 import com.notessync.app.ui.calendar.CalendarOccurrence
 import com.notessync.app.ui.calendar.MAX_WEEKLY_COPIES
 import com.notessync.app.ui.calendar.weeklyCalendarCopies
+import com.notessync.appearance.AppColorPreset
+import com.notessync.appearance.NoteBackgroundPreset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -394,19 +397,60 @@ class WindowsPortTest {
         val legacy = Library(uuid(), dark = false)
         Files.writeString(directory.resolve("library.json"), Json.encodeToString(Library.serializer(), legacy))
         val chosen = DesktopSettings(theme = ThemeMode.DARK, accent = AccentColor.GREEN, fontScale = 1.15f,
-            layout = NotesLayout.GRID, formattingAtTop = true, archiveCompleted = true)
+            layout = NotesLayout.GRID, formattingAtTop = true, archiveCompleted = true, colorPreset = AppColorPreset.PLUM_EVENING.name)
+        val noteBackground = NoteBackgroundPreset.PEONY.key
         val note: String
         DesktopStore(directory).use { store ->
             assertEquals(ThemeMode.LIGHT, store.current.settings.theme)
-            note = WorkspaceCommands(store).saveNote(null, null, null, false, "Запись", "Текст", null)
+            assertEquals(AppColorPreset.DEFAULT, store.current.settings.appColorPreset)
+            note = WorkspaceCommands(store).saveNote(null, null, null, false, "Запись", "Текст", null,
+                fields = EditorFields(color = noteBackground))
             store.edit { it.copy(preferences = chosen) }
+        }
+        val database = "jdbc:sqlite:${directory.resolve("library.sqlite3")}"
+        DriverManager.getConnection(database).use { connection ->
+            connection.createStatement().use { query ->
+                query.executeQuery("SELECT payload FROM desktop_preferences WHERE id = 1").use { rows ->
+                    assertTrue(rows.next())
+                    val payload = rows.getString(1)
+                    assertFalse("\"colorPreset\"" in payload)
+                    assertEquals(chosen.copy(colorPreset = AppColorPreset.DEFAULT.name),
+                        Json.decodeFromString(DesktopSettings.serializer(), payload))
+                }
+                query.executeQuery("SELECT color_preset FROM desktop_appearance WHERE id = 1").use { rows ->
+                    assertTrue(rows.next())
+                    assertEquals(AppColorPreset.PLUM_EVENING.name, rows.getString(1))
+                }
+            }
         }
         DesktopStore(directory).use { store ->
             assertEquals(chosen, store.current.settings)
             assertEquals(legacy.deviceId, store.current.deviceId)
             assertEquals("Текст", store.current.notes.getValue(note).content)
+            assertEquals(noteBackground, store.current.notes.getValue(note).noteColor)
             assertEquals(setOf(note), store.current.dirtyNotes)
+            store.edit { it.copy(preferences = it.settings.copy(colorPreset = AppColorPreset.DEFAULT.name)) }
         }
+        DriverManager.getConnection(database).use { connection ->
+            connection.createStatement().use { query ->
+                query.executeQuery("SELECT color_preset FROM desktop_appearance").use { assertFalse(it.next()) }
+                query.executeQuery("PRAGMA user_version").use {
+                    assertTrue(it.next())
+                    assertEquals(1, it.getInt(1))
+                }
+            }
+        }
+    }
+
+    @Test fun desktopNoteBackgroundPresetsAdaptToTheEffectiveThemeAndKeepLegacyColors() {
+        val base = Color.White
+        NoteBackgroundPreset.entries.forEach { preset ->
+            assertEquals(Color(preset.light), desktopNoteBackground(preset.key, base, dark = false))
+            assertEquals(Color(preset.dark), desktopNoteBackground(preset.key, base, dark = true))
+        }
+        assertEquals(base, desktopNoteBackground("future-color", base, dark = false))
+        assertFalse(base == desktopNoteBackground("mint", base, dark = false))
+        assertFails { EditorFields(color = NoteBackgroundPreset.MINT.key).requireValid("Task", isTask = true) }
     }
 
     @Test fun editorRetainsPhoneFieldsWhenOtherFieldsAreSaved() = store { store, commands ->

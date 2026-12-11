@@ -14,11 +14,9 @@ import androidx.compose.ui.unit.dp
 import com.notessync.app.settings.GlassAppearance
 import com.notessync.app.settings.GlassBackdrop
 import com.notessync.app.ui.theme.auroraBlobColors
-import com.notessync.app.ui.theme.glassTintColor
 
 @Composable
-internal fun DesktopGlass(glass: GlassAppearance, dark: Boolean, accent: Color, content: @Composable () -> Unit) {
-    val base = glassTintColor(glass.tint, dark)
+internal fun DesktopGlass(glass: GlassAppearance, dark: Boolean, accent: Color, base: Color, content: @Composable () -> Unit) {
     val softness = glass.frost
     val blur = if (glass.backdrop == GlassBackdrop.SOLID) Modifier else Modifier.blur((18 * softness).dp)
     Box(Modifier.fillMaxSize()) {

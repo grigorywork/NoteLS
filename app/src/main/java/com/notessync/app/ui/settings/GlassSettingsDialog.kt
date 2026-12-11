@@ -1,6 +1,7 @@
 package com.notessync.app.ui.settings
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -9,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,12 +30,10 @@ internal fun GlassSettingsDialog(state: SettingsState, onDismiss: () -> Unit, on
     var tint by rememberSaveable { mutableStateOf(state.glassAppearance.tint) }
     var backdrop by rememberSaveable { mutableStateOf(state.glassAppearance.backdrop) }
     val draft = GlassAppearance(transparency, frost, tint, backdrop).safe()
-    val dark = when (state.themeMode) {
-        ThemeMode.DARK -> true; ThemeMode.LIGHT -> false
-        ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
-    }
+    val dark = state.darkAppearance(isSystemInDarkTheme())
+    val panel = if (state.appColorPreset.dark == null) glassBaseColor(dark) else Color(state.appColorPreset.surface)
     AlertDialog(onDismissRequest = onDismiss,
-        containerColor = glassBaseColor(dark),
+        containerColor = panel,
         title = { Text(uiText("Настроить стекло")) },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 500.dp).verticalScroll(rememberScrollState()),
@@ -41,7 +41,7 @@ internal fun GlassSettingsDialog(state: SettingsState, onDismiss: () -> Unit, on
                 Box(Modifier.fillMaxWidth().height(148.dp).clip(RoundedCornerShape(16.dp)).testTag("glass-preview")) {
                     NoteSyncTheme(darkTheme = dark, accentColor = state.accentColor, fontScale = state.fontScale,
                         appFont = state.appFont, interfaceStyle = InterfaceStyle.GLASS,
-                        glassAppearance = draft.copy(frost = previewFrost)) {
+                        glassAppearance = draft.copy(frost = previewFrost), appColorPreset = state.appColorPreset) {
                         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(uiText("Предпросмотр"), style = MaterialTheme.typography.labelMedium)
                             Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(12.dp)) {

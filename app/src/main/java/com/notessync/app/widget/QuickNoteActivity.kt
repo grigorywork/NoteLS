@@ -117,20 +117,17 @@ class QuickNoteActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         setFinishOnTouchOutside(false)
         setContent {
-            val accent by com.notessync.app.settings.SettingsRepository.get(this)
+            val state by com.notessync.app.settings.SettingsRepository.get(this)
                 .state.collectAsStateWithLifecycle()
             NoteSyncTheme(
-                darkTheme = when (accent.themeMode) {
-                    com.notessync.app.settings.ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
-                    com.notessync.app.settings.ThemeMode.LIGHT -> false
-                    com.notessync.app.settings.ThemeMode.DARK -> true
-                },
-                fontScale = accent.fontScale,
-                accentColor = accent.accentColor,
-                appFont = accent.appFont,
-                glassAppearance = accent.glassAppearance,
-                interfaceStyle = accent.interfaceStyle,
-                glassBackdrop = false
+                darkTheme = state.darkAppearance(androidx.compose.foundation.isSystemInDarkTheme()),
+                fontScale = state.fontScale,
+                accentColor = state.accentColor,
+                appFont = state.appFont,
+                glassAppearance = state.glassAppearance,
+                interfaceStyle = state.interfaceStyle,
+                glassBackdrop = false,
+                appColorPreset = state.appColorPreset,
             ) {
                 AppLockGate(this@QuickNoteActivity, compact = true) {
                     SideEffect { showedQuickNote = true }

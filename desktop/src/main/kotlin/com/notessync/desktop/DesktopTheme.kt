@@ -1,6 +1,7 @@
 package com.notessync.desktop
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -18,9 +19,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.Density
 import com.notessync.app.settings.AppFont
+import com.notessync.app.settings.GlassTint
 import com.notessync.app.ui.theme.glassified
 import com.notessync.app.ui.theme.glassTintColor
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
+import com.notessync.appearance.AppColorPreset
+import com.notessync.appearance.NoteBackgroundPreset
 import java.util.Locale
 
 private val light = lightColorScheme(
@@ -60,6 +64,7 @@ private val accents = mapOf(
 )
 
 private val LocalGlassBackdrop = staticCompositionLocalOf<Color?> { null }
+internal val LocalDesktopDark = staticCompositionLocalOf { false }
 
 @Composable
 internal fun desktopOverlayColor(color: Color): Color {
@@ -87,21 +92,57 @@ internal fun DesktopOverlayTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = opaque, content = content)
 }
 
-internal fun desktopNoteBackground(key: String?, base: Color): Color {
+internal fun desktopNoteBackground(key: String?, base: Color, dark: Boolean): Color {
+    NoteBackgroundPreset.forKey(key)?.let { return Color(if (dark) it.dark else it.light) }
     val accent = taskColorOptionOrNull(key)?.accent ?: return base
     return if (base.alpha == 0f) accent.copy(alpha = .22f)
     else lerp(base, accent.copy(alpha = base.alpha), .22f)
 }
 
+private fun ColorScheme.withPreset(preset: AppColorPreset): ColorScheme {
+    val background = Color(preset.background)
+    val surface = Color(preset.surface)
+    val variant = Color(preset.surfaceVariant)
+    val foreground = Color(preset.foreground)
+    val primary = Color(preset.actionPrimary)
+    val onPrimary = Color(preset.onPrimary)
+    val container = lerp(surface, primary, .14f)
+    return copy(
+        primary = primary, onPrimary = onPrimary, primaryContainer = container, onPrimaryContainer = foreground,
+        secondary = primary, onSecondary = onPrimary, secondaryContainer = container, onSecondaryContainer = foreground,
+        tertiary = primary, onTertiary = onPrimary, tertiaryContainer = container, onTertiaryContainer = foreground,
+        background = background, onBackground = foreground, surface = surface, onSurface = foreground,
+        surfaceVariant = variant, onSurfaceVariant = foreground, surfaceTint = primary,
+        surfaceContainerLowest = background, surfaceContainerLow = lerp(background, surface, .50f),
+        surfaceContainer = surface, surfaceContainerHigh = lerp(surface, variant, .55f), surfaceContainerHighest = variant,
+        surfaceBright = variant, surfaceDim = background, outline = lerp(foreground, surface, .34f),
+        outlineVariant = lerp(foreground, surface, .72f)
+    )
+}
+
+private fun ColorScheme.withGlassLayers(layers: ColorScheme): ColorScheme = copy(
+    background = layers.background, surface = layers.surface, surfaceTint = layers.surfaceTint,
+    surfaceContainerLowest = surfaceContainerLowest.copy(alpha = layers.surfaceContainerLowest.alpha),
+    surfaceContainerLow = surfaceContainerLow.copy(alpha = layers.surfaceContainerLow.alpha),
+    surfaceContainer = surfaceContainer.copy(alpha = layers.surfaceContainer.alpha),
+    surfaceContainerHigh = surfaceContainerHigh.copy(alpha = layers.surfaceContainerHigh.alpha),
+    surfaceContainerHighest = surfaceContainerHighest.copy(alpha = layers.surfaceContainerHighest.alpha),
+    surfaceBright = surfaceBright.copy(alpha = layers.surfaceBright.alpha),
+    surfaceDim = surfaceDim.copy(alpha = layers.surfaceDim.alpha),
+    surfaceVariant = surfaceVariant.copy(alpha = layers.surfaceVariant.alpha)
+)
+
 @Composable
 internal fun DesktopTheme(settings: DesktopSettings, content: @Composable () -> Unit) {
-    val useDark = when (settings.theme) {
+    val preset = settings.appColorPreset
+    val useDark = preset.dark ?: when (settings.theme) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val classicColors = remember(useDark, settings.accent) {
+    val classicColors = remember(useDark, settings.accent, preset) {
         val base = if (useDark) dark else light
+        if (preset != AppColorPreset.DEFAULT) return@remember base.withPreset(preset)
         val p = accents[settings.accent] ?: return@remember base
         val primary = Color(if (useDark) p.darkPrimary else p.lightPrimary)
         val onPrimary = if (useDark) Color(p.low) else Color.White
@@ -112,19 +153,26 @@ internal fun DesktopTheme(settings: DesktopSettings, content: @Composable () -> 
             secondaryContainer = container, onSecondaryContainer = onContainer)
     }
     val appearance = settings.glass
-    val colors = remember(classicColors, useDark, settings.glassStyle, appearance) {
-        if (settings.glassStyle) classicColors.glassified(useDark, appearance) else classicColors
+    val colors = remember(classicColors, useDark, settings.glassStyle, appearance, preset) {
+        if (!settings.glassStyle) classicColors else {
+            val layers = classicColors.glassified(useDark, appearance,
+                themedSurface = classicColors.surface.takeIf { preset != AppColorPreset.DEFAULT })
+            if (preset == AppColorPreset.DEFAULT) layers else classicColors.withGlassLayers(layers)
+        }
     }
     val typography = remember(settings.font) { desktopTypography(settings.font) }
     val density = LocalDensity.current
     val scale = settings.fontScale.takeIf(Float::isFinite)?.coerceIn(0.85f, 1.5f) ?: 1f
-    val glassBackdrop = if (settings.glassStyle) glassTintColor(appearance.tint, useDark) else null
+    val glassBackdrop = if (!settings.glassStyle) null
+    else if (preset != AppColorPreset.DEFAULT && appearance.tint == GlassTint.THEME) classicColors.background
+    else glassTintColor(appearance.tint, useDark)
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale * scale),
-        LocalGlassBackdrop provides glassBackdrop
+        LocalGlassBackdrop provides glassBackdrop,
+        LocalDesktopDark provides useDark
     ) {
         MaterialTheme(colorScheme = colors, typography = typography) {
-            if (settings.glassStyle) DesktopGlass(appearance, useDark, colors.primary, content)
+            if (glassBackdrop != null) DesktopGlass(appearance, useDark, colors.primary, glassBackdrop, content)
             else content()
         }
     }

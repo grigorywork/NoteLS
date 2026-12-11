@@ -37,30 +37,28 @@ import com.notessync.app.settings.ThemeMode
 import com.notessync.app.ui.theme.accentPreviewColor
 import com.notessync.app.ui.theme.appFontFamily
 import com.notessync.app.settings.SettingsState
+import com.notessync.appearance.AppColorPreset
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AppearanceSettings(state: SettingsState, settings: SettingsRepository, onQuote: () -> Unit, onLicenses: () -> Unit) {
     var showGlass by rememberSaveable { mutableStateOf(false) }
+    val customizeDefaults = state.appColorPreset == AppColorPreset.DEFAULT
     if (showGlass) GlassSettingsDialog(state, { showGlass = false }, settings::setGlassAppearance)
     SettingsCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             MotionSettings(state.uiAnimations, settings::setUiAnimations)
-            Text(uiText("Тема"), style = MaterialTheme.typography.titleSmall)
+            AppThemeSettings(state, settings::setAppColorPreset)
+            Text(uiText("Тема"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup()) {
                 ThemeMode.entries.forEach { mode ->
                     SettingsChoice(
                         selected = state.themeMode == mode,
+                        enabled = customizeDefaults,
                         onClick = { settings.setThemeMode(mode) }
                     ) {
-                        Text(
-                            when (mode) {
-                                ThemeMode.SYSTEM -> uiText("Системная")
-                                ThemeMode.LIGHT -> uiText("Светлая")
-                                ThemeMode.DARK -> uiText("Тёмная")
-                            }
-                        )
+                        Text(themeModeLabel(mode))
                     }
                 }
             }
@@ -111,6 +109,7 @@ internal fun AppearanceSettings(state: SettingsState, settings: SettingsReposito
                 AccentColor.entries.forEach { accent ->
                     SettingsChoice(
                         selected = state.accentColor == accent,
+                        enabled = customizeDefaults,
                         onClick = { settings.setAccentColor(accent) },
                         label = { Text(accent.label) },
                         leadingIcon = {

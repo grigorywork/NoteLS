@@ -189,6 +189,7 @@ def run(apk, schema, output):
     ui.wait_for_control("Добавить рисунок")
     ui.snapshot("03-editor-tools-phone", expected_package=ui.PACKAGE)
     ui.tap_when_ready("Цвет заметки")
+    ui.tap_when_ready("Обычные цвета")
     ui.wait_for_control("Мятный")
     ui.snapshot("05-note-color-phone", expected_package=ui.PACKAGE)
     ui.tap_when_ready("Мятный")

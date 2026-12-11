@@ -154,7 +154,7 @@ internal class WorkspaceCommands(private val store: DesktopStore) {
         require(calendarCopies.size <= MAX_WEEKLY_COPIES && calendarCopies.distinctBy { it.day }.size == calendarCopies.size)
         require(TaskDeadlines.valid(deadline?.at)) { "Invalid task deadline" }
         require(before?.content == content || content.length <= DESKTOP_EDITOR_BODY_LIMIT)
-        fields.requireValid(content)
+        fields.requireValid(content, before?.isTask ?: isTask)
         val id = before?.syncId ?: uuid()
         val media = fields.attachments
         val removals = media.removed

@@ -20,10 +20,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.notessync.appearance.NoteBackgroundPreset
 import com.notessync.app.ui.board.BoardPaintBlob
 import com.notessync.app.ui.board.BoardColorMenu
 import com.notessync.app.ui.board.boardColor
+import com.notessync.app.ui.notes.color
 import com.notessync.app.ui.theme.AppDropdownMenu
+import com.notessync.app.ui.theme.LocalGlassTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,12 +74,13 @@ internal fun EditorTopBar(viewModel: NoteEditorViewModel, ui: EditorUiState, set
                 if (boardCard) Box {
                     val key = if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor
                     val paletteLabel = uiText(if (viewModel.isTask) "Цвет задачи" else "Цвет заметки")
+                    val notePreset = if (viewModel.isTask) null else NoteBackgroundPreset.forKey(key)
                     IconButton(onClick = { ui.dismissMenus(); ui.showColorDialog = true },
                         enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied,
                         modifier = Modifier.size(44.dp).semantics { contentDescription = paletteLabel }) {
-                        BoardPaintBlob(boardColor(key) ?: MaterialTheme.colorScheme.primary)
+                        BoardPaintBlob(notePreset?.color(LocalGlassTheme.current.dark) ?: boardColor(key) ?: MaterialTheme.colorScheme.primary)
                     }
-                    BoardColorMenu(ui.showColorDialog, paletteLabel, key, onDismiss = { ui.showColorDialog = false }) {
+                    if (viewModel.isTask) BoardColorMenu(ui.showColorDialog, paletteLabel, key, onDismiss = { ui.showColorDialog = false }) {
                         viewModel.chooseTaskColor(it)
                         ui.showColorDialog = false
                     }

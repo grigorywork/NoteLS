@@ -17,11 +17,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import com.notessync.app.settings.AccentColor
 import com.notessync.app.settings.AppFont
 import com.notessync.app.settings.InterfaceStyle
 import com.notessync.app.settings.GlassAppearance
+import com.notessync.appearance.AppColorPreset
 
 // Запасная палитра для устройств без динамического цвета (Android < 12).
 private val LightColors = lightColorScheme(
@@ -112,6 +114,48 @@ fun accentPreviewColor(accent: AccentColor): Color = when (accent) {
     else -> AccentPalettes.getValue(accent).lightPrimary
 }
 
+private fun AppColorPreset.colorScheme() = run {
+    val base = if (dark == true) DarkColors else LightColors
+    val canvas = Color(background)
+    val panel = Color(surface)
+    val card = Color(surfaceVariant)
+    val ink = Color(foreground)
+    val actionInk = Color(onPrimary)
+    val action = Color(actionPrimary)
+    val selection = lerp(panel, action, 0.15f)
+    base.copy(
+        primary = action, onPrimary = actionInk, primaryContainer = selection, onPrimaryContainer = ink,
+        secondary = action, onSecondary = actionInk, secondaryContainer = selection, onSecondaryContainer = ink,
+        tertiary = action, onTertiary = actionInk, tertiaryContainer = selection, onTertiaryContainer = ink,
+        background = canvas, onBackground = ink, surface = panel, onSurface = ink,
+        surfaceVariant = card, onSurfaceVariant = ink,
+        surfaceContainerLowest = canvas, surfaceContainerLow = card, surfaceContainer = panel,
+        surfaceContainerHigh = panel, surfaceContainerHighest = card,
+        surfaceDim = canvas, surfaceBright = card, surfaceTint = Color.Transparent,
+        inverseSurface = ink, inverseOnSurface = canvas, inversePrimary = actionInk,
+        outline = lerp(panel, ink, 0.55f), outlineVariant = lerp(panel, ink, 0.24f),
+    )
+}
+
+@Composable
+internal fun rememberBaseColorScheme(
+    dark: Boolean, accentColor: AccentColor, dynamicColor: Boolean = true,
+    appColorPreset: AppColorPreset = AppColorPreset.DEFAULT,
+): androidx.compose.material3.ColorScheme {
+    val context = LocalContext.current
+    return remember(accentColor, dark, dynamicColor, appColorPreset) {
+        when {
+            appColorPreset != AppColorPreset.DEFAULT -> appColorPreset.colorScheme()
+            accentColor != AccentColor.DYNAMIC -> accentScheme(accentColor, dark)
+            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
+            dark -> DarkColors
+            else -> LightColors
+        } ?: if (dark) DarkColors else LightColors
+    }
+}
+
 @Composable
 fun NoteSyncTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -124,29 +168,23 @@ fun NoteSyncTheme(
     // собственный градиент не рисуется; плотность панелей повышена для неизвестного фона.
     glassBackdrop: Boolean = true,
     glassAppearance: GlassAppearance = GlassAppearance(),
+    appColorPreset: AppColorPreset = AppColorPreset.DEFAULT,
     content: @Composable () -> Unit
 ) {
-    val context = LocalContext.current
+    val dark = appColorPreset.dark ?: darkTheme
+    val hasColorPreset = appColorPreset != AppColorPreset.DEFAULT
     // Палитра и типографика пересобираются только при реальной смене темы:
     // раньше любое изменение настроек (прозрачность виджета, цитата) заново
     // строило динамическую схему и перекрашивало всё дерево — на стекле это
     // давало заметные подвисания интерфейса.
-    val baseScheme = remember(accentColor, darkTheme, dynamicColor) {
-        when {
-            accentColor != AccentColor.DYNAMIC -> accentScheme(accentColor, darkTheme)
-            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
-            darkTheme -> DarkColors
-            else -> LightColors
-        } ?: if (darkTheme) DarkColors else LightColors
-    }
+    val baseScheme = rememberBaseColorScheme(dark, accentColor, dynamicColor, appColorPreset)
 
     // Этап 37: матовое стекло — палитра становится полупрозрачной,
     // под контентом рисуется аврора в цвет акцента.
     val glass = interfaceStyle == InterfaceStyle.GLASS
-    val colorScheme = remember(baseScheme, glass, darkTheme, glassAppearance, glassBackdrop) {
-        if (glass) baseScheme.glassified(darkTheme, glassAppearance, externalBackdrop = !glassBackdrop) else baseScheme
+    val colorScheme = remember(baseScheme, glass, dark, glassAppearance, glassBackdrop, hasColorPreset) {
+        if (glass) baseScheme.glassified(dark, glassAppearance, externalBackdrop = !glassBackdrop,
+            themedSurface = baseScheme.surface.takeIf { hasColorPreset }) else baseScheme
     }
     val typography = remember(fontScale, appFont) { scaledTypography(fontScale, appFont) }
 
@@ -160,15 +198,16 @@ fun NoteSyncTheme(
                     CompositionLocalProvider(
                         LocalGlassTheme provides GlassTheme(
                             enabled = glass,
-                            dark = darkTheme,
-                            borderColor = glassBorderColor(darkTheme),
+                            dark = dark,
+                            borderColor = glassBorderColor(dark),
                             appearance = glassAppearance.safe(),
                             externalBackdrop = !glassBackdrop
                         )
                     ) {
                         if (glass && glassBackdrop) {
                             Box(modifier = Modifier.fillMaxSize()) {
-                                AuroraBackground(dark = darkTheme, accent = colorScheme.primary, appearance = glassAppearance)
+                                AuroraBackground(dark = dark, accent = colorScheme.primary, appearance = glassAppearance,
+                                    themedBackground = baseScheme.background.takeIf { hasColorPreset })
                                 content()
                             }
                         } else {

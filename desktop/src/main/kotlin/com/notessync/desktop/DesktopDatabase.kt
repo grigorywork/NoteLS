@@ -7,6 +7,7 @@ import com.notessync.app.sync.protocol.NotebookDto
 import com.notessync.app.sync.protocol.NotebookWorkspaceDto
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.WorkspaceChanges
+import com.notessync.appearance.AppColorPreset
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -42,6 +43,8 @@ internal class DesktopDatabase(directory: Path) : Closeable {
             }
             statement("PRAGMA max_page_count = ${MAX_DATABASE_BYTES / pageSize}")
             statement("CREATE TABLE IF NOT EXISTS desktop_preferences (id INTEGER PRIMARY KEY CHECK(id = 1), payload TEXT NOT NULL)")
+            // Keep the preset outside the preferences JSON, which older builds decode strictly.
+            statement("CREATE TABLE IF NOT EXISTS desktop_appearance (id INTEGER PRIMARY KEY CHECK(id = 1), color_preset TEXT NOT NULL)")
             initial = when (schemaVersion()) {
                 0 -> {
                     val old = readLegacy()
@@ -84,6 +87,7 @@ internal class DesktopDatabase(directory: Path) : Closeable {
             val settings = after.preferences
             if (settings == null) statement("DELETE FROM desktop_preferences WHERE id = 1")
             else writePreferences(settings)
+            writeAppearance(settings?.appColorPreset ?: AppColorPreset.DEFAULT)
         }
         persistRows(before, after)
     }
@@ -163,15 +167,35 @@ internal class DesktopDatabase(directory: Path) : Closeable {
             preferences = readPreferences())
     }
 
-    private fun readPreferences(): DesktopSettings? = connection.createStatement().use { query ->
-        query.executeQuery("SELECT payload FROM desktop_preferences WHERE id = 1").use {
-            if (it.next()) json.decodeFromString(DesktopSettings.serializer(), JsonDepth.bounded(it.getString(1))) else null
+    private fun readPreferences(): DesktopSettings? {
+        val settings = connection.createStatement().use { query ->
+            query.executeQuery("SELECT payload FROM desktop_preferences WHERE id = 1").use {
+                if (!it.next()) return null
+                json.decodeFromString(DesktopSettings.serializer(), JsonDepth.bounded(it.getString(1)))
+            }
         }
+        val preset = connection.createStatement().use { query ->
+            query.executeQuery("SELECT color_preset FROM desktop_appearance WHERE id = 1").use {
+                if (it.next()) it.getString(1) else null
+            }
+        }
+        return settings.copy(colorPreset = preset ?: AppColorPreset.DEFAULT.name)
     }
 
     private fun writePreferences(settings: DesktopSettings) {
         connection.prepareStatement("INSERT OR REPLACE INTO desktop_preferences (id,payload) VALUES (1,?)").use {
             it.setString(1, json.encodeToString(DesktopSettings.serializer(), settings))
+            it.executeUpdate()
+        }
+    }
+
+    private fun writeAppearance(preset: AppColorPreset) {
+        if (preset == AppColorPreset.DEFAULT) {
+            statement("DELETE FROM desktop_appearance WHERE id = 1")
+            return
+        }
+        connection.prepareStatement("INSERT OR REPLACE INTO desktop_appearance (id,color_preset) VALUES (1,?)").use {
+            it.setString(1, preset.name)
             it.executeUpdate()
         }
     }

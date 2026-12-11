@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.compositeOver
+import com.notessync.appearance.NoteBackgroundPreset
 import com.notessync.app.data.local.model.*
 import com.notessync.app.ui.tasks.taskColorOption
 import com.notessync.app.ui.tasks.taskColorOptionOrNull
@@ -20,13 +21,18 @@ import com.notessync.app.ui.theme.AppDropdownMenu
 @Composable
 internal fun noteCardContainer(note: NoteListEntry): Color {
     val base = MaterialTheme.colorScheme.surfaceVariant
-    if (!note.isTask) return noteBackground(note.noteColor, base)
+    if (!note.isTask) return noteBackground(note.noteColor, base, LocalGlassTheme.current.dark)
     val palette = taskColorOption(note.taskColor)
     return if (note.isCompleted) palette.completedContainer.copy(alpha = if (LocalGlassTheme.current.enabled) .55f else 1f)
         else lerp(base, palette.accent, .08f)
 }
 
-internal fun noteBackground(key: String, base: Color): Color {
+internal fun NoteBackgroundPreset.color(darkMode: Boolean): Color = Color(if (darkMode) dark else light)
+
+internal fun notePresetForeground(dark: Boolean): Color = if (dark) Color(0xFFF3F1F4) else Color(0xFF242127)
+
+internal fun noteBackground(key: String, base: Color, dark: Boolean): Color {
+    NoteBackgroundPreset.forKey(key)?.let { return it.color(dark) }
     val accent = taskColorOptionOrNull(key)?.accent ?: return base
     return if (base.alpha == 0f) accent.copy(alpha = .22f)
         else lerp(base, accent.copy(alpha = base.alpha), .22f)
@@ -35,6 +41,9 @@ internal fun noteBackground(key: String, base: Color): Color {
 /** Keep the selected hue, with readable text in both themes. No per-frame color calculation. */
 @Composable
 internal fun noteAccent(note: NoteListEntry, container: Color): Color {
+    if (!note.isTask && NoteBackgroundPreset.forKey(note.noteColor) != null) {
+        return notePresetForeground(LocalGlassTheme.current.dark)
+    }
     val surface = MaterialTheme.colorScheme.surface
     val color = if (note.isTask) note.taskColor else note.noteColor.takeIf(String::isNotEmpty)
     return remember(surface, container, color) {

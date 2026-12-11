@@ -11,6 +11,7 @@ import com.notessync.app.ui.tasks.taskColorOptionOrNull
 import com.notessync.app.ui.tasks.TaskPriority
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.app.sync.protocol.TaskDeadlineDto
+import com.notessync.appearance.NoteBackgroundPreset
 import kotlinx.serialization.json.Json
 
 internal const val DESKTOP_EDITOR_BODY_LIMIT = 200_000
@@ -27,13 +28,13 @@ internal data class EditorFields(
     val clocks: EditorClocks? = null,
     val reminder: TaskDeadlineDto? = null
 ) {
-    fun requireValid(body: String) {
+    fun requireValid(body: String, isTask: Boolean) {
         formatting?.let { require(editableFormatting(it, body) != null) }
         tables?.let { require(NoteTables.decode(JsonDepth.bounded(it)) != null) }
         subtasks?.let { Subtasks.checked(it) }
         drawing?.let { require(Drawings.decode(it).unsupported.isEmpty()) }
         require(attachments.added.size <= MAX_PENDING_ATTACHMENTS)
-        color?.let { require(it.isEmpty() || taskColorOptionOrNull(it) != null) }
+        color?.let { require(it.isEmpty() || taskColorOptionOrNull(it) != null || (!isTask && NoteBackgroundPreset.forKey(it) != null)) }
         tags?.let { require(it.all(String::isNotBlank)) }
         priority?.let { value -> require(TaskPriority.entries.any { it.value == value }) }
         reminder?.at?.let { require(it > System.currentTimeMillis()) }

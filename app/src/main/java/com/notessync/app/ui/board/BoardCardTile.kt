@@ -41,9 +41,12 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.notessync.appearance.NoteBackgroundPreset
 import com.notessync.app.data.local.model.NoteCardEntry
 import com.notessync.app.i18n.uiText
+import com.notessync.app.ui.notes.color
 import com.notessync.app.ui.notes.noteAccent
+import com.notessync.app.ui.theme.LocalGlassTheme
 import com.notessync.app.ui.tasks.CountdownIndicator
 import com.notessync.app.ui.tasks.TaskDeadlineLabel
 import com.notessync.app.ui.tasks.TaskTimerIndicator
@@ -66,8 +69,10 @@ internal fun BoardCardTile(
     onHandlePosition: (Rect) -> Unit = {},
     queueOptions: List<Pair<String, () -> Unit>> = emptyList()
 ) {
-    val cardColor = boardTint(if (note.isTask) note.taskColor else note.noteColor,
-        background, strength = if (note.isCompleted) .25f else .15f)
+    val notePreset = if (note.isTask) null else NoteBackgroundPreset.forKey(note.noteColor)
+    val cardColor = notePreset?.color(LocalGlassTheme.current.dark) ?:
+        boardTint(if (note.isTask) note.taskColor else note.noteColor,
+            background, strength = if (note.isCompleted) .25f else .15f)
     Card(
         onClick = onOpen,
         colors = CardDefaults.cardColors(containerColor = cardColor, contentColor = noteAccent(note, cardColor)),

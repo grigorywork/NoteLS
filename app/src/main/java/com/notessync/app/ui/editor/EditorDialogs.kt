@@ -39,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.notessync.app.reminders.ReminderTime
 import com.notessync.app.ui.common.SetPasswordDialog
 import com.notessync.app.ui.common.UnlockPasswordDialog
+import com.notessync.app.ui.notes.NoteBackgroundDialog
 import com.notessync.app.ui.notes.NoteEditorViewModel
 import com.notessync.app.ui.tasks.ScrollTimePicker
 import com.notessync.app.ui.tasks.taskColorOptions
@@ -125,18 +126,20 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState,
         )
     }
 
-    if (ui.showColorDialog && !boardCard) {
-        val selected = if (viewModel.isTask) viewModel.taskColor else viewModel.noteColor
+    if (ui.showColorDialog && !viewModel.isTask) {
+        NoteBackgroundDialog(viewModel.noteColor, onDismiss = { ui.showColorDialog = false }) { key ->
+            viewModel.chooseTaskColor(key)
+            ui.showColorDialog = false
+        }
+    } else if (ui.showColorDialog && !boardCard) {
+        val selected = viewModel.taskColor
         val extraColor = taskColorOptionOrNull(selected)?.takeUnless { it in taskColorOptions }
         val options = taskColorOptions + listOfNotNull(extraColor)
         AlertDialog(
             onDismissRequest = { ui.showColorDialog = false },
-            title = { Text(if (viewModel.isTask) uiText("Цвет задачи") else uiText("Фон заметки")) },
+            title = { Text(uiText("Цвет задачи")) },
             text = {
                 FlowRow {
-                    if (!viewModel.isTask) FilterChip(selected = viewModel.noteColor.isEmpty(), onClick = {
-                        viewModel.chooseTaskColor(""); ui.showColorDialog = false
-                    }, label = { Text(uiText("По теме")) }, modifier = Modifier.padding(end = 8.dp, bottom = 8.dp))
                     options.forEach { option ->
                         FilterChip(
                             selected = selected == option.key,

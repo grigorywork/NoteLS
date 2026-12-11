@@ -105,10 +105,11 @@ internal fun NoteRow(note: NoteDto, readable: Boolean, active: Boolean, showPrio
     compact: Boolean = false, timestampFormatter: DateTimeFormatter, loadPhoto: (AttachmentDto) -> Path) {
     val palette = if (!readable) null else taskColorOptionOrNull(if (note.isTask) note.taskColor else note.noteColor)
     val colors = MaterialTheme.colorScheme
-    val background = remember(readable, palette, note.isTask, note.isCompleted, note.noteColor, colors.surfaceVariant) {
+    val dark = LocalDesktopDark.current
+    val background = remember(readable, palette, note.isTask, note.isCompleted, note.noteColor, colors.surfaceVariant, dark) {
         when {
             !readable -> colors.surfaceVariant
-            !note.isTask -> desktopNoteBackground(note.noteColor, colors.surfaceVariant)
+            !note.isTask -> desktopNoteBackground(note.noteColor, colors.surfaceVariant, dark)
             palette == null -> colors.surfaceVariant
             note.isCompleted -> palette.completedContainer
             else -> lerp(colors.surfaceVariant, palette.accent, .08f)
