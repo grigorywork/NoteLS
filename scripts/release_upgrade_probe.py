@@ -151,6 +151,18 @@ def read_upgraded_board(fixture):
             connection.close()
 
 
+def inspect_installed_room(expected):
+    with tempfile.TemporaryDirectory(prefix="notels-upgrade-room-") as directory:
+        connection, _, _ = running.copy_database(Path(directory))
+        try:
+            require_schema(connection, expected)
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(attachments)")}
+            assert ("expectedSyncSha256" in columns) == (expected >= 26)
+            return expected
+        finally:
+            connection.close()
+
+
 def install_over_existing_month(candidate, output, candidate_code, previous_static):
     """Keep the original live widget attached while replacing the APK."""
     import release_calendar_typography_probe as widget
@@ -231,7 +243,8 @@ def main():
     ui.wait_for_control(TITLE)
 
     pair = (args.previous_code, args.candidate_code)
-    inline_upgrade = pair in {(109, 110), (110, 111), (111, 112), (112, 113)}
+    sync_digest_upgrade = pair == (113, 114)
+    inline_upgrade = pair in {(109, 110), (110, 111), (111, 112), (112, 113)} or sync_digest_upgrade
     icon_upgrade = pair == (108, 109) or inline_upgrade
     if inline_upgrade:
         create_existing_table(inline=args.previous_code >= 110)
@@ -250,6 +263,9 @@ def main():
     ui.snapshot("before", expected_package=ui.PACKAGE, required_text=TITLE)
     previous_pss = ui.pss_kib()
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+
+    if sync_digest_upgrade:
+        previous_room = inspect_installed_room(24)
 
     month_upgrade = None
     if pair in {(106, 107), (107, 108), (108, 109)} or inline_upgrade:
@@ -302,6 +318,9 @@ def main():
     if legacy_photo:
         result["legacy_attachment_displayed_inline"] = True
         result["legacy_table_displayed_inline"] = True
+    if sync_digest_upgrade:
+        ui.adb("shell", "am", "force-stop", ui.PACKAGE)
+        result["room_migration"] = {"previous": previous_room, "candidate": inspect_installed_room(26)}
     (args.output / "upgrade-result.json").write_text(json.dumps(result, indent=2) + "\n")
 
 

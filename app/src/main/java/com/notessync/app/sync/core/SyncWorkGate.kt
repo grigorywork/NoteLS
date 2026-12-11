@@ -12,7 +12,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** One DB exchange/restore at a time; manual work temporarily pauses automatic connections. */
-internal class SyncTransferGate {
+internal class SyncTransferGate(private val automaticEnabled: () -> Boolean = { true }) {
     private val mutex = Mutex()
     private val mutablePause = MutableStateFlow(0)
     val pauses = mutablePause.asStateFlow()
@@ -22,7 +22,9 @@ internal class SyncTransferGate {
         return Closeable { if (closed.compareAndSet(false, true)) synchronized(this) { mutablePause.value-- } }
     }
     suspend fun <T> transfer(automatic: Boolean, block: suspend () -> T): T = mutex.withLock {
-        if (automatic && pauses.value != 0) throw CancellationException("Automatic exchange paused")
+        if (automatic && (pauses.value != 0 || !automaticEnabled())) {
+            throw CancellationException("Automatic exchange paused")
+        }
         block()
     }
 }

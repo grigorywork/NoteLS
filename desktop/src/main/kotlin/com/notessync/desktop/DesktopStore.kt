@@ -50,7 +50,7 @@ internal fun dataDirectory(): Path {
 
 /** A process holds the directory lock for its lifetime. Only committed snapshots reach collectors. */
 internal class DesktopStore(val directory: Path) : Closeable {
-    val syncGate = SyncTransferGate()
+    val syncGate = SyncTransferGate { current.settings.autoSync }
     private val lockChannel: FileChannel
     private val database: DesktopDatabase
     private val state: MutableStateFlow<Library>

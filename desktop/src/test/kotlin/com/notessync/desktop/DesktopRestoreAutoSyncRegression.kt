@@ -4,6 +4,8 @@ import com.notessync.app.data.backup.crypto.BackupEncryptedIO
 import com.notessync.app.data.backup.crypto.BackupIdentity
 import com.notessync.app.sync.protocol.NoteDto
 import com.notessync.appearance.AppColorPreset
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Rule
@@ -63,6 +65,8 @@ class DesktopRestoreAutoSyncRegression {
             assertNotEquals(archivedDevice, expected.deviceId)
             assertCommitBusy(destination) { DesktopBackup(store).restore(archive, password) }
             assertEquals(expected, store.current)
+            assertEquals(expected.deviceId,
+                runBlocking { store.syncGate.transfer(automatic = true) { store.current.deviceId } })
             assertFiles(store, note, localBytes)
             expected
         }
@@ -106,6 +110,10 @@ class DesktopRestoreAutoSyncRegression {
         bytes: ByteArray, devicePalette: AppColorPreset) {
         assertEquals(deviceId, store.current.deviceId)
         assertFalse(store.current.settings.autoSync)
+        assertFailsWith<CancellationException> {
+            runBlocking { store.syncGate.transfer(automatic = true) { error("Automatic exchange is blocked") } }
+        }
+        assertEquals(deviceId, runBlocking { store.syncGate.transfer(automatic = false) { store.current.deviceId } })
         assertEquals(devicePalette, store.current.settings.appColorPreset)
         assertEquals(note, store.current.notes.values.single())
         assertFiles(store, note, bytes)
