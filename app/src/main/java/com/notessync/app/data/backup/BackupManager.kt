@@ -79,11 +79,15 @@ object BackupManager {
     suspend fun createBackup(context: Context, out: OutputStream): BackupInfo = withContext(Dispatchers.IO) {
         snapshotOperation(context) {
             val identity = BackupProtection(context).current() ?: error(uiText("Сначала задайте пароль резервных копий"))
-            val job = currentCoroutineContext()
-            val checkCancelled = { job.ensureActive() }
-            BackupEncryptedIO.write(out, identity, checkCancelled = checkCancelled) {
-                createUnlocked(context, it, checkCancelled)
-            }.copy(encrypted = true)
+            writeEncryptedSnapshot(context, out, identity).copy(encrypted = true)
+        }
+    }
+
+    private suspend fun writeEncryptedSnapshot(context: Context, out: OutputStream, identity: BackupIdentity): BackupInfo {
+        val job = currentCoroutineContext()
+        val checkCancelled = { job.ensureActive() }
+        return BackupEncryptedIO.write(out, identity, checkCancelled = checkCancelled) {
+            createUnlocked(context, it, checkCancelled)
         }
     }
 
@@ -348,16 +352,12 @@ object BackupManager {
             if (!BackupPolicy.isDue(state.backupFrequency, afterNote && current != backedUpRevision,
                     state.lastAutoBackupAt, System.currentTimeMillis())) return@snapshotOperation
             val identity = BackupProtection(context).current() ?: return@snapshotOperation
-            val job = currentCoroutineContext()
             val directory = autoDirectories(context).first().apply { check(isDirectory || mkdirs()) }
             val file = File(directory, "notels-auto-${System.currentTimeMillis()}-${UUID.randomUUID()}.nlsbackup")
             val pending = File(directory, file.name + ".pending")
             try {
                 pending.outputStream().use { output ->
-                    val checkCancelled = { job.ensureActive() }
-                    BackupEncryptedIO.write(output, identity, checkCancelled = checkCancelled) {
-                        createUnlocked(context, it, checkCancelled)
-                    }
+                    writeEncryptedSnapshot(context, output, identity)
                     output.fd.sync()
                 }
                 check(pending.renameTo(file)) { uiText("Не удалось сохранить копию") }

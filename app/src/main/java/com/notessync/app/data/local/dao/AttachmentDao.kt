@@ -39,9 +39,6 @@ interface AttachmentDao {
         AND n.syncId = :noteSyncId AND n.isPurged = 0""")
     suspend fun findOwnedSyncAttachment(syncId: String, noteSyncId: String): AttachmentEntity?
 
-    @Query("SELECT EXISTS(SELECT 1 FROM attachments WHERE filePath = :filePath AND id != :attachmentId)")
-    suspend fun hasOtherFileReference(filePath: String, attachmentId: Long): Boolean
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(attachment: AttachmentEntity): Long
 
