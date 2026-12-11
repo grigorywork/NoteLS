@@ -47,9 +47,13 @@ internal fun SectionTitle(text: String) {
 
 /** One visible contour per group, with space between neighbouring groups in either interface style. */
 @Composable
-internal fun SettingsCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsCard(
+    modifier: Modifier = Modifier,
+    borderColor: Color = MaterialTheme.colorScheme.outline,
+    content: @Composable ColumnScope.() -> Unit
+) {
     OutlinedCard(modifier = modifier.padding(bottom = 8.dp), shape = MaterialTheme.shapes.large,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(1.dp, borderColor),
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         content = content)
 }

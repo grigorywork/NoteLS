@@ -115,8 +115,8 @@ private fun ColorScheme.withPreset(preset: AppColorPreset): ColorScheme {
         surfaceVariant = variant, onSurfaceVariant = foreground, surfaceTint = primary,
         surfaceContainerLowest = background, surfaceContainerLow = lerp(background, surface, .50f),
         surfaceContainer = surface, surfaceContainerHigh = lerp(surface, variant, .55f), surfaceContainerHighest = variant,
-        surfaceBright = variant, surfaceDim = background, outline = lerp(foreground, surface, .34f),
-        outlineVariant = lerp(foreground, surface, .72f)
+        surfaceBright = variant, surfaceDim = background, outline = lerp(surface, foreground, .55f),
+        outlineVariant = lerp(surface, foreground, .24f)
     )
 }
 

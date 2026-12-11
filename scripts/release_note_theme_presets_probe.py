@@ -22,12 +22,12 @@ PLAIN = "Plain probe"
 PALETTE = "Фон заметки"
 BY_THEME = "По теме"
 SWATCHES = ("Мята", "Лён", "Пион", "Небо", "Олива", "Лаванда", "Абрикос", "Океан", "Какао", "Оникс")
-LIGHT_MINT = (211, 233, 224)
-DARK_MINT = (37, 63, 57)
+LIGHT_MINT = (220, 230, 222)
+DARK_MINT = (50, 63, 58)
 APP_PRESETS = {
-    "Тёплый лён": ("WARM_LINEN", (241, 233, 220)),
-    "Сливовый вечер": ("PLUM_EVENING", (37, 30, 46)),
-    "Мятный туман": ("MINT_MIST", (18, 37, 34)),
+    "Тёплый лён": ("WARM_LINEN", (237, 233, 227)),
+    "Сливовый вечер": ("PLUM_EVENING", (36, 32, 40)),
+    "Мятный туман": ("MINT_MIST", (23, 35, 32)),
 }
 
 
@@ -193,7 +193,7 @@ def settings_appearance():
 def leave_appearance():
     ui.tap_when_ready("Назад")
     ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, "Настройки") and not visible(root, "Светлая")
-                     and not visible(root, "Цветовая тема"),
+                     and not visible(root, "Стиль интерфейса"),
                      description="collapsed appearance settings")
     ui.tap_when_ready("Назад")
     ui.wait_for_control("Новая заметка")
@@ -234,6 +234,10 @@ def verify_app_presets():
         running.wait(lambda: any(node.get("name") == "app_color_preset" and node.text == key for node in
                                  ET.fromstring(ui.adb("shell", "cat", f"/data/user/0/{ui.PACKAGE}/shared_prefs/settings.xml"))),
                      f"persisted app palette {key}")
+        root, _, _ = ui.find("Матовое стекло", scroll=True)
+        assert visible(root, "Классика"), "Both interface styles should be available for each app palette"
+        assert not visible(root, "Режим экрана") and not visible(root, "Акцент")
+        ui.snapshot(f"06-{index}-theme-settings", expected_package=ui.PACKAGE, required_text="Матовое стекло")
         leave_appearance()
         expected = {"home": rgb, "mint_card": LIGHT_MINT if key == "WARM_LINEN" else DARK_MINT}
         proofs[key] = prove_fill(f"06-{index}-app-palette", home_areas, expected)

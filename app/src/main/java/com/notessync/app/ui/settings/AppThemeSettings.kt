@@ -49,7 +49,7 @@ internal fun AppThemeSettings(state: SettingsState, onSelect: (AppColorPreset) -
     val defaultColors = rememberBaseColorScheme(state.themeMode.isDark(isSystemInDarkTheme()), state.accentColor)
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.medium
-    Text(uiText("Цветовая тема"), style = MaterialTheme.typography.titleSmall)
+    Text(uiText("Тема"), style = MaterialTheme.typography.titleSmall)
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup(),
         maxItemsInEachRow = 2,
@@ -66,7 +66,7 @@ internal fun AppThemeSettings(state: SettingsState, onSelect: (AppColorPreset) -
             }
             Column(
                 Modifier.weight(1f).clip(shape)
-                    .border(if (selected) 2.dp else 1.dp, if (selected) colors.primary else colors.outline, shape)
+                    .border(if (selected) 1.5.dp else 1.dp, if (selected) colors.primary else colors.outlineVariant, shape)
                     .selectable(selected, role = Role.RadioButton, onClick = { onSelect(preset) })
                     .semantics { contentDescription = label }
                     .testTag("settings-app-color-${preset.name}"),
@@ -96,11 +96,6 @@ internal fun AppThemeSettings(state: SettingsState, onSelect: (AppColorPreset) -
                 }
             }
         }
-    }
-    if (state.appColorPreset != AppColorPreset.DEFAULT) {
-        Text(uiText("Выбери «По умолчанию», чтобы настроить режим и акцент."),
-            style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp))
     }
 }
 

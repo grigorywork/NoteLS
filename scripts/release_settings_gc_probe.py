@@ -215,13 +215,23 @@ def main():
     root_device()
     assert adb("shell", "id", "-u").strip() == "0"
     apk = Path(args.apk); digest = hashlib.sha256(apk.read_bytes()).hexdigest()
-    adb("install", "-r", str(apk)); open_settings(); tap("Тёмная")
+    adb("install", "-r", str(apk))
+    installed = adb("shell", "dumpsys", "package", PACKAGE)
+    version = int(re.search(r"(?m)^\s*versionCode=(\d+)\b", installed).group(1))
+    unified_theme = version >= 114
+    open_settings()
+    tap("Тёмная", scroll=unified_theme)
     wait_pref("theme_mode", "DARK")
     adb("shell", "am", "force-stop", PACKAGE); open_settings()
+    if unified_theme:
+        find("Тёмная", scroll=True)
     assert selected("Тёмная"); snapshot("dark-before-gc"); force_gc()
     check_change("Светлая", "theme_mode", "LIGHT", args.expect_stale)
-    check_change("Крупный", "font_scale", "1.15", args.expect_stale)
+    if not unified_theme:
+        check_change("Крупный", "font_scale", "1.15", args.expect_stale)
     check_change("Оранжевый", "accent_color", "ORANGE", args.expect_stale, scroll=True)
+    if unified_theme:
+        check_change("Крупный", "font_scale", "1.15", args.expect_stale, scroll=True)
     result = {"status": "success", "mode": "reproduce-stale" if args.expect_stale else "require-live",
               "apk_sha256": digest, "minified_installed_apk": True, "art_gc_confirmed": True,
               "physical_phone": False, "fresh_hierarchy_required": True,

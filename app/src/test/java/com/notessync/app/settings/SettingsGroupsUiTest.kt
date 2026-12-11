@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.notessync.app.i18n.UiLanguage
 import com.notessync.app.ui.screens.SettingsScreen
 import com.notessync.app.ui.theme.NoteSyncTheme
+import com.notessync.appearance.AppColorPreset
 import org.junit.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith
@@ -30,11 +31,13 @@ class SettingsGroupsUiTest {
     private val settings get() = SettingsRepository.get(app)
     @Before fun before() {
         settings.apply { setUiLanguage(UiLanguage.RUSSIAN); setThemeMode(ThemeMode.LIGHT)
+            setAppColorPreset(AppColorPreset.DEFAULT); setAccentColor(AccentColor.DYNAMIC); setInterfaceStyle(InterfaceStyle.CLASSIC)
             setFontScale(SettingsRepository.FONT_NORMAL); setEditorHistory(true); setAudioRecording(true)
             setBackupFrequency(BackupFrequency.MANUAL); setAiEnabled(false); setArchiveCompletedTasks(false) }
     }
     @After fun after() {
         settings.apply { setUiLanguage(UiLanguage.RUSSIAN); setThemeMode(ThemeMode.SYSTEM)
+            setAppColorPreset(AppColorPreset.DEFAULT); setAccentColor(AccentColor.DYNAMIC); setInterfaceStyle(InterfaceStyle.CLASSIC)
             setFontScale(SettingsRepository.FONT_NORMAL); setEditorHistory(true); setAudioRecording(true); setArchiveCompletedTasks(false) }
     }
     private fun group(id: String) = compose.onNodeWithTag("settings-group-$id")
@@ -90,6 +93,35 @@ class SettingsGroupsUiTest {
         compose.onNodeWithText("Ярлык планировщика").assertDoesNotExist()
         compose.onNodeWithTag("pin-planner-shortcut").assertDoesNotExist()
     }
+
+    @Test fun `preset hides custom colours but keeps both interface styles and retains the default choices`() {
+        settings.apply {
+            setAppColorPreset(AppColorPreset.DEFAULT)
+            setThemeMode(ThemeMode.DARK)
+            setAccentColor(AccentColor.ORANGE)
+            setInterfaceStyle(InterfaceStyle.CLASSIC)
+        }
+        compose.setContent { NoteSyncTheme { Box(Modifier.requiredSize(320.dp, 760.dp)) { SettingsScreen({}, {}) } } }
+        open("appearance")
+        compose.onNodeWithText("Режим экрана").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("settings-app-color-MINT_MIST").performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithText("Режим экрана").assertDoesNotExist()
+        compose.onNodeWithText("Акцент").assertDoesNotExist()
+        compose.onNodeWithText("Классика").performScrollTo().assertIsEnabled()
+        compose.onNodeWithText("Матовое стекло").performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithTag("settings-glass-open").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("settings-app-color-DEFAULT").performScrollTo().performClick()
+        compose.onNodeWithText("Режим экрана").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Акцент").performScrollTo().assertIsDisplayed()
+        compose.runOnIdle {
+            val state = settings.state.value
+            assertEquals(AppColorPreset.DEFAULT, state.appColorPreset)
+            assertEquals(ThemeMode.DARK, state.themeMode)
+            assertEquals(AccentColor.ORANGE, state.accentColor)
+            assertEquals(InterfaceStyle.GLASS, state.interfaceStyle)
+        }
+    }
+
     @Test fun `transform settings entry opens just that group and retains normal Back behavior`() {
         settings.apply { setAiEnabled(true); setAiProvider(com.notessync.app.ai.AiProvider.OPENAI) }
         val back = AtomicInteger()

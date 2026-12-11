@@ -45,24 +45,61 @@ internal fun AppearanceSettings(state: SettingsState, settings: SettingsReposito
     var showGlass by rememberSaveable { mutableStateOf(false) }
     val customizeDefaults = state.appColorPreset == AppColorPreset.DEFAULT
     if (showGlass) GlassSettingsDialog(state, { showGlass = false }, settings::setGlassAppearance)
-    SettingsCard(modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        MotionSettings(state.uiAnimations, settings::setUiAnimations)
+    }
+    SettingsCard(modifier = Modifier.fillMaxWidth(), borderColor = MaterialTheme.colorScheme.outlineVariant) {
         Column(modifier = Modifier.padding(16.dp)) {
-            MotionSettings(state.uiAnimations, settings::setUiAnimations)
             AppThemeSettings(state, settings::setAppColorPreset)
-            Text(uiText("Тема"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup()) {
-                ThemeMode.entries.forEach { mode ->
-                    SettingsChoice(
-                        selected = state.themeMode == mode,
-                        enabled = customizeDefaults,
-                        onClick = { settings.setThemeMode(mode) }
-                    ) {
-                        Text(themeModeLabel(mode))
+            if (customizeDefaults) {
+                Text(uiText("Режим экрана"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup()) {
+                    ThemeMode.entries.forEach { mode ->
+                        SettingsChoice(
+                            selected = state.themeMode == mode,
+                            onClick = { settings.setThemeMode(mode) }
+                        ) { Text(themeModeLabel(mode)) }
+                    }
+                }
+                Text(uiText("Акцент"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().selectableGroup().padding(top = 8.dp)
+                ) {
+                    AccentColor.entries.forEach { accent ->
+                        SettingsChoice(
+                            selected = state.accentColor == accent,
+                            onClick = { settings.setAccentColor(accent) },
+                            label = { Text(accent.label) },
+                            leadingIcon = {
+                                Box(Modifier.size(12.dp).clip(CircleShape).background(accentPreviewColor(accent)))
+                            }
+                        )
                     }
                 }
             }
-            Text(uiText("Размер шрифта"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
+            Text(uiText("Стиль интерфейса"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup()) {
+                InterfaceStyle.entries.forEach { style ->
+                    SettingsChoice(
+                        selected = state.interfaceStyle == style,
+                        onClick = { settings.setInterfaceStyle(style) }
+                    ) { Text(style.label) }
+                }
+            }
+            if (state.interfaceStyle == InterfaceStyle.GLASS) {
+                TextButton(onClick = { showGlass = true }, modifier = Modifier.heightIn(min = 48.dp).testTag("settings-glass-open")) {
+                    Text(uiText("Настроить стекло"))
+                }
+            }
+        }
+    }
+    SettingsCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(uiText("Размер шрифта"), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup()) {
                 val scales = listOf(
@@ -75,52 +112,6 @@ internal fun AppearanceSettings(state: SettingsState, settings: SettingsReposito
                         selected = state.fontScale == scale,
                         onClick = { settings.setFontScale(scale) }
                     ) { Text(label) }
-                }
-            }
-            // Этап 37: «Матовое стекло» — стиль Kimi на iPhone.
-            Text(uiText("Стиль интерфейса"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup()) {
-                InterfaceStyle.entries.forEach { style ->
-                    SettingsChoice(
-                        selected = state.interfaceStyle == style,
-                        onClick = { settings.setInterfaceStyle(style) }
-                    ) { Text(style.label) }
-                }
-            }
-            Text(
-                uiText("Матовое стекло — полупрозрачные панели с тонкой кромкой ") +
-                    uiText("поверх мягкого градиента, как в Kimi на iPhone."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-            if (state.interfaceStyle == InterfaceStyle.GLASS) {
-                TextButton(onClick = { showGlass = true }, modifier = Modifier.heightIn(min = 48.dp).testTag("settings-glass-open")) {
-                    Text(uiText("Настроить стекло"))
-                }
-            }
-            Text(uiText("Цвет и обводка"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().selectableGroup().padding(top = 8.dp)
-            ) {
-                AccentColor.entries.forEach { accent ->
-                    SettingsChoice(
-                        selected = state.accentColor == accent,
-                        enabled = customizeDefaults,
-                        onClick = { settings.setAccentColor(accent) },
-                        label = { Text(accent.label) },
-                        leadingIcon = {
-                            Box(
-                                modifier = Modifier
-                                    .size(12.dp)
-                                    .clip(CircleShape)
-                                    .background(accentPreviewColor(accent))
-                            )
-                        }
-                    )
                 }
             }
             // Этап 38: популярные шрифты (встроены в приложение, все с кириллицей),

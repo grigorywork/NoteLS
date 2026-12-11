@@ -180,16 +180,17 @@ internal fun SettingsScreen(
                     switchModifier = if (probe == null) Modifier else Modifier.onGloballyPositioned { probe.animations = it.boundsInRoot() }) { value ->
                     update { it.copy(animations = value) }
                 }
-                SettingsChoice(t("Цветовая тема", "Color theme"), settings.appColorPreset, colorPresets, !busy) { value ->
+                SettingsChoice(t("Тема", "Theme"), settings.appColorPreset, colorPresets, !busy) { value ->
                     update { it.copy(colorPreset = value.name) }
                 }
-                SettingsChoice(t("Тема", "Theme"), settings.theme, themes, !busy && classicColors) { value -> update { it.copy(theme = value) } }
-                SettingsChoice(t("Акцентный цвет", "Accent color"), settings.accent, accents, !busy && classicColors) { value ->
-                    update { it.copy(accent = value) }
+                if (classicColors) {
+                    SettingsChoice(t("Режим экрана", "Display mode"), settings.theme, themes, !busy) { value ->
+                        update { it.copy(theme = value) }
+                    }
+                    SettingsChoice(t("Акцент", "Accent"), settings.accent, accents, !busy) { value ->
+                        update { it.copy(accent = value) }
+                    }
                 }
-                SettingsChoice(t("Шрифт", "Font"), settings.font, fonts, !busy) { value -> update { it.copy(font = value) } }
-                SettingsChoice(t("Размер шрифта", "Font size"), settings.fontScale, sizes, !busy) { value -> update { it.copy(fontScale = value) } }
-                SettingsChoice(t("Вид заметок", "Notes layout"), settings.layout, layouts, !busy) { value -> update { it.copy(layout = value) } }
                 SettingsChoice(t("Стиль интерфейса", "Interface style"), settings.glassStyle,
                     listOf(false to t("Классика", "Classic"), true to t("Матовое стекло", "Frosted glass")), !busy) { value ->
                     update { it.copy(glassStyle = value) }
@@ -206,6 +207,9 @@ internal fun SettingsScreen(
                         update { it.copy(glassFrost = value) }
                     }
                 }
+                SettingsChoice(t("Шрифт", "Font"), settings.font, fonts, !busy) { value -> update { it.copy(font = value) } }
+                SettingsChoice(t("Размер шрифта", "Font size"), settings.fontScale, sizes, !busy) { value -> update { it.copy(fontScale = value) } }
+                SettingsChoice(t("Вид заметок", "Notes layout"), settings.layout, layouts, !busy) { value -> update { it.copy(layout = value) } }
             }
             SettingsGroup(t("Редактор", "Editor"), Icons.Default.Edit,
                 expanded == SettingsSection.EDITOR, settings.animations,
