@@ -20,9 +20,12 @@ from release_fingerprint_probe import enter_app_field
 
 
 TITLE = "Deadline countdown fixture"
+SAVED_DEADLINE_TITLE = "Saved deadline fixture"
 TIMER = "Таймер"
 RUNNING = "Таймер идёт"
 UNTIL_DUE = "До срока выполнения"
+TASK_OPTIONS = "Параметры задачи"
+TASK_DEADLINE = "Срок задачи"
 PICKER_NEXT = "Далее"
 DUE_TIME = "Время срока"
 END_OF_DAY = "До конца выбранного дня"
@@ -62,27 +65,27 @@ def stop():
     running.wait(lambda: not running.process_id(), "The fixture process did not stop")
 
 
-def leave_editor():
+def leave_editor(title=TITLE):
     ui.tap_when_ready("Назад")
-    ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, "Новая задача") and visible(root, TITLE),
+    ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, "Новая задача") and visible(root, title),
                      description="saved task visible on the home screen")
 
 
-def create_task():
+def create_task(title=TITLE):
     ui.tap_when_ready("Новая задача")
     ui.wait_for_control("Название задачи")
-    enter_app_field(TITLE)
-    ui.wait_for_control(TITLE)
-    leave_editor()
+    enter_app_field(title)
+    ui.wait_for_control(title)
+    leave_editor(title)
 
 
-def open_task():
-    ui.tap_when_ready(TITLE)
-    ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, TITLE) and visible(root, "Параметры задачи"),
+def open_task(title=TITLE):
+    ui.tap_when_ready(title)
+    ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, title) and visible(root, TASK_OPTIONS),
                      description="the task editor with its hourglass")
 
 
-def committed_task(schema):
+def committed_task(schema, title=TITLE):
     with TemporaryDirectory(prefix="notels-deadline-proof-") as folder:
         connection, _, _ = running.copy_database(Path(folder))
         with closing(connection):
@@ -95,8 +98,8 @@ def committed_task(schema):
                 SELECT id, syncId, title, createdAt, isTask, isCompleted, dayKey, reminderAt,
                        taskTimerStartedAt, taskElapsedMillis, taskDueAt, taskCountdownEndAt, taskCountdownMillis
                 FROM notes WHERE title=? AND isDeleted=0 AND isPurged=0
-            """, (TITLE,)).fetchall()
-            assert len(rows) == 1, "Expected exactly one persistent fixture task"
+            """, (title,)).fetchall()
+            assert len(rows) == 1, f"Expected exactly one persistent fixture task: {title}"
             return dict(rows[0])
 
 
@@ -167,9 +170,7 @@ def scroll_wheel(label, original):
                      and value[0] < original, description=f"scroll changes the {label} selection")
 
 
-def choose_future_end_of_day(today, target, verify_wheels):
-    ui.wait_for_control(PICKER_NEXT)
-    ui.snapshot("02-missing-deadline-opens-calendar", expected_package=ui.PACKAGE, required_text=PICKER_NEXT)
+def choose_calendar_day(today, target):
     if (today.year, today.month) != (target.year, target.month):
         root = ui.wait_for_root(ui.PACKAGE, lambda root: any(button_box(ui.match_path(root, label)) for label in NEXT_MONTH),
                                description="DatePicker next month")
@@ -178,6 +179,12 @@ def choose_future_end_of_day(today, target, verify_wheels):
     tap_box(calendar_day(root, target))
     ui.tap_when_ready(PICKER_NEXT)
     ui.wait_for_control(DUE_TIME)
+
+
+def choose_future_end_of_day(today, target, verify_wheels):
+    ui.wait_for_control(PICKER_NEXT)
+    ui.snapshot("02-missing-deadline-opens-calendar", expected_package=ui.PACKAGE, required_text=PICKER_NEXT)
+    choose_calendar_day(today, target)
     wheel = None
     if verify_wheels:
         ui.snapshot("03a-deadline-wheels-initial", expected_package=ui.PACKAGE, required_text=DUE_TIME)
@@ -205,15 +212,18 @@ def remaining(root):
     return None
 
 
-def timer_evidence(name, endpoint_ms, must_be_less_than=None):
+def timer_evidence(name, endpoint_ms, must_be_less_than=None, *, title=TITLE, without_picker=False):
     def ready(root):
+        if without_picker:
+            assert not any(visible(root, control) for control in (PICKER_NEXT, DUE_TIME, END_OF_DAY)), (
+                "A saved future deadline must start the timer without opening a picker")
         value = remaining(root)
-        return (visible(root, TITLE) and visible(root, RUNNING) and value is not None and
+        return (visible(root, title) and visible(root, RUNNING) and value is not None and
                 (must_be_less_than is None or value < must_be_less_than))
 
     lower_time = epoch_seconds()
     ui.wait_for_root(ui.PACKAGE, ready, description="visible countdown with days, hours, minutes and seconds")
-    ui.snapshot(name, expected_package=ui.PACKAGE, required_text=TITLE)
+    ui.snapshot(name, expected_package=ui.PACKAGE, required_text=title)
     upper_time = epoch_seconds()
     root = ET.parse(ui.OUT / (name + ".xml")).getroot()
     assert ready(root), "Captured duration must show all units and keep counting down"
@@ -221,6 +231,64 @@ def timer_evidence(name, endpoint_ms, must_be_less_than=None):
     assert endpoint_ms // 1_000 - upper_time - 2 <= value <= endpoint_ms // 1_000 - lower_time + 1, (
         endpoint_ms, lower_time, upper_time, value)
     return value
+
+
+def verify_saved_deadline(schema, zone):
+    title = SAVED_DEADLINE_TITLE
+    launch()
+    create_task(title)
+    open_task(title)
+    today = dt.datetime.fromtimestamp(epoch_seconds(), zone).date()
+    target = today + dt.timedelta(days=2)
+    ui.tap_when_ready(TASK_OPTIONS)
+    ui.tap_when_ready(TASK_DEADLINE)
+    ui.wait_for_control(PICKER_NEXT)
+    ui.snapshot("06-explicit-deadline-calendar", expected_package=ui.PACKAGE, required_text=PICKER_NEXT)
+    choose_calendar_day(today, target)
+    scroll_wheel("Часы", 23)
+    scroll_wheel("Минуты", 59)
+    ui.snapshot("07-explicit-deadline-time", expected_package=ui.PACKAGE, required_text=DUE_TIME)
+    root = ET.parse(ui.OUT / "07-explicit-deadline-time.xml").getroot()
+    assert (hour := wheel_selection(root, "Часы")) is not None and hour[0] < 23
+    assert (minute := wheel_selection(root, "Минуты")) is not None and minute[0] < 59
+    chosen = dt.datetime.combine(target, dt.time(hour[0], minute[0]), zone)
+    endpoint_ms = int(chosen.timestamp()) * 1_000
+    ui.tap_when_ready("Готово")
+
+    def inactive_editor(root):
+        return (visible(root, title) and visible(root, TASK_OPTIONS) and not visible(root, RUNNING) and
+                button_box(ui.match_path(root, TIMER)) is not None)
+
+    ui.wait_for_root(ui.PACKAGE, inactive_editor, description="deadline saved without starting a timer")
+    leave_editor(title)
+    stop()
+    saved = committed_task(schema, title)
+    assert saved["isTask"] == 1 and saved["isCompleted"] == 0
+    assert saved["taskDueAt"] == endpoint_ms
+    assert saved["taskCountdownEndAt"] is None and saved["taskCountdownMillis"] == 0
+
+    launch()
+    open_task(title)
+    ui.wait_for_root(ui.PACKAGE, inactive_editor, description="saved deadline reopened with an inactive timer")
+    ui.snapshot("08-saved-deadline-timer-inactive", expected_package=ui.PACKAGE, required_text=title)
+    assert inactive_editor(ET.parse(ui.OUT / "08-saved-deadline-timer-inactive.xml").getroot())
+    deadline_menu("09-saved-deadline-menu")
+    shown = timer_evidence("10-saved-deadline-started-directly", endpoint_ms, title=title, without_picker=True)
+    leave_editor(title)
+    stop()
+    started = committed_task(schema, title)
+    assert started["taskCountdownEndAt"] == started["taskDueAt"] == saved["taskDueAt"] == endpoint_ms
+    assert started["taskCountdownMillis"] > 0
+    assert all(started[key] == saved[key] for key in saved if key not in ("taskCountdownEndAt", "taskCountdownMillis")), (
+        "Starting the timer must preserve the saved deadline and all unrelated task fields")
+    return {
+        "chosen_local_time": chosen.isoformat(),
+        "saved_deadline_ms_before_start": saved["taskDueAt"],
+        "countdown_end_ms_before_start": saved["taskCountdownEndAt"],
+        "countdown_end_ms_after_start": started["taskCountdownEndAt"],
+        "visible_remaining_seconds_started": shown,
+        "started_without_picker": True,
+    }
 
 
 def main():
@@ -274,6 +342,8 @@ def main():
     leave_editor()
     stop()
     assert committed_task(schema) == saved, "Reopening changed the committed timer or task identity"
+    existing = verify_saved_deadline(schema, zone)
+    assert committed_task(schema) == saved, "The independent saved-deadline task changed the first task"
     assert not any(path.name.endswith((".db", ".sqlite", ".sqlite3", "-wal", "-shm")) for path in ui.OUT.rglob("*")), (
         "Do not archive Room fixture files")
     result = {
@@ -287,6 +357,7 @@ def main():
         "visible_remaining_seconds_reopened": reopened,
         "persisted_unchanged_on_reopen": True,
         "scrolled_time_wheels": wheel,
+        "saved_deadline": existing,
     }
     (ui.OUT / "task-deadline-countdown-proof.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
