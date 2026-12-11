@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import com.notessync.app.settings.AccentColor
 import com.notessync.app.settings.AppFont
@@ -44,11 +45,12 @@ import com.notessync.appearance.AppColorPreset
 internal fun AppearanceSettings(state: SettingsState, settings: SettingsRepository, onQuote: () -> Unit, onLicenses: () -> Unit) {
     var showGlass by rememberSaveable { mutableStateOf(false) }
     val customizeDefaults = state.appColorPreset == AppColorPreset.DEFAULT
+    val colors = MaterialTheme.colorScheme
     if (showGlass) GlassSettingsDialog(state, { showGlass = false }, settings::setGlassAppearance)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         MotionSettings(state.uiAnimations, settings::setUiAnimations)
     }
-    SettingsCard(modifier = Modifier.fillMaxWidth(), borderColor = MaterialTheme.colorScheme.outlineVariant) {
+    SettingsCard(modifier = Modifier.fillMaxWidth(), borderColor = lerp(colors.outlineVariant, colors.primary, .36f)) {
         Column(modifier = Modifier.padding(16.dp)) {
             AppThemeSettings(state, settings::setAppColorPreset)
             if (customizeDefaults) {
