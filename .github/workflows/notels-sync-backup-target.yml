@@ -1,0 +1,55 @@
+name: NoteLS backup and sync regressions
+
+on:
+  push:
+    branches: [codex/notels-sync-backup-target]
+
+permissions:
+  contents: read
+
+jobs:
+  backup-and-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare pinned Android test runtimes
+        run: python3 scripts/prepare_robolectric_runtime.py
+      - name: Verify encrypted copies, restore rollback and attachment retries
+        run: >-
+          ./gradlew :app:testDebugUnitTest
+          --tests '*Backup*Test' --tests '*EncryptedBackupStreamsTest'
+          --tests '*StreamingRoomTest' --tests '*StreamingSessionTest' --tests '*AttachmentOrphanAuditTest'
+          --tests '*SyncFileConflictTest' --tests '*SyncRoomSafetyTest' --tests '*SyncAlarmCommitSafetyTest'
+          --tests '*SyncAcknowledgement*Test' --tests '*EditorSyncPauseTest' --tests '*LegacyMigrationRegressionTest'
+          --console=plain --max-workers=2 --no-daemon
+      - name: Lint and build the test APK
+        run: |
+          ./gradlew :app:lintDebug --console=plain --max-workers=2 --no-daemon
+          ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --console=plain --max-workers=1 --no-daemon
+      - name: Bind the APK and generated schema
+        run: |
+          mkdir -p backup-sync-evidence
+          cp app/build/outputs/apk/debug/app-debug.apk backup-sync-evidence/notels-debug.apk
+          cp app/schemas/com.notessync.app.data.local.AppDatabase/25.json backup-sync-evidence/room-25.json
+          git rev-parse HEAD > backup-sync-evidence/source.txt
+          (cd backup-sync-evidence && sha256sum notels-debug.apk room-25.json > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backup-sync-target-reports
+          path: |
+            backup-sync-evidence/
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/reports/lint-results-debug.*
+          if-no-files-found: warn
+          retention-days: 7
