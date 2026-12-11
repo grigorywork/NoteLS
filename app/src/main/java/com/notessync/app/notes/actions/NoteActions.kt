@@ -88,20 +88,22 @@ class NoteActions(context: Context, private val db: AppDatabase = AppDatabase.ge
     suspend fun canAccess(note: NoteEntity): Boolean = ProtectionSession.isUnlocked(note) &&
         (note.notebookId?.let { db.notebookDao().getById(it) }?.let { (!it.isDiary || com.notessync.app.notes.diary.DiaryPrivacy.valid(it)) && ProtectionSession.isUnlocked(it) } != false)
 
-    internal suspend fun copyToCalendar(id: Long, syncId: String, targets: List<CalendarOccurrence>, active: () -> Boolean): Boolean =
-        withContext(NonCancellable) {
-            require(targets.size in 1..MAX_WEEKLY_COPIES && targets.distinctBy { it.day }.size == targets.size)
+    internal suspend fun copyToCalendar(id: Long, syncId: String, targets: List<CalendarOccurrence>, active: () -> Boolean): Boolean {
+        require(targets.size in 1..MAX_WEEKLY_COPIES && targets.distinctBy { it.day }.size == targets.size)
+        val files = captureAttachmentsForCopy(db, id) ?: return false
+        return withContext(NonCancellable) {
             val copied = db.withTransaction {
                 val fresh = db.noteDao().getById(id) ?: return@withTransaction false
                 val parent = fresh.notebookId?.let { db.notebookDao().getById(it) ?: return@withTransaction false }
                 if (fresh.syncId != syncId || fresh.isDeleted || fresh.isPurged || !active() ||
                     parent?.isDiary == true || parent?.isDeleted == true || !ProtectionSession.isUnlocked(fresh) ||
                     (parent != null && !ProtectionSession.isUnlocked(parent))) return@withTransaction false
+                if (db.attachmentDao().getByNoteId(id).sortedBy { it.id } != files) return@withTransaction false
                 val now = System.currentTimeMillis()
                 for (target in targets) {
                     check(active() && ProtectionSession.isUnlocked(fresh) &&
                         (parent == null || ProtectionSession.isUnlocked(parent)))
-                    check(copyNoteInTransaction(db, id, syncId, parent?.id, UUID.randomUUID().toString(), now, target) > 0)
+                    check(copyNoteInTransaction(db, id, syncId, parent?.id, UUID.randomUUID().toString(), now, files, target) > 0)
                 }
                 true
             }
@@ -110,6 +112,7 @@ class NoteActions(context: Context, private val db: AppDatabase = AppDatabase.ge
             runCatching { CalendarWidgetProvider.refreshAll(app) }
             true
         }
+    }
     companion object {
         fun paused(note: NoteEntity, now: Long): NoteEntity = note.copy(
             taskElapsedMillis = TaskTimer.elapsedAt(note.taskElapsedMillis, note.taskTimerStartedAt, now),

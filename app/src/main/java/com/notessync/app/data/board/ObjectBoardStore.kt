@@ -8,6 +8,7 @@ import com.notessync.app.data.local.entity.NotebookObjectAssignmentEntity
 import com.notessync.app.data.local.entity.ObjectBoardEntity
 import com.notessync.app.data.local.model.NoteAccess
 import com.notessync.app.data.local.model.NoteCardEntry
+import com.notessync.app.notes.actions.captureAttachmentsForCopy
 import com.notessync.app.notes.actions.copyNoteInTransaction
 import com.notessync.app.notes.NotebookTarget
 import com.notessync.app.notes.board.BoardPayload
@@ -105,6 +106,7 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
     }
 
     suspend fun duplicate(expected: NotebookEntity, active: () -> Boolean, card: NoteCardEntry, objectId: String? = null): Boolean {
+        val files = captureAttachmentsForCopy(db, card.id) ?: return false
         val replica = withContext(Dispatchers.IO) { SyncIdentity.id(context) }
         val hasCalendarDate = db.withTransaction {
             val owner = db.notebookDao().getById(expected.id) ?: return@withTransaction null
@@ -114,9 +116,10 @@ internal class ObjectBoardStore(private val context: Context, private val db: Ap
             val protection = ProtectionSession.state.value
             if (!active() || !member || !sameOwner(expected, owner, protection) ||
                 !access.canUseCard(card, owner.id, protection)) return@withTransaction null
+            if (db.attachmentDao().getByNoteId(card.id).sortedBy { it.id } != files) return@withTransaction null
             val now = System.currentTimeMillis()
             val identity = UUID.randomUUID().toString()
-            val newId = copyNoteInTransaction(db, card.id, card.syncId, owner.id, identity, now)
+            val newId = copyNoteInTransaction(db, card.id, card.syncId, owner.id, identity, now, files)
             if (newId <= 0) return@withTransaction null
             val column = board.visibleColumnId(card.syncId)
             val next = board.placeAtEnd(identity, column, board.nextRevision(replica))
