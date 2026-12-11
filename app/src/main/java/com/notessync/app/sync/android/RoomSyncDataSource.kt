@@ -527,15 +527,19 @@ class RoomSyncDataSource(
                             row.filePath != expected.filePath || row.mimeType != expected.mimeType ||
                             row.sizeBytes != expected.sizeBytes || row.previewRevision != expected.previewRevision) return@withTransaction null
                         if (retry != null && File(row.filePath).exists()) return@withTransaction null
-                        // A fresh sibling keeps prior bytes available until the exact owner's row commits.
-                        val file = File.createTempFile("sync-", ".attachment", attachmentsDir).also { destination = it }
+                        // Reserve a fresh path without replacing existing bytes. First arrivals keep the
+                        // canonical sync ID path for a pending request whose metadata may later disappear.
+                        val canonical = attachmentFile(meta.syncId)
+                        val file = if (canonical.createNewFile()) canonical
+                            else File.createTempFile("sync-", ".attachment", attachmentsDir)
+                        destination = file
                         check(pending.renameTo(file)) { "Cannot publish sync file" }
-                        attachments.upsert(row.copy(filePath = file.absolutePath, sizeBytes = meta.sizeBytes,
-                            previewRevision = if (row.previewRevision == Long.MAX_VALUE) 0 else row.previewRevision + 1))
+                        val revision = if (row.previewRevision == Long.MAX_VALUE) 0 else row.previewRevision + 1
+                        check(attachments.publishFile(row.id, owner, file.absolutePath, meta.sizeBytes, revision) == 1)
                         row.filePath
                     }
                     committed = true
-                    if (previousPath != null && File(previousPath).isFile) runCatching {
+                    if (previousPath != null && previousPath != destination?.absolutePath && File(previousPath).isFile) runCatching {
                         db.withTransaction { NoteActions.deleteUnreferencedFiles(context, db, listOf(previousPath)) }
                     }
                 } finally {
