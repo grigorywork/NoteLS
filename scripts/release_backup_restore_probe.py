@@ -108,10 +108,10 @@ def frequency_control(root):
     return rows[0] if rows else button(root, title)
 
 
-def capture_frequency_state(stem, root=None, screenshot=False):
+def capture_settings_state(stem, root=None, screenshot=False):
     try:
         if root is None:
-            root = ui.wait_for_root(ui.PACKAGE, lambda root: True, description="backup frequency diagnostics")
+            root = ui.wait_for_root(ui.PACKAGE, lambda root: True, description="backup settings diagnostics")
         safe = ET.fromstring(ET.tostring(root))
         may_show_password = any(node.get("password") == "true" for node in safe.iter("node"))
         for node in safe.iter("node"):
@@ -133,32 +133,32 @@ def capture_frequency_state(stem, root=None, screenshot=False):
 def set_frequency(label, value):
     stem = f"frequency-{value.lower()}"
     try:
-        choose_frequency_option(label, value, stem)
+        root, row = centered_settings_control(frequency_control, "Automatic backup frequency control")
+        capture_settings_state(f"{stem}-anchor", root)
+        tap_node(row)
+        popup = ui.wait_for_root(ui.PACKAGE,
+            lambda candidate: button(candidate, label) is not None and visible(candidate, "Раз в день"),
+            description=f"open backup frequency popup with enabled {label}")
+        capture_settings_state(f"{stem}-menu", popup)
+        tap_node(button(popup, label))
+        running.wait(lambda: preferences().get("backup_frequency") == value, f"persisted backup frequency {value}")
     except AssertionError:
-        capture_frequency_state(f"{stem}-failure", screenshot=True)
+        capture_settings_state(f"{stem}-failure", screenshot=True)
         raise
 
 
-def choose_frequency_option(label, value, stem):
+def centered_settings_control(find_row, description):
     width, height = [int(x) for x in re.findall(r"\d+", ui.adb("shell", "wm", "size"))][-2:]
     for attempt in range(9):
         root = ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, "Настройки") and not field_nodes(root, password=True),
                                 description="backup controls outside the password dialog")
-        row = frequency_control(root)
+        row = find_row(root)
         direction = 1
         if row is not None:
             _, top, _, bottom = ui.bounds(row)
             center = (top + bottom) // 2
             if height * .22 <= center <= height * .78:
-                capture_frequency_state(f"{stem}-anchor", root)
-                tap_node(row)
-                popup = ui.wait_for_root(ui.PACKAGE,
-                    lambda candidate: button(candidate, label) is not None and visible(candidate, "Раз в день"),
-                    description=f"open backup frequency popup with enabled {label}")
-                capture_frequency_state(f"{stem}-menu", popup)
-                tap_node(button(popup, label))
-                running.wait(lambda: preferences().get("backup_frequency") == value, f"persisted backup frequency {value}")
-                return
+                return root, row
             if center < height * .22:
                 direction = -1
         if attempt < 8:
@@ -166,7 +166,22 @@ def choose_frequency_option(label, value, stem):
             if direction < 0:
                 start, end = end, start
             ui.adb("shell", "input", "swipe", width // 2, start, width // 2, end, 350)
-    raise AssertionError("Automatic backup frequency control is not visible")
+    raise AssertionError(f"{description} is not visible")
+
+
+def open_local_copies():
+    label = "Копии на этом устройстве"
+    try:
+        root, row = centered_settings_control(lambda node: button(node, label), label)
+        capture_settings_state("local-copies-anchor", root, screenshot=True)
+        tap_node(row)
+        dialog = ui.wait_for_root(ui.PACKAGE, lambda candidate: visible(candidate, "Копии на устройстве")
+                                  and visible(candidate, "Зашифрованная копия"),
+                                  description="local copies dialog with the encrypted archive")
+        capture_settings_state("local-copies-dialog", dialog, screenshot=True)
+    except AssertionError:
+        capture_settings_state("local-copies-failure", screenshot=True)
+        raise
 
 
 def main():
@@ -226,8 +241,7 @@ def main():
     new_note(AFTER)
     assert preferences().get("auto_sync", "true") == "true" and backup_names() == [filename]
     backup_settings()
-    tap_ready("Копии на этом устройстве", scroll=True)
-    ui.wait_for_control("Зашифрованная копия")
+    open_local_copies()
     tap_ready("Восстановить")
     ui.wait_for_control("Открыть зашифрованную копию")
     enter_password(0)

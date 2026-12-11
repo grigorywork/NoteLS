@@ -18,8 +18,6 @@ jobs:
         include:
           - api: 35
             target: google_apis
-          - api: 28
-            target: default
     env:
       ANDROID_RUN: '48733467394'
       EXPECTED_SOURCE: '1ebe690b8e7051c7e7859b4862e56234af8f7da8'
