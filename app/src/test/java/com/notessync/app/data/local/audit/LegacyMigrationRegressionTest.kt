@@ -82,6 +82,7 @@ class LegacyMigrationRegressionTest {
         assertNotEquals(restored.syncId, db.noteDao().getById(2)!!.syncId)
         assertEquals(listOf("legacy tag"), db.tagDao().getTagNamesForNote(1))
         val photo = db.attachmentDao().getByNoteId(1).single()
+        assertNull(photo.expectedSyncSha256)
         assertTrue(photo.filePath.startsWith(app.filesDir.path))
         assertArrayEquals(byteArrayOf(1,2,3), File(photo.filePath).readBytes())
         AppDatabase.closeInstance(); db = AppDatabase.get(app)

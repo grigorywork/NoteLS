@@ -5,12 +5,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
 import com.notessync.app.data.local.AppDatabase
+import com.notessync.app.data.local.entity.AttachmentEntity
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.notes.actions.NoteActions
 import com.notessync.app.security.ProtectionSession
 import com.notessync.app.settings.BackupFrequency
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.sync.android.RoomSyncDataSource
+import com.notessync.app.sync.core.Hashing
 import com.notessync.app.sync.protocol.CalendarTimeDto
 import com.notessync.app.sync.protocol.ChangeSet
 import com.notessync.app.ui.calendar.CalendarOccurrence
@@ -38,6 +40,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
+import java.io.File
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -130,6 +133,38 @@ class CalendarEditorTest {
         }.isFailure)
         assertTrue(db.noteDao().getForDayRange(start, start + 7).isEmpty())
         assertEquals(source, db.noteDao().getById(source.id))
+    }
+
+    @Test fun calendarCopyWaitsForTheVerifiedReplacement() = runBlocking {
+        val source = insert(NoteEntity(title = "Note with an attachment"))
+        val oldBytes = byteArrayOf(1, 2, 3)
+        val newBytes = byteArrayOf(4, 5, 6)
+        val file = File(app.filesDir, "attachments/calendar-copy-fixture").apply {
+            parentFile!!.mkdirs()
+            writeBytes(oldBytes)
+        }
+        val attachment = AttachmentEntity(noteId = source.id, filePath = file.path,
+            mimeType = "application/pdf", sizeBytes = oldBytes.size.toLong())
+        db.attachmentDao().upsert(attachment)
+        val peer = RoomSyncDataSource(app, db)
+        val note = peer.getChangesSince(Long.MIN_VALUE).notes.single()
+        val replacement = note.attachments.single().copy(sha256 = Hashing.sha256Hex(newBytes))
+        val incoming = ChangeSet(notes = listOf(note.copy(updatedAt = note.updatedAt + 1,
+            attachments = listOf(replacement))))
+        val transfer = peer.applyChanges(incoming).missingAttachments.single()
+        val day = LocalDate.of(2026, 12, 5).toEpochDay()
+        val targets = listOf(CalendarOccurrence(day))
+        val actions = NoteActions(app, db)
+
+        assertFalse(actions.copyToCalendar(source.id, source.syncId, targets) { true })
+        assertTrue(db.noteDao().getForDayRange(day, day).isEmpty())
+
+        peer.writeAttachmentBytes(transfer, newBytes)
+        assertTrue(actions.copyToCalendar(source.id, source.syncId, targets) { true })
+        val copy = db.noteDao().getForDayRange(day, day).single()
+        val copyAttachment = peer.getChangesSince(Long.MIN_VALUE).notes.single { it.syncId == copy.syncId }.attachments.single()
+        assertTrue(copyAttachment.syncId != replacement.syncId)
+        assertEquals(replacement.sha256, copyAttachment.sha256)
     }
 
     private suspend fun insert(note: NoteEntity): NoteEntity = note.copy(id = db.noteDao().upsert(note))

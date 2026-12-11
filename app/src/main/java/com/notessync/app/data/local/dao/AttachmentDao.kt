@@ -34,10 +34,10 @@ interface AttachmentDao {
     @Query("SELECT * FROM attachments WHERE syncId = :syncId")
     suspend fun getBySyncId(syncId: String): AttachmentEntity?
 
-    @Query("""SELECT a.filePath FROM attachments a JOIN notes n ON n.id = a.noteId
+    @Query("""SELECT a.* FROM attachments a JOIN notes n ON n.id = a.noteId
         WHERE a.id = (SELECT id FROM attachments WHERE syncId = :syncId ORDER BY id LIMIT 1)
-        AND n.syncId = :noteSyncId""")
-    suspend fun findOwnedSyncFile(syncId: String, noteSyncId: String): String?
+        AND n.syncId = :noteSyncId AND n.isPurged = 0""")
+    suspend fun findOwnedSyncAttachment(syncId: String, noteSyncId: String): AttachmentEntity?
 
     @Query("SELECT EXISTS(SELECT 1 FROM attachments WHERE filePath = :filePath AND id != :attachmentId)")
     suspend fun hasOtherFileReference(filePath: String, attachmentId: Long): Boolean
@@ -48,8 +48,9 @@ interface AttachmentDao {
     @Query("UPDATE attachments SET filePath = :filePath, sizeBytes = :sizeBytes, previewRevision = previewRevision + 1 WHERE syncId = :syncId")
     suspend fun updateFile(syncId: String, filePath: String, sizeBytes: Long)
 
-    @Query("UPDATE attachments SET filePath = :path, sizeBytes = :sizeBytes, previewRevision = :revision WHERE id = :id AND noteId = :owner")
-    suspend fun publishFile(id: Long, owner: Long, path: String, sizeBytes: Long, revision: Long): Int
+    @Query("""UPDATE attachments SET filePath = :path, sizeBytes = :sizeBytes, previewRevision = :revision,
+        expectedSyncSha256 = :sha256 WHERE id = :id AND noteId = :owner""")
+    suspend fun publishFile(id: Long, owner: Long, path: String, sizeBytes: Long, revision: Long, sha256: String): Int
 
     @Query("UPDATE attachments SET displayWidthDp = :width, displayHeightDp = :height WHERE id = :id AND noteId = :noteId")
     suspend fun updateDisplaySize(id: Long, noteId: Long, width: Int, height: Int): Int

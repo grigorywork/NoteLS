@@ -33,6 +33,8 @@ internal fun MutableMap<String, String>.addInfrastructureEnglish() {
     put("Некорректное имя вложения в резервной копии", "Invalid attachment name in the backup")
     put("Недопустимый размер вложения в резервной копии", "Invalid attachment size in the backup")
     put("Размер вложения не совпадает с данными резервной копии", "The attachment size does not match the backup record")
+    put("Некорректная контрольная сумма вложения", "Invalid attachment checksum")
+    put("Контрольная сумма вложения не совпадает", "The attachment checksum does not match")
     put("Защищённая запись", "Protected entry")
     put("Запись недоступна", "Entry unavailable")
     put("Без названия", "Untitled")

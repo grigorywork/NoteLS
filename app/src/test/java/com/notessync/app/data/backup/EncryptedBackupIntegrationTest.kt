@@ -11,6 +11,8 @@ import com.notessync.app.data.local.entity.AttachmentEntity
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.i18n.uiText
 import com.notessync.app.settings.*
+import com.notessync.app.sync.android.RoomSyncDataSource
+import com.notessync.app.sync.core.Hashing
 import kotlinx.coroutines.runBlocking
 import org.junit.*
 import org.junit.Assert.*
@@ -97,6 +99,43 @@ class EncryptedBackupIntegrationTest {
             assertArrayEquals(bytes, File(copy.filePath).readBytes())
         }
     }
+
+    @Test fun `archive waits for a same size replacement and restores its verified bytes`() = runBlocking {
+        setup()
+        val note = NoteEntity(title = "Attachment transfer", dirty = false)
+        val id = db.noteDao().upsert(note)
+        val oldBytes = byteArrayOf(2, 4, 6)
+        val newBytes = byteArrayOf(1, 3, 5)
+        val file = File(app.filesDir, "attachments/audio-fixture").apply {
+            parentFile!!.mkdirs()
+            writeBytes(oldBytes)
+        }
+        val attachment = AttachmentEntity(noteId = id, filePath = file.path, mimeType = "audio/ogg",
+            sizeBytes = oldBytes.size.toLong())
+        db.attachmentDao().upsert(attachment)
+        val peer = RoomSyncDataSource(app, db)
+        val initial = peer.getChangesSince(Long.MIN_VALUE)
+        val original = initial.notes.single()
+        val replacement = original.attachments.single().copy(sha256 = Hashing.sha256Hex(newBytes))
+        val incoming = initial.copy(notes = listOf(original.copy(updatedAt = original.updatedAt + 1,
+            attachments = listOf(replacement))))
+        val transfer = peer.applyChanges(incoming).missingAttachments.single()
+
+        val output = ByteArrayOutputStream()
+        val failure = runCatching { BackupManager.createBackup(app, output) }.exceptionOrNull()
+        assertEquals(uiText("Контрольная сумма вложения не совпадает"), failure?.message)
+        assertArrayEquals(oldBytes, file.readBytes())
+
+        peer.writeAttachmentBytes(transfer, newBytes)
+        val successful = archive()
+        db.noteDao().update(db.noteDao().getById(id)!!.copy(title = "After backup"))
+        val restored = restore(successful)
+        assertTrue(restored.exceptionOrNull()?.stackTraceToString(), restored.isSuccess)
+        val row = db.attachmentDao().getBySyncId(attachment.syncId)!!
+        assertEquals(replacement.sha256, row.expectedSyncSha256)
+        assertArrayEquals(newBytes, File(row.filePath).readBytes())
+    }
+
     @Test fun `invalid declared or mismatching named attachment sizes leave live notes and files untouched`() = runBlocking {
         setup()
         val note = db.noteDao().upsert(NoteEntity(title = "Archived"))
