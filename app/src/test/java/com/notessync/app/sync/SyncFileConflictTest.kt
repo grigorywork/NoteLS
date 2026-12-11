@@ -62,7 +62,11 @@ class SyncFileConflictTest {
         val bytes = byteArrayOf(4, 5, 6); val meta = AttachmentDto(id, note.syncId, "image/jpeg", 3, Hashing.sha256Hex(bytes))
         val remote = NoteDto(note.syncId, "New", "New", false, false, 0, 200, attachments = listOf(meta))
         val first = source.applyChanges(ChangeSet(notes = listOf(remote))); assertEquals(listOf(meta), first.missingAttachments)
-        source.writeAttachmentBytes(meta, bytes); assertArrayEquals(bytes, file.readBytes())
+        source.writeAttachmentBytes(meta, bytes)
+        val current = File(requireNotNull(db.attachmentDao().getBySyncId(id)).filePath)
+        assertNotEquals(file.absolutePath, current.absolutePath)
+        assertArrayEquals(bytes, current.readBytes())
+        assertFalse(file.exists())
         assertTrue(source.applyChanges(ChangeSet(notes = listOf(remote))).missingAttachments.isEmpty())
     }
     @Test fun `late notebook acknowledgement does not erase a newer local edit`() = runBlocking {

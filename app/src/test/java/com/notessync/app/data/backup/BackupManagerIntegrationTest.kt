@@ -17,8 +17,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
+import org.w3c.dom.Element
 import java.io.ByteArrayOutputStream
 import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
 
 /** Runs real Android SQLite / Room code without touching any user's device or notes. */
 @RunWith(RobolectricTestRunner::class)
@@ -30,13 +32,33 @@ class BackupManagerIntegrationTest {
 
     @Before fun setUp() {
         AppDatabase.closeInstance()
+        resetSettingsRepository()
         context = RuntimeEnvironment.getApplication()
         context.deleteDatabase("notessync.db")
         database = AppDatabase.get(context)
-        SettingsRepository.get(context).setAutoSyncEnabled(true)
+        assertTrue(SettingsRepository.get(context).persistAutoSyncEnabled(true))
+        assertTrue(persistedAutoSyncEnabled())
     }
 
-    @After fun tearDown() { AppDatabase.closeInstance() }
+    @After fun tearDown() {
+        AppDatabase.closeInstance()
+        resetSettingsRepository()
+    }
+
+    private fun resetSettingsRepository() {
+        SettingsRepository::class.java.getDeclaredField("instance").apply {
+            isAccessible = true
+            set(null, null)
+        }
+    }
+
+    private fun persistedAutoSyncEnabled(): Boolean {
+        val file = File(context.dataDir, "shared_prefs/settings.xml")
+        val entries = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+            .getElementsByTagName("boolean")
+        return (0 until entries.length).map { entries.item(it) as Element }
+            .single { it.getAttribute("name") == "auto_sync" }.getAttribute("value").toBooleanStrict()
+    }
 
     private suspend fun archive(): File {
         val output = ByteArrayOutputStream()
@@ -58,7 +80,7 @@ class BackupManagerIntegrationTest {
         val result = EncryptedBackupFixture.restore(context, Uri.fromFile(file))
         assertTrue(result.exceptionOrNull()?.stackTraceToString(), result.isSuccess)
         assertFalse(SettingsRepository.get(context).state.value.autoSyncEnabled)
-        assertFalse(context.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("auto_sync", true))
+        assertFalse(persistedAutoSyncEnabled())
         assertEquals("До копии", database.noteDao().getById(id)!!.title)
         database.openHelper.readableDatabase.query("SELECT filePath FROM attachments").use {
             assertTrue(it.moveToFirst())
@@ -86,6 +108,7 @@ class BackupManagerIntegrationTest {
 
         assertTrue(EncryptedBackupFixture.restore(context, Uri.fromFile(file)).isFailure)
         assertTrue(SettingsRepository.get(context).state.value.autoSyncEnabled)
+        assertTrue(persistedAutoSyncEnabled())
         assertEquals("Текущая заметка", database.noteDao().getById(id)!!.title)
         assertArrayEquals(byteArrayOf(1, 2, 3), photo.readBytes())
         database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM attachments").use {
@@ -98,6 +121,7 @@ class BackupManagerIntegrationTest {
         val bad = File(context.cacheDir, "bad.zip").apply { writeText("not a zip") }
         assertTrue(EncryptedBackupFixture.restore(context, Uri.fromFile(bad)).isFailure)
         assertTrue(SettingsRepository.get(context).state.value.autoSyncEnabled)
+        assertTrue(persistedAutoSyncEnabled())
         assertEquals("Не удалять", database.noteDao().getById(id)!!.title)
     }
 }
