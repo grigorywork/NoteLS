@@ -1,0 +1,170 @@
+name: NoteLS timed audit fixture smoke
+
+# Copy only into the diagnostic branch after platform verification and refactoring.
+on:
+  push:
+    branches: [codex/notels-audit-smoke-20261211]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notels-stateful-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  APP_SOURCE: c073e75acc555544de2f129c4048f2e9e82f5757
+  AUDIT_PHASE: fixture_smoke
+  ANDROID_SECONDS: '30'
+  DESKTOP_SECONDS: '30'
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - seed: '2026121111'
+            name: attachment-1
+            class: CloudAttachmentRecoveryAudit
+          - seed: '2026121113'
+            name: editor-1
+            class: CloudAndroidEditorAudit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bind the checked-out program and prepare the diagnostic test
+        env:
+          HARNESS_CLASS: ${{ matrix.class }}
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$APP_SOURCE" -- . ':!.github/ci/timed-audit/' ':!.github/workflows/notels-timed-audit.yml'
+          python3 scripts/prepare_robolectric_runtime.py
+          mkdir -p audit-evidence
+          cp ".github/ci/timed-audit/$HARNESS_CLASS.kt" audit-evidence/harness.kt
+          git rev-parse "$APP_SOURCE" > audit-evidence/source.txt
+          sha256sum audit-evidence/harness.kt > audit-evidence/harness.sha256
+          install -D "audit-evidence/harness.kt" "app/src/test/java/com/notessync/app/audit/$HARNESS_CLASS.kt"
+      - name: Measure only completed Android scenario windows
+        env:
+          AUDIT_SEED: ${{ matrix.seed }}
+          HARNESS_CLASS: ${{ matrix.class }}
+        run: |
+          set -euo pipefail
+          export JAVA_TOOL_OPTIONS="-Dnotels.audit.active.seconds=$ANDROID_SECONDS -Dnotels.audit.seed=$AUDIT_SEED -Dnotels.audit.ledger=$PWD/audit-evidence/operations.tsv"
+          ./gradlew :app:testDebugUnitTest --tests "com.notessync.app.audit.$HARNESS_CLASS" --max-workers=2 --console=plain --no-daemon 2>&1 | tee audit-evidence/gradle.log
+          grep -q '^# completed ' audit-evidence/operations.tsv
+          sha256sum audit-evidence/operations.tsv > audit-evidence/operations.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-smoke-android-${{ matrix.name }}-${{ matrix.seed }}
+          path: |
+            audit-evidence/
+            app/build/test-results/testDebugUnitTest/
+            app/schemas/
+
+  windows:
+    needs: android
+    runs-on: windows-2022
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bind the Windows test to the frozen source
+        shell: pwsh
+        run: |
+          git diff --exit-code $env:APP_SOURCE -- . ':!.github/ci/timed-audit/' ':!.github/workflows/notels-timed-audit.yml'
+          if ($LASTEXITCODE -ne 0) { throw 'Application source differs' }
+          New-Item -ItemType Directory audit-evidence | Out-Null
+          Copy-Item .github/ci/timed-audit/DesktopBackupStateAudit.kt audit-evidence/harness.kt
+          Copy-Item audit-evidence/harness.kt desktop/src/test/kotlin/com/notessync/desktop/DesktopBackupStateAudit.kt
+          git rev-parse $env:APP_SOURCE | Set-Content audit-evidence/source.txt
+          (Get-FileHash audit-evidence/harness.kt -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content audit-evidence/harness.sha256
+      - name: Measure only completed Windows scenario windows
+        shell: pwsh
+        run: |
+          $ledger = Join-Path $PWD 'audit-evidence/operations.tsv'
+          $env:JAVA_TOOL_OPTIONS = "-Dnotels.audit.active.seconds=$env:DESKTOP_SECONDS -Dnotels.audit.seed=2026121115 -Dnotels.audit.platform=windows -Dnotels.audit.ledger=$ledger"
+          .\gradlew.bat -p desktop :test --tests com.notessync.desktop.DesktopBackupStateAudit --max-workers=2 --console=plain --no-daemon 2>&1 | Tee-Object -FilePath audit-evidence/gradle.log
+          if ($LASTEXITCODE -ne 0) { throw 'Windows diagnostic test failed' }
+          if (-not (Select-String '^# completed ' $ledger -Quiet)) { throw 'Windows ledger is incomplete' }
+          (Get-FileHash $ledger -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content audit-evidence/operations.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-smoke-windows-2026121115
+          path: |
+            audit-evidence/
+            desktop/build/test-results/test/
+
+  fedora:
+    needs: windows
+    runs-on: ubuntu-latest
+    container: fedora:44
+    timeout-minutes: 350
+    steps:
+      - name: Prepare Fedora build tools
+        run: dnf -qy install git tar gzip unzip findutils which xz shadow-utils util-linux gtk3 libsecret dbus-daemon
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare the Fedora test account
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd --create-home notels-audit
+          gradle_dir=/home/notels-audit/.gradle
+          install -d -o notels-audit -g notels-audit -m 0755 "$gradle_dir"
+          printf 'GRADLE_USER_HOME=%s\n' "$gradle_dir" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bind the Fedora test to the frozen source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$APP_SOURCE" -- . ':!.github/ci/timed-audit/' ':!.github/workflows/notels-timed-audit.yml'
+          mkdir -p audit-evidence
+          cp .github/ci/timed-audit/DesktopBackupStateAudit.kt audit-evidence/harness.kt
+          cp audit-evidence/harness.kt desktop/src/test/kotlin/com/notessync/desktop/DesktopBackupStateAudit.kt
+          git rev-parse "$APP_SOURCE" > audit-evidence/source.txt
+          sha256sum audit-evidence/harness.kt > audit-evidence/harness.sha256
+          chown -R notels-audit:notels-audit "$GITHUB_WORKSPACE" "$GRADLE_USER_HOME"
+      - name: Measure only completed Fedora scenario windows
+        shell: bash
+        run: |
+          set -euo pipefail
+          runuser -u notels-audit -- env LANG=C.UTF-8 LC_ALL=C.UTF-8 JAVA_HOME="$JAVA_HOME" PATH="$PATH" GRADLE_USER_HOME="$GRADLE_USER_HOME" \
+            JAVA_TOOL_OPTIONS="-Dnotels.audit.active.seconds=$DESKTOP_SECONDS -Dnotels.audit.seed=2026121116 -Dnotels.audit.platform=fedora -Dnotels.audit.ledger=$PWD/audit-evidence/operations.tsv" \
+            ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' -p desktop :test --tests com.notessync.desktop.DesktopBackupStateAudit --max-workers=2 --console=plain --no-daemon 2>&1 | tee audit-evidence/gradle.log
+          grep -q '^# completed ' audit-evidence/operations.tsv
+          sha256sum audit-evidence/operations.tsv > audit-evidence/operations.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-smoke-fedora-2026121116
+          path: |
+            audit-evidence/
+            desktop/build/test-results/test/
