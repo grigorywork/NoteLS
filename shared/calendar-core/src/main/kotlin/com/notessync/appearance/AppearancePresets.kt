@@ -29,7 +29,7 @@ enum class AppColorPreset(
     WARM_LINEN("Тёплый лён", "Warm Linen", false,
         0xFFEDE9E3, 0xFFE3DDD5, 0xFFF5F1EB, 0xFF9D7766, 0xFFF8F5F0, 0xFF382F2B),
     MINT_MIST("Мятный туман", "Mint Mist", true,
-        0xFF172320, 0xFF263631, 0xFF354740, 0xFFA2C6B6, 0xFF202D28, 0xFFE8EEE9),
+        0xFF122522, 0xFF203C35, 0xFF294B42, 0xFF8FDBC1, 0xFF14362C, 0xFFE1F4E9),
     PLUM_EVENING("Сливовый вечер", "Plum Evening", true,
         0xFF242028, 0xFF352E3B, 0xFF443B4D, 0xFFC4B2D0, 0xFF292330, 0xFFEEEAF0);
 
