@@ -1,4 +1,4 @@
-name: NoteLS timed audit fixture smoke
+name: NoteLS timed audit desktop smoke retry
 
 # Copy only into the diagnostic branch after platform verification and refactoring.
 on:
@@ -19,66 +19,7 @@ env:
   DESKTOP_SECONDS: '30'
 
 jobs:
-  android:
-    runs-on: ubuntu-latest
-    timeout-minutes: 200
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        include:
-          - seed: '2026121111'
-            name: attachment-1
-            class: CloudAttachmentRecoveryAudit
-          - seed: '2026121113'
-            name: editor-1
-            class: CloudAndroidEditorAudit
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository/org/robolectric
-          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Bind the checked-out program and prepare the diagnostic test
-        env:
-          HARNESS_CLASS: ${{ matrix.class }}
-        run: |
-          set -euo pipefail
-          git diff --exit-code "$APP_SOURCE" -- . ':!.github/ci/timed-audit/' ':!.github/workflows/notels-timed-audit.yml'
-          python3 scripts/prepare_robolectric_runtime.py
-          mkdir -p audit-evidence
-          cp ".github/ci/timed-audit/$HARNESS_CLASS.kt" audit-evidence/harness.kt
-          git rev-parse "$APP_SOURCE" > audit-evidence/source.txt
-          sha256sum audit-evidence/harness.kt > audit-evidence/harness.sha256
-          install -D "audit-evidence/harness.kt" "app/src/test/java/com/notessync/app/audit/$HARNESS_CLASS.kt"
-      - name: Measure only completed Android scenario windows
-        env:
-          AUDIT_SEED: ${{ matrix.seed }}
-          HARNESS_CLASS: ${{ matrix.class }}
-        run: |
-          set -euo pipefail
-          export JAVA_TOOL_OPTIONS="-Dnotels.audit.active.seconds=$ANDROID_SECONDS -Dnotels.audit.seed=$AUDIT_SEED -Dnotels.audit.ledger=$PWD/audit-evidence/operations.tsv"
-          ./gradlew :app:testDebugUnitTest --tests "com.notessync.app.audit.$HARNESS_CLASS" --max-workers=2 --console=plain --no-daemon 2>&1 | tee audit-evidence/gradle.log
-          grep -q '^# completed ' audit-evidence/operations.tsv
-          sha256sum audit-evidence/operations.tsv > audit-evidence/operations.sha256
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: audit-smoke-android-${{ matrix.name }}-${{ matrix.seed }}
-          path: |
-            audit-evidence/
-            app/build/test-results/testDebugUnitTest/
-            app/schemas/
-
   windows:
-    needs: android
     runs-on: windows-2022
     timeout-minutes: 350
     steps:
@@ -105,7 +46,7 @@ jobs:
         run: |
           $ledger = Join-Path $PWD 'audit-evidence/operations.tsv'
           $env:JAVA_TOOL_OPTIONS = "-Dnotels.audit.active.seconds=$env:DESKTOP_SECONDS -Dnotels.audit.seed=2026121115 -Dnotels.audit.platform=windows -Dnotels.audit.ledger=$ledger"
-          .\gradlew.bat -p desktop :test --tests com.notessync.desktop.DesktopBackupStateAudit --max-workers=2 --console=plain --no-daemon 2>&1 | Tee-Object -FilePath audit-evidence/gradle.log
+          .\gradlew.bat '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' -p desktop :test --tests com.notessync.desktop.DesktopBackupStateAudit --max-workers=2 --console=plain --no-daemon 2>&1 | Tee-Object -FilePath audit-evidence/gradle.log
           if ($LASTEXITCODE -ne 0) { throw 'Windows diagnostic test failed' }
           if (-not (Select-String '^# completed ' $ledger -Quiet)) { throw 'Windows ledger is incomplete' }
           (Get-FileHash $ledger -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content audit-evidence/operations.sha256
