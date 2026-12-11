@@ -108,11 +108,11 @@ def file_size(path):
 
 def verify_storage(schema_path):
     schema = json.loads(schema_path.read_bytes())["database"]
-    assert schema["version"] == 25 and re.fullmatch(r"[0-9a-f]{32}", schema["identityHash"])
+    assert schema["version"] in (25, 26) and re.fullmatch(r"[0-9a-f]{32}", schema["identityHash"])
     with tempfile.TemporaryDirectory(prefix="notels-share-files-db-") as temp:
         connection, _, _ = running.copy_database(Path(temp))
         try:
-            assert connection.execute("PRAGMA user_version").fetchone() == (25,)
+            assert connection.execute("PRAGMA user_version").fetchone() == (schema["version"],)
             identity, = connection.execute("SELECT identity_hash FROM room_master_table WHERE id=42").fetchone()
             assert identity == schema["identityHash"], (identity, schema["identityHash"])
             notes = connection.execute("SELECT title,content FROM notes WHERE isDeleted=0 ORDER BY id").fetchall()

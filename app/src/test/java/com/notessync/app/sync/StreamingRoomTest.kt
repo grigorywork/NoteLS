@@ -153,6 +153,82 @@ class StreamingRoomTest {
         assertTrue(incoming().listFiles().orEmpty().isEmpty())
     }
 
+    @Test fun `interrupted same size replacement exports only the checksum accepted in note metadata`() = runBlocking {
+        val before = NoteEntity(title = "Before", updatedAt = 50, dirty = false)
+        val note = before.copy(id = db.noteDao().upsert(before))
+        val oldBytes = byteArrayOf(1, 3, 5)
+        val newBytes = byteArrayOf(2, 4, 6)
+        val oldAttachment = meta(note, oldBytes).copy(mimeType = "application/pdf", displayName = "Fixture.pdf")
+        val replacement = oldAttachment.copy(sha256 = Hashing.sha256Hex(newBytes))
+        val prior = File(files, "attachments/${oldAttachment.syncId}").apply { parentFile!!.mkdirs(); writeBytes(oldBytes) }
+        val row = AttachmentEntity(noteId = note.id, syncId = oldAttachment.syncId, filePath = prior.path,
+            mimeType = oldAttachment.mimeType, sizeBytes = oldAttachment.sizeBytes, displayName = oldAttachment.displayName)
+        db.attachmentDao().upsert(row)
+
+        val source = RoomSyncDataSource(context, db)
+        val offered = source.getChangesSince(Long.MIN_VALUE).notes.single()
+        assertEquals(oldAttachment.sha256, offered.attachments.single().sha256)
+        val remote = offered.copy(title = "Replacement", updatedAt = 100, attachments = listOf(replacement))
+        val snapshot = ChangeSet(notes = listOf(remote))
+        val firstRequest = source.applyChanges(snapshot).missingAttachments.single()
+        source.receiveAttachment(firstRequest).use { it.output.write(newBytes[0].toInt()) }
+
+        val awaiting = requireNotNull(db.attachmentDao().getBySyncId(row.syncId))
+        assertEquals(prior.path, awaiting.filePath)
+        assertEquals(replacement.sha256, awaiting.expectedSyncSha256)
+        assertArrayEquals(oldBytes, prior.readBytes())
+        assertFalse(source.hasAttachmentBytes(row.syncId))
+        assertNull(source.readAttachmentBytes(row.syncId))
+        assertNull(source.openAttachment(row.syncId))
+
+        val resumed = RoomSyncDataSource(context, db)
+        val wrongReplay = remote.copy(attachments = listOf(oldAttachment))
+        assertTrue(resumed.applyChanges(ChangeSet(notes = listOf(wrongReplay))).missingAttachments.isEmpty())
+        assertTrue(resumed.getChangesSince(Long.MIN_VALUE).notes.isEmpty())
+        resumed.visitChangesSince(Long.MIN_VALUE) { assertTrue(it.notes.isEmpty()) }
+
+        val localEdit = requireNotNull(db.noteDao().getById(note.id))
+            .copy(title = "Local edit", updatedAt = 200, dirty = true)
+        db.noteDao().update(localEdit)
+        assertTrue(resumed.applyChanges(ChangeSet(notes = listOf(wrongReplay))).missingAttachments.isEmpty())
+        val retry = resumed.applyChanges(snapshot)
+        assertEquals(0, retry.appliedNotes)
+        assertEquals(listOf(replacement), retry.missingAttachments)
+        resumed.receiveAttachment(retry.missingAttachments.single()).use { it.output.write(newBytes); it.commit() }
+
+        val published = requireNotNull(db.attachmentDao().getBySyncId(row.syncId))
+        assertEquals(replacement.sha256, published.expectedSyncSha256)
+        assertNotEquals(awaiting.filePath, published.filePath)
+        assertFalse(prior.exists())
+        assertEquals(localEdit, db.noteDao().getById(note.id))
+        assertTrue(resumed.hasAttachmentBytes(row.syncId))
+        assertArrayEquals(newBytes, resumed.readAttachmentBytes(row.syncId))
+        resumed.openAttachment(row.syncId)!!.use { assertArrayEquals(newBytes, it.input.readBytes()) }
+        val exported = resumed.getChangesSince(Long.MIN_VALUE).notes.single()
+        assertEquals(localEdit.title, exported.title)
+        assertEquals(replacement.sha256, exported.attachments.single().sha256)
+        assertTrue(resumed.applyChanges(snapshot).missingAttachments.isEmpty())
+    }
+
+    @Test fun `older placeholder recovers after migration even with a newer local note`() = runBlocking {
+        val before = NoteEntity(title = "Newer local title", updatedAt = 200, dirty = true)
+        val note = before.copy(id = db.noteDao().upsert(before))
+        val bytes = byteArrayOf(2, 4, 6)
+        val attachment = meta(note, bytes)
+        val placeholder = File(files, "attachments/await-${attachment.syncId}-${attachment.sha256}")
+        db.attachmentDao().upsert(AttachmentEntity(noteId = note.id, syncId = attachment.syncId,
+            filePath = placeholder.absolutePath, mimeType = attachment.mimeType, sizeBytes = attachment.sizeBytes))
+        val old = NoteDto(note.syncId, "Original", "", false, false, 1, 100, attachments = listOf(attachment))
+
+        val resumed = RoomSyncDataSource(context, db)
+        val request = resumed.applyChanges(ChangeSet(notes = listOf(old))).missingAttachments.single()
+        resumed.receiveAttachment(request).use { it.output.write(bytes); it.commit() }
+
+        assertEquals(note, db.noteDao().getById(note.id))
+        assertEquals(attachment.sha256, db.attachmentDao().getBySyncId(attachment.syncId)!!.expectedSyncSha256)
+        assertArrayEquals(bytes, resumed.readAttachmentBytes(attachment.syncId))
+    }
+
     @Test fun `queued retry cannot adopt a same-sized replacement before the stream opens`() = runBlocking {
         val bytes = byteArrayOf(2, 4, 6)
         val attachment = meta(NoteEntity(), bytes)

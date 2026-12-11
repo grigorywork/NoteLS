@@ -12,6 +12,7 @@ import android.net.Uri
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.reminders.ReminderScheduler
 import com.notessync.app.settings.SettingsRepository
+import com.notessync.app.sync.core.Hashing
 import com.notessync.app.sync.core.SyncLimits
 import com.notessync.app.sync.protocol.MAX_ATTACHMENT_NAME_LENGTH
 import com.notessync.app.sync.protocol.attachmentDisplayName
@@ -42,7 +43,8 @@ object BackupManager {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val revision = AtomicLong(0)
     private var backedUpRevision = 0L
-    private const val ATTACHMENT_ROWS = "SELECT filePath, sizeBytes, displayName, id FROM attachments"
+    private const val ATTACHMENT_ROWS = "SELECT filePath, sizeBytes, displayName, id, expectedSyncSha256 FROM attachments"
+    private val attachmentSha256 = Regex("[0-9a-f]{64}")
     private val tables = listOf(
         "notebooks", "tags", "notes", "note_tag_cross_ref", "attachments", "custom_quotes",
         "quote_library_state", "note_subtasks", "note_drawings", "object_boards",
@@ -78,11 +80,14 @@ object BackupManager {
         snapshotOperation(context) {
             val identity = BackupProtection(context).current() ?: error(uiText("Сначала задайте пароль резервных копий"))
             val job = currentCoroutineContext()
-            BackupEncryptedIO.write(out, identity, checkCancelled = { job.ensureActive() }) { createUnlocked(context, it) }.copy(encrypted = true)
+            val checkCancelled = { job.ensureActive() }
+            BackupEncryptedIO.write(out, identity, checkCancelled = checkCancelled) {
+                createUnlocked(context, it, checkCancelled)
+            }.copy(encrypted = true)
         }
     }
 
-    private fun createUnlocked(context: Context, out: OutputStream): BackupInfo {
+    private fun createUnlocked(context: Context, out: OutputStream, checkCancelled: () -> Unit): BackupInfo {
         val temp = temporaryDirectory(context, "snapshot-")
         try {
             val room = AppDatabase.get(context)
@@ -104,13 +109,17 @@ object BackupManager {
                 }
                 info = BackupInfo(System.currentTimeMillis(), count, db.version)
                 val root = File(context.filesDir, "attachments").canonicalFile
+                val digests = hashMapOf<File, String>()
                 db.rawQuery(ATTACHMENT_ROWS, null).use { cursor ->
                     while (cursor.moveToNext()) {
+                        checkCancelled()
                         val file = File(cursor.getString(0)).canonicalFile
                         check(file.path.startsWith(root.path + File.separator) && file.isFile) {
                             uiText("Не найдено вложение: %1\$s", file.name)
                         }
-                        cursor.checkNamedAttachmentSize(file)
+                        val expectedDigest = cursor.getString(4)
+                        val expectedBytes = cursor.checkAttachmentSize(file, expectedDigest)
+                        checkAttachmentDigest(file, expectedDigest, expectedBytes, digests, checkCancelled)
                         attachments[file.relativeTo(root).invariantSeparatorsPath] = file
                         require(attachments.size <= BackupArchive.MAX_ENTRIES - 2) { uiText("Слишком много файлов в копии") }
                     }
@@ -210,19 +219,22 @@ object BackupManager {
                     check(count == info.noteCount) { uiText("Число заметок не совпадает с манифестом") }
                     check(incoming.mkdirs()) { uiText("Не удалось подготовить вложения") }
                     val attachmentBuffer = ByteArray(32 * 1024)
+                    val digests = hashMapOf<File, String>()
                     packed.query(ATTACHMENT_ROWS).use { cursor ->
                         while (cursor.moveToNext()) {
                             job.ensureActive()
                             val relative = BackupArchive.relativeAttachmentPath(cursor.getString(0))
                             val file = File(temp, BackupArchive.ATTACHMENTS + relative)
                             check(file.isFile) { uiText("В копии отсутствует вложение") }
-                            val expectedBytes = cursor.checkNamedAttachmentSize(file)
+                            val expectedDigest = cursor.getString(4)
+                            val expectedBytes = cursor.checkAttachmentSize(file, expectedDigest)
                             val stableName = UUID.nameUUIDFromBytes(relative.toByteArray(Charsets.UTF_8)).toString()
                             val target = File(incoming, stableName)
                             if (!target.isFile) {
                                 copyRestoredAttachment(file, target, attachmentBuffer, expectedBytes) { job.ensureActive() }
                             }
                             if (expectedBytes != null) checkAttachmentLength(target, expectedBytes)
+                            checkAttachmentDigest(target, expectedDigest, expectedBytes, digests) { job.ensureActive() }
                             packed.execSQL("UPDATE attachments SET filePath = ? WHERE id = ?",
                                 arrayOf(target.absolutePath, cursor.getLong(3)))
                         }
@@ -281,16 +293,29 @@ object BackupManager {
         }
     }
 
-    private fun Cursor.checkNamedAttachmentSize(file: File): Long? {
-        val name = getString(2) ?: return null // Unnamed legacy rows may have an older size hint.
-        require(name.length <= MAX_ATTACHMENT_NAME_LENGTH && attachmentDisplayName(name) == name) {
-            uiText("Некорректное имя вложения в резервной копии")
+    private fun Cursor.checkAttachmentSize(file: File, expectedDigest: String?): Long? {
+        val name = getString(2)
+        if (name == null && expectedDigest == null) return null // Legacy rows may have an older size hint.
+        if (name != null) {
+            require(name.length <= MAX_ATTACHMENT_NAME_LENGTH && attachmentDisplayName(name) == name) {
+                uiText("Некорректное имя вложения в резервной копии")
+            }
         }
         require(getType(1) == Cursor.FIELD_TYPE_INTEGER) { uiText("Недопустимый размер вложения в резервной копии") }
         val expectedBytes = getLong(1)
         require(expectedBytes in 0..SyncLimits.ATTACHMENT_BYTES) { uiText("Недопустимый размер вложения в резервной копии") }
         checkAttachmentLength(file, expectedBytes)
         return expectedBytes
+    }
+
+    private fun checkAttachmentDigest(file: File, expected: String?, size: Long?,
+        digests: MutableMap<File, String>, checkCancelled: () -> Unit) {
+        if (expected == null) return
+        require(attachmentSha256.matches(expected)) { uiText("Некорректная контрольная сумма вложения") }
+        val actual = digests.getOrPut(file) {
+            file.inputStream().use { Hashing.sha256Hex(it, checkNotNull(size), checkCancelled) }
+        }
+        check(actual == expected) { uiText("Контрольная сумма вложения не совпадает") }
     }
 
     private fun checkAttachmentLength(file: File, expectedBytes: Long) {
@@ -329,7 +354,10 @@ object BackupManager {
             val pending = File(directory, file.name + ".pending")
             try {
                 pending.outputStream().use { output ->
-                    BackupEncryptedIO.write(output, identity, checkCancelled = { job.ensureActive() }) { createUnlocked(context, it) }
+                    val checkCancelled = { job.ensureActive() }
+                    BackupEncryptedIO.write(output, identity, checkCancelled = checkCancelled) {
+                        createUnlocked(context, it, checkCancelled)
+                    }
                     output.fd.sync()
                 }
                 check(pending.renameTo(file)) { uiText("Не удалось сохранить копию") }
