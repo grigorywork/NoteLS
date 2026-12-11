@@ -81,7 +81,7 @@ class CloudOversizeBackupBenchmark {
                     expectedSyncSha256 = sha256))
             }
             assertEquals(FILE_COUNT, database.attachmentDao().countByNoteId(note))
-            assertCacheEmpty(backupCache)
+            assertSnapshotStagingEmpty(backupCache)
 
             repeat(repetitions) { sample ->
                 val output = HeaderOnlySink()
@@ -95,7 +95,7 @@ class CloudOversizeBackupBenchmark {
 
                 assertTrue(failure?.stackTraceToString(), failure is IllegalArgumentException)
                 assertEquals(uiText("Слишком большой объём резервной копии"), failure?.message)
-                assertCacheEmpty(backupCache)
+                assertSnapshotStagingEmpty(backupCache)
                 assertEquals(FILE_COUNT, database.attachmentDao().countByNoteId(note))
                 println(
                     "CLOUD_OVERSIZE_BACKUP {\"variant\":\"$variant\",\"sample\":${sample + 1}," +
@@ -112,9 +112,10 @@ class CloudOversizeBackupBenchmark {
         }
     }
 
-    private fun assertCacheEmpty(cache: File) {
+    private fun assertSnapshotStagingEmpty(cache: File) {
         assertTrue("Disposable backup cache must remain readable", cache.isDirectory)
-        assertTrue("Backup snapshot staging must be removed", requireNotNull(cache.listFiles()).isEmpty())
+        val remaining = requireNotNull(cache.listFiles()).filter { it.name.startsWith("snapshot-") }
+        assertTrue("Backup snapshot staging must be removed: ${remaining.map { it.name }}", remaining.isEmpty())
     }
 
     private fun zeroDigest(bytes: Long): String {

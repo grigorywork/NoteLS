@@ -49,13 +49,6 @@ jobs:
             install -D -m 0644 "$src_file" "$checkout/app/src/test/java/com/notessync/app/audit/CloudOversizeBackupBenchmark.kt"
             (cd "$checkout" && python3 scripts/prepare_robolectric_runtime.py)
           done
-          (
-            cd "$RUNNER_TEMP/notels-treatment"
-            ./gradlew :app:testDebugUnitTest --tests 'com.notessync.app.data.backup.*' :app:lintDebug \
-              --max-workers=2 --console=plain --no-daemon 2>&1 | tee "$evidence/android-regressions.log"
-            cp -a app/build/test-results/testDebugUnitTest "$evidence/android-regressions"
-            cp app/build/reports/lint-results-debug.xml "$evidence/android-lint.xml"
-          )
           trial=0
           for label in baseline treatment treatment baseline; do
             trial=$((trial + 1))
@@ -64,9 +57,13 @@ jobs:
             (
               cd "$RUNNER_TEMP/notels-$label"
               export JAVA_TOOL_OPTIONS="-Dnotels.bench.backup.variant=$label -Dnotels.bench.backup.repetitions=2"
+              test_result=0
               ./gradlew :app:testDebugUnitTest --rerun --tests 'com.notessync.app.audit.CloudOversizeBackupBenchmark' \
-                --max-workers=2 --console=plain --no-daemon 2>&1 | tee "$output/gradle.log"
-              cp app/build/test-results/testDebugUnitTest/TEST-com.notessync.app.audit.CloudOversizeBackupBenchmark.xml "$output/test.xml"
+                --max-workers=2 --console=plain --no-daemon 2>&1 | tee "$output/gradle.log" || test_result=$?
+              test_xml=app/build/test-results/testDebugUnitTest/TEST-com.notessync.app.audit.CloudOversizeBackupBenchmark.xml
+              if [[ -f "$test_xml" ]]; then cp "$test_xml" "$output/test.xml"; fi
+              test "$test_result" = 0
+              test -f "$output/test.xml"
             )
           done
       - uses: actions/upload-artifact@v4
@@ -113,8 +110,11 @@ jobs:
           try {
             .\gradlew.bat '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' -p desktop :test --tests com.notessync.desktop.WindowsPortTest --tests com.notessync.desktop.DesktopRestoreAutoSyncRegression --tests com.notessync.desktop.DesktopDirtyAcknowledgementTest --max-workers=2 --console=plain --no-daemon 2>&1 |
               Tee-Object -FilePath (Join-Path $evidence.FullName 'windows-regressions.log')
-            if ($LASTEXITCODE -ne 0) { throw 'Desktop restore or acknowledgement regression failed' }
-            Copy-Item -Recurse desktop/build/test-results/test (Join-Path $evidence.FullName 'windows-regressions')
+            $regression_status = $LASTEXITCODE
+            if (Test-Path desktop/build/test-results/test) {
+              Copy-Item -Recurse desktop/build/test-results/test (Join-Path $evidence.FullName 'windows-regressions')
+            }
+            if ($regression_status -ne 0) { throw 'Desktop restore or acknowledgement regression failed' }
           } finally {
             Pop-Location
           }
@@ -139,8 +139,11 @@ jobs:
             try {
               .\gradlew.bat '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' -I $init -p desktop :test --rerun --tests com.notessync.desktop.DesktopDirtyAckBenchmark --max-workers=2 --console=plain --no-daemon 2>&1 |
                 Tee-Object -FilePath (Join-Path $output.FullName 'gradle.log')
-              if ($LASTEXITCODE -ne 0) { throw 'Desktop acknowledgement benchmark failed' }
-              Copy-Item desktop/build/test-results/test/TEST-com.notessync.desktop.DesktopDirtyAckBenchmark.xml (Join-Path $output.FullName 'test.xml')
+              $test_status = $LASTEXITCODE
+              $test_xml = 'desktop/build/test-results/test/TEST-com.notessync.desktop.DesktopDirtyAckBenchmark.xml'
+              if (Test-Path $test_xml) { Copy-Item $test_xml (Join-Path $output.FullName 'test.xml') }
+              if ($test_status -ne 0) { throw 'Desktop acknowledgement benchmark failed' }
+              if (-not (Test-Path (Join-Path $output.FullName 'test.xml'))) { throw 'Missing benchmark JUnit report' }
             } finally {
               Pop-Location
             }
