@@ -1,0 +1,107 @@
+name: NoteLS signed native feature delta
+
+on:
+  push:
+    branches: ['codex/notels-final-signed-native-delta-20261211']
+    paths:
+      - '.github/workflows/native-stage-delta.yml'
+      - '.github/ci/native-stage-delta/**'
+
+env:
+  EXACT_SOURCE: '29613b5f672aa01042258d5af0ecb0d52ef50210'
+  FULL_RUN_ID: '48951728147'
+  SIGNED_RUN_ID: '48951864293'
+  SIGNED_ARTIFACT_ID: '16607084856'
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: notels-signed-native-delta-29613b5f672aa01042258d5af0ecb0d52ef50210
+  cancel-in-progress: false
+
+jobs:
+  native:
+    if: github.repository == 'grigorywork/NoteLS' && github.ref == 'refs/heads/codex/notels-final-signed-native-delta-20261211'
+    name: ${{ matrix.stage }} on API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        stage: [boards, share-files, fingerprint, task-timing, note-themes, backup-restore]
+        api: [28, 35]
+        include:
+          - api: 28
+            target: default
+          - api: 35
+            target: google_apis
+    env:
+      STAGE: ${{ matrix.stage }}
+      SDK: ${{ matrix.api }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: audit-harness
+      - name: Require fixed release coordinates
+        run: |
+          set -euo pipefail
+          [[ "$EXACT_SOURCE" =~ ^[0-9a-f]{40}$ ]] || { echo 'Set the exact final source SHA.'; exit 1; }
+          for coordinate in FULL_RUN_ID SIGNED_RUN_ID SIGNED_ARTIFACT_ID; do
+            [[ "${!coordinate}" =~ ^[1-9][0-9]*$ ]] || { echo "Set the exact $coordinate."; exit 1; }
+          done
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.EXACT_SOURCE }}
+          persist-credentials: false
+          path: release-source
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Make the fixed Android probe tooling available
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+      - name: Verify source, signed archive, certificate and generated Room 26
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 audit-harness/.github/ci/native-stage-delta/bind_signed_input.py \
+            --source "$EXACT_SOURCE" --full-run "$FULL_RUN_ID" --signed-run "$SIGNED_RUN_ID" \
+            --signed-artifact "$SIGNED_ARTIFACT_ID" --repository release-source \
+            --private-input "$RUNNER_TEMP/notels-signed-input" --evidence native-stage-evidence
+      - name: Enable KVM access for a fresh disposable emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the unchanged feature scenario on the exact installed APK
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: >-
+            python3 audit-harness/.github/ci/native-stage-delta/run_native_probe.py
+            --stage "$STAGE" --api "$SDK" --repository release-source
+            --private-input "$RUNNER_TEMP/notels-signed-input" --evidence native-stage-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signed-stage-delta-${{ matrix.stage }}-api${{ matrix.api }}-${{ env.EXACT_SOURCE }}
+          path: |
+            native-stage-evidence/**/*.json
+            native-stage-evidence/**/*.png
+            native-stage-evidence/**/*.xml
+            native-stage-evidence/**/*.txt
+            !native-stage-evidence/**/fixture-db/**
+          if-no-files-found: warn
+          retention-days: 30
