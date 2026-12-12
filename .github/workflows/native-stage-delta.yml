@@ -1,4 +1,5 @@
 name: NoteLS signed native feature delta
+# Use the successful FULL and Signed runs for the pinned main source.
 
 on:
   push:
