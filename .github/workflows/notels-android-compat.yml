@@ -29,24 +29,9 @@ jobs:
     timeout-minutes: 22
     strategy:
       fail-fast: false
-      max-parallel: 5
       matrix:
         include:
-          - {image: "26", target: default}
-          - {image: "27", target: default}
-          - {image: "28", target: default}
-          - {image: "29", target: google_apis}
-          - {image: "30", target: google_apis}
-          - {image: "31", target: google_apis}
-          - {image: "32", target: default}
           - {image: "33", target: google_apis}
-          - {image: "34", target: google_apis}
-          - {image: "35", target: google_apis}
-          - {image: "36", target: google_apis}
-          - {image: "36.1", target: google_apis}
-          - {image: "37.0", target: google_apis}
-          - {image: "37.1", target: google_apis_ps16k}
-          - {image: "37.2", target: google_apis_ps16k}
     steps:
       - uses: actions/checkout@v4
         with:

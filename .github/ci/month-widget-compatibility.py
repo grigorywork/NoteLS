@@ -5,6 +5,7 @@ import datetime
 import hashlib
 import json
 import re
+import subprocess
 import tempfile
 import uuid
 from pathlib import Path
@@ -52,6 +53,16 @@ def main():
 
     installed = ui.adb("install", "-r", args.apk)
     assert installed.strip().endswith("Success"), installed
+    package_path, = ui.adb("shell", "pm", "path", ui.PACKAGE).splitlines()
+    assert re.fullmatch(r"package:/data/app/[A-Za-z0-9_.~=/+-]+/base\.apk", package_path)
+    installed_path = package_path.removeprefix("package:")
+    installed_bytes = int(ui.adb("shell", "/system/bin/toybox", "stat", "-c", "%s", installed_path))
+    installed_sha256, hashed_path = ui.adb("shell", "/system/bin/toybox", "sha256sum", installed_path).split()
+    assert installed_bytes == args.apk.stat().st_size and hashed_path == installed_path and installed_sha256 == apk_sha256
+    (args.output / "installed-input.json").write_text(json.dumps({
+        "source": args.source, "image": args.system_image,
+        "installed_apk_sha256": installed_sha256, "installed_apk_bytes": installed_bytes,
+    }, indent=2) + "\n")
     text_targets = launcher_text_targets("GradientIcon")
     ui.adb("shell", "wm", "size", "960x1920")
     ui.adb("shell", "wm", "density", "480")
@@ -99,13 +110,20 @@ def main():
         probe.running.wait(lambda: not ui.adb("shell", pid_command).strip(), "NoteLS process still alive")
         retained = probe.host_snapshot("month", "default", 1.0, "month-retained", True, retained=True, alpha=89)
         assert retained["widget_id"] == mounted["widget_id"]
-        assert not ui.adb("shell", pid_command).strip()
-        package_path, = ui.adb("shell", "pm", "path", ui.PACKAGE).splitlines()
-        assert re.fullmatch(r"package:/data/app/[A-Za-z0-9_.~=/+-]+/base\.apk", package_path)
-        installed_path = package_path.removeprefix("package:")
-        installed_bytes = int(ui.adb("shell", "/system/bin/toybox", "stat", "-c", "%s", installed_path))
-        installed_sha256, hashed_path = ui.adb("shell", "/system/bin/toybox", "sha256sum", installed_path).split()
-        assert installed_bytes == args.apk.stat().st_size and hashed_path == installed_path and installed_sha256 == apk_sha256
+        pids_after_retained = ui.adb("shell", pid_command).split()
+        process_report = {
+            "killed_pid": int(pids[0]), "process_absent_before_retained_capture": True,
+            "pids_after_retained_capture": pids_after_retained,
+        }
+        (args.output / "process-lifecycle.json").write_text(json.dumps(process_report, indent=2) + "\n")
+        try:
+            events = ui.adb("logcat", "-b", "events", "-b", "system", "-d", "-v", "threadtime").splitlines()
+            relevant = [line for line in events if ui.PACKAGE in line and
+                        re.search(r"\b(?:am_proc_start|am_proc_died|am_kill|ActivityManager|ActivityTaskManager)\b", line)]
+        except subprocess.SubprocessError as error:
+            relevant = [str(error)]
+        (args.output / "process-lifecycle-log.txt").write_text("\n".join(relevant) + "\n")
+        assert not pids_after_retained, process_report
         result = {
             "status": "success", "source": args.source, "apk_sha256": apk_sha256,
             "installed_apk_sha256": installed_sha256, "installed_apk_bytes": installed_bytes,
