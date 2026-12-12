@@ -270,6 +270,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                                             viewModel.biometrics.revoke(notebook.syncId) { success -> scope.launch { snackbarHostState.showSnackbar(if (success) uiText("Биометрия выключена") else uiText("Не удалось выключить биометрию")) } }
                                         } else if (!supportsDeviceCredentialOnly()) {
                                             scope.launch {
+                                                drawerState.close()
                                                 snackbarHostState.showSnackbar(uiText("Для включения входа по отпечатку нужен Android 11 или новее."))
                                             }
                                         } else if (canUseNotebookBiometrics(settingsContext)) {

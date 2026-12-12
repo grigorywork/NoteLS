@@ -38,7 +38,10 @@ internal suspend fun exerciseSettingsMouse(window: Window, store: DesktopStore, 
     withTimeout(4500) { while (geometry.appearance.isEmpty) delay(40) }
     click("Appearance", geometry.appearance)
     withTimeout(4500) { while (geometry.animations.isEmpty) delay(40) }
+    val initialStyle = store.current.settings.glassStyle
+    withContext(Dispatchers.IO) { store.edit { it.copy(preferences = it.settings.copy(glassStyle = !initialStyle)) } }
     delay(230)
     click("Interface animations", geometry.animations)
     withTimeout(4500) { while (store.current.settings.animations) delay(40) }
+    withContext(Dispatchers.IO) { store.edit { it.copy(preferences = it.settings.copy(glassStyle = initialStyle)) } }
 }
