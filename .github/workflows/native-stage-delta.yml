@@ -1,5 +1,5 @@
 name: NoteLS signed native feature delta
-# Verify fingerprint entry and notebook relocking on Android 9 and Android 15.
+# Verify notebook relocking and the combined task palette on Android 9 and Android 15.
 
 on:
   push:
@@ -30,13 +30,19 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
         include:
           - stage: fingerprint
             api: 28
             target: default
           - stage: fingerprint
+            api: 35
+            target: google_apis
+          - stage: note-themes
+            api: 28
+            target: default
+          - stage: note-themes
             api: 35
             target: google_apis
     env:
