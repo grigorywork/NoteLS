@@ -561,6 +561,8 @@ def export_document(number, expected_digest, monitor):
                              and node.get('enabled') == 'true' and ui.bounds(node))
 
     root = ui.wait_for_root(picker, save_button, description='enabled Save for the expected document name')
+    pid_before_save = int(running.process_id() or 0)
+    assert pid_before_save > 0, 'NoteLS disappeared while Android selected the export destination'
 
     def save_and_wait():
         tap_path(save_button(root))
@@ -574,13 +576,19 @@ def export_document(number, expected_digest, monitor):
     _, resources = monitor.measure(save_and_wait, collect_pss=True)
     digest = ui.adb('shell', 'sha256sum', remote_copy).split()[0]
     assert digest == expected_digest
+    pid_after_checksum = int(running.process_id() or 0)
+    assert resources['pid'] == pid_before_save == pid_after_checksum, 'NoteLS restarted or closed during the SAF copy'
     ui.adb('shell', 'rm', '-f', remote_copy)
     root = ui.wait_for_root(ui.PACKAGE, lambda tree: ui.match_path(tree, label) or ui.match_path(tree, 'Дата в календаре'),
                             description='editor or attachment sheet after export')
     if ui.match_path(root, 'Дата в календаре') is None:
         ui.adb('shell', 'input', 'keyevent', 'BACK')
     ui.wait_for_control('Дата в календаре')
-    return {'name': filename, 'bytes': fixture.DOCUMENT_BYTES, 'sha256': digest, 'picker_package': picker, **resources}
+    pid_after_editor = int(running.process_id() or 0)
+    assert pid_after_editor == pid_before_save, 'The same NoteLS process did not return to the editor after export'
+    return {'name': filename, 'bytes': fixture.DOCUMENT_BYTES, 'sha256': digest, 'picker_package': picker,
+            'pid_before_save': pid_before_save, 'pid_after_checksum': pid_after_checksum, 'pid_after_editor': pid_after_editor,
+            **resources}
 
 
 def find_tail(number):
