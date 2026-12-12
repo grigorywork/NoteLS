@@ -36,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -75,6 +76,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun CalendarMonthPanel(
     state: CalendarState,
