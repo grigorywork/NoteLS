@@ -1,0 +1,59 @@
+name: NoteLS Android month appearance checks
+
+on:
+  push:
+    branches: [codex/notels-month-styles-target-20261212]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notels-month-styles-target
+  cancel-in-progress: false
+
+env:
+  PRODUCT_SHA: '5d013f82ac14a38b8eea3e4e492c51294aeade3f'
+
+jobs:
+  appearance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify the exact product source and test runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$PRODUCT_SHA" -- . ':!.github/workflows/notels-month-styles-target.yml'
+          python3 scripts/prepare_robolectric_runtime.py
+          PYTHONPATH=scripts python3 -m unittest discover -s scripts -p 'test_*probe.py'
+      - name: Test calendar and widget behavior and run lint
+        run: >-
+          ./gradlew :app:testDebugUnitTest
+          --tests 'com.notessync.app.widget.*'
+          --tests 'com.notessync.app.settings.CalendarTypography*'
+          --tests 'com.notessync.app.notes.NavigationDataTest'
+          --tests 'com.notessync.app.ui.notes.NavigationSectionsUiTest'
+          :app:lintDebug --max-workers=2 --console=plain --no-daemon
+      - name: Package the exact debug inputs for diagnosis
+        run: ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --max-workers=1 --console=plain --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calendar-and-widget-verification-${{ env.PRODUCT_SHA }}
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/calendar-typography-preview/
+            app/build/reports/lint-results-debug.*
+            app/schemas/
