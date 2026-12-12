@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SOURCE: a828e59bba37b169974ff370a287cbe572ebdb85
+  SOURCE: 2585fd990817348dcb609778100b4dc66f1d492c
   SIGNED_RUN: ""
   APK_SHA256: ""
   VERSION: 1.10.93
