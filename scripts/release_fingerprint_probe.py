@@ -307,6 +307,19 @@ def device_pin_prompt(api, settings, title, artifact):
     return recorded, package
 
 
+def cancel_system_pin(root):
+    # Back can dismiss the keyboard while leaving Android's authentication prompt open.
+    assert root.get("root-package") == SYSTEM_UI
+    backdrop = button(root, "Tap to cancel authentication")
+    assert backdrop is not None and backdrop.get("resource-id") == SYSTEM_UI + ":id/background"
+    title, = [node for node in root.iter() if node.get("resource-id") == SYSTEM_UI + ":id/title" and ui.bounds(node)]
+    left, top, right, bottom = ui.bounds(backdrop)
+    x = left + (right - left) // 10
+    y = top + (bottom - top) // 10
+    assert y < ui.bounds(title)[1], "Cancel target must be above the credential panel"
+    ui.adb("shell", "input", "tap", x, y)
+
+
 def enable_app_lock(settings):
     def enabled_switch(checked):
         return ui.wait_for_root(ui.PACKAGE, lambda root: app_switch(root, checked) is not None,
@@ -317,7 +330,7 @@ def enable_app_lock(settings):
         tap_node(app_switch(root, False))
         pin, package = device_pin_prompt(35, settings, DEVICE_CONFIRMATION, artifact)
         if cancel:
-            ui.adb("shell", "input", "keyevent", "BACK")
+            cancel_system_pin(pin)
             enabled_switch(False)
             ui.snapshot("22-cancelled-app-lock-still-disabled", expected_package=ui.PACKAGE, required_text=APP_SWITCH)
             recorded = ET.parse(ui.OUT / "22-cancelled-app-lock-still-disabled.xml").getroot()
@@ -450,7 +463,7 @@ def start_notebook_enrollment(settings, artifact, cancel_device_prompt=False):
     ui.tap_when_ready(ENABLE_PROMPT)
     pin, package = device_pin_prompt(35, settings, DEVICE_CONFIRMATION, artifact)
     if cancel_device_prompt:
-        ui.adb("shell", "input", "keyevent", "BACK")
+        cancel_system_pin(pin)
         return
     confirm_system_pin(pin, package)
     ui.wait_for_control(NOTEBOOK_CONFIRM_PASSWORD)
@@ -505,6 +518,7 @@ def verify_notebook(api, settings, cancel_enrollment=False):
     if api == 28:
         ui.tap_when_ready(ENABLE_PROMPT)
         ui.snapshot("29-legacy-notebook-enrollment-blocked", expected_package=ui.PACKAGE, required_text=LEGACY_ENROLLMENT)
+        ui.tap_when_ready("Меню")
         assert_notebook_enrollment_disabled("30-legacy-notebook-still-disabled")
         relock_notebook(enrolled=False)
         ui.snapshot("31-legacy-notebook-password-gate", expected_package=ui.PACKAGE, required_text=NOTEBOOK_OPEN)

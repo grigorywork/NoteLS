@@ -173,8 +173,7 @@ internal fun DesktopTheme(settings: DesktopSettings, content: @Composable () -> 
         LocalDesktopDark provides useDark
     ) {
         MaterialTheme(colorScheme = colors, typography = typography) {
-            if (glassBackdrop != null) DesktopGlass(appearance, useDark, colors.primary, glassBackdrop, content)
-            else content()
+            DesktopGlass(appearance, useDark, colors.primary, glassBackdrop, content)
         }
     }
 }
