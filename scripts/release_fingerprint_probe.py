@@ -307,17 +307,38 @@ def device_pin_prompt(api, settings, title, artifact):
     return recorded, package
 
 
-def cancel_system_pin(root):
-    # Back can dismiss the keyboard while leaving Android's authentication prompt open.
-    assert root.get("root-package") == SYSTEM_UI
-    backdrop = button(root, "Tap to cancel authentication")
-    assert backdrop is not None and backdrop.get("resource-id") == SYSTEM_UI + ":id/background"
-    title, = [node for node in root.iter() if node.get("resource-id") == SYSTEM_UI + ":id/title" and ui.bounds(node)]
-    left, top, right, bottom = ui.bounds(backdrop)
-    x = left + (right - left) // 10
-    y = top + (bottom - top) // 10
-    assert y < ui.bounds(title)[1], "Cancel target must be above the credential panel"
-    ui.adb("shell", "input", "tap", x, y)
+def pin_keyboard_visible():
+    windows = re.split(r"(?m)^  Window #\d+ Window\{", ui.adb("shell", "dumpsys", "window", "windows"))[1:]
+    keyboards = [window for window in windows if window.splitlines()[0].endswith(" InputMethod}:")
+                 and re.search(r"(?m)^    mDisplayId=0\b", window)]
+    assert len(keyboards) <= 1, "Ambiguous default-display input method window"
+    if not keyboards:
+        return False
+    shown, = re.findall(r"(?m)^    isVisible=(true|false)$", keyboards[0])
+    return shown == "true"
+
+
+def cancel_system_pin(root, title, accepts, description):
+    def same_prompt(current):
+        return (current.get("root-package") == SYSTEM_UI and visible(current, title)
+                and system_pin_field(current, SYSTEM_UI) is not None)
+
+    assert same_prompt(root), "Cancellation requires the verified PIN prompt"
+    keyboard_was_visible = pin_keyboard_visible()
+    back_sent_to_prompt = False
+    # The credential view disables its backdrop click handler. Back goes to the IME first.
+    ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+
+    def cancelled(current):
+        nonlocal back_sent_to_prompt
+        if current.get("root-package") == ui.PACKAGE:
+            return accepts(current)
+        if keyboard_was_visible and not back_sent_to_prompt and same_prompt(current) and not pin_keyboard_visible():
+            back_sent_to_prompt = True
+            ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        return False
+
+    return ui.wait_for_root(None, cancelled, description=description)
 
 
 def enable_app_lock(settings):
@@ -330,8 +351,8 @@ def enable_app_lock(settings):
         tap_node(app_switch(root, False))
         pin, package = device_pin_prompt(35, settings, DEVICE_CONFIRMATION, artifact)
         if cancel:
-            cancel_system_pin(pin)
-            enabled_switch(False)
+            cancel_system_pin(pin, DEVICE_CONFIRMATION, lambda current: app_switch(current, False) is not None,
+                              "application protection switch stays disabled after cancelling device PIN")
             ui.snapshot("22-cancelled-app-lock-still-disabled", expected_package=ui.PACKAGE, required_text=APP_SWITCH)
             recorded = ET.parse(ui.OUT / "22-cancelled-app-lock-still-disabled.xml").getroot()
             assert app_switch(recorded, False) is not None, "Cancelled confirmation must leave protection disabled"
@@ -463,7 +484,8 @@ def start_notebook_enrollment(settings, artifact, cancel_device_prompt=False):
     ui.tap_when_ready(ENABLE_PROMPT)
     pin, package = device_pin_prompt(35, settings, DEVICE_CONFIRMATION, artifact)
     if cancel_device_prompt:
-        cancel_system_pin(pin)
+        cancel_system_pin(pin, DEVICE_CONFIRMATION, lambda current: visible(current, "Действия с блокнотом"),
+                          "notebook actions after cancelling device PIN")
         return
     confirm_system_pin(pin, package)
     ui.wait_for_control(NOTEBOOK_CONFIRM_PASSWORD)
@@ -484,7 +506,9 @@ def assert_notebook_enrollment_disabled(artifact):
 
 def relock_notebook(enrolled):
     ui.tap_when_ready("Заблокировать")
-    ui.tap_when_ready(BOOK)
+    drawer = ui.wait_for_root(ui.PACKAGE, lambda root: button(root, BOOK) is not None,
+                              description="the locked notebook row remains actionable")
+    tap_node(button(drawer, BOOK))
     root = ui.wait_for_root(ui.PACKAGE, lambda root: visible(root, NOTEBOOK_OPEN) and field_nodes(root, password=True),
                             description="locked notebook still offers its own password")
     assert not visible(root, PRIVATE_NOTE), "Locked notebook exposed its note"
