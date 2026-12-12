@@ -14,6 +14,8 @@ import time
 import uuid
 import xml.etree.ElementTree as ET
 
+from credential_cancellation import cancel_credential
+
 
 PACKAGE = "com.notessync.app"
 SYSTEM_UI = "com.android.systemui"
@@ -324,9 +326,9 @@ def main():
         ui.snapshot("02-notels-manual-choice", expected_package=PACKAGE, required_text=GATE)
         fingerprint.tap_node(fingerprint.button(choice, CREDENTIAL))
         pin_screen, _ = fingerprint.device_pin_prompt(35, settings, GATE, "03-notels-direct-device-pin")
-        fingerprint.cancel_system_pin(pin_screen)
-        ui.wait_for_root(PACKAGE, lambda root: fingerprint.visible(root, GATE),
-                         description="NoteLS lock gate after the credential prompt closes")
+        cancel_credential(ui, pin_screen, GATE, fingerprint.system_pin_field,
+                          lambda root: fingerprint.visible(root, GATE),
+                          "NoteLS lock gate after cancelling device PIN")
         choice = wait_choice(fingerprint, ui)
         ui.snapshot("04-notels-still-locked-after-cancel", expected_package=PACKAGE, required_text=GATE)
         fingerprint.tap_node(fingerprint.button(choice, CREDENTIAL))

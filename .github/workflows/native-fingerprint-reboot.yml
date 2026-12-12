@@ -72,7 +72,7 @@ jobs:
             --source "$EXACT_SOURCE" --full-run "$FULL_RUN_ID" --signed-run "$SIGNED_RUN_ID" \
             --signed-artifact "$SIGNED_ARTIFACT_ID" --repository release-source \
             --private-input "$RUNNER_TEMP/notels-signed-input" --evidence reboot-evidence
-          sha256sum audit-harness/.github/ci/native-fingerprint-reboot/release_fingerprint_reboot_probe.py > reboot-evidence/reboot-probe-source.sha256
+          sha256sum audit-harness/.github/ci/native-fingerprint-reboot/*.py > reboot-evidence/reboot-probe-source.sha256
       - name: Enable KVM access for a fresh disposable emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
