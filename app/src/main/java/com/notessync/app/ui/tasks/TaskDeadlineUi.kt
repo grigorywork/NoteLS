@@ -34,15 +34,15 @@ internal fun TaskDeadlineDialog(value: Long?, enabled: Boolean, onChange: (Long?
 
 @Composable
 internal fun CountdownDeadlineDialog(value: Long?, onDismiss: () -> Unit, enabled: Boolean = true,
-    timeTitle: String = "Время срока", onStart: (Long) -> Boolean) =
+    timeTitle: String = "Время срока", maxEndAt: Long? = null, onStart: (Long) -> Boolean) =
     TaskDeadlinePickerContent(value, enabled = enabled, onChoose = { it?.let(onStart) == true },
-        showTrigger = false, onDismiss = onDismiss, forCountdown = true, timeTitle = timeTitle)
+        showTrigger = false, onDismiss = onDismiss, forCountdown = true, timeTitle = timeTitle, maxEndAt = maxEndAt)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChoose: (Long?) -> Boolean,
     showTrigger: Boolean = true, onDismiss: () -> Unit = {}, forCountdown: Boolean = false,
-    timeTitle: String = "Время срока") {
+    timeTitle: String = "Время срока", maxEndAt: Long? = null) {
     var step by rememberSaveable { mutableIntStateOf(if (showTrigger) 0 else 1) }
     var day by rememberSaveable { mutableLongStateOf(LocalDate.now().toEpochDay()) }
     val zone = ZoneId.systemDefault()
@@ -55,18 +55,24 @@ private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChoose: 
         val saved = value?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
         val initial = if (forCountdown) maxOf(saved ?: today, today) else saved ?: today
         val bounded = initial.coerceIn(LocalDate.of(1900, 1, 1), LocalDate.of(2100, 12, 31))
-        val selectable = remember(forCountdown, today) {
+        val lastDay = maxEndAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
+        val selectable = remember(forCountdown, today, lastDay) {
             object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean = !forCountdown ||
-                    Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate() >= today
-                override fun isSelectableYear(year: Int) = !forCountdown || year >= today.year
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    if (!forCountdown) return true
+                    val date = Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate()
+                    return date >= today && (lastDay == null || date <= lastDay)
+                }
+                override fun isSelectableYear(year: Int) = !forCountdown ||
+                    (year >= today.year && (lastDay == null || year <= lastDay.year))
             }
         }
         val picker = rememberDatePickerState(initialSelectedDateMillis = bounded.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
             yearRange = 1900..2100, selectableDates = selectable)
+        val selected = picker.selectedDateMillis?.takeIf(selectable::isSelectableDate)
         DatePickerDialog(onDismissRequest = { close() }, confirmButton = {
-            TextButton(enabled = picker.selectedDateMillis != null, onClick = {
-                picker.selectedDateMillis?.let {
+            TextButton(enabled = selected != null, onClick = {
+                selected?.let {
                     day = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
                     step = 2
                 }
@@ -85,8 +91,11 @@ private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChoose: 
         val at = if (saved?.withSecond(0)?.withNano(0) == date.atTime(selected)) value
             else TaskDeadlines.localTimeMillis(date, selected, zone)?.takeIf { TaskDeadlines.valid(it) }
         val now = System.currentTimeMillis()
-        val deadline = at?.takeIf { !forCountdown || it > now }
-        val dayEnd = if (forCountdown) TaskDeadlines.endOfDay(date, zone)?.takeIf { it > now && TaskDeadlines.valid(it) } else null
+        val exceededLimit = maxEndAt?.takeIf { at != null && at > it }
+        val deadline = at?.takeIf { (!forCountdown || it > now) && exceededLimit == null }
+        val dayEnd = if (forCountdown) TaskDeadlines.endOfDay(date, zone)?.takeIf {
+            it > now && TaskDeadlines.valid(it) && (maxEndAt == null || it <= maxEndAt)
+        } else null
         var rejected by remember(day, selected) { mutableStateOf(false) }
         fun choose(target: Long) {
             if (onChoose(target)) close() else rejected = true
@@ -99,6 +108,8 @@ private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChoose: 
                     Text(uiText("До конца выбранного дня"))
                 }
                 if (at == null) Text(uiText("Выберите другое время для этой даты."), color = MaterialTheme.colorScheme.error)
+                else if (exceededLimit != null) Text(uiText("Окончание не позднее %1\$s.", formatDateTime(exceededLimit)),
+                    color = MaterialTheme.colorScheme.error)
                 else if (rejected || (forCountdown && deadline == null)) Text(uiText("Выберите будущий срок."), color = MaterialTheme.colorScheme.error)
             } }, confirmButton = { TextButton(onClick = {
                 deadline?.let(::choose)

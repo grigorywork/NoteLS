@@ -27,13 +27,14 @@ internal fun CountdownDurationDialog(
     onStartUntil: (Long) -> Boolean,
     showDays: Boolean = false,
     enabled: Boolean = true,
-    title: String = uiText("Своё время")
+    title: String = uiText("Своё время"),
+    maxEndAt: Long? = null
 ) {
     val duration = rememberScrollDurationPickerState(initialMinutes, maxMinutes, showDays)
     var choosingEnd by rememberSaveable { mutableStateOf(false) }
     if (choosingEnd) {
         CountdownDeadlineDialog(value = null, onDismiss = { choosingEnd = false }, enabled = enabled,
-            timeTitle = "Время окончания", onStart = { target ->
+            timeTitle = "Время окончания", maxEndAt = maxEndAt, onStart = { target ->
                 val started = onStartUntil(target)
                 if (started) onDismiss()
                 started
