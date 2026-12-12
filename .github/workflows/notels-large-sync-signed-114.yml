@@ -1,0 +1,99 @@
+name: NoteLS code 114 signed large synchronization
+
+on:
+  push:
+    branches: [codex/notels-large-sync-114]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: notels-large-sync-114
+  cancel-in-progress: false
+
+env:
+  EXACT_SOURCE: 29613b5f672aa01042258d5af0ecb0d52ef50210
+  FULL_RUN_ID: 48951728147
+  SIGNED_RUN_ID: 48951864293
+  SIGNED_ARTIFACT_ID: 16607084856
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  large-native:
+    if: github.repository == 'grigorywork/NoteLS'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: audit-harness
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.EXACT_SOURCE }}
+          persist-credentials: false
+          path: release-source
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bind the permanent APK and generated Room schema to the same release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          harness=audit-harness/.github/ci/large-sync-114
+          python3 "$harness/bind_signed_input.py" \
+            --source "$EXACT_SOURCE" --full-run "$FULL_RUN_ID" --signed-run "$SIGNED_RUN_ID" \
+            --signed-artifact "$SIGNED_ARTIFACT_ID" --repository release-source \
+            --private-input "$RUNNER_TEMP/notels-signed-114-large" --evidence large-sync-evidence
+          sha256sum "$harness"/*.py "$harness"/*.kt "$harness"/*.gradle > large-sync-evidence/harness.sha256
+      - name: Prepare the common Linux desktop peer and disposable fixture tools
+        run: |
+          set -euo pipefail
+          install -m 0644 audit-harness/.github/ci/large-sync-114/AndroidPeerLoad.kt \
+            release-source/desktop/src/test/kotlin/com/notessync/desktop/AndroidPeerTest.kt
+          (
+            cd release-source
+            ./gradlew -p desktop '-Dorg.gradle.jvmargs=-Xmx1152m' testClasses --max-workers=2 --console=plain --no-daemon
+          )
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg python3-pil
+          {
+            espeak-ng --version
+            ffmpeg -version | sed -n '1p'
+            /usr/bin/python3 -c 'import PIL; print("Pillow", PIL.__version__)'
+            df -h .
+          } > large-sync-evidence/fixture-tools.txt
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --action=add --name-match=kvm
+      - name: Exchange 10,700 media notes and receive 68 long notes on the signed build
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2 -partition-size 6144
+          script: >-
+            cd "$GITHUB_WORKSPACE/release-source" &&
+            PYTHONPATH="$GITHUB_WORKSPACE/release-source/scripts" /usr/bin/python3
+            "$GITHUB_WORKSPACE/audit-harness/.github/ci/large-sync-114/android-large-sync-probe.py"
+            --binding "$GITHUB_WORKSPACE/large-sync-evidence/input.json"
+            --checked "$RUNNER_TEMP/notels-signed-114-large/checked"
+            --heap-init "$GITHUB_WORKSPACE/audit-harness/.github/ci/large-sync-114/notels-large-peer-memory.gradle"
+            --output "$GITHUB_WORKSPACE/large-sync-evidence/probe"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signed-large-sync-114-${{ env.EXACT_SOURCE }}
+          path: |
+            large-sync-evidence/
+            release-source/desktop/build/test-results/androidPeerTest/
+            release-source/desktop/build/reports/tests/androidPeerTest/
+          if-no-files-found: warn
