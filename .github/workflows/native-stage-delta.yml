@@ -66,8 +66,17 @@ jobs:
           java-version: '17'
       - name: Make the fixed Android probe tooling available
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          build_tools="$ANDROID_HOME/build-tools/35.0.0"
+          platform_jar="$ANDROID_HOME/platforms/android-35/android.jar"
+          if [ ! -r "$platform_jar" ] || [ ! -x "$build_tools/apksigner" ] || [ ! -x "$build_tools/aapt2" ] || [ ! -x "$build_tools/d8" ]; then
+            sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if [ ! -x "$sdkmanager" ]; then
+              sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -n 1)"
+            fi
+            test -x "$sdkmanager"
+            "$sdkmanager" --sdk_root="$ANDROID_HOME" 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+          test -r "$platform_jar" && test -x "$build_tools/apksigner" && test -x "$build_tools/aapt2" && test -x "$build_tools/d8"
       - name: Verify source, signed archive, certificate and generated Room 26
         env:
           GH_TOKEN: ${{ github.token }}
