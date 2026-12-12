@@ -1,5 +1,5 @@
 name: NoteLS signed native feature delta
-# Use the successful FULL and Signed runs for the pinned main source.
+# Repeat the two API 35 cells that failed in the first exact-APK run, 48966855749.
 
 on:
   push:
@@ -30,14 +30,14 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix:
-        stage: [boards, share-files, fingerprint, task-timing, note-themes, backup-restore]
-        api: [28, 35]
         include:
-          - api: 28
-            target: default
-          - api: 35
+          - stage: boards
+            api: 35
+            target: google_apis
+          - stage: fingerprint
+            api: 35
             target: google_apis
     env:
       STAGE: ${{ matrix.stage }}
