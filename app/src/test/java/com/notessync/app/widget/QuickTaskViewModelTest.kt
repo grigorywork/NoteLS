@@ -2,11 +2,13 @@ package com.notessync.app.widget
 
 import android.app.Application
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.settings.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.*
 import org.junit.*
@@ -87,22 +89,33 @@ class QuickTaskViewModelTest {
         ))
         vm = QuickTaskViewModel(app, restored)
         models.put("quick", vm)
-        vm.onWidgetStarted()
-        assertFalse(vm.draftReady)
-        snapshotFlow { vm.draftReady }.first { it }
-        assertEquals("", vm.text)
-        assertEquals(0L, vm.currentId)
+        // This headless ViewModel test does not install AndroidComposeView's snapshot dispatcher.
+        val snapshotWrites = Channel<Unit>(Channel.CONFLATED)
+        val observer = Snapshot.registerGlobalWriteObserver { snapshotWrites.trySend(Unit) }
+        backgroundScope.launch {
+            for (ignored in snapshotWrites) Snapshot.sendApplyNotifications()
+        }
+        try {
+            vm.onWidgetStarted()
+            assertFalse(vm.draftReady)
+            snapshotFlow { vm.draftReady }.first { it }
+            assertEquals("", vm.text)
+            assertEquals(0L, vm.currentId)
 
-        vm.changeText("New widget task")
-        assertTrue(vm.persist())
-        assertNotEquals(old.id, vm.currentId)
-        assertEquals(old, dao.getById(old.id))
+            vm.changeText("New widget task")
+            assertTrue(vm.persist())
+            assertNotEquals(old.id, vm.currentId)
+            assertEquals(old, dao.getById(old.id))
 
-        vm.onWidgetStopped()
-        vm.onWidgetStarted()
-        assertFalse(vm.draftReady)
-        snapshotFlow { vm.draftReady }.first { it }
-        assertEquals("New widget task", vm.text)
+            vm.onWidgetStopped()
+            vm.onWidgetStarted()
+            assertFalse(vm.draftReady)
+            snapshotFlow { vm.draftReady }.first { it }
+            assertEquals("New widget task", vm.text)
+        } finally {
+            observer.dispose()
+            snapshotWrites.close()
+        }
     }
 
     @Test fun `clearing a saved draft removes the row and later typing starts a new identity`() = runTest(dispatcher) {
