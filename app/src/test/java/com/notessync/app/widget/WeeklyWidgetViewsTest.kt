@@ -35,12 +35,13 @@ class WeeklyWidgetViewsTest {
         assertTrue((row.text as Spanned).getSpans(0, row.text.length, StrikethroughSpan::class.java).isNotEmpty())
         WeeklyWidgetViews.rows.forEachIndexed { index, view ->
             assertTrue(root.findViewById<View>(view).performClick()); val intent = shadowOf(app).nextStartedActivity
-            assertEquals(QuickNoteActivity::class.java.name, intent.component!!.className)
+            assertEquals(WidgetQuickNoteActivity::class.java.name, intent.component!!.className)
             assertEquals(first.plusDays(index.toLong()).toEpochDay(), intent.getLongExtra(CalendarWidgetProvider.EXTRA_DAY_KEY, -1))
             assertFalse(intent.getBooleanExtra(QuickNoteActivity.EXTRA_QUICK_ADD, true))
             assertEquals(20, intent.getIntExtra(WeeklyWidgetProvider.EXTRA_WEEK_WIDGET_ID, -1))
         }
         assertTrue(root.findViewById<View>(R.id.week_add).performClick()); val add = shadowOf(app).nextStartedActivity
+        assertEquals(WidgetQuickNoteActivity::class.java.name, add.component!!.className)
         assertEquals(selection.selected, add.getLongExtra(CalendarWidgetProvider.EXTRA_DAY_KEY, -1)); assertTrue(add.getBooleanExtra(QuickNoteActivity.EXTRA_QUICK_ADD, false))
         assertEquals("Previous week", root.findViewById<View>(R.id.week_prev).contentDescription)
         assertTrue(root.findViewById<View>(R.id.week_title).contentDescription.toString().contains("03.01.2021"))
