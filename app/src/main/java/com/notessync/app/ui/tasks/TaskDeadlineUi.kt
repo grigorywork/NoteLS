@@ -33,14 +33,16 @@ internal fun TaskDeadlineDialog(value: Long?, enabled: Boolean, onChange: (Long?
     TaskDeadlinePickerContent(value, enabled, onChoose = { onChange(it); true }, showTrigger = false, onDismiss = onDismiss)
 
 @Composable
-internal fun CountdownDeadlineDialog(value: Long?, onDismiss: () -> Unit, onStart: (Long) -> Boolean) =
-    TaskDeadlinePickerContent(value, enabled = true, onChoose = { it?.let(onStart) == true },
-        showTrigger = false, onDismiss = onDismiss, forCountdown = true)
+internal fun CountdownDeadlineDialog(value: Long?, onDismiss: () -> Unit, enabled: Boolean = true,
+    timeTitle: String = "Время срока", onStart: (Long) -> Boolean) =
+    TaskDeadlinePickerContent(value, enabled = enabled, onChoose = { it?.let(onStart) == true },
+        showTrigger = false, onDismiss = onDismiss, forCountdown = true, timeTitle = timeTitle)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChoose: (Long?) -> Boolean,
-    showTrigger: Boolean = true, onDismiss: () -> Unit = {}, forCountdown: Boolean = false) {
+    showTrigger: Boolean = true, onDismiss: () -> Unit = {}, forCountdown: Boolean = false,
+    timeTitle: String = "Время срока") {
     var step by rememberSaveable { mutableIntStateOf(if (showTrigger) 0 else 1) }
     var day by rememberSaveable { mutableLongStateOf(LocalDate.now().toEpochDay()) }
     val zone = ZoneId.systemDefault()
@@ -89,7 +91,7 @@ private fun TaskDeadlinePickerContent(value: Long?, enabled: Boolean, onChoose: 
         fun choose(target: Long) {
             if (onChoose(target)) close() else rejected = true
         }
-        AlertDialog(onDismissRequest = { close() }, title = { Text(uiText("Время срока")) },
+        AlertDialog(onDismissRequest = { close() }, title = { Text(uiText(timeTitle)) },
             text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!forCountdown) Text(uiText("Срок не включает напоминание или таймер."), style = MaterialTheme.typography.bodySmall)
                 ScrollTimePicker(picker)
