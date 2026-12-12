@@ -93,6 +93,8 @@ class CalendarTypographyCalendarUiTest {
         val preview = hasText("□ $title") and hasAnyAncestor(hasTestTag(grid))
         compose.waitUntil(15_000) { compose.onAllNodes(preview, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(preview, useUnmergedTree = true).assertIsDisplayed()
+        compose.waitUntil(15_000) { compose.onAllNodesWithText(body).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(body).assertIsDisplayed()
 
         val menu = compose.onNodeWithContentDescription("Оформление календаря")
         var selected = MonthCalendarStyle.TEAL
@@ -110,6 +112,9 @@ class CalendarTypographyCalendarUiTest {
         compose.onNodeWithText(title).assertIsDisplayed()
         compose.onNodeWithText("10:30").assertIsDisplayed()
         compose.onNodeWithText(body).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Показать дела дня").performClick()
+        compose.waitUntil(15_000) { compose.onAllNodesWithText(body).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(body).assertIsDisplayed()
     }
 
     @Test fun `compact month header shows long title and actions at large font scale`() {

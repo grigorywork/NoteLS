@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.notessync.app.data.local.entity.NoteEntity
+import com.notessync.app.data.local.model.CalendarNoteEntry
 import com.notessync.app.i18n.UiStrings
 import com.notessync.app.i18n.uiText
 import com.notessync.app.settings.MonthCalendarStyle
@@ -249,7 +249,7 @@ private fun CalendarMonthCell(
     textScale: Float,
     selected: Boolean,
     today: Boolean,
-    entries: List<NoteEntity>,
+    entries: List<CalendarNoteEntry>,
     completedStyle: WidgetCompletedStyle,
     coloredTasks: Boolean,
     onClick: () -> Unit,

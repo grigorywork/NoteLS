@@ -178,4 +178,29 @@ class NavigationDataTest {
         assertEquals(YearMonth.of(2025, 2), state.month)
         assertEquals(listOf(next), state.selectedNotes.map { it.id })
     }
+    @Test fun `calendar keeps bodies only on the active full preview day`() = runBlocking {
+        val dao = db.noteDao()
+        val firstDay = LocalDate.of(2025, 2, 1)
+        val secondDay = firstDay.plusDays(1)
+        val first = dao.upsert(NoteEntity(title = "First preview", content = "First body", textFormat = "format",
+            dayKey = firstDay.toEpochDay()))
+        val second = dao.upsert(NoteEntity(title = "Second preview", content = "Second body",
+            dayKey = secondDay.toEpochDay()))
+        val vm = CalendarViewModel(app).also { models.put("calendar", it) }
+        vm.selectAgendaDate(firstDay)
+        val compact = withTimeout(10000) { vm.state.first { it.selectedNotes.singleOrNull()?.id == first } }
+        assertEquals("", compact.selectedNotes.single().content)
+        vm.showDayBodyPreview(true)
+        val rich = withTimeout(10000) { vm.state.first { it.selectedNotes.singleOrNull()?.content == "First body" } }
+        assertEquals("format", rich.selectedNotes.single().textFormat)
+        assertTrue(rich.notesByDay.values.flatten().all { it.content.isEmpty() && it.textFormat.isEmpty() })
+        vm.selectDate(secondDay)
+        val switched = withTimeout(10000) { vm.state.first { it.selectedDate == secondDay &&
+            it.selectedNotes.singleOrNull()?.content == "Second body" } }
+        assertEquals(second, switched.selectedNotes.single().id)
+        vm.showDayBodyPreview(false)
+        val pruned = withTimeout(10000) { vm.state.first { it.selectedDate == secondDay &&
+            it.selectedNotes.singleOrNull()?.content == "" } }
+        assertEquals(second, pruned.selectedNotes.single().id)
+    }
 }
