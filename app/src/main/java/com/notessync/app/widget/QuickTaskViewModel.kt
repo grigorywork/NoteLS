@@ -39,17 +39,18 @@ class QuickTaskViewModel(app: Application, private val saved: SavedStateHandle) 
     var isSaved by mutableStateOf(text.isBlank())
         private set
     private val widgetEntry = saved.get<Boolean>(QuickNoteActivity.EXTRA_WIDGET_ENTRY) == true
-    private var observeWidgetDraft by mutableStateOf(false)
+    private var widgetObservation by mutableStateOf<Any?>(null)
     internal var draftReady by mutableStateOf(!widgetEntry)
         private set
 
     init {
         saved["quickIdentity"] = identity; saved["quickDay"] = dayKey
         if (widgetEntry) viewModelScope.launch {
-            snapshotFlow { identity.takeIf { observeWidgetDraft } }.flatMapLatest { draftId ->
-                if (draftId == null) emptyFlow() else store.observeDraftAccess(draftId).map { access -> draftId to access }
-            }.collect { (draftId, access) ->
-                if (!observeWidgetDraft || draftId != identity) return@collect
+            snapshotFlow { widgetObservation?.let { it to identity } }.flatMapLatest { request ->
+                if (request == null) emptyFlow() else store.observeDraftAccess(request.second).map { request to it }
+            }.collect { (request, access) ->
+                val (observation, draftId) = request
+                if (observation !== widgetObservation || draftId != identity) return@collect
                 val readable = access?.isPublicNote(draftId) ?: (currentId == 0L)
                 if (!readable) resetDraft()
                 draftReady = true
@@ -97,11 +98,11 @@ class QuickTaskViewModel(app: Application, private val saved: SavedStateHandle) 
 
     internal fun onWidgetStarted() {
         draftReady = false
-        observeWidgetDraft = true
+        widgetObservation = Any()
     }
 
     internal fun onWidgetStopped() {
-        observeWidgetDraft = false
+        widgetObservation = null
     }
 
     suspend fun persist(): Boolean = withContext(NonCancellable) {
