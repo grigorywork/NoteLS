@@ -36,7 +36,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import com.notessync.app.ui.motion.LocalAppMotion
 import com.notessync.app.ui.tasks.CountdownDeadlineDialog
+import com.notessync.app.ui.tasks.CountdownDurationDialog
 import com.notessync.app.ui.tasks.CountdownTarget
+import com.notessync.app.ui.tasks.MAX_TASK_CUSTOM_COUNTDOWN_MINUTES
 import com.notessync.app.ui.tasks.taskCountdownPresets
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
@@ -182,6 +184,7 @@ internal fun ObjectBoardView(
     val scope = rememberCoroutineScope()
     var countdownTarget by remember { mutableStateOf<NoteIdentity?>(null) }
     var countdownDeadline by remember(countdownTarget) { mutableStateOf<NoteCardEntry?>(null) }
+    var countdownCustom by remember(countdownTarget) { mutableStateOf(false) }
     var moveTarget by remember { mutableStateOf<NoteIdentity?>(null) }
     val countdownCard = countdownTarget?.let(notesByIdentity::get)?.takeIf { it.isTask && !it.isCompleted }
     val movingCard = moveTarget?.let(notesByIdentity::get)
@@ -615,6 +618,22 @@ internal fun ObjectBoardView(
                     true
                 }
             }
+        ) else if (countdownCustom) CountdownDurationDialog(
+            initialMinutes = 0L,
+            maxMinutes = MAX_TASK_CUSTOM_COUNTDOWN_MINUTES,
+            onDismiss = { countdownCustom = false },
+            onStart = { duration ->
+                countdownTarget = null
+                onCountdown(card, BoardCountdown.Start(duration))
+                true
+            },
+            onStartUntil = { target ->
+                if (target <= System.currentTimeMillis()) false else {
+                    countdownTarget = null
+                    onCountdown(card, BoardCountdown.StartUntil(target))
+                    true
+                }
+            }
         ) else AlertDialog(
             onDismissRequest = { countdownTarget = null },
             title = { Text(uiText("Таймер")) },
@@ -643,7 +662,7 @@ internal fun ObjectBoardView(
                             onCountdown(card, BoardCountdown.StartUntil(target.toEpochMilli()))
                         }
                     }) { Text(uiText("До конца дня")) }
-                    TextButton(onClick = { countdownTarget = null; onOpenFull(card) }) { Text(uiText("Своё время…")) }
+                    TextButton(onClick = { countdownCustom = true }) { Text(uiText("Своё время…")) }
                     TextButton(onClick = {
                         val dueAt = card.taskDueAt
                         if (dueAt != null && dueAt > System.currentTimeMillis()) {

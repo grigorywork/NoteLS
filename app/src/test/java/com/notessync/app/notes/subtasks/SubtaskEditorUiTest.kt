@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -80,7 +82,7 @@ class SubtaskEditorUiTest {
         compose.onNodeWithTag("subtask-text-$id").performScrollTo().performTextInput("First item")
         compose.onNodeWithTag("subtask-watch-$id").performScrollTo().performClick()
         compose.waitUntil(15_000) { vm.subtasks.single().startedAt!=null }
-        compose.onNodeWithTag("subtask-timer-$id").performClick();compose.onNodeWithText("1 минута").performClick()
+        compose.onNodeWithTag("subtask-timer-$id").performClick();compose.onNodeWithText("10 минут").performClick()
         compose.waitUntil(15_000) { vm.subtasks.single().countdownEndAt!=null }
         val text=compose.onNodeWithTag("subtask-text-$id").fetchSemanticsNode().boundsInRoot
         val watch=compose.onNodeWithTag("subtask-watch-$id").fetchSemanticsNode().boundsInRoot
@@ -90,6 +92,39 @@ class SubtaskEditorUiTest {
         screenshot("inline-ru-320")
         compose.onNodeWithTag("subtask-check-$id").performClick()
         compose.waitUntil(15_000) { vm.subtasks.single().completed };assertNull(vm.subtasks.single().startedAt);assertNull(vm.subtasks.single().countdownEndAt)
+    }
+    @Test fun `subtask offers the shared presets and scrollable custom time starting at thirty minutes`() {
+        val vm = editor()
+        val id = add(vm)
+        compose.onNodeWithTag("subtask-timer-$id").performScrollTo().performClick()
+        listOf("10 минут", "15 минут", "30 минут", "1 час", "2 часа", "4 часа", "6 часов", "День").forEach {
+            compose.onNodeWithText(it).assertExists()
+        }
+        compose.onNodeWithText("1 минута").assertDoesNotExist()
+        compose.onNodeWithText("5 минут").assertDoesNotExist()
+        compose.onNodeWithText("Своё время…").performScrollTo().performClick()
+        val minutes = compose.onNode(hasContentDescription("Минуты") and
+            SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))
+        minutes.assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "30"))
+        compose.onNodeWithTag("time-wheel-days").assertIsDisplayed()
+        compose.onNodeWithTag("time-wheel-hours").assertIsDisplayed()
+        compose.onNodeWithText("Дата и время окончания…").performScrollTo().performClick()
+        compose.onNodeWithText("Далее").assertIsDisplayed()
+        compose.onNodeWithText("Отмена").performClick()
+        minutes.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "30"))
+        minutes.performScrollToIndex(31)
+        compose.onNodeWithContentDescription("Минуты 31").performClick()
+        compose.onNodeWithText("Запустить").performClick()
+        compose.waitUntil(15_000) { vm.subtasks.single().countdownEndAt != null }
+        assertEquals(31 * 60_000L, vm.subtasks.single().countdownMillis)
+        compose.runOnIdle {
+            val now = System.currentTimeMillis()
+            val target = now + 86_400_000L
+            assertFalse(vm.startSubtaskCountdownUntil(id, now - 1))
+            assertTrue(vm.startSubtaskCountdownUntil(id, target))
+            assertEquals(target, vm.subtasks.single().countdownEndAt)
+            assertNull(vm.taskDueAt)
+        }
     }
     @Test fun `large English font and simulated IME keep the focused child and timing controls in the viewport`() {
         val vm=editor(true);val id=add(vm)

@@ -90,7 +90,11 @@ def main():
     show_day()
     open_from_day(sources["task"][0])
     ui.tap_when_ready("Еженедельный повтор")
-    ui.snapshot("task-weekly-repeat", expected_package=ui.PACKAGE, required_text="Время · ЧЧ:ММ")
+    ui.snapshot("task-weekly-repeat", expected_package=ui.PACKAGE, required_text="Время · 09:00")
+    ui.tap_when_ready("Время · 09:00")
+    ui.tap_when_ready("Минуты 01")
+    ui.tap_when_ready("Готово")
+    ui.wait_for_control("Время · 09:01")
     ui.tap_when_ready("Создать копии")
     ui.wait_for_control("Создано копий: 4")
     ui.tap_when_ready("Назад")
@@ -108,7 +112,7 @@ def main():
                 ).fetchall()
                 assert [row for row in rows if row[0] == identity] == [(identity, body, day, None, task)], rows
                 copies = [row for row in rows if row[0] != identity]
-                expected = [(body, day + gap, 540, task) for gap in (0, 7, 14, 21)] if task else [(body, day, None, task)]
+                expected = [(body, day + gap, 541, task) for gap in (0, 7, 14, 21)] if task else [(body, day, None, task)]
                 assert [row[1:] for row in copies] == expected, copies
                 assert len({row[0] for row in copies}) == len(copies)
                 counts[kind] = len(copies)

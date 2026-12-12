@@ -76,7 +76,12 @@ class CalendarExternalNavigationTest {
             val last = if (entry.isTask) day + 21 else day
             if (entry.isTask) {
                 compose.onNodeWithText("Еженедельный повтор").performClick()
-                compose.onNodeWithText("Время · ЧЧ:ММ").assertIsDisplayed()
+                compose.onNodeWithText("Время · 09:00").assertIsDisplayed().performClick()
+                compose.onNodeWithTag("time-wheel-hours").assertIsDisplayed()
+                compose.onNodeWithTag("time-wheel-minutes").assertIsDisplayed()
+                compose.onNodeWithContentDescription("Минуты 01").performClick()
+                compose.onNodeWithText("Готово").performClick()
+                compose.onNodeWithText("Время · 09:01").assertIsDisplayed()
                 compose.onNodeWithText("Создать копии").performClick()
                 await(hasText("Создано копий: 4"))
             } else {
@@ -89,7 +94,7 @@ class CalendarExternalNavigationTest {
             assertTrue(saved.all { it.isTask == entry.isTask && it.content == entry.content })
             val copies = saved.filter { it.id != id }.sortedBy { it.dayKey }
             assertEquals(if (entry.isTask) List(4) { day + it * 7 } else listOf(day), copies.map { it.dayKey })
-            assertTrue(copies.all { it.calendarMinute == if (entry.isTask) 540 else null })
+            assertTrue(copies.all { it.calendarMinute == if (entry.isTask) 541 else null })
 
             compose.onNodeWithContentDescription("Назад").performClick()
             await(monthView or dayView)

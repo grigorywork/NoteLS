@@ -1,7 +1,8 @@
 package com.notessync.app.ui.editor
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
@@ -9,19 +10,19 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.notessync.app.i18n.UiStrings
 import com.notessync.app.i18n.uiText
 import com.notessync.app.ui.calendar.CalendarOccurrence
@@ -89,19 +90,20 @@ internal fun EditorWeeklyCopies(currentDay: Long?, currentMinute: Int?, onDismis
     val initial = calendarDate(currentDay)?.takeIf { it.year in calendarSchedulingYears } ?: LocalDate.now()
     var first by remember(initial) { mutableStateOf(initial) }
     var last by remember(initial) { mutableStateOf(minOf(initial.plusWeeks(3), LocalDate.of(calendarSchedulingYears.last, 12, 31))) }
-    var timeText by rememberSaveable { mutableStateOf(calendarTimeLabel(currentMinute) ?: "09:00") }
+    var minuteOfDay by rememberSaveable(currentMinute) {
+        mutableIntStateOf(currentMinute?.takeIf { it in 0 until 24 * 60 } ?: 9 * 60)
+    }
     var choosingTime by rememberSaveable { mutableStateOf(false) }
     var choosing by remember { mutableStateOf<RepeatDate?>(null) }
-    val time = timeText.takeIf { it.length == 5 }?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
-    val copies = time?.let { weeklyCalendarCopies(first, last, it) }
+    val time = LocalTime.of(minuteOfDay / 60, minuteOfDay % 60)
+    val copies = weeklyCalendarCopies(first, last, time)
     val field = choosing
     if (choosingTime) {
-        val initialTime = time ?: LocalTime.of(9, 0)
-        val picker = rememberTimePickerState(initialTime.hour, initialTime.minute, is24Hour = true)
+        val picker = rememberTimePickerState(time.hour, time.minute, is24Hour = true)
         AlertDialog(onDismissRequest = { choosingTime = false }, title = { Text(uiText("Время")) },
             text = { ScrollTimePicker(picker) }, confirmButton = {
                 TextButton(onClick = {
-                    timeText = checkNotNull(calendarTimeLabel(picker.hour * 60 + picker.minute))
+                    minuteOfDay = picker.hour * 60 + picker.minute
                     choosingTime = false
                 }) { Text(uiText("Готово")) }
             }, dismissButton = { TextButton(onClick = { choosingTime = false }) { Text(uiText("Отмена")) } })
@@ -116,15 +118,15 @@ internal fun EditorWeeklyCopies(currentDay: Long?, currentMinute: Int?, onDismis
                 TextButton(onClick = { choosing = RepeatDate.LAST }) {
                     Text(uiText("Последний день · %1\$s", calendarDayLabel(last.toEpochDay())))
                 }
-                OutlinedTextField(timeText, { if (it.length <= 5) timeText = it }, Modifier.fillMaxWidth(),
-                    label = { Text(uiText("Время · ЧЧ:ММ")) }, singleLine = true, isError = time == null,
-                    trailingIcon = {
-                        IconButton(onClick = { choosingTime = true }) { Icon(Icons.Default.Schedule, uiText("Выбрать время")) }
-                    })
+                TextButton(onClick = { choosingTime = true }) {
+                    Icon(Icons.Default.Schedule, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(uiText("Время · %1\$s", calendarTimeLabel(minuteOfDay)))
+                }
                 when {
                     last < first -> Text(uiText("Последний день должен быть не раньше первого."))
-                    time != null && copies == null -> Text(uiText("Можно создать до %1\$s копий за раз.", MAX_WEEKLY_COPIES))
-                    copies != null -> Text(uiText("%1\$s · копий: %2\$s",
+                    copies == null -> Text(uiText("Можно создать до %1\$s копий за раз.", MAX_WEEKLY_COPIES))
+                    else -> Text(uiText("%1\$s · копий: %2\$s",
                         first.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, UiStrings.locale), copies.size))
                 }
             }

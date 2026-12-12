@@ -903,10 +903,22 @@ class NoteEditorViewModel @JvmOverloads constructor(
         if (row.startedAt == null) row.copy(startedAt = now) else row.copy(
             elapsedMillis = com.notessync.app.tasks.running.RunningClockTime.elapsed(row.elapsedMillis, row.startedAt, now), startedAt = null)
     }
-    fun startSubtaskCountdown(id: String, millis: Long) {
-        if ((isTask && isCompleted) || millis !in 1..com.notessync.app.tasks.running.RunningClockTime.MAX_NATIVE_MILLIS) return
-        document.changeSubtaskClock(id) { it.copy(countdownMillis = millis, countdownFinishedAt = null,
-            countdownEndAt = System.currentTimeMillis().let { now -> if (millis > Long.MAX_VALUE - now) Long.MAX_VALUE else now + millis }) }
+    fun startSubtaskCountdown(id: String, millis: Long): Boolean {
+        if (millis !in 1..com.notessync.app.tasks.running.RunningClockTime.MAX_NATIVE_MILLIS) return false
+        val now = System.currentTimeMillis()
+        val target = if (now > Long.MAX_VALUE - millis) Long.MAX_VALUE else now + millis
+        return setSubtaskCountdown(id, millis, target)
+    }
+    fun startSubtaskCountdownUntil(id: String, target: Long): Boolean {
+        val remaining = com.notessync.app.tasks.running.RunningClockTime.remaining(target, System.currentTimeMillis())
+        if (remaining !in 1..com.notessync.app.tasks.running.RunningClockTime.MAX_NATIVE_MILLIS) return false
+        return setSubtaskCountdown(id, remaining, target)
+    }
+    private fun setSubtaskCountdown(id: String, duration: Long, target: Long): Boolean {
+        if (isTask && isCompleted) return false
+        return document.changeSubtaskClock(id) {
+            it.copy(countdownMillis = duration, countdownFinishedAt = null, countdownEndAt = target)
+        }
     }
     fun pauseSubtaskCountdown(id: String) = document.changeSubtaskClock(id) { row ->
         row.copy(countdownMillis = row.countdownEndAt?.let { com.notessync.app.tasks.running.RunningClockTime.remaining(it, System.currentTimeMillis()) } ?: row.countdownMillis,

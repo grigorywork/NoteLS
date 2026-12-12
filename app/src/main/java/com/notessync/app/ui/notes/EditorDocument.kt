@@ -247,12 +247,14 @@ internal class EditorDocument(initialHistoryEnabled: Boolean, private val canEdi
         subtasks = subtasks.map { if (it.id == id) it.paused(now).copy(completed = !it.completed) else it }
     }
     /** Clock events are not text undo steps; undoing text cannot resurrect a stale running intent. */
-    fun changeSubtaskClock(id: String, change: (com.notessync.app.notes.subtasks.Subtask) -> com.notessync.app.notes.subtasks.Subtask) {
-        if (!canEdit()) return
+    fun changeSubtaskClock(id: String, change: (com.notessync.app.notes.subtasks.Subtask) -> com.notessync.app.notes.subtasks.Subtask): Boolean {
+        if (!canEdit()) return false
         val next = subtasks.map { if (it.id == id && !it.completed) change(it) else it }
+        if (next == subtasks) return false
         try { com.notessync.app.notes.subtasks.Subtasks.checked(next) }
-        catch (_: IllegalArgumentException) { report(EditorMessage.SUBTASK_LIMIT); return }
+        catch (_: IllegalArgumentException) { report(EditorMessage.SUBTASK_LIMIT); return false }
         history.breakGroup(); subtasks = next
+        return true
     }
 
     // ---------- Табличные блоки ----------

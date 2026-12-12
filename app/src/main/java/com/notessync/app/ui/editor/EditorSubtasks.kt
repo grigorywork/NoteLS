@@ -1,7 +1,6 @@
 package com.notessync.app.ui.editor
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -14,7 +13,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,7 +25,9 @@ import com.notessync.app.notes.subtasks.Subtask
 import com.notessync.app.settings.SettingsState
 import com.notessync.app.tasks.running.RunningClockTime
 import com.notessync.app.ui.notes.NoteEditorViewModel
+import com.notessync.app.ui.tasks.CountdownDurationDialog
 import com.notessync.app.ui.tasks.TaskDurationStyle
+import com.notessync.app.ui.tasks.taskCountdownPresets
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import com.notessync.app.ui.theme.AppDropdownMenu
@@ -97,7 +97,7 @@ internal fun EditorSubtasks(vm: NoteEditorViewModel, settings: SettingsState) {
                             }
                         }
                         AppDropdownMenu(expanded = timerId == row.id, onDismissRequest = { timerId = null }) {
-                            for ((label, minutes) in listOf("1 минута" to 1, "5 минут" to 5, "10 минут" to 10, "15 минут" to 15, "30 минут" to 30, "1 час" to 60)) {
+                            for ((label, minutes) in taskCountdownPresets) {
                                 DropdownMenuItem(text = { Text(uiText(label)) }, onClick = { timerId = null; vm.startSubtaskCountdown(row.id, minutes * 60_000L) })
                             }
                             DropdownMenuItem(text = { Text(uiText("Своё время…")) }, onClick = { timerId = null; customTimer = row.id })
@@ -125,13 +125,18 @@ internal fun EditorSubtasks(vm: NoteEditorViewModel, settings: SettingsState) {
         }
     }
     customTimer?.let { id ->
-        var minutes by remember(id) { mutableStateOf("30") }
-        val parsed = minutes.toLongOrNull()?.takeIf { it in 1..RunningClockTime.MAX_NATIVE_MILLIS / 60_000 }
-        AlertDialog(onDismissRequest = { customTimer = null }, title = { Text(uiText("Таймер подзадачи")) },
-            text = { OutlinedTextField(minutes, { minutes = it.take(8) }, label = { Text(uiText("Минуты")) },
-                singleLine = true, isError = parsed == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)) },
-            confirmButton = { TextButton(enabled = parsed != null && enabled, onClick = { parsed?.let { vm.startSubtaskCountdown(id, it * 60_000) }; customTimer = null }) { Text(uiText("Запустить")) } },
-            dismissButton = { TextButton(onClick = { customTimer = null }) { Text(uiText("Отмена")) } })
+        key(id) {
+            CountdownDurationDialog(
+                initialMinutes = 30L,
+                maxMinutes = RunningClockTime.MAX_NATIVE_MILLIS / 60_000L,
+                onDismiss = { customTimer = null },
+                onStart = { vm.startSubtaskCountdown(id, it) },
+                onStartUntil = { vm.startSubtaskCountdownUntil(id, it) },
+                showDays = true,
+                enabled = enabled && vm.subtasks.any { it.id == id && !it.completed } && (!vm.isTask || !vm.isCompleted),
+                title = uiText("Таймер подзадачи")
+            )
+        }
     }
     LaunchedEffect(enabled) { if (!enabled) { timerId = null; customTimer = null } }
 }
