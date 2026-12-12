@@ -9,13 +9,13 @@ permissions:
   actions: read
 
 concurrency:
-  group: notels-media-load-${{ github.ref }}-a828e59
+  group: notels-media-load-${{ github.ref }}-2585fd9
   cancel-in-progress: false
 
 env:
-  APP_SOURCE: 'a828e59bba37b169974ff370a287cbe572ebdb85'
+  APP_SOURCE: '2585fd990817348dcb609778100b4dc66f1d492c'
   ANDROID_RUN: ''
-  ARTIFACT_NAME: 'NoteLS-permanent-signature-a828e59bba37b169974ff370a287cbe572ebdb85'
+  ARTIFACT_NAME: 'NoteLS-permanent-signature-2585fd990817348dcb609778100b4dc66f1d492c'
   APK_SHA256: ''
   APP_VERSION: '1.10.93'
   APP_CODE: '114'
