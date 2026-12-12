@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -56,9 +57,34 @@ import kotlin.math.abs
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ScrollTimePicker(state: TimePickerState) {
+    ScrollHourMinuteWheels(state.hour, 24, { state.hour = it }, state.minute, 60, { state.minute = it })
+}
+
+@Composable
+internal fun ScrollDurationPicker(state: ScrollDurationPickerState) {
+    ScrollHourMinuteWheels(state.hours, state.hourCount, state::selectHour,
+        state.minutes, state.minuteCount, state::selectMinute,
+        if (state.showDays) DayWheel(state.days, state.dayCount, state::selectDay) else null)
+}
+
+private data class DayWheel(val value: Int, val count: Int, val onChange: (Int) -> Unit)
+
+@Composable
+private fun ScrollHourMinuteWheels(
+    hoursValue: Int,
+    hourCount: Int,
+    onHoursChange: (Int) -> Unit,
+    minutesValue: Int,
+    minuteCount: Int,
+    onMinutesChange: (Int) -> Unit,
+    days: DayWheel? = null
+) {
     val hours = uiText("Часы")
     val minutes = uiText("Минуты")
-    val digits = MaterialTheme.typography.titleLarge
+    val dayLabel = if (days != null) uiText("Дни") else ""
+    val digits = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace)
+    val labels = if (days == null) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium
+    val separatorWidth = if (days == null) 20.dp else 12.dp
     val density = LocalDensity.current
     val itemHeight = with(density) { (digits.lineHeight.toDp() + 8.dp).coerceAtLeast(48.dp) }
     val shortViewport = LocalConfiguration.current.screenHeightDp < 560 || density.fontScale > 1.3f
@@ -66,36 +92,47 @@ internal fun ScrollTimePicker(state: TimePickerState) {
 
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth()) {
-            Text(hours, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-            Spacer(Modifier.width(20.dp))
-            Text(minutes, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+            if (days != null) {
+                Text(dayLabel, Modifier.weight(1.35f), style = labels, textAlign = TextAlign.Center)
+                Spacer(Modifier.width(separatorWidth))
+            }
+            Text(hours, Modifier.weight(1f), style = labels, textAlign = TextAlign.Center)
+            Spacer(Modifier.width(separatorWidth))
+            Text(minutes, Modifier.weight(1f), style = labels, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TimeWheel(hours, state.hour, 24, itemHeight, Modifier.weight(1f).height(wheelHeight).testTag("time-wheel-hours")) {
-                state.hour = it
+            if (days != null) {
+                val dayDigits = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace)
+                TimeWheel(dayLabel, days.value, days.count, itemHeight, dayDigits,
+                    Modifier.weight(1.35f).height(wheelHeight).testTag("time-wheel-days"), days.onChange)
+                Spacer(Modifier.width(separatorWidth))
             }
-            Text(":", Modifier.width(20.dp).clearAndSetSemantics {}, style = digits, textAlign = TextAlign.Center)
-            TimeWheel(minutes, state.minute, 60, itemHeight, Modifier.weight(1f).height(wheelHeight).testTag("time-wheel-minutes")) {
-                state.minute = it
-            }
+            TimeWheel(hours, hoursValue, hourCount, itemHeight, digits,
+                Modifier.weight(1f).height(wheelHeight).testTag("time-wheel-hours"), onHoursChange)
+            Text(":", Modifier.width(separatorWidth).clearAndSetSemantics {}, style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center)
+            TimeWheel(minutes, minutesValue, minuteCount, itemHeight, digits,
+                Modifier.weight(1f).height(wheelHeight).testTag("time-wheel-minutes"), onMinutesChange)
         }
     }
 }
 
 @Composable
-private fun TimeWheel(label: String, value: Int, count: Int, itemHeight: Dp, modifier: Modifier, onChange: (Int) -> Unit) {
+private fun TimeWheel(label: String, value: Int, count: Int, itemHeight: Dp, digitsStyle: TextStyle,
+    modifier: Modifier, onChange: (Int) -> Unit) {
     val list = rememberLazyListState(initialFirstVisibleItemIndex = value)
     val change by rememberUpdatedState(onChange)
+    val latestCount by rememberUpdatedState(count)
     var selected by remember { mutableIntStateOf(value) }
 
     fun select(index: Int) {
-        if (index == selected) return
+        if (index !in 0 until latestCount || index == selected) return
         selected = index
         change(index)
     }
 
-    LaunchedEffect(value) {
+    LaunchedEffect(value, count) {
         if (value != selected) {
             selected = value
             list.requestScrollToItem(value)
@@ -147,7 +184,7 @@ private fun TimeWheel(label: String, value: Int, count: Int, itemHeight: Dp, mod
                         .semantics { contentDescription = "$label $digits" },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(digits, color = color, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace))
+                    Text(digits, color = color, style = digitsStyle, maxLines = 1, softWrap = false)
                 }
             }
         }

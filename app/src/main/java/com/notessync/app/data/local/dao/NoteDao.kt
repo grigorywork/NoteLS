@@ -9,6 +9,7 @@ import androidx.room.Update
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.data.local.entity.NotebookEntity
+import com.notessync.app.data.local.model.CalendarNoteEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.Dispatchers
@@ -341,6 +342,15 @@ interface NoteDao {
     // Заметки конкретного дня (Этап 8): календарь и быстрые заметки.
     fun observeByDay(dayKey: Long): Flow<List<NoteEntity>> =
         observeFragmentRows(NoteFragments.ordinary("SELECT * FROM notes WHERE isDeleted = 0 AND isPurged = 0 AND dayKey = ? AND isProtected = 0 AND (notebookId IS NULL OR notebookId IN (SELECT id FROM notebooks WHERE isProtected = 0 AND isDiary = 0 AND isDeleted = 0)) ORDER BY createdAt ASC", arrayOf(dayKey), "createdAt ASC")).map { rows -> withContext(Dispatchers.Default) { NoteFragments.assemble(rows).map { it.note } } }
+
+    // Keep the day-range visibility and the calendar's stable sort without reading document fields.
+    @Query("""SELECT id, syncId, dayKey, SUBSTR(title, 1, 256) AS title, isTask, isCompleted,
+            SUBSTR(taskColor, 1, 16) AS taskColor, calendarMinute, '' AS content, '' AS textFormat
+        FROM notes INDEXED BY index_notes_dayKey
+        WHERE isDeleted = 0 AND isPurged = 0 AND dayKey BETWEEN :fromDay AND :toDay AND isProtected = 0
+          AND (notebookId IS NULL OR notebookId NOT IN (SELECT id FROM notebooks WHERE isProtected = 1 OR isDiary = 1))
+        ORDER BY dayKey, COALESCE(calendarMinute, -1), isTask DESC, isCompleted, createdAt, id""")
+    fun observeCalendarMonth(fromDay: Long, toDay: Long): Flow<List<CalendarNoteEntry>>
 
     @androidx.room.Transaction
     suspend fun getForDayRange(fromDay: Long, toDay: Long): List<NoteEntity> =

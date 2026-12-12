@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRODUCT_SHA: 'f7b3251d94e683ad050ad5c46516d2368541cc69'
+  PRODUCT_SHA: '7f374b18531be6c06f01d4062189efbf88347d5e'
 
 jobs:
   appearance:
@@ -45,6 +45,13 @@ jobs:
           --tests 'com.notessync.app.settings.CalendarTypography*'
           --tests 'com.notessync.app.notes.NavigationDataTest'
           --tests 'com.notessync.app.ui.notes.NavigationSectionsUiTest'
+          --tests 'com.notessync.app.data.local.audit.NoteFragmentOrderingTest'
+          --tests 'com.notessync.app.i18n.WidgetLanguageTest'
+          --tests 'com.notessync.app.notes.subtasks.SubtaskEditorUiTest'
+          --tests 'com.notessync.app.notes.board.*'
+          --tests 'com.notessync.app.tasks.TaskDeadlineUiTest'
+          --tests 'com.notessync.app.ui.editor.CompactEditorTest'
+          --tests 'com.notessync.app.ui.navigation.CalendarExternalNavigationTest'
           :app:lintDebug --max-workers=2 --console=plain --no-daemon
       - name: Package the exact debug inputs for diagnosis
         run: ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --max-workers=1 --console=plain --no-daemon

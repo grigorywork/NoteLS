@@ -53,9 +53,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.notessync.app.data.local.entity.NoteEntity
+import com.notessync.app.data.local.model.CalendarNoteEntry
 import com.notessync.app.i18n.UiStrings
 import com.notessync.app.i18n.uiText
 import com.notessync.app.settings.MonthCalendarPalette
@@ -90,6 +91,11 @@ fun CalendarScreen(
     var showMonth by rememberSaveable(agendaMode) { mutableStateOf(!agendaMode) }
     val monthStyle = settings.calendarMonthStyle
     val railPalette = monthStyle.palette.takeIf { showMonth && monthStyle == MonthCalendarStyle.AGENDA }
+    val showBodyPreview = railPalette == null
+    LifecycleStartEffect(viewModel, showBodyPreview) {
+        viewModel.showDayBodyPreview(showBodyPreview)
+        onStopOrDispose { viewModel.showDayBodyPreview(false) }
+    }
     val quickAdd = {
         context.startActivity(QuickNoteActivity.intent(context, state.selectedDate.toEpochDay()))
     }
@@ -212,7 +218,7 @@ fun CalendarScreen(
 
 @Composable
 private fun CalendarNoteRow(
-    note: NoteEntity,
+    note: CalendarNoteEntry,
     completedStyle: WidgetCompletedStyle,
     monthPalette: MonthCalendarPalette?,
     onClick: () -> Unit,

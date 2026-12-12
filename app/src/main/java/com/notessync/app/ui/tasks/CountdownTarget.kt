@@ -10,7 +10,9 @@ internal val taskCountdownPresets = listOf(
     "30 минут" to 30,
     "1 час" to 60,
     "2 часа" to 120,
-    "3 часа" to 180
+    "4 часа" to 240,
+    "6 часов" to 360,
+    "День" to 24 * 60
 )
 
 /** Nearest future local time. Handles DST gaps and both instants of an overlap. */

@@ -75,6 +75,52 @@ class TaskDeadlineUiTest {
         compose.runOnIdle { assertEquals(1, time.hour); assertEquals(59, time.minute) }
     }
 
+    @Test fun `custom duration starts at zero and retains wheel values after canceling the end date`() {
+        var visible by mutableStateOf(true)
+        var duration: Long? = null
+        var end: Long? = null
+        compose.setContent {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 1.6f)) {
+                MaterialTheme {
+                    if (visible) CountdownDurationDialog(0L, MAX_TASK_CUSTOM_COUNTDOWN_MINUTES,
+                        onDismiss = { visible = false }, onStart = { duration = it; true },
+                        onStartUntil = { end = it; true })
+                }
+            }
+        }
+        compose.onNodeWithText("Своё время").assertIsDisplayed()
+        compose.onNodeWithText("Запустить").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Часы 00").assertIsSelected()
+        compose.onNodeWithContentDescription("Минуты 00").assertIsSelected()
+        compose.onNodeWithContentDescription("Часы 01").performClick()
+        compose.onNodeWithContentDescription("Минуты 01").performClick()
+        compose.onNodeWithText("Дата и время окончания…").performScrollTo().performClick()
+        compose.onNodeWithText("Далее").performClick()
+        compose.onNodeWithText("Время окончания").assertIsDisplayed()
+        compose.onNodeWithText("Отмена").performClick()
+        compose.onNodeWithContentDescription("Часы 01").assertIsSelected()
+        compose.onNodeWithContentDescription("Минуты 01").assertIsSelected()
+        compose.onNodeWithText("Запустить").assertIsEnabled().performClick()
+        compose.runOnIdle {
+            assertEquals(61L * 60_000L, duration)
+            assertNull(end)
+            assertFalse(visible)
+        }
+    }
+
+    @Test fun `custom duration preserves the legacy maximum in normalized hours and minutes`() {
+        val duration = ScrollDurationPickerState(99L * 60L + 59L, MAX_TASK_CUSTOM_COUNTDOWN_MINUTES, showDays = false)
+        assertEquals(101, duration.hourCount)
+        duration.selectHour(100)
+        assertEquals(100, duration.hours)
+        assertEquals(39, duration.minutes)
+        assertEquals(40, duration.minuteCount)
+        assertEquals(MAX_TASK_CUSTOM_COUNTDOWN_MINUTES, duration.totalMinutes)
+        duration.selectHour(99)
+        assertEquals(60, duration.minuteCount)
+    }
+
     @Test fun `running chip toggles the start-only filter and reset clears it`() {
         var filters by mutableStateOf(TaskFilters())
         compose.setContent { MaterialTheme { TaskFiltersBar(filters, false, emptyList(), emptyList()) { filters = it } } }

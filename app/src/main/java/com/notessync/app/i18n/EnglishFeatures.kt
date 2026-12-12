@@ -111,7 +111,6 @@ internal fun MutableMap<String, String>.addFeaturesEnglish() {
     put("До конца дня", "Until the end of today")
     put("До конца выбранного дня", "Until the end of the selected day")
     put("Выберите будущий срок.", "Choose a future deadline.")
-    put("3 часа", "3 hours")
     put("Срок не включает напоминание или таймер.", "A deadline does not enable a reminder or timer.")
     put("Выберите другое время для этой даты.", "Choose a different time for this date.")
     put("Все приоритеты", "All priorities")
@@ -218,6 +217,4 @@ internal fun MutableMap<String, String>.addFeaturesEnglish() {
     put("Достигнут предел подзадач или их текста.", "Subtask count or text limit reached.")
     put("Выполнить подзадачу", "Complete subtask")
     put("Снять отметку подзадачи", "Uncheck subtask")
-    put("1 минута", "1 minute")
-    put("5 минут", "5 minutes")
 }
