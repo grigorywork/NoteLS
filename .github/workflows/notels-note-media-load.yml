@@ -13,10 +13,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_SOURCE: '29613b5f672aa01042258d5af0ecb0d52ef50210'
-  ANDROID_RUN: '48951864293'
-  ARTIFACT_NAME: 'NoteLS-permanent-signature-29613b5f672aa01042258d5af0ecb0d52ef50210'
-  APK_SHA256: 'fbb481aa4e410f812b30d4dca86f0bd63c724df9113db3e38c52d262f3bc0a6c'
+  APP_SOURCE: 'dde70bff097c33273a4f680f8b0da456b7685e48'
+  ANDROID_RUN: '48960713600'
+  ARTIFACT_NAME: 'NoteLS-permanent-signature-dde70bff097c33273a4f680f8b0da456b7685e48'
+  APK_SHA256: 'eeb38c841b497c0ff5a8b071df9ce0def35d0795ea17fa11278f6f23faf3887b'
   APP_VERSION: '1.10.93'
   APP_CODE: '114'
   BUILD_KIND: 'signed'
