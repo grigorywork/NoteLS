@@ -1,5 +1,5 @@
 name: NoteLS signed native feature delta
-# Verify the locked-app widget action and task palette on Android 9 and Android 15.
+# Run the signed feature scenarios on Android 9 and Android 15.
 
 on:
   push:
@@ -9,17 +9,17 @@ on:
       - '.github/ci/native-stage-delta/**'
 
 env:
-  EXACT_SOURCE: '2a484bc165d5a5d2bd9c909230238f773457f478'
-  FULL_RUN_ID: '48985692634'
-  SIGNED_RUN_ID: '48988776542'
-  SIGNED_ARTIFACT_ID: '16623631503'
+  EXACT_SOURCE: '791c9d6c4eb335675251040431627778a8aa92f8'
+  FULL_RUN_ID: '48992979549'
+  SIGNED_RUN_ID: '48995426708'
+  SIGNED_ARTIFACT_ID: '16625972068'
 
 permissions:
   actions: read
   contents: read
 
 concurrency:
-  group: notels-signed-native-delta-2a484bc165d5a5d2bd9c909230238f773457f478
+  group: notels-signed-native-delta-791c9d6c4eb335675251040431627778a8aa92f8
   cancel-in-progress: false
 
 jobs:
@@ -43,6 +43,24 @@ jobs:
             api: 28
             target: default
           - stage: note-themes
+            api: 35
+            target: google_apis
+          - stage: share-files
+            api: 28
+            target: default
+          - stage: share-files
+            api: 35
+            target: google_apis
+          - stage: backup-restore
+            api: 28
+            target: default
+          - stage: backup-restore
+            api: 35
+            target: google_apis
+          - stage: task-timing
+            api: 28
+            target: default
+          - stage: task-timing
             api: 35
             target: google_apis
     env:
