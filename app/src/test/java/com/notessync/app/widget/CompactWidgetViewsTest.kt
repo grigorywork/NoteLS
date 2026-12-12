@@ -36,7 +36,9 @@ class CompactWidgetViewsTest {
         assertEquals(row.id, WidgetNoteLinks.read(intent, 1)!!.noteId); assertEquals(row.syncId, WidgetNoteLinks.read(intent, 2)!!.syncId)
         assertFalse(intent.extras!!.containsKey("title"))
         assertTrue(root.findViewById<View>(R.id.compact_add).performClick()); val add = shadowOf(app).nextStartedActivity
-        assertEquals(QuickNoteActivity::class.java.name, add.component!!.className)
+        val quickTaskActivity = add.component!!
+        assertEquals(WidgetQuickNoteActivity::class.java.name, quickTaskActivity.className)
+        assertFalse(app.packageManager.getActivityInfo(quickTaskActivity, 0).exported)
         assertTrue(add.getBooleanExtra(QuickNoteActivity.EXTRA_QUICK_ADD, false)); assertFalse(add.hasExtra(CalendarWidgetProvider.EXTRA_DAY_KEY))
         assertEquals("Quick task", root.findViewById<View>(R.id.compact_add).contentDescription.toString())
         assertTrue(root.findViewById<View>(R.id.compact_menu).performClick()); assertEquals(WidgetSettingsActivity::class.java.name, shadowOf(app).nextStartedActivity.component!!.className)
