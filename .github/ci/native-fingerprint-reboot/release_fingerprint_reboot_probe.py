@@ -223,26 +223,57 @@ def wait_for_keyguard_hierarchy(ui, output, phase, ready):
         raise
 
 
+def locked_screen(root, ui):
+    screen = has_resource(root, ui, "keyguard_root_view")
+    if screen is None:
+        return None
+    icon = has_resource(screen, ui, "device_entry_icon_view")
+    if icon is None:
+        return None
+    image = has_resource(icon, ui, "device_entry_icon_fg")
+    if image is not None and image.get("content-desc") == "Device locked":
+        return screen, icon
+    return None
+
+
+def keyguard_keypad(root, ui):
+    entry = has_resource(root, ui, "pinEntry")
+    if entry is None or entry.get("enabled") != "true":
+        return None
+    keys = {digit: has_resource(root, ui, "key" + digit, clickable=True) for digit in "0123456789"}
+    confirm = has_resource(root, ui, "key_enter", clickable=True)
+    if confirm is None or any(node is None for node in keys.values()):
+        return None
+    return keys, confirm
+
+
 def first_system_unlock(fingerprint, ui, output):
+    def keypad_ready(tree):
+        return keyguard_keypad(tree, ui) is not None
+
+    def awake(tree):
+        if has_resource(tree, ui, "pinEntry") is not None:
+            return keypad_ready(tree)
+        return locked_screen(tree, ui) is not None
+
     assert user_state() == "RUNNING_LOCKED"
     ui.adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
-    root = wait_for_keyguard_hierarchy(ui, output, "wake", lambda root: True)
-    if has_resource(root, ui, "pinEntry") is None:
-        sizes = re.findall(r"(?m)^(?:Physical|Override) size: (\d+)x(\d+)$", ui.adb("shell", "wm", "size"))
-        assert sizes, "Unknown emulator display dimensions"
-        width, height = map(int, sizes[-1])
-        ui.adb("shell", "input", "swipe", width // 2, height * 82 // 100, width // 2, height * 28 // 100, 350)
-
-    def keypad_ready(tree):
-        return has_resource(tree, ui, "pinEntry") is not None and all(
-            has_resource(tree, ui, name, clickable=True) is not None
-            for name in ["key_enter", *("key" + key for key in set(PIN))])
-
+    root = wait_for_keyguard_hierarchy(ui, output, "wake", awake)
     if not keypad_ready(root):
+        screen, icon = locked_screen(root, ui)
+        left, top, right, bottom = ui.bounds(screen)
+        icon_left, _, icon_right, _ = ui.bounds(icon)
+        # The centered swipe in the prior run started on the lock icon. Use the open column beside it.
+        x = left + (right - left) * 3 // 4
+        assert not icon_left <= x < icon_right, "Keyguard swipe intersects the lock icon"
+        assert user_state() == "RUNNING_LOCKED"
+        ET.ElementTree(root).write(output / "00-system-lockscreen-before-swipe.xml", encoding="utf-8")
+        start_y = top + (bottom - top) * 82 // 100
+        end_y = top + (bottom - top) * 28 // 100
+        ui.adb("shell", "input", "swipe", x, start_y, x, end_y, 350)
         root = wait_for_keyguard_hierarchy(ui, output, "keypad", keypad_ready)
-    keys = {key: has_resource(root, ui, "key" + key, clickable=True) for key in set(PIN)}
-    confirm = has_resource(root, ui, "key_enter", clickable=True)
-    assert all(node is not None for node in keys.values()) and confirm is not None, "SystemUI keypad controls are unavailable"
+
+    keys, confirm = keyguard_keypad(root, ui)
     assert user_state() == "RUNNING_LOCKED"
     ET.ElementTree(root).write(output / "01-system-first-unlock-before-pin.xml", encoding="utf-8")
     (output / "01-system-first-unlock-before-pin.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))

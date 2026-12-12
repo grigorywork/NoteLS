@@ -25,19 +25,17 @@ internal object DayTaskActions {
         return withContext(NonCancellable) {
             val app = context.applicationContext
             val db = AppDatabase.get(app)
+            val dao = db.noteDao()
             val changed = db.withTransaction {
-                val current = db.noteDao().getById(noteId) ?: return@withTransaction false
+                val current = dao.getById(noteId) ?: return@withTransaction false
                 // Recheck the current record: it may have changed since the list was drawn.
-                if (current.isDeleted || current.isPurged || (expectedSyncId != null && current.syncId != expectedSyncId) || current.dayKey != dayKey || current.isProtected) {
-                    return@withTransaction false
-                }
-                if (current.notebookId?.let { db.notebookDao().getById(it)?.isProtected } == true) {
+                if (current.dayKey != dayKey || dao.getEditorDates(noteId)?.isPublicNote(expectedSyncId ?: current.syncId) != true) {
                     return@withTransaction false
                 }
                 if (current.isTask && current.isCompleted == completed) return@withTransaction false
                 if (!current.isTask && !completed) return@withTransaction false
                 if (current.reminderAt != null || current.taskCountdownEndAt != null) AlarmReconciler.requireRecovery(app)
-                db.noteDao().update(TaskCompletion.toggle(current.copy(isTask = true), now))
+                dao.update(TaskCompletion.toggle(current.copy(isTask = true), now))
                 true
             }
             if (changed) {

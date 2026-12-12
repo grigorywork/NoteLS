@@ -47,11 +47,12 @@ public class HostActivity extends Activity {
         fixturePosition=intent.getIntExtra("position",-1);fixturePositioned=false;fixtureScrollPosition=-1;
         long request=++generation;
         try {
-            if ("home-button".equals(kind) || "home-notes".equals(kind)) {
+            if ("home-button".equals(kind) || "home-notes".equals(kind) || "compact-quick".equals(kind)) {
                 if(nonce==null || !nonce.matches("[a-f0-9]{32}"))throw new AssertionError("Invalid host nonce");
                 boolean button="home-button".equals(kind);
-                ComponentName component=new ComponentName("com.notessync.app","com.notessync.app.widget."+
-                    (button?"CalendarButtonWidgetProvider":"RecentNotesWidgetProvider"));
+                String provider=button?"CalendarButtonWidgetProvider":
+                    "compact-quick".equals(kind)?"CompactWidgetProvider":"RecentNotesWidgetProvider";
+                ComponentName component=new ComponentName("com.notessync.app","com.notessync.app.widget."+provider);
                 AppWidgetProviderInfo info=mount(component,button?64:268,button?64:276);
                 if(button && Build.VERSION.SDK_INT>=31 && (info.targetCellWidth!=1 || info.targetCellHeight!=1))
                     throw new AssertionError("Calendar shortcut widget must target one cell");

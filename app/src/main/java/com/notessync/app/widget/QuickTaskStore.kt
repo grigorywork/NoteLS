@@ -24,6 +24,8 @@ class QuickTaskStore(context: Context, private val reminders: QuickTaskReminders
     private val db = AppDatabase.get(app)
     private val dao = db.noteDao()
 
+    internal fun observeDraftAccess(syncId: String) = dao.observeEditorDatesBySyncId(syncId)
+
     suspend fun save(draft: QuickTaskDraft): QuickTaskSaved = writes.withLock { withContext(NonCancellable) {
         val text = draft.text.trim()
         val now = System.currentTimeMillis()
@@ -33,7 +35,11 @@ class QuickTaskStore(context: Context, private val reminders: QuickTaskReminders
         val note = db.withTransaction {
             previous = dao.getBySyncId(draft.syncId)
             val old = previous
-            check(old?.isProtected != true && old?.notebookId?.let { db.notebookDao().getById(it)?.isProtected } != true) { "This draft is protected" }
+            val notebookId = old?.notebookId
+            val owner = notebookId?.let { db.notebookDao().getById(it) }
+            check(old?.isProtected != true && (notebookId == null || owner?.let { !it.isProtected && !it.isDiary && !it.isDeleted } == true)) {
+                "This draft is protected"
+            }
             if (text.isEmpty()) {
                 if (old != null && !old.isDeleted && !old.isPurged) {
                     if (old.reminderAt != null || old.taskCountdownEndAt != null) AlarmReconciler.requireRecovery(app)
