@@ -8,10 +8,12 @@ import shlex
 import time
 import uuid
 import xml.etree.ElementTree as ET
+from contextlib import closing
 from pathlib import Path
 
 import quick_intent_caller as caller
 import release_settings_gc_probe as ui
+from calendar_widget_host_probe import CalendarWidgetHost, PACKAGE as WIDGET_HOST
 from live_hierarchy_probe import LiveHierarchy
 from release_quick_intent_state_probe import package_uid
 
@@ -433,6 +435,79 @@ def unlock_gate_with_pin(api, settings, artifact):
     confirm_system_pin(pin, package)
 
 
+def verify_widget_quick_access(home, api, pid):
+    hidden = (NOTE, PRIVATE_NOTE, QUICK_INPUT, "Новая заметка")
+    background_to_launcher(home)
+    launch_main()
+    gate_without_auth("34-main-locked-before-widget", hidden, api)
+
+    nonce = uuid.uuid4().hex
+    host_marker = "fixture-host:" + nonce
+
+    def widget_add(root):
+        if not visible(root, host_marker):
+            return None
+        target = button(root, QUICK_INPUT)
+        return target if target is not None and target.get("content-desc") == QUICK_INPUT else None
+
+    def quick_window(root):
+        package = root.get("root-package")
+        if package == SYSTEM_UI:
+            assert not (visible(root, ENTRY) or visible(root, DEVICE_CONFIRMATION) or system_pin_field(root, SYSTEM_UI)), (
+                "Widget quick task started system authentication")
+        if package != ui.PACKAGE:
+            return False
+        assert not (visible(root, ENTRY) or visible(root, FINGER_BUTTON)), "Widget quick task hit the NoteLS gate"
+        assert not any(visible_fragment(root, label) for label in (NOTE, PRIVATE_NOTE)), "Widget exposed main or protected content"
+        return True
+
+    def quick_editor(root):
+        return visible(root, QUICK_INPUT) and bool(field_nodes(root))
+
+    def reminder_dismiss(root):
+        return button(root, "Без напоминания") if visible(root, "Время напоминания") else None
+
+    with closing(CalendarWidgetHost()) as host:
+        host.prepare()
+        start = ui.adb("shell", "am", "start", "-W", "-n", WIDGET_HOST + "/.HostActivity",
+                       "--es", "kind", "compact-quick", "--es", "nonce", nonce)
+        assert re.search(r"(?m)^Status:\s*ok\s*$", start), start
+        mounted = ui.wait_for_root(WIDGET_HOST, lambda root: widget_add(root) is not None,
+                                   description="live mounted Compact widget with quick task")
+        host_report = json.loads(ui.adb("shell", "cat", f"/sdcard/Android/data/{WIDGET_HOST}/files/widget-report.json"))
+        assert host_report["status"] == "success" and host_report["nonce"] == nonce
+        assert host_report["provider"] == ui.PACKAGE + "/" + ui.PACKAGE + ".widget.CompactWidgetProvider"
+        assert host_report["widget_id"] > 0
+        ui.snapshot("35-compact-widget-quick-task", expected_package=WIDGET_HOST, expected_nonce=nonce)
+        tap_node(widget_add(mounted))
+
+        def quick_entry(root):
+            return quick_window(root) and (reminder_dismiss(root) is not None or quick_editor(root))
+
+        opened = ui.wait_for_root(None, quick_entry, description="widget quick task opens without authentication")
+        dismiss = reminder_dismiss(opened)
+        if dismiss is not None:
+            tap_node(dismiss)
+            ui.wait_for_root(None, lambda root: quick_window(root) and quick_editor(root),
+                             description="widget quick editor after optional reminder")
+        assert ui.adb("shell", "pidof", "-s", ui.PACKAGE).strip() == pid, "Widget quick task changed the NoteLS process"
+        ui.snapshot("36-compact-widget-opened-quick-task", expected_package=ui.PACKAGE, required_text=QUICK_INPUT)
+
+        title = "Widget task " + nonce[:8]
+        enter_app_field(title)
+        ui.wait_for_root(ui.PACKAGE, lambda root: quick_window(root) and visible(root, "Сохранено")
+                         and any(node.get("text") == title for node in field_nodes(root)),
+                         description="unique widget quick task saved")
+        ui.tap_when_ready("Закрыть")
+        ui.wait_for_root(WIDGET_HOST, lambda root: visible(root, host_marker), description="same host after closing quick task")
+
+        launch_main()
+        assert ui.adb("shell", "pidof", "-s", ui.PACKAGE).strip() == pid, "Main activity changed the NoteLS process"
+        gate_without_auth("37-main-still-locked-after-widget", (*hidden, title), api)
+    return {"provider": host_report["provider"], "widget_id": host_report["widget_id"], "nonce": nonce,
+            "same_notels_process": True, "main_lock_preserved": True, "saved_task": title}
+
+
 def verify_app_and_quick_note(home, settings, api, resume_editor):
     ui.adb("shell", "am", "force-stop", ui.PACKAGE)
     launch_main()
@@ -478,6 +553,7 @@ def verify_app_and_quick_note(home, settings, api, resume_editor):
     gate_without_auth("06-background-quick-note-locked", (QUICK_INPUT, "Сохранить и новая задача", NOTE), api)
     unlock_gate_with_pin(api, settings, "28-quick-note-direct-system-credential")
     ui.snapshot("07-quick-note-unlocked-by-device-pin", expected_package=ui.PACKAGE, required_text=QUICK_INPUT)
+    return verify_widget_quick_access(home, api, pid)
 
 
 def start_notebook_enrollment(settings, artifact, cancel_device_prompt=False):
@@ -697,7 +773,7 @@ def main():
 
         if notebook:
             verify_notebook(api, settings, args.protected_entries_negative)
-        verify_app_and_quick_note(home, settings, api, args.resume_editor)
+        widget_quick = verify_app_and_quick_note(home, settings, api, args.resume_editor)
         if args.protected_entries_negative:
             share = verify_locked_share(home, api)
     except Exception:
@@ -742,6 +818,7 @@ def main():
         "legacy_existing_application_lock_fixture": api == 28,
         "quick_note_relocked_in_same_process": True,
         "quick_note_device_pin_fallback": True,
+        "widget_quick_task_while_app_locked": widget_quick,
         "main_editor_restored_after_background": args.resume_editor,
         "notebook_fingerprint_enrollment_and_unlock": notebook and api == 35,
         "notebook_device_pin_required_before_enrollment": notebook and api == 35,

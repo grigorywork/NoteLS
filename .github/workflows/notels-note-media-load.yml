@@ -9,14 +9,14 @@ permissions:
   actions: read
 
 concurrency:
-  group: notels-media-load-${{ github.ref }}-401693d
+  group: notels-media-load-${{ github.ref }}-a828e59
   cancel-in-progress: false
 
 env:
-  APP_SOURCE: '401693d94aa15cbce2ec0d4c5a00a683af47fcd9'
-  ANDROID_RUN: '48972272305'
-  ARTIFACT_NAME: 'NoteLS-permanent-signature-401693d94aa15cbce2ec0d4c5a00a683af47fcd9'
-  APK_SHA256: 'bd687232b1fcfd21fd940a7dcc8f98f22664d98904a3282b8a7147c2f9ba2091'
+  APP_SOURCE: 'a828e59bba37b169974ff370a287cbe572ebdb85'
+  ANDROID_RUN: ''
+  ARTIFACT_NAME: 'NoteLS-permanent-signature-a828e59bba37b169974ff370a287cbe572ebdb85'
+  APK_SHA256: ''
   APP_VERSION: '1.10.93'
   APP_CODE: '114'
   BUILD_KIND: 'signed'
@@ -44,6 +44,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          if [[ ! "$ANDROID_RUN" =~ ^[1-9][0-9]*$ || ! "$APK_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo 'Set the verified signed workflow run ID and APK SHA-256 before running this workflow.' >&2
+            exit 1
+          fi
           git diff --exit-code "$APP_SOURCE" -- app scripts .github/signing-certificate.sha256
           python3 - <<'PY'
           import json, os, subprocess
