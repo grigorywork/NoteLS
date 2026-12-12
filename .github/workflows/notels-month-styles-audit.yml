@@ -1,0 +1,176 @@
+name: NoteLS month styles and background audit
+
+# Diagnostic branch only. Stage README's required binding values before pushing.
+on:
+  push:
+    branches: [codex/notels-month-timed-smoke-20261212]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: notels-month-styles-diagnostic
+  cancel-in-progress: false
+
+env:
+  APP_SOURCE: f7b3251d94e683ad050ad5c46516d2368541cc69
+  AUDIT_PHASE: fixture_smoke
+  ACTIVE_SECONDS: '30'
+  VERIFIED_SIGNED_RUN: '0'
+  VERIFIED_SIGNED_ARTIFACT: '0'
+  VERIFIED_INPUT_RUN: '0'
+  VERIFIED_INPUT_ARTIFACT: 'unused'
+  INPUT_APK_NAME: 'unused.apk'
+  ENABLE_NATIVE: 'false'
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {segment: month-1, seed: "2026121201"}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bind exact source and fixture
+        env:
+          SEED: ${{ matrix.seed }}
+          SEGMENT: ${{ matrix.segment }}
+        run: |
+          set -euo pipefail
+          git cat-file -e "$APP_SOURCE^{commit}"
+          [[ "$APP_SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$AUDIT_PHASE:$ACTIVE_SECONDS" =~ ^(fixture_smoke:30|paired_audit:3600)$ ]]
+          git diff --exit-code "$APP_SOURCE" -- . ':!.github/ci/month-styles-audit/' ':!.github/workflows/notels-month-styles-audit.yml'
+          python3 scripts/prepare_robolectric_runtime.py
+          mkdir -p month-proof
+          runner_memory_limit=$(cat /sys/fs/cgroup/memory.max)
+          { nproc; free -m; printf '%s\n' "$runner_memory_limit"; } > month-proof/runner-memory.txt
+          test "$(nproc)" -ge 2
+          test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -ge 5242880
+          [[ "$runner_memory_limit" == max ]] || test "$runner_memory_limit" -ge 5368709120
+          install -D .github/ci/month-styles-audit/CloudMonthStyleAudit.kt app/src/test/java/com/notessync/app/audit/CloudMonthStyleAudit.kt
+          for lane in audit fix_verification; do
+            mkdir -p "month-proof/$lane"
+            printf '%s\n' "$APP_SOURCE" > "month-proof/$lane/source.txt"
+            printf '%s\n' "$SEGMENT" > "month-proof/$lane/segment.txt"
+            cp .github/ci/month-styles-audit/CloudMonthStyleAudit.kt "month-proof/$lane/harness.kt"
+            sha256sum "month-proof/$lane/harness.kt" > "month-proof/$lane/harness.sha256"
+            sha256sum .github/ci/month-styles-audit/paired-tests.init.gradle > "month-proof/$lane/gradle-init.sha256"
+          done
+      - name: Run both isolated lanes in one Gradle task and retain their ledgers
+        env:
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          export JAVA_TOOL_OPTIONS="-Dnotels.audit.active.seconds=$ACTIVE_SECONDS -Dnotels.audit.seed=$SEED -Dnotels.audit.ledger.dir=$PWD/month-proof"
+          ./gradlew -I .github/ci/month-styles-audit/paired-tests.init.gradle :app:testDebugUnitTest \
+            --tests com.notessync.app.audit.CloudMonthStyleAudit --tests com.notessync.app.audit.CloudMonthFixVerification \
+            --max-workers=2 --console=plain --no-daemon 2>&1 | tee month-proof/gradle.log
+          for lane in audit fix_verification; do
+            grep -q '^# completed ' "month-proof/$lane/operations.tsv"
+            sha256sum "month-proof/$lane/operations.tsv" > "month-proof/$lane/operations.sha256"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: month-audit-${{ matrix.segment }}-${{ matrix.seed }}
+          path: |
+            month-proof/audit/
+            month-proof/runner-memory.txt
+            month-proof/gradle.log
+            app/build/test-results/testDebugUnitTest/TEST-com.notessync.app.audit.CloudMonthStyleAudit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: month-fix_verification-${{ matrix.segment }}-${{ matrix.seed }}
+          path: |
+            month-proof/fix_verification/
+            month-proof/runner-memory.txt
+            month-proof/gradle.log
+            app/build/test-results/testDebugUnitTest/TEST-com.notessync.app.audit.CloudMonthFixVerification.xml
+
+  native-proxy:
+    # This job only reads the prebuilt APK and compiles disposable Java helper APKs.
+    # It never invokes Gradle and never contributes to the active scenario ledger.
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {api: 28, target: default}
+          - {api: 35, target: google_apis}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.VERIFIED_SIGNED_RUN }}
+          artifact-ids: ${{ env.VERIFIED_SIGNED_ARTIFACT }}
+          path: exact-apk
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.VERIFIED_INPUT_RUN }}
+          name: ${{ env.VERIFIED_INPUT_ARTIFACT }}
+          path: exact-input
+      - name: Bind the native measurement to the independently verified input
+        run: |
+          set -euo pipefail
+          test "$ENABLE_NATIVE" = true
+          git diff --exit-code "$APP_SOURCE" -- . ':!.github/ci/month-styles-audit/' ':!.github/workflows/notels-month-styles-audit.yml'
+          PYTHONPATH=scripts python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from corrective_release_binding import bind, read_binding
+          metadata = Path('exact-input/input.json')
+          source, digest = bind(Path('exact-apk') / os.environ['INPUT_APK_NAME'], metadata)
+          assert source == os.environ['APP_SOURCE']
+          assert str(read_binding(metadata)['signed_run_id']) == os.environ['VERIFIED_SIGNED_RUN']
+          print('The previously verified package matches the frozen source and signed run.')
+          PY
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --action=add --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: |
+            PYTHONPATH=scripts python3 scripts/release_widget_clock_probe.py --apk "exact-apk/$INPUT_APK_NAME" --binding exact-input/input.json --output month-native/clock
+            PYTHONPATH=scripts python3 .github/ci/month-styles-audit/native_background_matrix.py --apk "exact-apk/$INPUT_APK_NAME" --binding exact-input/input.json --output month-native/background
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: month-native-api${{ matrix.api }}
+          path: month-native/

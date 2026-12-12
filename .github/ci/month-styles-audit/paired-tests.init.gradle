@@ -1,0 +1,10 @@
+import org.gradle.api.tasks.testing.Test
+
+gradle.projectsEvaluated {
+    gradle.rootProject.project(':app').tasks.named('testDebugUnitTest', Test).configure {
+        // Two independent test worker JVMs under ONE Gradle invocation. Keep app/test build files frozen.
+        maxParallelForks = 2
+        forkEvery = 1L
+        maxHeapSize = '1200m'
+    }
+}
