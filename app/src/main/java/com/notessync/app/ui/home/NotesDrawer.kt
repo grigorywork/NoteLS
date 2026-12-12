@@ -225,7 +225,7 @@ internal fun NotesDrawer(viewModel: NotesViewModel, notebookUi: HomeNotebookStat
                         contentDescription = null
                     )
                 },
-                selected = (filter as? NoteFilter.Notebook)?.id == notebook.id,
+                selected = unlocked && (filter as? NoteFilter.Notebook)?.id == notebook.id,
                 onClick = {
                     if (unlocked) {
                         onSelectNotebook(notebook)

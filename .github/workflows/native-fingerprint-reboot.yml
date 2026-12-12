@@ -9,17 +9,17 @@ on:
       - '.github/ci/native-fingerprint-reboot/**'
 
 env:
-  EXACT_SOURCE: 'dde70bff097c33273a4f680f8b0da456b7685e48'
-  FULL_RUN_ID: '48958556141'
-  SIGNED_RUN_ID: '48960713600'
-  SIGNED_ARTIFACT_ID: '16611548069'
+  EXACT_SOURCE: '401693d94aa15cbce2ec0d4c5a00a683af47fcd9'
+  FULL_RUN_ID: ''
+  SIGNED_RUN_ID: ''
+  SIGNED_ARTIFACT_ID: ''
 
 permissions:
   actions: read
   contents: read
 
 concurrency:
-  group: notels-signed-reboot-dde70bff097c33273a4f680f8b0da456b7685e48
+  group: notels-signed-reboot-401693d94aa15cbce2ec0d4c5a00a683af47fcd9
   cancel-in-progress: false
 
 jobs:
