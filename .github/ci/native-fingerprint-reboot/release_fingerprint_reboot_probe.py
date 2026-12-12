@@ -226,14 +226,12 @@ def wait_for_keyguard_hierarchy(ui, output, phase, ready):
 def locked_screen(root, ui):
     screen = has_resource(root, ui, "keyguard_root_view")
     if screen is None:
-        return None
+        return False
     icon = has_resource(screen, ui, "device_entry_icon_view")
     if icon is None:
-        return None
+        return False
     image = has_resource(icon, ui, "device_entry_icon_fg")
-    if image is not None and image.get("content-desc") == "Device locked":
-        return screen, icon
-    return None
+    return image is not None and image.get("content-desc") == "Device locked"
 
 
 def keyguard_keypad(root, ui):
@@ -254,23 +252,25 @@ def first_system_unlock(fingerprint, ui, output):
     def awake(tree):
         if has_resource(tree, ui, "pinEntry") is not None:
             return keypad_ready(tree)
-        return locked_screen(tree, ui) is not None
+        return locked_screen(tree, ui)
 
     assert user_state() == "RUNNING_LOCKED"
     ui.adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
     root = wait_for_keyguard_hierarchy(ui, output, "wake", awake)
-    if not keypad_ready(root):
-        screen, icon = locked_screen(root, ui)
-        left, top, right, bottom = ui.bounds(screen)
-        icon_left, _, icon_right, _ = ui.bounds(icon)
-        # The centered swipe in the prior run started on the lock icon. Use the open column beside it.
-        x = left + (right - left) * 3 // 4
-        assert not icon_left <= x < icon_right, "Keyguard swipe intersects the lock icon"
-        assert user_state() == "RUNNING_LOCKED"
-        ET.ElementTree(root).write(output / "00-system-lockscreen-before-swipe.xml", encoding="utf-8")
-        start_y = top + (bottom - top) * 82 // 100
-        end_y = top + (bottom - top) * 28 // 100
-        ui.adb("shell", "input", "swipe", x, start_y, x, end_y, 350)
+    requested_challenge = not keypad_ready(root)
+    if requested_challenge:
+        before_request = user_state()
+        assert before_request == "RUNNING_LOCKED"
+        ET.ElementTree(root).write(output / "00-system-lockscreen-before-challenge.xml", encoding="utf-8")
+        # Android 15 WindowManagerShellCommand documents this as requesting authentication when required.
+        result = ui.adb("shell", "wm", "dismiss-keyguard").strip()
+        assert not result, result
+        after_request = user_state()
+        write_json(output / "00-system-keyguard-challenge.json", {
+            "request": "wm dismiss-keyguard", "user_before_request": before_request,
+            "user_after_request": after_request,
+        })
+        assert after_request == "RUNNING_LOCKED", "Keyguard request must leave the user locked"
         root = wait_for_keyguard_hierarchy(ui, output, "keypad", keypad_ready)
 
     keys, confirm = keyguard_keypad(root, ui)
@@ -278,13 +278,14 @@ def first_system_unlock(fingerprint, ui, output):
     ET.ElementTree(root).write(output / "01-system-first-unlock-before-pin.xml", encoding="utf-8")
     (output / "01-system-first-unlock-before-pin.png").write_bytes(ui.adb("exec-out", "screencap", "-p", binary=True))
     # Real onscreen keypad only. The fixture PIN is never recorded as an app setting or passed to a shell unlock command here.
+    assert user_state() == "RUNNING_LOCKED", "System PIN must be entered while the user is still locked"
     for key in PIN:
         fingerprint.tap_node(keys[key])
     fingerprint.tap_node(confirm)
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline:
         if user_state() == "RUNNING_UNLOCKED":
-            return
+            return requested_challenge
         time.sleep(.2)
     raise AssertionError("The user's credential-protected storage did not unlock from the real keyguard keypad")
 
@@ -351,7 +352,7 @@ def main():
         proof["boot_id_after"] = await_reboot(ui, proof["boot_id_before"], device)
         proof["post_boot_before_pin"] = user_state()
         write_json(ui.OUT / "reboot-observed.json", proof)
-        first_system_unlock(fingerprint, ui, ui.OUT)
+        proof["system_pin_prompt_requested_via_window_manager"] = first_system_unlock(fingerprint, ui, ui.OUT)
         proof["post_boot_after_pin"] = user_state()
         write_json(ui.OUT / "system-first-unlock-observed.json", proof)
         # Wait for launcher and credential-encrypted external app storage before resuming the normal live helper.
