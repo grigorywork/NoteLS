@@ -206,15 +206,47 @@ def battery_report(output, name):
 
 
 def background_window(output, name, cores):
+    serial = ui.adb('get-serialno').strip()
+    assert re.fullmatch(r'emulator-\d+', serial), serial
+
+    def device_command(deadline, *args):
+        remaining = deadline - time.monotonic()
+        assert remaining > 0, 'The emulator did not respond within the power check deadline'
+        return subprocess.run(['adb', '-s', serial, *args], capture_output=True, text=True, timeout=remaining)
+
+    def boot_identity(deadline):
+        result = device_command(deadline, 'shell', 'getprop ro.kernel.qemu; id -u; cat /proc/sys/kernel/random/boot_id')
+        result.check_returncode()
+        qemu, uid, boot_id = result.stdout.splitlines()
+        assert (qemu, uid) == ('1', '0') and re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', boot_id), result.stdout
+        return boot_id
+
+    original_boot_id = boot_identity(time.monotonic() + 40)
+    reconnected = False
     reset_battery_counters()
     ui.adb('shell', 'input', 'keyevent', 'HOME')
     ui.adb('shell', 'input', 'keyevent', 'KEYCODE_SLEEP')
 
-    def screen_off():
-        power = ui.adb('shell', 'dumpsys', 'power')
-        return power if re.search(r'mWakefulness=Asleep|Display Power: state=OFF', power) else None
+    def screen_off(checkpoint, deadline):
+        nonlocal reconnected
+        result = device_command(deadline, 'shell', 'dumpsys', 'power')
+        if result.returncode and not reconnected and re.search(r'\bdevice offline\b', result.stderr, re.I):
+            reconnected = True
+            device_command(deadline, 'reconnect').check_returncode()
+            device_command(deadline, 'wait-for-device').check_returncode()
+            assert boot_identity(deadline) == original_boot_id, 'The emulator rebooted during the power check'
+            print(f'ADB reconnected to the same emulator during {name}', flush=True)
+            (output / f'{name}-adb-reconnect.json').write_text(json.dumps({
+                'serial': serial, 'boot_id': original_boot_id, 'qemu_verified': True, 'uid': 0,
+                'checkpoint': checkpoint,
+            }, indent=2) + '\n')
+            result = device_command(deadline, 'shell', 'dumpsys', 'power')
+        if result.returncode:
+            raise RuntimeError(f'Could not read emulator power state: {result.stderr.strip()}')
+        return result.stdout if re.search(r'mWakefulness=Asleep|Display Power: state=OFF', result.stdout) else None
 
-    power_before = running.wait(screen_off, 'Android did not enter screen-off state')
+    readiness_deadline = time.monotonic() + 15
+    power_before = running.wait(lambda: screen_off('before', readiness_deadline), 'Android did not enter screen-off state')
     (output / f'{name}-power-before.txt').write_text(power_before)
     before = read_counters()
     started = time.monotonic()
@@ -223,7 +255,7 @@ def background_window(output, name, cores):
         time.sleep(60)
     after = read_counters()
     measured_seconds = round(time.monotonic() - started, 2)
-    power_after = screen_off()
+    power_after = screen_off('after', time.monotonic() + 40)
     assert power_after, 'The screen woke during the background test'
     (output / f'{name}-power-after.txt').write_text(power_after)
     stats = battery_report(output, name)
