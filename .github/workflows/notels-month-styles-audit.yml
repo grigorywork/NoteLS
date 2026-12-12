@@ -58,13 +58,9 @@ jobs:
           [[ "$APP_SOURCE" =~ ^[0-9a-f]{40}$ ]]
           [[ "$AUDIT_PHASE:$ACTIVE_SECONDS" =~ ^(fixture_smoke:30|paired_audit:3600)$ ]]
           git diff --exit-code "$APP_SOURCE" -- . ':!.github/ci/month-styles-audit/' ':!.github/workflows/notels-month-styles-audit.yml'
-          python3 scripts/prepare_robolectric_runtime.py
           mkdir -p month-proof
-          runner_memory_limit=$(cat /sys/fs/cgroup/memory.max)
-          { nproc; free -m; printf '%s\n' "$runner_memory_limit"; } > month-proof/runner-memory.txt
-          test "$(nproc)" -ge 2
-          test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -ge 5242880
-          [[ "$runner_memory_limit" == max ]] || test "$runner_memory_limit" -ge 5368709120
+          python3 .github/ci/month-styles-audit/runner_capacity.py 2>&1 | tee month-proof/runner-memory.txt
+          python3 scripts/prepare_robolectric_runtime.py
           install -D .github/ci/month-styles-audit/CloudMonthStyleAudit.kt app/src/test/java/com/notessync/app/audit/CloudMonthStyleAudit.kt
           for lane in audit fix_verification; do
             mkdir -p "month-proof/$lane"
