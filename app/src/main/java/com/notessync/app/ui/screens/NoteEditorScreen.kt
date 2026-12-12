@@ -14,7 +14,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -92,6 +91,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.notessync.app.data.local.entity.AttachmentEntity
 import com.notessync.app.reminders.ReminderScheduler
 import com.notessync.app.settings.SettingsRepository
+import com.notessync.app.ui.common.shortToast
 import com.notessync.app.ui.theme.LocalGlassTheme
 import com.notessync.app.ui.theme.overlayContainerColor
 import com.notessync.app.settings.FormattingBarPosition
@@ -296,7 +296,7 @@ fun NoteEditorScreen(
             scope.launch {
                 val saved = viewModel.saveFileCopy(attachmentId, uri)
                 val message = uiText(if (saved) "Копия сохранена" else "Не удалось сохранить копию файла")
-                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                context.shortToast(message).show()
             }
         }
     }
@@ -466,7 +466,7 @@ fun NoteEditorScreen(
         } catch (_: SecurityException) {
             false
         }
-        if (!opened) Toast.makeText(context, uiText("Не удалось открыть список файлов"), Toast.LENGTH_SHORT).show()
+        if (!opened) context.shortToast(uiText("Не удалось открыть список файлов")).show()
     }
     fun openFile(attachment: AttachmentEntity) {
         scope.launch {
@@ -481,7 +481,7 @@ fun NoteEditorScreen(
             } catch (_: SecurityException) {
                 false
             }
-            if (!opened) Toast.makeText(context, uiText("Не удалось открыть файл"), Toast.LENGTH_SHORT).show()
+            if (!opened) context.shortToast(uiText("Не удалось открыть файл")).show()
         }
     }
     fun selectFileCopyDestination(attachment: AttachmentEntity) {
@@ -502,7 +502,7 @@ fun NoteEditorScreen(
         }
         if (!opened) {
             pendingFileCopyId = null
-            Toast.makeText(context, uiText("Не удалось сохранить копию файла"), Toast.LENGTH_SHORT).show()
+            context.shortToast(uiText("Не удалось сохранить копию файла")).show()
         }
     }
     val onCameraAction: () -> Unit = {

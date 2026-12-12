@@ -120,6 +120,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.notessync.app.ui.common.shortToast
 import com.notessync.app.ui.theme.AppDropdownMenu
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
@@ -872,7 +873,7 @@ private class HomeExitConfirmation(private val context: android.content.Context)
             onExit()
         } else {
             firstPressAt = now
-            hint = Toast.makeText(context, uiText("Нажмите «Назад» ещё раз для выхода"), Toast.LENGTH_SHORT)
+            hint = context.shortToast(uiText("Нажмите «Назад» ещё раз для выхода"))
                 .also { it.show() }
         }
     }
