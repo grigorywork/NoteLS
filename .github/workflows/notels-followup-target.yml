@@ -1,0 +1,239 @@
+name: NoteLS targeted theme and protection checks
+
+on:
+  push:
+    branches: [codex/notels-final-followup-target-20261211]
+    paths: ['.github/workflows/notels-followup-target.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: notels-followup-target-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  APP_SOURCE: 99b314b39d59af653b5ac885f26c150106314ccb
+
+jobs:
+  verify-clock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify the six original timed archives, checksums and active intervals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$APP_SOURCE" -- . ':!.github/workflows/notels-followup-target.yml'
+          python3 - <<'PY'
+          import csv, datetime as dt, hashlib, io, json, os, pathlib, subprocess, xml.etree.ElementTree as ET, zipfile
+          repo = os.environ["GITHUB_REPOSITORY"]
+          api = f"repos/{repo}/actions"
+          run_id = 48866685071
+          diagnostic = "4e3505f0e4b61f6087882c30746c32daa448b5a7"
+          source = "8f05eeaeac470eb95d01f3b5be1e3acb72332869"
+          def get(path):
+              return json.loads(subprocess.check_output(["gh", "api", f"{api}/{path}"]))
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+          def stamp(value):
+              return dt.datetime.fromisoformat(value.removesuffix("Z") + "+00:00")
+          run = get(f"runs/{run_id}")
+          assert run["status"] == "completed" and run["conclusion"] == "success"
+          assert run["head_sha"] == diagnostic and run["path"] == ".github/workflows/notels-timed-audit.yml"
+          assert run["repository"]["full_name"] == repo and run["event"] == "push"
+          jobs = {job["name"]:job for job in get(f"runs/{run_id}/jobs")["jobs"]}
+          groups = [
+              ("attachment-1", 2026121201, 16571560685),
+              ("attachment-2", 2026121202, 16577320112),
+              ("editor-1", 2026121203, 16584591020),
+              ("editor-2", 2026121204, 16588900637),
+              ("windows", 2026121205, 16597468991),
+              ("fedora", 2026121206, 16603912233),
+          ]
+          totals = []
+          for segment, seed, artifact_id in groups:
+              if segment.startswith("attachment"):
+                  klass, method = "CloudAttachmentRecoveryAudit", "attachmentRecoverySegment"
+                  families = set("SAME_LENGTH REOPEN_AND_EDIT LEGACY_HINT LEGACY_PLACEHOLDER RECONNECT_RECEIVER_SERVER RECONNECT_RECEIVER_CLIENT".split())
+              elif segment.startswith("editor"):
+                  klass, method = "CloudAndroidEditorAudit", "editorAndCalendarSegment"
+                  families = set("STOPWATCH DEADLINE_COUNTDOWN CALENDAR_RECURRENCE OVERDUE_BOUNDARY INLINE_TABLE INLINE_PHOTO NOTE_BACKGROUND MONTH_WIDGET".split())
+              else:
+                  klass, method = "DesktopBackupStateAudit", "desktopBackupStateSegment"
+                  families = set("AUTO_PROFILE THEME_RESTORE NAMED_FILES ACKNOWLEDGEMENTS".split())
+              desktop = klass == "DesktopBackupStateAudit"
+              platform = segment if desktop else "android"
+              job = jobs[segment if desktop else f"android ({seed}, {segment}, {klass})"]
+              assert job["status"] == "completed" and job["conclusion"] == "success"
+              assert job["head_sha"] == diagnostic and job["run_id"] == run_id
+              artifact = get(f"artifacts/{artifact_id}")
+              label = segment if desktop else f"android-{segment}"
+              assert artifact["name"] == f"timed-audit-{label}-{seed}"
+              assert artifact["workflow_run"]["id"] == run_id and artifact["workflow_run"]["head_sha"] == diagnostic
+              assert not artifact["expired"]
+              archive = subprocess.check_output(["gh", "api", f"{api}/artifacts/{artifact_id}/zip"])
+              assert len(archive) == artifact["size_in_bytes"] and "sha256:" + sha(archive) == artifact["digest"]
+              with zipfile.ZipFile(io.BytesIO(archive)) as package:
+                  assert package.testzip() is None and len(package.namelist()) == len(set(package.namelist()))
+                  def unique(filename):
+                      path, = (name for name in package.namelist() if pathlib.PurePosixPath(name).name == filename)
+                      return package.read(path)
+                  assert unique("source.txt").decode().strip() == source
+                  harness = unique("harness.kt")
+                  committed = subprocess.check_output(["git", "show", f"{diagnostic}:.github/ci/timed-audit/{klass}.kt"])
+                  assert committed.replace(b"\r\n", b"\n") == harness.replace(b"\r\n", b"\n")
+                  assert unique("harness.sha256").decode().split()[0] == sha(harness)
+                  report, = (name for name in package.namelist() if name.endswith(f".{klass}.xml"))
+                  suite = ET.fromstring(package.read(report))
+                  assert suite.get("tests") == "1" and all(int(suite.get(name, "0")) == 0 for name in ("failures", "errors", "skipped"))
+                  test, = suite.findall("testcase")
+                  assert test.get("name") == method
+                  ledger = unique("operations.tsv")
+                  assert unique("operations.sha256").decode().split()[0] == sha(ledger)
+              lines = ledger.decode().splitlines()
+              assert lines[0].startswith("# started utc=") and lines[-1].startswith("# completed utc=")
+              start = dict(word.split("=", 1) for word in lines[0].split()[2:])
+              end = dict(word.split("=", 1) for word in lines[-1].split()[2:])
+              deadline = 7_200_000 if desktop else 3_600_000
+              assert int(start["seed"]) == seed and int(start["target_ms"]) == deadline
+              first, last = stamp(start["utc"]), stamp(end["utc"])
+              assert stamp(job["started_at"]) <= first < last <= stamp(job["completed_at"])
+              rows = csv.DictReader(lines[1:-1], delimiter="\t")
+              assert rows.fieldnames == "outcome sequence family case_seed file_bytes start_host_ms end_host_ms active_ms".split()
+              active = prior = cases = 0
+              seen = set()
+              for cases, row in enumerate(rows, 1):
+                  begin, finish, credit = (int(row[name]) for name in rows.fieldnames[-3:])
+                  assert int(row["sequence"]) == cases and finish >= begin >= prior
+                  prior = finish
+                  length = int(row["file_bytes"])
+                  assert length >= 0
+                  int(row["case_seed"])
+                  if row["outcome"] == "passed":
+                      assert 0 < credit <= 3000 and finish - begin == credit
+                      active += credit
+                      seen.add((row["family"], length))
+                  else:
+                      assert row["outcome"] == "excluded" and credit == 0
+              assert deadline <= active <= (last - first).total_seconds() * 1000 + 1000
+              assert int(end["cases"]) == cases and int(end["active_ms"]) == active
+              count, expected = (int(n) for n in end["coverage"].split("/"))
+              assert count == expected and {family for family, _ in seen} == families
+              if segment.startswith("attachment"):
+                  assert seen == {(family, size) for family in families for size in (257, 262145, 524319)}
+              assert not totals or stamp(totals[-1]["end"]) <= first
+              totals.append({"segment":segment,"platform":platform,"artifact":artifact_id,"archive_digest":artifact["digest"],
+                             "source":source,"start":start["utc"],"end":end["utc"],"active_ms":active,"cases":cases})
+          active_ms = sum(item["active_ms"] for item in totals)
+          assert active_ms >= 28_800_000
+          proof = {"active_ms":active_ms,"cases":sum(item["cases"] for item in totals),"segments":totals}
+          pathlib.Path("verified-optimization-clock.json").write_text(json.dumps(proof, indent=2) + "\n")
+          print(json.dumps(proof, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-optimization-clock
+          path: verified-optimization-clock.json
+          if-no-files-found: error
+
+  android:
+    needs: verify-clock
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.APP_SOURCE }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-notels-robolectric-${{ hashFiles('scripts/robolectric-runtime-pins.json') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bind the exact product and prepare the fixed Android test runtime
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$APP_SOURCE"
+          python3 scripts/test_prepare_robolectric_runtime.py
+          PYTHONPATH=scripts python3 -m unittest discover -s scripts -p 'test_*probe.py'
+          python3 scripts/prepare_robolectric_runtime.py
+      - name: Verify Android entry, notebook protection, themes, and deadline behavior
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --tests com.notessync.app.ui.navigation.MainActivityLaunchTest \
+            --tests com.notessync.app.security.biometrics.NotebookBiometricControllerTest \
+            --tests com.notessync.app.security.biometrics.NotebookBiometricKeySpecTest \
+            --tests com.notessync.app.settings.SettingsGroupsUiTest \
+            --tests com.notessync.app.settings.GlassSettingsUiTest \
+            --tests com.notessync.app.ui.theme.AppPresetSchemeTest \
+            --tests com.notessync.app.ui.notes.NoteBackgroundTest \
+            --tests com.notessync.app.ui.editor.TaskEntryDedupTest \
+            --tests com.notessync.app.ui.notes.NoteEditorHistoryTest \
+            --tests com.notessync.app.tasks.TaskDeadlineEditorTest \
+            --console=plain --max-workers=2 --no-daemon
+      - name: Lint the complete Android application
+        run: ./gradlew ':app:lintDebug' --console=plain --max-workers=2 --no-daemon
+      - name: Package the debug probe APK
+        run: ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' :app:assembleDebug --console=plain --max-workers=1 --no-daemon
+      - name: Prepare a source-bound test APK
+        run: |
+          set -euo pipefail
+          mkdir followup-apk
+          identifier=NoteLS-1.10.93-code114-Android-test-NOT-UPDATE
+          cp app/build/outputs/apk/debug/app-debug.apk "followup-apk/$identifier.apk"
+          (cd followup-apk && sha256sum "$identifier.apk" > SHA256SUMS)
+          printf 'Источник: %s\nОтладочная подпись. Установка для проверки на отдельном устройстве или эмуляторе.\n' "$APP_SOURCE" > followup-apk/README.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-followup-checks
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.*
+            app/build/reports/glass-preview/
+            app/schemas/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NoteLS-1.10.93-code114-Android-test-NOT-UPDATE
+          path: followup-apk/
+          if-no-files-found: error
+
+  desktop:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.APP_SOURCE }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify desktop colour fields, sync acknowledgements, and encrypted restore
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$APP_SOURCE"
+          ./gradlew '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' -p desktop test \
+            --tests com.notessync.desktop.WindowsPortTest \
+            --tests com.notessync.desktop.DesktopRestoreAutoSyncRegression \
+            --tests com.notessync.desktop.DesktopDirtyAcknowledgementTest \
+            --console=plain --max-workers=2 --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-followup-checks
+          path: desktop/build/test-results/test/
+          if-no-files-found: warn
