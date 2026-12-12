@@ -136,12 +136,22 @@ def await_reboot(ui, previous_boot, original_device):
     return current
 
 
-def installed_digest(ui, expected):
+def installed_apk_identity(ui, expected_digest, expected_size):
     installed = ui.adb("shell", "pm", "path", "--user", "0", PACKAGE).strip()
-    assert re.fullmatch(r"package:/data/app/[^\r\n]+/base\.apk", installed), installed
-    actual = hashlib.sha256(ui.adb("exec-out", "cat", installed.removeprefix("package:"), binary=True)).hexdigest()
-    assert actual == expected
-    return actual
+    match = re.fullmatch(r"package:(/data/app/[A-Za-z0-9._~+=/-]+/base\.apk)", installed)
+    assert match, installed
+    path = match.group(1)
+    checksum = ui.adb("shell", "/system/bin/toybox", "sha256sum", path).strip()
+    match = re.fullmatch(r"([0-9a-f]{64})  " + re.escape(path), checksum)
+    assert match, f"Invalid installed APK checksum output: {checksum!r}"
+    digest = match.group(1)
+    raw_size = ui.adb("shell", "/system/bin/toybox", "stat", "-c", "%s", path).strip()
+    assert re.fullmatch(r"[1-9][0-9]*", raw_size), f"Invalid installed APK size: {raw_size!r}"
+    size = int(raw_size)
+    assert digest == expected_digest and size == expected_size, (
+        f"Installed APK identity {digest} ({size} bytes) differs from verified input "
+        f"{expected_digest} ({expected_size} bytes)")
+    return digest, size
 
 
 def enabled_on_disk(ui):
@@ -269,12 +279,14 @@ def main():
     assert user_state() == "RUNNING_UNLOCKED"
     assert f"package:{PACKAGE}" not in ui.adb("shell", "pm", "list", "packages", "--user", "0", PACKAGE).splitlines()
     assert "android.hardware.fingerprint" in ui.adb("shell", "pm", "list", "features")
+    apk_size = apk.stat().st_size
     assert ui.adb("install", apk).strip().endswith("Success")
-    installed_before = installed_digest(ui, bound["apk_sha256"])
+    installed_before_digest, installed_before_size = installed_apk_identity(ui, bound["apk_sha256"], apk_size)
     proof = {**device, "source": bound["source"], "signed_run_id": bound["signed_run_id"],
              "artifact_id": bound["artifact_id"], "full_run_id": bound["full_run_id"],
              "certificate_sha256": bound["certificate_sha256"], "apk_sha256": bound["apk_sha256"],
-             "installed_before_sha256": installed_before, "helper_source_sha256": script_hashes,
+             "apk_size_bytes": apk_size, "installed_before_sha256": installed_before_digest,
+             "installed_before_size_bytes": installed_before_size, "helper_source_sha256": script_hashes,
              "probe_sha256": sha(Path(__file__)), "boot_id_before": boot_id()}
     write_json(ui.OUT / "run-intent.json", {**proof, "status": "attempt_not_completed"})
     hierarchy = LiveHierarchy()
@@ -315,7 +327,8 @@ def main():
         wait_for_emulated_storage()
         ui.wait_for_root(home, lambda root: True, description="launcher after genuine system first unlock")
         assert boot_id() == proof["boot_id_after"]
-        proof["installed_after_sha256"] = installed_digest(ui, bound["apk_sha256"])
+        installed_after_digest, installed_after_size = installed_apk_identity(ui, bound["apk_sha256"], apk_size)
+        proof.update(installed_after_sha256=installed_after_digest, installed_after_size_bytes=installed_after_size)
         enabled_on_disk(ui)
 
         fingerprint.launch_main()
