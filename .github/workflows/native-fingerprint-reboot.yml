@@ -1,4 +1,5 @@
 name: NoteLS signed Android credential after reboot
+# Install the release tied to both pinned main runs.
 
 on:
   push:
