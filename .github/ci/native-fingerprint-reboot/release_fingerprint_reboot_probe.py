@@ -323,9 +323,9 @@ def main():
         choice = wait_choice(fingerprint, ui)
         ui.snapshot("02-notels-manual-choice", expected_package=PACKAGE, required_text=GATE)
         fingerprint.tap_node(fingerprint.button(choice, CREDENTIAL))
-        direct_credential(fingerprint, ui, GATE)
+        pin_screen = direct_credential(fingerprint, ui, GATE)
         ui.snapshot("03-notels-direct-device-pin", expected_package=SYSTEM_UI, required_text=GATE)
-        ui.adb("shell", "input", "keyevent", "BACK")
+        fingerprint.cancel_system_pin(pin_screen)
         ui.wait_for_root(PACKAGE, lambda root: fingerprint.visible(root, GATE),
                          description="NoteLS lock gate after the credential prompt closes")
         choice = wait_choice(fingerprint, ui)
