@@ -205,10 +205,12 @@ fun NoteSyncTheme(
                             externalBackdrop = !glassBackdrop
                         )
                     ) {
-                        if (glass && glassBackdrop) {
+                        if (glassBackdrop) {
                             Box(modifier = Modifier.fillMaxSize()) {
-                                AuroraBackground(dark = dark, accent = colorScheme.primary, appearance = glassAppearance,
-                                    themedBackground = baseScheme.background.takeIf { hasColorPreset })
+                                if (glass) {
+                                    AuroraBackground(dark = dark, accent = colorScheme.primary, appearance = glassAppearance,
+                                        themedBackground = baseScheme.background.takeIf { hasColorPreset })
+                                }
                                 content()
                             }
                         } else {

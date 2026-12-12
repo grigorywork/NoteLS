@@ -16,11 +16,11 @@ import com.notessync.app.settings.GlassBackdrop
 import com.notessync.app.ui.theme.auroraBlobColors
 
 @Composable
-internal fun DesktopGlass(glass: GlassAppearance, dark: Boolean, accent: Color, base: Color, content: @Composable () -> Unit) {
+internal fun DesktopGlass(glass: GlassAppearance, dark: Boolean, accent: Color, base: Color?, content: @Composable () -> Unit) {
     val softness = glass.frost
     val blur = if (glass.backdrop == GlassBackdrop.SOLID) Modifier else Modifier.blur((18 * softness).dp)
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.matchParentSize().then(blur).drawWithCache {
+        if (base != null) Box(Modifier.matchParentSize().then(blur).drawWithCache {
             val width = size.width
             val height = size.height
             val blobs = auroraBlobColors(dark, accent)
