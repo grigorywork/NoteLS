@@ -1,11 +1,13 @@
 package com.notessync.app.widget
 
 import android.app.Application
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.settings.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.*
 import org.junit.*
 import org.junit.Assert.*
@@ -72,6 +74,35 @@ class QuickTaskViewModelTest {
         vm.changeText("After recreation"); assertTrue(vm.persist())
         assertEquals(id, vm.currentId); assertEquals(1, count())
         assertEquals("After recreation", AppDatabase.get(app).noteDao().getById(id)!!.content)
+    }
+
+    @Test fun `widget restoration discards a draft that became protected and can start a fresh task`() = runTest(dispatcher) {
+        vm.changeText("Before protection")
+        assertTrue(vm.persist())
+        val dao = AppDatabase.get(app).noteDao()
+        val old = dao.getById(vm.currentId)!!.copy(isProtected = true)
+        dao.update(old)
+        val restored = SavedStateHandle(state.keys().associateWith { state.get<Any?>(it) } + mapOf(
+            QuickNoteActivity.EXTRA_WIDGET_ENTRY to true, "quickId" to 0L,
+        ))
+        vm = QuickTaskViewModel(app, restored)
+        models.put("quick", vm)
+        vm.onWidgetStarted()
+        assertFalse(vm.draftReady)
+        snapshotFlow { vm.draftReady }.first { it }
+        assertEquals("", vm.text)
+        assertEquals(0L, vm.currentId)
+
+        vm.changeText("New widget task")
+        assertTrue(vm.persist())
+        assertNotEquals(old.id, vm.currentId)
+        assertEquals(old, dao.getById(old.id))
+
+        vm.onWidgetStopped()
+        vm.onWidgetStarted()
+        assertFalse(vm.draftReady)
+        snapshotFlow { vm.draftReady }.first { it }
+        assertEquals("New widget task", vm.text)
     }
 
     @Test fun `clearing a saved draft removes the row and later typing starts a new identity`() = runTest(dispatcher) {
