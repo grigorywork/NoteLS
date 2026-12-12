@@ -1,5 +1,5 @@
 name: NoteLS signed native feature delta
-# Repeat the two API 35 cells that failed in the first exact-APK run, 48966855749.
+# Verify fingerprint entry and notebook relocking on Android 9 and Android 15.
 
 on:
   push:
@@ -9,17 +9,17 @@ on:
       - '.github/ci/native-stage-delta/**'
 
 env:
-  EXACT_SOURCE: 'dde70bff097c33273a4f680f8b0da456b7685e48'
-  FULL_RUN_ID: '48958556141'
-  SIGNED_RUN_ID: '48960713600'
-  SIGNED_ARTIFACT_ID: '16611548069'
+  EXACT_SOURCE: '401693d94aa15cbce2ec0d4c5a00a683af47fcd9'
+  FULL_RUN_ID: ''
+  SIGNED_RUN_ID: ''
+  SIGNED_ARTIFACT_ID: ''
 
 permissions:
   actions: read
   contents: read
 
 concurrency:
-  group: notels-signed-native-delta-dde70bff097c33273a4f680f8b0da456b7685e48
+  group: notels-signed-native-delta-401693d94aa15cbce2ec0d4c5a00a683af47fcd9
   cancel-in-progress: false
 
 jobs:
@@ -33,9 +33,9 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          - stage: boards
-            api: 35
-            target: google_apis
+          - stage: fingerprint
+            api: 28
+            target: default
           - stage: fingerprint
             api: 35
             target: google_apis

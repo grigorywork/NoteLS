@@ -14,9 +14,7 @@ from typing import NamedTuple
 
 
 PACKAGE = "com.notessync.app"
-HARNESS = Path(__file__).resolve().parent
-OVERRIDES = HARNESS / "probes"
-FINGERPRINT_SOURCE_SHA256 = "fa1c867640bef01e6177b746b8e19efadbaf2bbc33e1f3d8d6df5f2d36598365"
+OVERRIDES = Path(__file__).parent / "probes"
 LEGACY_SHARE_STATUS = '"status": "actual_emulator_debug_success_NOT_signed_release_gate"'
 SIGNED_SCENARIO_STATUS = '"status": "native_scenario_passed_signed_input_verified_separately"'
 
@@ -130,16 +128,6 @@ def main():
             assert original.count(LEGACY_SHARE_STATUS) == 1
             probe = scratch / spec.script
             probe.write_text(original.replace(LEGACY_SHARE_STATUS, SIGNED_SCENARIO_STATUS), encoding="utf-8")
-        elif args.stage == "fingerprint" and args.api == 35:
-            assert original_sha == FINGERPRINT_SOURCE_SHA256
-            original = probe.read_bytes()
-            probe = scratch / spec.script
-            probe.write_bytes(original)
-            fix = HARNESS / "fingerprint-cancellation.patch"
-            subprocess.run(["patch", "--batch", "--forward", "--fuzz=0", str(probe), str(fix)], check=True)
-            env["PYTHONPATH"] = os.pathsep.join((str(HARNESS), str(scripts)))
-            context["credential_cancellation_sha256"] = digest(HARNESS / "credential_cancellation.py")
-            context["probe_patch_sha256"] = digest(fix)
         context["probe_executed_sha256"] = digest(probe)
         (evidence / "run-intent.json").write_text(json.dumps(context, indent=2) + "\n", encoding="utf-8")
 
