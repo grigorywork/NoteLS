@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRODUCT_SHA: '5d013f82ac14a38b8eea3e4e492c51294aeade3f'
+  PRODUCT_SHA: 'f7b3251d94e683ad050ad5c46516d2368541cc69'
 
 jobs:
   appearance:

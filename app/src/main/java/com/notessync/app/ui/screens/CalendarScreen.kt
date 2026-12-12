@@ -128,16 +128,17 @@ fun CalendarScreen(
         ) { padding ->
             BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
                 val compact = maxWidth <= 320.dp
+                val viewportHeight = maxHeight
                 val monthMargin = if (compact) 3.dp else 10.dp
                 Column(Modifier.fillMaxSize()) {
                     if (showMonth) {
                         val reservedHeight = if (railPalette == null) 150.dp else 184.dp
-                        val available = (maxHeight - reservedHeight).coerceAtLeast(32.dp)
+                        val available = (viewportHeight - reservedHeight).coerceAtLeast(32.dp)
                         val gridFraction = if (railPalette == null) .69f else .52f
                         CalendarMonthPanel(
                             state = state,
                             style = monthStyle,
-                            gridMaxHeight = minOf(maxHeight * gridFraction, available),
+                            gridMaxHeight = minOf(viewportHeight * gridFraction, available),
                             horizontalMargin = monthMargin,
                             gridPadding = if (compact) 3.dp else 7.dp,
                             textScale = settings.fontScale * settings.calendarTextSize.scale,
