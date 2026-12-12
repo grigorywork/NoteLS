@@ -271,6 +271,8 @@ def verify_task_background(dark):
     settings_appearance()
     ui.tap("Матовое стекло", scroll=True)
     ui.wait_pref("interface_style", "GLASS")
+    ui.wait_for_root(ui.PACKAGE, lambda root: checked_target(root, "Матовое стекло"),
+                     description="Frosted Glass selected in the still-open theme settings")
     ui.find("Настроить стекло", scroll=True)
     ui.snapshot("09-frosted-style-enabled", expected_package=ui.PACKAGE, required_text="Настроить стекло")
     leave_appearance()
