@@ -291,6 +291,7 @@ internal fun MutableMap<String, String>.addEditorEnglish() {
     put("Дни", "Days")
     put("Дата и время окончания…", "End date and time…")
     put("Время окончания", "End time")
+    put("Окончание не позднее %1\$s.", "The end time must be on or before %1\$s.")
     put("Обработано: %1\$s", "Processed: %1\$s")
     put("Не удалось выполнить действие. Повторите.", "Could not complete the action. Try again.")
     put("Заметка удалена", "Note deleted")

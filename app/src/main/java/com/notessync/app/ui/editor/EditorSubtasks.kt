@@ -134,7 +134,8 @@ internal fun EditorSubtasks(vm: NoteEditorViewModel, settings: SettingsState) {
                 onStartUntil = { vm.startSubtaskCountdownUntil(id, it) },
                 showDays = true,
                 enabled = enabled && vm.subtasks.any { it.id == id && !it.completed } && (!vm.isTask || !vm.isCompleted),
-                title = uiText("Таймер подзадачи")
+                title = uiText("Таймер подзадачи"),
+                maxEndAt = remember { System.currentTimeMillis() + RunningClockTime.MAX_NATIVE_MILLIS }
             )
         }
     }

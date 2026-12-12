@@ -121,6 +121,26 @@ class TaskDeadlineUiTest {
         assertEquals(60, duration.minuteCount)
     }
 
+    @Test fun `bounded timer rejects late times on the final day and accepts the exact limit`() {
+        val zone = ZoneId.systemDefault()
+        val day = LocalDate.now(zone).plusDays(7)
+        val limit = day.atTime(22, 57).atZone(zone).toInstant().toEpochMilli()
+        var started: Long? = null
+        compose.setContent {
+            MaterialTheme {
+                CountdownDeadlineDialog(value = limit + 60_000L, onDismiss = {},
+                    timeTitle = "Время окончания", maxEndAt = limit, onStart = { started = it; true })
+            }
+        }
+        compose.onNodeWithText("Далее").performClick()
+        compose.onNodeWithText("Запустить").assertIsNotEnabled()
+        compose.onNodeWithText("До конца выбранного дня").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Окончание не позднее", substring = true).assertExists()
+        compose.onNodeWithContentDescription("Минуты 57").performScrollTo().performClick()
+        compose.onNodeWithText("Запустить").assertIsEnabled().performClick()
+        compose.runOnIdle { assertEquals(limit, started) }
+    }
+
     @Test fun `running chip toggles the start-only filter and reset clears it`() {
         var filters by mutableStateOf(TaskFilters())
         compose.setContent { MaterialTheme { TaskFiltersBar(filters, false, emptyList(), emptyList()) { filters = it } } }
