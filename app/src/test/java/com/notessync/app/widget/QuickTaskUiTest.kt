@@ -87,8 +87,8 @@ class QuickTaskUiTest {
     @Test fun `widget plus carries its selected day and a unique widget identity`() {
         val manager = shadowOf(AppWidgetManager.getInstance(app))
         val id = manager.createWidget(CalendarWidgetProvider::class.java, R.layout.widget_month_calendar)
-        val day = LocalDate.now().plusDays(5).toEpochDay()
-        CalendarWidgetProvider.selectDay(app, id, day)
+        val day = CalendarWidgetProvider.currentMonth(app, id).atDay(5).toEpochDay()
+        runBlocking { withTimeout(5_000) { CalendarWidgetProvider.selectDay(app, id, day)?.join() } }
         assertTrue(manager.getViewFor(id).findViewById<View>(R.id.widget_add).performClick())
         val intent = shadowOf(app).nextStartedActivity
         assertEquals(day, intent.getLongExtra(CalendarWidgetProvider.EXTRA_DAY_KEY, -1))

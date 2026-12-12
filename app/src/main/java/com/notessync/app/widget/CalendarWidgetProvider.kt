@@ -94,7 +94,8 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         private val requests = mutableMapOf<Int, Job>()
         private val published = mutableMapOf<Int, Snapshot>()
 
-        private data class Snapshot(val frame: MonthWidgetFrame, val days: Map<Long, WidgetDaySnapshot>)
+        // Null means dates-only, including a failed load. An empty successful load is reusable.
+        private data class Snapshot(val frame: MonthWidgetFrame, val days: Map<Long, WidgetDaySnapshot>?)
 
         private fun prefs(context: Context) = context.getSharedPreferences("widget_calendar", Context.MODE_PRIVATE)
         private fun keyMonth(id: Int) = "month_offset_$id"
@@ -105,13 +106,40 @@ class CalendarWidgetProvider : AppWidgetProvider() {
 
         fun currentMonth(context: Context, id: Int): YearMonth = YearMonth.now().plusMonths(offset(context, id).toLong())
 
-        fun selectDay(context: Context, id: Int, day: Long) {
-            val manager = AppWidgetManager.getInstance(context)
-            if (id !in installed(context, manager)) return
-            if (CalendarWidgetViews.rows(currentMonth(context, id)).none { row -> row.any { it.date.toEpochDay() == day } }) return
-            if (prefs(context).getLong(keyDay(id), Long.MIN_VALUE) == day) return
-            prefs(context).edit().putLong(keyDay(id), day).apply()
-            updateWidget(context, manager, id)
+        fun selectDay(context: Context, id: Int, day: Long): Job? {
+            val app = context.applicationContext
+            val manager = AppWidgetManager.getInstance(app)
+            if (id !in installed(app, manager)) return null
+            if (CalendarWidgetViews.rows(currentMonth(app, id)).none { row -> row.any { it.date.toEpochDay() == day } }) return null
+            val selection = prefs(app)
+            if (selection.getLong(keyDay(id), Long.MIN_VALUE) == day) return null
+            // User selections are persisted in tap order before dispatch. Rendering reads the latest one.
+            selection.edit().putLong(keyDay(id), day).apply()
+            return scope.launch {
+                synchronized(lock) {
+                    if (id !in installed(app, manager)) return@synchronized
+                    try {
+                        val current = frame(app, manager, id)
+                        val cached = published[id]?.takeIf { it.frame.sameRange(current) }
+                        if (cached == null || (cached.days == null && requests[id] == null)) {
+                            updateWidget(app, manager, id)
+                            return@synchronized
+                        }
+                        if (cached.frame == current) return@synchronized
+                        publish(app, manager, id, cached.copy(frame = current))
+                    } catch (_: RuntimeException) {
+                        Log.w("CalendarWidget", "Could not publish selected day")
+                    }
+                }
+            }
+        }
+
+        private fun MonthWidgetFrame.sameRange(other: MonthWidgetFrame): Boolean =
+            firstDay == other.firstDay && lastDay == other.lastDay
+
+        private fun publish(context: Context, manager: AppWidgetManager, id: Int, snapshot: Snapshot) {
+            manager.updateAppWidget(id, CalendarWidgetViews.build(context, id, snapshot.frame, snapshot.days.orEmpty()))
+            published[id] = snapshot
         }
 
         private fun frame(context: Context, manager: AppWidgetManager, id: Int): MonthWidgetFrame {
@@ -143,27 +171,30 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         fun updateWidget(context: Context, manager: AppWidgetManager, id: Int, force: Boolean = true,
             restore: Boolean = false): Job = synchronized(lock) {
             val app = context.applicationContext
+            if (restore) {
+                // Discard the old public snapshot and its loader even if the host rejects the new views.
+                requests.remove(id)?.cancel()
+                published.remove(id)
+            }
             val current = frame(app, manager, id)
-            if (restore || published[id]?.frame != current) {
-                val dates = Snapshot(current, emptyMap())
-                manager.updateAppWidget(id, CalendarWidgetViews.build(app, id, current, dates.days))
-                published[id] = dates
+            if (published[id]?.frame != current) {
+                publish(app, manager, id, Snapshot(current, null))
             }
             val job = scope.launch(start = CoroutineStart.LAZY) {
                 if (!force) delay(EDIT_DEBOUNCE_MS)
                 val days = readDays(app, current.firstDay, current.lastDay) ?: run {
                     delay(300)
-                    readDays(app, current.firstDay, current.lastDay).orEmpty()
+                    readDays(app, current.firstDay, current.lastDay)
                 }
                 synchronized(lock) publish@{
                     if (requests[id] != coroutineContext[Job] || id !in installed(app, manager)) return@publish
-                    // A style-only redraw does not replace this load or change its requested date range.
-                    val styledFrame = current.copy(style = SettingsRepository.get(app).state.value.monthWidgetStyle)
-                    val snapshot = Snapshot(styledFrame, days)
-                    if (published[id] == snapshot) return@publish
                     try {
-                        manager.updateAppWidget(id, CalendarWidgetViews.build(app, id, styledFrame, days))
-                        published[id] = snapshot
+                        // Day and style can both change while this same range is loading.
+                        val latest = frame(app, manager, id)
+                        if (!current.sameRange(latest)) return@publish
+                        val snapshot = Snapshot(latest, days)
+                        if (published[id] == snapshot) return@publish
+                        publish(app, manager, id, snapshot)
                     } catch (_: RuntimeException) {
                         Log.w("CalendarWidget", "Could not publish month entries")
                     }
@@ -200,12 +231,14 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                             }
                             return@synchronized
                         }
-                        val style = SettingsRepository.get(app).state.value.monthWidgetStyle
-                        if (existing.frame.style == style) return@synchronized
-                        val styledFrame = existing.frame.copy(style = style)
                         try {
-                            manager.updateAppWidget(id, CalendarWidgetViews.build(app, id, styledFrame, existing.days))
-                            published[id] = existing.copy(frame = styledFrame)
+                            val latest = frame(app, manager, id)
+                            if (!existing.frame.sameRange(latest)) {
+                                updateWidget(app, manager, id)
+                                return@synchronized
+                            }
+                            if (existing.frame == latest) return@synchronized
+                            publish(app, manager, id, existing.copy(frame = latest))
                         } catch (_: RuntimeException) {
                             Log.w("CalendarWidget", "Could not publish month style")
                         }

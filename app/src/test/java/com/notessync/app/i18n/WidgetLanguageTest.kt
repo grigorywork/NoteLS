@@ -9,6 +9,8 @@ import android.widget.TextView
 import com.notessync.app.R
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.widget.CalendarWidgetProvider
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith
@@ -59,7 +61,7 @@ class WidgetLanguageTest {
         val month = CalendarWidgetProvider.currentMonth(app, id)
         val fullName = month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.US)
         val day = month.atDay(1).toEpochDay()
-        CalendarWidgetProvider.selectDay(app, id, day)
+        runBlocking { withTimeout(5_000) { CalendarWidgetProvider.selectDay(app, id, day)?.join() } }
         val initialTitle = manager.getViewFor(id).findViewById<TextView>(R.id.widget_month_title)
         assertEquals(month.month.getDisplayName(TextStyle.SHORT_STANDALONE, Locale.US), initialTitle.text.toString())
         assertEquals("$fullName, ${month.year}", initialTitle.contentDescription.toString())
