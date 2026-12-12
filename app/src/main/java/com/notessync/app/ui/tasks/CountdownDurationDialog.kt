@@ -15,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.notessync.app.i18n.uiText
 
+// The previous two independent two-digit fields allowed 99 hours plus 99 minutes.
+internal const val MAX_TASK_CUSTOM_COUNTDOWN_MINUTES = 99L * 60L + 99L
+
 @Composable
 internal fun CountdownDurationDialog(
     initialMinutes: Long,

@@ -2,11 +2,7 @@ package com.notessync.app.ui.editor
 
 import com.notessync.app.i18n.uiText
 import com.notessync.app.ui.notes.audio.*
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material3.AlertDialog
@@ -24,11 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.notessync.app.ui.notes.tables.AddTableDialog
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -36,6 +30,8 @@ import com.notessync.app.reminders.ReminderTime
 import com.notessync.app.ui.common.SetPasswordDialog
 import com.notessync.app.ui.common.UnlockPasswordDialog
 import com.notessync.app.ui.notes.NoteEditorViewModel
+import com.notessync.app.ui.tasks.CountdownDurationDialog
+import com.notessync.app.ui.tasks.MAX_TASK_CUSTOM_COUNTDOWN_MINUTES
 import com.notessync.app.ui.tasks.ScrollTimePicker
 import java.util.Calendar
 
@@ -74,50 +70,18 @@ internal fun EditorDialogs(viewModel: NoteEditorViewModel, ui: EditorUiState,
         onStart = { target -> viewModel.startCountdownUntil(target) }
     )
 
-    if (ui.showCountdownCustomDialog) {
-        var hoursText by remember { mutableStateOf("") }
-        var minutesText by remember { mutableStateOf("") }
-        val hours = hoursText.toLongOrNull() ?: 0L
-        val minutes = minutesText.toLongOrNull() ?: 0L
-        val totalMillis = (hours * 60L + minutes) * 60_000L
-        AlertDialog(
-            onDismissRequest = { ui.showCountdownCustomDialog = false },
-            title = { Text(uiText("Своё время")) },
-            text = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = hoursText,
-                        onValueChange = { input -> hoursText = input.filter(Char::isDigit).take(2) },
-                        label = { Text(uiText("Часы")) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(Modifier.padding(horizontal = 6.dp))
-                    OutlinedTextField(
-                        value = minutesText,
-                        onValueChange = { input -> minutesText = input.filter(Char::isDigit).take(2) },
-                        label = { Text(uiText("Минуты")) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.startCountdown(totalMillis)
-                        ui.showCountdownCustomDialog = false
-                    },
-                    enabled = totalMillis > 0L
-                ) { Text(uiText("Запустить")) }
-            },
-            dismissButton = {
-                TextButton(onClick = { ui.showCountdownCustomDialog = false }) { Text(uiText("Отмена")) }
-            }
-        )
-    }
+    if (ui.showCountdownCustomDialog) CountdownDurationDialog(
+        initialMinutes = 0L,
+        maxMinutes = MAX_TASK_CUSTOM_COUNTDOWN_MINUTES,
+        onDismiss = { ui.showCountdownCustomDialog = false },
+        onStart = { millis ->
+            val now = System.currentTimeMillis()
+            now <= Long.MAX_VALUE - millis && viewModel.startCountdownUntil(now + millis)
+        },
+        onStartUntil = viewModel::startCountdownUntil,
+        enabled = viewModel.isReady && !viewModel.isClosing && !viewModel.accessDenied &&
+            !viewModel.previewMode && !viewModel.isCompleted
+    )
 
     if (ui.showColorDialog && !viewModel.previewMode) {
         EditorColorDialog(
