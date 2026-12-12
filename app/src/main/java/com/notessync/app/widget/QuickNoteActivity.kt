@@ -76,16 +76,30 @@ import java.util.Locale
 
 /** Быстрая заметка к конкретному дню (Этап 8).
  *  Открывается тапом по дате в виджете; показывает список заметок этого дня. */
-class QuickNoteActivity : FragmentActivity() {
+open class QuickNoteActivity : FragmentActivity() {
     private val quick: QuickTaskViewModel by viewModels()
     private var showedQuickNote = false
+    protected open val widgetEntry = false
 
     companion object {
         const val EXTRA_QUICK_ADD = "quickAdd"
+        internal const val EXTRA_WIDGET_ENTRY = "widgetQuickTaskEntry"
+
         fun intent(context: Context, dayKey: Long, startWithTime: Boolean = true) =
-            Intent(context, QuickNoteActivity::class.java)
-                .putExtra(CalendarWidgetProvider.EXTRA_DAY_KEY, dayKey)
+            quickIntent(context, QuickNoteActivity::class.java, dayKey, startWithTime)
+
+        internal fun widgetIntent(context: Context, dayKey: Long? = null, startWithTime: Boolean = true) =
+            quickIntent(context, WidgetQuickNoteActivity::class.java, dayKey, startWithTime)
+
+        private fun quickIntent(context: Context, target: Class<out QuickNoteActivity>, dayKey: Long?, startWithTime: Boolean) =
+            Intent(context, target)
+                .apply { if (dayKey != null) putExtra(CalendarWidgetProvider.EXTRA_DAY_KEY, dayKey) }
                 .putExtra(EXTRA_QUICK_ADD, startWithTime)
+    }
+
+    override fun onStart() {
+        if (widgetEntry) quick.onWidgetStarted()
+        super.onStart()
     }
 
     override fun onStop() {
@@ -96,6 +110,7 @@ class QuickNoteActivity : FragmentActivity() {
             val weekId = intent.getIntExtra(WeeklyWidgetProvider.EXTRA_WEEK_WIDGET_ID, android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID)
             if (weekId != android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID) WeeklyWidgetProvider.selectDay(this, weekId, quick.dayKey)
         }
+        if (widgetEntry) quick.onWidgetStopped()
         super.onStop()
     }
 
@@ -113,6 +128,7 @@ class QuickNoteActivity : FragmentActivity() {
                 WeeklyWidgetProvider.EXTRA_WEEK_WIDGET_ID, android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID))
         } catch (_: android.os.BadParcelableException) { options.clear() }
         catch (_: ClassCastException) { options.clear() }
+        options.putBoolean(EXTRA_WIDGET_ENTRY, widgetEntry)
         intent = Intent(incoming).replaceExtras(options)
         super.onCreate(savedInstanceState)
         setFinishOnTouchOutside(false)
@@ -129,14 +145,22 @@ class QuickNoteActivity : FragmentActivity() {
                 glassBackdrop = false,
                 appColorPreset = state.appColorPreset,
             ) {
-                AppLockGate(this@QuickNoteActivity, compact = true) {
-                    SideEffect { showedQuickNote = true }
-                    QuickNoteContent(viewModel = quick, startWithTime = intent.getBooleanExtra(EXTRA_QUICK_ADD, false),
-                        onClose = { quick.close { finish() } })
+                val content: @Composable () -> Unit = {
+                    if (quick.draftReady) {
+                        SideEffect { showedQuickNote = true }
+                        QuickNoteContent(viewModel = quick, startWithTime = intent.getBooleanExtra(EXTRA_QUICK_ADD, false),
+                            onClose = { quick.close { finish() } })
+                    }
                 }
+                if (widgetEntry) content() else AppLockGate(this@QuickNoteActivity, compact = true, content = content)
             }
         }
     }
+}
+
+/** Entry reached by the app's own widget PendingIntents. */
+class WidgetQuickNoteActivity : QuickNoteActivity() {
+    override val widgetEntry = true
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

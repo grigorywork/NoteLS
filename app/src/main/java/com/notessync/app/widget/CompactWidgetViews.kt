@@ -43,7 +43,7 @@ internal object CompactWidgetViews {
         views.setOnClickPendingIntent(R.id.compact_title, activity(context, id, home))
         views.setContentDescription(R.id.compact_title, text("Открыть NoteLS"))
         // Missing dayKey is evaluated by QuickTaskViewModel when tapped, including after midnight.
-        val add = Intent(context, QuickNoteActivity::class.java).putExtra(QuickNoteActivity.EXTRA_QUICK_ADD, true)
+        val add = QuickNoteActivity.widgetIntent(context)
             .setData(Uri.parse("notels://compact/$id/add")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         views.setOnClickPendingIntent(R.id.compact_add, activity(context, id, add))
         views.setContentDescription(R.id.compact_add, text("Быстрая задача"))
