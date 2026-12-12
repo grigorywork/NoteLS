@@ -1,0 +1,126 @@
+name: NoteLS Android release compatibility
+
+on:
+  push:
+    branches: [codex/notels-android-code114-compat-20261212]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: notels-android-compat-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SOURCE: 29613b5f672aa01042258d5af0ecb0d52ef50210
+  SIGNED_RUN: "48951864293"
+  APK_SHA256: fbb481aa4e410f812b30d4dca86f0bd63c724df9113db3e38c52d262f3bc0a6c
+  VERSION: 1.10.93
+  VERSION_CODE: "114"
+  ROOM_VERSION: "26"
+  ROOM_SHA256: 4ebbe9a55f1071f173994b769e3edb2d0926dbdd4f13a124bf1823cf0075f3ba
+  ROOM_IDENTITY: b71981405a3349c561335e713f65fae7
+
+jobs:
+  verify:
+    name: Android system image ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {image: "26", target: default}
+          - {image: "27", target: default}
+          - {image: "28", target: default}
+          - {image: "29", target: google_apis}
+          - {image: "30", target: google_apis}
+          - {image: "31", target: google_apis}
+          - {image: "32", target: default}
+          - {image: "33", target: google_apis}
+          - {image: "34", target: google_apis}
+          - {image: "35", target: google_apis}
+          - {image: "36", target: google_apis}
+          - {image: "36.1", target: google_apis}
+          - {image: "37.0", target: google_apis}
+          - {image: "37.1", target: google_apis_ps16k}
+          - {image: "37.2", target: google_apis_ps16k}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.SIGNED_RUN }}
+          name: NoteLS-permanent-signature-${{ env.SOURCE }}
+          path: release-apk
+      - name: Verify the exact signed APK and generated Room schema
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, re, subprocess
+          from pathlib import Path
+          source = os.environ["SOURCE"]
+          version, code = os.environ["VERSION"], os.environ["VERSION_CODE"]
+          assert re.fullmatch(r"[0-9a-f]{40}", source)
+          assert re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", version) and code.isdigit()
+          subprocess.run(["git", "diff", "--exit-code", source, "--", ".", ":!.github/ci/month-widget-compatibility.py", ":!.github/workflows/notels-android-compat.yml"], check=True)
+          package = Path("release-apk")
+          apk = package / f"NoteLS-{version}-code{code}-permanent-signature.apk"
+          assert {file.name for file in package.iterdir()} == {apk.name, "README.txt", "SHA256SUMS"}
+          assert hashlib.sha256(apk.read_bytes()).hexdigest() == os.environ["APK_SHA256"]
+          assert f"Источник: {source}\n" in (package / "README.txt").read_text()
+          assert (package / "SHA256SUMS").read_text().strip() == f"{os.environ['APK_SHA256']}  {apk.name}"
+          room_path = f"app/schemas/com.notessync.app.data.local.AppDatabase/{os.environ['ROOM_VERSION']}.json"
+          room_bytes = subprocess.check_output(["git", "show", f"{source}:{room_path}"])
+          assert hashlib.sha256(room_bytes).hexdigest() == os.environ["ROOM_SHA256"]
+          room = json.loads(room_bytes)["database"]
+          assert room['version'] == int(os.environ["ROOM_VERSION"]) and room['identityHash'] == os.environ["ROOM_IDENTITY"]
+          Path("room-schema.json").write_bytes(room_bytes)
+          tools = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
+          signature = subprocess.check_output(
+              [tools / "apksigner", "verify", "--verbose", "--print-certs", apk], text=True,
+          )
+          pin = Path(".github/signing-certificate.sha256").read_text().strip()
+          assert re.findall(r"^Signer #\d+ certificate SHA-256 digest: (\w+)$", signature, re.M) == [pin]
+          for scheme in (2, 3):
+              assert re.search(fr"Verified using v{scheme} scheme .*: true", signature)
+          badging = subprocess.check_output([tools / "aapt2", "dump", "badging", apk], text=True)
+          assert re.findall(r"(?m)^package: name='com\.notessync\.app' versionCode='(\d+)' versionName='([\d.]+)'", badging) == [(code, version)]
+          assert 'application-debuggable' not in badging
+          assert re.findall(r"(?m)^(?:sdkVersion|minSdkVersion):'(\d+)'$", badging) == ['26']
+          assert re.findall(r"(?m)^targetSdkVersion:'(\d+)'$", badging) == ['35']
+          PY
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --action=add --name-match=kvm
+      - name: Launch NoteLS and retain the widget on the mounted host
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          system-image-api-level: ${{ matrix.image }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2
+          script: >-
+            PYTHONPATH=scripts python3 .github/ci/month-widget-compatibility.py
+            --apk "release-apk/NoteLS-${VERSION}-code${VERSION_CODE}-permanent-signature.apk"
+            --source "$SOURCE" --expected-sha256 "$APK_SHA256"
+            --system-image '${{ matrix.image }}'
+            --schema room-schema.json --output compatibility
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-android-compat-${{ matrix.image }}
+          path: compatibility/
+          if-no-files-found: warn
