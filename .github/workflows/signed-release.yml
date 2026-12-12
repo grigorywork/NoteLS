@@ -72,7 +72,7 @@ jobs:
         if: inputs.verify_existing != true
       - name: Build and lint release
         if: inputs.verify_existing != true
-        run: ./gradlew :app:lintRelease :app:assembleRelease --console=plain --max-workers=2 --no-daemon
+        run: ./gradlew '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' :app:lintRelease :app:assembleRelease --console=plain --max-workers=1 --no-daemon
       - name: Verify signing guards with disposable test keys
         if: inputs.verify_existing != true
         run: >-
