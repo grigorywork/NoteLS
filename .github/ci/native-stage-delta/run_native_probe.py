@@ -62,14 +62,17 @@ def fresh_device(api):
     assert f"package:{PACKAGE}" not in current.splitlines(), "Emulator already contains NoteLS"
 
 
-def installed_and_room(api, bound, scripts, folder):
+def installed_and_room(api, bound, apk_bytes, scripts, folder):
     assert adb("shell", "getprop", "ro.kernel.qemu") == "1"
     assert adb("shell", "getprop", "ro.build.version.sdk") == str(api)
     assert adb("shell", "id", "-u") == "0"
     prefix, binary = adb("shell", "pm", "path", PACKAGE).split(":", 1)
-    assert prefix == "package" and re.fullmatch(r"/data/app/[^\r\n]+/base\.apk", binary)
-    installed = subprocess.check_output(["adb", "exec-out", "cat", binary], timeout=40)
-    assert hashlib.sha256(installed).hexdigest() == bound["apk_sha256"]
+    assert prefix == "package" and re.fullmatch(r"/data/app/[A-Za-z0-9_.~=/+-]+/base\.apk", binary)
+    # Hash the installed file on the emulator to avoid partial binary streams from adb.
+    size = int(adb("shell", "/system/bin/toybox", "stat", "-c", "%s", binary))
+    installed_sha256, hashed_path = adb("shell", "/system/bin/toybox", "sha256sum", binary).split(maxsplit=1)
+    assert size == apk_bytes and hashed_path == binary and installed_sha256 == bound["apk_sha256"], (
+        size, apk_bytes, installed_sha256, bound["apk_sha256"])
 
     # Use the same stopped-app database snapshot helper as the existing native probes.
     sys.path.insert(0, str(scripts))
@@ -80,7 +83,7 @@ def installed_and_room(api, bound, scripts, folder):
         assert connection.execute("PRAGMA user_version").fetchone() == (26,)
         assert connection.execute("SELECT identity_hash FROM room_master_table WHERE id=42").fetchone() == (
             bound["room_identity"],)
-    return {"installed_apk_sha256": bound["apk_sha256"], "runtime_room_version": 26,
+    return {"installed_apk_sha256": installed_sha256, "installed_apk_bytes": size, "runtime_room_version": 26,
             "runtime_room_identity": bound["room_identity"], "disposable_emulator_uid": 0}
 
 
@@ -138,7 +141,7 @@ def main():
         result_file = output / spec.result
         result = json.loads(result_file.read_text(encoding="utf-8"))
         assert result["api"] == args.api and result["apk_sha256"] == bound["apk_sha256"]
-        proof = installed_and_room(args.api, bound, scripts, scratch / "runtime-room")
+        proof = installed_and_room(args.api, bound, apk.stat().st_size, scripts, scratch / "runtime-room")
         context.update(proof, stage_proof=spec.result, stage_proof_sha256=digest(result_file),
                        status="this_signed_native_delta_scenario_passed")
         (evidence / "stage-result.json").write_text(json.dumps(context, indent=2) + "\n", encoding="utf-8")
