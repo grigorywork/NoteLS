@@ -174,9 +174,14 @@ def open_widget_settings():
 def calendar_grid_node(root):
     # The selected-day list can expose a clipped TextView at the screen edge.
     # Only the actual month-grid subtree counts as the visible public fixture.
+    tag = 'calendar-month-grid'
+    tagged = [node for node in root.iter() if node.get('resource-id') in (tag, f'{ui.PACKAGE}:id/{tag}')]
+    assert len(tagged) <= 1, 'Multiple tagged calendar month grids'
+    # The new month grid fits in many viewports, without any scrolling action.
+    # Earlier installed releases identify the same grid by its scroll semantics.
+    candidates = tagged or [node for node in root.iter() if node.get('scrollable') == 'true']
     grids=[]
-    for node in root.iter():
-        if node.get('scrollable')!='true':continue
+    for node in candidates:
         numbers={child.get('text') for child in node.iter() if child.get('text','').isdigit()
             and 1<=int(child.get('text'))<=31}
         box=ui.bounds(node)
@@ -215,7 +220,11 @@ def reveal_calendar_fixture():
             if boxes==previous:return root,gestures
             previous=boxes;time.sleep(.2);continue
         previous=None
-        box=calendar_grid_bounds(root);x,lower,upper=swipe_points(box)
+        grid,box=calendar_grid_node(root)
+        if grid.get('scrollable') != 'true':
+            time.sleep(.2)
+            continue
+        x,lower,upper=swipe_points(box)
         ui.adb('shell','input','swipe',x,lower,x,upper,350)
         gestures.append({'viewport':box,'from':[x,lower],'to':[x,upper]})
     raise AssertionError('Actual calendar fixture not reachable after bounded month-grid scroll')

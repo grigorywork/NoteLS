@@ -27,7 +27,8 @@ class WeeklyWidgetQueryTest {
     @Test fun `calendar snapshots count every public entry but fetch only three short titles per day without bodies`() = runBlocking {
         val db = AppDatabase.get(app); val dao = db.noteDao()
         val book = db.notebookDao().upsert(NotebookEntity(name = "Private", isProtected = true)); ProtectionSession.unlockNotebook(book)
-        val original = NoteEntity(title = "😀".repeat(600), content = "body".repeat(100_000), dayKey = day, isTask = true, createdAt = 1)
+        val original = NoteEntity(title = "😀".repeat(600), content = "body".repeat(100_000), dayKey = day,
+            isTask = true, createdAt = 1, calendarMinute = 10 * 60 + 30)
         val id = dao.upsert(original)
         val done = dao.upsert(NoteEntity(title = "Done", dayKey = day, isTask = true, isCompleted = true, createdAt = 0))
         repeat(48) { dao.upsert(NoteEntity(title = "Note $it", dayKey = day, createdAt = it.toLong())) }
@@ -40,6 +41,7 @@ class WeeklyWidgetQueryTest {
         assertEquals(setOf(day, day + 6), week.keys); assertEquals(50L, week.getValue(day).total)
         val entries = week.getValue(day).entries
         assertEquals(3, entries.size); assertEquals(listOf(id, done), entries.take(2).map { it.id })
+        assertEquals(listOf(630, null, null), entries.map { it.calendarMinute })
         assertEquals(512, entries.first().title.length); assertFalse(entries.first().title.last().isHighSurrogate())
         assertEquals(original.copy(id = id), dao.getById(id)); assertEquals(next, week.getValue(day + 6).entries.single().id)
         assertEquals("+47", WidgetDayPreview.lines(week.getValue(day).previews(), 50).last().text)

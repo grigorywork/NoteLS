@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="widget_month_date_padding">2dp</dimen>
+    <dimen name="widget_month_week_gap">2dp</dimen>
+    <dimen name="widget_month_agenda_gap">6dp</dimen>
+    <dimen name="widget_month_agenda_dots_height">8dp</dimen>
+</resources>

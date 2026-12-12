@@ -179,7 +179,9 @@ data class SettingsState(
     val lastAutoBackupAt: Long = 0L,
     val automaticDurationUnits: Boolean = true,
     val runningTaskNotifications: Boolean = true,
-    val uiAnimations: Boolean = true
+    val uiAnimations: Boolean = true,
+    val calendarMonthStyle: MonthCalendarStyle = MonthCalendarStyle.TEAL,
+    val monthWidgetStyle: MonthCalendarStyle = MonthCalendarStyle.TEAL
 ) {
     fun darkAppearance(systemDark: Boolean): Boolean = appColorPreset.dark ?: themeMode.isDark(systemDark)
 }
@@ -256,6 +258,8 @@ class SettingsRepository private constructor(context: Context) : SharedPreferenc
         calendarWidgetTypography = CalendarWidgetTypography(
             enumPref("calendar_widget_font", CalendarWidgetFont.DEFAULT),
             enumPref("calendar_widget_text_size", CalendarTextSize.NORMAL)),
+        calendarMonthStyle = enumPref(KEY_CALENDAR_MONTH_STYLE, MonthCalendarStyle.TEAL),
+        monthWidgetStyle = enumPref(KEY_WIDGET_MONTH_STYLE, MonthCalendarStyle.TEAL),
         interfaceStyle = enumPref(KEY_INTERFACE_STYLE, InterfaceStyle.CLASSIC),
         glassAppearance = GlassAppearance(
             transparency = runCatching { prefs.getFloat("glass_transparency", 0.5f) }.getOrDefault(0.5f),
@@ -380,6 +384,19 @@ fun setFormattingBarPosition(value: FormattingBarPosition) { prefs.edit().putStr
         com.notessync.app.widget.CalendarWidgetProvider.refreshAll(appContext, force = true)
     }
 
+    fun updateCalendarMonthStyle(style: MonthCalendarStyle) {
+        if (_state.value.calendarMonthStyle == style) return
+        prefs.edit().putString(KEY_CALENDAR_MONTH_STYLE, style.name).apply()
+        if (_state.value.calendarMonthStyle != style) _state.value = read()
+    }
+
+    fun updateMonthWidgetStyle(style: MonthCalendarStyle) {
+        if (_state.value.monthWidgetStyle == style) return
+        prefs.edit().putString(KEY_WIDGET_MONTH_STYLE, style.name).apply()
+        if (_state.value.monthWidgetStyle != style) _state.value = read()
+        CalendarWidgetProvider.refreshMonthStyle(appContext)
+    }
+
     fun setAppFont(font: AppFont) {
         prefs.edit().putString(KEY_APP_FONT, font.name).apply()
     }
@@ -421,6 +438,8 @@ fun setFormattingBarPosition(value: FormattingBarPosition) { prefs.edit().putStr
         private const val KEY_APP_COLOR_PRESET = "app_color_preset"
         private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_WIDGET_ALPHA = "widget_alpha"
+        private const val KEY_CALENDAR_MONTH_STYLE = "calendar_month_style"
+        private const val KEY_WIDGET_MONTH_STYLE = "calendar_widget_month_style"
         private const val KEY_COMPLETED_STYLE = "completed_style"
         private const val KEY_ACCENT_COLOR = "accent_color"
         private const val KEY_VOICE_ENGINE = "voice_engine"

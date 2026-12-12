@@ -1,19 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/day_cell_root" android:layout_width="0dp" android:layout_height="match_parent"
-    android:layout_weight="1" android:orientation="vertical" android:gravity="top|center_horizontal"
-    android:background="@drawable/widget_month_cell" android:paddingHorizontal="@dimen/widget_month_cell_padding">
+    android:layout_weight="1">
+    <ImageView android:id="@+id/day_divider" android:layout_width="1dp" android:layout_height="match_parent"
+        android:layout_gravity="start" android:visibility="gone" android:importantForAccessibility="no" />
 
-    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <ImageView android:id="@+id/day_highlight" android:layout_width="24dp" android:layout_height="match_parent"
-            android:layout_gravity="center" android:scaleType="fitXY" android:src="@drawable/widget_month_today"
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:paddingHorizontal="@dimen/widget_month_cell_padding">
+        <LinearLayout android:id="@+id/day_date_strip" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:gravity="center_horizontal">
+            <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <ImageView android:id="@+id/day_highlight" android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:scaleType="fitXY"
+                    android:src="@drawable/widget_month_today"
+                    android:visibility="gone" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/day_number" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minWidth="20dp"
+                    android:paddingHorizontal="@dimen/widget_month_date_padding"
+                    android:gravity="center" android:maxLines="1" android:textSize="13sp"
+                    android:textStyle="bold" android:textColor="#EDF9F7" />
+            </FrameLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/day_agenda_dots" android:layout_width="match_parent"
+            android:layout_height="@dimen/widget_month_agenda_dots_height" android:gravity="center"
+            android:includeFontPadding="false" android:maxLines="1" android:textSize="5dp"
             android:visibility="gone" android:importantForAccessibility="no" />
-        <TextView android:id="@+id/day_number" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center" android:maxLines="1" android:textSize="13sp" android:textStyle="bold"
-            android:textColor="#FFFFFF" />
-    </FrameLayout>
-    <TextView android:id="@+id/day_entries" style="@style/WidgetMonthPreview" android:ellipsize="end" />
-    <TextView android:id="@+id/day_entries_second" style="@style/WidgetMonthPreview" android:ellipsize="end" />
-    <TextView android:id="@+id/day_entries_third" style="@style/WidgetMonthPreview" android:ellipsize="end" />
-    <TextView android:id="@+id/day_entries_more" style="@style/WidgetMonthPreview" android:ellipsize="end" />
-</LinearLayout>
+        <FrameLayout android:id="@+id/day_entries_slot" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:visibility="gone">
+            <ImageView android:id="@+id/day_entries_surface" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:scaleType="fitXY"
+                android:src="@drawable/widget_month_preview_chip" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/day_entries" style="@style/WidgetMonthPreview"
+                android:visibility="visible" android:paddingHorizontal="2dp" android:ellipsize="end" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/day_entries_second_slot" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:visibility="gone">
+            <ImageView android:id="@+id/day_entries_second_surface" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:scaleType="fitXY"
+                android:src="@drawable/widget_month_preview_chip" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/day_entries_second" style="@style/WidgetMonthPreview"
+                android:visibility="visible" android:paddingHorizontal="2dp" android:ellipsize="end" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/day_entries_third_slot" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:visibility="gone">
+            <ImageView android:id="@+id/day_entries_third_surface" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:scaleType="fitXY"
+                android:src="@drawable/widget_month_preview_chip" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/day_entries_third" style="@style/WidgetMonthPreview"
+                android:visibility="visible" android:paddingHorizontal="2dp" android:ellipsize="end" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/day_entries_more_slot" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:visibility="gone">
+            <ImageView android:id="@+id/day_entries_more_surface" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:scaleType="fitXY"
+                android:src="@drawable/widget_month_preview_chip" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/day_entries_more" style="@style/WidgetMonthPreview"
+                android:visibility="visible" android:paddingHorizontal="2dp" android:ellipsize="end" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

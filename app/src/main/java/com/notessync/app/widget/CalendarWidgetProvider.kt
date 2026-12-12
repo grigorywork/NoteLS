@@ -135,7 +135,8 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                     (height ?: minimumSize(R.dimen.widget_month_min_height, padding.top + padding.bottom))
             }
             return MonthWidgetFrame(month, today, requestedDay, CompactWidgetPreferences.from(settings),
-                settings.calendarWidgetTypography, contentHeight, resources.configuration.toString(), contentWidth)
+                settings.calendarWidgetTypography, contentHeight, resources.configuration.toString(), contentWidth,
+                settings.monthWidgetStyle)
         }
 
         /** Deliver the complete date grid synchronously on bind or navigation. Only notes need Room. */
@@ -154,11 +155,14 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                     delay(300)
                     readDays(app, current.firstDay, current.lastDay).orEmpty()
                 }
-                val snapshot = Snapshot(current, days)
                 synchronized(lock) publish@{
-                    if (requests[id] != coroutineContext[Job] || id !in installed(app, manager) || published[id] == snapshot) return@publish
+                    if (requests[id] != coroutineContext[Job] || id !in installed(app, manager)) return@publish
+                    // A style-only redraw does not replace this load or change its requested date range.
+                    val styledFrame = current.copy(style = SettingsRepository.get(app).state.value.monthWidgetStyle)
+                    val snapshot = Snapshot(styledFrame, days)
+                    if (published[id] == snapshot) return@publish
                     try {
-                        manager.updateAppWidget(id, CalendarWidgetViews.build(app, id, current, days))
+                        manager.updateAppWidget(id, CalendarWidgetViews.build(app, id, styledFrame, days))
                         published[id] = snapshot
                     } catch (_: RuntimeException) {
                         Log.w("CalendarWidget", "Could not publish month entries")
@@ -177,6 +181,37 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             throw cancelled
         } catch (_: Exception) {
             null
+        }
+
+        fun refreshMonthStyle(context: Context) {
+            val app = context.applicationContext
+            scope.launch {
+                val manager = AppWidgetManager.getInstance(app)
+                installed(app, manager).forEach { id ->
+                    synchronized(lock) {
+                        if (id !in installed(app, manager)) return@synchronized
+                        val existing = published[id]
+                        if (existing == null) {
+                            // A restored provider process has no cached day data yet.
+                            try {
+                                updateWidget(app, manager, id)
+                            } catch (_: RuntimeException) {
+                                Log.w("CalendarWidget", "Could not restore month style")
+                            }
+                            return@synchronized
+                        }
+                        val style = SettingsRepository.get(app).state.value.monthWidgetStyle
+                        if (existing.frame.style == style) return@synchronized
+                        val styledFrame = existing.frame.copy(style = style)
+                        try {
+                            manager.updateAppWidget(id, CalendarWidgetViews.build(app, id, styledFrame, existing.days))
+                            published[id] = existing.copy(frame = styledFrame)
+                        } catch (_: RuntimeException) {
+                            Log.w("CalendarWidget", "Could not publish month style")
+                        }
+                    }
+                }
+            }
         }
 
         fun refreshAll(context: Context, force: Boolean = true, restore: Boolean = false): List<Job> {

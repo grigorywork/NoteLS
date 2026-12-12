@@ -89,6 +89,19 @@ class CalendarFixtureViewportTest(unittest.TestCase):
         self.assertEqual(probe.calendar_fixture_bounds(root),[])
     def test_complete_grid_fixture_is_accepted(self):
         self.assertEqual(probe.calendar_fixture_bounds(self.visible()),[[100,600,350,660]])
+    def test_tagged_grid_that_fits_waits_for_real_fixture_without_swiping(self):
+        from unittest.mock import patch
+        roots = [self.actual(), self.visible(), self.visible()]
+        for root in roots:
+            grid, _ = probe.calendar_grid_node(root)
+            grid.set('resource-id', 'calendar-month-grid')
+            grid.set('scrollable', 'false')
+        with patch.object(probe.ui, 'tree', side_effect=roots), patch.object(probe.ui, 'adb') as adb, \
+                patch.object(probe.time, 'sleep'):
+            root, gestures = probe.reveal_calendar_fixture()
+        self.assertEqual(probe.calendar_fixture_bounds(root), [[100,600,350,660]])
+        self.assertEqual(gestures, [])
+        adb.assert_not_called()
     def test_grid_boundary_clipped_fixture_is_rejected(self):
         root=self.actual();grid,box=probe.calendar_grid_node(root)
         ET.SubElement(grid,'node',{'text':'Typography visible','bounds':f'[100,{box[3]-15}][350,{box[3]}]'})

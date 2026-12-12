@@ -59,8 +59,36 @@ class CalendarTypographyPreferencesTest {
         prefs.registerOnSharedPreferenceChangeListener(listener)
         repository.setCalendarTypography(null,CalendarTextSize.NORMAL)
         repository.setCalendarWidgetTypography(CalendarWidgetTypography())
+        repository.updateCalendarMonthStyle(MonthCalendarStyle.TEAL)
+        repository.updateMonthWidgetStyle(MonthCalendarStyle.TEAL)
         shadowOf(android.os.Looper.getMainLooper()).idle()
         assertEquals(0,writes); assertFalse(prefs.contains("calendar_widget_font"))
         prefs.unregisterOnSharedPreferenceChangeListener(listener)
+    }
+
+    @Test fun `calendar and widget retain independent month styles`() {
+        val repository = reload()
+        assertEquals(MonthCalendarStyle.TEAL, repository.state.value.calendarMonthStyle)
+        assertEquals(MonthCalendarStyle.TEAL, repository.state.value.monthWidgetStyle)
+        repository.updateCalendarMonthStyle(MonthCalendarStyle.LINEN)
+        repository.setWidgetAlpha(0.35f)
+        repository.updateMonthWidgetStyle(MonthCalendarStyle.AGENDA)
+
+        val fresh = reload()
+        assertEquals(MonthCalendarStyle.LINEN, fresh.state.value.calendarMonthStyle)
+        assertEquals(MonthCalendarStyle.AGENDA, fresh.state.value.monthWidgetStyle)
+        assertEquals(0.35f, fresh.state.value.widgetAlpha)
+        fresh.updateCalendarMonthStyle(MonthCalendarStyle.WEEKS)
+        assertEquals(MonthCalendarStyle.AGENDA, reload().state.value.monthWidgetStyle)
+    }
+
+    @Test fun `unknown or mistyped month styles use the default independently`() {
+        prefs.edit()
+            .putString("calendar_month_style", "unknown")
+            .putInt("calendar_widget_month_style", 21)
+            .commit()
+        val state = reload().state.value
+        assertEquals(MonthCalendarStyle.TEAL, state.calendarMonthStyle)
+        assertEquals(MonthCalendarStyle.TEAL, state.monthWidgetStyle)
     }
 }

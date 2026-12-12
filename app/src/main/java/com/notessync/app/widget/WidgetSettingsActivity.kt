@@ -26,8 +26,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.notessync.app.settings.MonthCalendarStyle
 import com.notessync.app.settings.SettingsRepository
 import com.notessync.app.settings.WidgetCompletedStyle
+import com.notessync.app.ui.settings.SettingsDropdown
 import com.notessync.app.ui.theme.GlassPanelShape
 import com.notessync.app.ui.theme.LocalGlassTheme
 import com.notessync.app.ui.theme.NoteSyncTheme
@@ -44,6 +46,8 @@ class WidgetSettingsActivity : ComponentActivity() {
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val widgetType = intent.data?.host
+        val monthSettings = widgetType == null || widgetType == "widget"
         setContent {
             val settings = remember { SettingsRepository.get(this) }
             val state by settings.state.collectAsStateWithLifecycle()
@@ -72,6 +76,12 @@ class WidgetSettingsActivity : ComponentActivity() {
                             .padding(20.dp)
                     ) {
                         Text(uiText("Виджет"), style = MaterialTheme.typography.titleLarge)
+                        if (monthSettings) {
+                            SettingsDropdown(
+                                "widget-month-style", uiText("Оформление виджета"), state.monthWidgetStyle,
+                                MonthCalendarStyle.entries, settings::updateMonthWidgetStyle, { it.label }
+                            )
+                        }
                         com.notessync.app.ui.settings.CalendarWidgetTypographySettings(state, settings)
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(

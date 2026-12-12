@@ -8,6 +8,7 @@ import com.notessync.app.data.local.AppDatabase
 import com.notessync.app.data.local.entity.NoteEntity
 import com.notessync.app.ui.tasks.TaskCompletion
 import com.notessync.app.widget.CalendarWidgetProvider
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -27,7 +29,7 @@ data class CalendarState(
     val notesByDay: Map<Long, List<NoteEntity>> = emptyMap(),
     val selectedNotes: List<NoteEntity> = emptyList()
 )
-private data class CalendarMonthResult(val month: YearMonth, val notes: List<NoteEntity>)
+private data class CalendarMonthResult(val month: YearMonth, val notesByDay: Map<Long, List<NoteEntity>>)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModel(application: Application) : AndroidViewModel(application) {
@@ -45,7 +47,13 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         noteDao.observeForDayRange(
             cells.first().date.toEpochDay(),
             cells.last().date.toEpochDay()
-        ).map { CalendarMonthResult(month, it) }
+        ).map { notes ->
+            val byDay = withContext(Dispatchers.Default) {
+                notes.groupBy { requireNotNull(it.dayKey) }
+                    .mapValues { (_, entries) -> entries.sortedBy { it.calendarMinute ?: -1 } }
+            }
+            CalendarMonthResult(month, byDay)
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val state: StateFlow<CalendarState> = combine(
@@ -53,8 +61,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         selectedDate,
         monthNotes
     ) { month, selected, notes ->
-        val grouped = notes?.takeIf { it.month == month }?.notes.orEmpty().groupBy { it.dayKey!! }
-            .mapValues { (_, entries) -> entries.sortedBy { it.calendarMinute ?: -1 } }
+        val grouped = notes?.takeIf { it.month == month }?.notesByDay.orEmpty()
         CalendarState(
             month = month,
             selectedDate = selected,

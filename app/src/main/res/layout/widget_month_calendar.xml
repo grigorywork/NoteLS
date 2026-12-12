@@ -20,9 +20,15 @@
                 android:text="@string/widget_previous_symbol" android:contentDescription="@string/widget_previous_month" />
             <TextView android:id="@+id/widget_next" style="@style/WidgetMonthAction"
                 android:text="@string/widget_next_symbol" android:contentDescription="@string/widget_next_month" />
-            <TextView android:id="@+id/widget_add" style="@style/WidgetMonthAction"
-                android:background="@drawable/widget_month_add" android:textColor="#082F3A"
-                android:text="@string/widget_add_symbol" android:contentDescription="@string/widget_add_task" />
+            <FrameLayout android:layout_width="@dimen/widget_month_action_width" android:layout_height="48dp">
+                <ImageView android:id="@+id/widget_month_add_surface" android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:scaleType="fitXY"
+                    android:src="@drawable/widget_month_add" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/widget_add" android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:gravity="center" android:textSize="24dp"
+                    android:textColor="#143B39" android:text="@string/widget_add_symbol"
+                    android:contentDescription="@string/widget_add_task" />
+            </FrameLayout>
             <TextView android:id="@+id/widget_menu_button" style="@style/WidgetMonthAction"
                 android:text="@string/widget_menu_symbol" android:contentDescription="@string/widget_menu" />
         </LinearLayout>
@@ -40,5 +46,6 @@
 
         <LinearLayout android:id="@+id/calendar_grid" android:layout_width="match_parent"
             android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" />
+        <include layout="@layout/widget_month_agenda" />
     </LinearLayout>
 </FrameLayout>
