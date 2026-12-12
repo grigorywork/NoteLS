@@ -95,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: signed-api35-reboot-credential-attempt-${{ github.run_attempt }}
+          name: signed-api35-reboot-credential-${{ env.EXACT_SOURCE }}-attempt-${{ github.run_attempt }}
           path: |
             reboot-evidence/**/*.json
             reboot-evidence/**/*.png
