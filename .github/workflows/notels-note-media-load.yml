@@ -1,0 +1,188 @@
+name: NoteLS Android 10700-note native load
+
+on:
+  push:
+    branches: [codex/notels-load-10700-code114-20261212]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: notels-media-load-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  APP_SOURCE: '29613b5f672aa01042258d5af0ecb0d52ef50210'
+  ANDROID_RUN: '48951864293'
+  ARTIFACT_NAME: 'NoteLS-permanent-signature-29613b5f672aa01042258d5af0ecb0d52ef50210'
+  APK_SHA256: 'fbb481aa4e410f812b30d4dca86f0bd63c724df9113db3e38c52d262f3bc0a6c'
+  APP_VERSION: '1.10.93'
+  APP_CODE: '114'
+  BUILD_KIND: 'signed'
+  ROOM_VERSION: '26'
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        api: [28, 35]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify artifact provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$APP_SOURCE" -- app scripts .github/signing-certificate.sha256
+          python3 - <<'PY'
+          import json, os, subprocess
+
+          repo = os.environ['GITHUB_REPOSITORY']
+          run_id = os.environ['ANDROID_RUN']
+          run = json.loads(subprocess.check_output(['gh', 'api', f'repos/{repo}/actions/runs/{run_id}']))
+          workflows = {'debug': 'android.yml', 'signed': 'signed-release.yml'}
+          assert run['path'] == '.github/workflows/' + workflows[os.environ['BUILD_KIND']]
+          assert run['conclusion'] == 'success' and run['head_repository']['full_name'] == repo
+          assert run['head_sha'] == os.environ['APP_SOURCE']
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.ANDROID_RUN }}
+          name: ${{ env.ARTIFACT_NAME }}
+          path: apk-input
+      - name: Bind the installed package to the exact source and build profile
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, re, shutil, subprocess
+          from pathlib import Path
+
+          package = Path('apk-input')
+          evidence = Path('media-load-evidence')
+          evidence.mkdir()
+          apk, = package.glob('*.apk')
+          assert {p.name for p in package.iterdir()} == {apk.name, 'SHA256SUMS', 'README.txt'}
+          digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+          assert digest == os.environ['APK_SHA256']
+          assert (package / 'SHA256SUMS').read_text().splitlines() == [digest + '  ' + apk.name]
+          source = os.environ['APP_SOURCE']
+          assert f'Источник: {source}' in (package / 'README.txt').read_text().splitlines()
+          tools = Path(os.environ['ANDROID_HOME']) / 'build-tools' / '35.0.0'
+          badging = subprocess.check_output([tools / 'aapt2', 'dump', 'badging', apk], text=True)
+          assert (f"package: name='com.notessync.app' versionCode='{os.environ['APP_CODE']}' "
+                  f"versionName='{os.environ['APP_VERSION']}'") in badging
+          assert re.findall(r"(?m)^(?:sdkVersion|minSdkVersion):'(\d+)'$", badging) == ['26']
+          assert re.findall(r"(?m)^targetSdkVersion:'(\d+)'$", badging) == ['35']
+          kind = os.environ['BUILD_KIND']
+          assert ('application-debuggable' in badging) == (kind == 'debug')
+          certificate = None
+          if kind == 'signed':
+              signature = subprocess.check_output([tools / 'apksigner', 'verify', '--verbose', '--print-certs', apk], text=True)
+              certificate = Path('.github/signing-certificate.sha256').read_text().strip()
+              assert re.findall(r'^Signer #\d+ certificate SHA-256 digest: (\w+)$', signature, re.M) == [certificate]
+              for scheme in (2, 3):
+                  assert re.search(fr'Verified using v{scheme} scheme .*: true', signature)
+          version = os.environ['ROOM_VERSION']
+          schema_path = f'app/schemas/com.notessync.app.data.local.AppDatabase/{version}.json'
+          schema = subprocess.check_output(['git', 'show', f'{source}:{schema_path}'])
+          room = json.loads(schema)['database']
+          assert room['version'] == int(version) and len(room['identityHash']) == 32
+          shutil.copyfile(apk, package / 'notels-input.apk')
+          (evidence / 'input.json').write_text(json.dumps({
+              'source': source, 'android_artifact': os.environ['ARTIFACT_NAME'],
+              'android_run': os.environ['ANDROID_RUN'], 'kind': kind,
+              'certificate_sha256': certificate, 'apk_sha256': digest,
+              'room_version': int(version), 'room_identity': room['identityHash'],
+              'room_schema_sha256': hashlib.sha256(schema).hexdigest(),
+          }, indent=2) + '\n')
+          PY
+      - name: Prepare the synthetic media fixture tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg python3-pil
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --action=add --name-match=kvm
+      - name: Reserve space for the expanded Android data image
+        run: |
+          set -euo pipefail
+          df -h "$RUNNER_TEMP" /mnt
+          minimum_kib=$((32 * 1024 * 1024))
+          storage_directory() {
+            for directory in "$RUNNER_TEMP" /mnt; do
+              available_kib=$(df -Pk "$directory" | awk 'END {print $4}')
+              if (( available_kib >= minimum_kib )); then
+                printf '%s\n' "$directory"
+                return 0
+              fi
+            done
+            return 1
+          }
+          if ! directory=$(storage_directory); then
+            test "$RUNNER_ENVIRONMENT" = github-hosted
+            for unused in /opt/ghc /usr/local/share/boost /usr/share/dotnet; do
+              if [[ -d "$unused" && ! -L "$unused" ]]; then
+                sudo rm -rf -- "$unused"
+              fi
+              if directory=$(storage_directory); then
+                break
+              fi
+            done
+          fi
+          test -n "$directory" || { echo 'The load test requires 32 GiB on the AVD backing filesystem'; exit 1; }
+          avd_home=$(sudo mktemp -d "$directory/notels-load-avd.XXXXXXXX")
+          sudo chown "$(id -u):$(id -g)" "$avd_home"
+          # The emulator action sets ANDROID_AVD_HOME to this standard location.
+          standard_avd="$HOME/.android/avd"
+          mkdir -p "$HOME/.android"
+          if [[ -d "$standard_avd" && ! -L "$standard_avd" ]]; then
+            rmdir "$standard_avd"
+          fi
+          test ! -e "$standard_avd" && test ! -L "$standard_avd"
+          ln -s "$avd_home" "$standard_avd"
+          test "$(realpath "$standard_avd")" = "$avd_home"
+          printf 'NOTELS_LOAD_AVD_ROOT=%s\n' "$avd_home" >> "$GITHUB_ENV"
+          python3 - "$avd_home" <<'PY'
+          import json, shutil, sys
+          from pathlib import Path
+          free = shutil.disk_usage(sys.argv[1]).free
+          assert free >= 32 * 2**30
+          Path('media-load-evidence/host-storage.json').write_text(json.dumps(
+              {'avd_backing_free_bytes': free, 'guest_requested_mib': 28672, 'media_streamed_without_host_tar': True},
+              indent=2) + '\n')
+          PY
+      - name: Measure the exact APK on a fresh Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -no-snapshot -memory 2048 -cores 2 -partition-size 28672
+          script: >-
+            test "$(realpath "$ANDROID_AVD_HOME")" = "$NOTELS_LOAD_AVD_ROOT" &&
+            PYTHONPATH=scripts:.github/ci/note-media-load /usr/bin/python3
+            .github/ci/note-media-load/release_note_media_load_probe.py
+            --apk apk-input/notels-input.apk --apk-sha256 "$APK_SHA256"
+            --source "$APP_SOURCE" --schema-repository "$GITHUB_WORKSPACE"
+            --room-version "$ROOM_VERSION" --output media-load-evidence/api${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notels-10700-note-load-${{ env.BUILD_KIND }}-api${{ matrix.api }}
+          path: media-load-evidence/
+          if-no-files-found: error
