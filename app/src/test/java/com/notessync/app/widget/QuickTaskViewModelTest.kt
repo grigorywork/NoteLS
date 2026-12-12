@@ -97,6 +97,12 @@ class QuickTaskViewModelTest {
         assertTrue(vm.persist())
         assertNotEquals(old.id, vm.currentId)
         assertEquals(old, dao.getById(old.id))
+
+        vm.onWidgetStopped()
+        vm.onWidgetStarted()
+        assertFalse(vm.draftReady)
+        snapshotFlow { vm.draftReady }.first { it }
+        assertEquals("New widget task", vm.text)
     }
 
     @Test fun `clearing a saved draft removes the row and later typing starts a new identity`() = runTest(dispatcher) {
