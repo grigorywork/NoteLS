@@ -5,7 +5,6 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,6 +21,7 @@ import com.notessync.app.security.applock.AppLockGate
 import com.notessync.app.security.applock.AppLockSession
 import com.notessync.app.security.applock.AppLockSettings
 import com.notessync.app.settings.SettingsRepository
+import com.notessync.app.ui.common.shortToast
 import com.notessync.app.ui.navigation.AppNavHost
 import com.notessync.app.ui.navigation.MainEntryRequests
 import com.notessync.app.ui.theme.NoteSyncTheme
@@ -34,7 +34,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun showEntryError() = runOnUiThread {
-        if (!isFinishing && !isDestroyed) Toast.makeText(this, uiText("Не удалось открыть в NoteLS"), Toast.LENGTH_SHORT).show()
+        if (!isFinishing && !isDestroyed) shortToast(uiText("Не удалось открыть в NoteLS")).show()
     }
 
     override fun onNewIntent(intent: Intent) {
