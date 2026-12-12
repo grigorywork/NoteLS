@@ -86,11 +86,15 @@ class DayTaskActionsTest {
 
     @Test fun `stale actions cannot edit deleted protected other-day or missing entries`() = runBlocking {
         val notebook = db.notebookDao().upsert(NotebookEntity(name = "Закрытый", isProtected = true))
+        val diary = db.notebookDao().upsert(NotebookEntity(name = "Дневник", isDiary = true))
+        val deleted = db.notebookDao().upsert(NotebookEntity(name = "Удалённый", isDeleted = true))
         val cases = listOf(
             NoteEntity(dayKey = day + 1),
             NoteEntity(dayKey = day, isDeleted = true),
             NoteEntity(dayKey = day, isProtected = true),
-            NoteEntity(dayKey = day, notebookId = notebook)
+            NoteEntity(dayKey = day, notebookId = notebook),
+            NoteEntity(dayKey = day, notebookId = diary),
+            NoteEntity(dayKey = day, notebookId = deleted)
         )
         for (note in cases) {
             val id = db.noteDao().upsert(note)
@@ -98,6 +102,7 @@ class DayTaskActionsTest {
             assertFalse(DayTaskActions.setCompleted(context, id, day, true))
             assertEquals(before, db.noteDao().getById(id))
         }
+        assertTrue(db.noteDao().observeByDay(day).first().isEmpty())
         assertFalse(DayTaskActions.setCompleted(context, -1, day, true))
         val ordinary = db.noteDao().upsert(NoteEntity(dayKey = day))
         assertFalse(DayTaskActions.setCompleted(context, ordinary, day, false))

@@ -172,7 +172,7 @@ internal object CalendarWidgetViews {
 
     private fun openDay(context: Context, id: Int, day: Long, quick: Boolean): PendingIntent {
         val slot = if (quick) "quick-add" else "day/$day"
-        val intent = QuickNoteActivity.intent(context, day, startWithTime = quick)
+        val intent = QuickNoteActivity.widgetIntent(context, day, startWithTime = quick)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             .setData(Uri.parse("notels://widget/$id/$slot")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return activity(context, id, intent)
