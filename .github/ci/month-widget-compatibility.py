@@ -100,8 +100,15 @@ def main():
         retained = probe.host_snapshot("month", "default", 1.0, "month-retained", True, retained=True, alpha=89)
         assert retained["widget_id"] == mounted["widget_id"]
         assert not ui.adb("shell", pid_command).strip()
+        package_path, = ui.adb("shell", "pm", "path", ui.PACKAGE).splitlines()
+        assert re.fullmatch(r"package:/data/app/[A-Za-z0-9_.~=/+-]+/base\.apk", package_path)
+        installed_path = package_path.removeprefix("package:")
+        installed_bytes = int(ui.adb("shell", "/system/bin/toybox", "stat", "-c", "%s", installed_path))
+        installed_sha256, hashed_path = ui.adb("shell", "/system/bin/toybox", "sha256sum", installed_path).split()
+        assert installed_bytes == args.apk.stat().st_size and hashed_path == installed_path and installed_sha256 == apk_sha256
         result = {
             "status": "success", "source": args.source, "apk_sha256": apk_sha256,
+            "installed_apk_sha256": installed_sha256, "installed_apk_bytes": installed_bytes,
             "image": args.system_image, "sdk": int(sdk), "sdk_minor": int(sdk_minor or "0"),
             "android_release": release, "build_fingerprint": fingerprint, "reported_sdk_full": sdk_full,
             "cold_launch": True, "text_targets": text_targets, "mounted": mounted, "retained": retained,
