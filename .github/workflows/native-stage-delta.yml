@@ -1,5 +1,5 @@
 name: NoteLS signed native feature delta
-# Repeat the API 35 cell after the streamed APK digest mismatch in 48975906545.
+# Verify the locked-app widget action and task palette on Android 9 and Android 15.
 
 on:
   push:
@@ -9,17 +9,17 @@ on:
       - '.github/ci/native-stage-delta/**'
 
 env:
-  EXACT_SOURCE: '401693d94aa15cbce2ec0d4c5a00a683af47fcd9'
-  FULL_RUN_ID: '48969536140'
-  SIGNED_RUN_ID: '48972272305'
-  SIGNED_ARTIFACT_ID: '16616476929'
+  EXACT_SOURCE: 'a828e59bba37b169974ff370a287cbe572ebdb85'
+  FULL_RUN_ID: ''
+  SIGNED_RUN_ID: ''
+  SIGNED_ARTIFACT_ID: ''
 
 permissions:
   actions: read
   contents: read
 
 concurrency:
-  group: notels-signed-native-delta-401693d94aa15cbce2ec0d4c5a00a683af47fcd9
+  group: notels-signed-native-delta-a828e59bba37b169974ff370a287cbe572ebdb85
   cancel-in-progress: false
 
 jobs:
@@ -30,9 +30,19 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         include:
           - stage: fingerprint
+            api: 28
+            target: default
+          - stage: fingerprint
+            api: 35
+            target: google_apis
+          - stage: note-themes
+            api: 28
+            target: default
+          - stage: note-themes
             api: 35
             target: google_apis
     env:

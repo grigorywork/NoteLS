@@ -125,7 +125,7 @@ internal object WeeklyWidgetViews {
         return views
     }
     private fun dayIntent(context: Context, id: Int, slot: String, day: Long, quick: Boolean): PendingIntent {
-        val intent = QuickNoteActivity.intent(context, day, startWithTime = quick)
+        val intent = QuickNoteActivity.widgetIntent(context, day, startWithTime = quick)
             .putExtra(WeeklyWidgetProvider.EXTRA_WEEK_WIDGET_ID, id).setData(Uri.parse("notels://week/$id/$slot"))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return activity(context, id, intent)
