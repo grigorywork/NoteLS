@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SOURCE: 401693d94aa15cbce2ec0d4c5a00a683af47fcd9
-  SIGNED_RUN: "48972272305"
-  APK_SHA256: bd687232b1fcfd21fd940a7dcc8f98f22664d98904a3282b8a7147c2f9ba2091
+  SOURCE: a828e59bba37b169974ff370a287cbe572ebdb85
+  SIGNED_RUN: ""
+  APK_SHA256: ""
   VERSION: 1.10.93
   VERSION_CODE: "114"
   ROOM_VERSION: "26"
